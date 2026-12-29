@@ -26,6 +26,7 @@
       "name": "@nelcota/web",
       "dependencies": {
         "@fontsource-variable/baloo-2": "6.0.0",
+        "@fontsource/caprasimo": "6.0.0",
         "@nelcota/game": "workspace:*",
         "@nelcota/protocol": "workspace:*",
         "better-auth": "1.7.32",
@@ -127,6 +128,8 @@
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
     "@fontsource-variable/baloo-2": ["@fontsource-variable/baloo-2@6.0.0", "", {}, "sha512-3vTcB9foMkdmWN2y+18sLFV8sXT+vo0yiRoHXePj6pT38UpV3Gfu124pyO2aXt3qSnGU/htZfQpmjtTv1LDlPQ=="],
+
+    "@fontsource/caprasimo": ["@fontsource/caprasimo@6.0.0", "", {}, "sha512-X6FgMVaQ2fHDEt0vV9VE3F3Oj5uXiePZISujB9lja93C+hukLo2iZX6/IPCyQaOSiPwtsmkfpiS8CvP2raKC5w=="],
 
     "@nelcota/game": ["@nelcota/game@workspace:packages/game"],
 

@@ -7,24 +7,43 @@
   user-select: none;
 }
 
-#lobby h1,
 #lobby-goal,
 #lobby-text {
   position: relative;
   margin: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
 }
 
-#lobby h1 {
-  padding-top: max(16px, env(safe-area-inset-top));
-  font-size: 2.5rem;
-  line-height: 1.15;
-  -webkit-text-stroke-width: 7px;
-}
-
 #lobby-goal,
 #lobby-text {
   font-size: 1.125rem;
   line-height: 1.2;
+}
+
+/* Beside the name of the game, so the friends keep the height. */
+@media (min-width: 761px), (max-height: 480px) {
+  #lobby {
+    display: grid;
+    grid-template: "logo goal" "logo text" / auto 1fr;
+    align-content: start;
+  }
+
+  #lobby h1 {
+    grid-area: logo;
+  }
+
+  #lobby-goal,
+  #lobby-text {
+    margin-inline: 20px 240px; /* up to the buttons of the account and of the menu */
+  }
+
+  #lobby-goal {
+    grid-area: goal;
+    align-self: end;
+  }
+
+  #lobby-text {
+    grid-area: text;
+  }
 }
 
 #spots {
@@ -252,15 +271,9 @@
 }
 
 @media (max-width: 640px) {
-  #lobby h1,
   #lobby-goal,
   #lobby-text {
     margin-inline: 16px 72px; /* beside the button of the menu */
-  }
-
-  #lobby h1 {
-    padding-top: max(12px, env(safe-area-inset-top));
-    font-size: 1.75rem;
   }
 
   #lobby-goal,
@@ -291,10 +304,6 @@
 }
 
 @media (max-width: 360px) {
-  #lobby h1 {
-    font-size: 1.5rem;
-  }
-
   #lobby-goal,
   #lobby-text {
     font-size: 0.9375rem;
@@ -318,13 +327,6 @@
 
 /* A phone held sideways: the people need the height, so everything else gets smaller. */
 @media (max-height: 480px) {
-  #lobby h1 {
-    padding-top: 8px;
-    font-size: 1.25rem;
-    line-height: 1;
-    -webkit-text-stroke-width: 5px;
-  }
-
   /* There is one line over the people, and the match tells the goal again. */
   #lobby #lobby-goal {
     display: none;
