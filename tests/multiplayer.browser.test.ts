@@ -240,6 +240,37 @@ test(
   TEST_MS,
 );
 
+test(
+  "the menu does not stop a match with friends, and nothing pressed over it plays",
+  async () => {
+    await using view = await openGame();
+    const guard = `Number(document.getElementById("parry").style.getPropertyValue("--share"))`;
+    const walk = { code: "KeyW", key: "w" };
+
+    await openRoom(view);
+    await view.evaluate(click("play"));
+    await waitUntil(view, IS_PLAYING);
+    await view.evaluate(click("parry"));
+    await waitUntil(view, `${guard} > 0 && ${guard} < 1`);
+    await view.evaluate(click("menu-button"));
+    await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...walk });
+    await waitUntil(view, `${guard} === 1`);
+
+    expect(await view.evaluate(`document.getElementById("menu").open`)).toBe(true);
+    expect(await view.evaluate(`document.getElementById("menu-note").hidden`)).toBe(false);
+    expect(await view.evaluate(`document.getElementById("step-walk").hidden`)).toBe(false);
+
+    await view.evaluate(click("menu-close"));
+    await waitUntil(view, `document.getElementById("step-walk").hidden`); // the key is still held
+    await view.evaluate(click("menu-button"));
+    await view.evaluate(click("menu-leave"));
+
+    expect(await view.evaluate(IS_GATHERING)).toBe(true);
+    expect(await view.evaluate("location.search")).toBe("");
+  },
+  TEST_MS,
+);
+
 const SIZES = [
   [320, 640],
   [390, 844],
@@ -277,7 +308,7 @@ test(
 
         const parts = [
           ["text", textBox],
-          ...[...document.querySelectorAll("#spots .plate, #spots .invite, #lobby-actions > *")]
+          ...[...document.querySelectorAll("#spots .plate, #spots .invite, #lobby-actions > *, #menu-button")]
             .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
         ]
           .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
@@ -297,7 +328,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 8, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 9, over: [], outside: [] });
     }
   },
   TEST_MS,

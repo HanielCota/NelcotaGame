@@ -50,7 +50,9 @@
 #status,
 #lobby h1,
 #lobby-goal,
-#lobby-text {
+#lobby-text,
+#loading h1,
+#loading-tip {
   color: var(--light);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

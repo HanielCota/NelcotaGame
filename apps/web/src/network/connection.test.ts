@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 
 import {
   type PageMessage,
@@ -23,18 +23,25 @@ let server: Bun.Server<undefined> | undefined;
 let connection: Connection | undefined;
 
 afterEach(async () => {
+  setSystemTime();
   connection?.leave();
   await server?.stop(true);
 });
+
+const GOODBYE = 1000;
 
 type Answer = (socket: Socket) => void;
 
 /** What the pages said to the server of the test. */
 let heard: (PageMessage | null)[] = [];
 
+/** The code of each connection that ended. */
+let ended: number[] = [];
+
 /** A small server that gives these answers, one for each message of the page. */
 function answerWith(...answers: Answer[]): string {
   heard = [];
+  ended = [];
   server = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
@@ -44,6 +51,9 @@ function answerWith(...answers: Answer[]): string {
       message(socket, text) {
         heard.push(readPageMessage(String(text)));
         answers.shift()?.(socket);
+      },
+      close(_, code) {
+        ended.push(code);
       },
     },
   });
@@ -121,6 +131,54 @@ test("the page comes back by itself, with the room and the ticket that it receiv
   ]);
 });
 
+test("a silent connection is left without a goodbye, so the server keeps the place", async () => {
+  const address = answerWith((socket) => {
+    say(socket, WELCOME);
+  });
+
+  await listenUntil(address, "trouble");
+  await Bun.sleep(100);
+
+  expect(ended).toHaveLength(1);
+  expect(ended).not.toContain(GOODBYE);
+}, 10_000);
+
+test("leaving says goodbye", async () => {
+  const address = answerWith((socket) => {
+    say(socket, WELCOME);
+  });
+
+  await listenUntil(address, "welcome player-1");
+  connection?.leave();
+  await Bun.sleep(100);
+
+  expect(ended).toEqual([GOODBYE]);
+});
+
+test("a page that stopped for a while does not blame the connection", async () => {
+  const address = answerWith((socket) => {
+    say(socket, WELCOME);
+    setTimeout(() => {
+      setSystemTime(new Date(Date.now() + 60_000)); // only after the page heard the welcome
+    }, 300);
+    setTimeout(() => {
+      say(socket, { kind: "waiting", room: { seats: [null, null, null, null], canStart: false } });
+    }, 1500);
+  });
+
+  expect(await listenUntil(address, "waiting")).toEqual(["welcome player-1", "waiting"]);
+});
+
+test("a message that the page does not understand is skipped, and nobody leaves", async () => {
+  const address = answerWith((socket) => {
+    say(socket, WELCOME);
+    socket.send(`{"kind":"state","state":{"step":-1}}`);
+    say(socket, { kind: "waiting", room: { seats: [null, null, null, null], canStart: false } });
+  });
+
+  expect(await listenUntil(address, "waiting")).toEqual(["welcome player-1", "waiting"]);
+});
+
 describe("the connection ends", () => {
   test("when the room has no place", async () => {
     const address = answerWith(refuse("roomFull"));
@@ -144,14 +202,6 @@ describe("the connection ends", () => {
     await server?.stop(true);
 
     expect(await listenUntil(address, "end unreachable")).toEqual(["end unreachable"]);
-  });
-
-  test("when the server says what the page does not understand", async () => {
-    const address = answerWith((socket) => {
-      socket.send(`{"kind":"state","state":{"step":-1}}`);
-    });
-
-    expect(await listenUntil(address, "end lost")).toEqual(["end lost"]);
   });
 
   test("when the server accepts it and says nothing", async () => {

@@ -1,18 +1,8 @@
-import { findPart, setText } from "../page";
+import { findInput, findPart, setText } from "../page";
 
 const COPY = "Copiar convite";
 const COPIED = "Convite copiado";
 const COPY_BY_HAND = "Copie à mão";
-
-function findInput(id: string): HTMLInputElement {
-  const input = findPart(id);
-
-  if (!(input instanceof HTMLInputElement)) {
-    throw new Error(`The part "${id}" of the page is not a field.`);
-  }
-
-  return input;
-}
 
 export interface Invite {
   /** Null hides it, because there is no room. */

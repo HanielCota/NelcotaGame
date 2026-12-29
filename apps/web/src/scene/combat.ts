@@ -22,7 +22,7 @@ import type { ShownEnemy } from "./enemies/stance";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
 import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
-import { loadSkySword, type ShownSword } from "./skills/sky-sword";
+import { loadSkySword, type ShownSword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel, type ShownWind } from "./skills/wind-funnel";
 import { createClashStar } from "./strikes/clash-star";
 import { createStrikes } from "./strikes/strikes";
@@ -303,9 +303,18 @@ function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): Sh
   ];
 }
 
-/** Draws the fight of one person, and what everybody called around. */
-export async function createFightView(feeling: Feeling): Promise<FightView> {
+/** Loads what the fight needs. What it gives draws the fight of one person, and what everybody called around. */
+export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
   const [createSkySword, enemies] = await Promise.all([loadSkySword(), createEnemies()]);
+
+  return (feeling) => createFightView(feeling, enemies, createSkySword);
+}
+
+function createFightView(
+  feeling: Feeling,
+  enemies: Enemies,
+  createSkySword: () => SkySword,
+): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
   const strikes = createStrikes(feeling.heroine.swords);

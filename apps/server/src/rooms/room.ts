@@ -48,13 +48,15 @@ export class Room {
   /** What the waiting room said last. */
   private told = "";
   private news: MatchEvent[] = [];
+  /** For how long the room waits without anybody. */
+  private emptySteps = 0;
 
   constructor(code: string) {
     this.code = code;
   }
 
-  get isEmpty(): boolean {
-    return this.seats.size === 0;
+  get isOver(): boolean {
+    return this.seats.size === 0 && this.emptySteps === 0;
   }
 
   /** Null when the room is full. */
@@ -104,6 +106,12 @@ export class Room {
     this.match?.leave(id);
   }
 
+  /** They leave, but the page may be opening again, so the invite has to work for a while. */
+  closePage(seat: Seat): void {
+    this.leave(seat);
+    this.emptySteps = AWAY_STEPS;
+  }
+
   /** What does not fit the moment is ignored: the page may not know yet that the match started. */
   receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" }>): void {
     switch (message.kind) {
@@ -128,6 +136,7 @@ export class Room {
   /** Lets 1/60 of a second pass, and now and then tells everybody how it is. */
   advance(): void {
     this.dismissAbsent();
+    this.emptySteps = this.seats.size === 0 ? Math.max(this.emptySteps - 1, 0) : 0;
     this.step += 1;
 
     if (this.match === null) {
@@ -146,6 +155,7 @@ export class Room {
     }
 
     this.seats.clear();
+    this.emptySteps = 0;
   }
 
   private advanceMatch(match: Match): void {

@@ -20,9 +20,6 @@ const MOST_WAITING_BYTES = 512 * 1024; // who receives so slowly has to connect 
 /** The codes of the WebSocket protocol for each reason to close. */
 const CLOSE = { done: 1000, leaving: 1001, notAllowed: 1008, error: 1011, tooMany: 1013 } as const;
 
-/** Somebody who chose to go, by leaving the room or closing the page. Any other end is an accident. */
-const CHOSEN_ENDS = new Set<number>([CLOSE.done, CLOSE.leaving]);
-
 interface Joined {
   readonly room: Room;
   readonly seat: Seat;
@@ -141,8 +138,15 @@ function sayGoodbye({ data: { joinTimer, joined, link } }: Socket, code: number)
 
   seat.link = null;
 
-  if (CHOSEN_ENDS.has(code)) {
-    room.leave(seat);
+  switch (code) {
+    case CLOSE.done:
+      room.leave(seat);
+      break;
+    case CLOSE.leaving:
+      room.closePage(seat);
+      break;
+    default: // an accident, and the place waits for them
+      break;
   }
 }
 
