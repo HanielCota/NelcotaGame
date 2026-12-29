@@ -61,6 +61,28 @@ describe("a skill that goes to a place", () => {
   });
 });
 
+test.each(["whirlwind", "dash", "skySword"] as const)(
+  "pressing the attack gives up on a %s that is being aimed, without attacking",
+  (skill) => {
+    const presses = new Presses();
+
+    presses.hold(skill, "skill");
+    presses.hold("swing", "mouse left");
+
+    expect(presses.readAimedSkill()).toBeNull();
+    expect(presses.take()).toEqual([]);
+
+    presses.release("mouse left");
+    presses.release("skill");
+
+    expect(presses.take()).toEqual([]);
+
+    presses.hold("swing", "mouse left");
+
+    expect(presses.take()).toEqual(["swing"]);
+  },
+);
+
 test("the attack repeats until its last holder lets it go, also while a skill is aimed", () => {
   const presses = new Presses();
 

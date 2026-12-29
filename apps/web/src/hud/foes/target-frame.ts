@@ -1,4 +1,4 @@
-import { ENEMIES, type Enemy } from "@nelcota/game";
+import { type Enemy, fullHealthOf } from "@nelcota/game";
 
 import { createMeter } from "../meter";
 import { findPart, setText } from "../page";
@@ -16,7 +16,7 @@ function findPicture(frame: HTMLElement): HTMLImageElement {
 
 /** The picture, the name and the health of who is being fought. */
 export function createTargetFrame(): (
-  target: Pick<Enemy, "id" | "kind" | "health"> | null,
+  target: Pick<Enemy, "id" | "kind" | "phase" | "health"> | null,
 ) => void {
   const frame = findPart("target");
   const picture = findPicture(frame);
@@ -33,15 +33,19 @@ export function createTargetFrame(): (
       return;
     }
 
-    health.show(target.health, ENEMIES[target.kind].health);
+    health.show(target.health, fullHealthOf(target));
 
-    if (target.id === shown) {
+    const key = `${target.phase} ${target.id}`; // each phase uses the same names again
+
+    if (key === shown) {
       return;
     }
 
-    shown = target.id;
-    picture.src = FOE_LOOKS[target.kind].picture;
-    setText(name, FOE_LOOKS[target.kind].name);
+    const look = FOE_LOOKS[target.phase][target.kind];
+
+    shown = key;
+    picture.src = look.picture;
+    setText(name, look.name);
     health.settle();
   };
 }

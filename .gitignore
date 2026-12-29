@@ -7,5 +7,8 @@ coverage/
 *.log
 .DS_Store
 
+# The accounts of who develops the game.
+.data/
+
 # Original art, too big for the repository. The game loads only what is in assets/.
 .art/

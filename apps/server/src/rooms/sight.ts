@@ -17,6 +17,7 @@ type OwnState = Pick<MatchState, "step" | "done" | "early" | "events">;
 /** Who is in the room, and if their connection was lost. */
 export interface Presence {
   readonly id: string;
+  readonly nickname: string | null;
   readonly isAway: boolean;
 }
 
@@ -64,12 +65,13 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
   };
 }
 
-function describeFriend({ id, isAway }: Presence, player: Player): Friend {
+function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
   const { x, z, heading, speed, health } = player;
   const action: Action = player.action;
 
   return {
     id,
+    nickname,
     x: round(x),
     z: round(z),
     heading: round(heading),
@@ -94,7 +96,8 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } = match.readSurroundings();
+  const { phase, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } =
+    match.readSurroundings();
 
   return {
     step,
@@ -113,6 +116,7 @@ export function lookAround(
     enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
     whirlwinds: whirlwinds.filter((wind) => isNear(wind, player)),
     fallingSwords: fallingSwords.filter((sword) => isNear(sword, player)),
+    phase,
     defeatedBosses,
     events: events.filter((event) => isSeen(event, me, player)),
   };

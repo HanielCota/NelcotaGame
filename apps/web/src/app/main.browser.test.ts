@@ -15,7 +15,10 @@ import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
 import { openPage, waitUntil } from "./test-page";
 
-const TEST_MS = 60_000;
+const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
+
+/** The bar empties after nine blows, which take over 200 pictures even with the fast clock. */
+const FALL_MS = 60_000;
 
 /** Small, because without a graphics card each picture takes long. */
 const WIDTH = 480;
@@ -98,7 +101,7 @@ async function fallBesideStriker(view: Bun.WebView): Promise<void> {
 
   expect(await view.evaluate(HEALTH)).toBe(FULL_HEALTH - DUMMY_STRIKE.damage);
 
-  await waitUntil(view, IS_FALLEN);
+  await waitUntil(view, IS_FALLEN, Date.now() + FALL_MS);
 }
 
 test(
@@ -116,7 +119,7 @@ test(
 
     expect(await view.evaluate(HEALTH)).toBe(FULL_HEALTH);
   },
-  TEST_MS,
+  TEST_MS + FALL_MS,
 );
 
 test.each([
@@ -161,7 +164,7 @@ test(
     const here = `document.getElementById("here").textContent`;
 
     await waitUntil(view, `${here} === "Rancho"`);
-    await view.evaluate(`document.querySelector("#map button").click()`);
+    await view.evaluate(`document.querySelector("[popovertarget=places]").click()`);
 
     expect(await view.evaluate(isListOpen)).toBe(true);
 
@@ -169,6 +172,43 @@ test(
     await waitUntil(view, `${here} === "Lagoa"`);
 
     expect(await view.evaluate(isListOpen)).toBe(false);
+  },
+  TEST_MS,
+);
+
+test(
+  "M opens the whole map, which clears where people go, and M or Esc closes it",
+  async () => {
+    await using view = await openGame(WIDTH, HEIGHT);
+    const isOpen = `document.getElementById("world-map").matches(":popover-open")`;
+    const explored = `parseInt(document.getElementById("explored").textContent)`;
+    const names = `[...document.querySelectorAll("#map-names li:not([hidden])")].map((name) => name.textContent)`;
+    const map = { code: "KeyM", key: "m" };
+
+    await waitUntil(view, `${explored} > 0`);
+
+    expect(await view.evaluate(names)).toEqual(["Rancho"]);
+
+    const atStart = await view.evaluate(explored);
+
+    await press(view, map);
+
+    expect(await view.evaluate(isOpen)).toBe(true);
+
+    await view.evaluate(`document.querySelector('#places a[href="#lagoa"]').click()`);
+    await waitUntil(view, `${explored} > ${String(atStart)}`);
+
+    expect(await view.evaluate(names)).toEqual(["Rancho", "Lagoa"]);
+
+    await press(view, map);
+
+    expect(await view.evaluate(isOpen)).toBe(false);
+
+    await press(view, map);
+    await press(view, { code: "Escape", key: "Escape", windowsVirtualKeyCode: 27 });
+
+    expect(await view.evaluate(isOpen)).toBe(false);
+    expect(await view.evaluate(`document.getElementById("menu").open`)).toBe(false);
   },
   TEST_MS,
 );

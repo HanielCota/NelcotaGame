@@ -4,7 +4,7 @@ import page from "../apps/web/src/app/index.html";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
 import type { Quality } from "../apps/web/src/hud/menu/settings";
 
-const TEST_MS = 60_000;
+const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
 /** Small, because without a graphics card each picture takes long. */
 const WIDTH = 480;
@@ -106,7 +106,7 @@ test(
   async () => {
     await using view = await openGame();
 
-    await view.evaluate(`document.querySelector("#map button").click()`);
+    await view.evaluate(`document.querySelector("[popovertarget=places]").click()`);
     await press(view, ESCAPE);
 
     expect(await view.evaluate(`document.querySelector(":popover-open")`)).toBeNull();

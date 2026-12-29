@@ -7,7 +7,7 @@ import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
 import { openPage, waitUntil } from "./test-page";
 
-const TEST_MS = 40_000;
+const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
 const server = Bun.serve({
   port: 0,

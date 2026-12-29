@@ -48,6 +48,8 @@ apps/
     src/
       main.ts       starts the server
       rooms/        who is in each match, and its loop
+      accounts/     who has an account, their sessions and the database
+      migrations/   the versions of the database, made by drizzle-kit
 packages/
   game/             rules of the game, used by the page and by the server
     src/

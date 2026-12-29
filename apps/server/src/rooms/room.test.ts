@@ -183,13 +183,17 @@ describe("while people gather", () => {
     const [anaPage, biaPage] = [openPage(), openPage()];
 
     enter(room, anaPage);
-    room.receive(enter(room, biaPage), { kind: "ready", isReady: true });
+
+    const bia = enter(room, biaPage);
+
+    room.receive(bia, { kind: "rename", nickname: "Bia" });
+    room.receive(bia, { kind: "ready", isReady: true });
     advance(room, 1);
 
     const seen = {
       seats: [
-        { id: "player-1", isHost: true, isReady: false, isAway: false },
-        { id: "player-2", isHost: false, isReady: true, isAway: false },
+        { id: "player-1", nickname: null, isHost: true, isReady: false, isAway: false },
+        { id: "player-2", nickname: "Bia", isHost: false, isReady: true, isAway: false },
         null,
         null,
       ],

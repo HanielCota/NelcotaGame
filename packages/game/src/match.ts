@@ -1,6 +1,7 @@
 import { Fight, type Surroundings } from "./fight";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
+import type { Phase } from "./phase";
 import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import { isFallen } from "./players/health";
@@ -25,8 +26,9 @@ export interface Match {
   readSurroundings: () => Surroundings;
 }
 
-export function createMatch(): Match {
-  const fight = new Fight();
+/** It starts in the first phase, unless who holds it wants to begin farther. */
+export function createMatch(phase: Phase = 1): Match {
+  const fight = new Fight(phase);
 
   function requirePlayer(id: string): Player {
     const player = fight.players.get(id);
@@ -67,9 +69,9 @@ export function createMatch(): Match {
     findPlayer: (id) => fight.players.get(id),
     findBody: (id) => fight.readBody(id),
     readSurroundings() {
-      const { dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } = fight;
+      const { phase: now, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } = fight;
 
-      return { dummies, enemies, whirlwinds, fallingSwords, defeatedBosses };
+      return { phase: now, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses };
     },
   };
 }

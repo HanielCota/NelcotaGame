@@ -47,7 +47,11 @@ function createLink(socket: Socket): Link {
 }
 
 /** Finds the room and the place that somebody asked for, or tells why there is none. */
-function join(rooms: Rooms, link: Link, { room: code, ticket, place }: JoinMessage): Joined | null {
+function join(
+  rooms: Rooms,
+  link: Link,
+  { room: code, ticket, place, nickname }: JoinMessage,
+): Joined | null {
   const room = code === null ? rooms.open() : rooms.find(code);
 
   if (room === null || room === undefined) {
@@ -63,6 +67,8 @@ function join(rooms: Rooms, link: Link, { room: code, ticket, place }: JoinMessa
 
     return null;
   }
+
+  seat.nickname = nickname; // who comes back may have changed it while the connection was down
 
   return { room, seat };
 }

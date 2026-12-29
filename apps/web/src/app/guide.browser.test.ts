@@ -3,7 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import page from "./index.html";
 import { openPage, waitUntil } from "./test-page";
 
-const TEST_MS = 60_000;
+const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
 const server = Bun.serve({
   port: 0,
@@ -50,10 +50,10 @@ test(
 
     await play(view);
 
-    expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
+    expect(await view.evaluate(NEWS)).toBe("Fase 1: Campina do Orvalho");
     expect(await view.evaluate(NEXT)).toMatch(/^Rainha Maturi, perto da Lagoa: \d+ m$/);
     expect(await view.evaluate(`document.getElementById("way").hidden`)).toBe(false);
-    expect(await view.evaluate(`document.querySelectorAll("#bosses li").length`)).toBe(4);
+    expect(await view.evaluate(`document.querySelectorAll("#bosses li").length`)).toBe(5);
     expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 1 de 6");
     expect(await view.evaluate(SHOWN)).toBe("step-walk");
 
@@ -85,7 +85,7 @@ test(
     await play(view);
 
     expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
-    expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
+    expect(await view.evaluate(NEWS)).toBe("Fase 1: Campina do Orvalho");
   },
   TEST_MS,
 );

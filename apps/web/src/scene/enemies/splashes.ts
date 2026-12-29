@@ -2,7 +2,7 @@ import type { MatchEvent } from "@nelcota/game";
 
 import { BURSTS } from "../effects/burst-kinds";
 import type { Burst } from "../effects/bursts";
-import { isMiniBoss, type ModelName, modelOf, sizeOf } from "./enemy-looks";
+import { isBoss, type ModelName, modelOf, sizeOf } from "./enemy-looks";
 import type { ShownEnemy } from "./stance";
 
 /** Pieces that fly from the place of an event. */
@@ -38,7 +38,7 @@ function splashesOfBlast({ kind }: ShownEnemy): Splash[] {
   const model = modelOf(kind);
 
   // Many nuts of the queen fall at once, and so much dust would hide the next marks.
-  return isMiniBoss(kind) && model === "cashew" ? [...BLASTS[model], ...QUAKE] : BLASTS[model];
+  return isBoss(kind) && model === "cashew" ? [...BLASTS[model], ...QUAKE] : BLASTS[model];
 }
 
 /** What flies when something happens to an enemy, or because of it. */
@@ -62,7 +62,7 @@ export function splashesOf(event: MatchEvent, enemy: ShownEnemy): Splash[] {
         { burst: juice, height: middle },
         { burst: BURSTS.shell, height: middle },
         { burst: BURSTS.manyLeaves, height: middle },
-        ...(isMiniBoss(enemy.kind) ? QUAKE : []),
+        ...(isBoss(enemy.kind) ? QUAKE : []),
       ];
     default:
       return [];
