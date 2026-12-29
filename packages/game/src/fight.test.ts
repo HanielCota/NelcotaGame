@@ -32,9 +32,16 @@ function standBy(dummy: { x: number; z: number }, meters: number, power = 0): Fi
 /** Somebody in the open field, with one enemy on its feet to the south. */
 function meet(kind: EnemyKind, meters: number, place: GroundPoint = PLACES.stoneCircle): Fight {
   const home = pointAhead(place, 0, meters);
-  const fruit = hangEnemy({ id: "enemy", kind, home, perch: { ...home, height: 2 }, heading: 0 });
+  const fruit = hangEnemy({
+    id: "enemy",
+    kind,
+    phase: 1,
+    home,
+    perch: { ...home, height: 2 },
+    heading: 0,
+  });
   const enemy: Enemy = { ...fruit, height: 0, action: { kind: "chase", steps: 0 } };
-  const fight = new Fight(new Horde([enemy]));
+  const fight = new Fight(1, new Horde([enemy]));
 
   fight.place("ana", { ...placePlayer(place), heading: 0 });
 
@@ -376,7 +383,7 @@ test("a guard turns to the blow that lands first", () => {
     ...near,
     action: { kind: "windup", steps: stepsIn(windupSeconds), target, left: 0 },
   };
-  const fight = new Fight(new Horde([early, late]));
+  const fight = new Fight(1, new Horde([early, late]));
 
   fight.place("ana", { ...placePlayer(target), heading: 2 });
   run(fight, flightSeconds - 0.3);
@@ -453,7 +460,7 @@ function defeat(kind: EnemyKind, count = 1): Fight {
     id: `enemy-${index}`,
     health: 1,
   }));
-  const fight = new Fight(new Horde(enemies));
+  const fight = new Fight(1, new Horde(enemies));
 
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
   fight.wish("ana", ask("swing", { target: enemy }));
@@ -487,7 +494,7 @@ test("the defeat of the king counts too", () => {
 
 test("the king comes only after the last of the four mini bosses", () => {
   const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
-  const fight = new Fight(new Horde([enemy, hideKing()]));
+  const fight = new Fight(1, new Horde([enemy, hideKing(1)]));
 
   fight.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });

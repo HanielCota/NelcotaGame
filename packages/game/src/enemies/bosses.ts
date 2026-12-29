@@ -1,5 +1,6 @@
 import type { GroundPoint } from "../geometry/shapes";
 import { STONE_CIRCLE } from "../map/places";
+import type { Phase } from "../phase";
 import { type BossKind, type Enemy, type EnemyKind, hangEnemy, type MiniBossKind } from "./enemy";
 
 /**
@@ -40,13 +41,14 @@ export function findBoss(kind: EnemyKind): BossKind | null {
 }
 
 /** One of each, already on its feet. */
-export function placeMiniBosses(): Enemy[] {
+export function placeMiniBosses(phase: Phase): Enemy[] {
   return MINI_BOSSES.map((kind, index) => {
     const home = MINI_BOSS_SPOTS[kind];
 
     return hangEnemy({
       id: `mini-boss-${index}`,
       kind,
+      phase,
       perch: { ...home, height: 0 },
       home,
       heading: 0,
@@ -55,10 +57,11 @@ export function placeMiniBosses(): Enemy[] {
 }
 
 /** The king, who hangs from his branch until somebody enters the stone circle. */
-export function hangKing(): Enemy {
+export function hangKing(phase: Phase): Enemy {
   return hangEnemy({
     id: "king-0",
     kind: "kingCashew",
+    phase,
     perch: KING_PERCH,
     home: KING_SPOT,
     heading: 0,
@@ -66,6 +69,6 @@ export function hangKing(): Enemy {
 }
 
 /** Before the last fight he is nowhere to be seen. */
-export function hideKing(): Enemy {
-  return { ...hangKing(), action: { kind: "gone", steps: 0 } };
+export function hideKing(phase: Phase): Enemy {
+  return { ...hangKing(phase), action: { kind: "gone", steps: 0 } };
 }

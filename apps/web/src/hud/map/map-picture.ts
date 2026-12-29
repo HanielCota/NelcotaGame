@@ -5,6 +5,7 @@ import {
   HOUSE,
   MAP_RADIUS,
   ORCHARD_TREES,
+  type Phase,
   PINK_IPES,
   type Placement,
   STONE_CIRCLE,
@@ -140,7 +141,7 @@ function paintHouse(brush: CanvasRenderingContext2D): void {
 }
 
 /** The whole map from above, painted once from the same ground that stops the feet. */
-export function paintMap(): HTMLCanvasElement {
+function paintMap(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
 
   canvas.width = SIDE;
@@ -170,4 +171,43 @@ export function paintMap(): HTMLCanvasElement {
   paintHouse(brush);
 
   return canvas;
+}
+
+/** The light of each phase over the same paper. */
+const WASHES: Readonly<Record<Phase, { color: string; way: GlobalCompositeOperation } | null>> = {
+  1: null,
+  2: { color: "rgb(222 130 48 / 62%)", way: "color" },
+  3: { color: "rgb(52 122 168 / 65%)", way: "color" },
+};
+
+export interface MapPicture {
+  readonly canvas: HTMLCanvasElement;
+  /** The colors of a phase. */
+  paint: (phase: Phase) => void;
+}
+
+export function createMapPicture(): MapPicture {
+  const plain = paintMap();
+  const canvas = document.createElement("canvas");
+
+  canvas.width = SIDE;
+  canvas.height = SIDE;
+
+  const brush = openBrush(canvas);
+
+  return {
+    canvas,
+    paint(phase) {
+      const wash = WASHES[phase];
+
+      brush.globalCompositeOperation = "source-over";
+      brush.drawImage(plain, 0, 0);
+
+      if (wash !== null) {
+        brush.globalCompositeOperation = wash.way;
+        brush.fillStyle = wash.color;
+        brush.fillRect(0, 0, SIDE, SIDE);
+      }
+    },
+  };
 }

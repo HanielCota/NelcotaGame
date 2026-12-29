@@ -6,7 +6,7 @@ The rules and checks come from Nelcota Infrastructure. For now, the page shows t
 
 ## The goal
 
-A match is won when the four mini bosses are defeated, in any order, and then the Cajuzão. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around the swordswoman and a diamond on the map point to it. After the victory the match goes on, so a new one starts from the waiting room.
+A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and they have more health and hit harder. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around the swordswoman and a diamond on the map point to it. After the victory the match goes on, so a new one starts from the waiting room.
 
 Who opens the game for the first time also learns six steps at the ranch, one at a time: run, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. "Pular dicas" skips the rest, and the browser remembers it.
 

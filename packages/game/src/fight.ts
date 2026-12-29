@@ -13,15 +13,17 @@ import {
 } from "./combat/whirlwind";
 import { findBoss, MINI_BOSSES } from "./enemies/bosses";
 import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
-import { type EnemyDeed, Horde } from "./enemies/horde";
+import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
 import { distanceToArea } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
+import { nextPhase, type Phase, PHASE_REST_SECONDS } from "./phase";
 import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { hasFullPower, placePlayer, type Player } from "./players/player";
+import { stepsIn } from "./time";
 import {
   type Dummy,
   DUMMY_STRIKE,
@@ -36,7 +38,8 @@ export interface Surroundings {
   readonly enemies: readonly Enemy[];
   readonly whirlwinds: readonly Whirlwind[];
   readonly fallingSwords: readonly FallingSword[];
-  /** The goal of the match: each boss counts once for everybody, even after it comes back. */
+  readonly phase: Phase;
+  /** The goal of the phase: each boss counts once for everybody, even after it comes back. */
   readonly defeatedBosses: readonly BossKind[];
 }
 
@@ -70,15 +73,19 @@ function powerFrom(strike: Strike): number {
 export class Fight implements Surroundings {
   readonly players = new Map<string, Player>();
   private readonly wishes = new Map<string, Wish>();
-  private readonly horde: Horde;
+  private horde: Horde;
+  phase: Phase;
   dummies: Dummy[] = placeDummies();
   whirlwinds: Whirlwind[] = [];
   fallingSwords: FallingSword[] = [];
   defeatedBosses: readonly BossKind[] = [];
   private events: MatchEvent[] = [];
   private called = 0;
+  /** Steps since the king of this phase was defeated. */
+  private restedSteps = 0;
 
-  constructor(horde = new Horde()) {
+  constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase))) {
+    this.phase = phase;
     this.horde = horde;
   }
 
@@ -145,6 +152,7 @@ export class Fight implements Surroundings {
     this.moveSkills();
     this.moveDummies();
     this.moveEnemies();
+    this.movePhase();
 
     return this.events;
   }
@@ -283,6 +291,34 @@ export class Fight implements Surroundings {
 
     if (MINI_BOSSES.every((mini) => this.defeatedBosses.includes(mini))) {
       this.horde.callKing();
+    }
+  }
+
+  private movePhase(): void {
+    const next = nextPhase(this.phase);
+
+    if (next === null || !this.defeatedBosses.includes("kingCashew")) {
+      return;
+    }
+
+    this.restedSteps += 1;
+
+    if (this.restedSteps >= stepsIn(PHASE_REST_SECONDS)) {
+      this.startPhase(next);
+    }
+  }
+
+  /** Everybody starts it at the ranch, whole again, even who had fallen. Only the power stays. */
+  private startPhase(phase: Phase): void {
+    this.phase = phase;
+    this.restedSteps = 0;
+    this.horde = new Horde(growEnemies(phase));
+    this.whirlwinds = [];
+    this.fallingSwords = [];
+    this.defeatedBosses = [];
+
+    for (const [id, { power }] of this.players) {
+      this.place(id, { ...this.arrive(id, "ranch"), power });
     }
   }
 

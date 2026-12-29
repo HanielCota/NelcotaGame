@@ -1,6 +1,7 @@
 import type { Foe } from "../combat/foe";
 import { clamp } from "../geometry/blend";
 import { type GroundPoint, pointAhead } from "../geometry/shapes";
+import type { Phase } from "../phase";
 import { STEP_SECONDS, stepsIn } from "../time";
 
 /** The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. */
@@ -158,6 +159,13 @@ export const ENEMIES = {
   },
 } as const satisfies Record<EnemyKind, EnemyTraits>;
 
+/** How many times the numbers above an enemy has in each phase. */
+const STRENGTH = {
+  1: { health: 1, damage: 1 },
+  2: { health: 1.35, damage: 1.15 },
+  3: { health: 1.75, damage: 1.3 },
+} as const satisfies Record<Phase, { health: number; damage: number }>;
+
 /** The other moments of the life of an enemy, in seconds. */
 export const ENEMY_LIFE = {
   /** The fruit opens again on its branch, before it can fall. */
@@ -215,6 +223,8 @@ export interface Perch extends GroundPoint {
 
 export interface Enemy extends Foe {
   readonly kind: EnemyKind;
+  /** The one where it was born, which makes it stronger. */
+  readonly phase: Phase;
   readonly perch: Perch;
   /** Where it falls, and where it comes back to when it gives up. */
   readonly home: GroundPoint;
@@ -238,6 +248,16 @@ export interface Blast extends GroundPoint {
 /** How much of this time is behind, from 0 to 1. */
 export function shareOf({ steps }: Underway, seconds: number): number {
   return clamp((steps * STEP_SECONDS) / seconds, 0, 1);
+}
+
+type Born = Pick<Enemy, "kind" | "phase">;
+
+export function fullHealthOf({ kind, phase }: Born): number {
+  return Math.round(ENEMIES[kind].health * STRENGTH[phase].health);
+}
+
+export function damageOf({ kind, phase }: Born): number {
+  return Math.round(ENEMIES[kind].damage * STRENGTH[phase].damage);
 }
 
 /** How long the mark on the ground warns before the attack of this one leaves. */
@@ -296,15 +316,14 @@ export function hangEnemy(
   enemy: Omit<Enemy, "x" | "z" | "height" | "health" | "push" | "isAngry" | "action" | "radius">,
 ): Enemy {
   const { x, z, height } = enemy.perch;
-  const { health, radius } = ENEMIES[enemy.kind];
 
   return {
     ...enemy,
     x,
     z,
     height,
-    radius,
-    health,
+    radius: ENEMIES[enemy.kind].radius,
+    health: fullHealthOf(enemy),
     push: { x: 0, z: 0 },
     isAngry: false,
     action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },

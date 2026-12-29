@@ -47,6 +47,7 @@ export interface ShownMatch {
   enemies: (Enemy & { actionSeconds: number })[];
   whirlwinds: (Whirlwind & { seconds: number })[];
   fallingSwords: (FallingSword & { seconds: number })[];
+  phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
   events: MatchEvent[];
 }
@@ -172,6 +173,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
       ...sword,
       seconds: secondsAt(sword.steps, lag),
     })),
+    phase: after.phase,
     defeatedBosses: after.defeatedBosses,
   };
 }
