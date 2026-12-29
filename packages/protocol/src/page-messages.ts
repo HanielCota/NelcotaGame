@@ -36,6 +36,7 @@ const placeName = exactly<PlaceName>()(
 
 const command: v.GenericSchema<unknown, Command> = v.strictObject({
   walk: point,
+  isSprinting: v.boolean(),
   target: v.nullable(point),
   wants: listOf(v.picklist(WANTS), WANTS.length),
 });

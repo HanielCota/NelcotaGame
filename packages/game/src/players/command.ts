@@ -10,12 +10,19 @@ export type Want = (typeof WANTS)[number];
 export interface Command {
   /** Where to walk: the length goes from 0, stopped, to 1, running. */
   readonly walk: GroundPoint;
+  /** Whoever walks goes faster while this is held. Alone it moves nobody. */
+  readonly isSprinting: boolean;
   /** The point of the ground under the mouse. Null when nothing points. */
   readonly target: GroundPoint | null;
   readonly wants: readonly Want[];
 }
 
-export const STANDING: Command = { walk: { x: 0, z: 0 }, target: null, wants: [] };
+export const STANDING: Command = {
+  walk: { x: 0, z: 0 },
+  isSprinting: false,
+  target: null,
+  wants: [],
+};
 
 /** Nobody runs faster by asking for more, and what is not a number is the same as standing. */
 function cleanWalk({ x, z }: GroundPoint): GroundPoint {
@@ -37,9 +44,10 @@ function cleanTarget(target: GroundPoint | null): GroundPoint | null {
   return isInside ? target : null;
 }
 
-export function cleanCommand({ walk, target, wants }: Command): Command {
+export function cleanCommand({ walk, isSprinting, target, wants }: Command): Command {
   return {
     walk: cleanWalk(walk),
+    isSprinting,
     target: cleanTarget(target),
     wants: WANTS.filter((want) => wants.includes(want)),
   };

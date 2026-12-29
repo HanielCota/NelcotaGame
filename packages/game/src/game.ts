@@ -74,6 +74,6 @@ export { type Body, guessStep, rememberWants } from "./players/body";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/health";
 export { FULL_HEALTH, type Player, placePlayer } from "./players/player";
-export { RUN_METERS_PER_SECOND } from "./players/step-player";
+export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";
 export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

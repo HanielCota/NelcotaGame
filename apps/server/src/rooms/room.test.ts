@@ -394,12 +394,13 @@ describe("what each one sees", () => {
 
     play(room, ...seats);
 
-    advance(room, stepsIn(40), () => {
+    advance(room, stepsIn(60), () => {
       step += 1;
 
       const turn = step / 90;
       const command: Command = {
         walk: { x: Math.sin(turn), z: Math.cos(turn) },
+        isSprinting: step % 200 < 100,
         target: null,
         wants: WANTS.filter((_, index) => step % (40 + index * 7) === 0),
       };

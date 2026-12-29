@@ -73,6 +73,7 @@ function press(event: "keydown" | "keyup", details: string): string {
 
 const WALK = "controls.readWalk()";
 const WANTS = "controls.takeWants()";
+const SPRINTING = "controls.isSprinting()";
 const AIMED = "controls.readAimedSkill()";
 const STILL = { right: 0, down: 0 };
 
@@ -118,6 +119,38 @@ test(
     await view.evaluate(`window.dispatchEvent(new Event("blur"))`);
 
     expect(await view.evaluate(WALK)).toEqual(STILL);
+  },
+  TEST_MS,
+);
+
+test.each(["ShiftLeft", "ShiftRight"])(
+  "%s sprints while it is held, and rolls nobody",
+  async (code) => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "${code}", shiftKey: true`));
+
+    expect(await view.evaluate(SPRINTING)).toBe(true);
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(press("keyup", `code: "${code}"`));
+
+    expect(await view.evaluate(SPRINTING)).toBe(false);
+  },
+  TEST_MS,
+);
+
+test(
+  "leaving the window ends the sprint",
+  async () => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "ShiftLeft", shiftKey: true`));
+    await view.evaluate(`window.dispatchEvent(new Event("blur"))`);
+
+    expect(await view.evaluate(SPRINTING)).toBe(false);
   },
   TEST_MS,
 );

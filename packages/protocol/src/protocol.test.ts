@@ -53,6 +53,7 @@ describe("what a page sends", () => {
   test("fits in a message even with every number and every want at its longest", () => {
     const longest = {
       walk: { x: -0.123_456_789_012_345_67, z: -0.123_456_789_012_345_67 },
+      isSprinting: false,
       target: { x: -99.123_456_789_012_34, z: -99.123_456_789_012_34 },
       wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"],
     };
@@ -64,6 +65,7 @@ describe("what a page sends", () => {
   test.each([
     ["a walk that is not a number", { ...STANDING, walk: { x: null, z: 0 } }],
     ["a walk without a side", { ...STANDING, walk: { x: 1 } }],
+    ["a sprint that is not a yes or a no", { ...STANDING, isSprinting: 1 }],
     ["an absurd target", { ...STANDING, target: { x: 1e300, z: 0 } }],
     ["a want that does not exist", { ...STANDING, wants: ["win"] }],
     ["more than the page may say", { ...STANDING, health: 100 }],

@@ -16,7 +16,6 @@ const WALK_KEYS = new Map<string, Walk>([
 
 const ACTION_KEYS = new Map<string, Want>([
   ["Space", "dodge"],
-  ["ShiftLeft", "dodge"],
   ["KeyK", "dodge"],
   ["KeyJ", "swing"],
   ["Enter", "swing"],
@@ -25,6 +24,8 @@ const ACTION_KEYS = new Map<string, Want>([
   ["KeyR", "skySword"],
   ["KeyE", "parry"],
 ]);
+
+const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 
 /** Who uses these plays with both hands on the keyboard, and the mouse points at nothing. */
 const KEYS_WITHOUT_MOUSE = new Set(["KeyJ", "Enter", "KeyL"]);
@@ -70,8 +71,14 @@ interface KeyActions {
   onMenu: () => void;
 }
 
+/** What the keys that are held say. */
+interface Keys {
+  readWalk: () => Walk;
+  isSprinting: () => boolean;
+}
+
 /** Reads the direction of the keys that are held, and what each key asks for. */
-export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActions): () => Walk {
+export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActions): Keys {
   const held = new Set<string>();
 
   function act(event: KeyboardEvent): void {
@@ -127,7 +134,7 @@ export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActio
     presses.cancelAll();
   });
 
-  return () => {
+  function readWalk(): Walk {
     const pressed = [...held]
       .map((code) => WALK_KEYS.get(code))
       .filter((walk) => walk !== undefined);
@@ -136,5 +143,7 @@ export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActio
       right: pressed.reduce((sum, walk) => sum + walk.right, 0),
       down: pressed.reduce((sum, walk) => sum + walk.down, 0),
     });
-  };
+  }
+
+  return { readWalk, isSprinting: () => SPRINT_KEYS.some((code) => held.has(code)) };
 }

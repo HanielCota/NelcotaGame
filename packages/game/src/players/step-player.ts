@@ -14,6 +14,9 @@ import type { Player, Waits } from "./player";
 
 export const RUN_METERS_PER_SECOND = 5.6;
 
+/** As fast as a whole roll, so rolling in the middle of a sprint does not hold anybody back. */
+export const SPRINT_METERS_PER_SECOND = 8;
+
 // Per second: a fifth of a second is enough to start, to stop or to turn around.
 const SPEED_CHANGE = 16;
 const TURN_CHANGE = 16;
@@ -29,7 +32,7 @@ function turnTo(from: number, to: number, perSecond: number): number {
 
 function walkOf({ heading, speed }: Player, command: Command): Intent {
   const effort = Math.hypot(command.walk.x, command.walk.z);
-  const wanted = effort * RUN_METERS_PER_SECOND;
+  const wanted = effort * (command.isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
 
   return {
     heading: turnTo(heading, walkHeading(command) ?? heading, TURN_CHANGE),

@@ -12,7 +12,7 @@ import { distanceToArea } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import { arriveAt } from "./players/arrival";
-import { type Body, type Presses, rememberWants, stepBody } from "./players/body";
+import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { hasFullPower, placePlayer, type Player } from "./players/player";
@@ -36,12 +36,11 @@ export interface Surroundings {
 
 /** What somebody wants, and for how many steps each press still counts. */
 interface Wish {
-  readonly walk: Command["walk"];
-  readonly target: Command["target"];
+  readonly held: Held;
   readonly presses: Presses;
 }
 
-const NO_WISH: Wish = { walk: STANDING.walk, target: null, presses: new Map() };
+const NO_WISH: Wish = { held: STANDING, presses: new Map() };
 
 /** The move that began in the last step, or null. */
 function startedMove(action: Action): MoveKind | null {
@@ -82,12 +81,11 @@ export class Fight implements Surroundings {
   }
 
   /** The command must be clean. */
-  wish(id: string, { walk, target, wants }: Command): void {
+  wish(id: string, { wants, ...held }: Command): void {
     const { presses } = this.wishes.get(id) ?? NO_WISH;
 
     this.wishes.set(id, {
-      walk,
-      target,
+      held,
       presses: rememberWants(presses, wants),
     });
   }
@@ -135,7 +133,7 @@ export class Fight implements Surroundings {
   }
 
   private movePlayer(id: string, before: Player): void {
-    const { walk, target, presses } = this.wishes.get(id) ?? NO_WISH;
+    const { held, presses } = this.wishes.get(id) ?? NO_WISH;
 
     if (presses.has("rise") && canRise(before)) {
       this.rise(id);
@@ -144,12 +142,12 @@ export class Fight implements Surroundings {
     }
 
     const foes = this.readFoes();
-    const { player, presses: left } = stepBody({ player: before, presses }, { walk, target }, foes);
+    const { player, presses: left } = stepBody({ player: before, presses }, held, foes);
     const { action, x, z } = player;
     const started = startedMove(action);
 
     this.players.set(id, player);
-    this.wishes.set(id, { walk, target, presses: left });
+    this.wishes.set(id, { held, presses: left });
 
     if (started !== null) {
       this.events.push({ kind: "started", who: id, move: started, x, z });

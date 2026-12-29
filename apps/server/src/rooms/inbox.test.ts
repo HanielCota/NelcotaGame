@@ -23,6 +23,15 @@ describe("the commands of one person", () => {
     expect(inbox).toMatchObject({ done: 2, early: 0 });
   });
 
+  test("who holds the sprint goes on sprinting while the next command is late", () => {
+    const inbox = new Inbox();
+    const sprint: Command = { ...walk(1), isSprinting: true };
+
+    inbox.add([sprint]);
+
+    expect(takeMany(inbox, 2)).toEqual([sprint, sprint]);
+  });
+
   test("before the first one, the person stands and nothing is late", () => {
     const inbox = new Inbox();
 
