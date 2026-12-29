@@ -150,15 +150,16 @@
         </div>
       </section>
       <section id="map" aria-label="Mapa">
-        <span class="ring">
-          <canvas
-            id="minimap"
-            width="288"
-            height="288"
-            role="img"
-            aria-label="Os arredores"
-          ></canvas>
-        </span>
+        <button
+          id="open-map"
+          class="ring"
+          type="button"
+          popovertarget="world-map"
+          aria-label="Abrir o mapa inteiro"
+        >
+          <canvas id="minimap" width="288" height="288"></canvas>
+          <kbd class="for-keys" aria-hidden="true">M</kbd>
+        </button>
         <button type="button" popovertarget="places">
           <span class="for-readers">Viajar. Você está em:</span>
           <span id="here"></span>
@@ -176,6 +177,26 @@
           <a href="#roda-de-pedra">Roda de Pedra</a>
         </nav>
         <button id="friends-button" type="button" popovertarget="friends">Amigos</button>
+      </section>
+      <section id="world-map" popover aria-labelledby="world-map-title">
+        <header>
+          <h2 id="world-map-title">Mapa</h2>
+          <p id="explored"></p>
+          <button
+            type="button"
+            popovertarget="world-map"
+            popovertargetaction="hide"
+            aria-label="Fechar o mapa"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2 2 14 14M14 2 2 14" />
+            </svg>
+          </button>
+        </header>
+        <div class="sheet">
+          <canvas id="whole-map" width="1008" height="1008"></canvas>
+          <ul id="map-names"></ul>
+        </div>
       </section>
       <section id="friends" popover aria-labelledby="friends-title">
         <h2 id="friends-title">Jogar com amigos</h2>
@@ -435,6 +456,11 @@
                 <td>Não tem</td>
               </tr>
               <tr>
+                <th scope="row">Mapa inteiro</th>
+                <td><kbd>M</kbd></td>
+                <td>Não tem</td>
+              </tr>
+              <tr>
                 <th scope="row">Menu</th>
                 <td><kbd>Esc</kbd></td>
                 <td>Não tem</td>
@@ -444,6 +470,7 @@
           <ul class="for-fingers">
             <li><strong>Correr:</strong> segure o chão e arraste.</li>
             <li><strong>Lutar:</strong> use os botões no canto da tela.</li>
+            <li><strong>Mapa inteiro:</strong> toque no mapa.</li>
             <li><strong>Golpe especial:</strong> segure para ver o alcance, e solte para usar.</li>
             <li><strong>Desistir do golpe:</strong> deslize o dedo para fora do botão.</li>
             <li><strong>Parar o furacão:</strong> toque em Furacão de novo.</li>

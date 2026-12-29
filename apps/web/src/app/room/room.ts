@@ -60,6 +60,7 @@ function closeWindow(id: string): void {
 function closeMatchWindows(): void {
   findPart("friends").hidePopover();
   findPart("places").hidePopover();
+  findPart("world-map").hidePopover();
   closeWindow("fallen");
 }
 

@@ -166,7 +166,17 @@ function createInputs(
   const menu = createMenu(() => {
     room.leaveMatch();
   });
-  const controls = listenToControls({ box, stick: findPart("stick"), buttons, onMenu: openMenu });
+  const controls = listenToControls({
+    box,
+    stick: findPart("stick"),
+    buttons,
+    onMenu: openMenu,
+    onMap() {
+      if (room.stage.kind === "playing") {
+        findPart("world-map").togglePopover();
+      }
+    },
+  });
 
   function openMenu(): void {
     controls.letGo();
