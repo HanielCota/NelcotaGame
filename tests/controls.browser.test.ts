@@ -61,6 +61,7 @@ const LISTEN = `void (
     box: ${BOX},
     stick: document.getElementById("stick"),
     onMenu: () => (globalThis.menus = (globalThis.menus ?? 0) + 1),
+    onMap: () => {},
     buttons: Object.fromEntries(
       [...document.querySelectorAll("button")].map((button) => [button.id, button]),
     ),

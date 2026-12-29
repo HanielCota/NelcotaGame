@@ -65,10 +65,14 @@ function leaveOrOpenMenu(event: KeyboardEvent, presses: Presses, onMenu: () => v
   onMenu();
 }
 
+/** Opens the whole map, and closes it. */
+const MAP_KEY = "KeyM";
+
 interface KeyActions {
   /** Somebody plays without the mouse. */
   onKeysAlone: () => void;
   onMenu: () => void;
+  onMap: () => void;
 }
 
 /** What the keys that are held say. */
@@ -78,7 +82,7 @@ interface Keys {
 }
 
 /** Reads the direction of the keys that are held, and what each key asks for. */
-export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActions): Keys {
+export function listenToKeys(presses: Presses, { onKeysAlone, onMenu, onMap }: KeyActions): Keys {
   const held = new Set<string>();
 
   function act(event: KeyboardEvent): void {
@@ -120,6 +124,10 @@ export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActio
 
     if (event.code === MENU_KEY) {
       leaveOrOpenMenu(event, presses, onMenu);
+    }
+
+    if (event.code === MAP_KEY && !event.repeat && !isForThePage(event.code)) {
+      onMap();
     }
 
     held.add(event.code);

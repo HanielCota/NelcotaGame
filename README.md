@@ -54,11 +54,14 @@ To try the same thing here, run `docker build -t nelcota-game .` and `docker run
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
 | Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
+| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
 The mouse aims. Without it, each move turns to who is near.
 
 The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; Esc, a roll or sliding out of the button gives up. The mouse over the button of a skill also shows it.
+
+The whole map starts dark in each match, and clears around where the person of the page walks. It keeps what they saw until the match ends.
 
 ## Menu and settings
 
