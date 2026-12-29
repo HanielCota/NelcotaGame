@@ -7,7 +7,7 @@ import {
   startTestServer,
 } from "../apps/server/src/accounts/test-accounts";
 import page from "../apps/web/src/app/index.html";
-import { waitUntil } from "../apps/web/src/app/wait-until";
+import { openPage, waitUntil } from "../apps/web/src/app/test-page";
 
 const TEST_MS = 90_000;
 
@@ -52,16 +52,12 @@ const EYE = `[
 const FOCUS = "document.activeElement.id";
 
 async function openLobby(): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
-
-  await view.navigate("about:blank");
-  await view.resize(480, 640);
-  await view.cdp("Page.enable");
-  await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: FIND_GAME });
-  await view.navigate(pages.url.href);
-  await waitUntil(view, `!document.getElementById("lobby").hidden`);
-
-  return view;
+  return await openPage(pages.url.href, {
+    width: 480,
+    height: 640,
+    script: FIND_GAME,
+    isReady: `!document.getElementById("lobby").hidden`,
+  });
 }
 
 function click(id: string): string {

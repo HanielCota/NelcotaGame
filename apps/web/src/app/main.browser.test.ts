@@ -13,9 +13,9 @@ import { Vector3 } from "three";
 
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
-import { waitUntil } from "./wait-until";
+import { openPage, waitUntil } from "./test-page";
 
-const TEST_MS = 60_000;
+const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
 /** Small, because without a graphics card each picture takes long. */
 const WIDTH = 480;
@@ -40,19 +40,25 @@ const FAST_CLOCK = `(() => {
   window.requestAnimationFrame = (draw) => ask(() => draw((now += 100)));
 })()`;
 
+/**
+ * The bar empties after over 200 frames, which take more than a minute to paint without a graphics
+ * card. The game and the HUD go on, and only the 3D picture stays empty.
+ */
+const WITHOUT_PICTURE = `for (const draw of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) {
+  WebGL2RenderingContext.prototype[draw] = () => {};
+}`;
+
 const HEALTH = `Number(document.getElementById("health").getAttribute("aria-valuenow"))`;
 const IS_FALLEN = `document.getElementById("fallen").open`;
 
-async function openGame(width: number, height: number): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+async function openGame(width: number, height: number, script = ""): Promise<Bun.WebView> {
+  const view = await openPage(server.url.href, {
+    width,
+    height,
+    script: `${FAST_CLOCK};\n${script}`,
+    isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
+  });
 
-  await view.navigate("about:blank");
-  await view.resize(width, height);
-  await view.cdp("Page.enable");
-  await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: FAST_CLOCK });
-  await view.navigate(server.url.href);
-  await waitUntil(view, `document.querySelector("#game canvas") !== null`);
-  await waitUntil(view, `document.getElementById("status").textContent === ""`);
   await view.evaluate(`document.getElementById("play").click()`);
 
   return view;
@@ -106,7 +112,7 @@ async function fallBesideStriker(view: Bun.WebView): Promise<void> {
 test(
   "the blows empty the bar, and the button of who fell brings everything back",
   async () => {
-    await using view = await openGame(WIDTH, HEIGHT);
+    await using view = await openGame(WIDTH, HEIGHT, WITHOUT_PICTURE);
 
     await waitUntil(view, `${HEALTH} === ${FULL_HEALTH}`);
     await fallBesideStriker(view);

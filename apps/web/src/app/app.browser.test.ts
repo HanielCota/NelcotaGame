@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
 import page from "./index.html";
-import { waitUntil } from "./wait-until";
+import { waitUntil } from "./test-page";
 
 const TEST_MS = 40_000;
 
