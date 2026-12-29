@@ -9,15 +9,21 @@ import {
   type Welcome,
 } from "@nelcota/protocol";
 
-/** Without a word of the server for this long, the connection is gone, even if nobody said so. */
-const SILENCE_MS = 4000;
-const WATCH_MS = 1000;
+/**
+ * After this many looks in a row without a word of the server, the connection is gone, even if nobody
+ * said so. It counts looks and not time: a page that stops for a while, because the computer slept or
+ * the video card was busy, looks only once when it wakes up, and then reads what was waiting.
+ */
+const SILENT_LOOKS = 4;
+const LOOK_MS = 1000;
 
 const FIRST_WAIT_MS = 400;
 const LONGEST_WAIT_MS = 4000;
 const LUCK_SHARE = 0.5; // so a whole room does not knock at the same moment
 
-const BYE = 1000;
+/** The server frees the place of who says goodbye, and keeps the one of who only lost the connection. */
+const GOODBYE = 1000;
+const LOST = 4000;
 
 /** Why a connection is over for good. */
 export type Ending = Refusal | "unreachable" | "lost";
@@ -59,7 +65,7 @@ class RoomConnection implements Connection {
   private hold = new AbortController();
   private retry: Timer | undefined;
   private watch: Timer | undefined;
-  private lastWord = 0;
+  private silentLooks = 0;
   private lostAt: number | null = null;
   private attempt = 0;
 
@@ -78,7 +84,7 @@ class RoomConnection implements Connection {
 
   leave(): void {
     clearTimeout(this.retry);
-    this.drop();
+    this.drop(GOODBYE);
   }
 
   private open(): void {
@@ -86,12 +92,14 @@ class RoomConnection implements Connection {
     const { signal } = this.hold;
 
     this.socket = socket;
-    this.lastWord = Date.now();
+    this.silentLooks = 0;
     this.watch = setInterval(() => {
-      if (Date.now() - this.lastWord > SILENCE_MS) {
+      this.silentLooks += 1;
+
+      if (this.silentLooks >= SILENT_LOOKS) {
         this.lose();
       }
-    }, WATCH_MS);
+    }, LOOK_MS);
 
     socket.addEventListener(
       "open",
@@ -119,14 +127,14 @@ class RoomConnection implements Connection {
   private hear(text: unknown): void {
     const message = typeof text === "string" ? readServerMessage(text) : null;
 
-    this.lastWord = Date.now();
-
+    // One bad message is not worth a place in the room. If all of them are bad, it is a silence.
     if (message === null) {
       console.error("The server said something that this page does not understand.");
-      this.end("lost");
 
       return;
     }
+
+    this.silentLooks = 0;
 
     switch (message.kind) {
       case "welcome":
@@ -149,7 +157,7 @@ class RoomConnection implements Connection {
 
   /** Tries again for as long as the server keeps the place. Who never entered has none. */
   private lose(): void {
-    this.drop();
+    this.drop(LOST);
 
     if (this.join.ticket === null) {
       this.end("unreachable");
@@ -179,11 +187,11 @@ class RoomConnection implements Connection {
     this.listener.onEnd(ending);
   }
 
-  private drop(): void {
+  private drop(code: typeof GOODBYE | typeof LOST): void {
     clearInterval(this.watch);
     this.hold.abort();
     this.hold = new AbortController();
-    this.socket?.close(BYE);
+    this.socket?.close(code);
     this.socket = null;
   }
 }

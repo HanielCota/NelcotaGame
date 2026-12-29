@@ -46,7 +46,7 @@ export class Rooms {
     for (const room of this.rooms.values()) {
       this.advanceRoom(room);
 
-      if (room.isEmpty) {
+      if (room.isOver) {
         this.rooms.delete(room.code);
         log("room ended", { rooms: this.rooms.size });
       }

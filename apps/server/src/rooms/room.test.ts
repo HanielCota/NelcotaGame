@@ -320,8 +320,34 @@ describe("who loses the connection", () => {
     ana.link = null;
     advance(room, stepsIn(AWAY_SECONDS) + 1);
 
-    expect(room.isEmpty).toBe(true);
+    expect(room.isOver).toBe(true);
     expect(room.comeBack(ana.ticket, openPage())).toBeNull();
+  });
+});
+
+describe("who closes the page", () => {
+  test("leaves at once, and the room waits a while for them to open it again", () => {
+    const room = new Room("ABCDEFGH");
+
+    room.closePage(enter(room, openPage()));
+    advance(room, stepsIn(AWAY_SECONDS) - 1);
+
+    expect(room.isOver).toBe(false);
+
+    advance(room, 1);
+
+    expect(room.isOver).toBe(true);
+  });
+
+  test("does not keep the room open for the others who say goodbye", () => {
+    const room = new Room("ABCDEFGH");
+    const bia = enter(room, openPage());
+
+    room.closePage(enter(room, openPage()));
+    advance(room, 1);
+    room.leave(bia);
+
+    expect(room.isOver).toBe(true);
   });
 });
 
