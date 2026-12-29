@@ -233,6 +233,15 @@ test(
     expect(await view.evaluate(WANTS)).toEqual(["whirlwind"]);
     expect(await view.evaluate(AIMED)).toBeNull();
 
+    await view.evaluate(point("pointerdown", `${mouse}, buttons: 2`));
+    await view.evaluate(point("pointermove", `${mouse}, buttons: 3`));
+
+    expect(await view.evaluate(AIMED)).toBeNull();
+
+    await view.evaluate(point("pointerup", `${mouse}, buttons: 0`));
+
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
     await view.evaluate(press("keydown", `code: "KeyJ"`));
 
     expect(await view.evaluate("controls.readAim()")).toBeNull();

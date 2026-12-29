@@ -1,10 +1,11 @@
 import { DoubleSide, MathUtils, Matrix4, type Object3D, Vector3 } from "three";
-import { positionGeometry, positionLocal } from "three/tsl";
+import { attribute, positionGeometry, positionLocal } from "three/tsl";
 import type { MeshToonNodeMaterial } from "three/webgpu";
 
 import { createInstances } from "../drawing/instances";
 import { createOutlines } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
+import { seasonLeaves } from "../drawing/season";
 import { windPush } from "../drawing/wind";
 import { APPLE_COLORS, createApple, createNut, NUT_COLOR } from "./cashew-fruit";
 import { createLeafRosette } from "./leaf-rosette";
@@ -39,7 +40,7 @@ function createLeafMaterial(): MeshToonNodeMaterial {
   const sway = positionGeometry.xz.length().mul(SWAY_METERS);
 
   return createToonPaint({
-    vertexColors: true,
+    colorNode: seasonLeaves(attribute<"vec3">("color", "vec3")),
     side: DoubleSide,
     positionNode: positionLocal.add(windPush(sway, positionLocal)),
   });

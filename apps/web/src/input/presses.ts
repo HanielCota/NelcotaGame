@@ -16,7 +16,8 @@ function toAimedSkill(want: Want): AimedSkill | undefined {
 /**
  * What was asked for since the last picture, by any key, button or finger. The attack repeats while
  * something holds it. A skill that goes to a place is only used when it is released, so holding it
- * shows how far it goes. Everything else happens on the way down.
+ * shows how far it goes, and a new press of the attack gives up on it. Everything else happens on
+ * the way down.
  */
 export class Presses {
   private readonly pressed = new Set<Want>();
@@ -44,11 +45,15 @@ export class Presses {
       return;
     }
 
-    this.press(want); // even when it is released before the next picture
-
     if (want === "swing") {
+      if (this.cancelAim()) {
+        return; // this press only gave up on the skill
+      }
+
       this.holders.add(holder);
     }
+
+    this.press(want); // even when it is released before the next picture
   }
 
   release(holder: string): void {

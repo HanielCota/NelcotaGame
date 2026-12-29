@@ -1,9 +1,10 @@
 import {
-  ENEMIES,
   type Enemy,
   floorHeightAt,
   FULL_HEALTH,
+  fullHealthOf,
   isInReach,
+  type Phase,
   SKY_SWORD,
 } from "@nelcota/game";
 
@@ -13,7 +14,7 @@ import { createTargetPicker } from "../hud/foes/pick-target";
 import { createTargetFrame } from "../hud/foes/target-frame";
 import { createNameTags } from "../hud/friends/name-tags";
 import { createParty } from "../hud/friends/party";
-import { paintMap } from "../hud/map/map-picture";
+import { createMapPicture } from "../hud/map/map-picture";
 import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
 import { createWorldMap } from "../hud/map/world-map";
@@ -66,14 +67,14 @@ function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
 
   return ({ events, enemies, player }) => {
     const wounded = enemies.filter(
-      (enemy) => isInReach(enemy) && enemy.health < ENEMIES[enemy.kind].health,
+      (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
     );
 
     showTarget(pickTarget(events, enemies, player));
     showBars(
-      wounded.map(({ id, kind, health, x, z, height }) => ({
+      wounded.map(({ id, kind, phase, health, x, z, height }) => ({
         id,
-        share: health / ENEMIES[kind].health,
+        share: health / fullHealthOf({ kind, phase }),
         place: placeOnScreen(
           lens,
           { x, y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS, z },
@@ -126,9 +127,10 @@ interface MapParts {
 function createMapParts(): MapParts {
   const places = findPart("places");
   const here = findPart("here");
-  const picture = paintMap();
-  const drawMinimap = createMinimap(findCanvas("minimap"), picture);
-  const worldMap = createWorldMap(findCanvas("whole-map"), picture);
+  const picture = createMapPicture();
+  const drawMinimap = createMinimap(findCanvas("minimap"), picture.canvas);
+  const worldMap = createWorldMap(findCanvas("whole-map"), picture.canvas);
+  let phase: Phase | null = null;
 
   places.addEventListener("click", ({ target }) => {
     if (target instanceof HTMLAnchorElement) {
@@ -137,9 +139,18 @@ function createMapParts(): MapParts {
   });
 
   return {
-    start: worldMap.start,
-    show({ player, enemies, friends }, goal) {
+    start() {
+      phase = null;
+    },
+    show({ phase: now, player, enemies, friends }, goal) {
       const foes = enemies.filter(isInReach);
+
+      // Another scenery, to discover from the beginning.
+      if (now !== phase) {
+        phase = now;
+        picture.paint(now);
+        worldMap.start();
+      }
 
       drawMinimap(player, foes, friends, goal);
       worldMap.show({ player, foes, friends, goal });

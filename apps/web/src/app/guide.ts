@@ -29,10 +29,10 @@ export interface Guide {
 }
 
 /** The next boss to defeat, wherever it is now. Null after the victory. */
-export function findGoal({ defeatedBosses, enemies }: ShownMatch): Enemy | null {
-  const next = findNextBoss(defeatedBosses);
+export function findGoal(match: ShownMatch): Enemy | null {
+  const next = findNextBoss(match);
 
-  return enemies.find(({ kind }) => kind === next) ?? null;
+  return match.enemies.find(({ kind }) => kind === next) ?? null;
 }
 
 /** An arrow on the ground, around who plays, that points to the goal. */
@@ -68,10 +68,10 @@ export function createGuide(me: string, camera: GameCamera): Guide {
 
   return {
     start: goalPanel.start,
-    show({ player, events, defeatedBosses }, goal) {
+    show({ player, events, phase, defeatedBosses }, goal) {
       const meters = goal === null ? 0 : Math.hypot(goal.x - player.x, goal.z - player.z);
 
-      goalPanel.show(defeatedBosses, meters);
+      goalPanel.show({ phase, defeatedBosses }, meters);
       showWay(player, goal);
       showSteps({
         isWalking: player.speed > 0,

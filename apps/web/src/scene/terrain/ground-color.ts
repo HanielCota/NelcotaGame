@@ -2,6 +2,7 @@ import { mix, mx_noise_float, positionWorld, smoothstep, vec2, vec3 } from "thre
 import type { Node } from "three/webgpu";
 
 import { paint } from "../drawing/paint/paint";
+import { seasonMeadow } from "../drawing/season";
 import type { TerrainHere } from "./terrain-mask";
 
 const place = positionWorld.xz;
@@ -45,7 +46,7 @@ function paintGrass({ mud }: Soil): Node<"vec3"> {
   const painted = mix(paint("#78a637"), middle, stroke(patches, -0.22, 0.03));
   const lit = mix(painted, paint("#b3d052"), stroke(smallPatches, 0.42, 0.02).mul(0.6));
 
-  return mix(lit, lit.mul(vec3(0.74, 0.86, 0.8)), mud);
+  return seasonMeadow(mix(lit, lit.mul(vec3(0.74, 0.86, 0.8)), mud));
 }
 
 function paintLeaves(): Node<"vec3"> {

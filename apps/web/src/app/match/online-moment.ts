@@ -4,6 +4,7 @@ import {
   type Enemy,
   isInReach,
   type MatchEvent,
+  type Phase,
   type StrikeKind,
   type Surroundings,
 } from "@nelcota/game";
@@ -20,8 +21,16 @@ export interface OnlineMoment extends World {
   readonly ownEvents: readonly MatchEvent[];
 }
 
-/** The server says only what changed since the start of a match, which is the same for everybody. */
-const START = createMatch().readSurroundings();
+const starts = new Map<Phase, Surroundings>();
+
+/** The server says only what changed since the start of a phase, which is the same for everybody. */
+function startOf(phase: Phase): Surroundings {
+  const start = starts.get(phase) ?? createMatch(phase).readSurroundings();
+
+  starts.set(phase, start);
+
+  return start;
+}
 
 /** They only depend on the body, whatever happened before. */
 const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
@@ -55,6 +64,7 @@ export function foesOf({ dummies, enemies }: Surroundings): (Dummy | Enemy)[] {
 export function openState(state: MatchState, you: string): OnlineMoment {
   const events: MatchEvent[] = [];
   const ownEvents: MatchEvent[] = [];
+  const start = startOf(state.phase);
   let isFromSkill = false;
 
   for (const event of state.events) {
@@ -77,10 +87,11 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     events,
     ownEvents,
     friends: state.friends,
-    dummies: complete(START.dummies, state.dummies),
-    enemies: complete(START.enemies, state.enemies),
+    dummies: complete(start.dummies, state.dummies),
+    enemies: complete(start.enemies, state.enemies),
     whirlwinds: state.whirlwinds.map(claim),
     fallingSwords: state.fallingSwords.map(claim),
+    phase: state.phase,
     defeatedBosses: state.defeatedBosses,
   };
 }

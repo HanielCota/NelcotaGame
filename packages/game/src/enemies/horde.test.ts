@@ -8,7 +8,7 @@ import { isInsideSolid } from "../movement/solids";
 import { placePlayer } from "../players/player";
 import { stepsIn } from "../time";
 import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyKind, hangEnemy } from "./enemy";
-import { type EnemyDeed, Horde } from "./horde";
+import { type EnemyDeed, growEnemies, Horde } from "./horde";
 import { placeEnemies } from "./perches";
 
 /** Open ground, with nothing to bump into. */
@@ -19,6 +19,7 @@ function standing(kind: EnemyKind, more: Partial<Enemy> = {}): Enemy {
   const enemy = hangEnemy({
     id: "enemy-0-0",
     kind,
+    phase: 1,
     perch: { ...FIELD, height: 2 },
     home: FIELD,
     heading: 0,
@@ -42,7 +43,7 @@ function firstOf(horde: Horde): Enemy {
 }
 
 test("every cashew lands on free ground, away from the ranch", () => {
-  const enemies = placeEnemies();
+  const enemies = placeEnemies(1);
 
   expect(enemies.length).toBeGreaterThan(20);
   expect(new Set(enemies.map(({ id }) => id)).size).toBe(enemies.length);
@@ -52,14 +53,14 @@ test("every cashew lands on free ground, away from the ranch", () => {
 });
 
 test("nobody falls from the trees while nobody is near", () => {
-  const horde = new Horde();
+  const horde = new Horde(growEnemies(1));
 
   expect(run(horde, 3, [PLACES.ranch])).toEqual([]);
-  expect(horde.readTargets().filter(({ kind }) => !ENEMIES[kind].isMiniBoss)).toEqual([]);
+  expect(horde.readTargets().filter(({ kind }) => !ENEMIES[kind].isBoss)).toEqual([]);
 });
 
 test("the fruits fall when somebody passes, wake up on the ground and attack", () => {
-  const horde = new Horde();
+  const horde = new Horde(growEnemies(1));
   const first = firstOf(horde);
   const deeds = run(horde, 6, [pointAhead(first.home, 0, 3)]).filter(({ foe }) => foe === first.id);
 
