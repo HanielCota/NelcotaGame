@@ -295,7 +295,7 @@ test(
 
         const parts = [
           ["text", textBox],
-          ...[...document.querySelectorAll("#spots .plate, #spots .invite, #lobby-actions > *, #menu-button, #account-button")]
+          ...[...document.querySelectorAll("#lobby-title, #spots .plate, #spots .invite, #lobby-actions > *, #menu-button, #account-button")]
             .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
         ]
           .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
@@ -315,7 +315,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 10, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 11, over: [], outside: [] });
     }
   },
   TEST_MS,
