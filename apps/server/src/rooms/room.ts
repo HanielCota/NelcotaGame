@@ -31,6 +31,8 @@ export interface Seat {
   readonly ticket: string;
   /** Where this person arrives when the match starts. */
   readonly place: PlaceName;
+  /** Null when this person did not choose one. */
+  nickname: string | null;
   isReady: boolean;
   inbox: Inbox;
   /** Null after the connection was lost. */
@@ -71,6 +73,7 @@ export class Room {
       id,
       ticket: crypto.randomUUID(),
       place,
+      nickname: null,
       isReady: false,
       inbox: new Inbox(),
       link,
@@ -115,6 +118,9 @@ export class Room {
   /** What does not fit the moment is ignored: the page may not know yet that the match started. */
   receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" }>): void {
     switch (message.kind) {
+      case "rename":
+        seat.nickname = message.nickname;
+        break;
       case "ready":
         seat.isReady = message.isReady;
         break;
@@ -229,9 +235,13 @@ export class Room {
       seats: SEAT_IDS.map((id) => {
         const seat = seats.find((one) => one.id === id);
 
-        return seat === undefined
-          ? null
-          : { id, isHost: seat === host, isReady: seat.isReady, isAway: seat.link === null };
+        if (seat === undefined) {
+          return null;
+        }
+
+        const { nickname, isReady, link } = seat;
+
+        return { id, nickname, isHost: seat === host, isReady, isAway: link === null };
       }),
       canStart: this.canStart(),
     };
@@ -253,7 +263,11 @@ export class Room {
   }
 
   private tellEverybody(match: Match): void {
-    const people = [...this.seats.values()].map(({ id, link }) => ({ id, isAway: link === null }));
+    const people = [...this.seats.values()].map(({ id, nickname, link }) => ({
+      id,
+      nickname,
+      isAway: link === null,
+    }));
 
     for (const { id, link, inbox } of this.seats.values()) {
       if (link === null) {

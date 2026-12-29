@@ -14,18 +14,37 @@ export interface Spots {
   place: (points: readonly ScreenPoint[]) => void;
 }
 
-function createSpot(onInvite: () => void): Spot {
+interface SpotActions {
+  onInvite: () => void;
+  /** The person of this page wants another name. */
+  onRename: () => void;
+}
+
+/** It covers the whole plate, because the pencil alone is small for a finger. */
+function createRename(onRename: () => void): HTMLElement {
+  const rename = document.createElement("button");
+
+  rename.className = "rename";
+  rename.type = "button";
+  rename.ariaLabel = "Mudar apelido";
+  rename.addEventListener("click", onRename);
+
+  return rename;
+}
+
+function createSpot({ onInvite, onRename }: SpotActions): Spot {
   const object = document.createElement("li");
   const plate = document.createElement("div");
   const name = document.createElement("p");
   const state = document.createElement("p");
+  const rename = createRename(onRename);
   const invite = document.createElement("button");
   const sign = document.createElement("span");
 
   plate.className = "plate";
   name.className = "title";
   state.className = "state";
-  plate.append(name, state);
+  plate.append(name, state, rename);
   invite.className = "invite";
   invite.type = "button";
   sign.className = "sign";
@@ -48,7 +67,8 @@ function createSpot(onInvite: () => void): Spot {
         return;
       }
 
-      setText(name, nameOfPlayer(waiter.id));
+      rename.hidden = waiter.id !== you;
+      setText(name, nameOfPlayer(waiter));
       setText(state, describeWaiter(waiter, waiter.id === you));
       object.dataset["set"] = String(!waiter.isAway && (waiter.isHost || waiter.isReady));
     },
@@ -56,13 +76,13 @@ function createSpot(onInvite: () => void): Spot {
 }
 
 /** The plate over each person of the room, and a button in each empty place. */
-export function createSpots(list: HTMLElement, onInvite: () => void): Spots {
+export function createSpots(list: HTMLElement, actions: SpotActions): Spots {
   const spots: Spot[] = [];
 
   return {
     show(seats, you) {
       for (const [index, waiter] of seats.entries()) {
-        const spot = spots[index] ?? createSpot(onInvite);
+        const spot = spots[index] ?? createSpot(actions);
 
         if (spots[index] === undefined) {
           spots.push(spot);

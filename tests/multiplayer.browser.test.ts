@@ -75,11 +75,11 @@ async function openRoom(view: Bun.WebView): Promise<string> {
 }
 
 /** A friend without the picture of the game, because each picture takes long here. */
-async function sendFriend(invite: string): Promise<TestPage> {
+async function sendFriend(invite: string, nickname: string | null = null): Promise<TestPage> {
   const friend = new TestPage(game.url);
   const room = new URL(invite).searchParams.get("sala");
 
-  await friend.send({ kind: "join", room, ticket: null, place: "ranch" });
+  await friend.send({ kind: "join", room, ticket: null, place: "ranch", nickname });
   await friend.next("welcome");
 
   return friend;
@@ -285,7 +285,7 @@ test(
     await using view = await openGame();
     const invite = await openRoom(view);
 
-    await using _second = await sendFriend(invite);
+    await using _second = await sendFriend(invite, "WWWWWWWWWWWWWW");
     await using _third = await sendFriend(invite);
 
     await waitUntil(view, `${PLATES}.split("; ").length === 3`);
@@ -364,6 +364,93 @@ test(
 
       expect(problems).toEqual({ isOpen: true, isOutside: false, isCovering: false, isCut: false });
     }
+  },
+  TEST_MS,
+);
+
+const PARTY = `[...document.querySelectorAll("#party li")].map((line) => line.innerText.trim() + "/" + line.querySelector(".role img").alt).join()`;
+
+test(
+  "the nickname that somebody chooses is the one that the friends see, and it stays after a reload",
+  async () => {
+    await using view = await openGame();
+    const invite = await openRoom(view);
+
+    await using bia = await sendFriend(invite, "Bia");
+
+    await waitUntil(view, `${PLATES}.includes("Bia Não pronto")`);
+    await view.evaluate(`document.querySelector("#spots .rename:not([hidden])").click()`);
+    await view.evaluate(`document.getElementById("nickname-input").value = "<Ana>"`);
+    await pressEnter(view, `document.getElementById("nickname-input")`);
+
+    expect(
+      await view.evaluate(`document.getElementById("nickname-problem").textContent`),
+    ).toStartWith("Use letras");
+
+    await view.evaluate(`document.getElementById("nickname-input").value = " Ana  Clara "`);
+    await pressEnter(view, `document.getElementById("nickname-input")`);
+    await waitUntil(view, `${PLATES}.includes("Ana Clara Você, líder")`);
+    await bia.until("waiting", ({ room }) => room.seats[0]?.nickname === "Ana Clara");
+    await bia.send({ kind: "ready", isReady: true });
+    await waitUntil(view, `${PLATES}.includes("Bia Pronto") && ${CAN_PLAY}`);
+    await view.evaluate(click("play"));
+    await waitUntil(view, `${IS_PLAYING} && ${TAGS} === "Bia"`);
+
+    expect(await view.evaluate(NAME)).toBe("Ana Clara");
+    expect(await view.evaluate(PARTY)).toBe("Bia/Espadachim");
+
+    await view.evaluate(click("leave-match"));
+    await view.navigate(pages.url.href);
+    await waitUntil(view, `${PLATES} === "Ana Clara Você, pronto"`);
+  },
+  TEST_MS,
+);
+
+test.each(["void 0", click("skip-steps")])(
+  "in every size, the friends under the map cover nothing and stay in the window, after: %s",
+  async (prepare) => {
+    await using view = await openGame();
+    const invite = await openRoom(view);
+    const friends = await Promise.all(
+      ["WWWWWWWWWWWWWW", "Bia", "Caio"].map((name) => sendFriend(invite, name)),
+    );
+
+    await Promise.all(friends.map((friend) => friend.send({ kind: "ready", isReady: true })));
+    await waitUntil(view, `${PLATES}.split(" Pronto").length === 4 && ${CAN_PLAY}`);
+    await view.evaluate(click("play"));
+    await waitUntil(view, `document.querySelectorAll("#party li").length === 3`);
+    await view.evaluate(prepare);
+
+    for (const [width, height] of SIZES) {
+      // One size after the other, in the same window.
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      const problems = await view.evaluate(`(() => {
+        document.getElementById("target").hidden = false; // as in a fight
+
+        const lines = [...document.querySelectorAll("#party li")].map((line) => line.getBoundingClientRect());
+        const others = [
+          ...document.querySelectorAll("#hero, #target, #goal, #first-steps, #menu-button, #map > button, #map > .ring, #moves > *"),
+        ].map((part) => [part.id || part.className || part.tagName, part.getBoundingClientRect()]);
+
+        return {
+          size: [innerWidth, innerHeight],
+          over: others
+            .filter(([, other]) => lines.some((line) =>
+              line.left < other.right && line.right > other.left && line.top < other.bottom && line.bottom > other.top,
+            ))
+            .map(([id]) => id),
+          outside: lines.filter(({ left, right, top, bottom }) =>
+            left < 0 || right > innerWidth || top < 0 || bottom > innerHeight,
+          ).length,
+        };
+      })()`);
+
+      expect(problems).toEqual({ size: [width, height], over: [], outside: 0 });
+    }
+
+    await Promise.all(friends.map((friend) => friend[Symbol.asyncDispose]()));
   },
   TEST_MS,
 );

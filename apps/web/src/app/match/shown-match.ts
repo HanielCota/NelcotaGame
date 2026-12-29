@@ -31,6 +31,7 @@ export type ShownPlayer = Look &
 /** Somebody else of the same room. */
 export interface MatchFriend extends Look {
   readonly id: string;
+  readonly nickname: string | null;
   /** Lost the connection, and may still come back. */
   readonly isAway: boolean;
 }

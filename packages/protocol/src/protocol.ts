@@ -13,8 +13,10 @@ export const AWAY_SECONDS = 120;
 export {
   type JoinMessage,
   MAX_COMMANDS,
+  MAX_NICKNAME,
   MAX_PAGE_MESSAGE,
   type PageMessage,
+  readNickname,
   readPageMessage,
   readRoomCode,
   ROOM_ALPHABET,

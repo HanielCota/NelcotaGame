@@ -7,6 +7,7 @@
   top: max(var(--edge), env(safe-area-inset-top));
   right: max(var(--edge), env(safe-area-inset-right));
   display: grid;
+  grid-template-columns: 100%; /* a long name under the map does not push it */
   justify-items: center;
   width: var(--size);
 }

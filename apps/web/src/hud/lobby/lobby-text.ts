@@ -1,9 +1,8 @@
-import { nameOfPlayer } from "../friends/friend-names";
+import { type Named, nameOfPlayer } from "../friends/friend-names";
 import { RETURNING } from "../friends/friends-panel";
 
 /** Somebody who waits for the match in the room. */
-export interface Waiter {
-  readonly id: string;
+export interface Waiter extends Named {
   readonly isHost: boolean;
   readonly isReady: boolean;
   readonly isAway: boolean;
@@ -12,7 +11,7 @@ export interface Waiter {
 /** What the screen shows before a match. */
 export type LobbyStatus =
   /** Without a room, sometimes because one closed or did not open. */
-  | { kind: "alone"; problem: string | null }
+  | { kind: "alone"; problem: string | null; nickname: string | null }
   | { kind: "opening" }
   /** The connection fell. */
   | { kind: "returning" }
@@ -38,7 +37,7 @@ function describeMissing(seats: readonly (Waiter | null)[]): string {
 
   // The plates already tell who they are, and three names do not fit in a phone.
   return missing.length === 1 && first !== undefined
-    ? `Esperando ${nameOfPlayer(first.id)}.`
+    ? `Esperando ${nameOfPlayer(first)}.`
     : `Esperando ${missing.length} amigos.`;
 }
 
