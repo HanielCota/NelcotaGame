@@ -17,9 +17,6 @@ import { openPage, waitUntil } from "./test-page";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
-/** The bar empties after nine blows, which take over 200 pictures even with the fast clock. */
-const FALL_MS = 60_000;
-
 /** Small, because without a graphics card each picture takes long. */
 const WIDTH = 480;
 const HEIGHT = 270;
@@ -43,14 +40,22 @@ const FAST_CLOCK = `(() => {
   window.requestAnimationFrame = (draw) => ask(() => draw((now += 100)));
 })()`;
 
+/**
+ * The bar empties after over 200 frames, which take more than a minute to paint without a graphics
+ * card. The game and the HUD go on, and only the 3D picture stays empty.
+ */
+const WITHOUT_PICTURE = `for (const draw of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) {
+  WebGL2RenderingContext.prototype[draw] = () => {};
+}`;
+
 const HEALTH = `Number(document.getElementById("health").getAttribute("aria-valuenow"))`;
 const IS_FALLEN = `document.getElementById("fallen").open`;
 
-async function openGame(width: number, height: number): Promise<Bun.WebView> {
+async function openGame(width: number, height: number, script = ""): Promise<Bun.WebView> {
   const view = await openPage(server.url.href, {
     width,
     height,
-    script: FAST_CLOCK,
+    script: `${FAST_CLOCK};\n${script}`,
     isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
   });
 
@@ -101,13 +106,13 @@ async function fallBesideStriker(view: Bun.WebView): Promise<void> {
 
   expect(await view.evaluate(HEALTH)).toBe(FULL_HEALTH - DUMMY_STRIKE.damage);
 
-  await waitUntil(view, IS_FALLEN, Date.now() + FALL_MS);
+  await waitUntil(view, IS_FALLEN);
 }
 
 test(
   "the blows empty the bar, and the button of who fell brings everything back",
   async () => {
-    await using view = await openGame(WIDTH, HEIGHT);
+    await using view = await openGame(WIDTH, HEIGHT, WITHOUT_PICTURE);
 
     await waitUntil(view, `${HEALTH} === ${FULL_HEALTH}`);
     await fallBesideStriker(view);
@@ -119,7 +124,7 @@ test(
 
     expect(await view.evaluate(HEALTH)).toBe(FULL_HEALTH);
   },
-  TEST_MS + FALL_MS,
+  TEST_MS,
 );
 
 test.each([
