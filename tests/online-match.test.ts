@@ -76,10 +76,16 @@ class RemotePage {
       close: () => undefined,
     });
 
+    if (seat === null) {
+      throw new Error("The room is full.");
+    }
+
+    room.receive(seat, { kind: "start" }); // only the first one starts, and the others enter the match
+
     this.tell = (message) => {
       const received = readPageMessage(JSON.stringify(message));
 
-      if (seat === null || received === null || received.kind === "join") {
+      if (received === null || received.kind === "join") {
         throw new Error("The server would refuse this message.");
       }
 

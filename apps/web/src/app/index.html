@@ -10,6 +10,20 @@
   <body>
     <main id="game" aria-label="Campina do Orvalho"></main>
     <p id="status" role="status">Carregando a campina…</p>
+    <section id="lobby" aria-labelledby="lobby-title" hidden>
+      <h1 id="lobby-title">Campina do Orvalho</h1>
+      <p id="lobby-text" role="status"></p>
+      <ul id="spots" aria-label="Quem está na sala"></ul>
+      <div id="lobby-actions">
+        <button id="play" class="main" type="button">Jogar</button>
+        <div id="lobby-invite" class="invite-box" hidden>
+          <label for="lobby-address">Convite</label>
+          <input id="lobby-address" type="text" readonly />
+          <button id="lobby-copy" type="button">Copiar convite</button>
+        </div>
+        <button id="leave-room" type="button" hidden>Sair da sala</button>
+      </div>
+    </section>
     <div id="stick" hidden></div>
     <div id="hud" hidden>
       <div id="foe-bars" aria-hidden="true"></div>
@@ -89,16 +103,15 @@
         </nav>
         <button id="friends-button" type="button" popovertarget="friends">Amigos</button>
       </section>
-      <section id="friends" popover tabindex="-1" aria-labelledby="friends-title">
+      <section id="friends" popover aria-labelledby="friends-title">
         <h2 id="friends-title">Jogar com amigos</h2>
         <p id="friends-text" role="status"></p>
-        <label id="invite" hidden>
-          Convite
+        <div id="invite" class="invite-box" hidden>
+          <label for="invite-address">Convite</label>
           <input id="invite-address" type="text" readonly />
-        </label>
-        <button id="copy-invite" type="button" hidden>Copiar convite</button>
-        <button id="open-room" type="button">Criar sala</button>
-        <button id="leave-room" type="button" hidden>Sair da sala</button>
+          <button id="copy-invite" class="main" type="button">Copiar convite</button>
+        </div>
+        <button id="leave-match" type="button">Voltar para a sala</button>
       </section>
       <p id="hint">
         <span class="for-keys"

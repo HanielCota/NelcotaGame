@@ -34,7 +34,19 @@ const SHAKE_METERS = 0.17;
 const SHAKE_FADE_PER_SECOND = 2.6;
 const SHAKE_SPEEDS = [47, 61] as const; // different, so it never draws a line
 
-/** Follows somebody over the ground, always from the same side. It never turns, only moves away. */
+/** Where the camera stands to look at people who stand still. */
+export interface Portrait {
+  /** The middle of the picture. */
+  readonly look: { readonly x: number; readonly y: number; readonly z: number };
+  /** From the ground up, in radians. */
+  readonly tilt: number;
+  readonly away: number;
+}
+
+/**
+ * Follows somebody over the ground, always from the same side. It never turns, only moves away. The
+ * only exception is a portrait, before the match.
+ */
 export class GameCamera {
   readonly lens = new PerspectiveCamera(VIEW_DEGREES, 1, 1, FAR_METERS);
   /** For who asks the system for less movement. */
@@ -45,12 +57,18 @@ export class GameCamera {
   private readonly way = new Vector3();
   private zoomed = 1;
   private away = METERS_AWAY;
+  private portrait: Portrait | null = null;
   private trembling = 0;
   private seconds = 0;
 
   /** Meters from the camera to what it looks at. */
   get distance(): number {
     return this.away;
+  }
+
+  /** Stands still in front of people, until it follows somebody. */
+  portray(portrait: Portrait): void {
+    this.portrait = portrait;
   }
 
   /** Goes after a point little by little. */
@@ -62,7 +80,7 @@ export class GameCamera {
   goWith(place: GroundPoint): void {
     const meters = Math.hypot(place.x - this.target.x, place.z - this.target.z);
 
-    if (meters > TRIP_METERS) {
+    if (meters > TRIP_METERS || this.portrait !== null) {
       this.jumpTo(place);
 
       return;
@@ -73,6 +91,7 @@ export class GameCamera {
 
   /** Goes to a place at once, without crossing the map. */
   jumpTo(place: GroundPoint): void {
+    this.portrait = null;
     this.follow(place);
     this.shown.copy(this.target);
     this.away = this.wantedDistance();
@@ -109,12 +128,25 @@ export class GameCamera {
   }
 
   update(seconds: number): Vector3 {
+    if (this.portrait !== null) {
+      return this.pose(this.portrait);
+    }
+
     this.shown.x = MathUtils.damp(this.shown.x, this.target.x, FOLLOW_PER_SECOND, seconds);
     this.shown.z = MathUtils.damp(this.shown.z, this.target.z, FOLLOW_PER_SECOND, seconds);
     this.away = MathUtils.damp(this.away, this.wantedDistance(), FOLLOW_PER_SECOND, seconds);
     this.lens.position.copy(TO_CAMERA).multiplyScalar(this.away).add(this.shown);
     this.lens.lookAt(this.shown);
     this.tremble(seconds);
+
+    return this.shown;
+  }
+
+  private pose({ look, tilt, away }: Portrait): Vector3 {
+    this.away = away;
+    this.shown.copy(look);
+    this.lens.position.set(0, Math.sin(tilt), Math.cos(tilt)).multiplyScalar(away).add(this.shown);
+    this.lens.lookAt(this.shown);
 
     return this.shown;
   }

@@ -53,6 +53,7 @@ async function openGame(width: number, height: number): Promise<Bun.WebView> {
   await view.navigate(server.url.href);
   await waitUntil(view, `document.querySelector("#game canvas") !== null`);
   await waitUntil(view, `document.getElementById("status").textContent === ""`);
+  await view.evaluate(`document.getElementById("play").click()`);
 
   return view;
 }

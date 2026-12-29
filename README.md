@@ -6,7 +6,11 @@ The rules and checks come from Nelcota Infrastructure. For now, the page shows t
 
 ## Playing with friends
 
-Alone, the match runs inside the page and needs no server. The plate "Amigos", under the map, opens a room for up to four people and gives an address to invite the others. In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has 30 seconds to come back to the same place.
+The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, and that match runs inside the page, without a server.
+
+"Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room.
+
+In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has 30 seconds to come back to the same place.
 
 The server lives in the same machine as the page, on port 4181. Nothing is published on the internet yet. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 
@@ -23,7 +27,7 @@ The server lives in the same machine as the page, on port 4181. Nothing is publi
 | Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                  |
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
-| Play with friends                   | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
+| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
 The mouse aims. Without it, each move turns to who is near.

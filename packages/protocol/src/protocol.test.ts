@@ -25,6 +25,23 @@ test.each([
   expect(readRoomCode(text)).toBe(code);
 });
 
+describe("the waiting room", () => {
+  const ana = { id: "player-1", isHost: true, isReady: false, isAway: false };
+  const say = (seats: unknown[]): string =>
+    JSON.stringify({ kind: "waiting", room: { seats, canStart: true } });
+
+  test("has every place, even the empty ones", () => {
+    expect(readServerMessage(say([ana, null, null, null]))).not.toBeNull();
+    expect(readServerMessage(say([ana, null, null]))).toBeNull();
+    expect(readServerMessage(say([ana, null, null, null, null]))).toBeNull();
+  });
+
+  test("is refused when a person is not whole", () => {
+    expect(readServerMessage(say([{ ...ana, isReady: "yes" }, null, null, null]))).toBeNull();
+    expect(readServerMessage(say([{ id: "player-1" }, null, null, null]))).toBeNull();
+  });
+});
+
 describe("what a page sends", () => {
   test("has from one to the maximum of commands", () => {
     expect(readPageMessage(play(0))).toBeNull();

@@ -21,11 +21,13 @@ export {
   type Friend,
   type MatchState,
   MAX_PLAYERS,
+  type Person,
   readServerMessage,
   type Refusal,
   type SeenDummy,
   type SeenEnemy,
   type ServerMessage,
   STEPS_PER_STATE,
+  type WaitingRoom,
   type Welcome,
 } from "./server-messages";

@@ -1,0 +1,104 @@
+import { nameOfPlayer } from "../friends/friend-names";
+import { RETURNING } from "../friends/friends-panel";
+
+/** Somebody who waits for the match in the room. */
+export interface Waiter {
+  readonly id: string;
+  readonly isHost: boolean;
+  readonly isReady: boolean;
+  readonly isAway: boolean;
+}
+
+/** What the screen shows before a match. */
+export type LobbyStatus =
+  /** Without a room, sometimes because one closed or did not open. */
+  | { kind: "alone"; problem: string | null }
+  | { kind: "opening" }
+  /** The connection fell. */
+  | { kind: "returning" }
+  | {
+      kind: "waiting";
+      invite: string;
+      you: string;
+      /** One for each place. An empty one is null. */
+      seats: readonly (Waiter | null)[];
+      canStart: boolean;
+    };
+
+function isPresent(seat: Waiter | null): seat is Waiter {
+  return seat !== null;
+}
+
+/** Who has to do something before the match starts. */
+function describeMissing(seats: readonly (Waiter | null)[]): string {
+  const missing = seats
+    .filter(isPresent)
+    .filter(({ isHost, isReady, isAway }) => !isHost && !isReady && !isAway);
+  const [first] = missing;
+
+  // The plates already tell who they are, and three names do not fit in a phone.
+  return missing.length === 1 && first !== undefined
+    ? `Esperando ${nameOfPlayer(first.id)}.`
+    : `Esperando ${missing.length} amigos.`;
+}
+
+/** The line under the title: what happens now, and what everybody waits for. */
+export function describeLobby(status: LobbyStatus, hasCopied: boolean): string {
+  switch (status.kind) {
+    case "alone":
+      return status.problem ?? "Convide até 3 amigos, ou jogue só.";
+    case "opening":
+      return "Entrando na sala…";
+    case "returning":
+      return RETURNING;
+    case "waiting":
+      return describeWaiting(status, hasCopied);
+  }
+}
+
+function describeWaiting(
+  { seats, you, canStart }: Extract<LobbyStatus, { kind: "waiting" }>,
+  hasCopied: boolean,
+): string {
+  const people = seats.filter(isPresent);
+  const me = people.find(({ id }) => id === you);
+
+  if (people.length === 1) {
+    return hasCopied
+      ? "Convite copiado. Mande para os amigos."
+      : "A sala está aberta. Mande o convite para os amigos.";
+  }
+
+  if (me !== undefined && !me.isHost && !me.isReady) {
+    return "Aperte quando estiver pronto.";
+  }
+
+  if (!canStart) {
+    return describeMissing(seats);
+  }
+
+  if (me?.isHost === true) {
+    return "Todos prontos. É só jogar.";
+  }
+
+  return "Esperando o líder começar.";
+}
+
+/** What the plate over somebody says about them. */
+export function describeWaiter(waiter: Waiter, isMe: boolean): string {
+  const role = roleOf(waiter);
+
+  return isMe ? `Você, ${role.toLowerCase()}` : role;
+}
+
+function roleOf({ isHost, isReady, isAway }: Waiter): string {
+  if (isAway) {
+    return "Voltando…";
+  }
+
+  if (isHost) {
+    return "Líder";
+  }
+
+  return isReady ? "Pronto" : "Não pronto";
+}

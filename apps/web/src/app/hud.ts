@@ -137,8 +137,6 @@ export function createHud(
   const showMap = createMapParts();
   const showHint = createHint();
 
-  findPart("hud").hidden = false; // before the first picture there is nothing to show
-
   return (match) => {
     showPlayer(match.player);
     showFoes(match);

@@ -34,7 +34,7 @@ export class TestPage implements AsyncDisposable {
   }
 
   async send(message: unknown): Promise<void> {
-    await this.until(() => this.socket.readyState === WebSocket.OPEN);
+    await this.wait(() => this.socket.readyState === WebSocket.OPEN);
     this.socket.send(typeof message === "string" ? message : JSON.stringify(message));
   }
 
@@ -44,7 +44,7 @@ export class TestPage implements AsyncDisposable {
     const isWanted = (message: ServerMessage): message is Extract<ServerMessage, { kind: Kind }> =>
       message.kind === kind;
 
-    await this.until(() => this.received.some(isWanted));
+    await this.wait(() => this.received.some(isWanted));
 
     const message = this.received.find(isWanted);
 
@@ -55,6 +55,16 @@ export class TestPage implements AsyncDisposable {
     this.received.splice(0, this.received.indexOf(message) + 1);
 
     return message;
+  }
+
+  /** Reads the messages of this kind until one of them is the wanted one. */
+  async until<Kind extends ServerMessage["kind"]>(
+    kind: Kind,
+    isWanted: (message: Extract<ServerMessage, { kind: Kind }>) => boolean,
+  ): Promise<void> {
+    if (!isWanted(await this.next(kind))) {
+      await this.until(kind, isWanted);
+    }
   }
 
   /** Cuts the connection as a network does, without a goodbye. */
@@ -71,7 +81,7 @@ export class TestPage implements AsyncDisposable {
     await this.closed;
   }
 
-  private async until(isDone: () => boolean, deadline = Date.now() + 4000): Promise<void> {
+  private async wait(isDone: () => boolean, deadline = Date.now() + 4000): Promise<void> {
     if (isDone()) {
       return;
     }
@@ -81,6 +91,6 @@ export class TestPage implements AsyncDisposable {
     }
 
     await Bun.sleep(5);
-    await this.until(isDone, deadline);
+    await this.wait(isDone, deadline);
   }
 }
