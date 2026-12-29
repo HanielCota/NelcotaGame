@@ -12,7 +12,13 @@ import { TRAINING_YARD } from "./training-yard";
 
 export const HOUSE = { x: -11.6, z: 30.2, turn: 0.18 } as const satisfies Placement;
 export const BANDSTAND = { x: 20.5, z: 12.4 } as const satisfies Placement;
-export const BRIDGE = { x: 2.4, z: -15.4, y: -0.05, turn: 1.42 } as const satisfies Placement;
+/** Straight to the camera, which never turns: any other turn looks like a crooked bridge. */
+export const BRIDGE = {
+  x: 1.7,
+  z: -15.4,
+  y: -0.05,
+  turn: Math.PI / 2,
+} as const satisfies Placement;
 export const CAMPFIRE = { x: 2.4, z: 38 } as const satisfies Placement;
 
 const TO_THE_RIGHT = Math.PI / 2;
@@ -76,7 +82,7 @@ export const LANDMARKS = {
       { x: -5.8, z: 7.2, turn: TO_THE_RIGHT },
       { x: -17.2, z: 2.6, turn: TO_THE_LEFT },
       { x: 5.6, z: -11.4, turn: TO_THE_LEFT },
-      { x: 3.6, z: -20.4, turn: TO_THE_LEFT },
+      { x: 4.2, z: -20.4, turn: TO_THE_LEFT },
       { x: 18.6, z: -1.8, turn: TO_THE_RIGHT },
       { x: 13.6, z: 23.8, turn: TO_THE_RIGHT },
       { x: -20.6, z: -10, turn: TO_THE_RIGHT },

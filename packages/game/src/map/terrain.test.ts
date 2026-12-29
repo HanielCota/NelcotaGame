@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { spacedPoints } from "../geometry/curve";
 import type { GroundPoint } from "../geometry/shapes";
-import { BANDSTAND, LANDMARKS } from "./landmarks";
+import { seenFrom } from "../movement/floor";
+import { BANDSTAND, BRIDGE, LANDMARKS } from "./landmarks";
 import { MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
 import { distanceToDeck, heightAt, terrainAt } from "./terrain";
 import { TRAILS } from "./trails";
@@ -15,6 +16,11 @@ function hasWoodUnderTheFeet(step: GroundPoint): boolean {
   );
 
   return isOnBridge || distanceToDeck(BOARDWALK, step) < 0 || distanceToDeck(PIER, step) < 0;
+}
+
+/** For a point seen from the bridge: X runs along it, and Z from one rail to the other. */
+function isBetweenTheRails({ x, z }: GroundPoint): boolean {
+  return Math.abs(x) < 3.7 && Math.abs(z) < 2;
 }
 
 /** How many trails somebody crosses when walking around a place. */
@@ -44,6 +50,15 @@ describe("terrain", () => {
       .filter((step) => !hasWoodUnderTheFeet(step));
 
     expect(wet).toEqual([]);
+  });
+
+  test("leads the trail through the middle of the bridge, from one end to the other", () => {
+    const onBridge = steps.map((step) => seenFrom(BRIDGE, step)).filter(isBetweenTheRails);
+    const alongs = onBridge.map(({ x }) => x);
+
+    expect(Math.min(...alongs)).toBeLessThan(-3.3);
+    expect(Math.max(...alongs)).toBeGreaterThan(3.3);
+    expect(Math.max(...onBridge.map(({ z }) => Math.abs(z)))).toBeLessThan(0.25);
   });
 
   test("gives every place at least two ways out", () => {

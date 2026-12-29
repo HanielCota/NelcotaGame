@@ -19,8 +19,10 @@ export const TRAILS: GroundLine[] = [
       [3.5, 13],
       [-3, 5],
       [-2, -5],
-      [2.5, -15],
-      [0.6, -21.5],
+      // Straight over the bridge, from one end to the other.
+      [1.5, -11],
+      [1.7, -19.8],
+      [0.4, -22.6],
       [0, -27],
     ]),
   },
