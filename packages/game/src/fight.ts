@@ -8,8 +8,9 @@ import { callWhirlwind, landWhirlwind, stepWhirlwind, type Whirlwind } from "./c
 import type { Enemy } from "./enemies/enemy";
 import { type EnemyDeed, Horde } from "./enemies/horde";
 import { distanceToArea } from "./geometry/shapes";
-import { PLACES, RANCH } from "./map/places";
+import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
+import { arriveAt } from "./players/arrival";
 import { type Body, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
@@ -97,6 +98,13 @@ export class Fight implements Surroundings {
     return { player, presses: (this.wishes.get(id) ?? NO_WISH).presses };
   }
 
+  /** Somebody who has just arrived in a place, beside who is already there. */
+  arrive(id: string, place: PlaceName): Player {
+    const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
+
+    return placePlayer(arriveAt(place, others));
+  }
+
   /** Puts somebody in the match, or in another place of it, with no wish left. */
   place(id: string, player: Player): void {
     this.players.set(id, player);
@@ -165,7 +173,7 @@ export class Fight implements Surroundings {
 
   /** Who fell starts again at the ranch, as if they had just arrived. */
   private rise(id: string): void {
-    const player = placePlayer(PLACES.ranch);
+    const player = this.arrive(id, "ranch");
     const { x, z } = player;
 
     this.place(id, player);

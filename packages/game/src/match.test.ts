@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
 
-import { PLACES } from "./map/places";
+import { type PlaceName, PLACES } from "./map/places";
 import { createMatch, type Match } from "./match";
+import { BODY_RADIUS } from "./movement/body";
+import { hasFloor } from "./movement/floor";
+import { isInsideSolid } from "./movement/solids";
 import { type Command, STANDING } from "./players/command";
 import { FULL_HEALTH, isDodging, type Player } from "./players/player";
 import { stepsIn } from "./time";
@@ -18,17 +21,52 @@ function requirePlayer(player: Player | undefined): Player {
   return player;
 }
 
+const PLACE_NAMES = [
+  "ranch",
+  "crossroads",
+  "bandstand",
+  "lagoon",
+  "marsh",
+  "quarry",
+  "stoneCircle",
+] as const satisfies readonly PlaceName[];
+
+test.each(PLACE_NAMES)(
+  "four people arrive together at the place %s, side by side and on firm ground",
+  (place) => {
+    const match = createMatch();
+    const ids = ["ana", "bia", "caio", "davi"];
+
+    for (const id of ids) {
+      match.join(id, place);
+    }
+
+    const people = ids.map((id) => requirePlayer(match.findPlayer(id)));
+    const distances = people.flatMap((one, index) =>
+      people.slice(index + 1).map((other) => Math.hypot(one.x - other.x, one.z - other.z)),
+    );
+
+    expect(people[0]).toMatchObject(PLACES[place]);
+    expect(Math.min(...distances)).toBeGreaterThan(1);
+    expect(people.every(hasFloor)).toBe(true);
+    expect(people.some((person) => isInsideSolid(person, BODY_RADIUS))).toBe(false);
+  },
+);
+
 test("each command moves only who gave it", () => {
   const match = createMatch();
 
   match.join("ana", "ranch");
   match.join("bia", "ranch");
+
+  const { x, z } = requirePlayer(match.findPlayer("bia"));
+
   match.command("ana", EAST);
   match.step();
   match.step();
 
   expect(requirePlayer(match.findPlayer("ana")).x).toBeGreaterThan(PLACES.ranch.x);
-  expect(requirePlayer(match.findPlayer("bia")).x).toBe(PLACES.ranch.x);
+  expect(match.findPlayer("bia")).toMatchObject({ x, z });
 });
 
 test("the same commands always give the same match", () => {

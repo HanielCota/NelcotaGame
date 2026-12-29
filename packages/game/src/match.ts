@@ -1,10 +1,10 @@
 import { Fight, type Surroundings } from "./fight";
-import { type PlaceName, PLACES } from "./map/places";
+import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import { isFallen } from "./players/health";
-import { placePlayer, type Player } from "./players/player";
+import type { Player } from "./players/player";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
 export interface Match {
@@ -44,7 +44,7 @@ export function createMatch(): Match {
         throw new Error(`"${id}" is already in this match.`);
       }
 
-      fight.place(id, placePlayer(PLACES[place]));
+      fight.place(id, fight.arrive(id, place));
     },
     leave(id) {
       fight.remove(id);
@@ -57,7 +57,7 @@ export function createMatch(): Match {
         return;
       }
 
-      fight.place(id, { ...placePlayer(PLACES[place]), health, breathlessSteps });
+      fight.place(id, { ...fight.arrive(id, place), health, breathlessSteps });
     },
     command(id, command) {
       requirePlayer(id);
