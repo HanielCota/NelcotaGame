@@ -8,10 +8,10 @@ import { paint } from "../../drawing/paint/paint";
 import { createGroundCloth } from "./ground-cloth";
 
 const SLICES = 120;
-const DASHES = 48;
+const DASHES = 64;
 
 /** The band has a dark line on each side of the light one. */
-const BAND_METERS = 0.24;
+const BAND_METERS = 0.2;
 const LIGHT_SHARE = 0.5;
 
 export interface ReachLimit {
