@@ -3,7 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { startServer } from "../apps/server/src/server";
 import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
-import { waitUntil } from "../apps/web/src/app/wait-until";
+import { openPage, waitUntil } from "../apps/web/src/app/test-page";
 
 const TEST_MS = 90_000;
 
@@ -51,16 +51,12 @@ const FOCUS = `document.activeElement.id`;
 const INVITE = `document.querySelector("#spots .invite:not([hidden])")`;
 
 async function openGame(address = pages.url.href): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
-
-  await view.navigate("about:blank");
-  await view.resize(480, 640);
-  await view.cdp("Page.enable");
-  await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: FIND_GAME });
-  await view.navigate(address);
-  await waitUntil(view, `${STATUS} === "" && ${IS_GATHERING}`);
-
-  return view;
+  return await openPage(address, {
+    width: 480,
+    height: 640,
+    script: FIND_GAME,
+    isReady: `${STATUS} === "" && ${IS_GATHERING}`,
+  });
 }
 
 function click(id: string): string {

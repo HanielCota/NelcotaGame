@@ -29,6 +29,25 @@ jobs:
 
       - run: bun run verify
 
+  # Drawing 3D without a graphics card is slow, so four machines share the files of these tests.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false # a failure in one part does not hide the ones of the others
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      # A tag can be moved to other code; a commit cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Reads the Bun version from "packageManager" in package.json.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - run: bun ci
+
       # Uses the Chrome that comes with the runner, which has no graphics card. Chrome only draws 3D
       # with the processor when asked to, and Bun has no variable for the arguments of the browser.
       - name: Let Chrome draw 3D without a graphics card
@@ -37,4 +56,4 @@ jobs:
           chmod +x "$RUNNER_TEMP/chrome"
           echo "BUN_CHROME_PATH=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
 
-      - run: bun run verify:browser
+      - run: bun run verify:browser --shard=${{ matrix.part }}/4

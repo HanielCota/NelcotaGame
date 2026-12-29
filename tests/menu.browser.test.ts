@@ -1,7 +1,8 @@
 import { afterAll, expect, test } from "bun:test";
 
 import page from "../apps/web/src/app/index.html";
-import { waitUntil } from "../apps/web/src/app/wait-until";
+import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import type { Quality } from "../apps/web/src/hud/menu/settings";
 
 const TEST_MS = 60_000;
 
@@ -53,19 +54,18 @@ async function drawPictures(view: Bun.WebView): Promise<void> {
   })`);
 }
 
-async function openLobby(width = WIDTH, height = HEIGHT): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+async function openLobby(
+  width: number,
+  height: number,
+  quality: Quality = "light",
+): Promise<Bun.WebView> {
+  const isReady = `!document.getElementById("lobby").hidden`;
 
-  await view.navigate("about:blank");
-  await view.resize(width, height);
-  await view.navigate(server.url.href);
-  await waitUntil(view, `!document.getElementById("lobby").hidden`);
-
-  return view;
+  return await openPage(server.url.href, { width, height, quality, isReady });
 }
 
-async function openGame(width = WIDTH, height = HEIGHT): Promise<Bun.WebView> {
-  const view = await openLobby(width, height);
+async function openGame(quality: Quality = "light"): Promise<Bun.WebView> {
+  const view = await openLobby(WIDTH, HEIGHT, quality);
 
   await view.evaluate(click("play"));
   await waitUntil(view, `document.getElementById("here").textContent !== ""`);
@@ -128,7 +128,7 @@ test(
 test(
   "the settings count at once, work with the keyboard and are still there after a reload",
   async () => {
-    await using view = await openGame();
+    await using view = await openGame("high");
 
     expect(await view.evaluate(PIXELS_PER_PIXEL)).toBeCloseTo(1.5, 1);
 

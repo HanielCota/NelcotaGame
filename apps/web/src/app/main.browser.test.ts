@@ -13,7 +13,7 @@ import { Vector3 } from "three";
 
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
-import { waitUntil } from "./wait-until";
+import { openPage, waitUntil } from "./test-page";
 
 const TEST_MS = 60_000;
 
@@ -44,15 +44,13 @@ const HEALTH = `Number(document.getElementById("health").getAttribute("aria-valu
 const IS_FALLEN = `document.getElementById("fallen").open`;
 
 async function openGame(width: number, height: number): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+  const view = await openPage(server.url.href, {
+    width,
+    height,
+    script: FAST_CLOCK,
+    isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
+  });
 
-  await view.navigate("about:blank");
-  await view.resize(width, height);
-  await view.cdp("Page.enable");
-  await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: FAST_CLOCK });
-  await view.navigate(server.url.href);
-  await waitUntil(view, `document.querySelector("#game canvas") !== null`);
-  await waitUntil(view, `document.getElementById("status").textContent === ""`);
   await view.evaluate(`document.getElementById("play").click()`);
 
   return view;

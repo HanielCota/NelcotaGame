@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 
 import page from "./index.html";
-import { waitUntil } from "./wait-until";
+import { openPage, waitUntil } from "./test-page";
 
 const TEST_MS = 60_000;
 
@@ -22,18 +22,15 @@ const STEPS_HIDDEN = `document.getElementById("first-steps").hidden`;
 const NEWS = `document.getElementById("news").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
 
-async function openMatch(view: Bun.WebView, width: number, height: number): Promise<void> {
-  await view.navigate("about:blank"); // the size can only change after the first page
-  await view.resize(width, height);
-  await view.navigate(server.url.href);
-  await waitUntil(view, `document.querySelector("#game canvas") !== null`);
-  await waitUntil(view, `document.getElementById("status").textContent === ""`);
+const IS_READY = `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`;
+
+async function play(view: Bun.WebView): Promise<void> {
   await view.evaluate(`document.getElementById("play").click()`);
   await waitUntil(view, `${NEXT} !== ""`);
 }
 
-function openView(): Bun.WebView {
-  return new Bun.WebView({ backend: { type: "chrome", url: false } });
+async function openGame(): Promise<Bun.WebView> {
+  return await openPage(server.url.href, { width: 480, height: 270, isReady: IS_READY });
 }
 
 async function hold(view: Bun.WebView, key: { code: string; key: string }): Promise<void> {
@@ -47,11 +44,11 @@ async function release(view: Bun.WebView, key: { code: string; key: string }): P
 test(
   "a new player reads the goal, where to go and one step at a time",
   async () => {
-    await using view = openView();
+    await using view = await openGame();
     const walk = { code: "KeyD", key: "d" };
     const roll = { code: "Space", key: " " };
 
-    await openMatch(view, 480, 270);
+    await play(view);
 
     expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
     expect(await view.evaluate(NEXT)).toMatch(/^Rainha Maturi, perto da Lagoa: \d+ m$/);
@@ -76,14 +73,16 @@ test(
 test(
   "who skips the first steps does not see them again, and still sees the goal",
   async () => {
-    await using view = openView();
+    await using view = await openGame();
 
-    await openMatch(view, 480, 270);
+    await play(view);
     await view.evaluate(`document.getElementById("skip-steps").click()`);
 
     expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
 
-    await openMatch(view, 480, 270);
+    await view.navigate(server.url.href);
+    await waitUntil(view, IS_READY);
+    await play(view);
 
     expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
     expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
@@ -103,9 +102,9 @@ const SIZES = [
 test(
   "in every size, no step covers another part of the screen or leaves the window",
   async () => {
-    await using view = openView();
+    await using view = await openGame();
 
-    await openMatch(view, 480, 270);
+    await play(view);
 
     for (const [width, height, isTouch] of SIZES) {
       // One size after the other, in the same window.
