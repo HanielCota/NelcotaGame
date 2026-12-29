@@ -85,7 +85,9 @@ The whole map starts dark in each match, and clears around where the person of t
 
 Esc opens the menu, before and during a match. Alone, the match stops while it is open; with friends it goes on, and the menu says so. When a skill is being aimed or a window is open, Esc only closes that. In full screen the browser keeps the Esc to leave it, and leaving it also opens the menu.
 
-The settings are the full screen, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. They stay in the browser of each device. Who asks the system for less movement starts without the shaking.
+In a window at least 700 pixels wide, the settings and the controls open beside the list of the menu. In a narrower one, each page takes the whole menu, and Esc goes back one page. A press outside of the menu closes it.
+
+The settings are the full screen, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the browser of each device. Who asks the system for less movement starts without the shaking.
 
 ## Commands
 

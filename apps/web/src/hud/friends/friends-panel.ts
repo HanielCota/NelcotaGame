@@ -33,7 +33,7 @@ function describeButton(company: Company): string {
 /** The window of the match where people invite friends, or leave to the room. */
 export function createFriendsPanel(onLeave: () => void): (company: Company) => void {
   const panel = findPart("friends");
-  const button = findPart("friends-button");
+  const count = findPart("friends-count");
   const text = findPart("friends-text");
   const leave = findPart("leave-match");
   const invite = createInvite({ box: "invite", address: "invite-address", copy: "copy-invite" });
@@ -45,7 +45,7 @@ export function createFriendsPanel(onLeave: () => void): (company: Company) => v
 
   return (company) => {
     setText(text, describe(company));
-    setText(button, describeButton(company));
+    setText(count, describeButton(company));
     setText(leave, company.kind === "alone" ? "Voltar para a sala" : "Sair da partida");
     invite.show(company.kind === "together" ? company.invite : null);
   };

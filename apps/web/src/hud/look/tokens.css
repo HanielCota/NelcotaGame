@@ -1,0 +1,22 @@
+/* The look of a cordel booklet, from the first Caju Bravo: cream paper, dark ink and one red. */
+:root {
+  --ink: #33201a;
+  --ink-soft: #6a4a3c;
+  --line: rgb(51 32 26 / 20%); /* between things of the same window */
+  --paper: #fdf0d3;
+  --paper-shade: #f2dfb6;
+  --light: #fffaf0;
+  --red: #bf3220;
+  --red-light: #dd5c43;
+  --red-dark: #a3291a;
+  --green: #3f7a1c;
+  --gold: #ffc23d;
+  --wood: #57392d; /* the empty part of a bar */
+  --edge: 12px; /* from the window to the HUD */
+  --radius: 20px;
+  --radius-piece: 12px;
+  --display: "Caprasimo", Georgia, serif;
+  --font: "Cabin Variable", system-ui, sans-serif;
+
+  color-scheme: light;
+}

@@ -28,7 +28,7 @@
 
 /* Only the next one has the gold frame of the map. */
 #bosses li:not([data-next]) {
-  background: linear-gradient(135deg, #a58a6d 50%, #7c6049 50%);
+  background: #a58a6d;
 }
 
 #bosses [data-state="defeated"] img {
@@ -43,6 +43,10 @@
   border: solid var(--light);
   border-width: 0 5px 5px 0;
   rotate: 45deg;
+}
+
+#goal .title {
+  font-size: 1.1875rem;
 }
 
 #goal-next {
@@ -63,7 +67,7 @@
   display: block;
   margin: -30px;
   overflow: visible;
-  fill: #ffd34d; /* the same of its mark on the map */
+  fill: var(--gold); /* the same of its mark on the map */
   stroke: var(--ink);
   stroke-linejoin: round;
   stroke-width: 3.5;
@@ -77,15 +81,23 @@
 #news {
   position: absolute;
   inset: 22% 16px auto;
+  z-index: 1; /* for a moment, more important than anything under it */
   margin: 0;
   text-align: center;
 }
 
 #news span {
   display: inline-block;
-  font-size: 1.875rem;
-  line-height: 1.2;
-  -webkit-text-stroke-width: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px 32px 18px;
+  border-radius: 16px;
+  outline: 2px solid var(--ink);
+  outline-offset: -7px;
+  background: var(--paper);
+  color: var(--red);
+  font: 400 1.75rem/1.15 var(--display);
+  text-wrap: balance;
   animation: news 4.5s ease-out forwards;
 }
 
@@ -120,25 +132,40 @@
 }
 
 #first-steps {
+  --share: 0;
+
   position: absolute;
   bottom: 150px;
   left: 50%;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  width: min(480px, 100% - 2 * var(--edge));
+  width: min(500px, 100% - 2 * var(--edge));
   box-sizing: border-box;
-  padding: 2px 16px 12px;
-  border: 3px solid var(--ink);
-  border-radius: 14px;
+  padding: 8px 24px 20px;
+  border-radius: 16px;
+  outline: 2px solid var(--ink);
+  outline-offset: -7px;
   background: var(--paper);
   color: var(--ink);
   translate: -50%;
 }
 
+/* How many of the steps came. */
+#first-steps::after {
+  content: "";
+  grid-row: 2;
+  grid-column: 1 / -1;
+  height: 6px;
+  margin-bottom: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--red) calc(var(--share) * 100%), var(--paper-shade) 0);
+}
+
 #step-count {
   margin: 0;
-  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -154,11 +181,7 @@
 }
 
 #steps kbd {
-  padding: 0 6px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--light);
-  font: inherit;
+  vertical-align: middle;
 }
 
 #skip-steps {
@@ -170,6 +193,7 @@
   font-size: 0.9375rem;
   font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 #hud #skip-steps:focus-visible {
@@ -193,6 +217,10 @@
   #goal .title,
   #goal-next {
     font-size: 0.9375rem;
+  }
+
+  #goal .title {
+    white-space: normal;
   }
 
   #bosses {
@@ -220,7 +248,24 @@
   }
 
   #news span {
-    font-size: 1.375rem;
+    padding: 12px 22px 14px;
+    font-size: 1.25rem;
+  }
+}
+
+/* Shorter, so the friends under the map keep their place. */
+@media (max-width: 640px) {
+  #first-steps {
+    padding: 4px 20px 14px;
+  }
+
+  #first-steps::after {
+    margin-bottom: 6px;
+  }
+
+  #steps p {
+    font-size: 1rem;
+    line-height: 1.35;
   }
 }
 
@@ -244,7 +289,21 @@
   }
 
   #news span {
-    font-size: 1.375rem;
+    padding: 12px 22px 14px;
+    font-size: 1.25rem;
+  }
+}
+
+/* The button of the menu is beside the map. Without room for it, it takes the corner of the steps. */
+@media (max-height: 480px) and (min-width: 800px) {
+  #first-steps {
+    right: 184px;
+  }
+}
+
+@media (max-height: 480px) and (max-width: 799px) {
+  #skip-steps {
+    margin-right: 40px;
   }
 }
 
@@ -253,7 +312,7 @@
   #first-steps {
     top: calc(max(var(--edge), env(safe-area-inset-top)) + 164px);
     bottom: auto;
-    padding-bottom: 8px;
+    padding-bottom: 14px;
   }
 
   #steps p {

@@ -44,11 +44,11 @@
   inset: 4px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(45 28 17 / 74%) 0);
+  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(51 32 26 / 78%) 0);
 }
 
 .skill[data-ready="false"] .ring {
-  background: linear-gradient(135deg, #a58a6d 50%, #7c6049 50%);
+  background: #a58a6d;
 }
 
 .missing {
@@ -61,18 +61,8 @@
 .skill kbd {
   position: relative;
   z-index: 1;
-  display: grid;
-  place-items: center;
   min-width: 28px;
-  height: 26px;
-  box-sizing: border-box;
-  margin-top: -11px;
-  padding: 0 7px;
-  border: 3px solid var(--ink);
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 700 0.9375rem/1 var(--font);
+  margin-top: -12px;
 }
 
 .skill .mouse {
@@ -97,7 +87,7 @@
 }
 
 .mouse .side {
-  fill: #d2553b;
+  fill: var(--red-light);
 }
 
 .name {
@@ -109,7 +99,7 @@
 /* A finger leaves the hover behind it. */
 @media (hover: hover) {
   .skill:hover .ring {
-    background: linear-gradient(135deg, var(--light) 50%, var(--gold) 50%);
+    background: var(--light);
   }
 }
 

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/baloo-2": "6.0.0",
+    "@fontsource-variable/cabin": "6.0.0",
     "@fontsource/caprasimo": "6.0.0",
     "@nelcota/game": "workspace:*",
     "@nelcota/protocol": "workspace:*",

@@ -1,24 +1,20 @@
-/* The menu of the Esc key: a sign of the ranch over a sheet of paper. */
+/* The menu of the Esc key, with the settings and the controls beside its list. */
 
 #menu-button {
   position: absolute;
   top: max(var(--edge), env(safe-area-inset-top));
   right: max(var(--edge), env(safe-area-inset-right));
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+  background: var(--paper);
 }
 
-#menu-button .ring {
-  width: 48px;
-  height: 48px;
-  padding: 2px;
+#menu-button .icon {
+  width: 26px;
+  height: 26px;
 }
 
 /* Beside the map, in a match. */
 #hud:not([hidden]) ~ #menu-button {
-  right: calc(max(var(--edge), env(safe-area-inset-right)) + 156px);
+  right: calc(max(var(--edge), env(safe-area-inset-right)) + 158px);
 }
 
 /* Nothing to open while the game loads. */
@@ -26,111 +22,59 @@
   display: none;
 }
 
-#menu-button:focus-visible {
-  outline: 3px solid var(--light);
-  outline-offset: 3px;
-}
-
-@media (hover: hover) {
-  #menu-button:hover .ring {
-    background: linear-gradient(135deg, var(--light) 50%, var(--gold) 50%);
-  }
-}
-
-#menu-button:active {
-  translate: 0 3px;
-}
-
 @media (max-width: 640px), (max-height: 480px) {
   #hud:not([hidden]) ~ #menu-button {
-    right: calc(max(var(--edge), env(safe-area-inset-right)) + 112px);
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + 114px);
   }
 }
 
 /* A phone held upright has no room beside the map, only under it. */
 @media (max-width: 560px) {
   #hud:not([hidden]) ~ #menu-button {
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 172px);
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 170px);
     right: calc(max(var(--edge), env(safe-area-inset-right)) + 28px);
   }
 }
 
 #menu {
-  width: min(400px, 100% - 32px);
+  --side: 20px;
+
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(440px, 100% - 24px);
   max-width: none;
-  max-height: 100dvh;
-  box-sizing: border-box;
-  padding: 8px 0;
+  max-height: calc(100dvh - 24px);
+  padding: 20px 0;
   overflow: hidden;
-  border: 0;
-  background: none;
-  color: var(--ink);
 }
 
 #menu[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  justify-items: center;
 }
 
-/* The table of the keys needs more room than the buttons. */
-#menu:has(#menu-controls:not([hidden])) {
-  width: min(560px, 100% - 32px);
+#menu header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 72px 8px var(--side);
 }
 
-#menu::backdrop {
-  background: rgb(59 38 24 / 55%);
+#menu-back {
+  margin-left: -8px;
 }
 
-#menu [hidden] {
-  display: none;
-}
-
-#menu .sign {
-  position: relative;
-  z-index: 1;
-  width: min(372px, 100%);
-  margin-bottom: -34px;
-}
-
-#menu .sign img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Over the empty wood, which starts after the fruits. */
-#menu h2 {
+#menu-cross {
   position: absolute;
-  inset: 22% 14% 18% 20%;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: var(--light);
-  font-size: min(2rem, 8vw); /* the longest title still fits in a small phone */
-  line-height: 1;
-  paint-order: stroke;
-  -webkit-text-stroke: 5px var(--ink);
+  top: 20px;
+  right: 16px;
+  z-index: 2; /* over the title of a page, which stays in place */
 }
 
-#menu .sheet {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 44px 24px 24px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--wood) transparent;
-  scrollbar-width: thin;
-  border: 3px solid var(--ink);
-  border-radius: 20px;
-
-  /* An image, because with a flat color Chrome stops drawing the game around a sheet that scrolls. */
-  background: linear-gradient(var(--paper) 0 0);
-}
-
-#menu-home {
-  display: grid;
-  gap: 14px;
+#menu h3 {
+  display: none; /* the title of a narrow window already says it */
+  margin: 0 0 20px;
+  color: var(--red);
+  font: 400 1.75rem/1.1 var(--display);
 }
 
 #menu p {
@@ -138,78 +82,86 @@
   line-height: 1.4;
 }
 
-#menu .line {
+#menu .about {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+#menu-home {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 12px;
+  gap: 8px;
+  align-content: start;
+  padding: 4px var(--side);
+  overflow: auto;
+}
+
+#menu-close {
+  min-height: 56px;
+  margin-bottom: 8px;
+  font-size: 1.1875rem;
+}
+
+#menu .row {
+  display: flex;
+  gap: 14px;
   align-items: center;
-}
-
-#menu .line img {
-  width: 52px;
-  height: 52px;
-  box-sizing: border-box;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-}
-
-#menu .line button {
   min-height: 52px;
-  font-size: 1.25rem;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-piece);
+  background: none;
+  color: var(--ink);
+  font: 600 1.125rem/1.2 var(--font);
+  text-align: left;
 }
 
-#menu-back {
-  width: 100%;
-  margin-top: 20px;
+#menu .row .next {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+
+#menu .row:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  #menu .row:not([aria-current]):hover {
+    background: rgb(51 32 26 / 9%);
+  }
+}
+
+#menu [hidden] {
+  display: none;
+}
+
+#menu-note {
+  padding: 8px 14px;
+  color: var(--ink-soft);
+}
+
+/* Inside the line of ink, so what scrolls never goes under it. */
+#menu .sheet {
+  margin: 0 11px;
+  padding: 4px calc(var(--side) - 11px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink-soft) transparent;
+  scrollbar-width: thin;
+}
+
+#menu .sheet:not(:has(> :not([hidden]))) {
+  display: none;
 }
 
 /* The settings. */
 
-#menu .option {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-#menu .option input {
-  position: relative;
-  flex: none;
-  width: 56px;
-  height: 32px;
-  box-sizing: border-box;
-  margin: 0;
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  background: var(--paper-shade);
-  appearance: none;
-}
-
-#menu .option input::before {
-  content: "";
-  position: absolute;
-  inset: 3px auto 3px 3px;
-  width: 20px;
-  border-radius: 50%;
-  background: var(--ink);
-  transition: translate 120ms ease-out;
-}
-
-#menu .option input:checked {
-  background: #3f7a1c;
-}
-
-#menu .option input:checked::before {
-  background: var(--light);
-  translate: 24px;
-}
-
 #menu fieldset {
   min-width: 0;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -217,54 +169,151 @@
 #menu legend {
   padding: 0;
   font-size: 1.125rem;
-  font-weight: 600;
-}
-
-/* One case with three places, like the bars of the game. */
-#menu .choices {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 8px 0;
-  overflow: hidden;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  background: var(--paper-shade);
-}
-
-#menu .choices label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
   font-weight: 700;
 }
 
-#menu .choices label + label {
-  border-left: 3px solid var(--ink);
+#menu .choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
 }
 
-#menu .choices label:has(:checked) {
-  background: #3f7a1c;
-  color: var(--light);
+/* Each choice shows the same place of the game, as it is drawn with that quality. */
+#menu .choices label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 6px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--light);
 }
 
-/* The whole place is the field, and its own drawing is the color of the place. */
+#menu .choices img {
+  display: block;
+  grid-row: 1 / 3;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+#menu .choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  align-self: end;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+#menu .choices .about {
+  align-self: start;
+  font-size: 0.9375rem;
+}
+
 #menu .choices input {
-  position: absolute;
-  inset: 0;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
   margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--light);
   appearance: none;
 }
 
+#menu .choices input:checked {
+  border: 6px solid var(--red);
+}
+
+#menu .choices label:has(:checked) {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
+}
+
+#menu .choices label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 #menu .choices input:focus-visible {
-  outline-color: currentcolor;
-  outline-offset: -6px;
+  outline: none; /* the whole card shows it */
 }
 
 @media (hover: hover) {
   #menu .choices label:not(:has(:checked)):hover {
-    background: var(--light);
+    border-color: var(--ink);
   }
+}
+
+#menu .options {
+  margin: 16px 0;
+  border-block: 1px solid var(--line);
+}
+
+#menu .option {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  box-sizing: border-box;
+  padding: 10px 4px 10px 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+#menu .option + .option {
+  border-top: 1px solid var(--line);
+}
+
+#menu .option .about {
+  display: block;
+  margin-top: 2px;
+}
+
+#menu .option input {
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 32px;
+  box-sizing: border-box;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper-shade);
+  appearance: none;
+  transition: background-color 120ms ease-out;
+}
+
+#menu .option input::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: translate 120ms ease-out;
+}
+
+#menu .option input:checked {
+  background: var(--red);
+}
+
+#menu .option input:checked::before {
+  background: var(--light);
+  translate: 22px;
+}
+
+#menu .option input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 /* The controls. */
@@ -276,31 +325,53 @@
 }
 
 #menu :is(th, td) {
-  height: 34px;
-  padding: 2px 12px 2px 0;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 4px 12px 4px 0;
   text-align: left;
 }
 
-#menu thead th {
+#menu thead :is(th, td) {
+  height: 28px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+#menu tbody tr:not(.group) + tr {
+  border-top: 1px solid var(--line);
+}
+
+#menu .group th {
+  height: 52px;
+  padding-bottom: 6px;
+  color: var(--red);
+  font: 400 1.1875rem/1 var(--display);
+  vertical-align: bottom;
+}
+
+#menu th[scope="row"] {
   font-weight: 600;
 }
 
-#menu tbody tr {
-  border-top: 2px solid var(--paper-shade);
+/* The picture hangs beside the name, which may take two lines. */
+#menu th:has(img) {
+  padding-left: 42px;
+}
+
+#menu table img {
+  width: 32px;
+  height: 32px;
+  margin: 0 10px 0 -42px;
+  border-radius: 50%;
+  vertical-align: middle;
 }
 
 #menu kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 26px;
-  height: 26px;
-  box-sizing: border-box;
-  margin-right: 3px;
-  padding: 0 6px;
-  border: 2px solid var(--ink);
-  border-radius: 7px;
-  background: var(--light);
-  font: 700 0.9375rem/1 var(--font);
+  margin-right: 4px;
+}
+
+#menu .none {
+  color: var(--ink-soft);
 }
 
 #menu ul {
@@ -310,26 +381,12 @@
   list-style: none;
 }
 
+#menu li {
+  padding: 12px 0;
+}
+
 #menu li + li {
-  margin-top: 12px;
-}
-
-/* A gamepad is for who has room for its column. */
-@media (max-width: 520px) {
-  #menu :is(th, td):nth-child(3) {
-    display: none;
-  }
-
-  #menu .sheet {
-    padding-inline: 18px;
-  }
-}
-
-@media (max-width: 350px) {
-  #menu .line button {
-    padding-inline: 4px;
-    font-size: 1.125rem;
-  }
+  border-top: 1px solid var(--line);
 }
 
 @media (pointer: coarse) {
@@ -338,73 +395,154 @@
   }
 }
 
-/* A phone held sideways: the sign goes to the side, or it would take half of the height. */
-@media (max-height: 480px) {
-  #menu,
-  #menu:has(#menu-controls:not([hidden])) {
-    width: min(720px, 100% - 32px);
-  }
-
-  #menu[open] {
-    grid-template: minmax(0, 1fr) / 240px minmax(0, 1fr);
-    align-items: center;
-  }
-
-  #menu .sign {
-    width: 100%;
-    margin: 0 -14px 0 0;
-  }
-
-  #menu h2 {
-    font-size: 1.375rem;
-  }
-
-  #menu .sheet {
-    max-height: 100%;
-    padding: 16px 20px 16px 28px;
-  }
-
-  #menu-home {
-    gap: 8px;
-  }
-
-  #menu .line {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-
-  #menu .line img {
-    width: 44px;
-    height: 44px;
-  }
-
-  #menu .line button {
-    min-height: 44px;
-  }
-
-  #menu .option {
-    min-height: 40px;
-  }
-
-  #menu-back {
-    margin-top: 12px;
+/* A gamepad is for who has room for its column. */
+@media (max-width: 699px) {
+  #menu :is(thead, tr:not(.group)) > :nth-child(3) {
+    display: none;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #menu[open] {
-    animation: hang 160ms ease-out;
+/* The longest title and the cross share the line of the narrowest phone. */
+@media (max-width: 360px) {
+  #menu header h2 {
+    font-size: 1.375rem;
+  }
+
+  #menu .choices label {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+}
+
+/* The list on the left, the page on the right. The same width as in `menu.ts`. */
+@media (min-width: 700px) {
+  #menu {
+    --list: clamp(232px, 30%, 280px);
+    --side: 28px;
+
+    grid-template-columns: var(--list) minmax(0, 1fr);
+    width: min(920px, 100% - 32px);
+    height: min(640px, 100dvh - 24px);
+    padding: 28px 0 20px;
+    background:
+      linear-gradient(var(--ink) 0 0) var(--list) 9px / 2px calc(100% - 18px) no-repeat,
+      linear-gradient(90deg, var(--paper-shade) var(--list), var(--paper) 0);
+  }
+
+  #menu header {
+    padding: 0 12px 16px var(--side);
+  }
+
+  #menu header h2 {
+    font-size: 2.25rem;
+  }
+
+  #menu-home {
+    grid-row: 2;
+    grid-template-rows: repeat(3, auto) 1fr;
+    padding: 4px 20px 4px 22px;
+  }
+
+  #menu-close {
+    min-height: 52px;
+  }
+
+  /* The way out stays far from the way on. */
+  #menu-leave {
+    align-self: end;
+  }
+
+  #menu-note:not([hidden]) ~ #menu-leave {
+    align-self: start;
+  }
+
+  #menu .row .next {
+    display: none;
+  }
+
+  #menu .row[aria-current] {
+    background: var(--ink);
+    color: var(--light);
+  }
+
+  #menu .row[aria-current]:focus-visible {
+    outline-offset: 3px;
+  }
+
+  #menu .sheet {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    margin: 0 11px 0 2px;
+    padding: 4px 24px 4px 28px;
+  }
+
+  /* It stays while the page moves, so nothing goes under the cross. */
+  #menu h3 {
+    position: sticky;
+    top: -4px;
+    z-index: 1;
+    display: block;
+    margin: 0;
+    padding: 2px 0 18px;
+    background: var(--paper);
+  }
+
+  #menu th[scope="row"] {
+    width: 32%;
+  }
+
+  #menu .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #menu .choices label {
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto 1fr;
+    padding: 6px 6px 12px;
+  }
+
+  #menu .choices img {
+    grid-row: auto;
+    margin-bottom: 6px;
+  }
+
+  #menu .choices :is(.choice, .about) {
+    padding: 0 6px;
+  }
+}
+
+/* A phone held sideways. */
+@media (max-height: 480px) {
+  #menu {
+    padding: 14px 0;
+  }
+
+  #menu header {
+    min-height: 40px;
+    padding-bottom: 4px;
+  }
+
+  #menu header h2 {
+    font-size: 1.625rem;
+  }
+
+  #menu-cross {
+    top: 12px;
+    right: 12px;
+  }
+
+  #menu-home {
+    gap: 2px;
+  }
+
+  #menu-close,
+  #menu .row {
+    min-height: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #menu .option input,
   #menu .option input::before {
     transition: none;
-  }
-}
-
-@keyframes hang {
-  from {
-    opacity: 0;
-    translate: 0 -14px;
   }
 }

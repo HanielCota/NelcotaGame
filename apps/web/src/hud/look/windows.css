@@ -1,0 +1,73 @@
+/* Everything that opens over the game is the same paper, with a thin line of ink near its edge. */
+
+.window {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius);
+  outline: 2px solid var(--ink);
+  outline-offset: -9px;
+  background: var(--paper);
+  box-shadow: 0 16px 44px rgb(51 32 26 / 42%);
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none; /* while it goes away, the game under it already answers */
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.window:is([open], :popover-open) {
+  opacity: 1;
+  pointer-events: auto;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.window::backdrop {
+  background: rgb(51 32 26 / 0%);
+  transition-property: background-color, display, overlay;
+  transition-duration: 140ms;
+  transition-behavior: allow-discrete;
+}
+
+.window[open]::backdrop {
+  background: rgb(51 32 26 / 58%);
+
+  @starting-style {
+    background: rgb(51 32 26 / 0%);
+  }
+}
+
+.window h2 {
+  margin: 0;
+  color: var(--red);
+  font: 400 1.75rem/1.1 var(--display);
+}
+
+.window [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .window {
+    translate: 0 8px;
+  }
+
+  .window:is([open], :popover-open) {
+    translate: 0;
+
+    @starting-style {
+      translate: 0 8px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .window::backdrop {
+    transition-duration: 80ms;
+  }
+}

@@ -22,7 +22,7 @@ afterAll(async () => {
   await Promise.all([pages.stop(true), game.stop()]);
 });
 
-const FRIENDS = `document.getElementById("friends-button").textContent`;
+const FRIENDS = `document.getElementById("friends-count").textContent`;
 const NAME = `document.getElementById("hero-name").textContent`;
 const TAGS = `[...document.querySelectorAll("#name-tags .title")].map((name) => name.textContent).join()`;
 const TEXT = `document.getElementById("lobby-text").textContent`;

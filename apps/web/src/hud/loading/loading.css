@@ -100,11 +100,6 @@
   margin: auto;
 }
 
-#loading-retry:focus-visible {
-  outline: 3px solid var(--light);
-  outline-offset: 3px;
-}
-
 /* Over the bar, or over the button after a problem. */
 #loading:not([hidden]) ~ #status {
   inset: auto 0 calc(max(24px, env(safe-area-inset-bottom)) + 136px);
