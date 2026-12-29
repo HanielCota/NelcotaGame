@@ -17,7 +17,7 @@ const THICKEST_LINE = 0.075;
 export const SHADE_METERS = 0.16;
 
 /** From the border to the clean middle, in meters, so a wide area is as light as a narrow one. */
-const RIM_METERS = 0.55;
+const RIM_METERS = 0.4;
 
 /** What is left of the area at its start, because what matters is where the skill goes. */
 const START_STRENGTH = 0.22;
@@ -55,7 +55,7 @@ function stripe(turns: Node<"float">, share: Node<"float">): Node<"float"> {
 /** Blades that fly to where the dash ends, stronger on the way. */
 function drawArrows({ length, halfWidth, clock }: ReachLook, place: Node<"vec2">): Node<"float"> {
   const aside = place.y.abs().div(halfWidth);
-  const share = smoothstep(0.05, 0.5, aside).oneMinus().mul(0.12);
+  const share = smoothstep(0.05, 0.62, aside).oneMinus().mul(0.12);
   const turns = place.x.add(place.y.abs().mul(0.75)).div(ARROW_METERS).sub(clock.mul(1.2));
   const strength = smoothstep(0.4, length, place.x).mul(0.75).add(0.25);
 
@@ -68,8 +68,8 @@ function drawArrows({ length, halfWidth, clock }: ReachLook, place: Node<"vec2">
 function drawWind({ length, halfWidth, clock }: ReachLook, place: Node<"vec2">): Node<"float"> {
   const spot = vec2(place.x.sub(length), place.y);
   const reach = spot.length().div(halfWidth);
-  const share = smoothstep(0.1, 0.35, reach)
-    .mul(smoothstep(0.35, 0.6, reach).oneMinus())
+  const share = smoothstep(0.12, 0.5, reach)
+    .mul(smoothstep(0.5, 0.86, reach).oneMinus())
     .mul(0.13);
   const turns = atan(spot.y, spot.x)
     .div(FULL_TURN)

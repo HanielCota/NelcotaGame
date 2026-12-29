@@ -12,6 +12,12 @@ const ROWS = 16;
 /** It is born with this share of its size, and grows from the feet. */
 const BORN_SHARE = 0.55;
 
+/**
+ * How much of the real width is drawn. A way as wide as the blow covers the screen, and the marks
+ * around the foes already tell who is hit beside it.
+ */
+const DRAWN_WIDTHS: Record<AimedSkill, number> = { dash: 0.7, whirlwind: 0.42, skySword: 1 };
+
 interface Tone {
   deep: Color;
   light: Color;
@@ -30,7 +36,7 @@ export interface ReachArea {
   show: (reach: SkillReach, open: number, seconds: number) => void;
 }
 
-/** Draws on the ground everything that a skill would touch. */
+/** Draws on the ground where a skill goes. */
 export function createReachArea(): ReachArea {
   const cloth = createGroundCloth(COLUMNS, ROWS);
   const look: ReachLook = {
@@ -53,7 +59,8 @@ export function createReachArea(): ReachArea {
 
   return {
     object,
-    show({ skill, isReady, from, to, halfWidth, core }, open, seconds) {
+    show({ skill, isReady, from, to, halfWidth: reached, core }, open, seconds) {
+      const halfWidth = reached * DRAWN_WIDTHS[skill];
       const length = Math.hypot(to.x - from.x, to.z - from.z);
       const heading = length === 0 ? 0 : headingTo(from, to);
       const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
