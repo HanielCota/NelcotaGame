@@ -13,6 +13,8 @@ export const WIND = {
   meters: 4.2,
   damage: 7,
   secondsPerHit: 0.5,
+  /** After its last hit it only comes apart. */
+  lastHitAt: 2.5,
 } as const;
 
 /** It is born this far ahead of who called it. */
@@ -56,6 +58,11 @@ export function windWay(
 
 function isCaught(wind: Whirlwind, foe: Foe): boolean {
   return gapTo(wind, foe) <= WIND.reach;
+}
+
+/** The wind after its owner gives up on it: it comes apart at once, and hurts nobody else. */
+export function calmWhirlwind(wind: Whirlwind): Whirlwind {
+  return { ...wind, steps: Math.max(wind.steps, stepsIn(WIND.lastHitAt)) };
 }
 
 /** Moves the wind by one step. Null when it is over. */
