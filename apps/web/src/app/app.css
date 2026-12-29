@@ -8,6 +8,7 @@
 @import "../hud/skills.css";
 @import "../hud/fight-texts.css";
 @import "../hud/fallen-window.css";
+@import "../hud/menu/menu.css";
 
 body {
   margin: 0;
@@ -35,14 +36,16 @@ body {
   }
 
   a,
-  button {
+  button,
+  #menu :is(label, input) {
     cursor:
       url("../../assets/cursors/arrow-lit.svg") 1 1,
       pointer;
   }
 
   a:active,
-  button:active {
+  button:active,
+  #menu :is(label, input):active {
     cursor:
       url("../../assets/cursors/arrow-lit-press.svg") 1 1,
       pointer;

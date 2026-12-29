@@ -196,7 +196,7 @@
 @media (max-width: 640px) {
   #lobby h1,
   #lobby-text {
-    margin-inline: 16px;
+    margin-inline: 16px 72px; /* beside the button of the menu */
   }
 
   #lobby h1 {
@@ -230,6 +230,10 @@
 }
 
 @media (max-width: 360px) {
+  #lobby h1 {
+    font-size: 1.5rem;
+  }
+
   #lobby-text {
     font-size: 0.9375rem;
   }

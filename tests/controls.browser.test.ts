@@ -60,6 +60,7 @@ const LISTEN = `void (
   globalThis.controls = file.listenToControls({
     box: ${BOX},
     stick: document.getElementById("stick"),
+    onMenu: () => (globalThis.menus = (globalThis.menus ?? 0) + 1),
     buttons: Object.fromEntries(
       [...document.querySelectorAll("button")].map((button) => [button.id, button]),
     ),
@@ -219,6 +220,17 @@ test(
     expect(await view.evaluate(WANTS)).toEqual([]);
 
     await view.evaluate(press("keydown", `code: "Escape"`));
+
+    expect(await view.evaluate("globalThis.menus ?? 0")).toBe(0);
+
+    await view.evaluate(press("keydown", `code: "Escape", repeat: true`));
+
+    expect(await view.evaluate("globalThis.menus ?? 0")).toBe(0);
+
+    await view.evaluate(press("keydown", `code: "Escape"`));
+
+    expect(await view.evaluate("menus")).toBe(1);
+
     await view.evaluate(press("keyup", `code: "KeyQ"`));
 
     expect(await view.evaluate(AIMED)).toBeNull();

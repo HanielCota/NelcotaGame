@@ -18,6 +18,7 @@ type Send = (message: PageMessage) => void;
 
 /** A match whose rules run in the server, from its first state on. */
 export class OnlineMatch implements PlayedMatch {
+  readonly isShared = true;
   private readonly send: Send;
   private readonly playback: Playback<OnlineMoment>;
   private readonly guess: Guess;
