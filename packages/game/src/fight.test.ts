@@ -6,7 +6,8 @@ import { WIND } from "./combat/whirlwind";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
-import { type GroundPoint, pointAhead } from "./geometry/shapes";
+import { turnBetween } from "./geometry/blend";
+import { type GroundPoint, headingTo, pointAhead } from "./geometry/shapes";
 import { PLACES } from "./map/places";
 import { DUMMY_SPOTS } from "./map/training-yard";
 import type { MatchEvent } from "./match-event";
@@ -267,6 +268,83 @@ test("a guard at the right moment gives an enemy its own blow back", () => {
   expect(events.find(({ kind }) => kind === "deflected")).toMatchObject({ foe: "enemy" });
   expect(kindsOf(events)).not.toContain("hurt");
   expect(hitsOf(events, "counter")).toEqual([COUNTER.damage + damage * COUNTER.returnedShare]);
+});
+
+/** How far the body looks from where the enemy is, in radians. */
+function turnToEnemy(fight: Fight): number {
+  const player = fight.players.get("ana");
+
+  if (player === undefined) {
+    throw new Error("Nobody is in the fight.");
+  }
+
+  return Math.abs(turnBetween(player.heading, headingTo(player, enemyOf(fight))));
+}
+
+test("a guard turns to the nut that comes from behind, wherever the mouse points", () => {
+  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const fight = meet("greenNut", range - 0.2);
+  const north = pointAhead(PLACES.stoneCircle, Math.PI, 5);
+  const events = run(fight, windupSeconds + flightSeconds - 0.3);
+
+  fight.wish("ana", ask("parry", { target: north }));
+  events.push(...run(fight, 0.1));
+
+  expect(kindsOf(events)).not.toContain("deflected"); // the nut is still in the air
+  expect(turnToEnemy(fight)).toBeCloseTo(0);
+
+  events.push(...run(fight, 0.7));
+
+  expect(events.find(({ kind }) => kind === "deflected")).toMatchObject({ foe: "enemy" });
+  expect(hitsOf(events, "counter")).toHaveLength(1);
+});
+
+test("a guard turns to the dummy that is about to strike from behind", () => {
+  const fight = standBy(STRIKER, 2);
+
+  run(fight, DUMMY_STRIKE.landsAt - 0.2);
+  fight.wish("ana", ask("parry", { target: pointAhead(STRIKER, Math.PI, 6) }));
+  run(fight, 0.1);
+
+  expect(fight.players.get("ana")?.action.kind).toBe("parry");
+  expect(fight.players.get("ana")?.heading).toBeCloseTo(0);
+});
+
+test("a guard turns to the blow that lands first", () => {
+  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const near = enemyOf(meet("greenNut", range - 0.2));
+  const target = PLACES.stoneCircle;
+  const late: Enemy = {
+    ...near,
+    ...pointAhead(target, Math.PI, 5),
+    id: "late",
+    action: { kind: "windup", steps: 0, target, left: 0 },
+  };
+  const early: Enemy = {
+    ...near,
+    action: { kind: "windup", steps: stepsIn(windupSeconds), target, left: 0 },
+  };
+  const fight = new Fight(new Horde([early, late]));
+
+  fight.place("ana", { ...placePlayer(target), heading: 2 });
+  run(fight, flightSeconds - 0.3);
+  fight.wish("ana", ask("parry"));
+  run(fight, 0.1);
+
+  expect(turnToEnemy(fight)).toBeCloseTo(0);
+});
+
+test("a guard obeys the mouse when no blow is about to land on the body", () => {
+  const { range, windupSeconds } = ENEMIES.greenNut;
+  const fight = meet("greenNut", range - 0.2);
+  const away = pointAhead(PLACES.stoneCircle, Math.PI, 4);
+
+  run(fight, windupSeconds);
+  fight.place("ana", placePlayer(away)); // the nut goes to where she was
+  fight.wish("ana", ask("parry", { target: pointAhead(away, Math.PI, 5) }));
+  run(fight, 0.1);
+
+  expect(turnToEnemy(fight)).toBeCloseTo(Math.PI);
 });
 
 test("the swords defeat an enemy, and the match tells it once, after the last hit", () => {

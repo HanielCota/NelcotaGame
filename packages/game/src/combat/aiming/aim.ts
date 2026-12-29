@@ -4,6 +4,7 @@ import type { Command } from "../../players/command";
 import type { Player } from "../../players/player";
 import { type Foe, gapTo } from "../foe";
 import { SKY_SWORD } from "../skills";
+import { findNextStriker } from "./next-blow";
 
 /** Who is close to the wanted direction attracts the move. */
 interface Help {
@@ -92,6 +93,14 @@ export function aimSkill(player: Body, command: Command, foes: readonly Foe[]): 
   const foe = closestFoe(player, foes, wanted, SKILL_HELP);
 
   return foe === undefined ? (wanted ?? player.heading) : headingTo(player, foe);
+}
+
+/** A guard turns to the blow that is coming, even from behind. Without one it obeys the pointer. */
+export function aimGuard(player: Body, command: Command, foes: readonly Foe[]): number {
+  const striker = findNextStriker(player, foes);
+  const heading = striker === null ? null : headingTowards(player, striker);
+
+  return heading ?? aimSkill(player, command, foes);
 }
 
 /** The sword of the sky needs a place, and not only a direction. */
