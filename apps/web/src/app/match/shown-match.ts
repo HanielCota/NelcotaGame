@@ -4,6 +4,7 @@ import {
   type Enemy,
   type FallingSword,
   type GroundPoint,
+  lerp,
   type MatchEvent,
   type PlaceName,
   type Player,
@@ -76,10 +77,6 @@ export interface Between<Moment> {
   lag: number;
 }
 
-function mix(from: number, to: number, share: number): number {
-  return from + (to - from) * share;
-}
-
 /** The time also passes between two steps, or the moves would jump on a fast screen. */
 function secondsAt(steps: number, lag: number): number {
   return Math.max(steps - lag, 0) * STEP_SECONDS;
@@ -95,7 +92,7 @@ function placeBetween(
     before === undefined || Math.hypot(after.x - before.x, after.z - before.z) > JUMP_METERS;
   const from = isJump ? after : before;
 
-  return { x: mix(from.x, after.x, share), z: mix(from.z, after.z, share) };
+  return { x: lerp(from.x, after.x, share), z: lerp(from.z, after.z, share) };
 }
 
 function lookBetween<Any extends Look>({
@@ -110,7 +107,7 @@ function lookBetween<Any extends Look>({
     ...after,
     ...placeBetween(before, after, share),
     heading: before.heading + turnBetween(before.heading, after.heading) * share,
-    speed: mix(before.speed, after.speed, share),
+    speed: lerp(before.speed, after.speed, share),
     actionSeconds: action.kind === "free" ? 0 : secondsAt(action.steps, lag),
   };
 }
@@ -130,7 +127,7 @@ function enemyBetween(
   return {
     ...after,
     ...placeBetween(from, after, share),
-    height: mix(from.height, after.height, share),
+    height: lerp(from.height, after.height, share),
     heading: from.heading + turnBetween(from.heading, after.heading) * share,
     actionSeconds: secondsAt(after.action.steps, lag),
   };

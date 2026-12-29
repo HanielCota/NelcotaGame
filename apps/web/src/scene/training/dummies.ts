@@ -7,7 +7,7 @@ import {
   PARRY,
   smoothstep,
 } from "@nelcota/game";
-import { type BufferGeometry, Group, Matrix4 } from "three";
+import { type BufferGeometry, Group, MathUtils, Matrix4 } from "three";
 
 import { createInstances } from "../drawing/instances";
 import { createOutlines } from "../drawing/paint/outline";
@@ -114,7 +114,7 @@ class DummyDrawing {
       for (const side of ["x", "z"] as const) {
         this.speed[side] -= (this.bend[side] * PULL + this.speed[side] * BRAKE) * (seconds / steps);
         this.bend[side] += this.speed[side] * (seconds / steps);
-        this.bend[side] = Math.max(-FARTHEST_BEND, Math.min(FARTHEST_BEND, this.bend[side]));
+        this.bend[side] = MathUtils.clamp(this.bend[side], -FARTHEST_BEND, FARTHEST_BEND);
       }
     }
   }
