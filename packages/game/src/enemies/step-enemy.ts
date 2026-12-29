@@ -1,5 +1,5 @@
 import { pushFromFoes } from "../combat/foe";
-import { approach, lerp, turnBetween } from "../geometry/blend";
+import { approach, clamp, lerp, turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo, pointAhead } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
@@ -152,7 +152,7 @@ function hang(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly GroundPoint[]): Enemy {
   const { perch, home } = enemy;
   const airborne = action.steps * STEP_SECONDS - action.shakeSeconds;
-  const share = Math.min(Math.max(airborne / fallSeconds(perch), 0), 1);
+  const share = clamp(airborne / fallSeconds(perch), 0, 1);
 
   if (share < 1) {
     return {

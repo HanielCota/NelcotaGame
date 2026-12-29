@@ -1,3 +1,5 @@
+import { clamp } from "@nelcota/game";
+
 const KEYS = new Map([
   ["Equal", -1],
   ["NumpadAdd", -1],
@@ -37,7 +39,7 @@ export function listenToZoom(box: HTMLElement): () => number {
   let steps = 0;
 
   function add(more: number): void {
-    steps = Math.max(-MOST_STEPS_AT_ONCE, Math.min(steps + more, MOST_STEPS_AT_ONCE));
+    steps = clamp(steps + more, -MOST_STEPS_AT_ONCE, MOST_STEPS_AT_ONCE);
   }
 
   box.addEventListener(

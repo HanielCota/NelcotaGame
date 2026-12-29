@@ -1,24 +1,16 @@
 import * as v from "valibot";
 
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined; // no message is undefined, so the check after this one refuses it
-  }
-}
-
-/** The only door for what arrives from the network. Null when it is not what was expected. */
-export function readMessage<Output>(
+/** The only door for what arrives from the network. Gives null when it is not what was expected. */
+export function createReader<Output>(
   schema: v.GenericSchema<unknown, Output>,
-  text: string,
   longest: number,
-): Output | null {
-  if (text.length > longest) {
-    return null;
-  }
+): (text: string) => Output | null {
+  // A text that is too long stops before it is parsed.
+  const message = v.pipe(v.string(), v.maxLength(longest), v.parseJson(), schema);
 
-  const result = v.safeParse(schema, parseJson(text), { abortEarly: true });
+  return (text) => {
+    const result = v.safeParse(message, text, { abortEarly: true });
 
-  return result.success ? result.output : null;
+    return result.success ? result.output : null;
+  };
 }

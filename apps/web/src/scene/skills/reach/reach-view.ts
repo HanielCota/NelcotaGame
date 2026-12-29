@@ -1,5 +1,5 @@
 import { type GroundPoint, type SkillReach } from "@nelcota/game";
-import { Group, type Object3D } from "three";
+import { Group, MathUtils, type Object3D } from "three";
 
 import { Pool } from "../../drawing/pool";
 import { type CaughtMark, createCaughtMark } from "./caught-mark";
@@ -44,7 +44,7 @@ export function createReachView(): ReachView {
     show(reach, caller, foes, seconds) {
       last = reach ?? last;
       open += (reach === null ? -seconds : seconds) / OPEN_SECONDS;
-      open = Math.min(Math.max(open, 0), 1);
+      open = MathUtils.clamp(open, 0, 1);
 
       const shown = open === 0 ? null : last;
       const caught = new Set(reach?.foes);

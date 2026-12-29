@@ -1,4 +1,8 @@
+import { expect } from "bun:test";
+
 import { MATCH_PATH, readServerMessage, type ServerMessage } from "@nelcota/protocol";
+
+const WAIT_MS = 4000;
 
 /** Bun lets a program say which page it comes from, but the types of the browser win over its own. */
 function openSocket(address: string, origin: string): Bun.WebSocket {
@@ -82,16 +86,9 @@ export class TestPage implements AsyncDisposable {
     await this.closed;
   }
 
-  private async wait(isDone: () => boolean, deadline = Date.now() + 4000): Promise<void> {
-    if (isDone()) {
-      return;
-    }
-
-    if (Date.now() > deadline) {
-      throw new Error("The server took too long.");
-    }
-
-    await Bun.sleep(5);
-    await this.wait(isDone, deadline);
+  private async wait(isDone: () => boolean): Promise<void> {
+    await expect
+      .poll(isDone, { interval: 5, timeout: WAIT_MS, message: "The server took too long." })
+      .toBe(true);
   }
 }

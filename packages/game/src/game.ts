@@ -27,7 +27,7 @@ export {
   warningSeconds,
 } from "./enemies/enemy";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
-export { approach, smoothstep, turnBetween } from "./geometry/blend";
+export { approach, clamp, lerp, smoothstep, turnBetween } from "./geometry/blend";
 export {
   disc,
   distanceToArea,
