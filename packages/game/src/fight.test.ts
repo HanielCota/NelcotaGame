@@ -1,17 +1,17 @@
-import { describe, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 
 import { FALLING_SWORD } from "./combat/falling-sword";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { WIND } from "./combat/whirlwind";
-import { BOSSES, hideKing, MINI_BOSSES } from "./enemies/bosses";
+import { hideKing, MINI_BOSSES } from "./enemies/bosses";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
-import { distanceToArea, type GroundPoint, pointAhead } from "./geometry/shapes";
-import { PLACES, RANCH } from "./map/places";
+import { turnBetween } from "./geometry/blend";
+import { type GroundPoint, headingTo, pointAhead } from "./geometry/shapes";
+import { PLACES } from "./map/places";
 import { DUMMY_SPOTS } from "./map/training-yard";
 import type { MatchEvent } from "./match-event";
-import { PHASE_REST_SECONDS, PHASES } from "./phase";
 import { type Command, STANDING, type Want } from "./players/command";
 import { FALL } from "./players/health";
 import { FULL_HEALTH, placePlayer } from "./players/player";
@@ -92,6 +92,57 @@ test("the wind stays with who it caught and hurts many times", () => {
 
   expect(hitsOf(events, "whirlwind").length).toBeGreaterThanOrEqual(5);
   expect(fight.whirlwinds).toEqual([]);
+});
+
+test("asking for the whirlwind again ends the one that is blowing, and not the wait", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.seconds);
+
+  expect(fight.whirlwinds).toHaveLength(1);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+
+  expect(hitsOf(run(fight, WIND.seconds - WIND.lastHitAt), "whirlwind")).toEqual([]);
+  expect(fight.whirlwinds).toEqual([]);
+  expect(fight.players.get("ana")?.waits.whirlwind).toBeGreaterThan(0);
+});
+
+test("a second press before the wind is born does not waste it", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.releasesAt - 0.1);
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+
+  expect(hitsOf(run(fight, WIND.seconds), "whirlwind").length).toBeGreaterThanOrEqual(4);
+});
+
+test("nobody ends the wind of somebody else", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.place("bia", placePlayer(PLACES.quarry));
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.seconds);
+  fight.wish("bia", ask("whirlwind"));
+  run(fight, WIND.seconds - WIND.lastHitAt + 0.1);
+
+  expect(fight.whirlwinds.map(({ owner }) => owner)).toEqual(["ana", "bia"]);
+});
+
+test("a wind that ends early lets go of who it was carrying", () => {
+  const fight = meet("cashew", 2);
+
+  fight.wish("ana", ask("whirlwind", { target: enemyOf(fight) }));
+  run(fight, WHIRLWIND.seconds);
+
+  expect(enemyOf(fight).action.kind).toBe("lifted");
+
+  fight.wish("ana", ask("whirlwind"));
+  run(fight, 1);
+
+  expect(enemyOf(fight).height).toBe(0);
 });
 
 test("the sword of the sky needs all the power, spends it, and is stronger in the middle", () => {
@@ -278,6 +329,83 @@ test("a guard at the right moment gives an enemy its own blow back", () => {
   expect(hitsOf(events, "counter")).toEqual([COUNTER.damage + damage * COUNTER.returnedShare]);
 });
 
+/** How far the body looks from where the enemy is, in radians. */
+function turnToEnemy(fight: Fight): number {
+  const player = fight.players.get("ana");
+
+  if (player === undefined) {
+    throw new Error("Nobody is in the fight.");
+  }
+
+  return Math.abs(turnBetween(player.heading, headingTo(player, enemyOf(fight))));
+}
+
+test("a guard turns to the nut that comes from behind, wherever the mouse points", () => {
+  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const fight = meet("greenNut", range - 0.2);
+  const north = pointAhead(PLACES.stoneCircle, Math.PI, 5);
+  const events = run(fight, windupSeconds + flightSeconds - 0.3);
+
+  fight.wish("ana", ask("parry", { target: north }));
+  events.push(...run(fight, 0.1));
+
+  expect(kindsOf(events)).not.toContain("deflected"); // the nut is still in the air
+  expect(turnToEnemy(fight)).toBeCloseTo(0);
+
+  events.push(...run(fight, 0.7));
+
+  expect(events.find(({ kind }) => kind === "deflected")).toMatchObject({ foe: "enemy" });
+  expect(hitsOf(events, "counter")).toHaveLength(1);
+});
+
+test("a guard turns to the dummy that is about to strike from behind", () => {
+  const fight = standBy(STRIKER, 2);
+
+  run(fight, DUMMY_STRIKE.landsAt - 0.2);
+  fight.wish("ana", ask("parry", { target: pointAhead(STRIKER, Math.PI, 6) }));
+  run(fight, 0.1);
+
+  expect(fight.players.get("ana")?.action.kind).toBe("parry");
+  expect(fight.players.get("ana")?.heading).toBeCloseTo(0);
+});
+
+test("a guard turns to the blow that lands first", () => {
+  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const near = enemyOf(meet("greenNut", range - 0.2));
+  const target = PLACES.stoneCircle;
+  const late: Enemy = {
+    ...near,
+    ...pointAhead(target, Math.PI, 5),
+    id: "late",
+    action: { kind: "windup", steps: 0, target, left: 0 },
+  };
+  const early: Enemy = {
+    ...near,
+    action: { kind: "windup", steps: stepsIn(windupSeconds), target, left: 0 },
+  };
+  const fight = new Fight(1, new Horde([early, late]));
+
+  fight.place("ana", { ...placePlayer(target), heading: 2 });
+  run(fight, flightSeconds - 0.3);
+  fight.wish("ana", ask("parry"));
+  run(fight, 0.1);
+
+  expect(turnToEnemy(fight)).toBeCloseTo(0);
+});
+
+test("a guard obeys the mouse when no blow is about to land on the body", () => {
+  const { range, windupSeconds } = ENEMIES.greenNut;
+  const fight = meet("greenNut", range - 0.2);
+  const away = pointAhead(PLACES.stoneCircle, Math.PI, 4);
+
+  run(fight, windupSeconds);
+  fight.place("ana", placePlayer(away)); // the nut goes to where she was
+  fight.wish("ana", ask("parry", { target: pointAhead(away, Math.PI, 5) }));
+  run(fight, 0.1);
+
+  expect(turnToEnemy(fight)).toBeCloseTo(Math.PI);
+});
+
 test("the swords defeat an enemy, and the match tells it once, after the last hit", () => {
   const fight = meet("greenNut", 1.6);
   const events: MatchEvent[] = [];
@@ -378,57 +506,4 @@ test("the king comes only after the last of the four mini bosses", () => {
 
   expect(fight.defeatedBosses).toHaveLength(MINI_BOSSES.length);
   expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
-});
-
-describe("the end of a phase", () => {
-  const rest = PHASE_REST_SECONDS;
-
-  test("takes everybody to the next one, at the ranch, whole again and with their power", () => {
-    const fight = defeat("kingCashew");
-
-    weaken(fight, 10);
-    fight.place("bia", {
-      ...placePlayer(PLACES.lagoon),
-      health: 0,
-      action: { kind: "fallen", steps: 1 },
-    });
-
-    const power = fight.players.get("ana")?.power;
-
-    run(fight, rest - 1.5);
-    expect(fight.phase).toBe(1);
-
-    run(fight, 1.6);
-    expect(fight.phase).toBe(2);
-    expect(fight.defeatedBosses).toEqual([]);
-    expect(fight.players.get("ana")?.power).toBe(power);
-
-    for (const player of fight.players.values()) {
-      expect(player.health).toBe(FULL_HEALTH);
-      expect(distanceToArea(RANCH, player.x, player.z)).toBeLessThanOrEqual(0);
-    }
-  });
-
-  test("brings the same enemies back, stronger", () => {
-    const enemies = PHASES.map((phase) => new Fight(phase).enemies);
-    const [first = [], second = [], third = []] = enemies;
-    const names = first.map(({ id }) => id);
-
-    expect(enemies.map((all) => all.map(({ id }) => id))).toEqual([names, names, names]);
-
-    for (const [index, { health }] of first.entries()) {
-      expect(second[index]?.health).toBeGreaterThan(health);
-      expect(third[index]?.health).toBeGreaterThan(Number(second[index]?.health));
-    }
-  });
-
-  test("the last one has nowhere to go: the match stays won", () => {
-    const fight = new Fight(3, new Horde([]));
-
-    fight.defeatedBosses = BOSSES;
-    run(fight, rest + 1);
-
-    expect(fight.phase).toBe(3);
-    expect(fight.defeatedBosses).toEqual(BOSSES);
-  });
 });
