@@ -2,8 +2,8 @@ import { afterAll, expect, test } from "bun:test";
 
 import { PASSWORD, signUp, startTestServer } from "../apps/server/src/accounts/test-accounts";
 import page from "../apps/web/src/app/index.html";
-import { waitUntil } from "../apps/web/src/app/wait-until";
-import { connectView, setCookie } from "./test-game";
+import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { findGame, setCookie } from "./test-game";
 import { click, pressEnter, textOf, type } from "./test-view";
 
 const TEST_MS = 90_000;
@@ -27,14 +27,16 @@ const IS_ASKED = `!document.getElementById("to-account").hidden && !${IS_OPEN}`;
 
 async function openAccount(name: string): Promise<Bun.WebView> {
   const { cookie } = await signUp(game, name);
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+  const view = await openPage(pages.url.href, {
+    width: 480,
+    height: 640,
+    script: findGame(game),
+    async prepare(opened) {
+      await setCookie(opened, pages.url, cookie);
+    },
+    isReady: `!document.getElementById("account-button").hidden`,
+  });
 
-  await view.navigate("about:blank");
-  await view.resize(480, 640);
-  await connectView(view, game);
-  await setCookie(view, pages.url, cookie);
-  await view.navigate(pages.url.href);
-  await waitUntil(view, `!document.getElementById("account-button").hidden`);
   await view.evaluate(click("account-button"));
 
   return view;

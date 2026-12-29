@@ -5,10 +5,10 @@ import { Vector3 } from "three";
 
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
-import { signInView } from "./room/test-account";
-import { waitUntil } from "./wait-until";
+import { SIGNED_IN } from "./room/test-account";
+import { openPage, waitUntil } from "./test-page";
 
-const TEST_MS = 40_000;
+const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
 const server = Bun.serve({
   port: 0,
@@ -47,16 +47,13 @@ const CURSOR = `getComputedStyle(document.getElementById("game")).cursor`;
 test(
   "the sword is dark over a far dummy, bright when it gets near, and gone over a link",
   async () => {
-    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+    await using view = await openPage(server.url.href, {
+      width: 1280,
+      height: 720,
+      script: SIGNED_IN,
+      isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
+    });
 
-    await view.navigate("about:blank");
-    await view.resize(1280, 720);
-    await signInView(view);
-    await view.navigate(server.url.href);
-    await waitUntil(
-      view,
-      `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
-    );
     await view.evaluate(`document.getElementById("play").click()`);
 
     const arrow = await view.evaluate(CURSOR);

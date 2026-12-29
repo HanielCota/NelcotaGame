@@ -9,8 +9,8 @@ import {
 } from "../apps/server/src/accounts/test-accounts";
 import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
-import { waitUntil } from "../apps/web/src/app/wait-until";
-import { connectView, cookieOf, setCookie } from "./test-game";
+import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { cookieOf, findGame, setCookie } from "./test-game";
 import { click, press, pressEnter, textOf, type } from "./test-view";
 
 const TEST_MS = 90_000;
@@ -43,22 +43,19 @@ async function openLobby(
   address = pages.url.href,
   cookie: string | null = null,
 ): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+  return await openPage(address, {
+    width: 480,
+    height: 640,
+    script: findGame(game),
+    async prepare(view) {
+      await view.cdp("Network.clearBrowserCookies"); // all the views of a test file share them
 
-  await view.navigate("about:blank");
-  await view.resize(480, 640);
-  await connectView(view, game);
-
-  await view.cdp("Network.clearBrowserCookies"); // all the views of a test file share them
-
-  if (cookie !== null) {
-    await setCookie(view, pages.url, cookie);
-  }
-
-  await view.navigate(address);
-  await waitUntil(view, `!document.getElementById("lobby").hidden`);
-
-  return view;
+      if (cookie !== null) {
+        await setCookie(view, pages.url, cookie);
+      }
+    },
+    isReady: `!document.getElementById("lobby").hidden`,
+  });
 }
 
 test(

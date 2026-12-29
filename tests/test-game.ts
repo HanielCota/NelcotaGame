@@ -11,8 +11,8 @@ export async function cookieOf(game: TestServer, name: string): Promise<string> 
   return await cookie;
 }
 
-/** The page always looks for the same port, which may be busy in the machine of the tests. */
-function findGame(port: string): string {
+/** For the start of the page, which always looks for the same port, which may be busy in the machine of the tests. */
+export function findGame({ url: { port } }: TestServer): string {
   return `(() => {
     const RealSocket = window.WebSocket;
     const ask = window.fetch;
@@ -40,12 +40,6 @@ function findGame(port: string): string {
       return ask(url, options);
     };
   })()`;
-}
-
-/** Makes every page of this view talk to the game server of the test. */
-export async function connectView(view: Bun.WebView, { url }: TestServer): Promise<void> {
-  await view.cdp("Page.enable");
-  await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: findGame(url.port) });
 }
 
 /** Signs this view in, as if the person had made the account another day. */

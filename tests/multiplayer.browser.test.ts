@@ -3,8 +3,8 @@ import { afterAll, expect, test } from "bun:test";
 import { startTestServer } from "../apps/server/src/accounts/test-accounts";
 import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
-import { waitUntil } from "../apps/web/src/app/wait-until";
-import { connectView, cookieOf, setCookie } from "./test-game";
+import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { cookieOf, findGame, setCookie } from "./test-game";
 
 const TEST_MS = 90_000;
 
@@ -37,16 +37,17 @@ const FOCUS = `document.activeElement.id`;
 const INVITE = `document.querySelector("#spots .invite:not([hidden])")`;
 
 async function openGame(address = pages.url.href, name = "Ana"): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+  const cookie = await cookieOf(game, name);
 
-  await view.navigate("about:blank");
-  await view.resize(480, 640);
-  await connectView(view, game);
-  await setCookie(view, pages.url, await cookieOf(game, name));
-  await view.navigate(address);
-  await waitUntil(view, `${STATUS} === "" && ${IS_GATHERING}`);
-
-  return view;
+  return await openPage(address, {
+    width: 480,
+    height: 640,
+    script: findGame(game),
+    async prepare(view) {
+      await setCookie(view, pages.url, cookie);
+    },
+    isReady: `${STATUS} === "" && ${IS_GATHERING}`,
+  });
 }
 
 function click(id: string): string {

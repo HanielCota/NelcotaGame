@@ -246,7 +246,7 @@
 /* Lying down, a phone has no height for one under the other. */
 @media (max-height: 480px) {
   #lobby-actions:has(#to-account:not([hidden])) {
-    grid-template: "enter play" / repeat(2, minmax(0, 340px));
+    grid-template: "enter play" / minmax(0, 340px) minmax(0, 340px);
     align-items: stretch;
   }
 }

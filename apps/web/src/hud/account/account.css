@@ -261,3 +261,8 @@
 #account .main.delete:hover {
   background: #8a2618;
 }
+
+/* On the smallest phones the longest of them has two lines. */
+#account .plain {
+  line-height: 1.2;
+}
