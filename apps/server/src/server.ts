@@ -2,6 +2,7 @@ import { MATCH_PATH, MAX_PLAYERS } from "@nelcota/protocol";
 
 import { createVisitor, handleConnections } from "./connections";
 import { createPace } from "./pace";
+import type { PageRoutes } from "./page";
 import { Rooms } from "./rooms/rooms";
 
 /** Four people in a match cost 0.07 ms per step, so all the rooms together leave most of a core free. */
@@ -19,15 +20,22 @@ function hostnameOf(address: string | null): string | null {
   return address === null ? null : (URL.parse(address)?.hostname ?? null);
 }
 
-/** Only pages of this same machine may play: a browser lets any site open a WebSocket. */
+/** Only pages of this same address may play: a browser lets any site open a WebSocket. */
 function isKnownPage(request: Request): boolean {
   const page = hostnameOf(request.headers.get("origin"));
 
   return page !== null && page === hostnameOf(request.url);
 }
 
+interface ServerOptions {
+  hostname: string;
+  port: number;
+  /** While the game is developed, another server gives the page. */
+  page?: PageRoutes;
+}
+
 /** Runs the rooms and talks to their pages, until it is stopped. */
-export function startServer({ hostname, port }: { hostname: string; port: number }): GameServer {
+export function startServer({ hostname, port, page = {} }: ServerOptions): GameServer {
   const rooms = new Rooms(MOST_ROOMS);
   const readClock = (): number => performance.now();
   const readDue = createPace(readClock);
@@ -35,6 +43,7 @@ export function startServer({ hostname, port }: { hostname: string; port: number
     hostname,
     port,
     routes: {
+      ...page,
       "/health": () => Response.json({ rooms: rooms.count }),
       [MATCH_PATH]: (request, listener) => {
         if (!isKnownPage(request)) {
