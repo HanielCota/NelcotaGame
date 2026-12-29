@@ -129,7 +129,6 @@ function paintDisc(brush: CanvasRenderingContext2D, { x, z }: GroundPoint, meter
 function paintHouse(brush: CanvasRenderingContext2D): void {
   brush.save();
   brush.translate(toPixels(HOUSE.x), toPixels(HOUSE.z));
-  brush.rotate(-HOUSE.turn);
   brush.fillStyle = "#c4502f";
   brush.beginPath();
   brush.rect(-10, -8, 20, 16);

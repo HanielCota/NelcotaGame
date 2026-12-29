@@ -26,7 +26,7 @@ export const PLACES = {
   ranch: { x: -0.8, z: 35.6 },
   crossroads: { x: -3, z: 5 },
   bandstand: { x: 20.5, z: 17 },
-  lagoon: { x: -26, z: 7.1 },
+  lagoon: { x: -26, z: 6.6 },
   marsh: { x: -24.5, z: -20 },
   quarry: { x: 29, z: -11.5 },
   stoneCircle: { x: 0, z: -38 },

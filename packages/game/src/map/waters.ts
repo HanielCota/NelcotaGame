@@ -17,6 +17,7 @@ export const LAGOON: GroundArea[] = [
   disc(-41, 15.2, 3.2),
   disc(-34.4, -2.6, 3.8),
   disc(-37.2, -6.6, 2.5),
+  disc(-37.9, 3.2, 2.1), // under the wheel of the mill
 ];
 
 /** Shallow water on the mud. Everybody can walk through it. */
@@ -63,8 +64,8 @@ export interface Deck {
 }
 
 export const PIER: Deck = {
-  from: { x: -18.2, z: 6.3 },
-  to: { x: -27, z: 7.2 },
+  from: { x: -20.6, z: 6.6 },
+  to: { x: -28, z: 6.6 },
   halfWidth: 1.2,
   height: 0.26,
 };

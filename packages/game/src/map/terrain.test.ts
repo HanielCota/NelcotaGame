@@ -61,6 +61,14 @@ describe("terrain", () => {
     expect(Math.max(...onBridge.map(({ z }) => Math.abs(z)))).toBeLessThan(0.25);
   });
 
+  test("brings the trail to the first plank of the pier, which is at the shore", () => {
+    const { from } = PIER;
+
+    expect(terrainAt(from.x + 0.3, from.z).path).toBeLessThan(0);
+    expect(terrainAt(from.x, from.z).water).toBeGreaterThan(0);
+    expect(terrainAt(from.x - 1.5, from.z).water).toBeLessThan(0);
+  });
+
   test("gives every place at least two ways out", () => {
     expect(waysOutOf(PLACES.marsh, 7)).toBeGreaterThanOrEqual(2);
     expect(waysOutOf(PLACES.quarry, 11)).toBeGreaterThanOrEqual(2);
