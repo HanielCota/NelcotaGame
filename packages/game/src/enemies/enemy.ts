@@ -13,7 +13,10 @@ type FruitKind = "cashew" | "greenNut";
  */
 export type MiniBossKind = "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut";
 
-export type EnemyKind = FruitKind | MiniBossKind;
+/** The king waits in his tree for the last fight of a match. */
+export type BossKind = MiniBossKind | "kingCashew";
+
+export type EnemyKind = FruitKind | BossKind;
 
 export interface EnemyTraits {
   readonly health: number;
@@ -41,21 +44,16 @@ export interface EnemyTraits {
   /** After it is defeated, another one takes this long to come. */
   readonly returnSeconds: number;
   /** Stands still under the blows and the wind, and gets angry with half of its health. */
-  readonly isMiniBoss: boolean;
+  readonly isBoss: boolean;
 }
 
 /** What the fruits of the trees have in common. */
-const FRUIT = { attacks: 1, nutsAround: 0, returnSeconds: 45, isMiniBoss: false } as const;
+const FRUIT = { attacks: 1, nutsAround: 0, returnSeconds: 45, isBoss: false } as const;
+
+const BOSS = { comfort: 0, nutsAround: 0, isBoss: true } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
-const MINI_BOSS = {
-  sight: 8,
-  comfort: 0,
-  attacks: 1,
-  nutsAround: 0,
-  returnSeconds: 180,
-  isMiniBoss: true,
-} as const;
+const MINI_BOSS = { ...BOSS, sight: 8, attacks: 1, returnSeconds: 180 } as const;
 
 export const ENEMIES = {
   cashew: {
@@ -141,6 +139,22 @@ export const ENEMIES = {
     restSeconds: 1.4,
     leapMeters: 0,
     nutsAround: 5,
+  },
+  kingCashew: {
+    ...BOSS,
+    health: 900,
+    radius: 1.7,
+    speed: 2.9,
+    sight: 14,
+    range: 9,
+    windupSeconds: 0.85,
+    flightSeconds: 0.6,
+    blastRadius: 3.2,
+    damage: 36,
+    restSeconds: 1.6,
+    leapMeters: 3.6,
+    attacks: 2,
+    returnSeconds: Infinity,
   },
 } as const satisfies Record<EnemyKind, EnemyTraits>;
 
@@ -260,12 +274,12 @@ export function isInReach({ action }: Pick<Enemy, "action">): boolean {
   }
 }
 
-/** A new fruit, which still has to grow. A mini boss is born on its feet. */
+/** A new fruit, which still has to grow. Who has no branch is born on its feet. */
 export function hangEnemy(
   enemy: Omit<Enemy, "x" | "z" | "height" | "health" | "push" | "isAngry" | "action" | "radius">,
 ): Enemy {
   const { x, z, height } = enemy.perch;
-  const { health, radius, isMiniBoss } = ENEMIES[enemy.kind];
+  const { health, radius } = ENEMIES[enemy.kind];
 
   return {
     ...enemy,
@@ -276,6 +290,6 @@ export function hangEnemy(
     health,
     push: { x: 0, z: 0 },
     isAngry: false,
-    action: { kind: isMiniBoss ? "calm" : "hanging", steps: 0 },
+    action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },
   };
 }

@@ -64,10 +64,19 @@ test(
       "Caju do Brejo",
       "Caju Dourado",
       "Caju de Pedra",
+      "Cajuzão",
     ]);
 
     await view.evaluate(
-      `void goal.show(["queenNut", "goldCashew", "stoneCashew", "mudCashew"], 0)`,
+      `void goal.show(["queenNut", "goldCashew", "stoneCashew", "mudCashew"], 50)`,
+    );
+
+    expect(await view.evaluate(NEWS)).toBe("O Cajuzão acordou! Ele espera na Roda de Pedra");
+    expect(await view.evaluate(TITLE)).toBe("Derrote o Cajuzão");
+    expect(await view.evaluate(NEXT)).toBe("Cajuzão, na Roda de Pedra: 50 m");
+
+    await view.evaluate(
+      `void goal.show(["queenNut", "goldCashew", "stoneCashew", "mudCashew", "kingCashew"], 0)`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Vitória! A campina está livre");

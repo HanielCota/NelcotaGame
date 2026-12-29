@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
 import { callWhirlwind, stepWhirlwind } from "../combat/whirlwind";
 import { distanceToArea, type GroundPoint, pointAhead } from "../geometry/shapes";
@@ -8,6 +8,7 @@ import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
 import { placePlayer } from "../players/player";
 import { stepsIn } from "../time";
+import { hangKing, hideKing, placeMiniBosses } from "./bosses";
 import {
   ENEMIES,
   type Enemy,
@@ -19,7 +20,6 @@ import {
   warningSeconds,
 } from "./enemy";
 import { type EnemyDeed, Horde } from "./horde";
-import { placeMiniBosses } from "./mini-bosses";
 import { placeEnemies } from "./perches";
 
 /** Open ground, with nothing to bump into. */
@@ -207,4 +207,54 @@ test("a defeated mini boss takes minutes to come back, on its feet", () => {
   run(horde, 1.1, []);
 
   expect(only(horde)).toMatchObject({ health, isAngry: false, action: { kind: "calm" } });
+});
+
+describe("the king", () => {
+  const steps = stepsIn(ENEMY_LIFE.growing);
+
+  test("lands on free ground, away from who has just arrived at the stone circle", () => {
+    const { home, radius } = hangKing();
+
+    expect(hasFloor(home)).toBe(true);
+    expect(isInsideSolid(home, radius)).toBe(false);
+    expect(metersBetween(home, PLACES.stoneCircle)).toBeGreaterThan(radius + BODY_RADIUS + 1);
+  });
+
+  test("does not come by himself, no matter how long the match is", () => {
+    const horde = new Horde([hideKing()]);
+
+    run(horde, 400, []);
+
+    expect(only(horde).action.kind).toBe("gone");
+  });
+
+  test("called, he waits in his tree and falls when somebody enters the circle", () => {
+    const horde = new Horde([hideKing()]);
+
+    horde.callKing();
+    run(horde, 5, [PLACES.lagoon]);
+
+    expect(only(horde)).toMatchObject({ action: { kind: "hanging" } });
+
+    const deeds = run(horde, 6, [PLACES.stoneCircle]);
+
+    expect(deeds.map(({ kind }) => kind)).toContain("blast");
+    expect(only(horde).health).toBe(ENEMIES.kingCashew.health);
+  });
+
+  test("a second call does not bring back who already came", () => {
+    const horde = new Horde([{ ...hangKing(), health: 10, action: { kind: "chase", steps } }]);
+
+    horde.callKing();
+
+    expect(only(horde)).toMatchObject({ health: 10, action: { kind: "chase" } });
+  });
+
+  test("is stronger than every mini boss", () => {
+    const { health, damage } = ENEMIES.kingCashew;
+    const others = placeMiniBosses().map(({ kind }) => ENEMIES[kind]);
+
+    expect(health).toBeGreaterThan(Math.max(...others.map((other) => other.health)));
+    expect(damage).toBeGreaterThan(Math.max(...others.map((other) => other.damage)));
+  });
 });
