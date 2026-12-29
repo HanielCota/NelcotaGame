@@ -10,21 +10,23 @@ import {
 import { texture } from "three/tsl";
 import type { Node } from "three/webgpu";
 
-import { metersToShore } from "../water/water-level";
+import { deepnessOf, metersToShore } from "../water/water-level";
 import { GROUND_HALF_SIZE } from "./tiles";
 
 const GROUND_METERS = GROUND_HALF_SIZE * 2;
 const POINTS_PER_METER = 4;
 const SIDE = GROUND_METERS * POINTS_PER_METER;
 
-/** The same answers as terrainAt, inside a material. */
-export type TerrainHere = Record<keyof TerrainPoint, Node<"float">>;
+/** The answers of terrainAt that the ground is painted with, inside a material. */
+export type TerrainHere = Record<Exclude<keyof TerrainPoint, "shallow">, Node<"float">>;
 
 /** What the water needs to know about one point of it, inside a material. */
 export interface WaterHere {
   /** Meters to where the surface touches the bank. Negative under water. */
   shore: Node<"float">;
   current: Node<"vec2">;
+  /** 0 where feet can go and 1 where the water is too deep for them. */
+  deepness: Node<"float">;
 }
 
 /** The map, ready to be asked about any point (x, z) inside a material. */
@@ -66,7 +68,7 @@ export function readTerrain(): TerrainMask {
       const first = (row * SIDE + column) * 4;
 
       writePoint(land, first, [here.path, here.water, here.gold, here.soil]);
-      writePoint(water, first, [metersToShore(here), current.x, current.z]);
+      writePoint(water, first, [metersToShore(here), current.x, current.z, deepnessOf(here)]);
     }
   }
 
@@ -83,7 +85,7 @@ export function readTerrain(): TerrainMask {
     waterOf(place) {
       const here = texture(waterMask, toMask(place));
 
-      return { shore: here.r, current: here.gb };
+      return { shore: here.r, current: here.gb, deepness: here.a };
     },
   };
 }

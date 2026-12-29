@@ -10,9 +10,16 @@ import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./pl
 import { STANDING_STONES } from "./stone-circle";
 import { TRAINING_YARD } from "./training-yard";
 
-export const HOUSE = { x: -11.6, z: 30.2, turn: 0.18 } as const satisfies Placement;
+export const HOUSE = { x: -11.6, z: 30.2 } as const satisfies Placement;
 export const BANDSTAND = { x: 20.5, z: 12.4 } as const satisfies Placement;
-export const BRIDGE = { x: 2.4, z: -15.4, y: -0.05, turn: 1.42 } as const satisfies Placement;
+/** Straight to the camera, which never turns: any other turn looks like a crooked bridge. */
+export const BRIDGE = {
+  x: 1.7,
+  z: -15.4,
+  y: -0.6, // the first plank is one step above the shore
+  turn: Math.PI / 2,
+} as const satisfies Placement;
+export const MILL = { x: -42.2, z: 3.4 } as const satisfies Placement;
 export const CAMPFIRE = { x: 2.4, z: 38 } as const satisfies Placement;
 
 const TO_THE_RIGHT = Math.PI / 2;
@@ -43,7 +50,7 @@ export interface Landmark {
 export const LANDMARKS = {
   house: { room: 5.4, places: [HOUSE] },
   bandstand: { room: 3.6, places: [BANDSTAND] },
-  mill: { room: 3.8, places: [{ x: -42.2, z: 3.4 }] },
+  mill: { room: 3.8, places: [MILL] },
   bridge: { room: 2.6, places: [BRIDGE] },
   arch: { room: 2.8, places: [{ x: 0.25, z: -22.4 }] },
   log: { room: 1.6, places: [{ x: -7.4, y: -0.4, z: -17.2, turn: -0.35, scale: 0.85 }] },
@@ -53,7 +60,8 @@ export const LANDMARKS = {
   blocks: { room: 1.5, places: [{ x: 26.8, z: -18, turn: 0.3 }] },
   pickaxe: { room: 0.4, places: [{ x: 28.4, z: -17.2, turn: 0.9 }] },
   hoist: { room: 1.5, places: [{ x: 34.6, z: -14.6, turn: 0.5 }] },
-  signpost: { room: 0.7, places: [{ x: 0.2, z: 5, turn: -0.2, scale: 1.2 }] },
+  // Its arrows point to the right, so it stands where a trail goes there.
+  signpost: { room: 0.7, places: [{ x: 1.6, z: -2.9, turn: -0.1, scale: 1.2 }] },
   campfire: { room: 1.2, places: [CAMPFIRE] },
   stall: { room: 2.3, places: [{ x: 8, z: 32.4, turn: -0.4 }] },
   cart: { room: 1.7, places: [{ x: 8.6, z: 36.8, turn: -0.7 }] },
@@ -76,11 +84,11 @@ export const LANDMARKS = {
       { x: -5.8, z: 7.2, turn: TO_THE_RIGHT },
       { x: -17.2, z: 2.6, turn: TO_THE_LEFT },
       { x: 5.6, z: -11.4, turn: TO_THE_LEFT },
-      { x: 3.6, z: -20.4, turn: TO_THE_LEFT },
+      { x: 4.2, z: -20.4, turn: TO_THE_LEFT },
       { x: 18.6, z: -1.8, turn: TO_THE_RIGHT },
-      { x: 13.6, z: 23.8, turn: TO_THE_RIGHT },
+      { x: 13.2, z: 19.7, turn: TO_THE_RIGHT },
       { x: -20.6, z: -10, turn: TO_THE_RIGHT },
-      { x: -44.4, z: 8.2, turn: TO_THE_LEFT },
+      { x: -44.4, z: 9.8, turn: TO_THE_LEFT },
     ],
   },
   basket: {
@@ -126,8 +134,6 @@ const FENCES: GroundPoint[][] = [
     { x: -19, z: 40.4 },
     { x: -10.4, z: 43 },
     { x: -2.4, z: 44 },
-  ],
-  [
     { x: 2, z: 44.2 },
     { x: 11, z: 43.4 },
     { x: 17.6, z: 38.4 },

@@ -69,7 +69,7 @@ export { WILD_TREES } from "./map/wild-trees";
 export type { Surroundings } from "./fight";
 export { createMatch, type Match } from "./match";
 export type { MatchEvent } from "./match-event";
-export { floorHeightAt } from "./movement/floor";
+export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/health";

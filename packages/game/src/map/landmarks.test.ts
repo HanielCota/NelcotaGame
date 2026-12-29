@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { FENCE_POSTS, type LandmarkKind, LANDMARKS } from "./landmarks";
+import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL } from "./landmarks";
 import { MAP_RADIUS } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, YELLOW_IPES } from "./plants";
 import { STANDING_STONES } from "./stone-circle";
@@ -36,6 +36,16 @@ const lostTrees = [...ORCHARD_TREES, ...YELLOW_IPES, ...PINK_IPES, ...BURITIS].f
 
 test("nothing that people left blocks a trail", () => {
   expect(blocking).toEqual([]);
+});
+
+test("a trail arrives at the steps of the house and at the door of the mill", () => {
+  expect(terrainAt(HOUSE.x + 0.6, HOUSE.z + 5.4).path).toBeLessThan(0);
+  expect(terrainAt(MILL.x, MILL.z + 3.8).path).toBeLessThan(0);
+});
+
+test("the wheel of the mill is over the water, and its walls are not", () => {
+  expect(terrainAt(MILL.x + 2.7, MILL.z).water).toBeLessThan(0);
+  expect(terrainAt(MILL.x + 2, MILL.z + 2.4).water).toBeGreaterThan(0);
 });
 
 test("only what belongs to the water stands in it", () => {

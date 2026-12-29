@@ -10,11 +10,12 @@ import {
 } from "../geometry/shapes";
 import { KING_TREE, MARSH, QUARRY } from "./places";
 import { CLEARINGS, TRAILS } from "./trails";
-import { BROOKS, type Deck, LAGOON, PUDDLES } from "./waters";
+import { BROOKS, type Deck, FORDS, LAGOON, PUDDLES } from "./waters";
 
 const BED_METERS = 0.75;
 const SHALLOW_BED_METERS = 0.36;
 const JOIN_METERS = 3;
+const FORD_END_METERS = 1.2;
 
 /** Where the ground starts to go down, in meters to the water, and where it stops. */
 const BANK = { start: 0.12, end: -1.1 };
@@ -32,10 +33,13 @@ export interface TerrainPoint {
   gold: number;
   /** From -1, the pale dust of the quarry, to 1, the black mud of the marsh. 0 is common earth. */
   soil: number;
+  /** From 0 to 1, how close the bed of the water is to the surface: all of it in the marsh. */
+  shallow: number;
 }
 
 const tracedTrails = TRAILS.map(traceLine);
 const tracedBrooks = BROOKS.map(traceLine);
+const tracedFords = FORDS.map(traceLine);
 
 /** Slow and quick waves together, from about -1 to 1. Each key gives another drawing. */
 export function wavesAt(x: number, z: number, key: number): number {
@@ -92,20 +96,26 @@ function soilAt(x: number, z: number): number {
   return mud - dust;
 }
 
+function shallowAt(x: number, z: number, soil: number): number {
+  return Math.max(soil, 1 - smoothstep(distanceToLines(tracedFords, x, z), 0, FORD_END_METERS));
+}
+
 export function terrainAt(x: number, z: number): TerrainPoint {
+  const soil = soilAt(x, z);
   const reach = reachIn(GOLDEN_GROUND, x, z) + wavesAt(x, z, 5) * 0.12;
 
   return {
     path: pathAt(x, z),
     water: waterAt(x, z),
     gold: 1 - smoothstep(reach, 0.75, 1.25),
-    soil: soilAt(x, z),
+    soil,
+    shallow: shallowAt(x, z, soil),
   };
 }
 
 /** The ground is flat, for a fair fight, and only goes down inside the water. */
-export function heightAt({ water, soil }: Pick<TerrainPoint, "water" | "soil">): number {
-  const bed = lerp(BED_METERS, SHALLOW_BED_METERS, Math.max(soil, 0));
+export function heightAt({ water, shallow }: Pick<TerrainPoint, "water" | "shallow">): number {
+  const bed = lerp(BED_METERS, SHALLOW_BED_METERS, shallow);
 
   return -bed * (1 - smoothstep(water, BANK.end, BANK.start));
 }
@@ -114,7 +124,11 @@ export function heightAt({ water, soil }: Pick<TerrainPoint, "water" | "soil">):
 export function groundHeightAt(x: number, z: number): number {
   const water = waterAt(x, z);
 
-  return water >= BANK.start ? 0 : heightAt({ water, soil: soilAt(x, z) });
+  if (water >= BANK.start) {
+    return 0;
+  }
+
+  return heightAt({ water, shallow: shallowAt(x, z, soilAt(x, z)) });
 }
 
 /** Meters to the side of the planks. Negative on them. */

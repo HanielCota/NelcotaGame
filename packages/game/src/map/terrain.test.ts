@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { spacedPoints } from "../geometry/curve";
 import type { GroundPoint } from "../geometry/shapes";
-import { BANDSTAND, LANDMARKS } from "./landmarks";
+import { seenFrom } from "../movement/floor";
+import { BANDSTAND, BRIDGE, LANDMARKS } from "./landmarks";
 import { MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
 import { distanceToDeck, heightAt, terrainAt } from "./terrain";
 import { TRAILS } from "./trails";
@@ -15,6 +16,11 @@ function hasWoodUnderTheFeet(step: GroundPoint): boolean {
   );
 
   return isOnBridge || distanceToDeck(BOARDWALK, step) < 0 || distanceToDeck(PIER, step) < 0;
+}
+
+/** For a point seen from the bridge: X runs along it, and Z from one rail to the other. */
+function isBetweenTheRails({ x, z }: GroundPoint): boolean {
+  return Math.abs(x) < 3.7 && Math.abs(z) < 2;
 }
 
 /** How many trails somebody crosses when walking around a place. */
@@ -46,6 +52,23 @@ describe("terrain", () => {
     expect(wet).toEqual([]);
   });
 
+  test("leads the trail through the middle of the bridge, from one end to the other", () => {
+    const onBridge = steps.map((step) => seenFrom(BRIDGE, step)).filter(isBetweenTheRails);
+    const alongs = onBridge.map(({ x }) => x);
+
+    expect(Math.min(...alongs)).toBeLessThan(-3.3);
+    expect(Math.max(...alongs)).toBeGreaterThan(3.3);
+    expect(Math.max(...onBridge.map(({ z }) => Math.abs(z)))).toBeLessThan(0.25);
+  });
+
+  test("brings the trail to the first plank of the pier, which is at the shore", () => {
+    const { from } = PIER;
+
+    expect(terrainAt(from.x + 0.3, from.z).path).toBeLessThan(0);
+    expect(terrainAt(from.x, from.z).water).toBeGreaterThan(0);
+    expect(terrainAt(from.x - 1.5, from.z).water).toBeLessThan(0);
+  });
+
   test("gives every place at least two ways out", () => {
     expect(waysOutOf(PLACES.marsh, 7)).toBeGreaterThanOrEqual(2);
     expect(waysOutOf(PLACES.quarry, 11)).toBeGreaterThanOrEqual(2);
@@ -72,9 +95,9 @@ describe("terrain", () => {
   });
 
   test("is lower inside the water, and shallow in the marsh", () => {
-    expect(heightAt({ water: 1, soil: 0 })).toBeCloseTo(0);
-    expect(heightAt({ water: -2, soil: 0 })).toBeLessThan(-0.5);
-    expect(heightAt({ water: -2, soil: 1 })).toBeGreaterThan(-0.4);
+    expect(heightAt({ water: 1, shallow: 0 })).toBeCloseTo(0);
+    expect(heightAt({ water: -2, shallow: 0 })).toBeLessThan(-0.5);
+    expect(heightAt({ water: -2, shallow: 1 })).toBeGreaterThan(-0.4);
   });
 
   test("keeps every place inside the map", () => {

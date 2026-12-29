@@ -17,6 +17,7 @@ export const LAGOON: GroundArea[] = [
   disc(-41, 15.2, 3.2),
   disc(-34.4, -2.6, 3.8),
   disc(-37.2, -6.6, 2.5),
+  disc(-37.9, 3.2, 2.1), // under the wheel of the mill
 ];
 
 /** Shallow water on the mud. Everybody can walk through it. */
@@ -54,6 +55,18 @@ export const BROOKS: GroundLine[] = [
   },
 ];
 
+/** Where a brook without a bridge is shallow, so everybody can cross it on foot. */
+export const FORDS: GroundLine[] = [
+  {
+    halfWidth: 1.4,
+    points: pointsOf([
+      [-28.8, -17.8],
+      [-33.4, -13.4],
+      [-35, -10.8],
+    ]),
+  },
+];
+
 /** A floor of planks from one point to the other. */
 export interface Deck {
   from: GroundPoint;
@@ -63,8 +76,8 @@ export interface Deck {
 }
 
 export const PIER: Deck = {
-  from: { x: -18.2, z: 6.3 },
-  to: { x: -27, z: 7.2 },
+  from: { x: -20.6, z: 6.6 },
+  to: { x: -28, z: 6.6 },
   halfWidth: 1.2,
   height: 0.26,
 };

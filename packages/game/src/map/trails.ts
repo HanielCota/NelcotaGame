@@ -19,9 +19,11 @@ export const TRAILS: GroundLine[] = [
       [3.5, 13],
       [-3, 5],
       [-2, -5],
-      [2.5, -15],
-      [0.6, -21.5],
-      [0, -27],
+      // Straight over the bridge, from one end to the other.
+      [1.5, -11],
+      [1.7, -19.8],
+      [0.4, -22.6],
+      [0, -28.6],
     ]),
   },
   // To the pier of the lagoon.
@@ -30,7 +32,7 @@ export const TRAILS: GroundLine[] = [
     points: pointsOf([
       [-3, 5],
       [-10, 3.5],
-      [-17.6, 6.2],
+      [-20.4, 6.6],
     ]),
   },
   // To the marsh.
@@ -62,7 +64,7 @@ export const TRAILS: GroundLine[] = [
       [-27.5, -28],
       [-23.5, -34],
       [-17, -37.2],
-      [-11.5, -37.5],
+      [-9.6, -37.3],
     ]),
   },
   // From the quarry to the east side of the stone circle.
@@ -74,7 +76,7 @@ export const TRAILS: GroundLine[] = [
       [20.6, -22],
       [20, -30],
       [16, -35.5],
-      [11.5, -37],
+      [9.6, -37],
     ]),
   },
   // From the quarry to the bandstand and back to the main trail.
@@ -85,7 +87,8 @@ export const TRAILS: GroundLine[] = [
       [28.5, 3],
       [26, 10],
       [20.5, 16.5],
-      [13, 20.6],
+      [18.6, 20.8],
+      [13, 21.8],
       [5.2, 21.5],
     ]),
   },
@@ -114,6 +117,23 @@ export const TRAILS: GroundLine[] = [
       [-44.5, 20.5],
       [-33, 23.5],
       [-19.8, 22.5],
+    ]),
+  },
+  // To the steps of the house.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [-10.6, 38.6],
+      [-11, 35.2],
+    ]),
+  },
+  // To the door of the watermill.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [-47.5, 8.4],
+      [-44.6, 7.1],
+      [-42.2, 6.8],
     ]),
   },
 ];
