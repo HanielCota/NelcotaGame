@@ -13,8 +13,10 @@ import { createTargetPicker } from "../hud/foes/pick-target";
 import { createTargetFrame } from "../hud/foes/target-frame";
 import { createNameTags } from "../hud/friends/name-tags";
 import { createParty } from "../hud/friends/party";
+import { paintMap } from "../hud/map/map-picture";
 import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
+import { createWorldMap } from "../hud/map/world-map";
 import { createMeter } from "../hud/meter";
 import { findPart, setText } from "../hud/page";
 import { createSkillBar } from "../hud/skill-bar";
@@ -102,17 +104,31 @@ function createFriendParts({ lens }: GameCamera): ShowPart {
   };
 }
 
-/** The map of the surroundings and the name of the place. Its list of places closes when one is chosen. */
-function createMapParts(): (match: ShownMatch, goal: Enemy | null) => void {
-  const canvas = findPart("minimap");
-  const places = findPart("places");
-  const here = findPart("here");
+function findCanvas(id: string): HTMLCanvasElement {
+  const canvas = findPart(id);
 
   if (!(canvas instanceof HTMLCanvasElement)) {
-    throw new Error("The map of the page is not a canvas.");
+    throw new Error(`The part "${id}" of the page is not a canvas.`);
   }
 
-  const drawMap = createMinimap(canvas);
+  return canvas;
+}
+
+interface MapParts {
+  start: () => void;
+  show: (match: ShownMatch, goal: Enemy | null) => void;
+}
+
+/**
+ * The map of the surroundings, the whole one and the name of the place. The list of places closes
+ * when one is chosen.
+ */
+function createMapParts(): MapParts {
+  const places = findPart("places");
+  const here = findPart("here");
+  const picture = paintMap();
+  const drawMinimap = createMinimap(findCanvas("minimap"), picture);
+  const worldMap = createWorldMap(findCanvas("whole-map"), picture);
 
   places.addEventListener("click", ({ target }) => {
     if (target instanceof HTMLAnchorElement) {
@@ -120,9 +136,15 @@ function createMapParts(): (match: ShownMatch, goal: Enemy | null) => void {
     }
   });
 
-  return ({ player, enemies, friends }, goal) => {
-    drawMap(player, enemies.filter(isInReach), friends, goal);
-    setText(here, nameOfPlaceAt(player));
+  return {
+    start: worldMap.start,
+    show({ player, enemies, friends }, goal) {
+      const foes = enemies.filter(isInReach);
+
+      drawMinimap(player, foes, friends, goal);
+      worldMap.show({ player, foes, friends, goal });
+      setText(here, nameOfPlaceAt(player));
+    },
   };
 }
 
@@ -137,18 +159,21 @@ export function createHud(me: string, camera: GameCamera, buttons: ControlParts[
   const showPlayer = createPlayerParts(buttons);
   const showFoes = createFoeParts(me, camera);
   const showFriends = createFriendParts(camera);
-  const showMap = createMapParts();
+  const map = createMapParts();
   const guide = createGuide(me, camera);
 
   return {
-    start: guide.start,
+    start() {
+      map.start();
+      guide.start();
+    },
     show(match) {
       const goal = findGoal(match);
 
       showPlayer(match.player);
       showFoes(match);
       showFriends(match);
-      showMap(match, goal);
+      map.show(match, goal);
       guide.show(match, goal);
     },
   };
