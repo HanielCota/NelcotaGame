@@ -51,6 +51,8 @@ export interface ShownMatch {
 
 /** A match that this page plays, wherever its rules run. */
 export interface PlayedMatch {
+  /** Others may be in it, so it goes on while the menu of this page is open. */
+  readonly isShared: boolean;
   travel: (place: PlaceName) => void;
   /** Lets this time pass and tells how everything is now. */
   advance: (command: Command, seconds: number) => ShownMatch;

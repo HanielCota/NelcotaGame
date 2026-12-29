@@ -17,6 +17,8 @@ export interface ControlParts {
   /** The drawing of the stick. */
   stick: HTMLElement;
   buttons: Record<Want, HTMLElement>;
+  /** Esc was pressed, with nothing else for it to close. */
+  onMenu: () => void;
 }
 
 /** What the person wants, whatever they hold: keys, mouse, fingers or a gamepad. */
@@ -30,9 +32,11 @@ export interface Controls {
   readAim: () => MouseSpot | null;
   /** How far the camera should go since the last time: more than 0 is away. */
   takeZoom: () => number;
+  /** Lets go of everything, because a window covers the game and hides the end of each press. */
+  letGo: () => void;
 }
 
-export function listenToControls({ box, stick, buttons }: ControlParts): Controls {
+export function listenToControls({ box, stick, buttons, onMenu }: ControlParts): Controls {
   const presses = new Presses();
   const readMouse = listenToMouse(box);
   let isMouseAiming = true;
@@ -51,7 +55,7 @@ export function listenToControls({ box, stick, buttons }: ControlParts): Control
   listenToButtons(buttons, presses, dropAim);
 
   const readers = [
-    listenToKeys(presses, dropAim),
+    listenToKeys(presses, { onKeysAlone: dropAim, onMenu }),
     listenToStick(box, stick),
     listenToGamepad(presses, dropAim),
   ];
@@ -67,5 +71,8 @@ export function listenToControls({ box, stick, buttons }: ControlParts): Control
     readAimedSkill: () => presses.readAimedSkill(),
     readAim: () => (isMouseAiming ? readMouse() : null),
     takeZoom: listenToZoom(box),
+    letGo() {
+      presses.cancelAll();
+    },
   };
 }

@@ -34,6 +34,7 @@ export function playLocalMatch(place: PlaceName): PlayedMatch {
   let after = before;
 
   return {
+    isShared: false,
     travel(destination) {
       match.travel(ME, destination);
       before = readMoment();
