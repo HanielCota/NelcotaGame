@@ -2,6 +2,10 @@ import { parseArgs } from "node:util";
 
 import { SERVER_PORT } from "@nelcota/protocol";
 
+import { createAccountRoutes } from "./accounts/account-routes";
+import { createAccounts } from "./accounts/accounts";
+import { openDatabase } from "./accounts/database";
+import { readSettings } from "./accounts/settings";
 import { log } from "./log";
 import { readPage } from "./page";
 import { startServer } from "./server";
@@ -12,13 +16,26 @@ const { values } = parseArgs({
   options: { host: { type: "string", default: "localhost" }, page: { type: "string" } },
 });
 
+/** While the game is developed, another server gives the page. */
+const isPublished = values.page !== undefined;
+const settings = readSettings(Bun.env, isPublished);
 const page = values.page === undefined ? {} : await readPage(values.page);
-const server = startServer({ hostname: values.host, port: SERVER_PORT, page });
+const database = openDatabase(settings.file, `${import.meta.dir}/migrations`);
+const accounts = createAccounts(database, { ...settings, isPageElsewhere: !isPublished });
+const server = startServer({
+  hostname: values.host,
+  port: SERVER_PORT,
+  page,
+  accounts: createAccountRoutes(accounts, !isPublished),
+});
 
 function stop(): void {
   log("server stopping");
   server.stop().then(
-    () => process.exit(0),
+    () => {
+      database.$client.close();
+      process.exit(0);
+    },
     (error: unknown) => {
       console.error(error);
       process.exit(1);

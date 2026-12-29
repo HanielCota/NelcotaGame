@@ -11,6 +11,15 @@ export const MATCH_PATH = "/match";
 export const AWAY_SECONDS = 120;
 
 export {
+  ACCOUNTS_PATH,
+  MAX_EMAIL,
+  MAX_PASSWORD,
+  MAX_USERNAME,
+  MIN_PASSWORD,
+  MIN_USERNAME,
+  readUsername,
+} from "./accounts";
+export {
   type JoinMessage,
   MAX_COMMANDS,
   MAX_NICKNAME,

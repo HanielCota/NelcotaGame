@@ -16,7 +16,10 @@ RUN bun run build
 FROM oven/bun:1.5.0-slim
 WORKDIR /game
 ENV NODE_ENV=production
+ENV DATABASE_FILE=/data/nelcota.sqlite
 COPY --from=build /game/dist ./
+# The accounts live here. A new volume copies the owner of this folder.
+RUN mkdir /data && chown bun:bun /data
 USER bun
 EXPOSE 4181
 
