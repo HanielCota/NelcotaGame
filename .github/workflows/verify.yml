@@ -29,5 +29,12 @@ jobs:
 
       - run: bun run verify
 
-      # Uses the Chrome that comes with the runner.
+      # Uses the Chrome that comes with the runner, which has no graphics card. Chrome only draws 3D
+      # with the processor when asked to, and Bun has no variable for the arguments of the browser.
+      - name: Let Chrome draw 3D without a graphics card
+        run: |
+          printf '#!/bin/sh\nexec google-chrome-stable --enable-unsafe-swiftshader "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+          echo "BUN_CHROME_PATH=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
+
       - run: bun run verify:browser
