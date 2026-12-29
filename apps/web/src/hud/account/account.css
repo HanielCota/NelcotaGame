@@ -1,0 +1,115 @@
+/* The button of the account, beside the one of the menu, and what only its window has. */
+
+#account-button {
+  position: absolute;
+  top: max(var(--edge), env(safe-area-inset-top));
+  right: calc(max(var(--edge), env(safe-area-inset-right)) + 60px);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 220px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 1.0625rem var(--font);
+}
+
+#account-button:hover {
+  background: var(--light);
+}
+
+#account-button:active {
+  translate: 0 3px;
+}
+
+#account-button img {
+  flex: none;
+}
+
+#account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* There is room only under the button of the menu, and for the drawing alone. */
+@media (max-width: 640px) {
+  #account-button {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 56px);
+    right: max(var(--edge), env(safe-area-inset-right));
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  #account-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+#account {
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+}
+
+#account form[hidden] {
+  display: none;
+}
+
+#account .hint {
+  min-height: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+#account .reveal {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+
+#account .reveal input {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #3f7a1c;
+}
+
+#account :is(.main, .change) {
+  grid-column: 1 / -1;
+}
+
+#account .main[aria-disabled="true"] {
+  background: var(--wood);
+}
+
+/* A new account is the other way, and not the next step. */
+#account .change {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+#account header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+#account strong {
+  overflow-wrap: anywhere;
+}

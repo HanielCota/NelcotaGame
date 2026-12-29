@@ -24,13 +24,27 @@ In a room the game server decides everything: the page sends only what each pers
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 
+## Accounts
+
+"Entrar", beside the gear of the waiting room, signs in or makes an account with a username, an email and a password. An account is optional: who has none plays alone and with friends as before. Who is signed in and chose no nickname is called by the username, in any browser.
+
+The server keeps the accounts in a SQLite file, with [Better Auth](https://better-auth.com) and [Drizzle](https://orm.drizzle.team). The password is stored only as an Argon2id hash, and the session is a cookie that no script reads. Nobody confirms the email yet, so there is no way to recover a password, and an email in an account does not prove who owns it: before signing in by email or with another service, treat the accounts that were never confirmed.
+
+The tables are in `apps/server/src/accounts/tables.ts`. After changing them, run `bun run db:generate` and commit the new file of `apps/server/src/migrations/`. The server applies what is missing each time it starts. Never edit a migration that was already published.
+
+While the game is developed, the database is `.data/nelcota.sqlite`, and nothing has to be configured. To start again without accounts, stop the server and delete that folder.
+
 ## Publishing
 
-The `Dockerfile` puts the page and the game server in one container, on port 4181. It needs no variable and no volume. In Dokploy:
+The `Dockerfile` puts the page and the game server in one container, on port 4181. It needs two variables and a volume. In Dokploy:
 
 1. Create an application from this repository, with the branch `main` and the build path `/`.
 2. In the build, choose `Dockerfile`, with the file `Dockerfile` and the context `.`.
 3. Add a domain with the container port `4181`, HTTPS and the certificate of Let's Encrypt. Its DNS needs an A record with the address of the server.
+4. In the environment, set `BETTER_AUTH_URL` to that address, such as `https://jogo.example.com`, and `BETTER_AUTH_SECRET` to the answer of `openssl rand -base64 32`. Without them the server does not start, and says which one is missing. Changing the secret signs everybody out.
+5. Add a volume mounted in `/data`. Without it, each new version deletes every account.
+
+Make a backup of the volume: the accounts are nowhere else. The limit of attempts to sign in counts the address that the proxy writes in `X-Forwarded-For`, so do not open the port of the container to the internet.
 
 HTTPS is not optional: without it the browser neither uses WebGPU nor copies the invite.
 
@@ -38,7 +52,7 @@ An app that shows shared links, such as WhatsApp or Discord, finds the name, a t
 
 Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress.
 
-To try the same thing here, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 nelcota-game`, and open http://localhost:4181.
+To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 --env-file .env nelcota-game`, and open http://localhost:4181.
 
 ## Controls
 
@@ -83,7 +97,8 @@ bun run fix             # formats and fixes what it can
 bun run verify          # format, linter, types and fast tests
 bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
 bun run build           # the page and the server for publishing, in dist/
-bun run start           # runs what was built, at http://localhost:4181
+bun run start           # runs what was built, at http://localhost:4181, with the variables of .env
+bun run db:generate     # writes the migration of what changed in the tables
 ```
 
 ## Where things are

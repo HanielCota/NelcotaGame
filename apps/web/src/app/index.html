@@ -87,6 +87,10 @@
       <h1 id="lobby-title">Campina do Orvalho</h1>
       <p id="lobby-goal">Derrote os quatro chefes.</p>
       <p id="lobby-text" role="status"></p>
+      <button id="account-button" type="button">
+        <img src="../../assets/icons/person.svg" width="22" height="22" alt="" />
+        <span id="account-name">Entrar</span>
+      </button>
       <ul id="spots" aria-label="Quem está na sala"></ul>
       <div id="lobby-actions">
         <button id="play" class="main" type="button">Jogar</button>
@@ -113,6 +117,97 @@
         <p id="nickname-problem" role="alert"></p>
         <button id="nickname-cancel" type="button">Cancelar</button>
         <button class="main" type="submit">Salvar</button>
+      </form>
+    </dialog>
+    <dialog id="account" aria-labelledby="account-title">
+      <header>
+        <h2 id="account-title">Entrar</h2>
+        <button id="account-close" type="button">Fechar</button>
+      </header>
+      <form id="sign-in-form">
+        <label for="sign-in-username">Usuário</label>
+        <input
+          id="sign-in-username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="next"
+          pattern="[A-Za-z0-9._]+"
+          title="Use letras sem acento, números, ponto ou sublinhado."
+          aria-describedby="sign-in-problem"
+          autofocus
+          required
+        />
+        <label for="sign-in-password">Senha</label>
+        <input
+          id="sign-in-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          enterkeyhint="done"
+          aria-describedby="sign-in-problem"
+          required
+        />
+        <label class="reveal"><input id="sign-in-reveal" type="checkbox" />Mostrar senha</label>
+        <p id="sign-in-problem" role="alert"></p>
+        <button id="sign-in-submit" class="main" type="submit">Entrar</button>
+        <button id="to-sign-up" class="change" type="button">Criar uma conta</button>
+      </form>
+      <form id="sign-up-form" hidden>
+        <label for="sign-up-username">Usuário</label>
+        <input
+          id="sign-up-username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="next"
+          pattern="[A-Za-z0-9._]+"
+          title="Use letras sem acento, números, ponto ou sublinhado."
+          aria-describedby="sign-up-username-hint sign-up-problem"
+          required
+        />
+        <p id="sign-up-username-hint" class="hint">
+          Os amigos veem este nome. Letras sem acento, números, ponto e sublinhado.
+        </p>
+        <label for="sign-up-email">Email</label>
+        <input
+          id="sign-up-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          enterkeyhint="next"
+          aria-describedby="sign-up-email-hint sign-up-problem"
+          required
+        />
+        <p id="sign-up-email-hint" class="hint">
+          Só para recuperar a conta. Isso ainda não está pronto, então guarde bem a senha.
+        </p>
+        <label for="sign-up-password">Senha</label>
+        <input
+          id="sign-up-password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          enterkeyhint="done"
+          aria-describedby="sign-up-password-hint sign-up-problem"
+          required
+        />
+        <p id="sign-up-password-hint" class="hint">Pelo menos 8 letras, números ou símbolos.</p>
+        <label class="reveal"><input id="sign-up-reveal" type="checkbox" />Mostrar senha</label>
+        <p id="sign-up-problem" role="alert"></p>
+        <button id="sign-up-submit" class="main" type="submit">Criar conta</button>
+        <button id="to-sign-in" class="change" type="button">Já tenho uma conta</button>
+      </form>
+      <form id="signed-in-form" hidden>
+        <p class="hint">Você entrou como <strong id="signed-in-name"></strong>.</p>
+        <p id="signed-in-problem" role="alert"></p>
+        <button id="signed-in-submit" class="main" type="submit">Sair da conta</button>
       </form>
     </dialog>
     <div id="stick" hidden></div>

@@ -346,8 +346,8 @@
   }
 }
 
-/* The window where people choose their name. */
-#nickname {
+/* The windows where people choose their name and sign in. */
+:is(#nickname, #account) {
   width: min(360px, 100% - 32px);
   box-sizing: border-box;
   padding: 24px;
@@ -357,31 +357,31 @@
   color: var(--ink);
 }
 
-#nickname::backdrop {
+:is(#nickname, #account)::backdrop {
   background: rgb(59 38 24 / 55%);
 }
 
-#nickname form {
+:is(#nickname, #account) form {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 8px 12px;
 }
 
-#nickname :is(h2, label, input, p) {
+:is(#nickname, #account) :is(h2, label, input, p) {
   grid-column: 1 / -1;
 }
 
-#nickname h2 {
+:is(#nickname, #account) h2 {
   margin: 0;
   font-size: 1.5rem;
   line-height: 1.2;
 }
 
-#nickname label {
+:is(#nickname, #account) label {
   font-weight: 600;
 }
 
-#nickname input {
+:is(#nickname, #account) input {
   min-height: 48px;
   box-sizing: border-box;
   padding: 0 12px;
@@ -392,12 +392,12 @@
   font: 600 1.125rem var(--font);
 }
 
-#nickname input[aria-invalid="true"] {
+:is(#nickname, #account) input[aria-invalid="true"] {
   border-color: #b3372a;
 }
 
 /* The room for the message is always there, so nothing moves when it appears. */
-#nickname p {
+:is(#nickname, #account) p {
   min-height: 2.6em;
   margin: 0;
   color: #96281d;
