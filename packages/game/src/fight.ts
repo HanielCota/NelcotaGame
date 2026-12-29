@@ -4,7 +4,13 @@ import type { Foe } from "./combat/foe";
 import { deflect } from "./combat/parry";
 import { SKY_SWORD, WHIRLWIND } from "./combat/skills";
 import { landStrike, type Strike } from "./combat/strikes";
-import { callWhirlwind, landWhirlwind, stepWhirlwind, type Whirlwind } from "./combat/whirlwind";
+import {
+  callWhirlwind,
+  calmWhirlwind,
+  landWhirlwind,
+  stepWhirlwind,
+  type Whirlwind,
+} from "./combat/whirlwind";
 import { findBoss, MINI_BOSSES } from "./enemies/bosses";
 import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
 import { type EnemyDeed, Horde } from "./enemies/horde";
@@ -88,6 +94,17 @@ export class Fight implements Surroundings {
       held,
       presses: rememberWants(presses, wants),
     });
+
+    if (wants.includes("whirlwind")) {
+      this.calmWinds(id);
+    }
+  }
+
+  /** Only a wind that already blows ends: a double press must not waste the one being called. */
+  private calmWinds(owner: string): void {
+    this.whirlwinds = this.whirlwinds.map((wind) =>
+      wind.owner === owner ? calmWhirlwind(wind) : wind,
+    );
   }
 
   readBody(id: string): Body | undefined {

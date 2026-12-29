@@ -61,7 +61,7 @@ To try the same thing here, run `docker build -t nelcota-game .` and `docker run
 
 The mouse aims. Without it, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 
-The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; Esc, a roll or sliding out of the button gives up. The mouse over the button of a skill also shows it.
+The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; the attack, Esc, a roll or sliding out of the button gives up. Using the whirlwind again while it blows ends it early, and its wait goes on. The mouse over the button of a skill also shows it.
 
 The whole map starts dark in each match, and clears around where the person of the page walks. It keeps what they saw until the match ends.
 
