@@ -26,6 +26,9 @@ const ZOOM_PER_STEP = 1.1;
 
 const FOLLOW_PER_SECOND = 7;
 
+/** Nobody walks this far between two pictures. */
+const TRIP_METERS = 3;
+
 /** A blow shakes the camera, always softly at its end. */
 const SHAKE_METERS = 0.17;
 const SHAKE_FADE_PER_SECOND = 2.6;
@@ -53,6 +56,19 @@ export class GameCamera {
   /** Goes after a point little by little. */
   follow({ x, z }: GroundPoint): void {
     this.target.setX(x).setZ(z);
+  }
+
+  /** Follows somebody, and jumps with who went to another place of the map in a moment. */
+  goWith(place: GroundPoint): void {
+    const meters = Math.hypot(place.x - this.target.x, place.z - this.target.z);
+
+    if (meters > TRIP_METERS) {
+      this.jumpTo(place);
+
+      return;
+    }
+
+    this.follow(place);
   }
 
   /** Goes to a place at once, without crossing the map. */

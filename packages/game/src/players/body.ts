@@ -1,0 +1,55 @@
+import type { Foe } from "../combat/foe";
+import { stepsIn } from "../time";
+import { cleanCommand, type Command, type Want } from "./command";
+import type { Player } from "./player";
+import { stepPlayer } from "./step-player";
+
+/** A press is remembered this long, so what is asked a little early is not lost. */
+const MEMORY_STEPS = stepsIn(0.2);
+
+/** Each click of a combo counts, even the one at the beginning of the swing before it. */
+const SWING_MEMORY_STEPS = stepsIn(0.34);
+
+/** For how many steps each press still counts. */
+export type Presses = ReadonlyMap<Want, number>;
+
+/** Somebody and what they asked for and did not get yet. */
+export interface Body {
+  readonly player: Player;
+  readonly presses: Presses;
+}
+
+function memoryOf(want: Want): number {
+  return want === "swing" ? SWING_MEMORY_STEPS : MEMORY_STEPS;
+}
+
+/** The presses after somebody asks for more. */
+export function rememberWants(presses: Presses, wants: readonly Want[]): Presses {
+  return new Map([...presses, ...wants.map((want) => [want, memoryOf(want)] as const)]);
+}
+
+/** One step of somebody who holds this walk and this target. The command must be clean. */
+export function stepBody(
+  { player: before, presses }: Body,
+  { walk, target }: Pick<Command, "walk" | "target">,
+  foes: readonly Foe[],
+): Body {
+  const player = stepPlayer(before, { walk, target, wants: [...presses.keys()] }, foes);
+  const { action } = player;
+  const started = action.kind !== "free" && action.steps === 1 ? action.kind : null;
+  const left = [...presses]
+    .map(([want, steps]) => [want, want === started ? 0 : steps - 1] as const)
+    .filter(([, steps]) => steps > 0);
+
+  return { player, presses: new Map(left) };
+}
+
+/**
+ * What a match will probably answer to a command, for a page that does not want to wait for it. Only
+ * the match knows about blows and falls.
+ */
+export function guessStep({ player, presses }: Body, command: Command, foes: readonly Foe[]): Body {
+  const { walk, target, wants } = cleanCommand(command);
+
+  return stepBody({ player, presses: rememberWants(presses, wants) }, { walk, target }, foes);
+}

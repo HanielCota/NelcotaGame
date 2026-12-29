@@ -1,0 +1,144 @@
+import type {
+  Dummy,
+  Enemy,
+  FallingSword,
+  MatchEvent,
+  Player,
+  Want,
+  Whirlwind,
+} from "@nelcota/game";
+import { WANTS } from "@nelcota/game";
+import * as v from "valibot";
+
+import { action, enemyAction } from "./actions";
+import { matchEvent } from "./events";
+import { roomCode, ticket } from "./page-messages";
+import { readMessage } from "./read-message";
+import { amount, id, listOf, place, steps } from "./values";
+
+/** Small groups play together. */
+export const MAX_PLAYERS = 4;
+
+/** The match runs 60 steps per second, and the state goes 20 times per second. */
+export const STEPS_PER_STATE = 3;
+
+const MAX_SERVER_MESSAGE = 256_000;
+const MAX_THINGS = 200;
+const MAX_EVENTS = 1000;
+
+/** Somebody else of the room. */
+export type Friend = Pick<Player, "x" | "z" | "heading" | "speed" | "action" | "health"> & {
+  readonly id: string;
+  /** The connection was lost, and the place is kept for a while. */
+  readonly isAway: boolean;
+};
+
+/** What changes in an enemy. The rest is the same in every match, so the page already has it. */
+export type SeenEnemy = Pick<
+  Enemy,
+  "id" | "x" | "z" | "height" | "heading" | "health" | "isAngry" | "action"
+>;
+
+export type SeenDummy = Pick<Dummy, "id" | "strikeSteps">;
+
+/** What one person sees of the match after a step. */
+export interface MatchState {
+  readonly step: number;
+  /** How many commands of this person are over, since the last welcome. */
+  readonly done: number;
+  /** How many of the next commands the server already guessed, because they were late. */
+  readonly early: number;
+  readonly player: Player;
+  readonly presses: readonly (readonly [Want, number])[];
+  readonly friends: readonly Friend[];
+  readonly dummies: readonly SeenDummy[];
+  /** Only who is near. Everybody else is at home, as in a new match. */
+  readonly enemies: readonly SeenEnemy[];
+  readonly whirlwinds: readonly Whirlwind[];
+  readonly fallingSwords: readonly FallingSword[];
+  /** What happened since the last state. */
+  readonly events: readonly MatchEvent[];
+}
+
+const player: v.GenericSchema<unknown, Player> = v.strictObject({
+  ...place,
+  heading: amount,
+  speed: amount,
+  action,
+  waits: v.strictObject({ dodge: steps, whirlwind: steps, dash: steps, parry: steps }),
+  power: amount,
+  combo: v.strictObject({ next: v.picklist([0, 1, 2]), steps }),
+  health: amount,
+  safeSteps: steps,
+  breathlessSteps: steps,
+});
+
+const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
+  id,
+  ...place,
+  heading: amount,
+  speed: amount,
+  action,
+  health: amount,
+  isAway: v.boolean(),
+});
+
+const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
+  id,
+  ...place,
+  height: amount,
+  heading: amount,
+  health: amount,
+  isAngry: v.boolean(),
+  action: enemyAction,
+});
+
+const whirlwind: v.GenericSchema<unknown, Whirlwind> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  heading: amount,
+  steps,
+});
+
+const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
+  step: steps,
+  done: steps,
+  early: steps,
+  player,
+  presses: listOf(v.tuple([v.picklist(WANTS), steps]), WANTS.length),
+  friends: listOf(friend, MAX_PLAYERS - 1),
+  dummies: listOf(v.strictObject({ id, strikeSteps: steps }), MAX_THINGS),
+  enemies: listOf(seenEnemy, MAX_THINGS),
+  whirlwinds: listOf(whirlwind, MAX_THINGS),
+  fallingSwords: listOf(fallingSword, MAX_THINGS),
+  events: listOf(matchEvent, MAX_EVENTS),
+});
+
+/** Why nobody entered: the code opens no room, the room has no place, or no room fits anymore. */
+const refusal = v.picklist(["noRoom", "roomFull", "serverFull"]);
+
+export type Refusal = v.InferOutput<typeof refusal>;
+
+const serverMessage = v.variant("kind", [
+  /** The ticket belongs to this person only: with it they take their place back. */
+  v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id }),
+  v.strictObject({ kind: v.literal("refused"), reason: refusal }),
+  v.strictObject({ kind: v.literal("state"), state: matchState }),
+]);
+
+export type ServerMessage = v.InferOutput<typeof serverMessage>;
+
+export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
+
+/** Null when it is not a message of the game. */
+export function readServerMessage(text: string): ServerMessage | null {
+  return readMessage(serverMessage, text, MAX_SERVER_MESSAGE);
+}

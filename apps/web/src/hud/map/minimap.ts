@@ -5,11 +5,16 @@ import { FOREST, INK, openBrush, paintMap, PIXELS_PER_METER, toPixels } from "./
 /** From who plays to the border of the map, in meters. */
 const VIEW_RADIUS = 21;
 
+/** A friend who is farther stays at the border, which tells where to go. */
+const FRIEND_RADIUS = 19;
+
 /** The dot of a foe, in hundredths of the map. A big one is easy to tell from the others. */
 const SMALLEST_DOT = 3.2;
+const FRIEND_DOT = 4.4;
 const DOT_PER_METER = 5.4;
 
 const FOE_COLOR = "#e0452f";
+const FRIEND_COLOR = "#7fd0f5";
 const PLAYER_COLOR = "#fff6e0";
 
 /** The arrow of who plays, in hundredths of the map. It points to the south, as a heading of 0. */
@@ -30,7 +35,11 @@ interface Foe extends GroundPoint {
  */
 export function createMinimap(
   canvas: HTMLCanvasElement,
-): (player: GroundPoint & { heading: number }, foes: readonly Foe[]) => void {
+): (
+  player: GroundPoint & { heading: number },
+  foes: readonly Foe[],
+  friends: readonly GroundPoint[],
+) => void {
   const brush = openBrush(canvas);
   const picture = paintMap();
   const side = canvas.width;
@@ -43,9 +52,9 @@ export function createMinimap(
   brush.strokeStyle = INK;
   brush.lineWidth = 1.6 * unit;
 
-  function drawFoe(x: number, y: number, radius: number): void {
+  function drawDot(x: number, y: number, radius: number): void {
     brush.beginPath();
-    brush.arc(x, y, Math.max(radius * DOT_PER_METER, SMALLEST_DOT) * unit, 0, Math.PI * 2);
+    brush.arc(x, y, radius * unit, 0, Math.PI * 2);
     brush.fill();
     brush.stroke();
   }
@@ -67,7 +76,7 @@ export function createMinimap(
     brush.restore();
   }
 
-  return ({ x, z, heading }, foes) => {
+  return ({ x, z, heading }, foes, friends) => {
     const left = toPixels(x - VIEW_RADIUS);
     const top = toPixels(z - VIEW_RADIUS);
 
@@ -78,8 +87,19 @@ export function createMinimap(
 
     for (const foe of foes) {
       if (Math.hypot(foe.x - x, foe.z - z) < VIEW_RADIUS) {
-        drawFoe(middle + (foe.x - x) * scale, middle + (foe.z - z) * scale, foe.radius);
+        const radius = Math.max(foe.radius * DOT_PER_METER, SMALLEST_DOT);
+
+        drawDot(middle + (foe.x - x) * scale, middle + (foe.z - z) * scale, radius);
       }
+    }
+
+    brush.fillStyle = FRIEND_COLOR;
+
+    for (const friend of friends) {
+      const meters = Math.hypot(friend.x - x, friend.z - z);
+      const near = scale * Math.min(1, FRIEND_RADIUS / Math.max(meters, 0.01));
+
+      drawDot(middle + (friend.x - x) * near, middle + (friend.z - z) * near, FRIEND_DOT);
     }
 
     drawPlayer(heading);

@@ -62,6 +62,8 @@ const OUTLINE_WIDTH = 0.009; // in the drawing of the sword
 /** A sword of the match, at the moment of the picture. */
 export interface ShownSword extends GroundPoint {
   id: string;
+  /** Who called it. */
+  owner: string;
   /** Seconds since it was called. */
   seconds: number;
 }

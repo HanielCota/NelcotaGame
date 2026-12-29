@@ -20,6 +20,9 @@ import type { ShownSword } from "./sky-sword";
 const DARKEN_SECONDS = 0.32;
 const CLEAR_SECONDS = 0.8;
 
+/** The sword of a match that runs far from this page arrives a little after the gesture. */
+export const LATE_SECONDS = 0.4;
+
 /** Around the body the day never leaves, in shares of half the height of the window. */
 const LIGHT_RADIUS = 0.42;
 
@@ -37,7 +40,7 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
     return 1 - stepOf(sword.seconds, landsAt, landsAt + CLEAR_SECONDS);
   }
 
-  const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + 0.02;
+  const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;
 
   return isWaiting ? stepOf(actionSeconds, 0, DARKEN_SECONDS) : 0;
 }

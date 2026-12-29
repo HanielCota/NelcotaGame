@@ -1,0 +1,85 @@
+import {
+  createMatch,
+  type Dummy,
+  type Enemy,
+  isInReach,
+  type MatchEvent,
+  type StrikeKind,
+  type Surroundings,
+} from "@nelcota/game";
+import type { MatchState } from "@nelcota/protocol";
+
+import { ME, type World } from "./shown-match";
+
+/** One state of the server, with everything that the page draws. */
+export interface OnlineMoment extends World {
+  readonly step: number;
+  /** What the others did, and the skills that left the body of who called them. */
+  readonly events: readonly MatchEvent[];
+  /** What the body of this page did, or what was done to it. */
+  readonly ownEvents: readonly MatchEvent[];
+}
+
+/** The server says only what changed since the start of a match, which is the same for everybody. */
+const START = createMatch().readSurroundings();
+
+/** They only depend on the body, whatever happened before. */
+const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
+  "started",
+  "deflected",
+  "hurt",
+  "fell",
+  "rose",
+]);
+
+/** The wind and the sword of the sky are drawn with the others, in the past. */
+function isCalled(strike: StrikeKind): boolean {
+  return strike === "whirlwind" || strike === "skySword";
+}
+
+function complete<Any extends { readonly id: string }>(
+  known: readonly Any[],
+  seen: readonly (Partial<Any> & { readonly id: string })[],
+): Any[] {
+  const news = new Map(seen.map((one) => [one.id, one]));
+
+  return known.map((one) => ({ ...one, ...news.get(one.id) }));
+}
+
+/** Everybody that a blade can reach, in the same order of the match. */
+export function foesOf({ dummies, enemies }: Surroundings): (Dummy | Enemy)[] {
+  return [...dummies, ...enemies.filter(isInReach)];
+}
+
+/** What the page draws for a state. The person that the server calls `you` is `ME` in the page. */
+export function openState(state: MatchState, you: string): OnlineMoment {
+  const events: MatchEvent[] = [];
+  const ownEvents: MatchEvent[] = [];
+  let isFromSkill = false;
+
+  for (const event of state.events) {
+    if (!("who" in event) || event.who !== you) {
+      events.push(event);
+      continue;
+    }
+
+    // What a blow causes, such as a defeat, comes right after it.
+    isFromSkill = "strike" in event ? isCalled(event.strike) : isFromSkill && !BODY.has(event.kind);
+    (isFromSkill ? events : ownEvents).push({ ...event, who: ME });
+  }
+
+  function claim<Skill extends { readonly owner: string }>(skill: Skill): Skill {
+    return skill.owner === you ? { ...skill, owner: ME } : skill;
+  }
+
+  return {
+    step: state.step,
+    events,
+    ownEvents,
+    friends: state.friends,
+    dummies: complete(START.dummies, state.dummies),
+    enemies: complete(START.enemies, state.enemies),
+    whirlwinds: state.whirlwinds.map(claim),
+    fallingSwords: state.fallingSwords.map(claim),
+  };
+}

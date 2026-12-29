@@ -10,10 +10,15 @@ const PLACE_BY_ADDRESS = new Map<string, PlaceName>([
   ["#roda-de-pedra", "stoneCircle"],
 ]);
 
+/** The place that the address names, if it names one. */
+export function readPlaceOfAddress(): PlaceName | undefined {
+  return PLACE_BY_ADDRESS.get(location.hash);
+}
+
 /** Goes to the place of the address now, and again whenever a link asks for it. */
 export function followPlaceLinks(links: HTMLElement, goTo: (place: PlaceName) => void): void {
   function goToAddress(): void {
-    const place = PLACE_BY_ADDRESS.get(location.hash);
+    const place = readPlaceOfAddress();
 
     if (place !== undefined) {
       goTo(place);

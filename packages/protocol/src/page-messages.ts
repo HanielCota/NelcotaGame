@@ -1,0 +1,64 @@
+import { type Command, type PlaceName, WANTS } from "@nelcota/game";
+import * as v from "valibot";
+
+import { readMessage } from "./read-message";
+import { exactly, listOf, point } from "./values";
+
+/** The letters and numbers of the code of a room. None of them looks like another one. */
+export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const ROOM_CODE_LENGTH = 8;
+
+/** Steps of the match in one message. A slow screen draws few pictures, with many steps in each. */
+export const MAX_COMMANDS = 8;
+
+/** What a page may send at once, in bytes. */
+export const MAX_PAGE_MESSAGE = 4096;
+
+const ROOM_CODE = new RegExp(`^[${ROOM_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
+
+export const roomCode = v.pipe(v.string(), v.length(ROOM_CODE_LENGTH), v.regex(ROOM_CODE));
+
+/** The code that somebody typed or received in an address. Null when no room could have it. */
+export function readRoomCode(text: string): string | null {
+  const code = text.trim().toUpperCase();
+
+  return v.is(roomCode, code) ? code : null;
+}
+
+export const ticket = v.pipe(v.string(), v.uuid());
+
+const placeName = exactly<PlaceName>()(
+  v.picklist(["ranch", "crossroads", "bandstand", "lagoon", "marsh", "quarry", "stoneCircle"]),
+);
+
+const command: v.GenericSchema<unknown, Command> = v.strictObject({
+  walk: point,
+  target: v.nullable(point),
+  wants: listOf(v.picklist(WANTS), WANTS.length),
+});
+
+/** What a page asks. It says what the person wants, and never where they are or who they hit. */
+const pageMessage = v.variant("kind", [
+  /** The first message. Without a room it opens a new one, and with a ticket it takes a place back. */
+  v.strictObject({
+    kind: v.literal("join"),
+    room: v.nullable(roomCode),
+    ticket: v.nullable(ticket),
+    place: placeName,
+  }),
+  /** One command for each step that the page guessed, in order. */
+  v.strictObject({
+    kind: v.literal("play"),
+    commands: v.pipe(listOf(command, MAX_COMMANDS), v.minLength(1)),
+  }),
+  v.strictObject({ kind: v.literal("travel"), place: placeName }),
+]);
+
+export type PageMessage = v.InferOutput<typeof pageMessage>;
+
+export type JoinMessage = Extract<PageMessage, { kind: "join" }>;
+
+/** Null when it is not a message of the game. */
+export function readPageMessage(text: string): PageMessage | null {
+  return readMessage(pageMessage, text, MAX_PAGE_MESSAGE);
+}

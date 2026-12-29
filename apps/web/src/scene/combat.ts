@@ -6,9 +6,11 @@ import {
   type MatchEvent,
   pointAhead,
   type SkillReach,
+  SKY_SWORD,
 } from "@nelcota/game";
 import { Group } from "three";
 
+import { createFriends, type Friends, type ShownFriend } from "./characters/friends";
 import type { Character } from "./characters/heroine";
 import type { Pose } from "./characters/pose";
 import { Pool } from "./drawing/pool";
@@ -17,7 +19,7 @@ import { type Burst, createBursts } from "./effects/bursts";
 import { createEnemies, type Enemies } from "./enemies/enemies";
 import { splashesOf } from "./enemies/splashes";
 import type { ShownEnemy } from "./enemies/stance";
-import { createNightVeil } from "./skills/night-veil";
+import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
 import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type ShownSword } from "./skills/sky-sword";
@@ -30,6 +32,7 @@ import type { GameCamera } from "./view/camera";
 /** Everything of the fight at the moment of the picture. */
 export interface ShownFight {
   player: Pose;
+  friends: readonly ShownFriend[];
   dummies: readonly ShownDummy[];
   enemies: readonly ShownEnemy[];
   whirlwinds: readonly (ShownWind & { id: string })[];
@@ -52,10 +55,12 @@ export interface FightView {
 
 type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
 
-/** Who draws the fight of one person: the camera and the body feel the blows. */
+/** Who draws the fight of one person: the camera and the bodies feel the blows. */
 interface Feeling {
   me: string;
   heroine: Character;
+  /** Makes a body for each friend. */
+  createHeroine: () => Character;
   camera: GameCamera;
 }
 
@@ -81,6 +86,7 @@ function between(from: GroundPoint, to: GroundPoint, share: number): GroundPoint
 class Reactions {
   readonly object = new Group();
   private readonly feeling: Feeling;
+  private readonly friends: Friends;
   private readonly dummies = createDummies();
   private readonly enemies: Enemies;
   private readonly bursts = createBursts();
@@ -91,14 +97,16 @@ class Reactions {
 
   constructor(feeling: Feeling, enemies: Enemies) {
     this.feeling = feeling;
+    this.friends = createFriends(feeling.createHeroine);
     this.enemies = enemies;
-    this.object.add(this.dummies.object, enemies.object, this.bursts.object);
+    this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.friends.object);
     this.object.add(...this.stars.map((star) => star.object));
   }
 
   show(fight: ShownFight, seconds: number): void {
-    const { player, events, dummies, enemies, whirlwinds, fallingSwords } = fight;
+    const { player, friends, events, dummies, enemies, whirlwinds, fallingSwords } = fight;
 
+    this.friends.show(friends, seconds);
     this.dummies.show(dummies, seconds);
     this.enemies.show(enemies, player, seconds);
     this.bursts.show(seconds);
@@ -132,11 +140,7 @@ class Reactions {
       case "hurt":
         this.throw(BURSTS.hitSparks, event, 1.1);
         this.feel(event.who, 0.6);
-
-        if (event.who === this.feeling.me) {
-          this.feeling.heroine.flinch();
-        }
-
+        this.findBody(event.who)?.flinch();
         break;
       case "fell":
         this.feel(event.who, 1);
@@ -220,10 +224,7 @@ class Reactions {
     this.throw(BURSTS.hitSparks, { x, z }, 1.1);
     this.flash({ x, z }, { height: 1.15, size: 0.95, turn: damage });
     this.feel(who, strike === "swing" ? 0.18 : 0.3);
-
-    if (who === this.feeling.me) {
-      this.feeling.heroine.bite(BITES[strike]);
-    }
+    this.findBody(who)?.bite(BITES[strike]);
   }
 
   private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {
@@ -273,6 +274,10 @@ class Reactions {
     this.nextStar = (this.nextStar + 1) % STARS;
   }
 
+  private findBody(who: string): Character | undefined {
+    return who === this.feeling.me ? this.feeling.heroine : this.friends.find(who);
+  }
+
   /** The camera shakes only with what its own person does or takes. */
   private feel(who: string, strength: number): void {
     if (who === this.feeling.me) {
@@ -281,16 +286,21 @@ class Reactions {
   }
 }
 
-/** The seal of a sword that was not called yet, from the first gesture. */
-function sealsOf({ player, fallingSwords }: ShownFight): ShownSeal[] {
-  const { action, actionSeconds } = player;
+/** The seals of the swords, also of the ones that were not called yet, from the first gesture. */
+function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): ShownSeal[] {
   const fallen = fallingSwords.map((sword) => ({ ...sword, gestureSeconds: Infinity }));
+  const callers = [{ ...player, id: me }, ...friends].filter(
+    ({ id }) => !fallen.some(({ owner }) => owner === id),
+  );
 
-  if (action.kind !== "skySword" || fallen.length > 0 || actionSeconds > 0.6) {
-    return fallen;
-  }
-
-  return [{ ...action.target, gestureSeconds: actionSeconds, seconds: 0 }];
+  return [
+    ...fallen,
+    ...callers.flatMap(({ action, actionSeconds }) =>
+      action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS
+        ? [{ ...action.target, gestureSeconds: actionSeconds, seconds: 0 }]
+        : [],
+    ),
+  ];
 }
 
 /** Draws the fight of one person, and what everybody called around. */
@@ -313,11 +323,14 @@ export async function createFightView(feeling: Feeling): Promise<FightView> {
       strikes.show(fight.player, seconds);
       reactions.show(fight, seconds);
       reaches.show(reach, fight.player, foes, seconds);
-      veil.show(fight.player, fight.fallingSwords);
+      veil.show(
+        fight.player,
+        fight.fallingSwords.filter(({ owner }) => owner === feeling.me),
+      );
       winds.show(fight.whirlwinds, (drawing, wind) => {
         drawing.show(wind);
       });
-      seals.show(sealsOf(fight), (drawing, seal) => {
+      seals.show(sealsOf(fight, feeling.me), (drawing, seal) => {
         drawing.show(seal);
       });
       swords.show(fight.fallingSwords, (drawing, sword) => {

@@ -8,7 +8,12 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "bun --port=4180 ./apps/web/src/app/index.html",
+    "dev": "bun run --parallel dev:page dev:server",
+    "dev:page": "bun --port=4180 ./apps/web/src/app/index.html",
+    "dev:server": "bun --watch ./apps/server/src/main.ts",
+    "dev:network": "bun run --parallel dev:network:page dev:network:server",
+    "dev:network:page": "bun --port=4180 ./apps/web/src/app/index.html --host 0.0.0.0",
+    "dev:network:server": "bun ./apps/server/src/main.ts --host 0.0.0.0",
     "fix": "bun fmt && bun lint --fix",
     "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test --path-ignore-patterns '**/*.browser.test.*'",
     "verify:browser": "bun test --pass-with-no-tests .browser.test."

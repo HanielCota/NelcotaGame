@@ -1,0 +1,102 @@
+import {
+  type Command,
+  type Dummy,
+  type Enemy,
+  type MatchEvent,
+  type PlaceName,
+  STEP_SECONDS,
+  type Want,
+} from "@nelcota/game";
+import { type MatchState, MAX_COMMANDS, type PageMessage } from "@nelcota/protocol";
+
+import { Guess } from "../../network/guess";
+import { Playback } from "../../network/playback";
+import { foesOf, type OnlineMoment, openState } from "./online-moment";
+import { type PlayedMatch, playerBetween, type ShownMatch, worldBetween } from "./shown-match";
+
+type Send = (message: PageMessage) => void;
+
+/** A match whose rules run in the server, from its first state on. */
+export class OnlineMatch implements PlayedMatch {
+  private readonly send: Send;
+  private readonly playback: Playback<OnlineMoment>;
+  private readonly guess: Guess;
+  /** What the server calls the person of this page. */
+  private you: string;
+  /** From the newest state, which is what the server uses too. The drawn ones are in the past. */
+  private foes: (Dummy | Enemy)[];
+  private waiting = 0;
+  private wants: Want[] = [];
+  /** They are shown as soon as they arrive, with the body that is not in the past. */
+  private ownEvents: MatchEvent[] = [];
+
+  constructor(first: MatchState, you: string, send: Send) {
+    const moment = openState(first, you);
+
+    this.you = you;
+    this.send = send;
+    this.foes = foesOf(moment);
+    this.playback = new Playback(moment);
+    this.guess = new Guess(first);
+  }
+
+  /** The connection is a new one, and so is the count of the commands. */
+  restart(you: string): void {
+    this.you = you;
+    this.guess.restart();
+  }
+
+  receive(state: MatchState): void {
+    const moment = openState(state, this.you);
+
+    this.foes = foesOf(moment);
+    this.playback.add(moment);
+    this.guess.correct(state, this.foes);
+    this.ownEvents.push(...moment.ownEvents);
+  }
+
+  travel(place: PlaceName): void {
+    this.send({ kind: "travel", place });
+  }
+
+  advance(command: Command, seconds: number): ShownMatch {
+    this.waiting += seconds;
+    this.wants.push(...command.wants.filter((want) => !this.wants.includes(want)));
+    this.runSteps(command);
+
+    const { guess, ownEvents } = this;
+    const played = this.playback.advance(seconds);
+    const share = this.waiting / STEP_SECONDS;
+    const { before, after } = guess;
+    const player = playerBetween({ before, after, share, lag: 1 - share });
+    const slip = guess.settle(seconds);
+
+    this.ownEvents = [];
+
+    return {
+      ...worldBetween(played),
+      player: { ...player, x: player.x + slip.x, z: player.z + slip.z },
+      events: [...ownEvents, ...played.events],
+    };
+  }
+
+  /** Runs the steps that fit in the time, and tells the server what was asked in each one. */
+  private runSteps(command: Command): void {
+    const commands: Command[] = [];
+
+    while (this.waiting >= STEP_SECONDS && !this.guess.isLost && commands.length < MAX_COMMANDS) {
+      const asked = { ...command, wants: this.wants };
+
+      this.wants = [];
+      this.guess.step(asked, this.foes);
+      commands.push(asked);
+      this.waiting -= STEP_SECONDS;
+    }
+
+    this.waiting = Math.min(this.waiting, STEP_SECONDS); // the rest is not worth running later
+
+    if (commands.length > 0) {
+      this.send({ kind: "play", commands });
+    }
+  }
+}

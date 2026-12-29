@@ -93,6 +93,12 @@
     --picture: 72px;
     --bars: clamp(100px, 100vw - 214px, 220px);
   }
+
+  /* The number at the end tells the people of a room apart, so it may not be cut. */
+  #hero .title {
+    margin-right: -8px;
+    font-size: 0.9375rem;
+  }
 }
 
 @media (pointer: coarse) {

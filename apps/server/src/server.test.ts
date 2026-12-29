@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+
+import { STANDING } from "@nelcota/game";
+import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS } from "@nelcota/protocol";
+
+import { type GameServer, startServer } from "./server";
+import { TestPage } from "./test-page";
+
+let server: GameServer;
+
+beforeEach(() => {
+  server = startServer({ hostname: "127.0.0.1", port: 0 });
+});
+
+afterEach(async () => {
+  await server.stop();
+});
+
+const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch" };
+
+async function openRoom(page: TestPage): Promise<{ room: string; ticket: string; you: string }> {
+  await page.send(NEW_ROOM);
+
+  return await page.next("welcome");
+}
+
+describe("the game server", () => {
+  test("opens a room, and who has its code plays in it", async () => {
+    await using ana = new TestPage(server.url);
+    await using bia = new TestPage(server.url);
+    const { room } = await openRoom(ana);
+
+    await bia.send({ ...NEW_ROOM, room });
+
+    const { you } = await bia.next("welcome");
+
+    await ana.next("state");
+
+    const { state } = await bia.next("state");
+
+    expect(you).toBe("player-2");
+    expect(state.friends.map(({ id }) => id)).toEqual(["player-1"]);
+  });
+
+  test("tells who has a wrong code that the room does not exist", async () => {
+    await using page = new TestPage(server.url);
+
+    await page.send({ ...NEW_ROOM, room: "ABCDEFGH" });
+
+    expect(await page.next("refused")).toEqual({ kind: "refused", reason: "noRoom" });
+    expect(await page.closed).toBe(1000);
+  });
+
+  test("tells the fifth person that the room is full", async () => {
+    await using first = new TestPage(server.url);
+    const { room } = await openRoom(first);
+    const others = Array.from({ length: MAX_PLAYERS }, () => new TestPage(server.url));
+
+    await Promise.all(others.map((page) => page.send({ ...NEW_ROOM, room })));
+
+    expect(await Promise.any(others.map((page) => page.next("refused")))).toEqual({
+      kind: "refused",
+      reason: "roomFull",
+    });
+
+    await Promise.all(others.map((page) => page[Symbol.asyncDispose]()));
+  });
+
+  test("gives the place back after the connection is cut, and not after a goodbye", async () => {
+    await using friend = new TestPage(server.url);
+    const { room } = await openRoom(friend);
+    const lost = new TestPage(server.url);
+
+    await lost.send({ ...NEW_ROOM, room });
+
+    const { ticket, you } = await lost.next("welcome");
+
+    lost.cut();
+    await lost.closed;
+
+    await using back = new TestPage(server.url);
+
+    await back.send({ ...NEW_ROOM, room, ticket });
+
+    expect(await back.next("welcome")).toMatchObject({ you, ticket });
+
+    back.close();
+    await back.closed;
+
+    await using late = new TestPage(server.url);
+
+    await late.send({ ...NEW_ROOM, room, ticket });
+
+    expect((await late.next("welcome")).ticket).not.toBe(ticket);
+  });
+});
+
+describe("the connection is closed for", () => {
+  test.each([
+    ["is not JSON", "hello"],
+    ["has an unknown kind", { kind: "win" }],
+    ["plays before joining", { kind: "play", commands: [STANDING] }],
+    ["says where the player is", { ...NEW_ROOM, x: 10, z: 10 }],
+    ["asks for a place that does not exist", { ...NEW_ROOM, place: "constructor" }],
+  ])("who %s", async (_, message) => {
+    await using page = new TestPage(server.url);
+
+    await page.send(message);
+
+    expect(await page.closed).toBe(1008);
+  });
+
+  test("who joins twice or sends too many steps", async () => {
+    await using twice = new TestPage(server.url);
+    await using greedy = new TestPage(server.url);
+
+    await Promise.all([openRoom(twice), openRoom(greedy)]);
+    await twice.send(NEW_ROOM);
+    await greedy.send({
+      kind: "play",
+      commands: Array.from({ length: MAX_COMMANDS + 1 }, () => STANDING),
+    });
+
+    expect(await Promise.all([twice.closed, greedy.closed])).toEqual([1008, 1008]);
+  });
+
+  test("who sends messages without a pause", async () => {
+    await using page = new TestPage(server.url);
+
+    await openRoom(page);
+    await Promise.all(
+      Array.from({ length: 400 }, () => page.send({ kind: "play", commands: [STANDING] })),
+    );
+
+    expect(await page.closed).toBe(1013);
+  });
+
+  test("a page of another site, or without an origin", async () => {
+    await using stranger = new TestPage(server.url, "https://example.com");
+    const plain = await fetch(new URL(MATCH_PATH, server.url), {
+      signal: AbortSignal.timeout(2000),
+    });
+
+    expect(await stranger.closed).toBe(1006);
+    expect(plain.status).toBe(403);
+  });
+});
+
+describe("the health of the server", () => {
+  test("counts the rooms, and forgets the ones that ended", async () => {
+    const readRooms = async (): Promise<unknown> =>
+      await (
+        await fetch(new URL("/health", server.url), { signal: AbortSignal.timeout(2000) })
+      ).json();
+    const page = new TestPage(server.url);
+
+    await openRoom(page);
+
+    expect(await readRooms()).toEqual({ rooms: 1 });
+
+    page.close();
+    await page.closed;
+    await Bun.sleep(100);
+
+    expect(await readRooms()).toEqual({ rooms: 0 });
+  });
+});

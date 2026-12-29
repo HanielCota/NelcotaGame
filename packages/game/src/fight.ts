@@ -10,11 +10,10 @@ import { type EnemyDeed, Horde } from "./enemies/horde";
 import { distanceToArea } from "./geometry/shapes";
 import { PLACES, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
-import { type Command, STANDING, type Want } from "./players/command";
+import { type Body, type Presses, rememberWants, stepBody } from "./players/body";
+import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { hasFullPower, placePlayer, type Player } from "./players/player";
-import { stepPlayer } from "./players/step-player";
-import { stepsIn } from "./time";
 import {
   type Dummy,
   DUMMY_STRIKE,
@@ -31,21 +30,11 @@ export interface Surroundings {
   readonly fallingSwords: readonly FallingSword[];
 }
 
-/** A press is remembered this long, so what is asked a little early is not lost. */
-const MEMORY_STEPS = stepsIn(0.2);
-
-/** Each click of a combo counts, even the one at the beginning of the swing before it. */
-const SWING_MEMORY_STEPS = stepsIn(0.34);
-
-function memoryOf(want: Want): number {
-  return want === "swing" ? SWING_MEMORY_STEPS : MEMORY_STEPS;
-}
-
 /** What somebody wants, and for how many steps each press still counts. */
 interface Wish {
   readonly walk: Command["walk"];
   readonly target: Command["target"];
-  readonly presses: ReadonlyMap<Want, number>;
+  readonly presses: Presses;
 }
 
 const NO_WISH: Wish = { walk: STANDING.walk, target: null, presses: new Map() };
@@ -94,8 +83,18 @@ export class Fight implements Surroundings {
     this.wishes.set(id, {
       walk,
       target,
-      presses: new Map([...presses, ...wants.map((want) => [want, memoryOf(want)] as const)]),
+      presses: rememberWants(presses, wants),
     });
+  }
+
+  readBody(id: string): Body | undefined {
+    const player = this.players.get(id);
+
+    if (player === undefined) {
+      return undefined;
+    }
+
+    return { player, presses: (this.wishes.get(id) ?? NO_WISH).presses };
   }
 
   /** Puts somebody in the match, or in another place of it, with no wish left. */
@@ -133,15 +132,12 @@ export class Fight implements Surroundings {
     }
 
     const foes = this.readFoes();
-    const player = stepPlayer(before, { walk, target, wants: [...presses.keys()] }, foes);
+    const { player, presses: left } = stepBody({ player: before, presses }, { walk, target }, foes);
     const { action, x, z } = player;
     const started = startedMove(action);
-    const left = [...presses]
-      .map(([want, steps]) => [want, want === started ? 0 : steps - 1] as const)
-      .filter(([, steps]) => steps > 0);
 
     this.players.set(id, player);
-    this.wishes.set(id, { walk, target, presses: new Map(left) });
+    this.wishes.set(id, { walk, target, presses: left });
 
     if (started !== null) {
       this.events.push({ kind: "started", who: id, move: started, x, z });

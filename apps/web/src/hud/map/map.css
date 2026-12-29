@@ -47,8 +47,18 @@
 }
 
 #map button:hover::before,
-#map button:has(+ :popover-open)::before {
+#map button:has(+ :popover-open)::before,
+#hud:has(#friends:popover-open) #friends-button::before {
   background: var(--light);
+}
+
+#map button:focus-visible {
+  outline: none; /* the ring goes around the plate that is seen, and not over the neighbor */
+}
+
+#map button:focus-visible::before {
+  outline: 3px solid var(--light);
+  outline-offset: 1px;
 }
 
 #map button svg {

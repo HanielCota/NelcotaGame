@@ -4,6 +4,7 @@ import { createFallenWindow } from "../hud/fallen-window";
 import { createFoeBars } from "../hud/foes/foe-bars";
 import { createTargetPicker } from "../hud/foes/pick-target";
 import { createTargetFrame } from "../hud/foes/target-frame";
+import { createNameTags } from "../hud/friends/name-tags";
 import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
 import { createMeter } from "../hud/meter";
@@ -13,11 +14,14 @@ import type { ControlParts } from "../input/controls";
 import { sizeOf } from "../scene/enemies/enemy-looks";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
-import type { ShownMatch, ShownPlayer } from "./local-match";
+import type { ShownMatch, ShownPlayer } from "./match/shown-match";
 
 /** From the feet of an enemy to its bar: the body, which may be a big one, and a little air. */
 const BODY_METERS = 1.3;
 const AIR_METERS = 0.8;
+
+/** From the feet of a friend to their name. */
+const FRIEND_METERS = 2.7;
 
 type ShowPart = (match: ShownMatch) => void;
 
@@ -69,6 +73,23 @@ function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
   };
 }
 
+/** The name and the health over each friend. */
+function createFriendParts({ lens }: GameCamera): ShowPart {
+  const layer = findPart("name-tags");
+  const showTags = createNameTags(layer);
+
+  return ({ friends }) => {
+    showTags(
+      friends.map(({ id, isAway, health, x, z }) => ({
+        id,
+        isAway,
+        share: health / FULL_HEALTH,
+        place: placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }, layer),
+      })),
+    );
+  };
+}
+
 /** The map of the surroundings and the name of the place. Its list of places closes when one is chosen. */
 function createMapParts(): ShowPart {
   const canvas = findPart("minimap");
@@ -87,8 +108,8 @@ function createMapParts(): ShowPart {
     }
   });
 
-  return ({ player, enemies }) => {
-    drawMap(player, enemies.filter(isInReach));
+  return ({ player, enemies, friends }) => {
+    drawMap(player, enemies.filter(isInReach), friends);
     setText(here, nameOfPlaceAt(player));
   };
 }
@@ -112,6 +133,7 @@ export function createHud(
 ): ShowPart {
   const showPlayer = createPlayerParts(buttons);
   const showFoes = createFoeParts(me, camera);
+  const showFriends = createFriendParts(camera);
   const showMap = createMapParts();
   const showHint = createHint();
 
@@ -120,6 +142,7 @@ export function createHud(
   return (match) => {
     showPlayer(match.player);
     showFoes(match);
+    showFriends(match);
     showMap(match);
     showHint(match.player);
   };

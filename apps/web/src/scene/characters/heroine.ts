@@ -1,6 +1,7 @@
 import { approach, floorHeightAt, RUN_METERS_PER_SECOND, turnBetween } from "@nelcota/game";
-import { type Group, MathUtils, type Object3D, SkinnedMesh } from "three";
+import { type AnimationClip, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import { Face } from "./face";
@@ -8,7 +9,7 @@ import { Gait } from "./gait";
 import type { Pose } from "./pose";
 import { paintSkin } from "./skin";
 import { Sway } from "./sway";
-import { createSword, type Hand, type HeldSword } from "./sword";
+import { type Hand, type HeldSword, loadSword } from "./sword";
 
 /** Marks inside the model, in the palms, where the swords go. */
 const GRIPS: Record<Hand, string> = { left: "leftGrip", right: "rightGrip" };
@@ -104,12 +105,25 @@ function putSword(body: Group, { object, hand }: HeldSword): void {
   grip.add(object);
 }
 
-/** The swordswoman with pink hair and two curved swords. */
-export async function createHeroine(): Promise<Character> {
-  const [{ scene: object, animations }, swords] = await Promise.all([
+/** Makes swordswomen with pink hair and two curved swords. They share everything but the bones. */
+export async function loadHeroine(): Promise<() => Character> {
+  const [{ scene, animations }, createSword] = await Promise.all([
     new GLTFLoader().loadAsync(heroineUrl),
-    Promise.all([createSword("left"), createSword("right")]),
+    loadSword(),
   ]);
+
+  return () => {
+    const object = new Group().add(clone(scene));
+
+    return createCharacter(object, animations, [createSword("left"), createSword("right")]);
+  };
+}
+
+function createCharacter(
+  object: Group,
+  animations: readonly AnimationClip[],
+  swords: HeldSword[],
+): Character {
   const skins: SkinnedMesh[] = [];
 
   object.traverse((part) => {

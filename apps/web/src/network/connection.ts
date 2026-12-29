@@ -1,0 +1,192 @@
+import {
+  AWAY_SECONDS,
+  type JoinMessage,
+  type MatchState,
+  type PageMessage,
+  readServerMessage,
+  type Refusal,
+  type Welcome,
+} from "@nelcota/protocol";
+
+/** Without a word of the server for this long, the connection is gone, even if nobody said so. */
+const SILENCE_MS = 4000;
+const WATCH_MS = 1000;
+
+const FIRST_WAIT_MS = 400;
+const LONGEST_WAIT_MS = 4000;
+const LUCK_SHARE = 0.5; // so a whole room does not knock at the same moment
+
+const BYE = 1000;
+
+/** Why a connection is over for good. */
+export type Ending = Refusal | "unreachable" | "lost";
+
+/** What the page does when something changes. */
+export interface ConnectionListener {
+  /** The place in the room, for the first time or after coming back. */
+  onWelcome: (welcome: Welcome) => void;
+  onState: (state: MatchState) => void;
+  /** The connection fell, and it is already trying again. */
+  onTrouble: () => void;
+  /** Nothing else happens after this. */
+  onEnd: (ending: Ending) => void;
+}
+
+export interface Connection {
+  /** What is said while the connection is down is lost. */
+  send: (message: PageMessage) => void;
+  /** Leaves the room. */
+  leave: () => void;
+}
+
+function waitBefore(attempt: number): number {
+  const [luck = 0] = crypto.getRandomValues(new Uint8Array(1));
+  const wait = Math.min(FIRST_WAIT_MS * 2 ** attempt, LONGEST_WAIT_MS);
+
+  return wait * (1 + (luck / 255) * LUCK_SHARE);
+}
+
+/** The place of one person in a room, which survives a network that comes and goes. */
+class RoomConnection implements Connection {
+  private readonly address: string;
+  private readonly listener: ConnectionListener;
+  private join: JoinMessage;
+  private socket: WebSocket | null = null;
+  /** Takes away everything that listens to the socket of now. */
+  private hold = new AbortController();
+  private retry: Timer | undefined;
+  private watch: Timer | undefined;
+  private lastWord = 0;
+  private lostAt: number | null = null;
+  private attempt = 0;
+
+  constructor(address: string, join: JoinMessage, listener: ConnectionListener) {
+    this.address = address;
+    this.join = join;
+    this.listener = listener;
+    this.open();
+  }
+
+  send(message: PageMessage): void {
+    if (this.socket?.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify(message));
+    }
+  }
+
+  leave(): void {
+    clearTimeout(this.retry);
+    this.drop();
+  }
+
+  private open(): void {
+    const socket = new WebSocket(this.address);
+    const { signal } = this.hold;
+
+    this.socket = socket;
+    this.lastWord = Date.now();
+    this.watch = setInterval(() => {
+      if (Date.now() - this.lastWord > SILENCE_MS) {
+        this.lose();
+      }
+    }, WATCH_MS);
+
+    socket.addEventListener(
+      "open",
+      () => {
+        this.send(this.join);
+      },
+      { signal },
+    );
+    socket.addEventListener(
+      "message",
+      ({ data: text }) => {
+        this.hear(text);
+      },
+      { signal },
+    );
+    socket.addEventListener(
+      "close",
+      () => {
+        this.lose();
+      },
+      { signal },
+    );
+  }
+
+  private hear(text: unknown): void {
+    const message = typeof text === "string" ? readServerMessage(text) : null;
+
+    this.lastWord = Date.now();
+
+    if (message === null) {
+      console.error("The server said something that this page does not understand.");
+      this.end("lost");
+
+      return;
+    }
+
+    switch (message.kind) {
+      case "welcome":
+        this.join = { ...this.join, room: message.room, ticket: message.ticket };
+        this.lostAt = null;
+        this.attempt = 0;
+        this.listener.onWelcome(message);
+        break;
+      case "state":
+        this.listener.onState(message.state);
+        break;
+      case "refused":
+        this.end(this.lostAt === null ? message.reason : "lost");
+        break;
+    }
+  }
+
+  /** Tries again for as long as the server keeps the place. Who never entered has none. */
+  private lose(): void {
+    this.drop();
+
+    if (this.join.ticket === null) {
+      this.end("unreachable");
+
+      return;
+    }
+
+    if (this.lostAt === null) {
+      this.lostAt = Date.now();
+      this.listener.onTrouble();
+    }
+
+    if (Date.now() - this.lostAt > AWAY_SECONDS * 1000) {
+      this.end("lost");
+
+      return;
+    }
+
+    this.retry = setTimeout(() => {
+      this.open();
+    }, waitBefore(this.attempt));
+    this.attempt += 1;
+  }
+
+  private end(ending: Ending): void {
+    this.leave();
+    this.listener.onEnd(ending);
+  }
+
+  private drop(): void {
+    clearInterval(this.watch);
+    this.hold.abort();
+    this.hold = new AbortController();
+    this.socket?.close(BYE);
+    this.socket = null;
+  }
+}
+
+/** Enters a room, or opens a new one when the message has no room. */
+export function connectToRoom(
+  address: string,
+  { room, place }: Pick<JoinMessage, "room" | "place">,
+  listener: ConnectionListener,
+): Connection {
+  return new RoomConnection(address, { kind: "join", room, place, ticket: null }, listener);
+}

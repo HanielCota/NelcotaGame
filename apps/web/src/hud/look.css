@@ -43,7 +43,8 @@
 .meter .number,
 .missing,
 .name,
-#hint {
+#hint,
+#status {
   color: var(--light);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

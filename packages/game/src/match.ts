@@ -1,6 +1,7 @@
 import { Fight, type Surroundings } from "./fight";
 import { type PlaceName, PLACES } from "./map/places";
 import type { MatchEvent } from "./match-event";
+import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import { isFallen } from "./players/health";
 import { placePlayer, type Player } from "./players/player";
@@ -19,6 +20,8 @@ export interface Match {
   /** Moves the whole match by 1/60 of a second, and tells what happened. */
   step: () => MatchEvent[];
   findPlayer: (id: string) => Player | undefined;
+  /** The player and what they still wait for, which is all that a guess of their next steps needs. */
+  findBody: (id: string) => Body | undefined;
   readSurroundings: () => Surroundings;
 }
 
@@ -62,6 +65,7 @@ export function createMatch(): Match {
     },
     step: () => fight.step(),
     findPlayer: (id) => fight.players.get(id),
+    findBody: (id) => fight.readBody(id),
     readSurroundings() {
       const { dummies, enemies, whirlwinds, fallingSwords } = fight;
 
