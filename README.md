@@ -32,6 +32,8 @@ The `Dockerfile` puts the page and the game server in one container, on port 418
 
 HTTPS is not optional: without it the browser neither uses WebGPU nor copies the invite.
 
+An app that shows shared links, such as WhatsApp or Discord, finds the name, a text and an image of the game in the page, and an invite to a room has its own words. The texts are in `apps/web/src/app/index.html` and the image in `apps/web/assets/preview/`, so take it again when the heroine or the mini bosses change. The server completes the addresses with the domain that was asked for, so the proxy must send `Host` and `X-Forwarded-Proto`, as the one of Dokploy does. These apps keep what they saw for days: to test a change, use another address, such as `/?v=2`.
+
 Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress.
 
 To try the same thing here, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 nelcota-game`, and open http://localhost:4181.

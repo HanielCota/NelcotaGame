@@ -2,6 +2,7 @@ import {
   type MatchState,
   MAX_PLAYERS,
   readRoomCode,
+  ROOM_PARAMETER,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
@@ -17,9 +18,6 @@ import { OnlineMatch } from "../match/online-match";
 import { ME, type PlayedMatch } from "../match/shown-match";
 import { readPlaceOfAddress } from "../place-links";
 import { ONLY_ME, type Seats } from "./lineup";
-
-/** The part of the address that invites somebody to a room. */
-const ROOM_PARAMETER = "sala";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
 

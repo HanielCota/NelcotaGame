@@ -8,6 +8,9 @@ import { exactly, listOf, point } from "./values";
 export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const ROOM_CODE_LENGTH = 8;
 
+/** The part of the address of the page that invites somebody to a room. */
+export const ROOM_PARAMETER = "sala";
+
 /** Steps of the match in one message. A slow screen draws few pictures, with many steps in each. */
 export const MAX_COMMANDS = 8;
 

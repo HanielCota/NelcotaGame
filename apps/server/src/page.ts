@@ -1,3 +1,5 @@
+import { createPreviewWriter } from "./preview";
+
 const FIRST_FILE = "index.html";
 
 /** Every other file has a name that changes with its content, so a copy of it never gets old. */
@@ -24,24 +26,44 @@ type Answer = (request: Request) => Response;
 
 export type PageRoutes = Record<string, Answer>;
 
-/** The compressed copy stays in memory, so nothing is compressed twice. */
-async function prepare(path: string, cacheControl: string): Promise<Answer> {
-  const file = Bun.file(path);
-  const plain = await file.bytes();
-  const small = Bun.gzipSync(plain);
-  const headers = {
+function acceptsGzip(request: Request): boolean {
+  return (request.headers.get("accept-encoding") ?? "").includes("gzip");
+}
+
+function headersFor(file: Bun.BunFile, cacheControl: string): Record<string, string> {
+  return {
     ...PROTECTION,
     "cache-control": cacheControl,
     "content-type": file.type,
     vary: "accept-encoding",
   };
+}
 
-  return (request) => {
-    const accepts = request.headers.get("accept-encoding") ?? "";
+/** The compressed copy stays in memory, so nothing is compressed twice. */
+async function prepareFile(path: string): Promise<Answer> {
+  const file = Bun.file(path);
+  const plain = await file.bytes();
+  const small = Bun.gzipSync(plain);
+  const headers = headersFor(file, KEEP_FOREVER);
 
-    return small.length < plain.length && accepts.includes("gzip")
+  return (request) =>
+    small.length < plain.length && acceptsGzip(request)
       ? new Response(small, { headers: { ...headers, "content-encoding": "gzip" } })
       : new Response(plain, { headers });
+}
+
+/** The page itself changes with the address that was asked for, because of the link preview. */
+async function prepareFirst(path: string, files: readonly string[]): Promise<Answer> {
+  const file = Bun.file(path);
+  const write = createPreviewWriter(await file.text(), files);
+  const headers = headersFor(file, ALWAYS_ASK);
+
+  return (request) => {
+    const page = write(request);
+
+    return acceptsGzip(request)
+      ? new Response(Bun.gzipSync(page), { headers: { ...headers, "content-encoding": "gzip" } })
+      : new Response(page, { headers });
   };
 }
 
@@ -55,12 +77,11 @@ export async function readPage(folder: string): Promise<PageRoutes> {
 
   const routes = await Promise.all(
     names.map(async (name): Promise<[string, Answer]> => {
-      const isFirst = name === FIRST_FILE;
+      const path = `${folder}/${name}`;
 
-      return [
-        isFirst ? "/" : `/${name}`,
-        await prepare(`${folder}/${name}`, isFirst ? ALWAYS_ASK : KEEP_FOREVER),
-      ];
+      return name === FIRST_FILE
+        ? ["/", await prepareFirst(path, names)]
+        : [`/${name}`, await prepareFile(path)];
     }),
   );
 
