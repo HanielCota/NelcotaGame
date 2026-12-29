@@ -20,10 +20,13 @@ test("who has an account plays with its name, and a change of it reaches the roo
   await using page = new TestPage(server.url, { cookie: ana.cookie });
 
   await page.send(NEW_ROOM);
-  await page.until("waiting", ({ room }) => room.seats[0]?.nickname === "Ana");
+
+  expect((await page.next("waiting")).room.seats[0]?.nickname).toBe("Ana");
+
   await ana.ask("/update-user", { name: "Ana Clara" });
   await page.send({ kind: "rename" });
-  await page.until("waiting", ({ room }) => room.seats[0]?.nickname === "Ana Clara");
+
+  expect((await page.next("waiting")).room.seats[0]?.nickname).toBe("Ana Clara");
 });
 
 test("who signed out or deleted the account no longer plays with the old cookie", async () => {

@@ -5,9 +5,9 @@ import {
   readPageMessage,
 } from "@nelcota/protocol";
 
+import type { Players } from "./accounts/account-players";
 import { log } from "./log";
 import { createMessageLimit } from "./pace";
-import type { Players } from "./players";
 import type { Link, Room, Seat } from "./rooms/room";
 import type { Rooms } from "./rooms/rooms";
 

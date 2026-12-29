@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
+import { signInView } from "./room/test-account";
 import { waitUntil } from "./wait-until";
 
 const TEST_MS = 40_000;
@@ -50,6 +51,7 @@ test(
 
     await view.navigate("about:blank");
     await view.resize(1280, 720);
+    await signInView(view);
     await view.navigate(server.url.href);
     await waitUntil(
       view,

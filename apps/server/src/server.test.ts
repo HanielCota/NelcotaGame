@@ -59,8 +59,10 @@ describe("the game server", () => {
     const { room } = await openRoom(ana);
 
     await bia.send({ ...NEW_ROOM, room });
-    await ana.until("waiting", ({ room: { seats } }) => seats[1]?.nickname === "Bia");
-    await bia.until("waiting", ({ room: { seats } }) => seats[0]?.nickname === "Ana");
+
+    const { room: seen } = await bia.next("waiting");
+
+    expect(seen.seats.map((seat) => seat?.nickname)).toEqual(["Ana", "Bia", undefined, undefined]);
   });
 
   test("tells who has a wrong code that the room does not exist", async () => {

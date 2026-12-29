@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 
 import page from "./index.html";
+import { signInView } from "./room/test-account";
 import { waitUntil } from "./wait-until";
 
 const TEST_MS = 60_000;
@@ -25,6 +26,7 @@ const NEXT = `document.getElementById("goal-next").textContent`;
 async function openMatch(view: Bun.WebView, width: number, height: number): Promise<void> {
   await view.navigate("about:blank"); // the size can only change after the first page
   await view.resize(width, height);
+  await signInView(view);
   await view.navigate(server.url.href);
   await waitUntil(view, `document.querySelector("#game canvas") !== null`);
   await waitUntil(view, `document.getElementById("status").textContent === ""`);

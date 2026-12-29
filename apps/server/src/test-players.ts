@@ -1,4 +1,4 @@
-import type { Players } from "./players";
+import type { Players } from "./accounts/account-players";
 
 const COOKIE = "test-player=";
 

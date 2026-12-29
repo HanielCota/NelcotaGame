@@ -13,6 +13,7 @@ import { Vector3 } from "three";
 
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
+import { signInView } from "./room/test-account";
 import { waitUntil } from "./wait-until";
 
 const TEST_MS = 60_000;
@@ -50,6 +51,7 @@ async function openGame(width: number, height: number): Promise<Bun.WebView> {
   await view.resize(width, height);
   await view.cdp("Page.enable");
   await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: FAST_CLOCK });
+  await signInView(view);
   await view.navigate(server.url.href);
   await waitUntil(view, `document.querySelector("#game canvas") !== null`);
   await waitUntil(view, `document.getElementById("status").textContent === ""`);

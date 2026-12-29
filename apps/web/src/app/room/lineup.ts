@@ -45,5 +45,5 @@ export function createLineup(): (
 
 /** Without a room there is only the person of this page. */
 export const ONLY_ME: Seats = [
-  { id: ME, nickname: null, isHost: true, isReady: true, isAway: false },
+  { id: ME, nickname: "", isHost: true, isReady: true, isAway: false },
 ];

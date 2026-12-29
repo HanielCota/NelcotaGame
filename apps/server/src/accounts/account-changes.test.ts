@@ -34,10 +34,6 @@ async function signIn(username: string, password = PASSWORD): Promise<TestVisito
   return visitor;
 }
 
-async function readCode(answer: Response): Promise<unknown> {
-  return { status: answer.status, body: await answer.json() };
-}
-
 describe("the owner of an account", () => {
   test("changes the name that the friends see, and still signs in with the username", async () => {
     const ana = await signUp(server);
@@ -88,7 +84,9 @@ describe("the owner of an account", () => {
     expect(await readSession(await signIn("ana"))).toBeNull();
     expect(await readSession(await signIn("ana", NEW_PASSWORD))).not.toBeNull();
   });
+});
 
+describe("the owner of an account also", () => {
   test("signs out the other devices, and not somebody else", async () => {
     const [ana, bia] = await Promise.all([signUp(server), signUp(server, "Bia")]);
     const phone = await signIn("ana");
@@ -140,17 +138,30 @@ describe("the server refuses", () => {
     const before = server.database.select().from(tables.user).all();
     const answers = await Promise.all(
       [{}, WRONG, { password: null }, { password: "" }, { password: [PASSWORD] }].map(
-        async (password) => await readCode(await ana.ask(path, { ...form, ...password })),
+        async (password) => await (await ana.ask(path, { ...form, ...password })).text(),
       ),
     );
 
-    for (const answer of answers) {
-      expect(answer).toMatchObject({ status: 400, body: { code: "INVALID_PASSWORD" } });
-    }
+    expect(answers).toEqual(answers.map(() => `{"code":"INVALID_PASSWORD"}`));
 
     expect(server.database.select().from(tables.user).all()).toEqual(before);
   });
 
+  test("who tries many passwords in a page that somebody left open", async () => {
+    const ana = await signUp(server);
+    const statuses: number[] = [];
+
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      // eslint-disable-next-line no-await-in-loop -- the limit counts one attempt after the other
+      statuses.push((await ana.ask("/delete-user", WRONG)).status);
+    }
+
+    expect(statuses.at(0)).toBe(400);
+    expect(statuses.at(-1)).toBe(429);
+  });
+});
+
+describe("the server does not accept", () => {
   test("the password of somebody else", async () => {
     const other = { ...newAccount("Bia"), password: NEW_PASSWORD };
     const ana = await signUp(server);
@@ -211,18 +222,5 @@ describe("the server refuses", () => {
 
     expect(answer.status).toBe(200);
     expect(await readSession(ana)).toMatchObject({ user: { email: "ana@example.com" } });
-  });
-
-  test("who tries many passwords in a page that somebody left open", async () => {
-    const ana = await signUp(server);
-    const statuses: number[] = [];
-
-    for (let attempt = 0; attempt < 11; attempt += 1) {
-      // eslint-disable-next-line no-await-in-loop -- the limit counts one attempt after the other
-      statuses.push((await ana.ask("/delete-user", WRONG)).status);
-    }
-
-    expect(statuses.at(0)).toBe(400);
-    expect(statuses.at(-1)).toBe(429);
   });
 });

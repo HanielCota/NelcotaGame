@@ -1,25 +1,30 @@
-import { readUsername } from "@nelcota/protocol";
+import { readNickname, readUsername } from "@nelcota/protocol";
 import { createAuthClient } from "better-auth/client";
-import { usernameClient } from "better-auth/client/plugins";
 
 const TIMEOUT_MS = 10_000;
+const SIGNED_OUT = 401;
 const TOO_MANY = 429;
 
 export type AccountProblem =
+  | "wrongSignIn"
   | "wrongPassword"
   | "usernameTaken"
   | "emailTaken"
+  | "badName"
   | "badUsername"
   | "badEmail"
   | "badPassword"
+  | "signedOut"
   | "tooMany"
   | "unreachable";
 
 /** What each code of Better Auth means to who fills the form. */
 const PROBLEMS: Readonly<Record<string, AccountProblem>> = {
-  INVALID_USERNAME_OR_PASSWORD: "wrongPassword",
+  INVALID_USERNAME_OR_PASSWORD: "wrongSignIn",
+  INVALID_PASSWORD: "wrongPassword",
   USERNAME_IS_ALREADY_TAKEN: "usernameTaken",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "emailTaken",
+  INVALID_NAME: "badName",
   USERNAME_TOO_SHORT: "badUsername",
   USERNAME_TOO_LONG: "badUsername",
   INVALID_USERNAME: "badUsername",
@@ -29,84 +34,111 @@ const PROBLEMS: Readonly<Record<string, AccountProblem>> = {
   PASSWORD_TOO_LONG: "badPassword",
 };
 
-/** The name of who is signed in now, or why nobody is. */
-export type SignIn = { name: string } | { problem: AccountProblem };
-
-export interface AccountForm {
-  username: string;
-  password: string;
+export interface Account {
+  /** What the friends see. */
+  readonly name: string;
+  /** What the person types to sign in. */
+  readonly username: string;
+  readonly email: string;
 }
 
-export interface NewAccountForm extends AccountForm {
-  email: string;
-}
+/** Who is signed in, which is null when nobody is, or why the page does not know it. */
+export type Session = { account: Account | null } | { problem: AccountProblem };
+
+/** Null when it worked. */
+type Outcome = AccountProblem | null;
 
 export interface Accounts {
-  /** Null when nobody is signed in, or when the server does not answer. */
-  readName: () => Promise<string | null>;
-  signIn: (form: AccountForm) => Promise<SignIn>;
-  signUp: (form: NewAccountForm) => Promise<SignIn>;
-  /** False when the server did not hear it, so the person is still signed in. */
-  signOut: () => Promise<boolean>;
+  read: () => Promise<Session>;
+  signIn: (username: string, password: string) => Promise<Outcome>;
+  signUp: (form: { username: string; email: string; password: string }) => Promise<Outcome>;
+  signOut: () => Promise<Outcome>;
+  /** Leaves only this browser signed in. */
+  signOutOthers: () => Promise<Outcome>;
+  changeName: (name: string) => Promise<Outcome>;
+  changeUsername: (username: string, currentPassword: string) => Promise<Outcome>;
+  changeEmail: (email: string, currentPassword: string) => Promise<Outcome>;
+  /** Also signs out the other browsers, because somebody else may know the old one. */
+  changePassword: (password: string, currentPassword: string) => Promise<Outcome>;
+  deleteAccount: (currentPassword: string) => Promise<Outcome>;
 }
 
-interface Answer {
-  data: { user: { name: string } } | null;
-  error: { code?: string | undefined; status: number } | null;
+interface Failure {
+  code?: string | undefined;
+  status: number;
 }
 
-function readAnswer({ data: signedIn, error }: Answer): SignIn {
-  const name = readUsername(signedIn?.user.name);
-
-  if (name !== null) {
-    return { name };
+function readProblem({ code, status }: Failure): AccountProblem {
+  if (status === TOO_MANY) {
+    return "tooMany";
   }
 
-  if (error?.status === TOO_MANY) {
-    return { problem: "tooMany" };
+  const known = PROBLEMS[code ?? ""];
+
+  if (known !== undefined) {
+    return known;
   }
 
-  return { problem: PROBLEMS[error?.code ?? ""] ?? "unreachable" };
+  return status === SIGNED_OUT ? "signedOut" : "unreachable";
+}
+
+/** Null when the server says something that is not an account. */
+function readAccount(user: object): Account | null {
+  const name = "name" in user ? readNickname(user.name) : null;
+  const username = "username" in user ? readUsername(user.username) : null;
+  const email = "email" in user && typeof user.email === "string" ? user.email : null;
+
+  return name === null || username === null || email === null ? null : { name, username, email };
 }
 
 /** The accounts of the server. The browser keeps the session in a cookie that this page never sees. */
 export function connectToAccounts(address: string): Accounts {
-  const client = createAuthClient({
-    baseURL: address,
-    plugins: [usernameClient({ displayUsername: false })],
-    fetchOptions: { timeout: TIMEOUT_MS },
-  });
+  const client = createAuthClient({ baseURL: address, fetchOptions: { timeout: TIMEOUT_MS } });
 
-  /** Without a network the request throws, instead of answering. */
-  async function ask(send: () => Promise<Answer>): Promise<SignIn> {
+  async function post(path: string, body: object = {}): Promise<Outcome> {
     try {
-      return readAnswer(await send());
-    } catch (error) {
-      console.warn("The server of the accounts did not answer.", error);
+      const { error } = await client.$fetch(path, { method: "POST", body });
 
-      return { problem: "unreachable" };
+      return error === null ? null : readProblem(error);
+    } catch (error) {
+      console.warn("The server of the accounts did not answer.", error); // as without a network
+
+      return "unreachable";
     }
   }
 
   return {
-    async readName() {
-      const session = await ask(() => client.getSession());
-
-      return "name" in session ? session.name : null;
-    },
-    signIn: (form) => ask(() => client.signIn.username(form)),
-    // The server keeps the capital letters of the username in the name.
-    signUp: (form) => ask(() => client.signUp.email({ ...form, name: form.username })),
-    async signOut() {
+    async read() {
       try {
-        const { error } = await client.signOut();
+        const { data: session, error } = await client.getSession();
 
-        return error === null;
+        if (error !== null) {
+          return { problem: readProblem(error) };
+        }
+
+        if (session === null) {
+          return { account: null };
+        }
+
+        const account = readAccount(session.user);
+
+        return account === null ? { problem: "unreachable" } : { account };
       } catch (error) {
         console.warn("The server of the accounts did not answer.", error);
 
-        return false;
+        return { problem: "unreachable" };
       }
     },
+    signIn: (username, password) => post("/sign-in/username", { username, password }),
+    // The friends see the username, with its capital letters, until the person chooses another name.
+    signUp: (form) => post("/sign-up/email", { ...form, name: form.username }),
+    signOut: () => post("/sign-out"),
+    signOutOthers: () => post("/revoke-other-sessions"),
+    changeName: (name) => post("/update-user", { name }),
+    changeUsername: (username, password) => post("/update-user", { username, password }),
+    changeEmail: (newEmail, password) => post("/change-email", { newEmail, password }),
+    changePassword: (newPassword, currentPassword) =>
+      post("/change-password", { newPassword, currentPassword, revokeOtherSessions: true }),
+    deleteAccount: (password) => post("/delete-user", { password }),
   };
 }

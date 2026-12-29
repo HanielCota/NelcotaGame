@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 
 import page from "../apps/web/src/app/index.html";
+import { signInView } from "../apps/web/src/app/room/test-account";
 import { waitUntil } from "../apps/web/src/app/wait-until";
 
 const TEST_MS = 60_000;
@@ -58,6 +59,7 @@ async function openLobby(width = WIDTH, height = HEIGHT): Promise<Bun.WebView> {
 
   await view.navigate("about:blank");
   await view.resize(width, height);
+  await signInView(view);
   await view.navigate(server.url.href);
   await waitUntil(view, `!document.getElementById("lobby").hidden`);
 

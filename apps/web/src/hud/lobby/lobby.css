@@ -187,6 +187,17 @@
   justify-self: end;
 }
 
+/* Who is signed out has two ways in, one under the other. */
+#to-account {
+  grid-area: enter;
+}
+
+#lobby-actions:has(#to-account:not([hidden])) {
+  grid-template: "play" "enter" / minmax(0, 340px);
+  gap: 14px;
+  justify-content: center;
+}
+
 #lobby :is(button, input):focus-visible {
   outline: 3px solid var(--light);
   outline-offset: 3px;
@@ -212,7 +223,12 @@
     max-width: none;
   }
 
-  #lobby-actions:has(#leave-room[hidden]) #play {
+  #lobby-actions:has(#to-account:not([hidden])) {
+    grid-template: "play" "enter" / minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  #lobby-actions:has(#leave-room[hidden]):not(:has(#to-account:not([hidden]))) #play {
     grid-column: 1 / -1;
   }
 
@@ -224,6 +240,14 @@
 
   #leave-room {
     min-height: 56px;
+  }
+}
+
+/* Lying down, a phone has no height for one under the other. */
+@media (max-height: 480px) {
+  #lobby-actions:has(#to-account:not([hidden])) {
+    grid-template: "enter play" / repeat(2, minmax(0, 340px));
+    align-items: stretch;
   }
 }
 
@@ -346,8 +370,8 @@
   }
 }
 
-/* The windows where people choose their name and sign in. */
-:is(#nickname, #account) {
+/* The window where people sign in and change their account. */
+#account {
   width: min(360px, 100% - 32px);
   box-sizing: border-box;
   padding: 24px;
@@ -357,31 +381,31 @@
   color: var(--ink);
 }
 
-:is(#nickname, #account)::backdrop {
+#account::backdrop {
   background: rgb(59 38 24 / 55%);
 }
 
-:is(#nickname, #account) form {
+#account form {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 8px 12px;
 }
 
-:is(#nickname, #account) :is(h2, label, input, p) {
+#account :is(h2, label, input, p) {
   grid-column: 1 / -1;
 }
 
-:is(#nickname, #account) h2 {
+#account h2 {
   margin: 0;
   font-size: 1.5rem;
   line-height: 1.2;
 }
 
-:is(#nickname, #account) label {
+#account label {
   font-weight: 600;
 }
 
-:is(#nickname, #account) input {
+#account input {
   min-height: 48px;
   box-sizing: border-box;
   padding: 0 12px;
@@ -392,12 +416,12 @@
   font: 600 1.125rem var(--font);
 }
 
-:is(#nickname, #account) input[aria-invalid="true"] {
+#account input[aria-invalid="true"] {
   border-color: #b3372a;
 }
 
 /* The room for the message is always there, so nothing moves when it appears. */
-:is(#nickname, #account) p {
+#account p {
   min-height: 2.6em;
   margin: 0;
   color: #96281d;

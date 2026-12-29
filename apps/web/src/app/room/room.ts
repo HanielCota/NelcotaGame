@@ -1,19 +1,16 @@
 import {
   type MatchState,
-  MAX_NICKNAME,
   MAX_PLAYERS,
-  readNickname,
   readRoomCode,
   ROOM_PARAMETER,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
 
-import { nameOfPlayer } from "../../hud/friends/friend-names";
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
-import { createNicknameWindow } from "../../hud/lobby/nickname-window";
 import { findPart, setText } from "../../hud/page";
+import type { Account, Session } from "../../network/accounts";
 import { type Connection, connectToRoom, type Ending } from "../../network/connection";
 import { findServer } from "../../network/server-address";
 import { playLocalMatch } from "../match/local-match";
@@ -21,7 +18,6 @@ import { OnlineMatch } from "../match/online-match";
 import { ME, type PlayedMatch } from "../match/shown-match";
 import { readPlaceOfAddress } from "../place-links";
 import { openAccount } from "./account";
-import { loadNickname, saveNickname } from "./kept-nickname";
 import { ONLY_ME, type Seats } from "./lineup";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
@@ -49,6 +45,10 @@ function writeRoomInAddress(room: string | null): string {
   return address.href;
 }
 
+function readInvite(): string | null {
+  return new URLSearchParams(location.search).get(ROOM_PARAMETER);
+}
+
 /** What the page shows now: people who wait, or a match. */
 export type Stage =
   { kind: "gathering"; seats: Seats; you: string } | { kind: "playing"; match: PlayedMatch };
@@ -70,7 +70,7 @@ function closeMatchWindows(): void {
 }
 
 /** Everything about who plays together: the screen of the room, the address and the start of the match. */
-class Room {
+export class Room {
   /** Read on every picture. */
   stage: Stage = { kind: "gathering", seats: ONLY_ME, you: ME };
   readonly screen: LobbyScreen;
@@ -83,24 +83,20 @@ class Room {
   /** The match of the room, after it starts. */
   private match: OnlineMatch | null = null;
   private you = "";
-  /** What the person chose in this browser. */
-  private nickname = loadNickname();
-  /** The username of who is signed in, for when there is no nickname. */
-  private username: string | null = null;
+  /** Null while nobody is signed in, and then nobody plays. */
+  private account: Account | null = null;
+  private readonly desk = openAccount((account) => {
+    this.changeAccount(account);
+    findPart("play").focus();
+  });
+  /** Asked while the scene loads, so nobody waits for both. */
+  private session: Promise<Session> = this.desk.read();
   private invite = "";
   /** Why this person is alone, when it was not their choice. */
   private problem: string | null = null;
   private people = 0;
 
   constructor() {
-    const openNickname = createNicknameWindow({
-      mostLetters: MAX_NICKNAME,
-      read: readNickname,
-      onChoose: (nickname) => {
-        this.rename(nickname);
-      },
-    });
-
     this.screen = createLobbyScreen(MAX_PLAYERS, {
       onInvite: () => {
         this.enter(null);
@@ -115,7 +111,16 @@ class Room {
         this.leave();
       },
       onRename: () => {
-        openNickname(this.name);
+        this.desk.open("change-name");
+      },
+      onSignUp: () => {
+        this.desk.open("sign-up");
+      },
+      onSignIn: () => {
+        this.desk.open("sign-in");
+      },
+      onRetry: () => {
+        this.askAgain().catch(console.error);
       },
     });
     this.showCompany = createFriendsPanel(() => {
@@ -129,9 +134,60 @@ class Room {
     findPart("play").focus();
   }
 
-  /** Shows the room, and goes to the one of the address if somebody was invited to it. */
-  open(): void {
-    const invite = new URLSearchParams(location.search).get(ROOM_PARAMETER);
+  /** Shows the room to who is signed in, and asks everybody else for an account. */
+  async open(): Promise<void> {
+    const session = await this.session;
+
+    if ("problem" in session) {
+      this.wait("unreachable");
+
+      return;
+    }
+
+    this.changeAccount(session.account);
+  }
+
+  private get name(): string {
+    return this.account?.name ?? "";
+  }
+
+  private async askAgain(): Promise<void> {
+    this.wait("checking");
+    this.session = this.desk.read();
+    await this.open();
+  }
+
+  private changeAccount(account: Account | null): void {
+    const isNew = this.account === null;
+
+    if (account === null) {
+      this.connection?.leave();
+      this.account = null;
+      this.wait("signedOut");
+
+      return;
+    }
+
+    this.account = account;
+
+    if (isNew) {
+      this.enterAddress();
+
+      return;
+    }
+
+    this.tellName();
+  }
+
+  /** Nobody plays yet. The invite stays in the address for when they can. */
+  private wait(kind: "signedOut" | "checking" | "unreachable"): void {
+    this.showStage({ kind: "gathering", seats: ONLY_ME, you: ME });
+    this.screen.show({ kind, isInvited: readInvite() !== null });
+  }
+
+  /** Goes to the room of the address, if somebody was invited to one. */
+  private enterAddress(): void {
+    const invite = readInvite();
     const room = invite === null ? null : readRoomCode(invite);
 
     this.gatherAlone(invite !== null && room === null ? BAD_INVITE : null);
@@ -139,22 +195,6 @@ class Room {
     if (room !== null) {
       this.enter(room);
     }
-  }
-
-  /** Null when nobody is signed in. */
-  signIn(username: string | null): void {
-    this.username = username;
-    this.tellName();
-  }
-
-  private get name(): string | null {
-    return this.nickname ?? this.username;
-  }
-
-  private rename(nickname: string | null): void {
-    this.nickname = nickname;
-    saveNickname(nickname);
-    this.tellName();
   }
 
   private tellName(): void {
@@ -166,18 +206,18 @@ class Room {
       return;
     }
 
-    this.connection.send({ kind: "rename", nickname: this.name }); // the room tells everybody, and this page too
+    this.connection.send({ kind: "rename" }); // the room tells everybody, and this page too
   }
 
   private showOwnName(): void {
-    setText(this.title, nameOfPlayer({ id: this.you, nickname: this.name }));
+    setText(this.title, this.name);
   }
 
   private enter(room: string | null): void {
     this.screen.show({ kind: "opening" });
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch", nickname: this.name },
+      { room, place: readPlaceOfAddress() ?? "ranch" },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
@@ -193,9 +233,19 @@ class Room {
         },
         onEnd: (ending) => {
           this.gatherAlone(PROBLEMS[ending]);
+          this.checkSession().catch(console.error);
         },
       },
     );
+  }
+
+  /** A browser does not say why a connection did not open. It may be that the account is gone. */
+  private async checkSession(): Promise<void> {
+    const session = await this.desk.read();
+
+    if ("account" in session && session.account === null) {
+      this.changeAccount(null);
+    }
   }
 
   private start(): void {
@@ -289,17 +339,4 @@ class Room {
       closeMatchWindows();
     }
   }
-}
-
-export type { Room };
-
-/** Lets people gather and play together. */
-export function createRoom(): Room {
-  const room = new Room();
-
-  openAccount((username) => {
-    room.signIn(username);
-  });
-
-  return room;
 }
