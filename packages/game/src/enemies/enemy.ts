@@ -1,7 +1,7 @@
 import type { Foe } from "../combat/foe";
 import { clamp } from "../geometry/blend";
 import { type GroundPoint, pointAhead } from "../geometry/shapes";
-import { STEP_SECONDS } from "../time";
+import { STEP_SECONDS, stepsIn } from "../time";
 
 /** The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. */
 type FruitKind = "cashew" | "greenNut";
@@ -245,6 +245,23 @@ export function landingsOf(kind: EnemyKind, target: GroundPoint): GroundPoint[] 
       pointAhead(target, (index / nutsAround) * Math.PI * 2, NUTS_AROUND_METERS),
     ),
   ];
+}
+
+/** Until the attack of an enemy hits who stands there. Infinity when it is not going to. */
+export function stepsUntilBlast(enemy: Enemy, body: GroundPoint): number {
+  const { action, kind } = enemy;
+
+  if (action.kind !== "windup" && action.kind !== "attack") {
+    return Infinity;
+  }
+
+  const { flightSeconds, blastRadius } = ENEMIES[kind];
+  const isInside = landingsOf(kind, action.target).some(
+    ({ x, z }) => Math.hypot(body.x - x, body.z - z) <= blastRadius,
+  );
+  const warning = action.kind === "windup" ? stepsIn(warningSeconds(enemy)) : 0;
+
+  return isInside ? warning + stepsIn(flightSeconds) - action.steps : Infinity;
 }
 
 /** Out of the tree and not defeated, so a blade can reach it. */
