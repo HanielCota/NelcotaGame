@@ -1,3 +1,4 @@
+import { clamp } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 
 /** Somebody or something that a blade can reach. */
@@ -19,7 +20,7 @@ export function gapToWay(from: GroundPoint, to: GroundPoint, foe: Foe): number {
   const alongZ = to.z - from.z;
   const length = Math.max(alongX ** 2 + alongZ ** 2, 0.000_1);
   const share = ((foe.x - from.x) * alongX + (foe.z - from.z) * alongZ) / length;
-  const nearest = Math.max(0, Math.min(share, 1));
+  const nearest = clamp(share, 0, 1);
 
   return gapTo({ x: from.x + alongX * nearest, z: from.z + alongZ * nearest }, foe);
 }

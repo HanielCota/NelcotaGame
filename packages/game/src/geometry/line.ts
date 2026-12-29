@@ -1,3 +1,4 @@
+import { clamp } from "./blend";
 import { spacedPoints } from "./curve";
 import { FAR_METERS, type GroundLine, type GroundPoint } from "./shapes";
 
@@ -59,7 +60,7 @@ export function distanceToLine(line: TracedLine, x: number, z: number): number {
     const fromStartX = x - startX;
     const fromStartZ = z - startZ;
     const along = (fromStartX * alongX + fromStartZ * alongZ) / lengthSquared;
-    const inside = Math.min(Math.max(along, 0), 1);
+    const inside = clamp(along, 0, 1);
     const awayX = fromStartX - alongX * inside;
     const awayZ = fromStartZ - alongZ * inside;
 
