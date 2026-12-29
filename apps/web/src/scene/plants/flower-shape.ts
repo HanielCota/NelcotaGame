@@ -24,7 +24,7 @@ const PETAL_STEPS = [
 const PETAL_WIDTH = 1.5;
 
 /** One flower seen from above, with the petals a little up at their ends. */
-export function addFlower(shape: PaintedShape, kind: FlowerKind, middle: Vector3): void {
+function addFlower(shape: PaintedShape, kind: FlowerKind, middle: Vector3): void {
   const petal = new Color(kind.petal);
   const heart = new Color(kind.heart);
   const half = Math.PI / kind.petals;

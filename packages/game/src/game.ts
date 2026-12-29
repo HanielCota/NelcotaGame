@@ -54,7 +54,15 @@ export {
   STONE_CIRCLE,
   WALK_RADIUS,
 } from "./map/places";
-export { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./map/plants";
+export {
+  BURITIS,
+  ORCHARD_TREES,
+  PINK_IPES,
+  type Sunflower,
+  type SunflowerKind,
+  SUNFLOWERS,
+  YELLOW_IPES,
+} from "./map/plants";
 export { scatter, type Spot } from "./map/scatter";
 export { type Slab, SLABS, SUN_SLAB_RADIUS } from "./map/stone-circle";
 export {

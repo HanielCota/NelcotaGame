@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
 
+import { disc, distanceToAreas, type Placement } from "../geometry/shapes";
 import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL } from "./landmarks";
 import { MAP_RADIUS } from "./places";
-import { BURITIS, ORCHARD_TREES, PINK_IPES, YELLOW_IPES } from "./plants";
+import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
 import { STANDING_STONES } from "./stone-circle";
 import { terrainAt } from "./terrain";
+import { WILD_TREES } from "./wild-trees";
 
 /** What people cross, or what stands in the open ground of a place on purpose. */
 const ON_THE_WAY = new Set<string>([
@@ -34,6 +36,26 @@ const lostTrees = [...ORCHARD_TREES, ...YELLOW_IPES, ...PINK_IPES, ...BURITIS].f
   },
 );
 
+const rooms = Object.values(LANDMARKS).flatMap(({ room, places }) =>
+  places.map(({ x, z, scale = 1 }: Placement) => disc(x, z, room * scale)),
+);
+const lostSunflowers = SUNFLOWERS.filter(({ x, z }) => {
+  const { path, water } = terrainAt(x, z);
+
+  return Math.min(path, water) < 0.3 || distanceToAreas(rooms, x, z) < 0;
+});
+
+const CROWN_RADIUS = 2.4;
+const CROWN_HIDES_METERS = 4.5;
+const trees = [...ORCHARD_TREES, ...YELLOW_IPES, ...PINK_IPES, ...WILD_TREES];
+const hiddenSunflowers = SUNFLOWERS.filter((flower) =>
+  trees.some(({ x, z }) => {
+    const south = z - flower.z;
+
+    return Math.abs(x - flower.x) < CROWN_RADIUS && south > -1 && south < CROWN_HIDES_METERS;
+  }),
+);
+
 test("nothing that people left blocks a trail", () => {
   expect(blocking).toEqual([]);
 });
@@ -54,6 +76,14 @@ test("only what belongs to the water stands in it", () => {
 
 test("no tree grows on a trail, in the water or outside the map", () => {
   expect(lostTrees).toEqual([]);
+});
+
+test("no sunflower grows on a trail, in the water or inside something", () => {
+  expect(lostSunflowers).toEqual([]);
+});
+
+test("no crown hides a sunflower from the camera, which looks from the south", () => {
+  expect(hiddenSunflowers).toEqual([]);
 });
 
 test("every corner of a fence has one post, never two in the same place", () => {

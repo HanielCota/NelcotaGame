@@ -38,13 +38,14 @@ export async function createMeadow(): Promise<Group> {
     createFurniture(),
     createCashewTrees(paintCrown),
     createKingTree(paintCrown),
+    createSunflowers(),
   ]);
 
   const paint = paintGround(terrain.terrainOf(positionWorld.xz));
   const meadow = new Group();
 
   meadow.add(createGround(tiles, paint.ground), createPaving(), createPebbles());
-  meadow.add(createGrass(paint.meadow), createFlowers(), createSunflowers(), createFallenLeaves());
+  meadow.add(createGrass(paint.meadow), createFlowers(), createFallenLeaves());
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
   meadow.add(createDecks(), createFences(), createPartyFlags(), ...models);
   meadow.add(createFire(), ...createSmoke(), createDriftingLeaves(), createFireflies());
