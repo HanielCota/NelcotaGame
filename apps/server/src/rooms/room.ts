@@ -25,14 +25,19 @@ export interface Link {
   close: () => void;
 }
 
+interface Newcomer {
+  /** Where this person arrives when the match starts. */
+  place: PlaceName;
+  /** From their account. */
+  nickname: string;
+}
+
 /** The place of one person in a room. Only who has its ticket takes it back. */
 export interface Seat {
   readonly id: string;
   readonly ticket: string;
-  /** Where this person arrives when the match starts. */
   readonly place: PlaceName;
-  /** Null when this person did not choose one. */
-  nickname: string | null;
+  nickname: string;
   isReady: boolean;
   inbox: Inbox;
   /** Null after the connection was lost. */
@@ -62,7 +67,7 @@ export class Room {
   }
 
   /** Null when the room is full. */
-  enter(place: PlaceName, link: Link): Seat | null {
+  enter({ place, nickname }: Newcomer, link: Link): Seat | null {
     const id = this.findFreeId();
 
     if (id === null) {
@@ -73,7 +78,7 @@ export class Room {
       id,
       ticket: crypto.randomUUID(),
       place,
-      nickname: null,
+      nickname,
       isReady: false,
       inbox: new Inbox(),
       link,
@@ -116,11 +121,8 @@ export class Room {
   }
 
   /** What does not fit the moment is ignored: the page may not know yet that the match started. */
-  receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" }>): void {
+  receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" | "rename" }>): void {
     switch (message.kind) {
-      case "rename":
-        seat.nickname = message.nickname;
-        break;
       case "ready":
         seat.isReady = message.isReady;
         break;

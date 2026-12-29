@@ -65,16 +65,19 @@ class RemotePage {
   constructor(room: Room, delay: Delay, place: keyof typeof PLACES) {
     this.wire = new Wire(delay);
 
-    const seat = room.enter(place, {
-      send: (message) => {
-        const text = JSON.stringify(message);
+    const seat = room.enter(
+      { place, nickname: "Ana" },
+      {
+        send: (message) => {
+          const text = JSON.stringify(message);
 
-        this.wire.carry(() => {
-          this.hear(text);
-        });
+          this.wire.carry(() => {
+            this.hear(text);
+          });
+        },
+        close: () => undefined,
       },
-      close: () => undefined,
-    });
+    );
 
     if (seat === null) {
       throw new Error("The room is full.");
@@ -85,7 +88,7 @@ class RemotePage {
     this.tell = (message) => {
       const received = readPageMessage(JSON.stringify(message));
 
-      if (received === null || received.kind === "join") {
+      if (received === null || received.kind === "join" || received.kind === "rename") {
         throw new Error("The server would refuse this message.");
       }
 

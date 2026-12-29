@@ -17,7 +17,7 @@ type OwnState = Pick<MatchState, "step" | "done" | "early" | "events">;
 /** Who is in the room, and if their connection was lost. */
 export interface Presence {
   readonly id: string;
-  readonly nickname: string | null;
+  readonly nickname: string;
   readonly isAway: boolean;
 }
 

@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 
 import page from "./index.html";
+import { SIGNED_IN } from "./room/test-account";
 import { openPage, waitUntil } from "./test-page";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
@@ -30,7 +31,12 @@ async function play(view: Bun.WebView): Promise<void> {
 }
 
 async function openGame(): Promise<Bun.WebView> {
-  return await openPage(server.url.href, { width: 480, height: 270, isReady: IS_READY });
+  return await openPage(server.url.href, {
+    width: 480,
+    height: 270,
+    script: SIGNED_IN,
+    isReady: IS_READY,
+  });
 }
 
 async function hold(view: Bun.WebView, key: { code: string; key: string }): Promise<void> {

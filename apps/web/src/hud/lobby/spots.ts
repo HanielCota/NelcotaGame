@@ -1,5 +1,4 @@
 import type { ScreenPoint } from "../floating-texts";
-import { nameOfPlayer } from "../friends/friend-names";
 import { findPart, setText } from "../page";
 import { describeWaiter, type Waiter } from "./lobby-text";
 
@@ -26,7 +25,7 @@ function createRename(onRename: () => void): HTMLElement {
 
   rename.className = "rename";
   rename.type = "button";
-  rename.ariaLabel = "Mudar apelido";
+  rename.ariaLabel = "Mudar nome";
   rename.addEventListener("click", onRename);
 
   return rename;
@@ -68,7 +67,7 @@ function createSpot({ onInvite, onRename }: SpotActions): Spot {
       }
 
       rename.hidden = waiter.id !== you;
-      setText(name, nameOfPlayer(waiter));
+      setText(name, waiter.nickname);
       setText(state, describeWaiter(waiter, waiter.id === you));
       object.dataset["set"] = String(!waiter.isAway && (waiter.isHost || waiter.isReady));
     },

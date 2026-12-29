@@ -1,9 +1,10 @@
 import { afterAll, expect, test } from "bun:test";
 
-import { startServer } from "../apps/server/src/server";
+import { startTestServer } from "../apps/server/src/accounts/test-accounts";
 import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { cookieOf, findGame, setCookie } from "./test-game";
 
 const TEST_MS = 90_000;
 
@@ -15,26 +16,11 @@ const pages = Bun.serve({
   development: false,
   routes: { "/": page },
 });
-const game = startServer({ hostname: "127.0.0.1", port: 0 });
+const game = startTestServer({ address: "http://localhost:4181" });
 
 afterAll(async () => {
   await Promise.all([pages.stop(true), game.stop()]);
 });
-
-/** The page always looks for the same port, which may be busy in the machine of the tests. */
-const FIND_GAME = `(() => {
-  const Real = window.WebSocket;
-
-  window.WebSocket = class extends Real {
-    constructor(address) {
-      const url = new URL(address);
-
-      url.port = "${game.url.port}";
-      super(url);
-      window.lastSocket = this;
-    }
-  };
-})()`;
 
 const FRIENDS = `document.getElementById("friends-button").textContent`;
 const NAME = `document.getElementById("hero-name").textContent`;
@@ -50,11 +36,16 @@ const HERE = `document.getElementById("here").textContent`;
 const FOCUS = `document.activeElement.id`;
 const INVITE = `document.querySelector("#spots .invite:not([hidden])")`;
 
-async function openGame(address = pages.url.href): Promise<Bun.WebView> {
+async function openGame(address = pages.url.href, name = "Ana"): Promise<Bun.WebView> {
+  const cookie = await cookieOf(game, name);
+
   return await openPage(address, {
     width: 480,
     height: 640,
-    script: FIND_GAME,
+    script: findGame(game),
+    async prepare(view) {
+      await setCookie(view, pages.url, cookie);
+    },
     isReady: `${STATUS} === "" && ${IS_GATHERING}`,
   });
 }
@@ -71,11 +62,11 @@ async function openRoom(view: Bun.WebView): Promise<string> {
 }
 
 /** A friend without the picture of the game, because each picture takes long here. */
-async function sendFriend(invite: string, nickname: string | null = null): Promise<TestPage> {
-  const friend = new TestPage(game.url);
+async function sendFriend(invite: string, name = "Bia"): Promise<TestPage> {
+  const friend = new TestPage(game.url, { cookie: await cookieOf(game, name) });
   const room = new URL(invite).searchParams.get("sala");
 
-  await friend.send({ kind: "join", room, ticket: null, place: "ranch", nickname });
+  await friend.send({ kind: "join", room, ticket: null, place: "ranch" });
   await friend.next("welcome");
 
   return friend;
@@ -109,12 +100,12 @@ test(
     await using host = await openGame();
     const invite = await openRoom(host);
 
-    await using friend = await openGame(invite);
+    await using friend = await openGame(invite, "Bia");
 
     await waitUntil(friend, `${PLAY} === "Estou pronto"`);
-    await waitUntil(host, `${PLATES} === "Espadachim 1 Você, líder; Espadachim 2 Não pronto"`);
+    await waitUntil(host, `${PLATES} === "Ana Você, líder; Bia Não pronto"`);
 
-    expect(await host.evaluate(TEXT)).toBe("Esperando Espadachim 2.");
+    expect(await host.evaluate(TEXT)).toBe("Esperando Bia.");
 
     await host.evaluate(click("play"));
     await friend.evaluate(click("play"));
@@ -124,11 +115,11 @@ test(
     expect(await friend.evaluate(PLAY)).toBe("Ainda não estou pronto");
 
     await host.evaluate(click("play"));
-    await waitUntil(host, `${IS_PLAYING} && ${TAGS} === "Espadachim 2"`);
-    await waitUntil(friend, `${IS_PLAYING} && ${TAGS} === "Espadachim 1"`);
+    await waitUntil(host, `${IS_PLAYING} && ${TAGS} === "Bia"`);
+    await waitUntil(friend, `${IS_PLAYING} && ${TAGS} === "Ana"`);
 
     expect(await host.evaluate(FRIENDS)).toBe("Amigos 2/4");
-    expect(await friend.evaluate(NAME)).toBe("Espadachim 2");
+    expect(await friend.evaluate(NAME)).toBe("Bia");
 
     await friend.evaluate(`document.querySelector('#places a[href="#lagoa"]').click()`);
     await waitUntil(friend, `${HERE} === "Lagoa"`);
@@ -139,7 +130,7 @@ test(
     await waitUntil(host, `${FRIENDS} === "Amigos 1/4" && ${TAGS} === ""`);
 
     expect(await friend.evaluate(IS_GATHERING)).toBe(true);
-    expect(await friend.evaluate(PLATES)).toBe("Espadachim Você, pronto");
+    expect(await friend.evaluate(PLATES)).toBe("Bia Você, pronto");
     expect(await friend.evaluate("location.search")).toBe("");
   },
   TEST_MS,
@@ -154,13 +145,13 @@ test(
 
     expect(await loseConnection(view, "lobby-text")).toBe("A conexão caiu. Voltando para a sala…");
 
-    await waitUntil(view, `${PLATES} === "Espadachim 1 Você, líder" && ${CAN_PLAY}`);
+    await waitUntil(view, `${PLATES} === "Ana Você, líder" && ${CAN_PLAY}`);
     await view.evaluate(click("play"));
     await waitUntil(view, IS_PLAYING);
 
     expect(await loseConnection(view, "status")).toBe("A conexão caiu. Voltando para a sala…");
     expect(await view.evaluate(STATUS)).toBe("");
-    expect(await view.evaluate(NAME)).toBe("Espadachim 1");
+    expect(await view.evaluate(NAME)).toBe("Ana");
   },
   TEST_MS,
 );
@@ -199,7 +190,7 @@ test(
 
     await using friend = await sendFriend(invite);
 
-    await waitUntil(view, `${PLATES}.includes("Espadachim 2")`);
+    await waitUntil(view, `${PLATES}.includes("Bia")`);
 
     expect(await view.evaluate(FOCUS)).toBe("play");
 
@@ -282,7 +273,7 @@ test(
     const invite = await openRoom(view);
 
     await using _second = await sendFriend(invite, "WWWWWWWWWWWWWW");
-    await using _third = await sendFriend(invite);
+    await using _third = await sendFriend(invite, "Caio");
 
     await waitUntil(view, `${PLATES}.split("; ").length === 3`);
 
@@ -367,37 +358,38 @@ test(
 const PARTY = `[...document.querySelectorAll("#party li")].map((line) => line.innerText.trim() + "/" + line.querySelector(".role img").alt).join()`;
 
 test(
-  "the nickname that somebody chooses is the one that the friends see, and it stays after a reload",
+  "the name that somebody chooses is the one that the friends see, and it stays after a reload",
   async () => {
-    await using view = await openGame();
+    await using view = await openGame(pages.url.href, "Rita");
     const invite = await openRoom(view);
 
     await using bia = await sendFriend(invite, "Bia");
 
     await waitUntil(view, `${PLATES}.includes("Bia Não pronto")`);
     await view.evaluate(`document.querySelector("#spots .rename:not([hidden])").click()`);
-    await view.evaluate(`document.getElementById("nickname-input").value = "<Ana>"`);
-    await pressEnter(view, `document.getElementById("nickname-input")`);
+    await view.evaluate(`document.getElementById("change-name-name").value = "<Ana>"`);
+    await pressEnter(view, `document.getElementById("change-name-name")`);
 
-    expect(
-      await view.evaluate(`document.getElementById("nickname-problem").textContent`),
-    ).toStartWith("Use letras");
+    await waitUntil(
+      view,
+      `document.getElementById("change-name-problem").textContent.startsWith("Use letras")`,
+    );
 
-    await view.evaluate(`document.getElementById("nickname-input").value = " Ana  Clara "`);
-    await pressEnter(view, `document.getElementById("nickname-input")`);
-    await waitUntil(view, `${PLATES}.includes("Ana Clara Você, líder")`);
-    await bia.until("waiting", ({ room }) => room.seats[0]?.nickname === "Ana Clara");
+    await view.evaluate(`document.getElementById("change-name-name").value = " Rita  Clara "`);
+    await pressEnter(view, `document.getElementById("change-name-name")`);
+    await waitUntil(view, `${PLATES}.includes("Rita Clara Você, líder")`);
+    await bia.until("waiting", ({ room }) => room.seats[0]?.nickname === "Rita Clara");
     await bia.send({ kind: "ready", isReady: true });
     await waitUntil(view, `${PLATES}.includes("Bia Pronto") && ${CAN_PLAY}`);
     await view.evaluate(click("play"));
     await waitUntil(view, `${IS_PLAYING} && ${TAGS} === "Bia"`);
 
-    expect(await view.evaluate(NAME)).toBe("Ana Clara");
+    expect(await view.evaluate(NAME)).toBe("Rita Clara");
     expect(await view.evaluate(PARTY)).toBe("Bia/Espadachim");
 
     await view.evaluate(click("leave-match"));
     await view.navigate(pages.url.href);
-    await waitUntil(view, `${PLATES} === "Ana Clara Você, pronto"`);
+    await waitUntil(view, `${PLATES} === "Rita Clara Você, pronto"`);
   },
   TEST_MS,
 );

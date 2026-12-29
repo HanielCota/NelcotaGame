@@ -18,7 +18,7 @@ The game opens in a waiting room, in front of the bandstand. "Jogar" starts at o
 
 "Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
 
-The plate with the pencil, over each person in their own page, changes their nickname. It has up to 14 letters, numbers, spaces and `. _ -`, stays in the browser for the next time, and the server checks it again. Who has none is called "Espadachim" and the number of their place.
+The plate with the pencil, over each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
 In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place.
 
@@ -26,7 +26,9 @@ While the game is developed, the server lives in the same machine as the page, o
 
 ## Accounts
 
-"Entrar", beside the gear of the waiting room, signs in or makes an account with a username, an email and a password. An account is optional: who has none plays alone and with friends as before. Who is signed in and chose no nickname is called by the username, in any browser.
+Nobody plays without an account. Who is signed out sees only "Criar conta" and "Já tenho conta", and an invite waits in the address until they are signed in. An account has a username, an email and a password. The game server refuses the connection of who is signed out, and takes the name of each person from their account. A match alone runs in the browser, so there it is only the page that asks for the account.
+
+The button beside the gear of the waiting room opens the account. There people change their name in the game, their username, email and password, sign out the other devices, or delete the account with everything in it. Changing the username, the email or the password, and deleting the account, asks for the password. A device that was signed out leaves its room only when it connects again.
 
 The server keeps the accounts in a SQLite file, with [Better Auth](https://better-auth.com) and [Drizzle](https://orm.drizzle.team). The password is stored only as an Argon2id hash, and the session is a cookie that no script reads. Nobody confirms the email yet, so there is no way to recover a password, and an email in an account does not prove who owns it: before signing in by email or with another service, treat the accounts that were never confirmed.
 

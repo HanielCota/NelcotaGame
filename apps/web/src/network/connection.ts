@@ -77,10 +77,6 @@ class RoomConnection implements Connection {
   }
 
   send(message: PageMessage): void {
-    if (message.kind === "rename") {
-      this.join = { ...this.join, nickname: message.nickname }; // for when the connection comes back
-    }
-
     if (this.socket?.readyState === WebSocket.OPEN) {
       this.socket.send(JSON.stringify(message));
     }
@@ -203,7 +199,7 @@ class RoomConnection implements Connection {
 /** Enters a room, or opens a new one when the message has no room. */
 export function connectToRoom(
   address: string,
-  newcomer: Pick<JoinMessage, "room" | "place" | "nickname">,
+  newcomer: Pick<JoinMessage, "room" | "place">,
   listener: ConnectionListener,
 ): Connection {
   return new RoomConnection(address, { kind: "join", ...newcomer, ticket: null }, listener);

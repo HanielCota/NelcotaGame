@@ -13,6 +13,7 @@ import { Vector3 } from "three";
 
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
+import { SIGNED_IN } from "./room/test-account";
 import { openPage, waitUntil } from "./test-page";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
@@ -55,7 +56,7 @@ async function openGame(width: number, height: number, script = ""): Promise<Bun
   const view = await openPage(server.url.href, {
     width,
     height,
-    script: `${FAST_CLOCK};\n${script}`,
+    script: `${SIGNED_IN};\n${FAST_CLOCK};\n${script}`,
     isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
   });
 
