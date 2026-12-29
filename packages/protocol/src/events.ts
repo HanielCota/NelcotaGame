@@ -1,4 +1,4 @@
-import type { EnemyKind, MatchEvent, StrikeKind } from "@nelcota/game";
+import type { EnemyKind, MatchEvent, MiniBossKind, StrikeKind } from "@nelcota/game";
 import * as v from "valibot";
 
 import { amount, exactly, id, place, point } from "./values";
@@ -11,6 +11,10 @@ const strike = exactly<StrikeKind>()(
 
 const enemyKind = exactly<EnemyKind>()(
   v.picklist(["cashew", "greenNut", "stoneCashew", "mudCashew", "goldCashew", "queenNut"]),
+);
+
+export const miniBossKind = exactly<MiniBossKind>()(
+  v.picklist(["stoneCashew", "mudCashew", "goldCashew", "queenNut"]),
 );
 
 /** What happened in the match, for who draws it. */

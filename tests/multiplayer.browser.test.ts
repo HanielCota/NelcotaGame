@@ -258,10 +258,10 @@ test(
 
     expect(await view.evaluate(`document.getElementById("menu").open`)).toBe(true);
     expect(await view.evaluate(`document.getElementById("menu-note").hidden`)).toBe(false);
-    expect(await view.evaluate(`document.getElementById("hint").hidden`)).toBe(false);
+    expect(await view.evaluate(`document.getElementById("step-walk").hidden`)).toBe(false);
 
     await view.evaluate(click("menu-close"));
-    await waitUntil(view, `document.getElementById("hint").hidden`); // the key is still held
+    await waitUntil(view, `document.getElementById("step-walk").hidden`); // the key is still held
     await view.evaluate(click("menu-button"));
     await view.evaluate(click("menu-leave"));
 
@@ -303,7 +303,8 @@ test(
 
         const textBox = document.createRange();
 
-        textBox.selectNodeContents(document.getElementById("lobby-text"));
+        textBox.setStart(document.getElementById("lobby-goal"), 0);
+        textBox.setEnd(document.getElementById("lobby-text"), 1);
 
         const parts = [
           ["text", textBox],

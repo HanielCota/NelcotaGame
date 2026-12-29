@@ -67,9 +67,9 @@ export function createMatch(): Match {
     findPlayer: (id) => fight.players.get(id),
     findBody: (id) => fight.readBody(id),
     readSurroundings() {
-      const { dummies, enemies, whirlwinds, fallingSwords } = fight;
+      const { dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } = fight;
 
-      return { dummies, enemies, whirlwinds, fallingSwords };
+      return { dummies, enemies, whirlwinds, fallingSwords, defeatedBosses };
     },
   };
 }

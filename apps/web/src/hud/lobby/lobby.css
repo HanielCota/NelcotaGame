@@ -8,6 +8,7 @@
 }
 
 #lobby h1,
+#lobby-goal,
 #lobby-text {
   position: relative;
   margin: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
@@ -20,9 +21,10 @@
   -webkit-text-stroke-width: 7px;
 }
 
+#lobby-goal,
 #lobby-text {
   font-size: 1.125rem;
-  line-height: 1.35;
+  line-height: 1.2;
 }
 
 #spots {
@@ -195,6 +197,7 @@
 
 @media (max-width: 640px) {
   #lobby h1,
+  #lobby-goal,
   #lobby-text {
     margin-inline: 16px 72px; /* beside the button of the menu */
   }
@@ -204,6 +207,7 @@
     font-size: 1.75rem;
   }
 
+  #lobby-goal,
   #lobby-text {
     font-size: 1rem;
   }
@@ -234,6 +238,7 @@
     font-size: 1.5rem;
   }
 
+  #lobby-goal,
   #lobby-text {
     font-size: 0.9375rem;
   }
@@ -261,6 +266,11 @@
     font-size: 1.25rem;
     line-height: 1;
     -webkit-text-stroke-width: 5px;
+  }
+
+  /* There is one line over the people, and the match tells the goal again. */
+  #lobby #lobby-goal {
+    display: none;
   }
 
   #lobby-text {

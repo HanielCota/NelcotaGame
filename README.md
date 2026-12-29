@@ -4,6 +4,12 @@ A 3D multiplayer action RPG for the browser, seen from above, with an anime look
 
 The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. A swordswoman runs, rolls and fights through it, and the camera follows her. She trains with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. Without health she falls, and rises at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows her into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat.
 
+## The goal
+
+A match is won when the four mini bosses are defeated, in any order. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around the swordswoman and a diamond on the map point to it. After the victory the match goes on, so a new one starts from the waiting room.
+
+Who opens the game for the first time also learns six steps at the ranch, one at a time: run, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. "Pular dicas" skips the rest, and the browser remembers it.
+
 ## Playing with friends
 
 While the files arrive, a bar shows how much is ready, over a picture of the bandstand. The picture is the view of the waiting room without anybody, in `apps/web/assets/loading/`, so take it again when that place changes.

@@ -1,0 +1,143 @@
+import { afterAll, expect, test } from "bun:test";
+
+import page from "./index.html";
+import { waitUntil } from "./wait-until";
+
+const TEST_MS = 60_000;
+
+const server = Bun.serve({
+  port: 0,
+  hostname: "127.0.0.1",
+  development: false,
+  routes: { "/": page },
+});
+
+afterAll(async () => {
+  await server.stop(true);
+});
+
+const COUNT = `document.getElementById("step-count").textContent`;
+const SHOWN = `[...document.querySelectorAll("#steps p:not([hidden])")].map(({ id }) => id).join()`;
+const STEPS_HIDDEN = `document.getElementById("first-steps").hidden`;
+const NEWS = `document.getElementById("news").textContent`;
+const NEXT = `document.getElementById("goal-next").textContent`;
+
+async function openMatch(view: Bun.WebView, width: number, height: number): Promise<void> {
+  await view.navigate("about:blank"); // the size can only change after the first page
+  await view.resize(width, height);
+  await view.navigate(server.url.href);
+  await waitUntil(view, `document.querySelector("#game canvas") !== null`);
+  await waitUntil(view, `document.getElementById("status").textContent === ""`);
+  await view.evaluate(`document.getElementById("play").click()`);
+  await waitUntil(view, `${NEXT} !== ""`);
+}
+
+function openView(): Bun.WebView {
+  return new Bun.WebView({ backend: { type: "chrome", url: false } });
+}
+
+async function hold(view: Bun.WebView, key: { code: string; key: string }): Promise<void> {
+  await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...key });
+}
+
+async function release(view: Bun.WebView, key: { code: string; key: string }): Promise<void> {
+  await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+}
+
+test(
+  "a new player reads the goal, where to go and one step at a time",
+  async () => {
+    await using view = openView();
+    const walk = { code: "KeyD", key: "d" };
+    const roll = { code: "Space", key: " " };
+
+    await openMatch(view, 480, 270);
+
+    expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
+    expect(await view.evaluate(NEXT)).toMatch(/^Rainha Maturi, perto da Lagoa: \d+ m$/);
+    expect(await view.evaluate(`document.getElementById("way").hidden`)).toBe(false);
+    expect(await view.evaluate(`document.querySelectorAll("#bosses li").length`)).toBe(4);
+    expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 1 de 6");
+    expect(await view.evaluate(SHOWN)).toBe("step-walk");
+
+    await hold(view, walk);
+    await waitUntil(view, `${SHOWN} === "step-hit"`);
+    await release(view, walk);
+
+    // Out of order: it is not asked again later.
+    await hold(view, roll);
+    await release(view, roll);
+
+    expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 2 de 6");
+  },
+  TEST_MS,
+);
+
+test(
+  "who skips the first steps does not see them again, and still sees the goal",
+  async () => {
+    await using view = openView();
+
+    await openMatch(view, 480, 270);
+    await view.evaluate(`document.getElementById("skip-steps").click()`);
+
+    expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
+
+    await openMatch(view, 480, 270);
+
+    expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
+    expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
+  },
+  TEST_MS,
+);
+
+const SIZES = [
+  [320, 640, true],
+  [390, 844, true],
+  [740, 360, true],
+  [768, 1024, true],
+  [768, 1024, false],
+  [1280, 720, false],
+] as const;
+
+test(
+  "in every size, no step covers another part of the screen or leaves the window",
+  async () => {
+    await using view = openView();
+
+    await openMatch(view, 480, 270);
+
+    for (const [width, height, isTouch] of SIZES) {
+      // One size after the other, in the same window.
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.cdp("Emulation.setTouchEmulationEnabled", { enabled: isTouch, maxTouchPoints: 1 });
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      const problems = await view.evaluate(`(() => {
+        const names = ["hero", "goal", "map", "moves", "first-steps"];
+        const steps = [...document.querySelectorAll("#steps p")];
+        const found = steps.flatMap((step) => {
+          steps.forEach((other) => (other.hidden = other !== step));
+
+          const parts = names.map((id) => ({ id, box: document.getElementById(id).getBoundingClientRect() }));
+          const isOver = ({ box: one }, { box: other }) =>
+            one.left < other.right && one.right > other.left && one.top < other.bottom && one.bottom > other.top;
+          const over = parts.flatMap((one, place) =>
+            parts.slice(place + 1).filter((other) => isOver(one, other)).map(({ id }) => one.id + " / " + id),
+          );
+          const outside = parts
+            .filter(({ box }) => box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight)
+            .map(({ id }) => id + " outside");
+
+          return [...over, ...outside].map((problem) => step.id + ": " + problem);
+        });
+
+        return { size: [innerWidth, innerHeight], isTouch: matchMedia("(pointer: coarse)").matches, found };
+      })()`);
+
+      expect(problems).toEqual({ size: [width, height], isTouch, found: [] });
+    }
+  },
+  TEST_MS,
+);

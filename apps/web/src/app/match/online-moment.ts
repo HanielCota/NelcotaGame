@@ -81,5 +81,6 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     enemies: complete(START.enemies, state.enemies),
     whirlwinds: state.whirlwinds.map(claim),
     fallingSwords: state.fallingSwords.map(claim),
+    defeatedBosses: state.defeatedBosses,
   };
 }

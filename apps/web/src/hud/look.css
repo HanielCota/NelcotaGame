@@ -45,9 +45,11 @@
 .meter .number,
 .missing,
 .name,
-#hint,
+#goal-next,
+#news,
 #status,
 #lobby h1,
+#lobby-goal,
 #lobby-text,
 #loading h1,
 #loading-tip {

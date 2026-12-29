@@ -54,6 +54,7 @@
     <p id="status" role="status">Carregando a campina…</p>
     <section id="lobby" aria-labelledby="lobby-title" hidden>
       <h1 id="lobby-title">Campina do Orvalho</h1>
+      <p id="lobby-goal">Derrote os quatro chefes.</p>
       <p id="lobby-text" role="status"></p>
       <ul id="spots" aria-label="Quem está na sala"></ul>
       <div id="lobby-actions">
@@ -155,16 +156,66 @@
         </div>
         <button id="leave-match" type="button">Voltar para a sala</button>
       </section>
-      <p id="hint">
-        <span class="for-keys"
-          >Corra com WASD ou as setas, e mire com o mouse.<br />Segure um golpe especial para ver o
-          alcance, e solte para usar.</span
-        >
-        <span class="for-fingers"
-          >Segure o chão e arraste para correr.<br />Segure um golpe especial para ver o alcance, e
-          solte para usar.</span
-        >
-      </p>
+      <section id="goal" aria-labelledby="goal-title">
+        <h2 id="goal-title" class="title"></h2>
+        <ul id="bosses"></ul>
+        <p id="goal-next"></p>
+      </section>
+      <div id="way" aria-hidden="true" hidden>
+        <svg viewBox="0 0 44 44" width="60" height="60">
+          <path d="M8 6 39 22 8 38 15 22Z" />
+        </svg>
+      </div>
+      <p id="news" role="status"></p>
+      <section id="first-steps" aria-labelledby="step-count">
+        <p id="step-count"></p>
+        <button id="skip-steps" type="button">Pular dicas</button>
+        <div id="steps" role="status">
+          <p id="step-walk">
+            <span class="for-keys"
+              >Corra com <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas, e mire com
+              o mouse.</span
+            >
+            <span class="for-fingers">Segure o chão e arraste para correr.</span>
+          </p>
+          <p id="step-hit" hidden>
+            <span class="for-keys"
+              >Chegue perto do boneco de palha e segure o botão esquerdo do mouse para bater.</span
+            >
+            <span class="for-fingers"
+              >Chegue perto do boneco de palha e segure Atacar para bater.</span
+            >
+          </p>
+          <p id="step-dodge" hidden>
+            <span class="for-keys"
+              >Círculo vermelho no chão é aviso de golpe. Role com <kbd>Espaço</kbd> para
+              escapar.</span
+            >
+            <span class="for-fingers"
+              >Círculo vermelho no chão é aviso de golpe. Toque em Rolar para escapar.</span
+            >
+          </p>
+          <p id="step-parry" hidden>
+            <span class="for-keys"
+              >Ou devolva o golpe: aperte <kbd>E</kbd> bem na hora em que ele chegar.</span
+            >
+            <span class="for-fingers"
+              >Ou devolva o golpe: toque em Defesa bem na hora em que ele chegar.</span
+            >
+          </p>
+          <p id="step-special" hidden>
+            <span class="for-keys"
+              >Segure <kbd>Q</kbd> para ver o alcance do golpe especial, e solte para usar.</span
+            >
+            <span class="for-fingers"
+              >Segure Investida para ver o alcance do golpe especial, e solte para usar.</span
+            >
+          </p>
+          <p id="step-leave" hidden>
+            Siga a seta dourada até o chefe, ou viaje pelo nome do lugar, embaixo do mapa.
+          </p>
+        </div>
+      </section>
       <div id="moves" role="group" aria-label="Golpes">
         <button id="whirlwind" class="skill" type="button">
           <span class="face ring">

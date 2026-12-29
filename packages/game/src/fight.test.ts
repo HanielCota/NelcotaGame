@@ -314,3 +314,39 @@ test("the wind stays with a mini boss, which it hurts many times and never lifts
   expect(Math.max(...heights)).toBe(0);
   expect(hitsOf(events, "whirlwind").length).toBeGreaterThanOrEqual(4);
 });
+
+/** Somebody between enemies of the same kind with almost no health, and one blow that ends them all. */
+function defeat(kind: EnemyKind, count = 1): Fight {
+  const enemy = enemyOf(meet(kind, 2));
+  const enemies = Array.from({ length: count }, (_, index) => ({
+    ...enemy,
+    id: `enemy-${index}`,
+    health: 1,
+  }));
+  const fight = new Fight(new Horde(enemies));
+
+  fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
+  fight.wish("ana", ask("swing", { target: enemy }));
+  run(fight, 1);
+
+  expect(fight.enemies.map(({ health }) => health)).toEqual(enemies.map(() => 0));
+
+  return fight;
+}
+
+test("the match keeps which mini boss was defeated, even after who did it leaves", () => {
+  const fight = defeat("queenNut");
+
+  fight.remove("ana");
+  run(fight, 1);
+
+  expect(fight.defeatedBosses).toEqual(["queenNut"]);
+});
+
+test("the same mini boss defeated twice counts once", () => {
+  expect(defeat("queenNut", 2).defeatedBosses).toEqual(["queenNut"]);
+});
+
+test("the cashews of the trees are not a goal of the match", () => {
+  expect(defeat("cashew").defeatedBosses).toEqual([]);
+});

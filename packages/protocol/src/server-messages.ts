@@ -3,15 +3,16 @@ import type {
   Enemy,
   FallingSword,
   MatchEvent,
+  MiniBossKind,
   Player,
   Want,
   Whirlwind,
 } from "@nelcota/game";
-import { WANTS } from "@nelcota/game";
+import { MINI_BOSSES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
-import { matchEvent } from "./events";
+import { matchEvent, miniBossKind } from "./events";
 import { roomCode, ticket } from "./page-messages";
 import { readMessage } from "./read-message";
 import { amount, id, listOf, place, steps } from "./values";
@@ -74,6 +75,8 @@ export interface MatchState {
   readonly enemies: readonly SeenEnemy[];
   readonly whirlwinds: readonly Whirlwind[];
   readonly fallingSwords: readonly FallingSword[];
+  /** Everybody of the room defeats them together, near or far. */
+  readonly defeatedBosses: readonly MiniBossKind[];
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
 }
@@ -137,6 +140,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   enemies: listOf(seenEnemy, MAX_THINGS),
   whirlwinds: listOf(whirlwind, MAX_THINGS),
   fallingSwords: listOf(fallingSword, MAX_THINGS),
+  defeatedBosses: listOf(miniBossKind, MINI_BOSSES.length),
   events: listOf(matchEvent, MAX_EVENTS),
 });
 

@@ -104,12 +104,18 @@ function createPlay(
   buttons: ControlParts["buttons"],
   drawMatch: (match: ShownMatch, seconds: number, aim: FightAim) => void,
 ): ShowMatch {
-  const showHud = createHud(ME, camera, buttons);
+  const hud = createHud(ME, camera, buttons);
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
   let feet = 0;
+  let played: PlayedMatch | null = null;
 
   return (match, seconds) => {
+    if (match !== played) {
+      played = match;
+      hud.start();
+    }
+
     // Alone, the match waits exactly as it was.
     if (menu.isOpen() && !match.isShared) {
       return;
@@ -128,7 +134,7 @@ function createPlay(
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
-    showHud(shown);
+    hud.show(shown);
     showTexts(events, player, hasNumbers);
     showAim(player, foes, seconds);
   };
