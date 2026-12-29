@@ -19,6 +19,7 @@ export {
   readRoomCode,
   ROOM_ALPHABET,
   ROOM_CODE_LENGTH,
+  ROOM_PARAMETER,
 } from "./page-messages";
 export {
   type Friend,
