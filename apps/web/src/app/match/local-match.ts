@@ -53,7 +53,7 @@ export function playLocalMatch(place: PlaceName): PlayedMatch {
         events.push(...news);
         before = after;
         after = readMoment();
-        before = hasRisen ? after : before; // or the body would slide over the map
+        before = hasRisen || after.world.phase !== before.world.phase ? after : before; // or the body would slide over the map
         waiting -= STEP_SECONDS;
       }
 

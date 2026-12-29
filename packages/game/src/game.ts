@@ -14,17 +14,19 @@ export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } fro
 export type { StrikeKind } from "./combat/strikes";
 export { type Whirlwind, WIND } from "./combat/whirlwind";
 export {
+  type BossKind,
   ENEMIES,
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
+  fullHealthOf,
   type EnemyKind,
   type MiniBossKind,
   isInReach,
   landingsOf,
   warningSeconds,
 } from "./enemies/enemy";
-export { MINI_BOSSES } from "./enemies/mini-bosses";
+export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { approach, smoothstep, turnBetween } from "./geometry/blend";
 export {
   disc,
@@ -70,6 +72,7 @@ export type { Surroundings } from "./fight";
 export { createMatch, type Match } from "./match";
 export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
+export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/health";

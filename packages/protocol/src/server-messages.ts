@@ -1,19 +1,20 @@
 import type {
+  BossKind,
   Dummy,
   Enemy,
   FallingSword,
   MatchEvent,
-  MiniBossKind,
+  Phase,
   Player,
   Want,
   Whirlwind,
 } from "@nelcota/game";
-import { MINI_BOSSES, WANTS } from "@nelcota/game";
+import { BOSSES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
-import { matchEvent, miniBossKind } from "./events";
-import { roomCode, ticket } from "./page-messages";
+import { bossKind, matchEvent } from "./events";
+import { nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import { amount, id, listOf, place, steps } from "./values";
 
@@ -30,6 +31,8 @@ const MAX_EVENTS = 1000;
 /** Somebody in the room, before the match starts. */
 export interface Person {
   readonly id: string;
+  /** Null when they did not choose one. */
+  readonly nickname: string | null;
   /** Starts the match. It is who entered first among the ones who are connected. */
   readonly isHost: boolean;
   readonly isReady: boolean;
@@ -48,11 +51,13 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<Player, "x" | "z" | "heading" | "speed" | "action" | "health"> & {
   readonly id: string;
+  /** Null when they did not choose one. */
+  readonly nickname: string | null;
   /** The connection was lost, and the place is kept for a while. */
   readonly isAway: boolean;
 };
 
-/** What changes in an enemy. The rest is the same in every match, so the page already has it. */
+/** What changes in an enemy. The rest is the same in every match of a phase, so the page already has it. */
 export type SeenEnemy = Pick<
   Enemy,
   "id" | "x" | "z" | "height" | "heading" | "health" | "isAngry" | "action"
@@ -71,12 +76,13 @@ export interface MatchState {
   readonly presses: readonly (readonly [Want, number])[];
   readonly friends: readonly Friend[];
   readonly dummies: readonly SeenDummy[];
-  /** Only who is near. Everybody else is at home, as in a new match. */
+  /** Only who is near. Everybody else is at home, as in the start of the phase. */
   readonly enemies: readonly SeenEnemy[];
   readonly whirlwinds: readonly Whirlwind[];
   readonly fallingSwords: readonly FallingSword[];
+  readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
-  readonly defeatedBosses: readonly MiniBossKind[];
+  readonly defeatedBosses: readonly BossKind[];
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
 }
@@ -96,6 +102,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   id,
+  nickname: v.nullable(nickname),
   ...place,
   heading: amount,
   speed: amount,
@@ -140,12 +147,14 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   enemies: listOf(seenEnemy, MAX_THINGS),
   whirlwinds: listOf(whirlwind, MAX_THINGS),
   fallingSwords: listOf(fallingSword, MAX_THINGS),
-  defeatedBosses: listOf(miniBossKind, MINI_BOSSES.length),
+  phase: v.picklist(PHASES),
+  defeatedBosses: listOf(bossKind, BOSSES.length),
   events: listOf(matchEvent, MAX_EVENTS),
 });
 
 const person: v.GenericSchema<unknown, Person> = v.strictObject({
   id,
+  nickname: v.nullable(nickname),
   isHost: v.boolean(),
   isReady: v.boolean(),
   isAway: v.boolean(),

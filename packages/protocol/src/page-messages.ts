@@ -30,6 +30,21 @@ export function readRoomCode(text: string): string | null {
 
 export const ticket = v.pipe(v.string(), v.uuid());
 
+/** It has to fit under the map and over the head of somebody. */
+export const MAX_NICKNAME = 14;
+
+/** Letters of any language and numbers, with single spaces between the words. */
+const NICKNAME = /^[\p{L}\p{N}._-]+(?: [\p{L}\p{N}._-]+)*$/u;
+
+export const nickname = v.pipe(v.string(), v.maxLength(MAX_NICKNAME), v.regex(NICKNAME));
+
+/** The nickname that somebody typed, without the spaces that do not count. Null when nobody could have it. */
+export function readNickname(text: string): string | null {
+  const name = text.normalize("NFC").trim().replaceAll(/\s+/g, " ");
+
+  return v.is(nickname, name) ? name : null;
+}
+
 const placeName = exactly<PlaceName>()(
   v.picklist(["ranch", "crossroads", "bandstand", "lagoon", "marsh", "quarry", "stoneCircle"]),
 );
@@ -49,7 +64,10 @@ const pageMessage = v.variant("kind", [
     room: v.nullable(roomCode),
     ticket: v.nullable(ticket),
     place: placeName,
+    nickname: v.nullable(nickname),
   }),
+  /** Null goes back to the name that the room gives. */
+  v.strictObject({ kind: v.literal("rename"), nickname: v.nullable(nickname) }),
   /** Before the match: this person may be waited for, or not anymore. */
   v.strictObject({ kind: v.literal("ready"), isReady: v.boolean() }),
   /** Only the host starts the match, and only when nobody is missing. */

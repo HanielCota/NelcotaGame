@@ -3,10 +3,12 @@ import { expect, test } from "bun:test";
 import { FALLING_SWORD } from "./combat/falling-sword";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { WIND } from "./combat/whirlwind";
+import { hideKing, MINI_BOSSES } from "./enemies/bosses";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
-import { type GroundPoint, pointAhead } from "./geometry/shapes";
+import { turnBetween } from "./geometry/blend";
+import { type GroundPoint, headingTo, pointAhead } from "./geometry/shapes";
 import { PLACES } from "./map/places";
 import { DUMMY_SPOTS } from "./map/training-yard";
 import type { MatchEvent } from "./match-event";
@@ -30,9 +32,16 @@ function standBy(dummy: { x: number; z: number }, meters: number, power = 0): Fi
 /** Somebody in the open field, with one enemy on its feet to the south. */
 function meet(kind: EnemyKind, meters: number, place: GroundPoint = PLACES.stoneCircle): Fight {
   const home = pointAhead(place, 0, meters);
-  const fruit = hangEnemy({ id: "enemy", kind, home, perch: { ...home, height: 2 }, heading: 0 });
+  const fruit = hangEnemy({
+    id: "enemy",
+    kind,
+    phase: 1,
+    home,
+    perch: { ...home, height: 2 },
+    heading: 0,
+  });
   const enemy: Enemy = { ...fruit, height: 0, action: { kind: "chase", steps: 0 } };
-  const fight = new Fight(new Horde([enemy]));
+  const fight = new Fight(1, new Horde([enemy]));
 
   fight.place("ana", { ...placePlayer(place), heading: 0 });
 
@@ -83,6 +92,57 @@ test("the wind stays with who it caught and hurts many times", () => {
 
   expect(hitsOf(events, "whirlwind").length).toBeGreaterThanOrEqual(5);
   expect(fight.whirlwinds).toEqual([]);
+});
+
+test("asking for the whirlwind again ends the one that is blowing, and not the wait", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.seconds);
+
+  expect(fight.whirlwinds).toHaveLength(1);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+
+  expect(hitsOf(run(fight, WIND.seconds - WIND.lastHitAt), "whirlwind")).toEqual([]);
+  expect(fight.whirlwinds).toEqual([]);
+  expect(fight.players.get("ana")?.waits.whirlwind).toBeGreaterThan(0);
+});
+
+test("a second press before the wind is born does not waste it", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.releasesAt - 0.1);
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+
+  expect(hitsOf(run(fight, WIND.seconds), "whirlwind").length).toBeGreaterThanOrEqual(4);
+});
+
+test("nobody ends the wind of somebody else", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.place("bia", placePlayer(PLACES.quarry));
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.seconds);
+  fight.wish("bia", ask("whirlwind"));
+  run(fight, WIND.seconds - WIND.lastHitAt + 0.1);
+
+  expect(fight.whirlwinds.map(({ owner }) => owner)).toEqual(["ana", "bia"]);
+});
+
+test("a wind that ends early lets go of who it was carrying", () => {
+  const fight = meet("cashew", 2);
+
+  fight.wish("ana", ask("whirlwind", { target: enemyOf(fight) }));
+  run(fight, WHIRLWIND.seconds);
+
+  expect(enemyOf(fight).action.kind).toBe("lifted");
+
+  fight.wish("ana", ask("whirlwind"));
+  run(fight, 1);
+
+  expect(enemyOf(fight).height).toBe(0);
 });
 
 test("the sword of the sky needs all the power, spends it, and is stronger in the middle", () => {
@@ -269,6 +329,83 @@ test("a guard at the right moment gives an enemy its own blow back", () => {
   expect(hitsOf(events, "counter")).toEqual([COUNTER.damage + damage * COUNTER.returnedShare]);
 });
 
+/** How far the body looks from where the enemy is, in radians. */
+function turnToEnemy(fight: Fight): number {
+  const player = fight.players.get("ana");
+
+  if (player === undefined) {
+    throw new Error("Nobody is in the fight.");
+  }
+
+  return Math.abs(turnBetween(player.heading, headingTo(player, enemyOf(fight))));
+}
+
+test("a guard turns to the nut that comes from behind, wherever the mouse points", () => {
+  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const fight = meet("greenNut", range - 0.2);
+  const north = pointAhead(PLACES.stoneCircle, Math.PI, 5);
+  const events = run(fight, windupSeconds + flightSeconds - 0.3);
+
+  fight.wish("ana", ask("parry", { target: north }));
+  events.push(...run(fight, 0.1));
+
+  expect(kindsOf(events)).not.toContain("deflected"); // the nut is still in the air
+  expect(turnToEnemy(fight)).toBeCloseTo(0);
+
+  events.push(...run(fight, 0.7));
+
+  expect(events.find(({ kind }) => kind === "deflected")).toMatchObject({ foe: "enemy" });
+  expect(hitsOf(events, "counter")).toHaveLength(1);
+});
+
+test("a guard turns to the dummy that is about to strike from behind", () => {
+  const fight = standBy(STRIKER, 2);
+
+  run(fight, DUMMY_STRIKE.landsAt - 0.2);
+  fight.wish("ana", ask("parry", { target: pointAhead(STRIKER, Math.PI, 6) }));
+  run(fight, 0.1);
+
+  expect(fight.players.get("ana")?.action.kind).toBe("parry");
+  expect(fight.players.get("ana")?.heading).toBeCloseTo(0);
+});
+
+test("a guard turns to the blow that lands first", () => {
+  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const near = enemyOf(meet("greenNut", range - 0.2));
+  const target = PLACES.stoneCircle;
+  const late: Enemy = {
+    ...near,
+    ...pointAhead(target, Math.PI, 5),
+    id: "late",
+    action: { kind: "windup", steps: 0, target, left: 0 },
+  };
+  const early: Enemy = {
+    ...near,
+    action: { kind: "windup", steps: stepsIn(windupSeconds), target, left: 0 },
+  };
+  const fight = new Fight(1, new Horde([early, late]));
+
+  fight.place("ana", { ...placePlayer(target), heading: 2 });
+  run(fight, flightSeconds - 0.3);
+  fight.wish("ana", ask("parry"));
+  run(fight, 0.1);
+
+  expect(turnToEnemy(fight)).toBeCloseTo(0);
+});
+
+test("a guard obeys the mouse when no blow is about to land on the body", () => {
+  const { range, windupSeconds } = ENEMIES.greenNut;
+  const fight = meet("greenNut", range - 0.2);
+  const away = pointAhead(PLACES.stoneCircle, Math.PI, 4);
+
+  run(fight, windupSeconds);
+  fight.place("ana", placePlayer(away)); // the nut goes to where she was
+  fight.wish("ana", ask("parry", { target: pointAhead(away, Math.PI, 5) }));
+  run(fight, 0.1);
+
+  expect(turnToEnemy(fight)).toBeCloseTo(Math.PI);
+});
+
 test("the swords defeat an enemy, and the match tells it once, after the last hit", () => {
   const fight = meet("greenNut", 1.6);
   const events: MatchEvent[] = [];
@@ -323,7 +460,7 @@ function defeat(kind: EnemyKind, count = 1): Fight {
     id: `enemy-${index}`,
     health: 1,
   }));
-  const fight = new Fight(new Horde(enemies));
+  const fight = new Fight(1, new Horde(enemies));
 
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
   fight.wish("ana", ask("swing", { target: enemy }));
@@ -349,4 +486,24 @@ test("the same mini boss defeated twice counts once", () => {
 
 test("the cashews of the trees are not a goal of the match", () => {
   expect(defeat("cashew").defeatedBosses).toEqual([]);
+});
+
+test("the defeat of the king counts too", () => {
+  expect(defeat("kingCashew").defeatedBosses).toEqual(["kingCashew"]);
+});
+
+test("the king comes only after the last of the four mini bosses", () => {
+  const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
+  const fight = new Fight(1, new Horde([enemy, hideKing(1)]));
+
+  fight.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
+  fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
+
+  expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
+
+  fight.wish("ana", ask("swing", { target: enemy }));
+  run(fight, 1);
+
+  expect(fight.defeatedBosses).toHaveLength(MINI_BOSSES.length);
+  expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });

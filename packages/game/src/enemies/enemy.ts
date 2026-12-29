@@ -1,7 +1,8 @@
 import type { Foe } from "../combat/foe";
 import { clamp } from "../geometry/blend";
 import { type GroundPoint, pointAhead } from "../geometry/shapes";
-import { STEP_SECONDS } from "../time";
+import type { Phase } from "../phase";
+import { STEP_SECONDS, stepsIn } from "../time";
 
 /** The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. */
 type FruitKind = "cashew" | "greenNut";
@@ -13,7 +14,10 @@ type FruitKind = "cashew" | "greenNut";
  */
 export type MiniBossKind = "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut";
 
-export type EnemyKind = FruitKind | MiniBossKind;
+/** The king waits in his tree for the last fight of a match. */
+export type BossKind = MiniBossKind | "kingCashew";
+
+export type EnemyKind = FruitKind | BossKind;
 
 export interface EnemyTraits {
   readonly health: number;
@@ -41,21 +45,16 @@ export interface EnemyTraits {
   /** After it is defeated, another one takes this long to come. */
   readonly returnSeconds: number;
   /** Stands still under the blows and the wind, and gets angry with half of its health. */
-  readonly isMiniBoss: boolean;
+  readonly isBoss: boolean;
 }
 
 /** What the fruits of the trees have in common. */
-const FRUIT = { attacks: 1, nutsAround: 0, returnSeconds: 45, isMiniBoss: false } as const;
+const FRUIT = { attacks: 1, nutsAround: 0, returnSeconds: 45, isBoss: false } as const;
+
+const BOSS = { comfort: 0, nutsAround: 0, isBoss: true } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
-const MINI_BOSS = {
-  sight: 8,
-  comfort: 0,
-  attacks: 1,
-  nutsAround: 0,
-  returnSeconds: 180,
-  isMiniBoss: true,
-} as const;
+const MINI_BOSS = { ...BOSS, sight: 8, attacks: 1, returnSeconds: 180 } as const;
 
 export const ENEMIES = {
   cashew: {
@@ -142,7 +141,30 @@ export const ENEMIES = {
     leapMeters: 0,
     nutsAround: 5,
   },
+  kingCashew: {
+    ...BOSS,
+    health: 900,
+    radius: 1.7,
+    speed: 2.9,
+    sight: 14,
+    range: 9,
+    windupSeconds: 0.85,
+    flightSeconds: 0.6,
+    blastRadius: 3.2,
+    damage: 36,
+    restSeconds: 1.6,
+    leapMeters: 3.6,
+    attacks: 2,
+    returnSeconds: Infinity,
+  },
 } as const satisfies Record<EnemyKind, EnemyTraits>;
+
+/** How many times the numbers above an enemy has in each phase. */
+const STRENGTH = {
+  1: { health: 1, damage: 1 },
+  2: { health: 1.35, damage: 1.15 },
+  3: { health: 1.75, damage: 1.3 },
+} as const satisfies Record<Phase, { health: number; damage: number }>;
 
 /** The other moments of the life of an enemy, in seconds. */
 export const ENEMY_LIFE = {
@@ -201,6 +223,8 @@ export interface Perch extends GroundPoint {
 
 export interface Enemy extends Foe {
   readonly kind: EnemyKind;
+  /** The one where it was born, which makes it stronger. */
+  readonly phase: Phase;
   readonly perch: Perch;
   /** Where it falls, and where it comes back to when it gives up. */
   readonly home: GroundPoint;
@@ -226,6 +250,16 @@ export function shareOf({ steps }: Underway, seconds: number): number {
   return clamp((steps * STEP_SECONDS) / seconds, 0, 1);
 }
 
+type Born = Pick<Enemy, "kind" | "phase">;
+
+export function fullHealthOf({ kind, phase }: Born): number {
+  return Math.round(ENEMIES[kind].health * STRENGTH[phase].health);
+}
+
+export function damageOf({ kind, phase }: Born): number {
+  return Math.round(ENEMIES[kind].damage * STRENGTH[phase].damage);
+}
+
 /** How long the mark on the ground warns before the attack of this one leaves. */
 export function warningSeconds({ kind, isAngry }: Pick<Enemy, "kind" | "isAngry">): number {
   return ENEMIES[kind].windupSeconds * (isAngry ? ANGRY_WARNING : 1);
@@ -247,6 +281,23 @@ export function landingsOf(kind: EnemyKind, target: GroundPoint): GroundPoint[] 
   ];
 }
 
+/** Until the attack of an enemy hits who stands there. Infinity when it is not going to. */
+export function stepsUntilBlast(enemy: Enemy, body: GroundPoint): number {
+  const { action, kind } = enemy;
+
+  if (action.kind !== "windup" && action.kind !== "attack") {
+    return Infinity;
+  }
+
+  const { flightSeconds, blastRadius } = ENEMIES[kind];
+  const isInside = landingsOf(kind, action.target).some(
+    ({ x, z }) => Math.hypot(body.x - x, body.z - z) <= blastRadius,
+  );
+  const warning = action.kind === "windup" ? stepsIn(warningSeconds(enemy)) : 0;
+
+  return isInside ? warning + stepsIn(flightSeconds) - action.steps : Infinity;
+}
+
 /** Out of the tree and not defeated, so a blade can reach it. */
 export function isInReach({ action }: Pick<Enemy, "action">): boolean {
   switch (action.kind) {
@@ -260,22 +311,21 @@ export function isInReach({ action }: Pick<Enemy, "action">): boolean {
   }
 }
 
-/** A new fruit, which still has to grow. A mini boss is born on its feet. */
+/** A new fruit, which still has to grow. Who has no branch is born on its feet. */
 export function hangEnemy(
   enemy: Omit<Enemy, "x" | "z" | "height" | "health" | "push" | "isAngry" | "action" | "radius">,
 ): Enemy {
   const { x, z, height } = enemy.perch;
-  const { health, radius, isMiniBoss } = ENEMIES[enemy.kind];
 
   return {
     ...enemy,
     x,
     z,
     height,
-    radius,
-    health,
+    radius: ENEMIES[enemy.kind].radius,
+    health: fullHealthOf(enemy),
     push: { x: 0, z: 0 },
     isAngry: false,
-    action: { kind: isMiniBoss ? "calm" : "hanging", steps: 0 },
+    action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },
   };
 }

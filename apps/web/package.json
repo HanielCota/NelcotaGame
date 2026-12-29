@@ -6,6 +6,7 @@
     "@fontsource-variable/baloo-2": "6.0.0",
     "@nelcota/game": "workspace:*",
     "@nelcota/protocol": "workspace:*",
+    "better-auth": "1.7.32",
     "three": "0.188.0",
     "valibot": "1.6.0"
   },

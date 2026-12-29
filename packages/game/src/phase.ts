@@ -1,0 +1,12 @@
+/** A match goes through them in order. Each one changes the scenery and makes every enemy stronger. */
+export const PHASES = [1, 2, 3] as const;
+
+export type Phase = (typeof PHASES)[number];
+
+/** Time to celebrate before the next phase takes everybody back to the ranch. */
+export const PHASE_REST_SECONDS = 8;
+
+/** Null after the last one. */
+export function nextPhase(phase: Phase): Phase | null {
+  return PHASES.find((other) => other > phase) ?? null;
+}

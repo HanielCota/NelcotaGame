@@ -70,6 +70,7 @@ export async function createEnemies(): Promise<Enemies> {
     mudCashew: new Pool(object, () => create("mudCashew")),
     goldCashew: new Pool(object, () => create("goldCashew")),
     queenNut: new Pool(object, () => create("queenNut")),
+    kingCashew: new Pool(object, () => create("kingCashew")),
   };
   const marks = new Pool<DangerMark>(object, () => createDangerMark(1));
   const nuts = new Pool<ThrownNut>(object, createNutMaker());

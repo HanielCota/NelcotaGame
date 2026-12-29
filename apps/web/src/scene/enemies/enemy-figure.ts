@@ -1,12 +1,21 @@
-import { type EnemyKind, floorHeightAt } from "@nelcota/game";
+import { type EnemyKind, floorHeightAt, type Phase } from "@nelcota/game";
 import { Bone, Color, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
-import { createCrown } from "./crown";
-import { CROWN_FITS, isMiniBoss, modelOf, MODELS, sizeOf, tintPicture } from "./enemy-looks";
+import {
+  createEnemyTint,
+  CROWN_FITS,
+  ENEMY_LOOKS,
+  type EnemyTint,
+  isBoss,
+  modelOf,
+  MODELS,
+  sizeOf,
+} from "./enemy-looks";
+import { createHeadwear, type Headwear } from "./headwear";
 import { type ShownEnemy, type Stance, stanceOf } from "./stance";
 
 /** Bones that the models bring. The left one is on the side of positive x. */
@@ -77,7 +86,7 @@ function isSkin(part: Object3D): part is SkinnedMesh {
 }
 
 /** Paints one body. Each has its own paint, because each one shines alone when it is hit. */
-function paintBody(body: Object3D, kind: EnemyKind): MeshToonNodeMaterial[] {
+function paintBody(body: Object3D, tint: EnemyTint): MeshToonNodeMaterial[] {
   const skins: SkinnedMesh[] = [];
 
   body.traverse((part) => {
@@ -95,8 +104,8 @@ function paintBody(body: Object3D, kind: EnemyKind): MeshToonNodeMaterial[] {
       throw new Error(`The part "${skin.name}" of an enemy has no toon paint.`);
     }
 
-    if (isMiniBoss(kind) && material.map !== null) {
-      material.colorNode = tintPicture(material.map, kind);
+    if (material.map !== null) {
+      material.colorNode = tint.recolor(material.map);
     }
 
     material.emissive.copy(FLASH_COLOR);
@@ -117,19 +126,23 @@ class Figure implements EnemyFigure {
   private readonly shown = { stretch: 1, tilt: 0, fists: 0 };
   private readonly jelly = { size: 0, speed: 0 };
   private readonly scale: number;
+  private readonly kind: EnemyKind;
+  private readonly tint = createEnemyTint();
+  private readonly headwear: Headwear;
+  private phase: Phase | null = null;
   private id = "";
   private flash = 0;
 
   constructor(model: Object3D, kind: EnemyKind) {
+    this.kind = kind;
     this.scale = sizeOf(kind);
     this.body = requireBone(model, "body");
     this.arms = ARMS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
     this.legs = LEGS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
-    this.paints = paintBody(model, kind);
+    this.paints = paintBody(model, this.tint);
 
-    if (isMiniBoss(kind)) {
-      this.body.add(createCrown(CROWN_FITS[modelOf(kind)]));
-    }
+    this.headwear = createHeadwear(CROWN_FITS[modelOf(kind)], isBoss(kind));
+    this.body.add(this.headwear.object);
 
     this.object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
     this.spin.position.y = MIDDLE;
@@ -151,6 +164,10 @@ class Figure implements EnemyFigure {
       this.forget(stance);
     }
 
+    if (this.phase !== enemy.phase) {
+      this.wear(enemy.phase);
+    }
+
     this.shake(seconds);
     this.shown.stretch = MathUtils.damp(
       this.shown.stretch,
@@ -164,6 +181,12 @@ class Figure implements EnemyFigure {
     this.moveLimbs(stance);
     this.flash *= Math.exp(-FLASH_FADE_PER_SECOND * seconds);
     this.glow(enemy, time);
+  }
+
+  private wear(phase: Phase): void {
+    this.phase = phase;
+    this.tint.wear(ENEMY_LOOKS[phase][this.kind]);
+    this.headwear.wear(phase);
   }
 
   private glow({ isAngry, action }: ShownEnemy, time: number): void {
