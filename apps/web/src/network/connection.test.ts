@@ -91,7 +91,7 @@ async function listenUntil(address: string, last: string): Promise<string[]> {
 
     connection = connectToRoom(
       address,
-      { room: null, place: "ranch", nickname: "Ana" },
+      { room: null, place: "ranch" },
       {
         onWelcome({ you }) {
           tell(`welcome ${you}`);
@@ -126,8 +126,8 @@ test("the page comes back by itself, with the room and the ticket that it receiv
     "welcome player-2",
   ]);
   expect(heard).toEqual([
-    { kind: "join", room: null, ticket: null, place: "ranch", nickname: "Ana" },
-    { kind: "join", room: "ABCDEFGH", ticket: TICKET, place: "ranch", nickname: "Ana" },
+    { kind: "join", room: null, ticket: null, place: "ranch" },
+    { kind: "join", room: "ABCDEFGH", ticket: TICKET, place: "ranch" },
   ]);
 });
 

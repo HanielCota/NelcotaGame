@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 
 import page from "../apps/web/src/app/index.html";
+import { SIGNED_IN } from "../apps/web/src/app/room/test-account";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
 import type { Quality } from "../apps/web/src/hud/menu/settings";
 
@@ -61,7 +62,7 @@ async function openLobby(
 ): Promise<Bun.WebView> {
   const isReady = `!document.getElementById("lobby").hidden`;
 
-  return await openPage(server.url.href, { width, height, quality, isReady });
+  return await openPage(server.url.href, { width, height, quality, script: SIGNED_IN, isReady });
 }
 
 async function openGame(quality: Quality = "light"): Promise<Bun.WebView> {

@@ -47,8 +47,8 @@ describe("the server refuses", () => {
   test("the paths that the page does not use", async () => {
     const visitor = await signUp(server);
     const answers = await Promise.all(
-      ["/update-user", "/change-email", "/list-sessions", "/is-username-available"].map((path) =>
-        visitor.ask(path, { name: "Bia" }),
+      ["/list-sessions", "/revoke-session", "/update-session", "/is-username-available"].map(
+        (path) => visitor.ask(path, { name: "Bia" }),
       ),
     );
 

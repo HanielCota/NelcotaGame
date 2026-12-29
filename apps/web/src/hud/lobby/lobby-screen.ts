@@ -10,6 +10,10 @@ interface LobbyActions {
   onReady: (isReady: boolean) => void;
   onLeave: () => void;
   onRename: () => void;
+  onSignUp: () => void;
+  onSignIn: () => void;
+  /** The server did not answer who is signed in. */
+  onRetry: () => void;
 }
 
 export interface LobbyScreen {
@@ -18,7 +22,7 @@ export interface LobbyScreen {
 }
 
 /** Without a room there is only one person, who starts whenever they want. */
-const ALONE: Waiter = { id: "", nickname: null, isHost: false, isReady: true, isAway: false };
+const ALONE: Waiter = { id: "", nickname: "", isHost: false, isReady: true, isAway: false };
 
 interface MainButton {
   text: string;
@@ -34,15 +38,40 @@ const PLAY: MainButton = {
   },
 };
 
+const SIGN_UP: MainButton = {
+  text: "Criar conta",
+  isWaiting: false,
+  press({ onSignUp }) {
+    onSignUp();
+  },
+};
+
+const RETRY: MainButton = {
+  text: "Tentar de novo",
+  isWaiting: false,
+  press({ onRetry }) {
+    onRetry();
+  },
+};
+
 function mainButtonOf(status: LobbyStatus): MainButton {
-  if (status.kind === "alone") {
-    return PLAY;
+  switch (status.kind) {
+    case "signedOut":
+      return SIGN_UP;
+    case "unreachable":
+      return RETRY;
+    case "alone":
+      return PLAY;
+    case "checking":
+    case "opening":
+    case "returning":
+      return { ...PLAY, isWaiting: true };
+    case "waiting":
+      return waitingButtonOf(status);
   }
+}
 
-  if (status.kind !== "waiting") {
-    return { ...PLAY, isWaiting: true };
-  }
-
+function waitingButtonOf(status: Extract<LobbyStatus, { kind: "waiting" }>): MainButton {
   const me = status.seats.find((seat) => seat?.id === status.you);
 
   if (me === undefined || me === null || me.isHost) {
@@ -58,10 +87,21 @@ function mainButtonOf(status: LobbyStatus): MainButton {
   };
 }
 
+/** In these there is a room to leave. */
+const IN_ROOM: ReadonlySet<LobbyStatus["kind"]> = new Set(["opening", "returning", "waiting"]);
+
+/** Before these the person has no name to show, and nobody to invite. */
+const WITHOUT_ACCOUNT: ReadonlySet<LobbyStatus["kind"]> = new Set([
+  "signedOut",
+  "checking",
+  "unreachable",
+]);
+
 /** The big button, which plays or tells that somebody is ready, and the one that leaves the room. */
 function createMainButtons(actions: LobbyActions): (status: LobbyStatus) => void {
   const play = findPart("play");
   const leave = findPart("leave-room");
+  const signIn = findPart("to-account");
   let main = PLAY;
 
   // It is never disabled, because it would lose the focus while a friend gets ready.
@@ -74,18 +114,21 @@ function createMainButtons(actions: LobbyActions): (status: LobbyStatus) => void
     actions.onLeave();
     play.focus();
   });
+  signIn.addEventListener("click", actions.onSignIn);
 
   return (status) => {
     main = mainButtonOf(status);
     setText(play, main.text);
     play.ariaDisabled = String(main.isWaiting);
-    leave.hidden = status.kind === "alone";
+    leave.hidden = !IN_ROOM.has(status.kind);
+    signIn.hidden = status.kind !== "signedOut";
   };
 }
 
 /** The screen where friends gather before a match. */
 export function createLobbyScreen(places: number, actions: LobbyActions): LobbyScreen {
   const text = findPart("lobby-text");
+  const list = findPart("spots");
   const showButtons = createMainButtons(actions);
   const invite = createInvite({
     box: "lobby-invite",
@@ -97,7 +140,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
   let isCopying = false;
   /** Who pressed an empty place looks at it, and not at the button of the address. */
   let hasCopied = false;
-  let last: LobbyStatus = { kind: "alone", problem: null, nickname: null };
+  let last: LobbyStatus = { kind: "alone", problem: null, nickname: "" };
 
   function copyInvite(): void {
     invite
@@ -121,7 +164,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
     actions.onInvite();
   }
 
-  const spots = createSpots(findPart("spots"), {
+  const spots = createSpots(list, {
     onInvite: inviteSomebody,
     onRename: actions.onRename,
   });
@@ -135,6 +178,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
       hasCopied &&= isWaiting;
       setText(text, describeLobby(status, hasCopied));
       showButtons(status);
+      list.hidden = WITHOUT_ACCOUNT.has(status.kind);
       invite.show(isWaiting ? status.invite : null);
 
       if (status.kind === "alone") {

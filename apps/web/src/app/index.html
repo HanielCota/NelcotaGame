@@ -87,9 +87,9 @@
       <h1 id="lobby-title">Campina do Orvalho</h1>
       <p id="lobby-goal">Derrote os chefes e o Cajuzão.</p>
       <p id="lobby-text" role="status"></p>
-      <button id="account-button" type="button">
+      <button id="account-button" type="button" title="Sua conta" hidden>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg>
-        <span id="account-name">Entrar</span>
+        <span id="account-button-name"></span>
       </button>
       <ul id="spots" aria-label="Quem está na sala"></ul>
       <div id="lobby-actions">
@@ -100,25 +100,9 @@
           <button id="lobby-copy" type="button">Copiar convite</button>
         </div>
         <button id="leave-room" type="button" hidden>Sair da sala</button>
+        <button id="to-account" type="button" hidden>Já tenho conta</button>
       </div>
     </section>
-    <dialog id="nickname" aria-labelledby="nickname-title">
-      <form id="nickname-form">
-        <h2 id="nickname-title">Seu apelido</h2>
-        <label for="nickname-input">Como os amigos vão ver você</label>
-        <input
-          id="nickname-input"
-          type="text"
-          autocomplete="nickname"
-          spellcheck="false"
-          enterkeyhint="done"
-          aria-describedby="nickname-problem"
-        />
-        <p id="nickname-problem" role="alert"></p>
-        <button id="nickname-cancel" type="button">Cancelar</button>
-        <button class="main" type="submit">Salvar</button>
-      </form>
-    </dialog>
     <svg class="icons" aria-hidden="true">
       <symbol id="icon-person" viewBox="0 0 24 24">
         <circle cx="12" cy="7.5" r="4.5" />
@@ -150,6 +134,24 @@
       <symbol id="icon-cross" viewBox="0 0 24 24">
         <path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5" fill="none" />
       </symbol>
+      <symbol id="icon-flag" viewBox="0 0 24 24">
+        <path d="M5 21V3.5" fill="none" />
+        <path d="M5 4h14l-3.5 5L19 14H5Z" />
+      </symbol>
+      <symbol id="icon-pencil" viewBox="0 0 24 24">
+        <path d="m3 21 1.5-6L16 3.5a2.1 2.1 0 0 1 3 0L20.5 5a2.1 2.1 0 0 1 0 3L9 19.5Z" />
+      </symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="2.5" />
+        <path d="M11 18.5h2" fill="none" />
+      </symbol>
+      <symbol id="icon-bin" viewBox="0 0 24 24">
+        <path d="m5.5 7 1 12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-12Z" />
+        <path d="M3.5 7h17M9 7V3.5h6V7" fill="none" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m4 13 5.5 5.5L20 6.5" fill="none" />
+      </symbol>
       <symbol id="icon-door-in" viewBox="0 0 24 24">
         <path
           d="M13 3h5.5A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5H13M3 12h12M10.5 7l5 5-5 5"
@@ -170,7 +172,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
         </button>
       </header>
-      <form id="sign-in-form">
+      <form id="sign-in-form" hidden>
         <label for="sign-in-username">Usuário</label>
         <div class="field">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
@@ -182,46 +184,34 @@
             autocapitalize="none"
             autocorrect="off"
             spellcheck="false"
-            enterkeyhint="next"
             pattern="[A-Za-z0-9._]+"
             title="Use letras sem acento, números, ponto ou sublinhado."
+            enterkeyhint="next"
             aria-describedby="sign-in-problem"
-            autofocus
             required
           />
         </div>
+
         <label for="sign-in-password">Senha</label>
         <div class="field">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="sign-in-password"
-            name="password"
+            name="currentPassword"
             type="password"
             autocomplete="current-password"
             enterkeyhint="done"
             aria-describedby="sign-in-problem"
             required
-          /><button
-            id="sign-in-reveal"
-            class="reveal"
-            type="button"
-            aria-label="Mostrar senha"
-            aria-pressed="false"
-            aria-controls="sign-in-password"
-          >
-            <svg class="icon shown" viewBox="0 0 24 24" aria-hidden="true">
-              <use href="#icon-eye" /></svg
-            ><svg class="icon hidden" viewBox="0 0 24 24" aria-hidden="true">
-              <use href="#icon-closed-eye" />
-            </svg>
-          </button>
+          />
         </div>
+
         <p id="sign-in-problem" role="alert"></p>
         <button id="sign-in-submit" class="main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-door-in" /></svg
           >Entrar
         </button>
-        <button id="to-sign-up" class="change" type="button">Criar uma conta</button>
+        <button class="change" type="button" data-page="sign-up">Criar uma conta</button>
       </form>
       <form id="sign-up-form" hidden>
         <label for="sign-up-username">Usuário</label>
@@ -235,15 +225,15 @@
             autocapitalize="none"
             autocorrect="off"
             spellcheck="false"
-            enterkeyhint="next"
             pattern="[A-Za-z0-9._]+"
             title="Use letras sem acento, números, ponto ou sublinhado."
+            enterkeyhint="next"
             aria-describedby="sign-up-username-hint sign-up-problem"
             required
           />
         </div>
         <p id="sign-up-username-hint" class="hint">
-          Os amigos veem este nome. Letras sem acento, números, ponto e sublinhado.
+          Letras sem acento, números, ponto e sublinhado.
         </p>
         <label for="sign-up-email">Email</label>
         <div class="field">
@@ -273,20 +263,7 @@
             enterkeyhint="done"
             aria-describedby="sign-up-password-hint sign-up-problem"
             required
-          /><button
-            id="sign-up-reveal"
-            class="reveal"
-            type="button"
-            aria-label="Mostrar senha"
-            aria-pressed="false"
-            aria-controls="sign-up-password"
-          >
-            <svg class="icon shown" viewBox="0 0 24 24" aria-hidden="true">
-              <use href="#icon-eye" /></svg
-            ><svg class="icon hidden" viewBox="0 0 24 24" aria-hidden="true">
-              <use href="#icon-closed-eye" />
-            </svg>
-          </button>
+          />
         </div>
         <p id="sign-up-password-hint" class="hint">Pelo menos 8 letras, números ou símbolos.</p>
         <p id="sign-up-problem" role="alert"></p>
@@ -295,21 +272,239 @@
             <use href="#icon-new-person" /></svg
           >Criar conta
         </button>
-        <button id="to-sign-in" class="change" type="button">Já tenho uma conta</button>
+        <button class="change" type="button" data-page="sign-in">Já tenho uma conta</button>
       </form>
       <form id="signed-in-form" hidden>
-        <p class="who">
+        <p id="account-done" class="done" role="status"></p>
+        <button class="row" type="button" data-page="change-name">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag" /></svg
+          ><span class="what">Nome no jogo</span><span id="account-name" class="value"></span
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-pencil" />
+          </svg>
+        </button>
+        <button class="row" type="button" data-page="change-username">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
-          ><span>Você entrou como <strong id="signed-in-name"></strong>.</span>
-        </p>
+          ><span class="what">Usuário</span><span id="account-username" class="value"></span
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-pencil" />
+          </svg>
+        </button>
+        <button class="row" type="button" data-page="change-email">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-envelope" /></svg
+          ><span class="what">Email</span><span id="account-email" class="value"></span
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-pencil" />
+          </svg>
+        </button>
+        <button class="row" type="button" data-page="change-password">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><span class="what">Senha</span><span class="value">••••••••</span
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-pencil" />
+          </svg>
+        </button>
+        <button class="plain" type="button" data-page="devices">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-phone" /></svg
+          >Sair dos outros aparelhos
+        </button>
         <p id="signed-in-problem" role="alert"></p>
-        <button id="signed-in-submit" class="main" type="submit">
+        <button id="signed-in-submit" class="plain" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-door-out" /></svg
           >Sair da conta
         </button>
+        <button class="plain delete" type="button" data-page="delete-account">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bin" /></svg
+          >Apagar conta
+        </button>
+      </form>
+      <form id="change-name-form" hidden>
+        <label for="change-name-name">Como os amigos veem você</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag" /></svg
+          ><input
+            id="change-name-name"
+            name="name"
+            type="text"
+            autocomplete="nickname"
+            spellcheck="false"
+            enterkeyhint="done"
+            aria-describedby="change-name-name-hint change-name-problem"
+            required
+          />
+        </div>
+        <p id="change-name-name-hint" class="hint">Até 14 letras, números e espaços.</p>
+        <p id="change-name-problem" role="alert"></p>
+        <button id="change-name-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
+          >Salvar
+        </button>
+        <button class="change" type="button" data-page="signed-in">Voltar</button>
+      </form>
+      <form id="change-username-form" hidden>
+        <label for="change-username-username">Novo usuário</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
+          ><input
+            id="change-username-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            pattern="[A-Za-z0-9._]+"
+            title="Use letras sem acento, números, ponto ou sublinhado."
+            enterkeyhint="next"
+            aria-describedby="change-username-username-hint change-username-problem"
+            required
+          />
+        </div>
+        <p id="change-username-username-hint" class="hint">É com ele que você entra na conta.</p>
+        <label for="change-username-password">Sua senha</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="change-username-password"
+            name="currentPassword"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            aria-describedby="change-username-problem"
+            required
+          />
+        </div>
+
+        <p id="change-username-problem" role="alert"></p>
+        <button id="change-username-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
+          >Salvar
+        </button>
+        <button class="change" type="button" data-page="signed-in">Voltar</button>
+      </form>
+      <form id="change-email-form" hidden>
+        <label for="change-email-email">Novo email</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-envelope" /></svg
+          ><input
+            id="change-email-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            enterkeyhint="next"
+            aria-describedby="change-email-problem"
+            required
+          />
+        </div>
+
+        <label for="change-email-password">Sua senha</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="change-email-password"
+            name="currentPassword"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            aria-describedby="change-email-problem"
+            required
+          />
+        </div>
+
+        <p id="change-email-problem" role="alert"></p>
+        <button id="change-email-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
+          >Salvar
+        </button>
+        <button class="change" type="button" data-page="signed-in">Voltar</button>
+      </form>
+      <form id="change-password-form" hidden>
+        <label for="change-password-current">Senha de agora</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="change-password-current"
+            name="currentPassword"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="next"
+            aria-describedby="change-password-problem"
+            required
+          />
+        </div>
+
+        <label for="change-password-password">Senha nova</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="change-password-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            enterkeyhint="done"
+            aria-describedby="change-password-password-hint change-password-problem"
+            required
+          />
+        </div>
+        <p id="change-password-password-hint" class="hint">
+          Pelo menos 8 letras, números ou símbolos.
+        </p>
+        <p id="change-password-problem" role="alert"></p>
+        <button id="change-password-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
+          >Salvar
+        </button>
+        <button class="change" type="button" data-page="signed-in">Voltar</button>
+      </form>
+      <form id="devices-form" hidden>
+        <p class="note">
+          Quem estiver com a sua conta aberta em outro celular ou computador vai precisar da senha
+          para entrar de novo. Este aparelho continua na conta.
+        </p>
+        <p id="devices-problem" role="alert"></p>
+        <button id="devices-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-door-out" /></svg
+          >Sair dos outros aparelhos
+        </button>
+        <button class="change" type="button" data-page="signed-in">Voltar</button>
+      </form>
+      <form id="delete-account-form" hidden>
+        <p class="note">
+          O nome, o usuário, o email e a senha são apagados na hora. Não dá para voltar atrás.
+        </p>
+        <label for="delete-account-password">Sua senha</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="delete-account-password"
+            name="currentPassword"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            aria-describedby="delete-account-problem"
+            required
+          />
+        </div>
+
+        <p id="delete-account-problem" role="alert"></p>
+        <button id="delete-account-submit" class="main delete" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bin" /></svg
+          >Apagar para sempre
+        </button>
+        <button class="change" type="button" data-page="signed-in">Voltar</button>
       </form>
     </dialog>
+    <template id="reveal-template"
+      ><button class="reveal" type="button" aria-label="Mostrar senha" aria-pressed="false">
+        <svg class="icon shown" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-eye" /></svg
+        ><svg class="icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#icon-closed-eye" />
+        </svg></button
+    ></template>
     <div id="stick" hidden></div>
     <div id="hud" hidden>
       <div id="foe-bars" aria-hidden="true"></div>

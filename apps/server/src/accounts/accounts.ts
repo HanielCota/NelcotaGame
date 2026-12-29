@@ -13,6 +13,7 @@ import { username } from "better-auth/plugins";
 
 import { findKnownPage } from "../known-page";
 import { log } from "../log";
+import { askForPassword, checkUserChange } from "./account-changes";
 import type { AccountsDatabase } from "./database";
 import type { AccountSettings } from "./settings";
 import * as tables from "./tables";
@@ -23,10 +24,17 @@ export const ADDRESS_HEADER = "x-visitor-address";
 /** The least that OWASP recommends. The game runs in the same machine, and needs the memory and the time. */
 const ARGON = { algorithm: "argon2id", memoryCost: 19_456, timeCost: 2 } as const;
 
+/** Who found a page open does not take the account away, or guess the password in it. */
+const GUARDED = { window: 300, max: 10 };
+
 /** Attempts of one address, in seconds. A house with some friends shares the same one. */
 const LIMITS = {
   "/sign-in/username": { window: 300, max: 20 },
   "/sign-up/email": { window: 3600, max: 20 },
+  "/update-user": GUARDED,
+  "/change-email": GUARDED,
+  "/change-password": GUARDED,
+  "/delete-user": GUARDED,
 };
 
 interface NewUser {
@@ -89,6 +97,11 @@ export function createAccounts(
         verify: ({ hash, password }) => Bun.password.verify(password, hash),
       },
     },
+    user: {
+      changeEmail: { enabled: true, updateEmailWithoutVerification: true },
+      deleteUser: { enabled: true },
+    },
+    hooks: { before: askForPassword },
     plugins: [
       username({
         minUsernameLength: MIN_USERNAME,
@@ -108,7 +121,10 @@ export function createAccounts(
       disableOriginCheck: false, // in a test it would be off by itself
     },
     databaseHooks: {
-      user: { create: { before: (user) => Promise.resolve(checkNewUser(user)) } },
+      user: {
+        create: { before: (user) => Promise.resolve(checkNewUser(user)) },
+        update: { before: (change) => Promise.resolve(checkUserChange(change)) },
+      },
       session: {
         create: {
           // Nothing uses the address and the browser of the person, so they are not kept.

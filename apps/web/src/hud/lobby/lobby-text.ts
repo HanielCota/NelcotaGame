@@ -1,4 +1,4 @@
-import { type Named, nameOfPlayer } from "../friends/friend-names";
+import type { Named } from "../friends/friend-names";
 import { RETURNING } from "../friends/friends-panel";
 
 /** Somebody who waits for the match in the room. */
@@ -10,8 +10,10 @@ export interface Waiter extends Named {
 
 /** What the screen shows before a match. */
 export type LobbyStatus =
+  /** Only who has an account plays. The page may still be looking for it. */
+  | { kind: "signedOut" | "checking" | "unreachable"; isInvited: boolean }
   /** Without a room, sometimes because one closed or did not open. */
-  | { kind: "alone"; problem: string | null; nickname: string | null }
+  | { kind: "alone"; problem: string | null; nickname: string }
   | { kind: "opening" }
   /** The connection fell. */
   | { kind: "returning" }
@@ -37,13 +39,21 @@ function describeMissing(seats: readonly (Waiter | null)[]): string {
 
   // The plates already tell who they are, and three names do not fit in a phone.
   return missing.length === 1 && first !== undefined
-    ? `Esperando ${nameOfPlayer(first)}.`
+    ? `Esperando ${first.nickname}.`
     : `Esperando ${missing.length} amigos.`;
 }
 
 /** The line under the title: what happens now, and what everybody waits for. */
 export function describeLobby(status: LobbyStatus, hasCopied: boolean): string {
   switch (status.kind) {
+    case "signedOut":
+      return status.isInvited
+        ? "Um amigo chamou você. Crie uma conta ou entre para jogar."
+        : "Crie uma conta ou entre para jogar.";
+    case "checking":
+      return "Procurando a sua conta…";
+    case "unreachable":
+      return "O servidor do jogo não respondeu, e sem ele não dá para entrar na conta.";
     case "alone":
       return status.problem ?? "Convide até 3 amigos, ou jogue só.";
     case "opening":

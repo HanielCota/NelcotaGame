@@ -1,6 +1,7 @@
 import { ACCOUNTS_PATH } from "@nelcota/protocol";
 
 import { type GameServer, startServer } from "../server";
+import { createAccountPlayers } from "./account-players";
 import { createAccountRoutes } from "./account-routes";
 import { createAccounts } from "./accounts";
 import { type AccountsDatabase, MEMORY, openDatabase } from "./database";
@@ -35,6 +36,7 @@ export function startTestServer({
     hostname: "127.0.0.1",
     port: 0,
     accounts: createAccountRoutes(accounts, isPageElsewhere),
+    players: createAccountPlayers(accounts, database),
   });
 
   return {

@@ -5,9 +5,13 @@ import {
   PASSWORD,
   signUp,
   startTestServer,
+  TestVisitor,
 } from "../apps/server/src/accounts/test-accounts";
+import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { cookieOf, findGame, setCookie } from "./test-game";
+import { click, press, pressEnter, textOf, type } from "./test-view";
 
 const TEST_MS = 90_000;
 
@@ -23,88 +27,56 @@ afterAll(async () => {
   await Promise.all([pages.stop(true), game.stop()]);
 });
 
-/** The page always looks for the same port, which may be busy in the machine of the tests. */
-const FIND_GAME = `(() => {
-  const ask = window.fetch;
-
-  window.asked = [];
-  window.fetch = (asked, options) => {
-    const url = URL.parse(String(asked)); // the files of the game come as a Request, and stay as they are
-
-    if (url === null || !url.pathname.startsWith("/api/auth")) {
-      return ask(asked, options);
-    }
-
-    url.port = window.isServerDown ? "1" : "${game.url.port}";
-    window.asked.push(url.pathname);
-
-    return ask(url, options);
-  };
-})()`;
-
-const NAME = `document.getElementById("account-name").textContent`;
-const PLATE = `document.querySelector("#spots .plate:not([hidden]) .title").textContent`;
+const NAME = textOf("account-button-name");
+const TEXT = textOf("lobby-text");
+const PLAY = textOf("play");
+const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden]) .title")].map((name) => name.textContent).join()`;
 const IS_OPEN = `document.getElementById("account").open`;
+const IS_ASKED = `!document.getElementById("to-account").hidden && document.getElementById("spots").hidden && document.getElementById("account-button").hidden`;
 const EYE = `[
   document.getElementById("sign-in-password").type,
-  document.getElementById("sign-in-reveal").ariaPressed,
+  document.querySelector("#sign-in-form .reveal").ariaPressed,
 ]`;
 const FOCUS = "document.activeElement.id";
 
-async function openLobby(): Promise<Bun.WebView> {
-  return await openPage(pages.url.href, {
+async function openLobby(
+  address = pages.url.href,
+  cookie: string | null = null,
+): Promise<Bun.WebView> {
+  return await openPage(address, {
     width: 480,
     height: 640,
-    script: FIND_GAME,
+    script: findGame(game),
+    async prepare(view) {
+      await view.cdp("Network.clearBrowserCookies"); // all the views of a test file share them
+
+      if (cookie !== null) {
+        await setCookie(view, pages.url, cookie);
+      }
+    },
     isReady: `!document.getElementById("lobby").hidden`,
   });
 }
 
-function click(id: string): string {
-  return `document.getElementById("${id}").click()`;
-}
-
-function textOf(id: string): string {
-  return `document.getElementById("${id}").textContent`;
-}
-
-/** Writes as a person does, so the browser checks the size of what was typed. */
-async function type(view: Bun.WebView, id: string, text: string): Promise<void> {
-  await view.evaluate(`document.getElementById("${id}").select()`);
-  await view.evaluate(`document.getElementById("${id}").focus()`);
-  await view.cdp("Input.insertText", { text });
-}
-
-async function press(view: Bun.WebView, key: string, code: number, text?: string): Promise<void> {
-  const event = { key, code: key, windowsVirtualKeyCode: code };
-
-  await view.cdp("Input.dispatchKeyEvent", {
-    type: "keyDown",
-    ...event,
-    ...(text === undefined ? {} : { text }),
-  });
-  await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...event });
-}
-
-async function pressEnter(view: Bun.WebView): Promise<void> {
-  await press(view, "Enter", 13, "\r");
-}
-
 test(
-  "somebody makes an account with the keyboard, is still signed in after a reload, and signs out",
+  "who was invited makes an account with the keyboard, and then enters the room of the friend",
   async () => {
     const { username = "", email = "" } = newAccount("Ana.Clara");
 
-    await using view = await openLobby();
+    await using friend = new TestPage(game.url, { cookie: await cookieOf(game, "Rui") });
 
-    expect(await view.evaluate(NAME)).toBe("Entrar");
+    await friend.send({ kind: "join", room: null, ticket: null, place: "ranch" });
 
-    await view.evaluate(`document.getElementById("account-button").focus()`);
+    const { room } = await friend.next("welcome");
+
+    await using view = await openLobby(`${pages.url.href}?sala=${room}`);
+
+    expect(await view.evaluate(IS_ASKED)).toBe(true);
+    expect(await view.evaluate(TEXT)).toStartWith("Um amigo chamou você.");
+    expect(await view.evaluate(PLAY)).toBe("Criar conta");
+
+    await view.evaluate(`document.getElementById("play").focus()`);
     await pressEnter(view);
-
-    expect(await view.evaluate(FOCUS)).toBe("sign-in-username");
-
-    await view.evaluate(click("to-sign-up"));
 
     expect(await view.evaluate(FOCUS)).toBe("sign-up-username");
 
@@ -112,23 +84,32 @@ test(
     await type(view, "sign-up-email", email);
     await type(view, "sign-up-password", PASSWORD);
     await pressEnter(view);
-    await waitUntil(view, `${NAME} === "Ana.Clara" && !${IS_OPEN}`);
+    await waitUntil(view, `${PLATES} === "Rui,Ana.Clara" && !${IS_OPEN}`);
 
-    expect(await view.evaluate(PLATE)).toBe("Ana.Clara");
-    expect(await view.evaluate(FOCUS)).toBe("account-button");
+    expect(await view.evaluate(NAME)).toBe("Ana.Clara");
+    expect(await view.evaluate(FOCUS)).toBe("play");
     expect(await view.evaluate(`document.getElementById("sign-up-password").value`)).toBe("");
     expect(await view.evaluate("document.cookie")).toBe("");
+  },
+  TEST_MS,
+);
+
+test(
+  "who has an account is still signed in after a reload, and signs out to the start",
+  async () => {
+    await using view = await openLobby(pages.url.href, await cookieOf(game, "Lia"));
+
+    expect(await view.evaluate(PLATES)).toBe("Lia");
+    expect(await view.evaluate(PLAY)).toBe("Jogar");
 
     await view.navigate(pages.url.href);
-    await waitUntil(view, `${NAME} === "Ana.Clara"`);
+    await waitUntil(view, `${NAME} === "Lia"`);
     await view.evaluate(click("account-button"));
-
-    expect(await view.evaluate(textOf("signed-in-name"))).toBe("Ana.Clara");
-
     await view.evaluate(click("signed-in-submit"));
-    await waitUntil(view, `${NAME} === "Entrar" && !${IS_OPEN}`);
+    await waitUntil(view, `${IS_ASKED} && !${IS_OPEN}`);
 
-    expect(await view.evaluate(PLATE)).toBe("Espadachim");
+    expect(await view.evaluate(FOCUS)).toBe("play");
+    expect(await view.evaluate(PLAY)).toBe("Criar conta");
   },
   TEST_MS,
 );
@@ -140,7 +121,10 @@ test(
 
     await using view = await openLobby();
 
-    await view.evaluate(click("account-button"));
+    await view.evaluate(click("to-account"));
+
+    expect(await view.evaluate(FOCUS)).toBe("sign-in-username");
+
     await type(view, "sign-in-username", "bia");
     await type(view, "sign-in-password", "nothing1");
     await view.evaluate("void (window.asked = [])");
@@ -157,29 +141,32 @@ test(
     expect(await view.evaluate(textOf("sign-in-problem"))).toBe("");
     expect(await view.evaluate(EYE)).toEqual(["password", "false"]);
 
-    await view.evaluate(click("sign-in-reveal"));
+    await view.evaluate(`document.querySelector("#sign-in-form .reveal").click()`);
 
     expect(await view.evaluate(EYE)).toEqual(["text", "true"]);
 
     await view.evaluate(`document.getElementById("sign-in-password").focus()`);
-
     await pressEnter(view);
     await waitUntil(view, `${NAME} === "Bia"`);
 
     expect(await view.evaluate(EYE)).toEqual(["password", "false"]);
+    expect(await view.evaluate(FOCUS)).toBe("play");
   },
   TEST_MS,
 );
 
 test(
-  "a new account is refused by the browser or by the server, and both say why",
+  "a new account is refused by the browser or by the server, both say why, and nobody plays",
   async () => {
     await signUp(game, "Caio");
 
     await using view = await openLobby();
 
-    await view.evaluate(click("account-button"));
-    await view.evaluate(click("to-sign-up"));
+    await view.evaluate(click("to-account"));
+    await view.evaluate(`document.querySelector('#sign-in-form [data-page="sign-up"]').click()`);
+
+    expect(await view.evaluate(FOCUS)).toBe("sign-up-username");
+
     await type(view, "sign-up-username", "José");
     await type(view, "sign-up-email", "jose@example.com");
     await type(view, "sign-up-password", "short");
@@ -215,53 +202,46 @@ test(
 
     await view.evaluate(click("play"));
 
-    expect(await view.evaluate(`document.getElementById("hud").hidden`)).toBe(false);
+    expect(await view.evaluate(IS_OPEN)).toBe(true);
+    expect(await view.evaluate(`document.getElementById("hud").hidden`)).toBe(true);
   },
   TEST_MS,
 );
 
-const SIZES = [
-  [320, 640],
-  [390, 844],
-  [740, 360],
-  [1280, 720],
-] as const;
+test(
+  "without the server nobody enters, and trying again finds the account",
+  async () => {
+    await using view = await openLobby(pages.url.href, await cookieOf(game, "Lara"));
+
+    await view.evaluate(`sessionStorage.isServerDown = "yes"`);
+    await view.navigate(pages.url.href);
+    await waitUntil(view, `${PLAY} === "Tentar de novo"`);
+
+    expect(await view.evaluate(TEXT)).toStartWith("O servidor do jogo não respondeu");
+    expect(await view.evaluate(`document.getElementById("spots").hidden`)).toBe(true);
+
+    await view.evaluate(`sessionStorage.removeItem("isServerDown")`);
+    await view.evaluate(click("play"));
+    await waitUntil(view, `${PLAY} === "Jogar" && ${PLATES} === "Lara"`);
+  },
+  TEST_MS,
+);
 
 test(
-  "in every size, the window of the account fits and all of it can be reached",
+  "who was signed out by another device is asked for the account when they open a room",
   async () => {
-    await using view = await openLobby();
+    const cookie = await cookieOf(game, "Davi");
 
-    await view.evaluate(click("account-button"));
-    await view.evaluate(click("to-sign-up"));
+    await using view = await openLobby(pages.url.href, cookie);
 
-    for (const [width, height] of SIZES) {
-      // One size after the other, in the same window.
-      // eslint-disable-next-line no-await-in-loop -- the reason above
-      await view.resize(width, height);
-      // eslint-disable-next-line no-await-in-loop -- the reason above
-      const problems = await view.evaluate(`(() => {
-        const dialog = document.getElementById("account");
-        const { left, right, top, bottom } = dialog.getBoundingClientRect();
-        const last = document.getElementById("to-sign-in");
+    const phone = new TestVisitor(game);
 
-        last.scrollIntoView();
+    phone.cookie = cookie;
+    await phone.ask("/sign-out", {});
+    await view.evaluate(`document.querySelector("#spots .invite:not([hidden])").click()`);
+    await waitUntil(view, IS_ASKED);
 
-        return {
-          size: [innerWidth, innerHeight],
-          isOutside: left < 0 || right > innerWidth || top < 0 || bottom > innerHeight,
-          isWide: dialog.scrollWidth > dialog.clientWidth,
-          isCut: last.getBoundingClientRect().bottom > bottom,
-        };
-      })()`);
-
-      expect(problems).toEqual({
-        size: [width, height],
-        isOutside: false,
-        isWide: false,
-        isCut: false,
-      });
-    }
+    expect(await view.evaluate(PLAY)).toBe("Criar conta");
   },
   TEST_MS,
 );

@@ -50,7 +50,7 @@ function openPage(): FakePage {
 }
 
 function enter(room: Room, page: Link, place: keyof typeof PLACES = "ranch"): Seat {
-  const seat = room.enter(place, page);
+  const seat = room.enter({ place, nickname: "Ana" }, page);
 
   if (seat === null) {
     throw new Error("The room is full.");
@@ -173,7 +173,7 @@ describe("a room", () => {
     const seats = Array.from({ length: MAX_PLAYERS }, () => enter(room, openPage()));
 
     expect(new Set(seats.map(({ id }) => id)).size).toBe(MAX_PLAYERS);
-    expect(room.enter("ranch", openPage())).toBeNull();
+    expect(room.enter({ place: "ranch", nickname: "Ana" }, openPage())).toBeNull();
   });
 });
 
@@ -186,13 +186,13 @@ describe("while people gather", () => {
 
     const bia = enter(room, biaPage);
 
-    room.receive(bia, { kind: "rename", nickname: "Bia" });
+    bia.nickname = "Bia";
     room.receive(bia, { kind: "ready", isReady: true });
     advance(room, 1);
 
     const seen = {
       seats: [
-        { id: "player-1", nickname: null, isHost: true, isReady: false, isAway: false },
+        { id: "player-1", nickname: "Ana", isHost: true, isReady: false, isAway: false },
         { id: "player-2", nickname: "Bia", isHost: false, isReady: true, isAway: false },
         null,
         null,

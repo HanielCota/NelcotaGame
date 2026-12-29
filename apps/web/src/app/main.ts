@@ -28,7 +28,7 @@ import { createHud } from "./hud";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { followPlaceLinks } from "./place-links";
 import { createGatheringView } from "./room/gathering-view";
-import { createRoom, type Room, type Stage } from "./room/room";
+import { Room, type Stage } from "./room/room";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
 const LOST_ERROR = "A placa de vídeo parou de responder. Recarregue a página para voltar.";
@@ -211,7 +211,7 @@ async function start(): Promise<void> {
   try {
     const box = findPart("game");
     const camera = new GameCamera();
-    const room = createRoom();
+    const room = new Room();
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room);
 
@@ -266,7 +266,7 @@ async function start(): Promise<void> {
       },
     });
     status.textContent = "";
-    room.open();
+    await room.open();
     loading.close();
   } catch (error) {
     console.error(error);

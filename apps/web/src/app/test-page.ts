@@ -30,6 +30,8 @@ interface Opening {
   readonly quality?: Quality;
   /** Runs before the code of the page, each time that it opens. */
   readonly script?: string;
+  /** What a script cannot do, such as a cookie that no script reads. */
+  readonly prepare?: (view: Bun.WebView) => Promise<void>;
   readonly isReady: string;
 }
 
@@ -48,7 +50,7 @@ function chooseQuality(quality: Quality): string {
 
 /** For the tests: the game in a window of this size, when it is ready. */
 export async function openPage(address: string, opening: Opening): Promise<Bun.WebView> {
-  const { width, height, quality = "light", script = "", isReady } = opening;
+  const { width, height, quality = "light", script = "", prepare, isReady } = opening;
 
   // Closes a page that did not open. It would go on drawing, and slow down all the next tests.
   await using opened = new AsyncDisposableStack();
@@ -60,6 +62,7 @@ export async function openPage(address: string, opening: Opening): Promise<Bun.W
   await view.cdp("Page.addScriptToEvaluateOnNewDocument", {
     source: `${chooseQuality(quality)}\n${script}`,
   });
+  await prepare?.(view);
   await view.navigate(address);
   await waitUntil(view, isReady, Date.now() + OPENING_MS);
   opened.move();
