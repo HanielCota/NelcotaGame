@@ -203,6 +203,13 @@ test(
 
     expect(await view.evaluate(FOCUS)).toBe("sign-up-username");
 
+    await type(view, "sign-up-username", "Dora");
+    await type(view, "sign-up-email", "dora@example"); // enough for the browser, and not for the server
+    await pressEnter(view);
+    await waitUntil(view, `${textOf("sign-up-problem")} === "Este email não está completo."`);
+
+    expect(await view.evaluate(FOCUS)).toBe("sign-up-email");
+
     await view.evaluate("void (window.isServerDown = true)");
     await pressEnter(view);
     await waitUntil(view, `${textOf("sign-up-problem")}.startsWith("O servidor não respondeu.")`);

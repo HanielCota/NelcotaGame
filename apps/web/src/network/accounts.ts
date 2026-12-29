@@ -24,6 +24,7 @@ const PROBLEMS: Readonly<Record<string, AccountProblem>> = {
   USERNAME_TOO_LONG: "badUsername",
   INVALID_USERNAME: "badUsername",
   INVALID_EMAIL: "badEmail",
+  VALIDATION_ERROR: "badEmail", // the email is the only field whose format is checked this early
   PASSWORD_TOO_SHORT: "badPassword",
   PASSWORD_TOO_LONG: "badPassword",
 };
