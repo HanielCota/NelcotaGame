@@ -24,6 +24,17 @@ const WINDOWS = {
   "world-map": { opener: "open-map", stops: 1 },
 } as const;
 
+/**
+ * Each key waits for a picture of the scene, which takes long without a graphics card. Nothing here
+ * looks at the scene, so it is drawn very small.
+ */
+const SMALL_SCENE = `(() => {
+  const sheet = new CSSStyleSheet();
+
+  sheet.replaceSync("#game { inset: auto !important; width: 32px !important; height: 18px !important; }");
+  document.adoptedStyleSheets = [sheet];
+})()`;
+
 type WindowName = keyof typeof WINDOWS;
 
 const server = Bun.serve({
@@ -40,7 +51,9 @@ afterAll(async () => {
 async function openLobby(width: number, height: number): Promise<Bun.WebView> {
   const isReady = `!document.getElementById("lobby").hidden`;
 
-  return await openPage(server.url.href, { width, height, script: SIGNED_IN, isReady });
+  const script = `${SIGNED_IN};\n${SMALL_SCENE}`;
+
+  return await openPage(server.url.href, { width, height, script, isReady });
 }
 
 async function press(view: Bun.WebView, key: "Tab" | "Enter", modifiers = 0): Promise<void> {
