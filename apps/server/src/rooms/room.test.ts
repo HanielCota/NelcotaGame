@@ -8,6 +8,7 @@ import {
   readServerMessage,
   type ServerMessage,
   STEPS_PER_STATE,
+  type WaitingRoom,
 } from "@nelcota/protocol";
 
 import { type Link, Room, type Seat } from "./room";
@@ -49,6 +50,28 @@ function enter(room: Room, page: Link, place: keyof typeof PLACES = "ranch"): Se
   return seat;
 }
 
+/** Everybody is ready and asks to start, which only counts for the host. */
+function play(room: Room, ...seats: Seat[]): void {
+  for (const seat of seats) {
+    room.receive(seat, { kind: "ready", isReady: true });
+  }
+
+  for (const seat of seats) {
+    room.receive(seat, { kind: "start" });
+  }
+}
+
+function lastWaitingOf({ messages }: FakePage): WaitingRoom {
+  const rooms = messages.flatMap((message) => (message.kind === "waiting" ? [message.room] : []));
+  const room = rooms.at(-1);
+
+  if (room === undefined) {
+    throw new Error("The page received no waiting room.");
+  }
+
+  return room;
+}
+
 function statesOf({ messages }: FakePage): MatchState[] {
   return messages.flatMap((message) => (message.kind === "state" ? [message.state] : []));
 }
@@ -78,7 +101,7 @@ describe("a room", () => {
     const [anaPage, biaPage] = [openPage(), openPage()];
     const ana = enter(room, anaPage);
 
-    enter(room, biaPage);
+    play(room, ana, enter(room, biaPage));
     advance(room, 60, () => {
       room.receive(ana, { kind: "play", commands: [EAST] });
     });
@@ -96,7 +119,7 @@ describe("a room", () => {
     const [anaPage, biaPage] = [openPage(), openPage()];
     const ana = enter(room, anaPage);
 
-    enter(room, biaPage);
+    play(room, ana, enter(room, biaPage));
     room.receive(ana, { kind: "play", commands: [{ ...STANDING, wants: ["whirlwind"] }] });
     advance(room, 60);
 
@@ -117,13 +140,117 @@ describe("a room", () => {
   });
 });
 
+describe("while people gather", () => {
+  test("everybody sees who is there, who is ready and who starts", () => {
+    const room = new Room("ABCDEFGH");
+    const [anaPage, biaPage] = [openPage(), openPage()];
+
+    enter(room, anaPage);
+    room.receive(enter(room, biaPage), { kind: "ready", isReady: true });
+    advance(room, 1);
+
+    const seen = {
+      seats: [
+        { id: "player-1", isHost: true, isReady: false, isAway: false },
+        { id: "player-2", isHost: false, isReady: true, isAway: false },
+        null,
+        null,
+      ],
+      canStart: true,
+    };
+
+    expect(lastWaitingOf(anaPage)).toEqual(seen);
+    expect(lastWaitingOf(biaPage)).toEqual(seen);
+    expect(statesOf(anaPage)).toBeEmpty();
+  });
+
+  test("tells only what changed, and gives a sign of life once per second", () => {
+    const room = new Room("ABCDEFGH");
+    const page = openPage();
+
+    enter(room, page);
+    advance(room, stepsIn(3));
+
+    expect(page.messages.map(({ kind }) => kind)).toEqual([
+      "welcome",
+      ...Array.from({ length: 4 }, () => "waiting" as const),
+    ]);
+  });
+});
+
+describe("the start of the match", () => {
+  test("only the host starts, and only when everybody is ready", () => {
+    const room = new Room("ABCDEFGH");
+    const page = openPage();
+    const [ana, bia] = [enter(room, page), enter(room, openPage())];
+
+    room.receive(ana, { kind: "start" });
+    room.receive(bia, { kind: "ready", isReady: true });
+    room.receive(bia, { kind: "start" });
+    room.receive(bia, { kind: "ready", isReady: false });
+    room.receive(ana, { kind: "start" });
+    advance(room, STEPS_PER_STATE);
+
+    expect(statesOf(page)).toBeEmpty();
+    expect(lastWaitingOf(page).canStart).toBe(false);
+
+    play(room, ana, bia);
+    advance(room, STEPS_PER_STATE);
+
+    expect(lastStateOf(page).friends).toHaveLength(1);
+  });
+
+  test("the next one starts when the host loses the connection, and nobody waits for the lost one", () => {
+    const room = new Room("ABCDEFGH");
+    const page = openPage();
+    const [ana, bia] = [enter(room, openPage()), enter(room, page)];
+
+    ana.link = null;
+    advance(room, 1);
+
+    expect(lastWaitingOf(page)).toMatchObject({
+      seats: [{ isHost: false, isAway: true }, { isHost: true }, null, null],
+      canStart: true,
+    });
+
+    room.receive(bia, { kind: "start" });
+    advance(room, STEPS_PER_STATE);
+
+    expect(lastStateOf(page).friends).toMatchObject([{ id: ana.id, isAway: true }]);
+  });
+
+  test("a friend who comes after the start enters the match at once", () => {
+    const room = new Room("ABCDEFGH");
+    const late = openPage();
+
+    play(room, enter(room, openPage()));
+    enter(room, late);
+    advance(room, STEPS_PER_STATE);
+
+    expect(lastStateOf(late).friends).toHaveLength(1);
+  });
+
+  test("a move that arrives before the match does not count in it", () => {
+    const room = new Room("ABCDEFGH");
+    const page = openPage();
+    const ana = enter(room, page);
+
+    room.receive(ana, { kind: "play", commands: [EAST] });
+    room.receive(ana, { kind: "travel", place: "lagoon" });
+    play(room, ana);
+    advance(room, STEPS_PER_STATE);
+
+    expect(lastStateOf(page)).toMatchObject({ done: 0, player: PLACES.ranch });
+  });
+});
+
 describe("who loses the connection", () => {
   test("keeps the place, and only the ticket takes it back", () => {
     const room = new Room("ABCDEFGH");
     const biaPage = openPage();
     const ana = enter(room, openPage(), "lagoon");
 
-    enter(room, biaPage);
+    play(room, ana, enter(room, biaPage));
     ana.link = null;
     advance(room, stepsIn(AWAY_SECONDS));
 
@@ -166,8 +293,7 @@ describe("what each one sees", () => {
     const room = new Room("ABCDEFGH");
     const [ranchPage, quarryPage] = [openPage(), openPage()];
 
-    enter(room, ranchPage);
-    enter(room, quarryPage, "quarry");
+    play(room, enter(room, ranchPage), enter(room, quarryPage, "quarry"));
     advance(room, STEPS_PER_STATE);
 
     const idsOf = (page: FakePage): string[] => lastStateOf(page).enemies.map(({ id }) => id);
@@ -182,6 +308,8 @@ describe("what each one sees", () => {
     const places = ["ranch", "bandstand", "quarry", "marsh"] as const;
     const seats = pages.map((page, index) => enter(room, page, places[index]));
     let step = 0;
+
+    play(room, ...seats);
 
     advance(room, stepsIn(40), () => {
       step += 1;

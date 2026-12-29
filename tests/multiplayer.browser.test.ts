@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 
 import { startServer } from "../apps/server/src/server";
+import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
 import { waitUntil } from "../apps/web/src/app/wait-until";
 
@@ -38,11 +39,16 @@ const FIND_GAME = `(() => {
 const FRIENDS = `document.getElementById("friends-button").textContent`;
 const NAME = `document.getElementById("hero-name").textContent`;
 const TAGS = `[...document.querySelectorAll("#name-tags .title")].map((name) => name.textContent).join()`;
-const TEXT = `document.getElementById("friends-text").textContent`;
+const TEXT = `document.getElementById("lobby-text").textContent`;
+const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden])")].map((plate) => plate.innerText.replace(/\\s+/g, " ").trim()).join("; ")`;
+const PLAY = `document.getElementById("play").textContent`;
+const CAN_PLAY = `document.getElementById("play").ariaDisabled === "false"`;
+const IS_GATHERING = `!document.getElementById("lobby").hidden && document.getElementById("hud").hidden`;
+const IS_PLAYING = `document.getElementById("lobby").hidden && !document.getElementById("hud").hidden`;
 const STATUS = `document.getElementById("status").textContent`;
 const HERE = `document.getElementById("here").textContent`;
 const FOCUS = `document.activeElement.id`;
-const IS_WINDOW_OPEN = `document.getElementById("friends").matches(":popover-open")`;
+const INVITE = `document.querySelector("#spots .invite:not([hidden])")`;
 
 async function openGame(address = pages.url.href): Promise<Bun.WebView> {
   const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
@@ -52,7 +58,7 @@ async function openGame(address = pages.url.href): Promise<Bun.WebView> {
   await view.cdp("Page.enable");
   await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: FIND_GAME });
   await view.navigate(address);
-  await waitUntil(view, `${STATUS} === ""`);
+  await waitUntil(view, `${STATUS} === "" && ${IS_GATHERING}`);
 
   return view;
 }
@@ -62,29 +68,68 @@ function click(id: string): string {
 }
 
 async function openRoom(view: Bun.WebView): Promise<string> {
-  await view.evaluate(click("open-room"));
-  await waitUntil(view, `${FRIENDS} === "Amigos 1/4"`);
+  await view.evaluate(`${INVITE}.click()`);
+  await waitUntil(view, `!document.getElementById("lobby-invite").hidden`);
 
-  return String(await view.evaluate(`document.getElementById("invite-address").value`));
+  return String(await view.evaluate(`document.getElementById("lobby-address").value`));
 }
 
-async function pressEnter(view: Bun.WebView): Promise<void> {
+/** A friend without the picture of the game, because each picture takes long here. */
+async function sendFriend(invite: string): Promise<TestPage> {
+  const friend = new TestPage(game.url);
+  const room = new URL(invite).searchParams.get("sala");
+
+  await friend.send({ kind: "join", room, ticket: null, place: "ranch" });
+  await friend.next("welcome");
+
+  return friend;
+}
+
+async function pressEnter(view: Bun.WebView, target: string): Promise<void> {
   const key = { code: "Enter", key: "Enter", windowsVirtualKeyCode: 13 };
 
+  await view.evaluate(`${target}.focus({ focusVisible: true })`);
   await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", text: "\r", ...key });
   await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...key });
 }
 
+/** Cuts the connection, and keeps every text of one part of the page until it comes back. */
+async function loseConnection(view: Bun.WebView, part: string): Promise<unknown> {
+  await view.evaluate(`void (
+    window.said = [],
+    new MutationObserver(() => window.said.push(document.getElementById("${part}").textContent))
+      .observe(document.getElementById("${part}"), { childList: true, characterData: true, subtree: true }),
+    window.lostSocket = window.lastSocket,
+    window.lastSocket.close(${LOST})
+  )`);
+  await waitUntil(view, `window.lastSocket !== window.lostSocket && window.said.length >= 2`);
+
+  return await view.evaluate("window.said[0]");
+}
+
 test(
-  "a friend enters by the invite, both see each other, and who leaves goes on alone",
+  "friends gather by the invite, get ready, play together, and who leaves goes back to the room alone",
   async () => {
     await using host = await openGame();
     const invite = await openRoom(host);
 
     await using friend = await openGame(invite);
 
-    await waitUntil(host, `${TAGS} === "Espadachim 2"`);
-    await waitUntil(friend, `${TAGS} === "Espadachim 1"`);
+    await waitUntil(friend, `${PLAY} === "Estou pronto"`);
+    await waitUntil(host, `${PLATES} === "Espadachim 1 Você, líder; Espadachim 2 Não pronto"`);
+
+    expect(await host.evaluate(TEXT)).toBe("Esperando Espadachim 2.");
+
+    await host.evaluate(click("play"));
+    await friend.evaluate(click("play"));
+    await waitUntil(host, CAN_PLAY);
+
+    expect(await host.evaluate(IS_GATHERING)).toBe(true);
+    expect(await friend.evaluate(PLAY)).toBe("Ainda não estou pronto");
+
+    await host.evaluate(click("play"));
+    await waitUntil(host, `${IS_PLAYING} && ${TAGS} === "Espadachim 2"`);
+    await waitUntil(friend, `${IS_PLAYING} && ${TAGS} === "Espadachim 1"`);
 
     expect(await host.evaluate(FRIENDS)).toBe("Amigos 2/4");
     expect(await friend.evaluate(NAME)).toBe("Espadachim 2");
@@ -94,32 +139,30 @@ test(
 
     expect(await host.evaluate(HERE)).toBe("Rancho");
 
-    await friend.evaluate(click("leave-room"));
+    await friend.evaluate(click("leave-match"));
     await waitUntil(host, `${FRIENDS} === "Amigos 1/4" && ${TAGS} === ""`);
-    await waitUntil(friend, `${NAME} === "Espadachim" && ${TAGS} === ""`);
 
+    expect(await friend.evaluate(IS_GATHERING)).toBe(true);
+    expect(await friend.evaluate(PLATES)).toBe("Espadachim Você, pronto");
     expect(await friend.evaluate("location.search")).toBe("");
-    expect(await friend.evaluate(HERE)).toBe("Lagoa");
   },
   TEST_MS,
 );
 
 test(
-  "who loses the connection is told so, and comes back to the same place of the room",
+  "who loses the connection is told so, and comes back to the same place of the room and of the match",
   async () => {
     await using view = await openGame();
 
     await openRoom(view);
-    await view.evaluate(`void (
-      window.said = [],
-      new MutationObserver(() => window.said.push(${STATUS}))
-        .observe(document.getElementById("status"), { childList: true, characterData: true, subtree: true }),
-      window.lostSocket = window.lastSocket,
-      window.lastSocket.close(${LOST})
-    )`);
-    await waitUntil(view, `window.lastSocket !== window.lostSocket && ${FRIENDS} === "Amigos 1/4"`);
 
-    expect(await view.evaluate(`window.said[0]`)).toBe("A conexão caiu. Voltando para a sala…");
+    expect(await loseConnection(view, "lobby-text")).toBe("A conexão caiu. Voltando para a sala…");
+
+    await waitUntil(view, `${PLATES} === "Espadachim 1 Você, líder" && ${CAN_PLAY}`);
+    await view.evaluate(click("play"));
+    await waitUntil(view, IS_PLAYING);
+
+    expect(await loseConnection(view, "status")).toBe("A conexão caiu. Voltando para a sala…");
     expect(await view.evaluate(STATUS)).toBe("");
     expect(await view.evaluate(NAME)).toBe("Espadachim 1");
   },
@@ -130,66 +173,165 @@ test.each([
   ["ABCDEFGH", "Esta sala não existe mais."],
   ["nada", "Este convite não está completo."],
 ])(
-  "an invite to %s tells what is wrong, and the game goes on alone",
+  "an invite to %s tells what is wrong, and the person can still play alone",
   async (room, problem) => {
     await using view = await openGame(`${pages.url.href}?sala=${room}`);
 
-    await waitUntil(view, IS_WINDOW_OPEN);
+    await waitUntil(view, `${TEXT}.startsWith("${problem}")`);
 
-    expect(await view.evaluate(TEXT)).toStartWith(problem);
-    expect(await view.evaluate(FRIENDS)).toBe("Amigos");
     expect(await view.evaluate("location.search")).toBe("");
+
+    await view.evaluate(click("play"));
+
+    expect(await view.evaluate(IS_PLAYING)).toBe(true);
+    expect(await view.evaluate(FRIENDS)).toBe("Amigos");
   },
   TEST_MS,
 );
 
 test(
-  "the window works with the keyboard alone, and the focus is never lost",
+  "the room works with the keyboard alone, and the focus is never lost",
   async () => {
     await using view = await openGame();
 
-    await view.evaluate(`document.getElementById("friends-button").focus({ focusVisible: true })`);
-    await pressEnter(view);
+    await pressEnter(view, INVITE);
+    await waitUntil(view, `!document.getElementById("lobby-invite").hidden`);
 
-    expect(await view.evaluate(IS_WINDOW_OPEN)).toBe(true);
+    const invite = String(await view.evaluate(`document.getElementById("lobby-address").value`));
 
-    await view.evaluate(`document.getElementById("open-room").focus({ focusVisible: true })`);
-    await pressEnter(view);
-    await waitUntil(view, `${FOCUS} === "copy-invite"`);
-    await view.evaluate(`document.getElementById("leave-room").focus({ focusVisible: true })`);
-    await pressEnter(view);
+    await view.evaluate(`${INVITE}.focus()`);
 
-    expect(await view.evaluate(FOCUS)).toBe("open-room");
+    await using friend = await sendFriend(invite);
+
+    await waitUntil(view, `${PLATES}.includes("Espadachim 2")`);
+
+    expect(await view.evaluate(FOCUS)).toBe("play");
+
+    friend.close();
+    await pressEnter(view, `document.getElementById("leave-room")`);
+
+    expect(await view.evaluate(FOCUS)).toBe("play");
+
+    await pressEnter(view, `document.getElementById("play")`);
+
+    expect(await view.evaluate(IS_PLAYING)).toBe(true);
   },
   TEST_MS,
 );
 
-test.each([
-  [320, 640],
-  [740, 360],
-  [1280, 720],
-])(
-  "the window of the room fits in %d by %d and does not cover its own button",
-  async (width, height) => {
+test(
+  "no window of the match stays open over the room",
+  async () => {
     await using view = await openGame();
 
-    await view.resize(width, height);
-    await view.evaluate(click("friends-button"));
+    await view.evaluate(click("play"));
+    await view.evaluate(`void (
+      document.getElementById("friends").showPopover(),
+      document.getElementById("fallen").showModal(),
+      document.getElementById("leave-match").click()
+    )`);
+
+    expect(await view.evaluate(IS_GATHERING)).toBe(true);
+    expect(
+      await view.evaluate(`document.querySelectorAll("dialog[open], :popover-open").length`),
+    ).toBe(0);
+    expect(await view.evaluate(FOCUS)).toBe("play");
+  },
+  TEST_MS,
+);
+
+const SIZES = [
+  [320, 640],
+  [390, 844],
+  [768, 1024],
+  [740, 360],
+  [1280, 720],
+] as const;
+
+test(
+  "in every size, no part of a room with friends covers another one or leaves the window",
+  async () => {
+    await using view = await openGame();
+    const invite = await openRoom(view);
+
+    await using _second = await sendFriend(invite);
+    await using _third = await sendFriend(invite);
+
+    await waitUntil(view, `${PLATES}.split("; ").length === 3`);
+
+    for (const [width, height] of SIZES) {
+      // One size after the other, in the same window.
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      const problems = await view.evaluate(`(async () => {
+        const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        await frame();
+        await frame();
+
+        const textBox = document.createRange();
+
+        textBox.selectNodeContents(document.getElementById("lobby-text"));
+
+        const parts = [
+          ["text", textBox],
+          ...[...document.querySelectorAll("#spots .plate, #spots .invite, #lobby-actions > *")]
+            .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
+        ]
+          .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
+          .filter(({ box }) => box.width > 0);
+        const isOver = ({ box: one }, { box: other }) =>
+          one.left < other.right && one.right > other.left && one.top < other.bottom && one.bottom > other.top;
+
+        return {
+          size: [innerWidth, innerHeight],
+          parts: parts.length,
+          over: parts.flatMap((one, place) =>
+            parts.slice(place + 1).filter((other) => isOver(one, other)).map(({ id }) => one.id + " / " + id),
+          ),
+          outside: parts
+            .filter(({ box }) => box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight)
+            .map(({ id }) => id),
+        };
+      })()`);
+
+      expect(problems).toEqual({ size: [width, height], parts: 8, over: [], outside: [] });
+    }
+  },
+  TEST_MS,
+);
+
+test(
+  "in every size, the window of the match fits and does not cover its own button",
+  async () => {
+    await using view = await openGame();
+
     await openRoom(view);
+    await view.evaluate(click("play"));
+    await waitUntil(view, IS_PLAYING);
+    await view.evaluate(click("friends-button"));
 
-    const problems = await view.evaluate(`(() => {
-      const box = (id) => document.getElementById(id).getBoundingClientRect();
-      const [panel, button, leave] = ["friends", "friends-button", "leave-room"].map(box);
+    for (const [width, height] of SIZES) {
+      // One size after the other, in the same window.
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      const problems = await view.evaluate(`(() => {
+        const box = (id) => document.getElementById(id).getBoundingClientRect();
+        const [panel, button, leave] = ["friends", "friends-button", "leave-match"].map(box);
 
-      return {
-        isOutside: panel.left < 0 || panel.right > innerWidth || panel.bottom > innerHeight,
-        isCovering: panel.left < button.right && panel.right > button.left &&
-          panel.top < button.bottom && panel.bottom > button.top,
-        isCut: leave.bottom > panel.bottom,
-      };
-    })()`);
+        return {
+          isOpen: panel.width > 0,
+          isOutside: panel.left < 0 || panel.right > innerWidth || panel.bottom > innerHeight,
+          isCovering: panel.left < button.right && panel.right > button.left &&
+            panel.top < button.bottom && panel.bottom > button.top,
+          isCut: leave.bottom > panel.bottom,
+        };
+      })()`);
 
-    expect(problems).toEqual({ isOutside: false, isCovering: false, isCut: false });
+      expect(problems).toEqual({ isOpen: true, isOutside: false, isCovering: false, isCut: false });
+    }
   },
   TEST_MS,
 );

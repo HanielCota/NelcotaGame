@@ -55,6 +55,7 @@ test(
       view,
       `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
     );
+    await view.evaluate(`document.getElementById("play").click()`);
 
     const arrow = await view.evaluate(CURSOR);
     const mouse = findDummyPixel(1280, 720);

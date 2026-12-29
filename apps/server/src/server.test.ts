@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import { STANDING } from "@nelcota/game";
-import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS } from "@nelcota/protocol";
+import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcota/protocol";
 
 import { type GameServer, startServer } from "./server";
 import { TestPage } from "./test-page";
@@ -15,6 +15,10 @@ beforeEach(() => {
 afterEach(async () => {
   await server.stop();
 });
+
+function canTwoStart({ room: { seats, canStart } }: { room: WaitingRoom }): boolean {
+  return canStart && seats[1] !== null;
+}
 
 const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch" };
 
@@ -34,6 +38,9 @@ describe("the game server", () => {
 
     const { you } = await bia.next("welcome");
 
+    await bia.send({ kind: "ready", isReady: true });
+    await ana.until("waiting", canTwoStart);
+    await ana.send({ kind: "start" });
     await ana.next("state");
 
     const { state } = await bia.next("state");
@@ -99,6 +106,8 @@ describe("the connection is closed for", () => {
   test.each([
     ["is not JSON", "hello"],
     ["has an unknown kind", { kind: "win" }],
+    ["starts before joining", { kind: "start" }],
+    ["is ready in a way that does not exist", { kind: "ready", isReady: "yes" }],
     ["plays before joining", { kind: "play", commands: [STANDING] }],
     ["says where the player is", { ...NEW_ROOM, x: 10, z: 10 }],
     ["asks for a place that does not exist", { ...NEW_ROOM, place: "constructor" }],

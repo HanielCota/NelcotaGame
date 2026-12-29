@@ -1,16 +1,23 @@
-import { createMatch, type MatchEvent, type PlaceName, stepsIn } from "@nelcota/game";
+import { createMatch, type Match, type MatchEvent, type PlaceName, stepsIn } from "@nelcota/game";
 import {
   AWAY_SECONDS,
   MAX_PLAYERS,
   type PageMessage,
   type ServerMessage,
   STEPS_PER_STATE,
+  type WaitingRoom,
 } from "@nelcota/protocol";
 
 import { Inbox } from "./inbox";
 import { lookAround } from "./sight";
 
 const AWAY_STEPS = stepsIn(AWAY_SECONDS);
+
+/** The number of each one is also where they stand while people gather. */
+const SEAT_IDS = Array.from({ length: MAX_PLAYERS }, (_, index) => `player-${index + 1}`);
+
+/** While nothing changes in the waiting room, this is enough to tell that the server is there. */
+const STEPS_PER_SIGN = stepsIn(1);
 
 /** The way to the page of somebody. */
 export interface Link {
@@ -22,18 +29,24 @@ export interface Link {
 export interface Seat {
   readonly id: string;
   readonly ticket: string;
+  /** Where this person arrives when the match starts. */
+  readonly place: PlaceName;
+  isReady: boolean;
   inbox: Inbox;
   /** Null after the connection was lost. */
   link: Link | null;
   awaySteps: number;
 }
 
-/** One match and who plays it. It has no clock: who holds it decides when each step happens. */
+/** People who gather, and then the match that they play. It has no clock: who holds it decides when each step happens. */
 export class Room {
   readonly code: string;
-  private readonly match = createMatch();
+  /** Null while people gather. */
+  private match: Match | null = null;
   private readonly seats = new Map<string, Seat>();
   private step = 0;
+  /** What the waiting room said last. */
+  private told = "";
   private news: MatchEvent[] = [];
 
   constructor(code: string) {
@@ -52,9 +65,17 @@ export class Room {
       return null;
     }
 
-    const seat = { id, ticket: crypto.randomUUID(), inbox: new Inbox(), link, awaySteps: 0 };
+    const seat: Seat = {
+      id,
+      ticket: crypto.randomUUID(),
+      place,
+      isReady: false,
+      inbox: new Inbox(),
+      link,
+      awaySteps: 0,
+    };
 
-    this.match.join(id, place);
+    this.match?.join(id, place);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
@@ -80,34 +101,42 @@ export class Room {
 
   leave({ id, ticket }: Seat): void {
     this.seats.delete(ticket);
-    this.match.leave(id);
+    this.match?.leave(id);
   }
 
-  receive({ id, inbox }: Seat, message: Exclude<PageMessage, { kind: "join" }>): void {
-    if (message.kind === "travel") {
-      this.match.travel(id, message.place);
+  /** What does not fit the moment is ignored: the page may not know yet that the match started. */
+  receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" }>): void {
+    switch (message.kind) {
+      case "ready":
+        seat.isReady = message.isReady;
+        break;
+      case "start":
+        this.start(seat);
+        break;
+      case "travel":
+        this.match?.travel(seat.id, message.place);
+        break;
+      case "play":
+        if (this.match !== null) {
+          seat.inbox.add(message.commands);
+        }
+
+        break;
+    }
+  }
+
+  /** Lets 1/60 of a second pass, and now and then tells everybody how it is. */
+  advance(): void {
+    this.dismissAbsent();
+    this.step += 1;
+
+    if (this.match === null) {
+      this.tellWhoWaits();
 
       return;
     }
 
-    inbox.add(message.commands);
-  }
-
-  /** Moves the match by 1/60 of a second, and now and then tells everybody how it is. */
-  advance(): void {
-    this.dismissAbsent();
-
-    for (const { id, inbox } of this.seats.values()) {
-      this.match.command(id, inbox.take());
-    }
-
-    this.news.push(...this.match.step());
-    this.step += 1;
-
-    if (this.step % STEPS_PER_STATE === 0) {
-      this.tellEverybody();
-      this.news = [];
-    }
+    this.advanceMatch(this.match);
   }
 
   /** Ends the match for who is still here. */
@@ -119,15 +148,53 @@ export class Room {
     this.seats.clear();
   }
 
+  private advanceMatch(match: Match): void {
+    for (const { id, inbox } of this.seats.values()) {
+      match.command(id, inbox.take());
+    }
+
+    this.news.push(...match.step());
+
+    if (this.step % STEPS_PER_STATE === 0) {
+      this.tellEverybody(match);
+      this.news = [];
+    }
+  }
+
+  private findHost(): Seat | undefined {
+    return [...this.seats.values()].find(({ link }) => link !== null);
+  }
+
+  /** Who lost the connection is not waited for, and finds the match when they come back. */
+  private canStart(): boolean {
+    const host = this.findHost();
+
+    return [...this.seats.values()].every(
+      (seat) => seat === host || seat.isReady || seat.link === null,
+    );
+  }
+
+  private start(seat: Seat): void {
+    if (this.match !== null || seat !== this.findHost() || !this.canStart()) {
+      return;
+    }
+
+    this.match = createMatch();
+
+    for (const { id, place } of this.seats.values()) {
+      this.match.join(id, place);
+    }
+  }
+
   private welcome({ id, ticket }: Seat, link: Link): void {
+    this.told = ""; // this page knows nothing yet
     link.send({ kind: "welcome", room: this.code, ticket, you: id });
   }
 
   private findFreeId(): string | null {
     const taken = new Set([...this.seats.values()].map(({ id }) => id));
-    const ids = Array.from({ length: MAX_PLAYERS }, (_, index) => `player-${index + 1}`);
 
-    return ids.find((id) => !taken.has(id)) ?? null;
+    return SEAT_IDS.find((id) => !taken.has(id)) ?? null;
   }
 
   private dismissAbsent(): void {
@@ -144,7 +211,38 @@ export class Room {
     }
   }
 
-  private tellEverybody(): void {
+  private describeWaiting(): WaitingRoom {
+    const host = this.findHost();
+    const seats = [...this.seats.values()];
+
+    return {
+      seats: SEAT_IDS.map((id) => {
+        const seat = seats.find((one) => one.id === id);
+
+        return seat === undefined
+          ? null
+          : { id, isHost: seat === host, isReady: seat.isReady, isAway: seat.link === null };
+      }),
+      canStart: this.canStart(),
+    };
+  }
+
+  private tellWhoWaits(): void {
+    const room = this.describeWaiting();
+    const text = JSON.stringify(room);
+
+    if (text === this.told && this.step % STEPS_PER_SIGN !== 0) {
+      return;
+    }
+
+    this.told = text;
+
+    for (const { link } of this.seats.values()) {
+      link?.send({ kind: "waiting", room });
+    }
+  }
+
+  private tellEverybody(match: Match): void {
     const people = [...this.seats.values()].map(({ id, link }) => ({ id, isAway: link === null }));
 
     for (const { id, link, inbox } of this.seats.values()) {
@@ -154,7 +252,7 @@ export class Room {
 
       const { done, early } = inbox;
       const own = { step: this.step, done, early, events: this.news };
-      const state = lookAround(this.match, id, people, own);
+      const state = lookAround(match, id, people, own);
 
       if (state !== null) {
         link.send({ kind: "state", state });

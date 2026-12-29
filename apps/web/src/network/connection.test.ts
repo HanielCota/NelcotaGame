@@ -86,6 +86,9 @@ async function listenUntil(address: string, last: string): Promise<string[]> {
         onWelcome({ you }) {
           tell(`welcome ${you}`);
         },
+        onWaiting() {
+          tell("waiting");
+        },
         onState() {
           tell("state");
         },

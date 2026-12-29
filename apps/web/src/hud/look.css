@@ -34,6 +34,8 @@
 }
 
 #hud [hidden],
+#lobby [hidden],
+#lobby[hidden],
 #hud[hidden] {
   display: none;
 }
@@ -44,7 +46,9 @@
 .missing,
 .name,
 #hint,
-#status {
+#status,
+#lobby h1,
+#lobby-text {
   color: var(--light);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

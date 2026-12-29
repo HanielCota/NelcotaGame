@@ -28,10 +28,6 @@
   gap: 12px;
 }
 
-#friends:focus {
-  outline: none; /* only a stop between two buttons */
-}
-
 #friends h2 {
   margin: 0;
   font-size: 1.125rem;
@@ -43,13 +39,18 @@
   line-height: 1.4;
 }
 
-#invite {
+/* The address that brings friends, here and in the screen before the match. */
+.invite-box {
   display: grid;
-  gap: 4px;
+  gap: 8px;
+}
+
+.invite-box label {
+  margin-bottom: -4px;
   font-weight: 600;
 }
 
-#invite input {
+.invite-box input {
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
@@ -62,34 +63,33 @@
   text-overflow: ellipsis;
 }
 
-#friends button {
+:is(#friends, #lobby-actions) button {
   min-height: 44px;
+  padding: 0 16px;
   border: 3px solid var(--ink);
   border-radius: 12px;
-  background: #3f7a1c;
+  background: var(--paper-shade);
   box-shadow: 0 3px 0 var(--ink);
-  color: var(--light);
-  font-size: 1.0625rem;
-  font-weight: 700;
+  color: var(--ink);
+  font: 700 1.0625rem var(--font);
 }
 
-#friends button:hover {
+:is(#friends, #lobby-actions) button:hover {
+  background: var(--light);
+}
+
+:is(#friends, #lobby-actions) .main {
+  background: #3f7a1c;
+  color: var(--light);
+}
+
+:is(#friends, #lobby-actions) .main:hover {
   background: #356a16;
 }
 
-#friends button:active {
+:is(#friends, #lobby-actions) button:active {
   box-shadow: none;
   translate: 0 3px;
-}
-
-/* Leaving is never the main thing to do here. */
-#friends #leave-room {
-  background: var(--paper-shade);
-  color: var(--ink);
-}
-
-#friends #leave-room:hover {
-  background: var(--light);
 }
 
 #friends :is(button, input):focus-visible {

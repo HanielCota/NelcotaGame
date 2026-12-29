@@ -26,6 +26,24 @@ const MAX_SERVER_MESSAGE = 256_000;
 const MAX_THINGS = 200;
 const MAX_EVENTS = 1000;
 
+/** Somebody in the room, before the match starts. */
+export interface Person {
+  readonly id: string;
+  /** Starts the match. It is who entered first among the ones who are connected. */
+  readonly isHost: boolean;
+  readonly isReady: boolean;
+  /** The connection was lost, and the place is kept for a while. */
+  readonly isAway: boolean;
+}
+
+/** The room while people gather. The match does not exist yet. */
+export interface WaitingRoom {
+  /** One for each place, always in the same order. An empty one is null. */
+  readonly seats: readonly (Person | null)[];
+  /** Nobody is missing, so the host may start. */
+  readonly canStart: boolean;
+}
+
 /** Somebody else of the room. */
 export type Friend = Pick<Player, "x" | "z" | "heading" | "speed" | "action" | "health"> & {
   readonly id: string;
@@ -122,6 +140,18 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   events: listOf(matchEvent, MAX_EVENTS),
 });
 
+const person: v.GenericSchema<unknown, Person> = v.strictObject({
+  id,
+  isHost: v.boolean(),
+  isReady: v.boolean(),
+  isAway: v.boolean(),
+});
+
+const waitingRoom: v.GenericSchema<unknown, WaitingRoom> = v.strictObject({
+  seats: v.pipe(v.array(v.nullable(person)), v.length(MAX_PLAYERS)),
+  canStart: v.boolean(),
+});
+
 /** Why nobody entered: the code opens no room, the room has no place, or no room fits anymore. */
 const refusal = v.picklist(["noRoom", "roomFull", "serverFull"]);
 
@@ -131,6 +161,8 @@ const serverMessage = v.variant("kind", [
   /** The ticket belongs to this person only: with it they take their place back. */
   v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id }),
   v.strictObject({ kind: v.literal("refused"), reason: refusal }),
+  v.strictObject({ kind: v.literal("waiting"), room: waitingRoom }),
+  /** The first one tells that the match started. */
   v.strictObject({ kind: v.literal("state"), state: matchState }),
 ]);
 

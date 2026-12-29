@@ -46,6 +46,10 @@ const pageMessage = v.variant("kind", [
     ticket: v.nullable(ticket),
     place: placeName,
   }),
+  /** Before the match: this person may be waited for, or not anymore. */
+  v.strictObject({ kind: v.literal("ready"), isReady: v.boolean() }),
+  /** Only the host starts the match, and only when nobody is missing. */
+  v.strictObject({ kind: v.literal("start") }),
   /** One command for each step that the page guessed, in order. */
   v.strictObject({
     kind: v.literal("play"),
