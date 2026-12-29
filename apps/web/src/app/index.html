@@ -9,6 +9,48 @@
   </head>
   <body>
     <main id="game" aria-label="Campina do Orvalho"></main>
+    <section id="loading" aria-labelledby="loading-title">
+      <picture>
+        <source
+          media="(max-aspect-ratio: 11/10)"
+          srcset="../../assets/loading/meadow-tall.webp"
+          width="720"
+          height="1280"
+        />
+        <img
+          class="picture"
+          src="../../assets/loading/meadow-wide.webp"
+          width="1600"
+          height="900"
+          alt=""
+          fetchpriority="high"
+        />
+      </picture>
+      <h1 id="loading-title">Campina do Orvalho</h1>
+      <div id="loading-track">
+        <div
+          id="loading-bar"
+          class="meter"
+          role="progressbar"
+          aria-label="Quanto já carregou"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="left"></div>
+        </div>
+        <span class="ring">
+          <img src="../../assets/portraits/cashew.webp" width="192" height="192" alt="" />
+        </span>
+        <div class="runner">
+          <span class="ring">
+            <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+          </span>
+        </div>
+      </div>
+      <p id="loading-tip"></p>
+      <button id="loading-retry" class="main" type="button" hidden>Recarregar</button>
+    </section>
     <p id="status" role="status">Carregando a campina…</p>
     <section id="lobby" aria-labelledby="lobby-title" hidden>
       <h1 id="lobby-title">Campina do Orvalho</h1>

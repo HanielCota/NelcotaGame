@@ -75,6 +75,80 @@ test(
   TEST_MS,
 );
 
+const IS_LOADING = `!document.getElementById("loading").hidden`;
+
+/** Writes down each step of the bar: what it tells, and how much of it is painted. */
+const WATCH_BAR = `
+  globalThis.steps = [];
+  document.addEventListener("DOMContentLoaded", () => {
+    const bar = document.getElementById("loading-bar");
+
+    new MutationObserver(() => {
+      const painted = Number(getComputedStyle(bar.querySelector(".left")).getPropertyValue("--share"));
+
+      steps.push({ told: Number(bar.ariaValueNow), painted: Math.round(painted * 100) });
+    }).observe(bar, { attributeFilter: ["aria-valuenow"] });
+  });
+`;
+
+test(
+  "the bar fills while the meadow loads, and leaves when the game is ready",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+
+    await view.navigate("about:blank");
+    await view.cdp("Page.enable");
+    await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: WATCH_BAR });
+    await view.navigate(server.url.href);
+
+    expect(await view.evaluate(IS_LOADING)).toBe(true);
+
+    await waitUntil(view, `!(${IS_LOADING})`);
+
+    const told = await view.evaluate("steps.map(({ told }) => told)");
+
+    expect(await view.evaluate("steps.length")).toBeGreaterThan(10);
+    expect(await view.evaluate("steps.at(-1).told")).toBe(100);
+    expect(await view.evaluate("steps.map(({ told }) => told).sort((a, b) => a - b)")).toEqual(
+      told,
+    );
+    expect(await view.evaluate("steps.map(({ painted }) => painted)")).toEqual(told);
+    expect(await view.evaluate(`document.getElementById("lobby").hidden`)).toBe(false);
+  },
+  TEST_MS,
+);
+
+test(
+  "the button of who could not load the meadow opens it again, also on a small phone",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+    const isOffered = `!document.getElementById("loading-retry").hidden`;
+
+    await view.navigate("about:blank");
+    await view.resize(320, 480);
+    await view.cdp("Network.enable");
+    await view.cdp("Network.setBlockedURLs", { urls: ["*.glb"] });
+    await view.navigate(server.url.href);
+    await waitUntil(view, isOffered);
+
+    expect(
+      await view.evaluate(`(() => {
+        const problem = document.getElementById("status").getBoundingClientRect();
+        const button = document.getElementById("loading-retry").getBoundingClientRect();
+
+        return problem.top >= 0 && problem.bottom <= button.top && button.bottom <= innerHeight;
+      })()`),
+    ).toBe(true);
+
+    await view.cdp("Network.setBlockedURLs", { urls: [] });
+    await view.evaluate(`document.getElementById("loading-retry").click()`);
+    await waitUntil(view, `!(${isOffered}) && !(${IS_LOADING})`);
+
+    expect(await view.evaluate(`document.getElementById("lobby").hidden`)).toBe(false);
+  },
+  TEST_MS,
+);
+
 test(
   "the mouse shows the cursor of the game, which answers a link and a click",
   async () => {
