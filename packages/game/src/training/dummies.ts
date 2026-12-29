@@ -1,0 +1,59 @@
+import type { Foe } from "../combat/foe";
+import type { GroundPoint } from "../geometry/shapes";
+import { DUMMY_SPOTS } from "../map/training-yard";
+import { stepsIn } from "../time";
+
+/** One waits for the blows. The other gives them back, to train the guard. */
+export type DummyKind = "straw" | "striker";
+
+export interface Dummy extends Foe {
+  readonly kind: DummyKind;
+  /** Steps since it noticed somebody. 0 while it waits. */
+  readonly strikeSteps: number;
+}
+
+/** The turn of the one that strikes: it warns, hits everybody around, and rests. */
+export const DUMMY_STRIKE = {
+  notices: 2.7,
+  landsAt: 0.8,
+  seconds: 2.6,
+  reach: 2.4,
+  damage: 12,
+} as const;
+
+const DUMMY_RADIUS = 0.42;
+
+export function placeDummies(): Dummy[] {
+  return DUMMY_SPOTS.map(({ kind, x, z }, index) => ({
+    id: `dummy-${index}`,
+    kind,
+    x,
+    z,
+    radius: DUMMY_RADIUS,
+    strikeSteps: 0,
+  }));
+}
+
+export function stepDummy(dummy: Dummy, bodies: readonly GroundPoint[]): Dummy {
+  if (dummy.kind === "straw") {
+    return dummy;
+  }
+
+  const isNoticing = bodies.some(
+    ({ x, z }) => Math.hypot(x - dummy.x, z - dummy.z) < DUMMY_STRIKE.notices,
+  );
+
+  if (dummy.strikeSteps === 0 && !isNoticing) {
+    return dummy;
+  }
+
+  return { ...dummy, strikeSteps: (dummy.strikeSteps + 1) % stepsIn(DUMMY_STRIKE.seconds) };
+}
+
+/** If the arm of the dummy hits somebody who stands there in this step. */
+export function isHitByDummy({ x, z, strikeSteps }: Dummy, body: GroundPoint): boolean {
+  return (
+    strikeSteps === stepsIn(DUMMY_STRIKE.landsAt) &&
+    Math.hypot(body.x - x, body.z - z) <= DUMMY_STRIKE.reach
+  );
+}

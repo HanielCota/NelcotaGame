@@ -1,0 +1,6 @@
+{
+  "name": "@nelcota/game",
+  "private": true,
+  "type": "module",
+  "exports": "./src/game.ts"
+}

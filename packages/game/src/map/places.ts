@@ -1,0 +1,35 @@
+import { disc, type GroundArea, type GroundPoint } from "../geometry/shapes";
+
+/** The forest around this circle closes the map. */
+export const MAP_RADIUS = 56;
+
+/** Nobody walks farther than this from the middle, a little before the forest closes. */
+export const WALK_RADIUS = 50;
+
+/** The floor of the last fight: slabs in circles around a carved sun. */
+export const STONE_CIRCLE: GroundArea = disc(0, -37, 13.2);
+
+/** The tree of the last fight, behind the stone circle. */
+export const KING_TREE: GroundPoint = { x: 0, z: -58.5 };
+
+/** Black mud and puddles. */
+export const MARSH: GroundArea = disc(-24.5, -20, 9.5);
+
+/** Pale dust in front of the wall that people cut. */
+export const QUARRY: GroundArea = disc(29, -10, 10.5);
+
+/** Home: the house, the campfire, the stall and the training yard, up to the fences. */
+export const RANCH: GroundArea = disc(0, 37, 13);
+
+/** Where people arrive in each place. */
+export const PLACES = {
+  ranch: { x: -0.8, z: 35.6 },
+  crossroads: { x: -3, z: 5 },
+  bandstand: { x: 20.5, z: 17 },
+  lagoon: { x: -26, z: 7.1 },
+  marsh: { x: -24.5, z: -20 },
+  quarry: { x: 29, z: -11.5 },
+  stoneCircle: { x: 0, z: -38 },
+} as const satisfies Record<string, GroundPoint>;
+
+export type PlaceName = keyof typeof PLACES;

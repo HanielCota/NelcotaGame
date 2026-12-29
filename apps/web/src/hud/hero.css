@@ -1,0 +1,108 @@
+/* Who plays: the picture, the health and the strength of the sword of the sky. */
+
+#hero {
+  --picture: 92px;
+  --bars: 220px;
+
+  position: absolute;
+  top: max(var(--edge), env(safe-area-inset-top));
+  left: max(var(--edge), env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: var(--picture) var(--bars);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+}
+
+#hero .ring {
+  z-index: 1;
+  grid-row: 1 / -1;
+  width: var(--picture);
+  height: var(--picture);
+}
+
+#hero .ring img {
+  background: #17897f;
+}
+
+#hero .title {
+  align-self: end;
+  padding-left: 10px;
+}
+
+/* The bars come out from behind the picture. */
+#hero .meter {
+  margin-left: -14px;
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+}
+
+#hero .meter :is(.left, .lost, .number) {
+  left: 12px;
+}
+
+#health[data-weak="true"] {
+  --fill: #b3372a;
+  --glow: #dd5c43;
+}
+
+#power {
+  --fill: #8f2f5c;
+  --glow: #d9628f;
+
+  width: 72%;
+  height: 16px;
+  margin-top: -3px;
+}
+
+#hud:has(#health[data-weak="true"]) #hero .ring {
+  background: linear-gradient(135deg, #ee7c62 50%, #b3372a 50%);
+}
+
+/* The borders of the screen warn who looks only at the fight. */
+#hud:has(#health[data-weak="true"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(farthest-corner, transparent 55%, rgb(179 55 42 / 65%));
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hud:has(#health[data-weak="true"])::before {
+    animation: none;
+  }
+}
+
+#hint {
+  position: absolute;
+  inset: auto 0 156px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  #hero {
+    --picture: 72px;
+    --bars: clamp(100px, 100vw - 214px, 220px);
+  }
+}
+
+@media (pointer: coarse) {
+  #hint {
+    inset: 62% 0 auto;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 480px) {
+  #hint {
+    inset: auto 0 118px;
+  }
+}

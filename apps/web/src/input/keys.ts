@@ -1,0 +1,112 @@
+import type { Want } from "@nelcota/game";
+
+import type { Presses } from "./presses";
+import { limitWalk, type Walk } from "./walk";
+
+const WALK_KEYS = new Map<string, Walk>([
+  ["KeyW", { right: 0, down: -1 }],
+  ["ArrowUp", { right: 0, down: -1 }],
+  ["KeyS", { right: 0, down: 1 }],
+  ["ArrowDown", { right: 0, down: 1 }],
+  ["KeyA", { right: -1, down: 0 }],
+  ["ArrowLeft", { right: -1, down: 0 }],
+  ["KeyD", { right: 1, down: 0 }],
+  ["ArrowRight", { right: 1, down: 0 }],
+]);
+
+const ACTION_KEYS = new Map<string, Want>([
+  ["Space", "dodge"],
+  ["ShiftLeft", "dodge"],
+  ["KeyK", "dodge"],
+  ["KeyJ", "swing"],
+  ["Enter", "swing"],
+  ["KeyL", "whirlwind"],
+  ["KeyQ", "dash"],
+  ["KeyR", "skySword"],
+  ["KeyE", "parry"],
+]);
+
+/** Who uses these plays with both hands on the keyboard, and the mouse points at nothing. */
+const KEYS_WITHOUT_MOUSE = new Set(["KeyJ", "Enter", "KeyL"]);
+
+/** They also press what has the focus of the page. */
+const PRESSING_KEYS = new Set(["Space", "Enter"]);
+
+function isForThePage(code: string): boolean {
+  return (
+    PRESSING_KEYS.has(code) &&
+    document.activeElement?.matches("a:focus-visible, button:focus-visible, dialog button") === true
+  );
+}
+
+/** Lets go of a skill without using it. */
+const CANCEL_KEY = "Escape";
+
+/** Reads the direction of the keys that are held, and what each key asks for. */
+export function listenToKeys(presses: Presses, onKeysAlone: () => void): () => Walk {
+  const held = new Set<string>();
+
+  function act(event: KeyboardEvent): void {
+    const { code, repeat } = event;
+    const want = ACTION_KEYS.get(code);
+
+    if (want === undefined) {
+      return;
+    }
+
+    if (isForThePage(code)) {
+      if (repeat) {
+        event.preventDefault(); // who holds the attack does not press a window that just opened
+      }
+
+      return;
+    }
+
+    if (PRESSING_KEYS.has(code)) {
+      event.preventDefault(); // or it would press the last link that the mouse clicked
+    }
+
+    if (repeat) {
+      return;
+    }
+
+    if (KEYS_WITHOUT_MOUSE.has(code)) {
+      onKeysAlone();
+    }
+
+    presses.hold(want, code);
+  }
+
+  window.addEventListener("keydown", (event) => {
+    // With these, the key is a shortcut of the browser.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+
+    if (event.code === CANCEL_KEY) {
+      presses.cancelAim();
+    }
+
+    held.add(event.code);
+    act(event);
+  });
+  window.addEventListener("keyup", ({ code }) => {
+    held.delete(code);
+    presses.release(code);
+  });
+  window.addEventListener("blur", () => {
+    held.clear();
+    presses.cancelAll();
+  });
+
+  return () => {
+    const pressed = [...held]
+      .map((code) => WALK_KEYS.get(code))
+      .filter((walk) => walk !== undefined);
+
+    return limitWalk({
+      right: pressed.reduce((sum, walk) => sum + walk.right, 0),
+      down: pressed.reduce((sum, walk) => sum + walk.down, 0),
+    });
+  };
+}

@@ -1,0 +1,123 @@
+import type { Whirlwind } from "../combat/whirlwind";
+import type { GroundPoint } from "../geometry/shapes";
+import { stepsIn } from "../time";
+import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
+import { type Blast, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
+import { placeMiniBosses } from "./mini-bosses";
+import { placeEnemies } from "./perches";
+import { stepEnemy } from "./step-enemy";
+
+/** Something that an enemy did in one step, for who draws it, plays its sound or gets hurt by it. */
+export type EnemyDeed =
+  /** A branch shakes, and a cashew is about to fall from it. */
+  | (GroundPoint & { readonly kind: "branchShaken"; readonly foe: string; readonly height: number })
+  | (GroundPoint & { readonly kind: "enemyLanded"; readonly foe: string })
+  | (Blast & { readonly kind: "blast"; readonly foe: string })
+  /** A mini boss lost half of its health, and roars. */
+  | (GroundPoint & { readonly kind: "enraged"; readonly foe: string });
+
+/** What the change of action of an enemy means for who watches. */
+function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
+  const { id: foe, x, z, perch } = after;
+  const [was, is] = [before.action.kind, after.action.kind];
+
+  if (was === "hanging" && is === "falling") {
+    return { kind: "branchShaken", foe, ...perch };
+  }
+
+  if (was !== "roar" && is === "roar") {
+    return { kind: "enraged", foe, x, z };
+  }
+
+  const isLanding = (was === "falling" && is === "waking") || (was === "lifted" && is === "rest");
+
+  return isLanding ? { kind: "enemyLanded", foe, x, z } : null;
+}
+
+/** Every enemy of a match, in the trees and on the ground. */
+export class Horde {
+  enemies: readonly Enemy[];
+
+  constructor(
+    enemies: readonly Enemy[] = [
+      ...placeEnemies().map((enemy) => ({
+        ...enemy,
+        action: { kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const, // already grown
+      })),
+      ...placeMiniBosses(),
+    ],
+  ) {
+    this.enemies = enemies;
+  }
+
+  /** Who a blade can reach now. */
+  readTargets(): Enemy[] {
+    return this.enemies.filter(isInReach);
+  }
+
+  /** Who the wind does not lift, and stays around instead. */
+  readHeavy(): Enemy[] {
+    return this.readTargets().filter(({ kind }) => ENEMIES[kind].isMiniBoss);
+  }
+
+  find(id: string): Enemy | undefined {
+    return this.enemies.find((enemy) => enemy.id === id);
+  }
+
+  /** The damage of the attack of an enemy, or 0 when nobody has this name. */
+  damageOf(id: string): number {
+    const enemy = this.find(id);
+
+    return enemy === undefined ? 0 : ENEMIES[enemy.kind].damage;
+  }
+
+  /** Returns the enemy when this blow defeats it. Who is not an enemy, such as a dummy, is ignored. */
+  hurt(id: string, blow: Blow): Enemy | null {
+    const enemy = this.find(id);
+
+    if (enemy === undefined || !isInReach(enemy)) {
+      return null;
+    }
+
+    const hurt = hurtEnemy(enemy, blow);
+
+    this.replace((other) => (other.id === id ? hurt : other));
+
+    return hurt.health === 0 ? hurt : null;
+  }
+
+  /** Moves who is inside the wind with it. Without an after, the wind is over and lets them go. */
+  blow(before: Whirlwind, after: Whirlwind | null): void {
+    this.replace((enemy) => {
+      if (!isInReach(enemy) || !isCaughtByWind(before, enemy)) {
+        return enemy;
+      }
+
+      return after === null ? releaseEnemy(enemy, before) : carryEnemy(enemy, before, after);
+    });
+  }
+
+  step(preys: readonly GroundPoint[]): EnemyDeed[] {
+    const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
+    const deeds: EnemyDeed[] = [];
+
+    this.replace((before) => {
+      const { enemy, blasts } = stepEnemy(before, { preys, others });
+      const deed = deedBetween(before, enemy);
+
+      if (deed !== null) {
+        deeds.push(deed);
+      }
+
+      deeds.push(...blasts.map((blast) => ({ kind: "blast", foe: enemy.id, ...blast }) as const));
+
+      return enemy;
+    });
+
+    return deeds;
+  }
+
+  private replace(change: (enemy: Enemy) => Enemy): void {
+    this.enemies = this.enemies.map(change);
+  }
+}

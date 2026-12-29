@@ -1,0 +1,118 @@
+@import "@fontsource-variable/baloo-2";
+@import "../hud/look.css";
+@import "../hud/hero.css";
+@import "../hud/foes/foes.css";
+@import "../hud/map/map.css";
+@import "../hud/skills.css";
+@import "../hud/fight-texts.css";
+@import "../hud/fallen-window.css";
+
+body {
+  margin: 0;
+  background: #33561f;
+  color: var(--light);
+  font-family: var(--font);
+}
+
+/*
+ * The tip of the blade is always at the same point, which is where the click happens. The drawings
+ * have 32px, because browsers drop a bigger cursor near the edge of the window. Who asks the system
+ * for more contrast keeps the cursor chosen there.
+ */
+@media (forced-colors: none) and (not (prefers-contrast: more)) {
+  body {
+    cursor:
+      url("../../assets/cursors/arrow.svg") 1 1,
+      default;
+  }
+
+  body:active {
+    cursor:
+      url("../../assets/cursors/arrow-press.svg") 1 1,
+      default;
+  }
+
+  a,
+  button {
+    cursor:
+      url("../../assets/cursors/arrow-lit.svg") 1 1,
+      pointer;
+  }
+
+  a:active,
+  button:active {
+    cursor:
+      url("../../assets/cursors/arrow-lit-press.svg") 1 1,
+      pointer;
+  }
+
+  #game[data-aim="far"] {
+    cursor:
+      url("../../assets/cursors/sword-far.svg") 1 1,
+      default;
+  }
+
+  #game[data-aim="near"] {
+    cursor:
+      url("../../assets/cursors/sword.svg") 1 1,
+      crosshair;
+  }
+
+  #game[data-aim="near"]:active {
+    cursor:
+      url("../../assets/cursors/sword-strike.svg") 1 1,
+      crosshair;
+  }
+}
+
+#game {
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+#game canvas {
+  display: block;
+}
+
+#status {
+  position: absolute;
+  inset: 45% 0 auto;
+  margin: 0;
+  padding: 0 24px;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+#status:empty {
+  display: none;
+}
+
+#stick {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 112px;
+  height: 112px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: rgb(246 231 200 / 35%);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+#stick::before {
+  content: "";
+  position: absolute;
+  inset: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  translate: calc(var(--right) * 40px) calc(var(--down) * 40px);
+}
+
+#stick[hidden] {
+  display: none;
+}

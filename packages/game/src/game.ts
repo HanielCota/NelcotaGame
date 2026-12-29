@@ -1,0 +1,76 @@
+/* The only file that the page and the server import. */
+
+export { type Action, type ActiveAction, canCut } from "./combat/action";
+export { canSwingReach } from "./combat/aiming/aim";
+export { FALLING_SWORD, type FallingSword } from "./combat/falling-sword";
+export { dashTravel } from "./combat/pace";
+export {
+  AIMED_SKILLS,
+  type AimedSkill,
+  reachOfSkill,
+  type SkillReach,
+} from "./combat/aiming/skill-reach";
+export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
+export type { StrikeKind } from "./combat/strikes";
+export { type Whirlwind, WIND } from "./combat/whirlwind";
+export {
+  ENEMIES,
+  type Enemy,
+  type EnemyAction,
+  ENEMY_LIFE,
+  type EnemyKind,
+  type MiniBossKind,
+  isInReach,
+  landingsOf,
+  warningSeconds,
+} from "./enemies/enemy";
+export { approach, smoothstep, turnBetween } from "./geometry/blend";
+export {
+  disc,
+  distanceToArea,
+  distanceToAreas,
+  type GroundArea,
+  type GroundPoint,
+  headingTo,
+  type Placement,
+  pointAhead,
+} from "./geometry/shapes";
+export {
+  BANDSTAND,
+  CAMPFIRE,
+  FENCE_POSTS,
+  HOUSE,
+  type LandmarkKind,
+  LANDMARKS,
+} from "./map/landmarks";
+export {
+  KING_TREE,
+  MAP_RADIUS,
+  MARSH,
+  type PlaceName,
+  PLACES,
+  STONE_CIRCLE,
+  WALK_RADIUS,
+} from "./map/places";
+export { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./map/plants";
+export { scatter, type Spot } from "./map/scatter";
+export { type Slab, SLABS, SUN_SLAB_RADIUS } from "./map/stone-circle";
+export {
+  distanceToDeck,
+  groundHeightAt,
+  heightAt,
+  terrainAt,
+  type TerrainPoint,
+} from "./map/terrain";
+export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
+export { WILD_TREES } from "./map/wild-trees";
+export type { Surroundings } from "./fight";
+export { createMatch, type Match } from "./match";
+export type { MatchEvent } from "./match-event";
+export { floorHeightAt } from "./movement/floor";
+export { type Command, STANDING, type Want } from "./players/command";
+export { canRise, FALL } from "./players/health";
+export { FULL_HEALTH, type Player, placePlayer } from "./players/player";
+export { RUN_METERS_PER_SECOND } from "./players/step-player";
+export { STEP_SECONDS } from "./time";
+export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

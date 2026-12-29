@@ -1,0 +1,339 @@
+import { type Action, isNow, type MoveKind } from "./combat/action";
+import { type FallingSword, landFallingSword, stepFallingSword } from "./combat/falling-sword";
+import type { Foe } from "./combat/foe";
+import { deflect } from "./combat/parry";
+import { SKY_SWORD, WHIRLWIND } from "./combat/skills";
+import { landStrike, type Strike } from "./combat/strikes";
+import { callWhirlwind, landWhirlwind, stepWhirlwind, type Whirlwind } from "./combat/whirlwind";
+import type { Enemy } from "./enemies/enemy";
+import { type EnemyDeed, Horde } from "./enemies/horde";
+import { distanceToArea } from "./geometry/shapes";
+import { PLACES, RANCH } from "./map/places";
+import type { MatchEvent } from "./match-event";
+import { type Command, STANDING, type Want } from "./players/command";
+import { canRise, hurtPlayer, isFallen } from "./players/health";
+import { hasFullPower, placePlayer, type Player } from "./players/player";
+import { stepPlayer } from "./players/step-player";
+import { stepsIn } from "./time";
+import {
+  type Dummy,
+  DUMMY_STRIKE,
+  isHitByDummy,
+  placeDummies,
+  stepDummy,
+} from "./training/dummies";
+
+/** What everybody sees in a match, besides the players. */
+export interface Surroundings {
+  readonly dummies: readonly Dummy[];
+  readonly enemies: readonly Enemy[];
+  readonly whirlwinds: readonly Whirlwind[];
+  readonly fallingSwords: readonly FallingSword[];
+}
+
+/** A press is remembered this long, so what is asked a little early is not lost. */
+const MEMORY_STEPS = stepsIn(0.2);
+
+/** Each click of a combo counts, even the one at the beginning of the swing before it. */
+const SWING_MEMORY_STEPS = stepsIn(0.34);
+
+function memoryOf(want: Want): number {
+  return want === "swing" ? SWING_MEMORY_STEPS : MEMORY_STEPS;
+}
+
+/** What somebody wants, and for how many steps each press still counts. */
+interface Wish {
+  readonly walk: Command["walk"];
+  readonly target: Command["target"];
+  readonly presses: ReadonlyMap<Want, number>;
+}
+
+const NO_WISH: Wish = { walk: STANDING.walk, target: null, presses: new Map() };
+
+/** The move that began in the last step, or null. */
+function startedMove(action: Action): MoveKind | null {
+  if (action.kind === "free" || action.kind === "fallen") {
+    return null;
+  }
+
+  return action.steps === 1 ? action.kind : null;
+}
+
+/** The guard, the wind that comes back and the sky do not fill the power that they spend. */
+function powerFrom(strike: Strike): number {
+  if (strike.kind === "skySword" || strike.kind === "finish") {
+    return 0;
+  }
+
+  return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
+}
+
+/** The players, what they called and what happens to them. */
+export class Fight implements Surroundings {
+  readonly players = new Map<string, Player>();
+  private readonly wishes = new Map<string, Wish>();
+  private readonly horde: Horde;
+  dummies: Dummy[] = placeDummies();
+  whirlwinds: Whirlwind[] = [];
+  fallingSwords: FallingSword[] = [];
+  private events: MatchEvent[] = [];
+  private called = 0;
+
+  constructor(horde = new Horde()) {
+    this.horde = horde;
+  }
+
+  get enemies(): readonly Enemy[] {
+    return this.horde.enemies;
+  }
+
+  /** The command must be clean. */
+  wish(id: string, { walk, target, wants }: Command): void {
+    const { presses } = this.wishes.get(id) ?? NO_WISH;
+
+    this.wishes.set(id, {
+      walk,
+      target,
+      presses: new Map([...presses, ...wants.map((want) => [want, memoryOf(want)] as const)]),
+    });
+  }
+
+  /** Puts somebody in the match, or in another place of it, with no wish left. */
+  place(id: string, player: Player): void {
+    this.players.set(id, player);
+    this.wishes.delete(id);
+  }
+
+  remove(id: string): void {
+    this.players.delete(id);
+    this.wishes.delete(id);
+  }
+
+  step(): MatchEvent[] {
+    this.events = [];
+
+    for (const [id, player] of this.players) {
+      this.movePlayer(id, player);
+    }
+
+    this.moveSkills();
+    this.moveDummies();
+    this.moveEnemies();
+
+    return this.events;
+  }
+
+  private movePlayer(id: string, before: Player): void {
+    const { walk, target, presses } = this.wishes.get(id) ?? NO_WISH;
+
+    if (presses.has("rise") && canRise(before)) {
+      this.rise(id);
+
+      return;
+    }
+
+    const foes = this.readFoes();
+    const player = stepPlayer(before, { walk, target, wants: [...presses.keys()] }, foes);
+    const { action, x, z } = player;
+    const started = startedMove(action);
+    const left = [...presses]
+      .map(([want, steps]) => [want, want === started ? 0 : steps - 1] as const)
+      .filter(([, steps]) => steps > 0);
+
+    this.players.set(id, player);
+    this.wishes.set(id, { walk, target, presses: new Map(left) });
+
+    if (started !== null) {
+      this.events.push({ kind: "started", who: id, move: started, x, z });
+    }
+
+    this.callSkills(id, player);
+    this.land(id, landStrike(player, foes, this.blowAnsweredBy(player)));
+  }
+
+  /** Everybody that a blade can reach now. */
+  private readFoes(): Foe[] {
+    return [...this.dummies, ...this.horde.readTargets()];
+  }
+
+  /** The damage of the blow that somebody is giving back, or 0. */
+  private blowAnsweredBy({ action }: Player): number {
+    if (action.kind !== "counter") {
+      return 0;
+    }
+
+    const isDummy = this.dummies.some(({ id }) => id === action.foe);
+
+    return isDummy ? DUMMY_STRIKE.damage : this.horde.damageOf(action.foe);
+  }
+
+  /** Who fell starts again at the ranch, as if they had just arrived. */
+  private rise(id: string): void {
+    const player = placePlayer(PLACES.ranch);
+    const { x, z } = player;
+
+    this.place(id, player);
+    this.events.push({ kind: "rose", who: id, x, z });
+  }
+
+  private callSkills(id: string, player: Player): void {
+    const { action } = player;
+
+    if (action.kind === "whirlwind" && isNow(action, WHIRLWIND.releasesAt)) {
+      this.whirlwinds = [...this.whirlwinds, callWhirlwind(this.nextId(), id, player)];
+    }
+
+    if (action.kind === "skySword" && isNow(action, SKY_SWORD.callsAt)) {
+      const { x, z } = action.target;
+
+      this.fallingSwords = [
+        ...this.fallingSwords,
+        { id: this.nextId(), owner: id, x, z, steps: 0 },
+      ];
+    }
+  }
+
+  private nextId(): string {
+    this.called += 1;
+
+    return `skill-${this.called}`;
+  }
+
+  private moveSkills(): void {
+    const heavy = [...this.dummies, ...this.horde.readHeavy()];
+
+    this.whirlwinds = this.whirlwinds
+      .map((wind) => {
+        const next = stepWhirlwind(wind, heavy);
+
+        this.horde.blow(wind, next);
+
+        return next;
+      })
+      .filter((wind) => wind !== null);
+    this.fallingSwords = this.fallingSwords.map(stepFallingSword).filter((sword) => sword !== null);
+
+    for (const wind of this.whirlwinds) {
+      this.land(wind.owner, landWhirlwind(wind, this.readFoes()));
+    }
+
+    for (const sword of this.fallingSwords) {
+      this.land(sword.owner, landFallingSword(sword, this.readFoes()));
+    }
+  }
+
+  private land(who: string, strike: Strike | null): void {
+    if (strike === null) {
+      return;
+    }
+
+    const { kind, from, to, hits } = strike;
+
+    this.events.push({ kind: "landed", who, strike: kind, from, to });
+
+    for (const { foe, damage } of hits) {
+      const { x, z } = foe;
+
+      this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
+
+      const defeated = this.horde.hurt(foe.id, { strike: kind, damage, from });
+
+      if (defeated !== null) {
+        const { kind: enemy, height } = defeated;
+
+        this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, x, z });
+      }
+    }
+
+    this.gatherPower(who, powerFrom(strike));
+  }
+
+  private gatherPower(who: string, more: number): void {
+    const player = this.players.get(who);
+
+    // Who left the match may still have a wind blowing in it.
+    if (player === undefined || more === 0 || hasFullPower(player)) {
+      return;
+    }
+
+    const stronger = { ...player, power: Math.min(player.power + more, SKY_SWORD.damageToFill) };
+
+    this.players.set(who, stronger);
+
+    if (hasFullPower(stronger)) {
+      this.events.push({ kind: "powerFull", who });
+    }
+  }
+
+  private moveDummies(): void {
+    const bodies = [...this.players.values()].filter((player) => !isFallen(player));
+
+    this.dummies = this.dummies.map((dummy) => stepDummy(dummy, bodies));
+
+    for (const dummy of this.dummies) {
+      for (const [id, player] of this.players) {
+        if (isHitByDummy(dummy, player)) {
+          this.takeBlow(id, dummy, DUMMY_STRIKE.damage);
+        }
+      }
+    }
+  }
+
+  /** The ranch is home: no cashew goes after who is there. */
+  private moveEnemies(): void {
+    const preys = [...this.players.values()].filter(
+      (player) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0,
+    );
+
+    for (const deed of this.horde.step(preys)) {
+      this.events.push(deed);
+
+      if (deed.kind === "blast") {
+        this.takeBlast(deed);
+      }
+    }
+  }
+
+  private takeBlast({ foe, x, z, radius, damage }: Extract<EnemyDeed, { kind: "blast" }>): void {
+    const enemy = this.horde.find(foe);
+
+    for (const [id, player] of this.players) {
+      if (enemy !== undefined && Math.hypot(player.x - x, player.z - z) <= radius) {
+        this.takeBlow(id, enemy, damage);
+      }
+    }
+  }
+
+  private takeBlow(id: string, foe: Foe, damage: number): void {
+    const player = this.players.get(id);
+
+    if (player === undefined) {
+      return;
+    }
+
+    const { x, z } = player;
+    const answer = deflect(player, foe);
+
+    if (answer !== null && answer.action.kind === "counter") {
+      const { isPerfect } = answer.action;
+
+      this.players.set(id, answer);
+      this.events.push({ kind: "deflected", who: id, foe: foe.id, isPerfect, x, z });
+
+      return;
+    }
+
+    const hurt = hurtPlayer(player, damage);
+
+    if (hurt === player) {
+      return;
+    }
+
+    this.players.set(id, hurt);
+    this.events.push({ kind: "hurt", who: id, damage, x, z });
+
+    if (isFallen(hurt)) {
+      this.events.push({ kind: "fell", who: id, x, z });
+    }
+  }
+}

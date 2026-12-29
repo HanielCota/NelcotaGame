@@ -1,0 +1,70 @@
+import type { Action } from "@nelcota/game";
+import type { Texture } from "three";
+import { step, texture, uniform, uv, vec2 } from "three/tsl";
+import type { Node } from "three/webgpu";
+
+import type { Pose } from "./pose";
+
+/** Her faces are side by side in a row under the paint of the body, in this order. */
+const FACES = { calm: 0, closed: 1, effort: 2 };
+const FACE_WIDTH = 0.25;
+const FACES_START = 0.75;
+
+/** What she cannot do with a calm face. */
+const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
+  "swing",
+  "whirlwind",
+  "dash",
+  "skySword",
+  "counter",
+]);
+
+/** The mouth does not close between two strikes in a row. */
+const EFFORT_LASTS = 0.3;
+const PAIN_LASTS = 0.22;
+
+/** Two rhythms that do not match, so nobody notices that they repeat. */
+const BLINKS = [
+  { every: 3.7, lasts: 0.13 },
+  { every: 8.3, lasts: 0.11 },
+];
+
+/** Changes the face of a body that has more than one in its picture. */
+export class Face {
+  private readonly shown = uniform(FACES.calm);
+  private seconds = 1; // the first blink is not in the first picture
+  private effort = 0;
+  private pain = 0;
+
+  /** The color of the body, with the face of now. */
+  paint(picture: Texture): Node<"vec4"> {
+    const isFace = step(FACES_START, uv().y);
+
+    return texture(picture, uv().add(vec2(isFace.mul(this.shown).mul(FACE_WIDTH), 0)));
+  }
+
+  flinch(): void {
+    this.pain = PAIN_LASTS;
+  }
+
+  update({ action }: Pose, seconds: number): void {
+    this.seconds += seconds;
+    this.pain -= seconds;
+    this.effort = EFFORTS.has(action.kind) ? EFFORT_LASTS : this.effort - seconds;
+    this.shown.value = this.faceNow(action.kind);
+  }
+
+  private faceNow(kind: Action["kind"]): number {
+    if (kind === "fallen" || this.pain > 0) {
+      return FACES.closed;
+    }
+
+    if (this.effort > 0) {
+      return FACES.effort;
+    }
+
+    const isBlinking = BLINKS.some(({ every, lasts }) => this.seconds % every < lasts);
+
+    return isBlinking ? FACES.closed : FACES.calm;
+  }
+}

@@ -1,0 +1,135 @@
+import { afterAll, beforeAll, expect, test } from "bun:test";
+
+import page from "./index.html";
+import { waitUntil } from "./wait-until";
+
+const TEST_MS = 40_000;
+
+let server: ReturnType<typeof Bun.serve>;
+
+beforeAll(() => {
+  server = Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    development: false,
+    routes: { "/": page },
+  });
+});
+
+afterAll(async () => {
+  await server.stop(true);
+});
+
+test(
+  "draws the meadow on a phone 320px wide, without going past the edge",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+
+    await view.navigate("about:blank");
+    await view.resize(320, 640);
+    await view.navigate(server.url.href);
+    await waitUntil(view, `document.querySelector("#game canvas") !== null`);
+    await waitUntil(view, `document.getElementById("status").textContent === ""`);
+
+    expect(await view.evaluate("innerWidth")).toBe(320);
+    expect(await view.evaluate("document.documentElement.scrollWidth")).toBe(320);
+    expect(await view.evaluate(`document.querySelector("#game canvas").clientWidth`)).toBe(320);
+  },
+  TEST_MS,
+);
+
+test(
+  "draws more pixels than a common screen shows, so thin outlines do not break into dots",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+
+    await view.navigate(server.url.href);
+    await waitUntil(view, `document.querySelector("#game canvas") !== null`);
+
+    const drawnPerPixel = await view.evaluate(
+      `document.querySelector("#game canvas").width / document.querySelector("#game canvas").clientWidth`,
+    );
+
+    expect(await view.evaluate("devicePixelRatio")).toBe(1);
+    expect(drawnPerPixel).toBeCloseTo(1.5, 1);
+  },
+  TEST_MS,
+);
+
+test(
+  "tells the player what to do when the meadow does not load",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+
+    await view.navigate("about:blank");
+    await view.cdp("Network.enable");
+    await view.cdp("Network.setBlockedURLs", { urls: ["*.glb"] });
+    await view.navigate(server.url.href);
+    await waitUntil(
+      view,
+      `document.getElementById("status").textContent.includes("Recarregue a página")`,
+    );
+
+    expect(await view.evaluate(`document.querySelector("#game canvas")`)).toBeNull();
+  },
+  TEST_MS,
+);
+
+test(
+  "the mouse shows the cursor of the game, which answers a link and a click",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+    const cursorOf = async (selector: string): Promise<unknown> =>
+      await view.evaluate(`getComputedStyle(document.querySelector("${selector}")).cursor`);
+
+    await view.navigate(server.url.href);
+
+    const ground = await cursorOf("#game");
+    const link = await cursorOf("#places a");
+
+    expect(ground).toMatch(/^url\(.+\) 1 1, default$/);
+    expect(link).toMatch(/^url\(.+\) 1 1, pointer$/);
+    expect(link).not.toBe(ground);
+
+    // A browser ignores a drawing that it cannot open, and drops a big one near the edges.
+    const size = await view.evaluate(`(async () => {
+      const image = new Image();
+
+      image.src = getComputedStyle(document.getElementById("game")).cursor.split('"')[1];
+      await image.decode();
+
+      return [image.naturalWidth, image.naturalHeight];
+    })()`);
+
+    expect(size).toEqual([32, 32]);
+
+    const mouse = { x: 100, y: 100, button: "left", clickCount: 1 };
+
+    await view.cdp("Input.dispatchMouseEvent", { ...mouse, type: "mousePressed" });
+
+    expect(await cursorOf("#game")).not.toBe(ground);
+
+    await view.cdp("Input.dispatchMouseEvent", { ...mouse, type: "mouseReleased" });
+
+    expect(await cursorOf("#game")).toBe(ground);
+  },
+  TEST_MS,
+);
+
+test(
+  "who asks the system for more contrast keeps their own cursor",
+  async () => {
+    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+
+    await view.navigate("about:blank");
+    await view.cdp("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-contrast", value: "more" }],
+    });
+    await view.navigate(server.url.href);
+
+    expect(await view.evaluate(`getComputedStyle(document.getElementById("game")).cursor`)).toBe(
+      "auto",
+    );
+  },
+  TEST_MS,
+);

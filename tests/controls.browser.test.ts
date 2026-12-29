@@ -1,0 +1,281 @@
+import { afterEach, expect, test } from "bun:test";
+
+const TEST_MS = 20_000;
+let server: ReturnType<typeof Bun.serve> | undefined;
+
+afterEach(async () => {
+  await server?.stop(true);
+});
+
+const BOX = `document.getElementById("box")`;
+
+const PAGE = `<!doctype html>
+  <body style="margin: 0">
+    <nav><a href="#lagoa">Lagoa</a></nav>
+    <div id="box" style="height: 400px"></div>
+    <div id="stick" hidden></div>
+    <button id="swing">Atacar</button>
+    <button id="dodge">Esquivar</button>
+    <button id="whirlwind">Furacão</button>
+    <button id="dash">Investida</button>
+    <button id="skySword">Espada do Céu</button>
+    <button id="parry">Defesa</button>
+    <button id="rise">Levantar</button>
+  </body>`;
+
+/** Opens an empty page that has a box to drag, one link and the functions of one of our files. */
+async function openWith(file: string): Promise<Bun.WebView> {
+  const built = await Bun.build({
+    entrypoints: [Bun.fileURLToPath(new URL(file, import.meta.url))],
+    target: "browser",
+  });
+  const code = await built.outputs[0]?.text();
+
+  server = Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    routes: {
+      "/": new Response(PAGE, { headers: { "content-type": "text/html" } }),
+      "/file.js": new Response(code, { headers: { "content-type": "text/javascript" } }),
+    },
+  });
+
+  const view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+
+  await view.navigate(server.url.href);
+  await view.evaluate(`import("/file.js").then((file) => { globalThis.file = file; })`);
+
+  return view;
+}
+
+/** Sends to the box what a mouse or a finger does. */
+function point(event: string, details: string): string {
+  return `${BOX}.dispatchEvent(new PointerEvent("${event}", { pointerId: 1, isPrimary: true, ${details} }))`;
+}
+
+const CONTROLS = "../apps/web/src/input/controls.ts";
+
+const LISTEN = `void (
+  ${BOX}.setPointerCapture = () => {},
+  globalThis.controls = file.listenToControls({
+    box: ${BOX},
+    stick: document.getElementById("stick"),
+    buttons: Object.fromEntries(
+      [...document.querySelectorAll("button")].map((button) => [button.id, button]),
+    ),
+  })
+)`;
+
+function press(event: "keydown" | "keyup", details: string): string {
+  return `window.dispatchEvent(new KeyboardEvent("${event}", { ${details} }))`;
+}
+
+const WALK = "controls.readWalk()";
+const WANTS = "controls.takeWants()";
+const AIMED = "controls.readAimedSkill()";
+const STILL = { right: 0, down: 0 };
+
+test(
+  "the stick appears where a finger holds the ground, and the mouse is left free",
+  async () => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(point("pointerdown", `pointerType: "mouse", clientX: 100, clientY: 100`));
+    await view.evaluate(point("pointermove", "clientX: 300, clientY: 100"));
+
+    expect(await view.evaluate(WALK)).toEqual(STILL);
+
+    await view.evaluate(point("pointerdown", `pointerType: "touch", clientX: 100, clientY: 100`));
+
+    expect(await view.evaluate(`document.getElementById("stick").hidden`)).toBe(false);
+
+    await view.evaluate(point("pointermove", "clientX: 400, clientY: 100"));
+
+    expect(await view.evaluate(WALK)).toEqual({ right: 1, down: 0 });
+
+    await view.evaluate(point("lostpointercapture", ""));
+
+    expect(await view.evaluate(WALK)).toEqual(STILL);
+    expect(await view.evaluate(`document.getElementById("stick").hidden`)).toBe(true);
+  },
+  TEST_MS,
+);
+
+test(
+  "two keys are not faster than one, and leaving the window releases them",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const speed = `Math.hypot(${WALK}.right, ${WALK}.down)`;
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "KeyW"`));
+    await view.evaluate(press("keydown", `code: "KeyD"`));
+
+    expect(await view.evaluate(speed)).toBeCloseTo(1);
+
+    await view.evaluate(`window.dispatchEvent(new Event("blur"))`);
+
+    expect(await view.evaluate(WALK)).toEqual(STILL);
+  },
+  TEST_MS,
+);
+
+test(
+  "each press dodges once, and a shortcut of the browser does nothing",
+  async () => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "Space"`));
+    await view.evaluate(press("keydown", `code: "Space", repeat: true`));
+
+    expect(await view.evaluate(WANTS)).toEqual(["dodge"]);
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(press("keydown", `code: "Space", repeat: true`));
+    await view.evaluate(press("keydown", `code: "KeyS", ctrlKey: true`));
+
+    expect(await view.evaluate(WANTS)).toEqual([]);
+    expect(await view.evaluate(WALK)).toEqual(STILL);
+
+    await view.evaluate(
+      `document.getElementById("dodge").dispatchEvent(new PointerEvent("pointerdown"))`,
+    );
+
+    expect(await view.evaluate(WANTS)).toEqual(["dodge"]);
+
+    await view.evaluate(`document.getElementById("dodge").click()`);
+
+    expect(await view.evaluate(WANTS)).toEqual(["dodge"]);
+  },
+  TEST_MS,
+);
+
+test(
+  "the attack goes on while something holds it, and every skill has its key",
+  async () => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "KeyJ"`));
+
+    expect(await view.evaluate(WANTS)).toEqual(["swing"]);
+    expect(await view.evaluate(WANTS)).toEqual(["swing"]);
+
+    await view.evaluate(press("keyup", `code: "KeyJ"`));
+
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(
+      `void ["KeyQ", "KeyE", "KeyR", "KeyL"].forEach((code) => (${press("keydown", "code")}, ${press("keyup", "code")}))`,
+    );
+
+    expect(await view.evaluate(WANTS)).toEqual(["dash", "parry", "skySword", "whirlwind"]);
+  },
+  TEST_MS,
+);
+
+test(
+  "the mouse attacks with the left button and spins with the right one, also with both",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const mouse = `pointerType: "mouse", clientX: 90, clientY: 60`;
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(point("pointerdown", `${mouse}, buttons: 1`));
+
+    expect(await view.evaluate(WANTS)).toEqual(["swing"]);
+    expect(await view.evaluate("controls.readAim()")).toEqual({ x: 90, y: 60 });
+
+    await view.evaluate(point("pointermove", `${mouse}, buttons: 3`));
+
+    expect(await view.evaluate(WANTS)).toEqual(["swing"]);
+    expect(await view.evaluate(AIMED)).toBe("whirlwind");
+
+    await view.evaluate(point("pointerup", `${mouse}, buttons: 0`));
+
+    expect(await view.evaluate(WANTS)).toEqual(["whirlwind"]);
+    expect(await view.evaluate(AIMED)).toBeNull();
+
+    await view.evaluate(press("keydown", `code: "KeyJ"`));
+
+    expect(await view.evaluate("controls.readAim()")).toBeNull();
+  },
+  TEST_MS,
+);
+
+test(
+  "a skill that is held shows its reach, and Escape or leaving its button gives up on it",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const button = (event: string, more = ""): string =>
+      `document.getElementById("dash").dispatchEvent(new PointerEvent("${event}", { ${more} }))`;
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "KeyQ"`));
+
+    expect(await view.evaluate(AIMED)).toBe("dash");
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(press("keydown", `code: "Escape"`));
+    await view.evaluate(press("keyup", `code: "KeyQ"`));
+
+    expect(await view.evaluate(AIMED)).toBeNull();
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(button("pointerdown"));
+    await view.evaluate(button("pointerleave"));
+
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(button("pointerenter", `pointerType: "mouse"`));
+
+    expect(await view.evaluate(AIMED)).toBe("dash");
+
+    await view.evaluate(button("pointerdown"));
+    await view.evaluate(button("pointerup"));
+
+    expect(await view.evaluate(WANTS)).toEqual(["dash"]);
+  },
+  TEST_MS,
+);
+
+test(
+  "a wheel that spins wildly moves the camera only a few steps at once",
+  async () => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(`${BOX}.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }))`);
+
+    expect(await view.evaluate("controls.takeZoom()")).toBe(1);
+
+    await view.evaluate(`${BOX}.dispatchEvent(new WheelEvent("wheel", { deltaY: -90000 }))`);
+
+    expect(await view.evaluate("controls.takeZoom()")).toBe(-3);
+    expect(await view.evaluate("controls.takeZoom()")).toBe(0);
+  },
+  TEST_MS,
+);
+
+test(
+  "a link takes the player to its place again after a walk",
+  async () => {
+    await using view = await openWith("../apps/web/src/app/place-links.ts");
+
+    await view.evaluate(
+      `void (globalThis.visits = [], file.followPlaceLinks(document.querySelector("nav"), (place) => visits.push(place)))`,
+    );
+    await view.evaluate(`document.querySelector("a").click()`);
+    await Bun.sleep(100);
+
+    expect(await view.evaluate("visits")).toEqual(["lagoon"]);
+
+    await view.evaluate(`document.querySelector("a").click()`);
+    await Bun.sleep(100);
+
+    expect(await view.evaluate("visits")).toEqual(["lagoon", "lagoon"]);
+  },
+  TEST_MS,
+);

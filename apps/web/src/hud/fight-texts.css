@@ -1,0 +1,80 @@
+/* The numbers and words that rise from the blows. */
+
+#fight-texts {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#fight-texts div {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#fight-texts span {
+  position: absolute;
+  color: var(--light);
+  font-size: 1.5rem;
+  font-weight: 800;
+  paint-order: stroke;
+  -webkit-text-stroke: 5px var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: rise 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+#fight-texts .strong-damage {
+  color: #ffd66b;
+  font-size: 1.875rem;
+  animation-duration: 900ms;
+}
+
+#fight-texts .wound {
+  color: #ff9c86;
+  font-size: 1.625rem;
+  animation-duration: 900ms;
+}
+
+#fight-texts .praise {
+  color: #ffe08a;
+  font-size: 1.625rem;
+  animation-duration: 1100ms;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--aside)), 0) scale(0.6);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--aside)), -26px) scale(1.12);
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--aside)), -62px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rise {
+    0%,
+    80% {
+      opacity: 1;
+      transform: translate(calc(-50% + var(--aside)), -30px);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--aside)), -30px);
+    }
+  }
+}

@@ -1,0 +1,54 @@
+import type { MoveKind } from "./combat/action";
+import type { StrikeKind } from "./combat/strikes";
+import type { EnemyKind } from "./enemies/enemy";
+import type { EnemyDeed } from "./enemies/horde";
+import type { GroundPoint } from "./geometry/shapes";
+
+/** What happened in one step, for who draws it or plays its sound. */
+export type MatchEvent =
+  | EnemyDeed
+  /** The last blow on an enemy. It comes right after the hit that gave it. */
+  | (GroundPoint & {
+      readonly kind: "defeated";
+      readonly who: string;
+      readonly foe: string;
+      readonly enemy: EnemyKind;
+      readonly height: number;
+    })
+  /** Somebody started a move. */
+  | (GroundPoint & {
+      readonly kind: "started";
+      readonly who: string;
+      readonly move: MoveKind;
+    })
+  /** A blade, the wind or the sword of the sky arrived, even when nobody was there. */
+  | {
+      readonly kind: "landed";
+      readonly who: string;
+      readonly strike: StrikeKind;
+      readonly from: GroundPoint;
+      readonly to: GroundPoint;
+    }
+  | (GroundPoint & {
+      readonly kind: "hit";
+      readonly who: string;
+      readonly strike: StrikeKind;
+      readonly foe: string;
+      readonly damage: number;
+      /** Where the force comes from. */
+      readonly from: GroundPoint;
+    })
+  /** A guard took a blow. */
+  | (GroundPoint & {
+      readonly kind: "deflected";
+      readonly who: string;
+      readonly foe: string;
+      readonly isPerfect: boolean;
+    })
+  | (GroundPoint & { readonly kind: "hurt"; readonly who: string; readonly damage: number })
+  /** The health of somebody is over. It comes right after the blow that ended it. */
+  | (GroundPoint & { readonly kind: "fell"; readonly who: string })
+  /** Who fell stands again, at the ranch. */
+  | (GroundPoint & { readonly kind: "rose"; readonly who: string })
+  /** The sword of the sky is ready. */
+  | { readonly kind: "powerFull"; readonly who: string };

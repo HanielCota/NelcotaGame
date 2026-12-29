@@ -1,0 +1,71 @@
+import { Fight, type Surroundings } from "./fight";
+import { type PlaceName, PLACES } from "./map/places";
+import type { MatchEvent } from "./match-event";
+import { cleanCommand, type Command } from "./players/command";
+import { isFallen } from "./players/health";
+import { placePlayer, type Player } from "./players/player";
+
+/** One game in progress. It has no clock: who holds it decides when each step happens. */
+export interface Match {
+  join: (id: string, place: PlaceName) => void;
+  leave: (id: string) => void;
+  /**
+   * Takes somebody to another place of the map, standing. The trip does not heal, and who fell has
+   * to rise first.
+   */
+  travel: (id: string, place: PlaceName) => void;
+  /** What somebody wants from now on. The walk holds until the next command. */
+  command: (id: string, command: Command) => void;
+  /** Moves the whole match by 1/60 of a second, and tells what happened. */
+  step: () => MatchEvent[];
+  findPlayer: (id: string) => Player | undefined;
+  readSurroundings: () => Surroundings;
+}
+
+export function createMatch(): Match {
+  const fight = new Fight();
+
+  function requirePlayer(id: string): Player {
+    const player = fight.players.get(id);
+
+    if (player === undefined) {
+      throw new Error(`Nobody in this match has the id "${id}".`);
+    }
+
+    return player;
+  }
+
+  return {
+    join(id, place) {
+      if (fight.players.has(id)) {
+        throw new Error(`"${id}" is already in this match.`);
+      }
+
+      fight.place(id, placePlayer(PLACES[place]));
+    },
+    leave(id) {
+      fight.remove(id);
+    },
+    travel(id, place) {
+      const player = requirePlayer(id);
+      const { health, breathlessSteps } = player;
+
+      if (isFallen(player)) {
+        return;
+      }
+
+      fight.place(id, { ...placePlayer(PLACES[place]), health, breathlessSteps });
+    },
+    command(id, command) {
+      requirePlayer(id);
+      fight.wish(id, cleanCommand(command));
+    },
+    step: () => fight.step(),
+    findPlayer: (id) => fight.players.get(id),
+    readSurroundings() {
+      const { dummies, enemies, whirlwinds, fallingSwords } = fight;
+
+      return { dummies, enemies, whirlwinds, fallingSwords };
+    },
+  };
+}

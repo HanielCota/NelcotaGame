@@ -1,0 +1,100 @@
+import { turnBetween } from "../geometry/blend";
+import { type GroundPoint, headingTo } from "../geometry/shapes";
+import type { Player } from "../players/player";
+import { type Action, isNow } from "./action";
+import { type Foe, gapTo, gapToWay } from "./foe";
+import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
+
+/** Everything that hurts, by the name of its effect on the screen. */
+export type StrikeKind =
+  "swing" | "spin" | "dash" | "counter" | "finish" | "whirlwind" | "skySword";
+
+/** A blade that reached its place in this step, with who was there. */
+export interface Strike {
+  readonly kind: StrikeKind;
+  /** The way that the blade opened. Both ends are the same when it did not travel. */
+  readonly from: GroundPoint;
+  readonly to: GroundPoint;
+  readonly hits: readonly { readonly foe: Foe; readonly damage: number }[];
+}
+
+function strike(
+  kind: StrikeKind,
+  way: { from: GroundPoint; to: GroundPoint },
+  reached: readonly Foe[],
+  damage: number,
+): Strike {
+  return { kind, ...way, hits: reached.map((foe) => ({ foe, damage })) };
+}
+
+function landCounter(
+  { x, z }: Player,
+  action: Extract<Action, { kind: "counter" }>,
+  foes: readonly Foe[],
+  blowDamage: number,
+): Strike | null {
+  const here = { x, z };
+
+  if (isNow(action, COUNTER.cutsAt)) {
+    // Who gave the blow always takes the answer, even when a tree stopped the way.
+    const reached = foes.filter(
+      (foe) => foe.id === action.foe || gapToWay(action.from, here, foe) <= COUNTER.halfWidth,
+    );
+
+    return strike(
+      "counter",
+      { from: action.from, to: here },
+      reached,
+      COUNTER.damage + blowDamage * COUNTER.returnedShare,
+    );
+  }
+
+  if (!action.isPerfect || !isNow(action, FINISH.landsAt)) {
+    return null;
+  }
+
+  return strike(
+    "finish",
+    { from: here, to: foes.find(({ id }) => id === action.foe) ?? here },
+    foes.filter((foe) => foe.id === action.foe || gapTo(here, foe) <= FINISH.reach),
+    FINISH.damage + blowDamage * FINISH.returnedShare,
+  );
+}
+
+/** The blow that a player lands in this step, or null. The skills that fly alone are not here. */
+export function landStrike(
+  player: Player,
+  foes: readonly Foe[],
+  blowDamage: number,
+): Strike | null {
+  const { action, heading } = player;
+  const here = { x: player.x, z: player.z };
+
+  if (action.kind === "swing") {
+    const { landsAt, reach, halfArc, damage } = SWINGS[action.combo];
+    const isInFront = (foe: Foe): boolean =>
+      Math.abs(turnBetween(heading, headingTo(player, foe))) <= halfArc;
+
+    return isNow(action, landsAt)
+      ? strike(
+          action.combo === 2 ? "spin" : "swing",
+          { from: here, to: here },
+          foes.filter((foe) => gapTo(player, foe) <= reach && isInFront(foe)),
+          damage,
+        )
+      : null;
+  }
+
+  if (action.kind === "dash") {
+    return isNow(action, DASH.landsAt)
+      ? strike(
+          "dash",
+          { from: action.from, to: here },
+          foes.filter((foe) => gapToWay(action.from, here, foe) <= DASH.halfWidth),
+          DASH.damage,
+        )
+      : null;
+  }
+
+  return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;
+}

@@ -1,0 +1,180 @@
+/* The moves. Each button is a round picture with its key and its name. */
+
+#moves {
+  --face: 72px;
+
+  position: absolute;
+  inset: auto 0 max(var(--edge), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 12px;
+}
+
+.skill {
+  --share: 1;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 100%; /* a long name does not push the picture aside */
+  justify-items: center;
+  width: 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  touch-action: none;
+}
+
+/* The strongest one is also the biggest one. */
+#sky-sword {
+  --face: 88px;
+}
+
+.face {
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+}
+
+/* What is still missing is a shadow that opens like the hands of a clock. */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(45 28 17 / 74%) 0);
+}
+
+.skill[data-ready="false"] .ring {
+  background: linear-gradient(135deg, #a58a6d 50%, #7c6049 50%);
+}
+
+.missing {
+  position: absolute;
+  z-index: 1;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.skill kbd {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 26px;
+  box-sizing: border-box;
+  margin-top: -11px;
+  padding: 0 7px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 0.9375rem/1 var(--font);
+}
+
+.skill .mouse {
+  height: 30px;
+  margin-top: -13px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.mouse svg {
+  width: 22px;
+  height: 30px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.mouse rect {
+  fill: var(--paper);
+}
+
+.mouse .side {
+  fill: #d2553b;
+}
+
+.name {
+  position: relative; /* over the shadow of the picture */
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* A finger leaves the hover behind it. */
+@media (hover: hover) {
+  .skill:hover .ring {
+    background: linear-gradient(135deg, var(--light) 50%, var(--gold) 50%);
+  }
+}
+
+.skill:active .face {
+  translate: 0 3px;
+}
+
+#hud .skill:focus-visible {
+  border-radius: 16px;
+}
+
+/* All of them still fit side by side in a narrow window. */
+@media (max-width: 640px) {
+  #moves,
+  #sky-sword {
+    --face: clamp(44px, (100vw - 48px) / 6, 72px);
+  }
+
+  #moves {
+    gap: 4px;
+  }
+
+  .skill {
+    width: var(--face);
+  }
+
+  .skill .name {
+    display: none;
+  }
+}
+
+/* The right thumb rests on the attack, with everything else around it. */
+@media (pointer: coarse) {
+  #moves,
+  #sky-sword {
+    --face: 72px;
+  }
+
+  #moves {
+    inset: auto max(var(--edge), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+      auto;
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    gap: 10px;
+  }
+
+  .skill {
+    width: 80px;
+  }
+
+  .skill kbd {
+    display: none;
+  }
+
+  .skill .name {
+    display: block;
+    margin-top: -6px;
+    font-size: 0.875rem;
+  }
+}
+
+/* A phone held sideways has no height for two rows. */
+@media (pointer: coarse) and (max-height: 480px) {
+  #moves {
+    grid-template-columns: repeat(6, 80px);
+    gap: 2px;
+  }
+}

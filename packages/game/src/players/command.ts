@@ -1,0 +1,46 @@
+import type { GroundPoint } from "../geometry/shapes";
+import { MAP_RADIUS } from "../map/places";
+
+const WANTS = ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"] as const;
+
+/** One thing that somebody can ask for with one key or one button. */
+export type Want = (typeof WANTS)[number];
+
+/** What somebody wants to do. It never says where they are, or who they hit. */
+export interface Command {
+  /** Where to walk: the length goes from 0, stopped, to 1, running. */
+  readonly walk: GroundPoint;
+  /** The point of the ground under the mouse. Null when nothing points. */
+  readonly target: GroundPoint | null;
+  readonly wants: readonly Want[];
+}
+
+export const STANDING: Command = { walk: { x: 0, z: 0 }, target: null, wants: [] };
+
+/** Nobody runs faster by asking for more, and what is not a number is the same as standing. */
+function cleanWalk({ x, z }: GroundPoint): GroundPoint {
+  const length = Math.hypot(x, z);
+
+  if (!Number.isFinite(length)) {
+    return STANDING.walk;
+  }
+
+  const allowed = 1 / Math.max(length, 1);
+
+  return { x: x * allowed, z: z * allowed };
+}
+
+/** Nobody points outside the map. The camera may show a little more than it. */
+function cleanTarget(target: GroundPoint | null): GroundPoint | null {
+  const isInside = target !== null && Math.hypot(target.x, target.z) <= MAP_RADIUS * 2;
+
+  return isInside ? target : null;
+}
+
+export function cleanCommand({ walk, target, wants }: Command): Command {
+  return {
+    walk: cleanWalk(walk),
+    target: cleanTarget(target),
+    wants: WANTS.filter((want) => wants.includes(want)),
+  };
+}

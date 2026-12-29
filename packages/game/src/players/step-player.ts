@@ -1,0 +1,124 @@
+import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
+import { walkHeading } from "../combat/aiming/aim";
+import { type Foe, pushFromFoes } from "../combat/foe";
+import { speedOf } from "../combat/pace";
+import { FINISH } from "../combat/skills";
+import { startMove } from "../combat/starts";
+import { approach, turnBetween } from "../geometry/blend";
+import { headingTo } from "../geometry/shapes";
+import { BODY_RADIUS, moveBody } from "../movement/body";
+import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
+import type { Command } from "./command";
+import { recoverHealth } from "./health";
+import type { Player, Waits } from "./player";
+
+export const RUN_METERS_PER_SECOND = 5.6;
+
+// Per second: a fifth of a second is enough to start, to stop or to turn around.
+const SPEED_CHANGE = 16;
+const TURN_CHANGE = 16;
+const FINISH_TURN_CHANGE = 22;
+
+const STILL_METERS_PER_SECOND = 0.02;
+
+type Intent = Pick<Player, "heading" | "speed">;
+
+function turnTo(from: number, to: number, perSecond: number): number {
+  return from + turnBetween(from, to) * approach(perSecond, STEP_SECONDS);
+}
+
+function walkOf({ heading, speed }: Player, command: Command): Intent {
+  const effort = Math.hypot(command.walk.x, command.walk.z);
+  const wanted = effort * RUN_METERS_PER_SECOND;
+
+  return {
+    heading: turnTo(heading, walkHeading(command) ?? heading, TURN_CHANGE),
+    speed: speed + (wanted - speed) * approach(SPEED_CHANGE, STEP_SECONDS),
+  };
+}
+
+function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
+  const { action, heading } = player;
+
+  if (action.kind === "free") {
+    return walkOf(player, command);
+  }
+
+  const speed = speedOf(action);
+
+  if (action.kind !== "counter" || !isPast(action, FINISH.turnsAt)) {
+    return { heading, speed };
+  }
+
+  // The second strike of the answer turns back to who gave the blow.
+  const foe = foes.find(({ id }) => id === action.foe);
+  const back = foe === undefined ? heading : headingTo(player, foe);
+
+  return { heading: turnTo(heading, back, FINISH_TURN_CHANGE), speed };
+}
+
+/** Who runs through a foe is not stopped by it. Everybody else goes around. */
+function goesThroughFoes({ kind }: Action): boolean {
+  return kind === "dash" || kind === "counter" || kind === "dodge";
+}
+
+function countDown(waits: Waits): Waits {
+  return {
+    dodge: Math.max(waits.dodge - 1, 0),
+    whirlwind: Math.max(waits.whirlwind - 1, 0),
+    dash: Math.max(waits.dash - 1, 0),
+    parry: Math.max(waits.parry - 1, 0),
+  };
+}
+
+function nextAction(action: Action): Action {
+  if (action.kind === "free") {
+    return action;
+  }
+
+  const next = { ...action, steps: action.steps + 1 };
+
+  return isPast(next, secondsOf(next)) ? FREE : next;
+}
+
+function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): Player {
+  const started = startMove(player, command, foes);
+
+  // Whoever goes on striking keeps the pace of the combo, and walks inside its steps.
+  const isStriking = player.action.kind === "swing" && command.wants.includes("swing");
+  const isLeaving =
+    started === player &&
+    !isStriking &&
+    walkHeading(command) !== null &&
+    canWalkAway(player.action);
+
+  return isLeaving ? { ...player, action: FREE } : started;
+}
+
+/** One step of 1/60 of a second of somebody's life. The command must be clean. */
+export function stepPlayer(player: Player, command: Command, foes: readonly Foe[]): Player {
+  const started = startOrLeave(player, command, foes);
+  const { heading, speed } = intentOf(started, command, foes);
+  const meters = speed * STEP_SECONDS;
+  const ahead = moveBody(player, { x: Math.sin(heading) * meters, z: Math.cos(heading) * meters });
+  const { x, z } = goesThroughFoes(started.action)
+    ? ahead
+    : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
+
+  // A wall takes the speed away. Being pushed out of a corner is not running, and gives none.
+  const moved = Math.min(Math.hypot(x - player.x, z - player.z) * STEPS_PER_SECOND, speed);
+
+  return {
+    ...started,
+    x,
+    z,
+    heading,
+    speed: moved < STILL_METERS_PER_SECOND ? 0 : moved,
+    action: nextAction(started.action),
+    waits: countDown(started.waits),
+    combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
+    health: recoverHealth(started),
+    safeSteps: Math.max(started.safeSteps - 1, 0),
+    breathlessSteps: Math.max(started.breathlessSteps - 1, 0),
+  };
+}

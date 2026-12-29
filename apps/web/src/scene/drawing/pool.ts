@@ -1,0 +1,42 @@
+import type { Group, Object3D } from "three";
+
+/** Something drawn only from the state of the match. */
+interface Drawing {
+  object: Object3D;
+}
+
+/** Keeps one drawing for each thing that exists now, and uses again the ones that are free. */
+export class Pool<Kind extends Drawing> {
+  private readonly parent: Group;
+  private readonly create: () => Kind;
+  private readonly drawings: Kind[] = [];
+
+  constructor(parent: Group, create: () => Kind) {
+    this.parent = parent;
+    this.create = create;
+    this.add(); // the first one exists from the start, so its paint is ready before the first use
+  }
+
+  show<Item>(items: readonly Item[], draw: (drawing: Kind, item: Item) => void): void {
+    while (this.drawings.length < items.length) {
+      this.add();
+    }
+
+    for (const [index, drawing] of this.drawings.entries()) {
+      const item = items[index];
+
+      drawing.object.visible = item !== undefined;
+
+      if (item !== undefined) {
+        draw(drawing, item);
+      }
+    }
+  }
+
+  private add(): void {
+    const drawing = this.create();
+
+    this.drawings.push(drawing);
+    this.parent.add(drawing.object);
+  }
+}

@@ -1,0 +1,123 @@
+import { approach, DODGE, RUN_METERS_PER_SECOND } from "@nelcota/game";
+import {
+  type AnimationAction,
+  type AnimationClip,
+  AnimationMixer,
+  MathUtils,
+  type Object3D,
+} from "three";
+
+import { moveOf, MOVES, type PlayedMove } from "./moves";
+import type { Pose } from "./pose";
+import { Settle } from "./settle";
+
+const STEADY = ["idle", "guard", "run"] as const;
+
+type Steady = (typeof STEADY)[number];
+
+/** Speed at which the feet of the running animation do not slide. */
+const RUN_ANIMATION_SPEED = 7.6;
+
+/** Faster than this the body only runs. */
+const RUN_ALONE = RUN_METERS_PER_SECOND * 0.6;
+
+const STILL_SPEED = 0.1;
+
+/** Standing for this long, she lowers the guard. */
+const RELAX_SECONDS = 5;
+
+const CHANGE_PER_SECOND = 9;
+
+/** How fast the old pose leaves: quickly into a move, which has to be seen at once, and softly out. */
+const SETTLE_INTO_MOVE = 32;
+const SETTLE_OUT_OF_MOVE = 15;
+
+/** Two readings of the same moment may differ by this much. */
+const SAME_MOMENT = 0.02;
+
+function sharesOf(speed: number, stillSeconds: number): Record<Steady, number> {
+  const run = MathUtils.smoothstep(speed, 0, RUN_ALONE);
+  const idle = MathUtils.smoothstep(stillSeconds, RELAX_SECONDS, RELAX_SECONDS + 1) * (1 - run);
+
+  return { idle, guard: 1 - run - idle, run };
+}
+
+/** Moves a body: the feet at the pace of the ground, and each move at the moment of its action. */
+export class Gait {
+  private readonly mixer: AnimationMixer;
+  private readonly settle: Settle;
+  private readonly actions: ReadonlyMap<string, AnimationAction>;
+  private readonly shares: Record<Steady, number> = { idle: 1, guard: 0, run: 0 };
+  private last: PlayedMove | null = null;
+  private stillSeconds = RELAX_SECONDS + 1;
+
+  constructor(body: Object3D, clips: readonly AnimationClip[]) {
+    this.mixer = new AnimationMixer(body);
+    this.settle = new Settle(body, clips);
+    this.actions = new Map(
+      clips.map((clip) => [clip.name, this.mixer.clipAction(clip).setEffectiveWeight(0).play()]),
+    );
+
+    for (const move of MOVES) {
+      this.actionOf(move).paused = true; // the match says at which moment each move is
+    }
+  }
+
+  update(pose: Pose, seconds: number): void {
+    const played = moveOf(pose);
+    const isChange =
+      played?.move !== this.last?.move ||
+      (played?.seconds ?? 0) < (this.last?.seconds ?? 0) - SAME_MOMENT;
+
+    this.settle.animate(() => {
+      this.steady(pose, played === null, seconds);
+      this.play(played);
+      this.mixer.update(seconds);
+    }, isChange);
+    this.settle.settle(played === null ? SETTLE_OUT_OF_MOVE : SETTLE_INTO_MOVE, seconds);
+    this.last = played;
+  }
+
+  private actionOf(name: string): AnimationAction {
+    const action = this.actions.get(name);
+
+    if (action === undefined) {
+      throw new Error(`The model of the character has no "${name}" animation.`);
+    }
+
+    return action;
+  }
+
+  private play(played: PlayedMove | null): void {
+    for (const move of MOVES) {
+      this.actionOf(move).weight = Number(played?.move === move);
+    }
+
+    if (played === null) {
+      return;
+    }
+
+    const action = this.actionOf(played.move);
+    const { duration } = action.getClip();
+    const pace = played.move === "dodge" ? duration / DODGE.seconds : 1;
+
+    action.time = Math.min(played.seconds * pace, duration);
+  }
+
+  private steady({ speed }: Pose, isFree: boolean, seconds: number): void {
+    const isStill = isFree && speed < STILL_SPEED;
+
+    this.stillSeconds = isStill ? this.stillSeconds + seconds : 0;
+
+    const wanted = sharesOf(speed, this.stillSeconds);
+    // Out of sight it changes at once, so a move ends in the right one.
+    const change = isFree ? approach(CHANGE_PER_SECOND, seconds) : 1;
+
+    for (const name of STEADY) {
+      this.shares[name] += (wanted[name] - this.shares[name]) * change;
+      this.actionOf(name).weight = isFree ? this.shares[name] : 0;
+    }
+
+    this.actionOf("run").timeScale = speed / RUN_ANIMATION_SPEED;
+  }
+}

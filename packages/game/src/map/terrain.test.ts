@@ -1,0 +1,85 @@
+import { describe, expect, test } from "bun:test";
+
+import { spacedPoints } from "../geometry/curve";
+import type { GroundPoint } from "../geometry/shapes";
+import { BANDSTAND, LANDMARKS } from "./landmarks";
+import { MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
+import { distanceToDeck, heightAt, terrainAt } from "./terrain";
+import { TRAILS } from "./trails";
+import { BOARDWALK, PIER } from "./waters";
+
+/** The bridge, the boardwalk and the pier, where people walk over the water. */
+function hasWoodUnderTheFeet(step: GroundPoint): boolean {
+  const isOnBridge = LANDMARKS.bridge.places.some(
+    ({ x, z }) => Math.hypot(step.x - x, step.z - z) < 3.7,
+  );
+
+  return isOnBridge || distanceToDeck(BOARDWALK, step) < 0 || distanceToDeck(PIER, step) < 0;
+}
+
+/** How many trails somebody crosses when walking around a place. */
+function waysOutOf(place: GroundPoint, radius: number): number {
+  const around = Array.from({ length: 360 }, (_, degree) => {
+    const angle = (degree * Math.PI) / 180;
+
+    return terrainAt(place.x + Math.cos(angle) * radius, place.z + Math.sin(angle) * radius);
+  });
+
+  return around.filter(({ path }, index) => path < 0 && (around.at(index - 1)?.path ?? 0) >= 0)
+    .length;
+}
+
+const steps = TRAILS.flatMap(({ points }) => spacedPoints(points, 0.3));
+
+describe("terrain", () => {
+  test("keeps the middle of every trail free of grass", () => {
+    const covered = steps.filter(({ x, z }) => terrainAt(x, z).path >= 0);
+
+    expect(covered).toEqual([]);
+  });
+
+  test("never sends a trail into the water without wood under the feet", () => {
+    const wet = steps
+      .filter(({ x, z }) => terrainAt(x, z).water < 0)
+      .filter((step) => !hasWoodUnderTheFeet(step));
+
+    expect(wet).toEqual([]);
+  });
+
+  test("gives every place at least two ways out", () => {
+    expect(waysOutOf(PLACES.marsh, 7)).toBeGreaterThanOrEqual(2);
+    expect(waysOutOf(PLACES.quarry, 11)).toBeGreaterThanOrEqual(2);
+    expect(waysOutOf(BANDSTAND, 8.5)).toBeGreaterThanOrEqual(2);
+    expect(waysOutOf(STONE_CIRCLE, STONE_CIRCLE.radiusX + 1.5)).toBe(3);
+  });
+
+  test("keeps the floor of the last fight dry and flat", () => {
+    for (let angle = 0; angle < Math.PI * 2; angle += 0.1) {
+      const edge = terrainAt(
+        STONE_CIRCLE.x + Math.cos(angle) * STONE_CIRCLE.radiusX,
+        STONE_CIRCLE.z + Math.sin(angle) * STONE_CIRCLE.radiusZ,
+      );
+
+      expect(edge.water).toBeGreaterThan(0.5);
+      expect(heightAt(edge)).toBeCloseTo(0);
+    }
+  });
+
+  test("has the mud of the marsh, the dust of the quarry and common earth between them", () => {
+    expect(terrainAt(MARSH.x, MARSH.z).soil).toBeCloseTo(1);
+    expect(terrainAt(QUARRY.x, QUARRY.z).soil).toBeCloseTo(-1);
+    expect(terrainAt(PLACES.ranch.x, PLACES.ranch.z).soil).toBeCloseTo(0);
+  });
+
+  test("is lower inside the water, and shallow in the marsh", () => {
+    expect(heightAt({ water: 1, soil: 0 })).toBeCloseTo(0);
+    expect(heightAt({ water: -2, soil: 0 })).toBeLessThan(-0.5);
+    expect(heightAt({ water: -2, soil: 1 })).toBeGreaterThan(-0.4);
+  });
+
+  test("keeps every place inside the map", () => {
+    for (const { x, z } of Object.values(PLACES)) {
+      expect(Math.hypot(x, z)).toBeLessThan(MAP_RADIUS);
+    }
+  });
+});

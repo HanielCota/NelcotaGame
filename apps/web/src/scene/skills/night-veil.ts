@@ -1,0 +1,77 @@
+import { FALLING_SWORD, SKY_SWORD, smoothstep as stepOf } from "@nelcota/game";
+import { Mesh, PlaneGeometry, Vector3 } from "three";
+import {
+  cameraProjectionMatrix,
+  cameraViewMatrix,
+  mix,
+  positionGeometry,
+  screenSize,
+  smoothstep,
+  uniform,
+  vec2,
+  vec4,
+} from "three/tsl";
+
+import type { Pose } from "../characters/pose";
+import { DRAW_ORDER } from "../drawing/draw-order";
+import { createGlowPaint } from "../drawing/paint/brush";
+import type { ShownSword } from "./sky-sword";
+
+const DARKEN_SECONDS = 0.32;
+const CLEAR_SECONDS = 0.8;
+
+/** Around the body the day never leaves, in shares of half the height of the window. */
+const LIGHT_RADIUS = 0.42;
+
+export interface NightVeil {
+  object: Mesh;
+  show: (pose: Pose, swords: readonly ShownSword[]) => void;
+}
+
+function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword[]): number {
+  const [sword] = swords;
+
+  if (sword !== undefined) {
+    const { landsAt } = FALLING_SWORD;
+
+    return 1 - stepOf(sword.seconds, landsAt, landsAt + CLEAR_SECONDS);
+  }
+
+  const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + 0.02;
+
+  return isWaiting ? stepOf(actionSeconds, 0, DARKEN_SECONDS) : 0;
+}
+
+/** The day turns into night over everything but the body, so the light of the sword stands out. */
+export function createNightVeil(): NightVeil {
+  const amount = uniform(0);
+  const body = uniform(new Vector3());
+  const corner = positionGeometry.xy;
+  const wide = vec2(screenSize.x.div(screenSize.y), 1);
+  const onScreen = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(body, 1));
+  const away = corner.sub(onScreen.xy.div(onScreen.w)).mul(wide).length().div(LIGHT_RADIUS);
+  const night = mix(0.5, 0.72, smoothstep(0.4, 1.3, corner.length()));
+
+  const object = new Mesh(
+    new PlaneGeometry(2, 2),
+    createGlowPaint({
+      depthTest: false,
+      color: "#14204a",
+      opacityNode: night.mul(mix(0.35, 1, smoothstep(0.25, 1.2, away))).mul(amount),
+    }),
+  );
+
+  // It covers the window, and not a place of the world.
+  object.material.vertexNode = vec4(corner, 0, 1);
+  object.frustumCulled = false;
+  object.renderOrder = DRAW_ORDER.night;
+
+  return {
+    object,
+    show(pose, swords) {
+      amount.value = darknessOf(pose, swords);
+      body.value.set(pose.x, 1, pose.z);
+      object.visible = amount.value > 0;
+    },
+  };
+}

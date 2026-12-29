@@ -1,0 +1,71 @@
+import type { AimedSkill, Want } from "@nelcota/game";
+
+import { listenToGamepad } from "./gamepad";
+import { listenToKeys } from "./keys";
+import { listenToMouse, type MouseSpot } from "./mouse";
+import { listenToMouseButtons } from "./mouse-buttons";
+import { Presses } from "./presses";
+import { listenToStick } from "./stick";
+import { listenToButtons } from "./touch-buttons";
+import { lengthOf, STOPPED, type Walk } from "./walk";
+import { listenToZoom } from "./zoom";
+
+/** The parts of the page that a person touches to play. */
+export interface ControlParts {
+  /** The whole game, which receives the mouse and the fingers. */
+  box: HTMLElement;
+  /** The drawing of the stick. */
+  stick: HTMLElement;
+  buttons: Record<Want, HTMLElement>;
+}
+
+/** What the person wants, whatever they hold: keys, mouse, fingers or a gamepad. */
+export interface Controls {
+  readWalk: () => Walk;
+  /** Everything that was asked for since the last time. The attack repeats while it is held. */
+  takeWants: () => Want[];
+  /** The skill that is held but not used yet, or whose button is under the mouse. */
+  readAimedSkill: () => AimedSkill | null;
+  /** Where the mouse aims, in pixels of the window. Null when nothing aims. */
+  readAim: () => MouseSpot | null;
+  /** How far the camera should go since the last time: more than 0 is away. */
+  takeZoom: () => number;
+}
+
+export function listenToControls({ box, stick, buttons }: ControlParts): Controls {
+  const presses = new Presses();
+  const readMouse = listenToMouse(box);
+  let isMouseAiming = true;
+
+  function dropAim(): void {
+    isMouseAiming = false;
+  }
+
+  for (const kind of ["pointermove", "pointerdown"] as const) {
+    box.addEventListener(kind, () => {
+      isMouseAiming = true;
+    });
+  }
+
+  listenToMouseButtons(box, presses);
+  listenToButtons(buttons, presses, dropAim);
+
+  const readers = [
+    listenToKeys(presses, dropAim),
+    listenToStick(box, stick),
+    listenToGamepad(presses, dropAim),
+  ];
+
+  return {
+    readWalk() {
+      const walks = readers.map((read) => read());
+
+      // Who holds two things at once walks with the strongest one.
+      return walks.reduce((best, walk) => (lengthOf(walk) > lengthOf(best) ? walk : best), STOPPED);
+    },
+    takeWants: () => presses.take(),
+    readAimedSkill: () => presses.readAimedSkill(),
+    readAim: () => (isMouseAiming ? readMouse() : null),
+    takeZoom: listenToZoom(box),
+  };
+}

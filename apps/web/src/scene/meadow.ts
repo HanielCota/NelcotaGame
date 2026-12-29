@@ -1,0 +1,53 @@
+import { Group } from "three";
+import { positionWorld } from "three/tsl";
+
+import { createDriftingLeaves, createFireflies } from "./effects/drifting";
+import { createFire } from "./effects/fire";
+import { createSmoke } from "./effects/smoke";
+import { createBushes } from "./plants/bushes";
+import { createCattails } from "./plants/cattails";
+import { createFallenLeaves } from "./plants/fallen-leaves";
+import { createFlowers } from "./plants/flowers";
+import { createGrass } from "./plants/grass";
+import { createLilies } from "./plants/lilies";
+import { createSunflowers } from "./plants/sunflowers";
+import { createDecks } from "./props/decks";
+import { createFences } from "./props/fence";
+import { createFurniture } from "./props/furniture";
+import { createPartyFlags } from "./props/party-flags";
+import { createPaving } from "./stones/paving";
+import { createPebbles } from "./stones/pebbles";
+import { createGround } from "./terrain/ground";
+import { paintGround } from "./terrain/ground-color";
+import { readTerrain } from "./terrain/terrain-mask";
+import { tilesOfGround } from "./terrain/tiles";
+import { createBuritis } from "./trees/buriti";
+import { createCashewTrees } from "./trees/cashew-tree";
+import { createCrownPainter } from "./trees/crown";
+import { createForest } from "./trees/forest";
+import { createKingTree } from "./trees/king-tree";
+import { createWater } from "./water/water";
+
+/** Everything of the Campina do Orvalho that is there before the players arrive. */
+export async function createMeadow(): Promise<Group> {
+  const paintCrown = createCrownPainter();
+  const terrain = readTerrain();
+  const tiles = tilesOfGround();
+  const models = await Promise.all([
+    createWater(tiles, terrain),
+    createFurniture(),
+    createCashewTrees(paintCrown),
+    createKingTree(paintCrown),
+  ]);
+
+  const paint = paintGround(terrain.terrainOf(positionWorld.xz));
+  const meadow = new Group();
+
+  meadow.add(createGround(tiles, paint.ground), createPaving(), createPebbles());
+  meadow.add(createGrass(paint.meadow), createFlowers(), createSunflowers(), createFallenLeaves());
+  meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
+  meadow.add(createDecks(), createFences(), createPartyFlags(), ...models);
+  meadow.add(createFire(), ...createSmoke(), createDriftingLeaves(), createFireflies());
+
+  return meadow;
+}

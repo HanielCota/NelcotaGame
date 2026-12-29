@@ -1,0 +1,128 @@
+import { disc, type GroundArea, type GroundLine, pointsOf } from "../geometry/shapes";
+
+/** Wide enough for a group side by side. */
+const MAIN_HALF_WIDTH = 1.7;
+const SIDE_HALF_WIDTH = 1.15;
+
+/**
+ * One trail goes from the ranch to the stone circle, and the others open from it like branches. The
+ * narrow ones join their ends, so every place has two ways out and a group is never cornered.
+ */
+export const TRAILS: GroundLine[] = [
+  // From the ranch to the stone circle.
+  {
+    halfWidth: MAIN_HALF_WIDTH,
+    points: pointsOf([
+      [0, 39],
+      [1, 30],
+      [5.5, 22],
+      [3.5, 13],
+      [-3, 5],
+      [-2, -5],
+      [2.5, -15],
+      [0.6, -21.5],
+      [0, -27],
+    ]),
+  },
+  // To the pier of the lagoon.
+  {
+    halfWidth: MAIN_HALF_WIDTH,
+    points: pointsOf([
+      [-3, 5],
+      [-10, 3.5],
+      [-17.6, 6.2],
+    ]),
+  },
+  // To the marsh.
+  {
+    halfWidth: MAIN_HALF_WIDTH,
+    points: pointsOf([
+      [-10, 3.5],
+      [-15, -6],
+      [-21, -15],
+      [-26, -22],
+    ]),
+  },
+  // To the quarry.
+  {
+    halfWidth: MAIN_HALF_WIDTH,
+    points: pointsOf([
+      [-2, -5],
+      [8, -7.5],
+      [17, -5],
+      [25, -9],
+      [32, -12],
+    ]),
+  },
+  // From the marsh to the west side of the stone circle.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [-26, -22],
+      [-27.5, -28],
+      [-23.5, -34],
+      [-17, -37.2],
+      [-11.5, -37.5],
+    ]),
+  },
+  // From the quarry to the east side of the stone circle.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [21, -8],
+      [18.6, -14],
+      [20.6, -22],
+      [20, -30],
+      [16, -35.5],
+      [11.5, -37],
+    ]),
+  },
+  // From the quarry to the bandstand and back to the main trail.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [28, -5],
+      [28.5, 3],
+      [26, 10],
+      [20.5, 16.5],
+      [13, 20.6],
+      [5.2, 21.5],
+    ]),
+  },
+  // Along the shore, from the pier to the ranch.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [-15.5, 5.2],
+      [-16.2, 11],
+      [-18.6, 18],
+      [-20.6, 25],
+      [-18.6, 33.5],
+      [-12, 38.6],
+      [-3, 38.6],
+    ]),
+  },
+  // Around the far side of the lagoon, by the watermill.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [-27.5, -28],
+      [-36, -24.5],
+      [-43, -14.5],
+      [-46.8, -3],
+      [-47.6, 9],
+      [-44.5, 20.5],
+      [-33, 23.5],
+      [-19.8, 22.5],
+    ]),
+  },
+];
+
+/** Round pieces of bare ground, joined to the trails. */
+export const CLEARINGS: GroundArea[] = [
+  { x: 0.6, z: 37.6, radiusX: 8, radiusZ: 4.8 },
+  { x: 28.6, z: -11, radiusX: 9.8, radiusZ: 8.2 },
+  { x: -25.6, z: -22.6, radiusX: 3.6, radiusZ: 3 },
+  { x: 20.5, z: 13, radiusX: 6.8, radiusZ: 6.4 },
+  disc(-46.6, 3, 2.6),
+];

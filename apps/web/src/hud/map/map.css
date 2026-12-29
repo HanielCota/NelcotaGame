@@ -1,0 +1,131 @@
+/* The surroundings, the name of the place and where to travel. */
+
+#map {
+  --size: 148px;
+
+  position: absolute;
+  top: max(var(--edge), env(safe-area-inset-top));
+  right: max(var(--edge), env(safe-area-inset-right));
+  display: grid;
+  justify-items: center;
+  width: var(--size);
+}
+
+#map .ring {
+  width: var(--size);
+  height: var(--size);
+}
+
+/* The plate of the place hangs from the frame of the map. */
+#map button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: -20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Smaller than what the finger can touch. */
+#map button::before {
+  content: "";
+  position: absolute;
+  inset: 5px -12px;
+  z-index: -1;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+#map button:hover::before,
+#map button:has(+ :popover-open)::before {
+  background: var(--light);
+}
+
+#map button svg {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+#places {
+  position: fixed;
+  inset: calc(max(var(--edge), env(safe-area-inset-top)) + 178px)
+    max(var(--edge), env(safe-area-inset-right)) auto auto;
+  width: 200px;
+  max-height: calc(100dvh - 210px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+#places h2 {
+  margin: 0 8px 4px;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+#places a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#places a:hover {
+  background: var(--paper-shade);
+}
+
+#places a:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -3px;
+}
+
+@media (max-width: 640px), (max-height: 480px) {
+  #map {
+    --size: 104px;
+  }
+
+  #places {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 134px);
+    max-height: calc(100dvh - 160px);
+  }
+}
+
+/* A phone held sideways shows the whole list without scrolling. */
+@media (max-height: 480px) {
+  #places {
+    width: 320px;
+  }
+
+  #places:popover-open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #places h2 {
+    grid-column: 1 / -1;
+  }
+}

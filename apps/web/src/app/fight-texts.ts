@@ -1,0 +1,55 @@
+import { floorHeightAt, type GroundPoint, type MatchEvent } from "@nelcota/game";
+
+import { createFloatingTexts, type ScreenPoint } from "../hud/floating-texts";
+import type { GameCamera } from "../scene/view/camera";
+import { placeOnScreen } from "../scene/view/place-on-screen";
+
+const HEAD_METERS = 2;
+const STRONG_DAMAGE = 28;
+
+const DEFLECTED = "Defendeu!";
+const PERFECT = "Perfeito!";
+const SKY_SWORD_READY = "Espada do Céu pronta!";
+
+/** Writes over the world what the person of this page did: the damage, the wounds and the guards. */
+export function createFightTexts(
+  layer: HTMLElement,
+  { lens }: GameCamera,
+  me: string,
+): (events: readonly MatchEvent[], player: GroundPoint) => void {
+  const texts = createFloatingTexts(layer);
+
+  function overHead({ x, z }: GroundPoint): ScreenPoint {
+    return placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z }, layer);
+  }
+
+  return (events, player) => {
+    const here = { x: player.x, z: player.z };
+
+    for (const event of events) {
+      if (!("who" in event) || event.who !== me) {
+        continue;
+      }
+
+      if (event.kind === "hit") {
+        const look = event.damage >= STRONG_DAMAGE ? "strong-damage" : "damage";
+
+        texts.add(String(Math.round(event.damage)), look, () => overHead(event));
+      }
+
+      if (event.kind === "hurt") {
+        texts.add(`−${Math.round(event.damage)}`, "wound", () => overHead(event));
+      }
+
+      if (event.kind === "deflected") {
+        texts.add(event.isPerfect ? PERFECT : DEFLECTED, "praise", () => overHead(here));
+      }
+
+      if (event.kind === "powerFull") {
+        texts.add(SKY_SWORD_READY, "praise", () => overHead(here));
+      }
+    }
+
+    texts.show();
+  };
+}

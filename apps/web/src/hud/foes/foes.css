@@ -1,0 +1,102 @@
+/* The health of the enemies: over each one that is wounded, and in the frame of who is being fought. */
+
+#foe-bars {
+  position: absolute;
+  inset: 0;
+}
+
+#foe-bars > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 14px;
+  box-sizing: border-box;
+  margin: -14px 0 0 -32px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 7px;
+  background: var(--wood);
+}
+
+#foe-bars .left,
+#foe-bars .lost {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+#foe-bars .left {
+  background: linear-gradient(#ee7c62 40%, #c23f2c 40%);
+}
+
+#foe-bars .lost {
+  background: var(--paper);
+  transition: transform 260ms ease-in 200ms;
+}
+
+/* The same shape of the frame of who plays, looking to the other side. */
+#target {
+  position: absolute;
+  top: max(var(--edge), env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  grid-template-columns: 220px 72px;
+  grid-template-rows: 1fr auto;
+  translate: -50%;
+}
+
+#target .ring {
+  z-index: 1;
+  grid-row: 1 / -1;
+  grid-column: 2;
+  width: 72px;
+  height: 72px;
+}
+
+#target .title {
+  align-self: end;
+  grid-row: 1;
+  padding-right: 10px;
+  text-align: right;
+}
+
+#target .meter {
+  --fill: #c23f2c;
+  --glow: #ee7c62;
+
+  grid-row: 2;
+  margin: 0 -14px 12px 0;
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+}
+
+#target .meter :is(.left, .lost, .number) {
+  right: 12px;
+}
+
+/* Without room in the middle, it goes under who plays. */
+@media (max-width: 960px) {
+  #target {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 100px);
+    left: max(var(--edge), env(safe-area-inset-left));
+    grid-template-columns: 132px 56px;
+    translate: none;
+  }
+
+  #target .ring {
+    width: 56px;
+    height: 56px;
+  }
+
+  #target .meter {
+    margin-bottom: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #foe-bars .lost {
+    transition: none;
+  }
+}

@@ -1,0 +1,109 @@
+import {
+  ENEMIES,
+  type EnemyKind,
+  floorHeightAt,
+  type GroundPoint,
+  landingsOf,
+  PARRY,
+  warningSeconds,
+} from "@nelcota/game";
+import { Group } from "three";
+
+import { Pool } from "../drawing/pool";
+import { createDangerMark, type DangerMark, MARK_HEIGHT } from "../training/danger-mark";
+import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
+import type { ShownEnemy } from "./stance";
+import { createNutMaker, isThrowing, type ThrownNut } from "./thrown-nut";
+
+/** Farther than this from who plays, the camera never sees anybody. */
+const SEEN_METERS = 30;
+
+export interface Enemies {
+  object: Group;
+  show: (enemies: readonly ShownEnemy[], player: GroundPoint, seconds: number) => void;
+  /** Answers a blow, if this is the name of an enemy that is on the screen. */
+  hit: (id: string) => void;
+}
+
+/** One place that the attack of an enemy is about to touch. */
+interface Landing extends GroundPoint {
+  enemy: ShownEnemy;
+}
+
+function landingsBy(enemy: ShownEnemy): Landing[] {
+  const { action, kind } = enemy;
+
+  if (action.kind !== "windup" && action.kind !== "attack") {
+    return [];
+  }
+
+  return landingsOf(kind, action.target).map(({ x, z }) => ({ x, z, enemy }));
+}
+
+/** Seconds from the start of the warning, and how long until the blow lands. */
+function warningOf(enemy: ShownEnemy): { passed: number; all: number } {
+  const warning = warningSeconds(enemy);
+  const before = enemy.action.kind === "attack" ? warning : 0;
+
+  return {
+    passed: before + enemy.actionSeconds,
+    all: warning + ENEMIES[enemy.kind].flightSeconds,
+  };
+}
+
+function showMark(mark: DangerMark, { enemy, x, z }: Landing): void {
+  const { passed, all } = warningOf(enemy);
+
+  mark.object.position.set(x, floorHeightAt({ x, z }) + MARK_HEIGHT, z);
+  mark.object.scale.setScalar(ENEMIES[enemy.kind].blastRadius);
+  mark.show(passed / all, all - passed < PARRY.windowSeconds);
+}
+
+/** The living cashews: in the trees, on the ground and in the air. */
+export async function createEnemies(): Promise<Enemies> {
+  const create = await loadEnemyFigures();
+  const object = new Group();
+  const figures: Record<EnemyKind, Pool<EnemyFigure>> = {
+    cashew: new Pool(object, () => create("cashew")),
+    greenNut: new Pool(object, () => create("greenNut")),
+    stoneCashew: new Pool(object, () => create("stoneCashew")),
+    mudCashew: new Pool(object, () => create("mudCashew")),
+    goldCashew: new Pool(object, () => create("goldCashew")),
+    queenNut: new Pool(object, () => create("queenNut")),
+  };
+  const marks = new Pool<DangerMark>(object, () => createDangerMark(1));
+  const nuts = new Pool<ThrownNut>(object, createNutMaker());
+  const drawn = new Map<string, EnemyFigure>();
+  let time = 0;
+
+  return {
+    object,
+    show(enemies, player, seconds) {
+      const seen = enemies.filter(
+        ({ x, z, action }) =>
+          action.kind !== "gone" && Math.hypot(x - player.x, z - player.z) < SEEN_METERS,
+      );
+
+      time += seconds;
+      drawn.clear();
+
+      for (const [kind, pool] of Object.entries(figures)) {
+        pool.show(
+          seen.filter((enemy) => enemy.kind === kind),
+          (figure, enemy) => {
+            drawn.set(enemy.id, figure);
+            figure.show(enemy, time, seconds);
+          },
+        );
+      }
+
+      marks.show(seen.flatMap(landingsBy), showMark);
+      nuts.show(seen.filter(isThrowing).flatMap(landingsBy), (nut, { enemy, x, z }) => {
+        nut.show(enemy, { x, z });
+      });
+    },
+    hit(id) {
+      drawn.get(id)?.hit();
+    },
+  };
+}

@@ -1,0 +1,89 @@
+import { currentAt, terrainAt, type TerrainPoint } from "@nelcota/game";
+import {
+  ClampToEdgeWrapping,
+  DataTexture,
+  DataUtils,
+  HalfFloatType,
+  LinearFilter,
+  RGBAFormat,
+} from "three";
+import { texture } from "three/tsl";
+import type { Node } from "three/webgpu";
+
+import { metersToShore } from "../water/water-level";
+import { GROUND_HALF_SIZE } from "./tiles";
+
+const GROUND_METERS = GROUND_HALF_SIZE * 2;
+const POINTS_PER_METER = 4;
+const SIDE = GROUND_METERS * POINTS_PER_METER;
+
+/** The same answers as terrainAt, inside a material. */
+export type TerrainHere = Record<keyof TerrainPoint, Node<"float">>;
+
+/** What the water needs to know about one point of it, inside a material. */
+export interface WaterHere {
+  /** Meters to where the surface touches the bank. Negative under water. */
+  shore: Node<"float">;
+  current: Node<"vec2">;
+}
+
+/** The map, ready to be asked about any point (x, z) inside a material. */
+export interface TerrainMask {
+  terrainOf: (place: Node<"vec2">) => TerrainHere;
+  waterOf: (place: Node<"vec2">) => WaterHere;
+}
+
+function createMask(points: Uint16Array<ArrayBuffer>): DataTexture {
+  const mask = new DataTexture(points, SIDE, SIDE, RGBAFormat, HalfFloatType);
+
+  mask.minFilter = LinearFilter;
+  mask.magFilter = LinearFilter;
+  mask.wrapS = ClampToEdgeWrapping;
+  mask.wrapT = ClampToEdgeWrapping;
+  mask.needsUpdate = true;
+
+  return mask;
+}
+
+function writePoint(points: Uint16Array, first: number, values: number[]): void {
+  values.forEach((value, channel) => {
+    points[first + channel] = DataUtils.toHalfFloat(value);
+  });
+}
+
+/** Writes what there is in each point of the ground, so the graphics card can read it. */
+export function readTerrain(): TerrainMask {
+  const land = new Uint16Array(SIDE * SIDE * 4);
+  const water = new Uint16Array(SIDE * SIDE * 4);
+
+  for (let row = 0; row < SIDE; row += 1) {
+    const z = (row + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
+
+    for (let column = 0; column < SIDE; column += 1) {
+      const x = (column + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
+      const here = terrainAt(x, z);
+      const current = currentAt(x, z);
+      const first = (row * SIDE + column) * 4;
+
+      writePoint(land, first, [here.path, here.water, here.gold, here.soil]);
+      writePoint(water, first, [metersToShore(here), current.x, current.z]);
+    }
+  }
+
+  const landMask = createMask(land);
+  const waterMask = createMask(water);
+  const toMask = (place: Node<"vec2">): Node<"vec2"> => place.div(GROUND_METERS).add(0.5);
+
+  return {
+    terrainOf(place) {
+      const here = texture(landMask, toMask(place));
+
+      return { path: here.r, water: here.g, gold: here.b, soil: here.a };
+    },
+    waterOf(place) {
+      const here = texture(waterMask, toMask(place));
+
+      return { shore: here.r, current: here.gb };
+    },
+  };
+}

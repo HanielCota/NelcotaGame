@@ -1,0 +1,281 @@
+import type { Foe } from "../combat/foe";
+import { clamp } from "../geometry/blend";
+import { type GroundPoint, pointAhead } from "../geometry/shapes";
+import { STEP_SECONDS } from "../time";
+
+/** The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. */
+type FruitKind = "cashew" | "greenNut";
+
+/**
+ * Each mini boss guards one place, awake, and has its own way to fight: the stone one falls like a
+ * rock, the muddy one leaps three times in a row, the golden one leaps from very far, and the queen
+ * makes nuts rain.
+ */
+export type MiniBossKind = "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut";
+
+export type EnemyKind = FruitKind | MiniBossKind;
+
+export interface EnemyTraits {
+  readonly health: number;
+  readonly radius: number;
+  /** Meters per second. */
+  readonly speed: number;
+  /** Notices people from here, in meters. */
+  readonly sight: number;
+  /** Attacks from here. */
+  readonly range: number;
+  /** Backs away from who is closer than this. */
+  readonly comfort: number;
+  /** The mark on the ground warns for this long before the attack leaves. */
+  readonly windupSeconds: number;
+  readonly flightSeconds: number;
+  readonly blastRadius: number;
+  readonly damage: number;
+  readonly restSeconds: number;
+  /** Goes with its own attack, this high. Who throws something stays on the ground. */
+  readonly leapMeters: number;
+  /** Attacks in a row, each with its own warning, before it rests. */
+  readonly attacks: number;
+  /** Nuts that fall around the target together with the one that falls on it. */
+  readonly nutsAround: number;
+  /** After it is defeated, another one takes this long to come. */
+  readonly returnSeconds: number;
+  /** Stands still under the blows and the wind, and gets angry with half of its health. */
+  readonly isMiniBoss: boolean;
+}
+
+/** What the fruits of the trees have in common. */
+const FRUIT = { attacks: 1, nutsAround: 0, returnSeconds: 45, isMiniBoss: false } as const;
+
+/** What the mini bosses have in common. The short sight lets a group choose when to fight. */
+const MINI_BOSS = {
+  sight: 8,
+  comfort: 0,
+  attacks: 1,
+  nutsAround: 0,
+  returnSeconds: 180,
+  isMiniBoss: true,
+} as const;
+
+export const ENEMIES = {
+  cashew: {
+    ...FRUIT,
+    health: 75,
+    radius: 0.5,
+    speed: 3,
+    sight: 9,
+    range: 4.2,
+    comfort: 0,
+    windupSeconds: 0.55,
+    flightSeconds: 0.45,
+    blastRadius: 1.25,
+    damage: 18,
+    restSeconds: 1.1,
+    leapMeters: 1.9,
+  },
+  greenNut: {
+    ...FRUIT,
+    health: 50,
+    radius: 0.42,
+    speed: 2.6,
+    sight: 12,
+    range: 8.5,
+    comfort: 4,
+    windupSeconds: 0.6,
+    flightSeconds: 0.75,
+    blastRadius: 1.1,
+    damage: 15,
+    restSeconds: 1.5,
+    leapMeters: 0,
+  },
+  stoneCashew: {
+    ...MINI_BOSS,
+    health: 420,
+    radius: 1.15,
+    speed: 2.2,
+    range: 6,
+    windupSeconds: 0.95,
+    flightSeconds: 0.6,
+    blastRadius: 2.9,
+    damage: 32,
+    restSeconds: 1.5,
+    leapMeters: 3,
+  },
+  mudCashew: {
+    ...MINI_BOSS,
+    health: 340,
+    radius: 0.95,
+    speed: 3.4,
+    range: 5,
+    windupSeconds: 0.55,
+    flightSeconds: 0.42,
+    blastRadius: 1.8,
+    damage: 22,
+    restSeconds: 1.8,
+    leapMeters: 1.8,
+    attacks: 3,
+  },
+  goldCashew: {
+    ...MINI_BOSS,
+    health: 380,
+    radius: 1,
+    speed: 3,
+    range: 10,
+    windupSeconds: 0.75,
+    flightSeconds: 0.7,
+    blastRadius: 2.3,
+    damage: 28,
+    restSeconds: 1,
+    leapMeters: 4.2,
+  },
+  queenNut: {
+    ...MINI_BOSS,
+    health: 300,
+    radius: 0.95,
+    speed: 2.6,
+    range: 10,
+    windupSeconds: 0.8,
+    flightSeconds: 0.85,
+    blastRadius: 1.35,
+    damage: 22,
+    restSeconds: 1.4,
+    leapMeters: 0,
+    nutsAround: 5,
+  },
+} as const satisfies Record<EnemyKind, EnemyTraits>;
+
+/** The other moments of the life of an enemy, in seconds. */
+export const ENEMY_LIFE = {
+  /** The fruit opens again on its branch, before it can fall. */
+  growing: 1.2,
+  waking: 1.35,
+  hurt: 0.3,
+  dying: 0.5,
+  /** A mini boss gets angry, and leaves itself open while it roars. */
+  roaring: 1.1,
+} as const;
+
+/** With half of its health, a mini boss warns and rests for this share of the time. */
+const ANGRY_WARNING = 0.75;
+const ANGRY_REST = 0.6;
+
+/** From the target to each nut that falls around it: it leaves room to stand between them. */
+const NUTS_AROUND_METERS = 3.6;
+
+interface Underway {
+  /** Steps since it started. */
+  readonly steps: number;
+}
+
+/** What an enemy is doing. Only one thing at a time. */
+export type EnemyAction =
+  /** Still a fruit on its branch. */
+  | (Underway & { readonly kind: "hanging" })
+  /** The branch shakes first, and then it falls. */
+  | (Underway & { readonly kind: "falling"; readonly shakeSeconds: number })
+  /** On the ground, turning from a fruit into an enemy. */
+  | (Underway & { readonly kind: "waking" })
+  | (Underway & { readonly kind: "calm" })
+  | (Underway & { readonly kind: "chase" })
+  /** `left` counts the attacks that come after this one, without a rest. */
+  | (Underway & { readonly kind: "windup"; readonly target: GroundPoint; readonly left: number })
+  | (Underway & {
+      readonly kind: "attack";
+      readonly from: GroundPoint;
+      readonly target: GroundPoint;
+      readonly left: number;
+    })
+  | (Underway & { readonly kind: "rest" })
+  | (Underway & { readonly kind: "hurt" })
+  | (Underway & { readonly kind: "roar" })
+  /** In the air by the force of the wind. `climb` is the speed upward. */
+  | (Underway & { readonly kind: "lifted"; readonly climb: number })
+  | (Underway & { readonly kind: "dying" })
+  /** Defeated, until a new fruit grows in its place. */
+  | (Underway & { readonly kind: "gone" });
+
+/** The place of a fruit in a tree. With no height, it is where a mini boss stands. */
+export interface Perch extends GroundPoint {
+  readonly height: number;
+}
+
+export interface Enemy extends Foe {
+  readonly kind: EnemyKind;
+  readonly perch: Perch;
+  /** Where it falls, and where it comes back to when it gives up. */
+  readonly home: GroundPoint;
+  /** Meters above the ground. */
+  readonly height: number;
+  readonly heading: number;
+  readonly health: number;
+  /** Meters per second that a blow still gives it. */
+  readonly push: GroundPoint;
+  /** Only a mini boss gets angry, and it forgets that when it has all its health again. */
+  readonly isAngry: boolean;
+  readonly action: EnemyAction;
+}
+
+/** Where the attack of an enemy touches the ground, in the step when it does. */
+export interface Blast extends GroundPoint {
+  readonly radius: number;
+  readonly damage: number;
+}
+
+/** How much of this time is behind, from 0 to 1. */
+export function shareOf({ steps }: Underway, seconds: number): number {
+  return clamp((steps * STEP_SECONDS) / seconds, 0, 1);
+}
+
+/** How long the mark on the ground warns before the attack of this one leaves. */
+export function warningSeconds({ kind, isAngry }: Pick<Enemy, "kind" | "isAngry">): number {
+  return ENEMIES[kind].windupSeconds * (isAngry ? ANGRY_WARNING : 1);
+}
+
+export function restSeconds({ kind, isAngry }: Pick<Enemy, "kind" | "isAngry">): number {
+  return ENEMIES[kind].restSeconds * (isAngry ? ANGRY_REST : 1);
+}
+
+/** Every place that one attack of this kind touches: the target first, and then around it. */
+export function landingsOf(kind: EnemyKind, target: GroundPoint): GroundPoint[] {
+  const { nutsAround } = ENEMIES[kind];
+
+  return [
+    target,
+    ...Array.from({ length: nutsAround }, (_, index) =>
+      pointAhead(target, (index / nutsAround) * Math.PI * 2, NUTS_AROUND_METERS),
+    ),
+  ];
+}
+
+/** Out of the tree and not defeated, so a blade can reach it. */
+export function isInReach({ action }: Pick<Enemy, "action">): boolean {
+  switch (action.kind) {
+    case "hanging":
+    case "falling":
+    case "dying":
+    case "gone":
+      return false;
+    default:
+      return true;
+  }
+}
+
+/** A new fruit, which still has to grow. A mini boss is born on its feet. */
+export function hangEnemy(
+  enemy: Omit<Enemy, "x" | "z" | "height" | "health" | "push" | "isAngry" | "action" | "radius">,
+): Enemy {
+  const { x, z, height } = enemy.perch;
+  const { health, radius, isMiniBoss } = ENEMIES[enemy.kind];
+
+  return {
+    ...enemy,
+    x,
+    z,
+    height,
+    radius,
+    health,
+    push: { x: 0, z: 0 },
+    isAngry: false,
+    action: { kind: isMiniBoss ? "calm" : "hanging", steps: 0 },
+  };
+}

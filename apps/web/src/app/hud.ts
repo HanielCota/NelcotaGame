@@ -1,0 +1,126 @@
+import { ENEMIES, floorHeightAt, FULL_HEALTH, isInReach, SKY_SWORD } from "@nelcota/game";
+
+import { createFallenWindow } from "../hud/fallen-window";
+import { createFoeBars } from "../hud/foes/foe-bars";
+import { createTargetPicker } from "../hud/foes/pick-target";
+import { createTargetFrame } from "../hud/foes/target-frame";
+import { createMinimap } from "../hud/map/minimap";
+import { nameOfPlaceAt } from "../hud/map/place-names";
+import { createMeter } from "../hud/meter";
+import { findPart, setText } from "../hud/page";
+import { createSkillBar } from "../hud/skill-bar";
+import type { ControlParts } from "../input/controls";
+import { sizeOf } from "../scene/enemies/enemy-looks";
+import type { GameCamera } from "../scene/view/camera";
+import { placeOnScreen } from "../scene/view/place-on-screen";
+import type { ShownMatch, ShownPlayer } from "./local-match";
+
+/** From the feet of an enemy to its bar: the body, which may be a big one, and a little air. */
+const BODY_METERS = 1.3;
+const AIR_METERS = 0.8;
+
+type ShowPart = (match: ShownMatch) => void;
+
+/** The health, the strength of the sword of the sky, the skills and the window of who fell. */
+function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlayer) => void {
+  const fallen = findPart("fallen");
+
+  if (!(fallen instanceof HTMLDialogElement)) {
+    throw new Error("The window of who fell is not a dialog.");
+  }
+
+  const health = createMeter(findPart("health"));
+  const power = createMeter(findPart("power"));
+  const showSkills = createSkillBar(buttons);
+  const showFallen = createFallenWindow(fallen, buttons.rise);
+
+  return (player) => {
+    health.show(player.health, FULL_HEALTH);
+    power.show(player.power, SKY_SWORD.damageToFill);
+    showSkills(player);
+    showFallen(player);
+  };
+}
+
+/** Who is being fought, and a bar over each wounded enemy. */
+function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
+  const pickTarget = createTargetPicker(me);
+  const showTarget = createTargetFrame();
+  const layer = findPart("foe-bars");
+  const showBars = createFoeBars(layer);
+
+  return ({ events, enemies, player }) => {
+    const wounded = enemies.filter(
+      (enemy) => isInReach(enemy) && enemy.health < ENEMIES[enemy.kind].health,
+    );
+
+    showTarget(pickTarget(events, enemies, player));
+    showBars(
+      wounded.map(({ id, kind, health, x, z, height }) => ({
+        id,
+        share: health / ENEMIES[kind].health,
+        place: placeOnScreen(
+          lens,
+          { x, y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS, z },
+          layer,
+        ),
+      })),
+    );
+  };
+}
+
+/** The map of the surroundings and the name of the place. Its list of places closes when one is chosen. */
+function createMapParts(): ShowPart {
+  const canvas = findPart("minimap");
+  const places = findPart("places");
+  const here = findPart("here");
+
+  if (!(canvas instanceof HTMLCanvasElement)) {
+    throw new Error("The map of the page is not a canvas.");
+  }
+
+  const drawMap = createMinimap(canvas);
+
+  places.addEventListener("click", ({ target }) => {
+    if (target instanceof HTMLAnchorElement) {
+      places.hidePopover();
+    }
+  });
+
+  return ({ player, enemies }) => {
+    drawMap(player, enemies.filter(isInReach));
+    setText(here, nameOfPlaceAt(player));
+  };
+}
+
+/** How to walk is said only until somebody walks. */
+function createHint(): (player: ShownPlayer) => void {
+  const hint = findPart("hint");
+
+  return ({ speed }) => {
+    if (speed > 0) {
+      hint.hidden = true;
+    }
+  };
+}
+
+/** Everything over the game. It writes in the page only what changed. */
+export function createHud(
+  me: string,
+  camera: GameCamera,
+  buttons: ControlParts["buttons"],
+): ShowPart {
+  const showPlayer = createPlayerParts(buttons);
+  const showFoes = createFoeParts(me, camera);
+  const showMap = createMapParts();
+  const showHint = createHint();
+
+  findPart("hud").hidden = false; // before the first picture there is nothing to show
+
+  return (match) => {
+    showPlayer(match.player);
+    showFoes(match);
+    showMap(match);
+    showHint(match.player);
+  };
+}

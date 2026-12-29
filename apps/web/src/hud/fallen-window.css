@@ -1,0 +1,51 @@
+/* The window of who fell. */
+
+#fallen {
+  width: min(340px, 100% - 32px);
+  box-sizing: border-box;
+  padding: 24px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#fallen::backdrop {
+  background: rgb(59 38 24 / 55%);
+}
+
+#fallen h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+#fallen p {
+  margin: 8px 0 20px;
+  line-height: 1.4;
+}
+
+#fallen button {
+  width: 100%;
+  min-height: 48px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #3f7a1c;
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--light);
+  font: 700 1.125rem var(--font);
+}
+
+#fallen button:hover {
+  background: #356a16;
+}
+
+#fallen button:active {
+  box-shadow: none;
+  translate: 0 3px;
+}
+
+#fallen button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}

@@ -1,0 +1,192 @@
+import { clamp } from "../geometry/blend";
+import type { GroundPoint, Placement } from "../geometry/shapes";
+import { FENCE_POSTS, type LandmarkKind, LANDMARKS } from "../map/landmarks";
+import { WALK_RADIUS } from "../map/places";
+import { BURITIS, ORCHARD_TREES, PINK_IPES, YELLOW_IPES } from "../map/plants";
+import { WILD_TREES } from "../map/wild-trees";
+import { seenFrom } from "./floor";
+
+/** A box with round corners, seen from above. With no sides, it is a disc. */
+interface Footprint extends GroundPoint {
+  halfX: number;
+  halfZ: number;
+  round: number;
+}
+
+interface Solid {
+  place: Placement;
+  footprint: Footprint;
+  /** A circle around all of it, on the map, to skip at once what is far. */
+  around: GroundPoint & { radius: number };
+}
+
+function round(x: number, z: number, radius: number): Footprint {
+  return { x, z, halfX: 0, halfZ: 0, round: radius };
+}
+
+function box(x: number, z: number, halfX: number, halfZ: number): Footprint {
+  const corner = 0.15;
+
+  return { x, z, halfX: halfX - corner, halfZ: halfZ - corner, round: corner };
+}
+
+/** What each thing blocks, measured in its model at the height of a body. */
+const FOOTPRINTS: Record<LandmarkKind, Footprint[]> = {
+  house: [box(0, -1.6, 4, 2.5), box(1, 1.9, 3, 1.2), box(0.6, 3.7, 1.5, 0.7)],
+  bandstand: [round(0, 0, 3)],
+  mill: [box(0.2, 0, 2.6, 2.6)],
+  bridge: [box(0, 1.8, 3.4, 0.25), box(0, -1.8, 3.4, 0.25)],
+  arch: [round(-2.2, 0, 0.95), round(2, 0.1, 0.95)],
+  log: [box(0, 0, 1.2, 3.7)],
+  menhir: [round(0, 0, 0.95)],
+  menhirBroken: [round(0, 0, 0.95)],
+  ledge: [box(0, 0, 2.3, 2.4)],
+  blocks: [box(0, 0, 0.95, 0.95)],
+  pickaxe: [],
+  hoist: [round(0.1, 0.3, 1.1)],
+  signpost: [round(-0.1, 0.1, 0.35)],
+  campfire: [round(0, 0, 0.85)],
+  stall: [box(0, 0, 1.65, 1.2)],
+  cart: [box(0, 0, 1, 1.4)],
+  canoe: [box(0, 0, 0.6, 1.7)],
+  bench: [box(0, 0, 0.95, 0.5)],
+  lantern: [round(0, -0.6, 0.25), round(0, 0.6, 0.25)],
+  basket: [round(0, 0, 0.45)],
+  stump: [round(0, 0, 0.9)],
+  rocks: [round(0, 0, 0.9)],
+};
+
+const TRUNKS = [
+  [ORCHARD_TREES, round(0.1, 0.2, 0.75)],
+  [[...YELLOW_IPES, ...PINK_IPES], round(0, 0, 0.45)],
+  [BURITIS, round(0, 0, 0.4)],
+  [WILD_TREES, round(0, 0, 0.36)],
+] as const satisfies [Placement[], Footprint][];
+
+/** The opposite of `seenFrom`, for a way and not for a place: from inside a thing to the map. */
+function turnedOut({ x, z }: GroundPoint, turn: number): GroundPoint {
+  return {
+    x: x * Math.cos(turn) + z * Math.sin(turn),
+    z: z * Math.cos(turn) - x * Math.sin(turn),
+  };
+}
+
+function standSolid(place: Placement, footprint: Footprint): Solid {
+  const { scale = 1, turn = 0 } = place;
+  const aside = turnedOut(footprint, turn);
+
+  return {
+    place,
+    footprint,
+    around: {
+      x: place.x + aside.x * scale,
+      z: place.z + aside.z * scale,
+      radius: (Math.hypot(footprint.halfX, footprint.halfZ) + footprint.round) * scale,
+    },
+  };
+}
+
+/** The rails between two posts of a fence. */
+function railOf(start: GroundPoint, end: GroundPoint): Solid {
+  const along = Math.hypot(end.x - start.x, end.z - start.z);
+
+  return standSolid(
+    {
+      x: (start.x + end.x) / 2,
+      z: (start.z + end.z) / 2,
+      turn: Math.atan2(end.x - start.x, end.z - start.z),
+    },
+    box(0, 0, 0.2, along / 2 + 0.15),
+  );
+}
+
+function isLandmarkKind(kind: string): kind is LandmarkKind {
+  return kind in LANDMARKS;
+}
+
+const SOLIDS: Solid[] = [
+  ...Object.keys(LANDMARKS)
+    .filter(isLandmarkKind)
+    .flatMap((kind) =>
+      LANDMARKS[kind].places.flatMap((place: Placement) =>
+        FOOTPRINTS[kind].map((footprint) => standSolid(place, footprint)),
+      ),
+    ),
+  ...TRUNKS.flatMap(([places, footprint]) => places.map((place) => standSolid(place, footprint))),
+  ...FENCE_POSTS.flatMap((posts) =>
+    posts.slice(1).map((end, index) => railOf(posts[index] ?? end, end)),
+  ),
+].filter(({ place }) => Math.hypot(place.x, place.z) < WALK_RADIUS + 6);
+
+/** The way out for a point inside a box: through the side that is nearer. */
+function throughNearestSide(x: number, z: number, deep: GroundPoint): GroundPoint {
+  if (deep.x < deep.z) {
+    return { x: x < 0 ? -deep.x : deep.x, z: 0 };
+  }
+
+  return { x: 0, z: z < 0 ? -deep.z : deep.z };
+}
+
+/** Every step asks this about the whole map, so it creates nothing. */
+function isFar({ around }: Solid, body: GroundPoint, bodyRadius: number): boolean {
+  const awayX = body.x - around.x;
+  const awayZ = body.z - around.z;
+  const reach = around.radius + bodyRadius;
+
+  return awayX * awayX + awayZ * awayZ >= reach * reach;
+}
+
+/** How far a body has to move to leave a solid thing, or null when they do not touch. */
+function wayOut(solid: Solid, body: GroundPoint, bodyRadius: number): GroundPoint | null {
+  if (isFar(solid, body, bodyRadius)) {
+    return null;
+  }
+
+  const { place, footprint } = solid;
+  const { scale = 1, turn = 0 } = place;
+  const seen = seenFrom(place, body);
+  const x = seen.x - footprint.x * scale;
+  const z = seen.z - footprint.z * scale;
+  const halfX = footprint.halfX * scale;
+  const halfZ = footprint.halfZ * scale;
+  const reach = footprint.round * scale + bodyRadius;
+  const awayX = x - clamp(x, -halfX, halfX);
+  const awayZ = z - clamp(z, -halfZ, halfZ);
+  const away = Math.hypot(awayX, awayZ);
+
+  if (away >= reach) {
+    return null;
+  }
+
+  const depth = reach - away;
+  const out =
+    away === 0
+      ? throughNearestSide(x, z, {
+          x: halfX + reach - Math.abs(x),
+          z: halfZ + reach - Math.abs(z),
+        })
+      : { x: (awayX / away) * depth, z: (awayZ / away) * depth };
+
+  return turnedOut(out, turn);
+}
+
+/** Moves a body out of what it touches. It slides along walls because only the depth is undone. */
+export function pushOut(body: GroundPoint, bodyRadius: number): GroundPoint {
+  let spot = body;
+
+  for (const solid of SOLIDS) {
+    const out = wayOut(solid, spot, bodyRadius);
+
+    if (out !== null) {
+      spot = { x: spot.x + out.x, z: spot.z + out.z };
+    }
+  }
+
+  return spot;
+}
+
+const TOUCH_METERS = 0.001; // a body right beside a wall is not inside it
+
+export function isInsideSolid(body: GroundPoint, bodyRadius: number): boolean {
+  return SOLIDS.some((solid) => wayOut(solid, body, bodyRadius - TOUCH_METERS) !== null);
+}

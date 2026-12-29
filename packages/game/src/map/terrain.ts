@@ -1,0 +1,128 @@
+import { clamp, lerp, smoothstep } from "../geometry/blend";
+import { distanceToLines, traceLine } from "../geometry/line";
+import { noiseAt } from "../geometry/noise";
+import {
+  distanceToAreas,
+  FAR_METERS,
+  type GroundArea,
+  type GroundPoint,
+  reachIn,
+} from "../geometry/shapes";
+import { KING_TREE, MARSH, QUARRY } from "./places";
+import { CLEARINGS, TRAILS } from "./trails";
+import { BROOKS, type Deck, LAGOON, PUDDLES } from "./waters";
+
+const BED_METERS = 0.75;
+const SHALLOW_BED_METERS = 0.36;
+const JOIN_METERS = 3;
+
+/** Where the ground starts to go down, in meters to the water, and where it stops. */
+const BANK = { start: 0.12, end: -1.1 };
+
+/** Under the crown of the King Cashew Tree, the ground is gold. */
+const GOLDEN_GROUND: GroundArea = { ...KING_TREE, radiusX: 15, radiusZ: 11 };
+
+/** What there is in one point of the ground. */
+export interface TerrainPoint {
+  /** Meters to the edge of the nearest trail. Negative on the trail. */
+  path: number;
+  /** Meters to the nearest water. Negative in the water. */
+  water: number;
+  /** From 0 to 1, how much of the ground the golden leaves cover. */
+  gold: number;
+  /** From -1, the pale dust of the quarry, to 1, the black mud of the marsh. 0 is common earth. */
+  soil: number;
+}
+
+const tracedTrails = TRAILS.map(traceLine);
+const tracedBrooks = BROOKS.map(traceLine);
+
+/** Slow and quick waves together, from about -1 to 1. Each key gives another drawing. */
+export function wavesAt(x: number, z: number, key: number): number {
+  return noiseAt(x * 0.42, key * 7.3, z * 0.42) + noiseAt(x * 1.25, key * 3.1, z * 1.25) * 0.45;
+}
+
+/** The smaller of two distances, with a round corner where the two shapes meet. */
+function joinSmoothly(first: number, second: number): number {
+  const near = Math.max(JOIN_METERS - Math.abs(first - second), 0) / JOIN_METERS;
+
+  return Math.min(first, second) - (near * near * JOIN_METERS) / 4;
+}
+
+/** The waves of one kind of border: which drawing, and how many meters it moves. */
+interface Roughness {
+  key: number;
+  meters: number;
+}
+
+const TRAIL_EDGE: Roughness = { key: 1, meters: 0.62 };
+const LAGOON_EDGE: Roughness = { key: 2, meters: 0.8 };
+const NARROW_EDGE: Roughness = { key: 3, meters: 0.35 };
+
+/**
+ * Feet and rain never leave a straight border. The waves are part of the map, and not only of the
+ * paint, so what stops a player is always what the player sees.
+ */
+function roughen(distance: number, { key, meters }: Roughness, x: number, z: number): number {
+  return distance >= FAR_METERS ? distance : distance + wavesAt(x, z, key) * meters;
+}
+
+function pathAt(x: number, z: number): number {
+  const path = joinSmoothly(distanceToLines(tracedTrails, x, z), distanceToAreas(CLEARINGS, x, z));
+
+  return roughen(path, TRAIL_EDGE, x, z);
+}
+
+function waterAt(x: number, z: number): number {
+  const still = distanceToAreas(LAGOON, x, z);
+  const running = distanceToLines(tracedBrooks, x, z);
+  const lagoon = roughen(still, LAGOON_EDGE, x, z);
+
+  // The puddles and the brook are too narrow for waves as big as the ones of the lagoon.
+  const narrow = joinSmoothly(running, distanceToAreas(PUDDLES, x, z));
+
+  return joinSmoothly(lagoon, roughen(narrow, NARROW_EDGE, x, z));
+}
+
+function soilAt(x: number, z: number): number {
+  const waves = wavesAt(x * 0.8, z * 0.8, 4) * 0.22;
+  const mud = 1 - smoothstep(reachIn(MARSH, x, z) + waves, 0.75, 1.15);
+  const dust = 1 - smoothstep(reachIn(QUARRY, x, z) + waves, 0.75, 1.15);
+
+  return mud - dust;
+}
+
+export function terrainAt(x: number, z: number): TerrainPoint {
+  const reach = reachIn(GOLDEN_GROUND, x, z) + wavesAt(x, z, 5) * 0.12;
+
+  return {
+    path: pathAt(x, z),
+    water: waterAt(x, z),
+    gold: 1 - smoothstep(reach, 0.75, 1.25),
+    soil: soilAt(x, z),
+  };
+}
+
+/** The ground is flat, for a fair fight, and only goes down inside the water. */
+export function heightAt({ water, soil }: Pick<TerrainPoint, "water" | "soil">): number {
+  const bed = lerp(BED_METERS, SHALLOW_BED_METERS, Math.max(soil, 0));
+
+  return -bed * (1 - smoothstep(water, BANK.end, BANK.start));
+}
+
+/** The height of one point of the ground, without asking what only its paint needs to know. */
+export function groundHeightAt(x: number, z: number): number {
+  const water = waterAt(x, z);
+
+  return water >= BANK.start ? 0 : heightAt({ water, soil: soilAt(x, z) });
+}
+
+/** Meters to the side of the planks. Negative on them. */
+export function distanceToDeck({ from, to, halfWidth }: Deck, { x, z }: GroundPoint): number {
+  const alongX = to.x - from.x;
+  const alongZ = to.z - from.z;
+  const along = ((x - from.x) * alongX + (z - from.z) * alongZ) / (alongX ** 2 + alongZ ** 2);
+  const inside = clamp(along, 0, 1);
+
+  return Math.hypot(x - from.x - alongX * inside, z - from.z - alongZ * inside) - halfWidth;
+}

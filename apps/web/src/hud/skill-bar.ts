@@ -1,0 +1,120 @@
+import { type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
+
+/** The button calls the eye once, when its skill is ready again. */
+const HOP = [{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }];
+const HOP_MS = 380;
+
+/** A wait shorter than this is over before anybody reads it. The roll would never stop hopping. */
+const LONG_WAIT_SECONDS = 2;
+
+const SECONDS = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+export interface SkillButtons {
+  dodge: HTMLElement;
+  whirlwind: HTMLElement;
+  dash: HTMLElement;
+  parry: HTMLElement;
+  skySword: HTMLElement;
+}
+
+type Readiness = Pick<Player, "waits" | "power">;
+
+interface SkillState {
+  /** How much of the skill is ready, from 0 to 1. */
+  share: number;
+  /** What is still missing, in seconds or in power. */
+  text: string;
+  /** Whether the person waited enough for the end to be news. */
+  isNews: boolean;
+}
+
+/** One skill, whose styles read `--share` and `data-ready`. */
+class SkillButton {
+  private readonly button: HTMLElement;
+  private readonly missing: HTMLElement;
+  private isReady = true;
+  private text = "";
+
+  constructor(button: HTMLElement) {
+    const missing = button.querySelector(".missing");
+
+    if (!(missing instanceof HTMLElement)) {
+      throw new Error(`The button "${button.id}" has no place for what is missing.`);
+    }
+
+    this.button = button;
+    this.missing = missing;
+  }
+
+  show({ share, text, isNews }: SkillState): void {
+    const isReady = share >= 1;
+
+    if (text !== this.text) {
+      this.text = text;
+      this.missing.textContent = text;
+    }
+
+    if (!isReady) {
+      this.button.style.setProperty("--share", share.toFixed(3));
+    }
+
+    if (isReady === this.isReady) {
+      return;
+    }
+
+    this.isReady = isReady;
+    this.button.style.setProperty("--share", share.toFixed(3));
+    this.button.dataset["ready"] = String(isReady);
+    this.button.setAttribute("aria-disabled", String(!isReady));
+
+    if (isReady && isNews && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.button.animate(HOP, { duration: HOP_MS, easing: "ease-out" });
+    }
+  }
+}
+
+/** Reads a wait. Its whole size is only known at its start: a guard that worked waits less. */
+function readWait(): (steps: number) => SkillState {
+  let whole = 1;
+  let last = 0;
+
+  return (steps) => {
+    whole = steps > last ? steps : whole;
+    last = steps;
+
+    const isNews = whole * STEP_SECONDS >= LONG_WAIT_SECONDS;
+
+    return {
+      share: 1 - steps / whole,
+      text: steps === 0 || !isNews ? "" : SECONDS.format(steps * STEP_SECONDS),
+      isNews,
+    };
+  };
+}
+
+function readPower(power: number): SkillState {
+  const share = power / SKY_SWORD.damageToFill;
+
+  return { share, text: share >= 1 ? "" : `${Math.floor(share * 100)}%`, isNews: true };
+}
+
+/** Shows on each button how much its skill still asks for. */
+export function createSkillBar(buttons: SkillButtons): (player: Readiness) => void {
+  const waiting = (["dodge", "whirlwind", "dash", "parry"] as const).map((skill) => ({
+    skill,
+    button: new SkillButton(buttons[skill]),
+    read: readWait(),
+  }));
+  const skySword = new SkillButton(buttons.skySword);
+
+  return ({ waits, power }) => {
+    for (const { skill, button, read } of waiting) {
+      button.show(read(waits[skill]));
+    }
+
+    skySword.show(readPower(power));
+  };
+}

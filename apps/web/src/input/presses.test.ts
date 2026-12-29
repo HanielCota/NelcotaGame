@@ -1,0 +1,82 @@
+import { describe, expect, test } from "bun:test";
+
+import { Presses } from "./presses";
+
+describe("a skill that goes to a place", () => {
+  test("shows its reach while it is held, and is used once when it is released", () => {
+    const presses = new Presses();
+
+    presses.hold("dash", "KeyQ");
+
+    expect(presses.readAimedSkill()).toBe("dash");
+    expect(presses.take()).toEqual([]);
+
+    presses.release("KeyQ");
+
+    expect(presses.readAimedSkill()).toBeNull();
+    expect(presses.take()).toEqual(["dash"]);
+    expect(presses.take()).toEqual([]);
+  });
+
+  test("is not used when it is cancelled, when another one takes its place or when she rolls", () => {
+    const presses = new Presses();
+
+    presses.hold("dash", "KeyQ");
+    presses.cancelAim();
+    presses.release("KeyQ");
+
+    expect(presses.take()).toEqual([]);
+
+    presses.hold("dash", "KeyQ");
+    presses.hold("skySword", "KeyR");
+    presses.release("KeyQ");
+
+    expect(presses.readAimedSkill()).toBe("skySword");
+    expect(presses.take()).toEqual([]);
+
+    presses.hold("dodge", "Space");
+    presses.release("KeyR");
+
+    expect(presses.take()).toEqual(["dodge"]);
+  });
+
+  test("shows its reach when the mouse is over its button, and a held one comes first", () => {
+    const presses = new Presses();
+
+    presses.pointAt("whirlwind");
+
+    expect(presses.readAimedSkill()).toBe("whirlwind");
+
+    presses.hold("dash", "KeyQ");
+
+    expect(presses.readAimedSkill()).toBe("dash");
+
+    presses.cancelAll();
+
+    expect(presses.readAimedSkill()).toBeNull();
+
+    presses.pointAt("parry");
+
+    expect(presses.readAimedSkill()).toBeNull();
+  });
+});
+
+test("the attack repeats until its last holder lets it go, also while a skill is aimed", () => {
+  const presses = new Presses();
+
+  presses.hold("swing", "mouse left");
+  presses.hold("swing", "KeyJ");
+  presses.hold("whirlwind", "mouse right");
+  presses.take();
+  presses.release("KeyJ");
+
+  expect(presses.take()).toEqual(["swing"]);
+
+  presses.release("mouse right");
+
+  expect(presses.take()).toEqual(["whirlwind", "swing"]);
+
+  presses.release("mouse left");
+
+  expect(presses.take()).toEqual([]);
+});
