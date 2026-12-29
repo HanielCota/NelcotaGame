@@ -8,9 +8,7 @@ const TIPS = [
   "Cada golpe que acerta enche a Espada do Céu.",
 ] as const;
 
-/** One of them by chance, so that who comes back reads another. */
+/** The seconds of the clock choose it, so that who comes back often reads another. */
 export function pickTip(): string {
-  const [chance = 0] = crypto.getRandomValues(new Uint8Array(1));
-
-  return TIPS[chance % TIPS.length] ?? TIPS[0];
+  return TIPS[new Date().getSeconds() % TIPS.length] ?? TIPS[0];
 }
