@@ -11,7 +11,7 @@ const SLICES = 120;
 const DASHES = 64;
 
 /** The band has a dark line on each side of the light one. */
-const BAND_METERS = 0.2;
+const BAND_METERS = 0.14;
 const LIGHT_SHARE = 0.5;
 
 export interface ReachLimit {
@@ -30,7 +30,7 @@ export function createReachLimit(): ReachLimit {
     cloth.shape,
     createGlowPaint({
       colorNode: mix(paint("#2b1a12"), paint("#fff3cf"), light),
-      opacityNode: dash.mul(mix(0.45, 0.9, light)).mul(open),
+      opacityNode: dash.mul(mix(0.2, 0.55, light)).mul(open),
     }),
   );
 
