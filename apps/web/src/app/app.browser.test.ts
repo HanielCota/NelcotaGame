@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
 import page from "./index.html";
-import { waitUntil } from "./test-page";
+import { openPage, waitUntil } from "./test-page";
 
 const TEST_MS = 40_000;
 
@@ -83,6 +83,8 @@ const WATCH_BAR = `
   document.addEventListener("DOMContentLoaded", () => {
     const bar = document.getElementById("loading-bar");
 
+    globalThis.wasLoading = ${IS_LOADING};
+
     new MutationObserver(() => {
       const painted = Number(getComputedStyle(bar.querySelector(".left")).getPropertyValue("--share"));
 
@@ -94,16 +96,14 @@ const WATCH_BAR = `
 test(
   "the bar fills while the meadow loads, and leaves when the game is ready",
   async () => {
-    await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
+    await using view = await openPage(server.url.href, {
+      width: 480,
+      height: 270,
+      script: WATCH_BAR,
+      isReady: `!(${IS_LOADING})`,
+    });
 
-    await view.navigate("about:blank");
-    await view.cdp("Page.enable");
-    await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: WATCH_BAR });
-    await view.navigate(server.url.href);
-
-    expect(await view.evaluate(IS_LOADING)).toBe(true);
-
-    await waitUntil(view, `!(${IS_LOADING})`);
+    expect(await view.evaluate("wasLoading")).toBe(true);
 
     const told = await view.evaluate("steps.map(({ told }) => told)");
 
