@@ -1,9 +1,5 @@
+import { createChance } from "../geometry/chance";
 import type { GroundPoint, Placement } from "../geometry/shapes";
-
-const SUNFLOWER_ROWS = 4;
-const SUNFLOWER_COLUMNS = 7;
-const METERS_BETWEEN_SUNFLOWERS = 1.05;
-const FIRST_SUNFLOWER: GroundPoint = { x: 9.6, z: 23.8 };
 
 /** The cashew trees that give the fruits of the farm. */
 export const ORCHARD_TREES: Required<Pick<Placement, "x" | "z" | "turn" | "scale">>[] = [
@@ -20,7 +16,7 @@ export const ORCHARD_TREES: Required<Pick<Placement, "x" | "z" | "turn" | "scale
   { x: -13.8, z: -13, turn: 1.7, scale: 0.94 },
   { x: -34.6, z: -29.6, turn: 3.9, scale: 1.04 },
   { x: -7.2, z: 24.2, turn: 0.2, scale: 0.98 },
-  { x: 14, z: 27.6, turn: 5.5, scale: 0.96 },
+  { x: 15.4, z: 31.8, turn: 5.5, scale: 0.96 },
 ];
 
 /** Trees that show with one color, seen from far, where each place is. */
@@ -49,11 +45,64 @@ export const BURITIS: Required<Pick<Placement, "x" | "z" | "turn" | "scale">>[] 
   { x: -32.4, z: -9, turn: 5, scale: 0.9 },
 ];
 
-/** Straight rows, because someone planted them. */
-export const SUNFLOWERS: GroundPoint[] = Array.from(
-  { length: SUNFLOWER_ROWS * SUNFLOWER_COLUMNS },
-  (_, index) => ({
-    x: FIRST_SUNFLOWER.x + (index % SUNFLOWER_COLUMNS) * METERS_BETWEEN_SUNFLOWERS,
-    z: FIRST_SUNFLOWER.z + Math.floor(index / SUNFLOWER_COLUMNS) * METERS_BETWEEN_SUNFLOWERS,
-  }),
+/** The ages of a sunflower: open, open twice in one stem, still a bud, and heavy with seeds. */
+export const SUNFLOWER_KINDS = ["proud", "twins", "young", "old"] as const;
+
+export type SunflowerKind = (typeof SUNFLOWER_KINDS)[number];
+
+export interface Sunflower extends Required<Pick<Placement, "x" | "z" | "turn" | "scale">> {
+  kind: SunflowerKind;
+}
+
+const FIRST_SUNFLOWER: GroundPoint = { x: 10.2, z: 23.7 };
+const METERS_BETWEEN_SUNFLOWERS = 1.05;
+const METERS_BETWEEN_ROWS = 1.1;
+
+/** From the north to the south. The camera looks from the south, so the tall ones stay behind. */
+const CROP: SunflowerKind[][] = [
+  ["proud", "twins", "proud", "proud", "twins", "proud", "proud"],
+  ["twins", "proud", "old", "proud", "proud", "twins"],
+  ["proud", "young", "proud", "twins", "old", "proud", "twins"],
+  ["young", "twins", "young", "young", "twins", "young"],
+];
+
+/** Seeds that the birds carried: a few sunflowers alone in the meadow, away from the crop. */
+const WILD_SPOTS: GroundPoint[] = [
+  { x: 2.2, z: 4.4 },
+  { x: -13, z: 12 },
+  { x: 16, z: -0.6 },
+  { x: -19.2, z: 37.6 },
+];
+const WILD_GROUP = [
+  { kind: "proud", x: 0, z: -0.45 },
+  { kind: "twins", x: 0.85, z: 0.05 },
+  { kind: "young", x: -0.6, z: 0.4 },
+] as const satisfies (GroundPoint & { kind: SunflowerKind })[];
+
+const TURN_RADIANS = 0.35; // they all follow the same sun
+const SMALLEST = 0.88;
+const SIZE_RANGE = 0.24;
+
+function growSunflower(seed: GroundPoint & { kind: SunflowerKind }, key: number): Sunflower {
+  const chance = createChance(key + 5000);
+
+  return {
+    ...seed,
+    turn: (chance() * 2 - 1) * TURN_RADIANS,
+    scale: SMALLEST + chance() * SIZE_RANGE,
+  };
+}
+
+/** Straight rows, because someone planted them, each one in the gaps of the row behind. */
+const cropSeeds = CROP.flatMap((row, rowIndex) =>
+  row.map((kind, column) => ({
+    kind,
+    x: FIRST_SUNFLOWER.x + (column + (rowIndex % 2) / 2) * METERS_BETWEEN_SUNFLOWERS,
+    z: FIRST_SUNFLOWER.z + rowIndex * METERS_BETWEEN_ROWS,
+  })),
 );
+const wildSeeds = WILD_SPOTS.flatMap((spot) =>
+  WILD_GROUP.map(({ kind, x, z }) => ({ kind, x: spot.x + x, z: spot.z + z })),
+);
+
+export const SUNFLOWERS: Sunflower[] = [...cropSeeds, ...wildSeeds].map(growSunflower);

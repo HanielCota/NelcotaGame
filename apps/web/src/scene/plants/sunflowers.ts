@@ -1,61 +1,49 @@
-import { SUNFLOWERS } from "@nelcota/game";
-import { CylinderGeometry, Group, MathUtils, Matrix4, SphereGeometry, Vector3 } from "three";
+import { SUNFLOWER_KINDS, type SunflowerKind, SUNFLOWERS } from "@nelcota/game";
+import { Group } from "three";
+import { attribute, positionLocal } from "three/tsl";
 
-import { createInstances } from "../drawing/instances";
-import { createOutlines } from "../drawing/paint/outline";
+import oldUrl from "../../../assets/models/plants/sunflower-old.glb";
+import proudUrl from "../../../assets/models/plants/sunflower-proud.glb";
+import twinsUrl from "../../../assets/models/plants/sunflower-twins.glb";
+import youngUrl from "../../../assets/models/plants/sunflower-young.glb";
+import { byChunk, createInstances, placeMatrix } from "../drawing/instances";
+import { loadModel } from "../drawing/model";
+import { createOutlinePaint, createOutlines } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
-import { PaintedShape } from "../drawing/painted-shape";
-import { addFlower, createPetalPaint, type FlowerKind } from "./flower-shape";
+import { windPush } from "../drawing/wind";
 
-const SUNFLOWER: FlowerKind = {
-  petal: "#f8c22e",
-  heart: "#7a4a22",
-  petals: 13,
-  radius: 0.36,
-  heartSize: 0.5,
+const MODELS: Record<SunflowerKind, string> = {
+  proud: proudUrl,
+  twins: twinsUrl,
+  young: youngUrl,
+  old: oldUrl,
 };
-const STEM_METERS = 1.25;
-const FACE_TILT = 0.75; // the flowers look at the late sun, and the player sees their faces
+const OUTLINE_METERS = 0.013; // the common line would close the gaps between the petals
+const SWAY = 0.022;
 
-/** The small crop beside the trail that leaves the ranch. */
-export function createSunflowers(): Group {
-  const crop = new Group();
-  const face = new PaintedShape();
+/** The root holds on, and the heavy flower goes with the wind. The line goes with its shape. */
+const height = attribute<"vec3">("position", "vec3").y;
+const push = windPush(height.mul(height).mul(SWAY), positionLocal);
+const outline = createOutlinePaint({ meters: OUTLINE_METERS, push });
 
-  addFlower(face, SUNFLOWER, new Vector3());
+async function createKind(kind: SunflowerKind): Promise<Group> {
+  const { geometry, map } = await loadModel(MODELS[kind]);
+  const material = createToonPaint({ map, positionNode: positionLocal.add(push) });
+  const flowers = new Group();
 
-  const places = SUNFLOWERS.map(({ x, z }, index) =>
-    new Matrix4()
-      .makeRotationY((MathUtils.seededRandom(index + 5000) - 0.5) * 0.7)
-      .scale(new Vector3().setScalar(0.85 + MathUtils.seededRandom() * 0.3))
-      .setPosition(x, 0, z),
-  );
-  const stem = new CylinderGeometry(0.028, 0.045, STEM_METERS, 6).translate(0, STEM_METERS / 2, 0);
-  const leaf = new SphereGeometry(0.2, 7, 5).scale(1, 0.12, 0.5);
-  const green = createToonPaint({ color: "#6f9a35" });
+  for (const chunk of byChunk(SUNFLOWERS.filter((flower) => flower.kind === kind))) {
+    const places = chunk.map(placeMatrix);
 
-  const leaves = places.flatMap((place) =>
-    [0.4, 0.75].flatMap((height, pair) =>
-      [0.17, -0.17].map((side) =>
-        place
-          .clone()
-          .multiply(new Matrix4().makeRotationZ(side * 2).setPosition(side, height, pair * 0.08)),
-      ),
-    ),
-  );
+    flowers.add(
+      createOutlines(geometry, places, outline),
+      createInstances({ geometry, material }, places),
+    );
+  }
 
-  crop.add(
-    createOutlines(stem, places),
-    createInstances({ geometry: stem, material: green }, places),
-    createInstances({ geometry: leaf, material: green }, leaves),
-    createInstances(
-      {
-        geometry: face.build().rotateX(FACE_TILT).translate(0, STEM_METERS, 0.04),
-        material: createPetalPaint(0),
-      },
-      places,
-    ),
-  );
+  return flowers;
+}
 
-  return crop;
+/** The small crop beside the trail that leaves the ranch, and the few that grew alone. */
+export async function createSunflowers(): Promise<Group> {
+  return new Group().add(...(await Promise.all(SUNFLOWER_KINDS.map(createKind))));
 }

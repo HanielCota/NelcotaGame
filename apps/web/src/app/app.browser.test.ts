@@ -5,6 +5,10 @@ import { waitUntil } from "./test-page";
 
 const TEST_MS = 40_000;
 
+/** Small, because without a graphics card each picture takes long. */
+const WIDTH = 480;
+const HEIGHT = 270;
+
 let server: ReturnType<typeof Bun.serve>;
 
 beforeAll(() => {
@@ -43,6 +47,8 @@ test(
   async () => {
     await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
 
+    await view.navigate("about:blank");
+    await view.resize(WIDTH, HEIGHT);
     await view.navigate(server.url.href);
     await waitUntil(view, `document.querySelector("#game canvas") !== null`);
 
@@ -97,6 +103,7 @@ test(
     await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
 
     await view.navigate("about:blank");
+    await view.resize(WIDTH, HEIGHT);
     await view.cdp("Page.enable");
     await view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: WATCH_BAR });
     await view.navigate(server.url.href);

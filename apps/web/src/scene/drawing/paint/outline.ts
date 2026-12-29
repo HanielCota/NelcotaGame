@@ -7,6 +7,7 @@ import {
   normalLocal,
   positionLocal,
   screenSize,
+  vec3,
   vec4,
 } from "three/tsl";
 import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
@@ -29,11 +30,20 @@ function metersPerPixel(): Node<"float"> {
   return metersAway.div(pixelsPerMeterAtOne);
 }
 
+interface OutlineLook {
+  meters: number;
+  /** From 0 to 1, how much of the width each corner takes. */
+  share?: Node<"float">;
+  /** Where the wind takes the shape, so its line goes along. */
+  push?: Node<"vec3">;
+}
+
 /** Paint for the bigger copy of a shape that shows only around its edge. */
-function createOutlinePaint(
-  meters: number,
-  share: Node<"float"> = float(1),
-): MeshBasicNodeMaterial {
+export function createOutlinePaint({
+  meters,
+  share = float(1),
+  push = vec3(0),
+}: OutlineLook): MeshBasicNodeMaterial {
   // Pushed a little away from the camera, or it would leak where two parts of a shape cross.
   const outline = new MeshBasicNodeMaterial({
     color: OUTLINE_COLOR,
@@ -44,24 +54,24 @@ function createOutlinePaint(
   });
   const width = metersPerPixel().mul(THINNEST_LINE_PIXELS).max(meters);
 
-  outline.positionNode = positionLocal.add(normalLocal.mul(width).mul(share));
+  outline.positionNode = positionLocal.add(normalLocal.mul(width).mul(share)).add(push);
 
   return outline;
 }
 
-const COMMON_OUTLINE = createOutlinePaint(0.022);
+const COMMON_OUTLINE = createOutlinePaint({ meters: 0.022 });
 
 /** For people. The line of the scenery would hide the small parts of their clothes. */
-export const THIN_OUTLINE = createOutlinePaint(0.013);
+export const THIN_OUTLINE = createOutlinePaint({ meters: 0.013 });
 
 /** What a model uses to draw its own line: a direction for each corner, and how thick it is there. */
 export const OUTLINE_ATTRIBUTE = "_outline";
 
 /** The thin line, for a model that says where it should be thinner. */
-export const DRAWN_OUTLINE = createOutlinePaint(
-  0.013,
-  attribute<"vec4">(OUTLINE_ATTRIBUTE, "vec4").w,
-);
+export const DRAWN_OUTLINE = createOutlinePaint({
+  meters: 0.013,
+  share: attribute<"vec4">(OUTLINE_ATTRIBUTE, "vec4").w,
+});
 
 /** The same shape, a little bigger and seen from behind, so only its edge appears. */
 export function createOutlines(
