@@ -4,14 +4,13 @@ import {
   type Enemy,
   floorHeightAt,
   isInReach,
-  PLACES,
   reachOfSkill,
   type SkillReach,
 } from "@nelcota/game";
 
 import { findPart } from "../hud/page";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
-import { createHeroine } from "../scene/characters/heroine";
+import { loadHeroine } from "../scene/characters/heroine";
 import { createFightView } from "../scene/combat";
 import { createMeadow } from "../scene/meadow";
 import { GameCamera } from "../scene/view/camera";
@@ -20,8 +19,10 @@ import { createWake } from "../scene/water/wake";
 import { createBattleCursor } from "./battle-cursor";
 import { createFightTexts } from "./fight-texts";
 import { findTarget } from "./find-target";
+import { followFriends } from "./friends";
 import { createHud } from "./hud";
-import { ME, playLocalMatch, type ShownPlayer } from "./local-match";
+import { playLocalMatch } from "./match/local-match";
+import { ME, type PlayedMatch, type ShownPlayer } from "./match/shown-match";
 import { followPlaceLinks } from "./place-links";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
@@ -61,18 +62,18 @@ async function start(): Promise<void> {
   try {
     const box = findPart("game");
     const camera = new GameCamera();
-    const match = playLocalMatch("ranch");
+    let match: PlayedMatch = playLocalMatch("ranch");
     const buttons = findButtons();
     const controls = listenToControls({ box, stick: findPart("stick"), buttons });
 
     followPlaceLinks(findPart("places"), (place) => {
       match.travel(place);
-      camera.jumpTo(PLACES[place]);
     });
 
     const wake = createWake();
-    const [meadow, heroine] = await Promise.all([createMeadow(), createHeroine()]);
-    const fight = await createFightView({ me: ME, heroine, camera });
+    const [meadow, createHeroine] = await Promise.all([createMeadow(), loadHeroine()]);
+    const heroine = createHeroine();
+    const fight = await createFightView({ me: ME, heroine, createHeroine, camera });
     const showHud = createHud(ME, camera, buttons);
     const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
     const showAim = createBattleCursor(box, camera, controls.readAim);
@@ -100,11 +101,7 @@ async function start(): Promise<void> {
         fight.show(shown, { reach: findReach(controls, player, command, foes), foes }, seconds);
         wake.show(player, seconds);
         camera.zoom(controls.takeZoom());
-        camera.follow(player);
-
-        if (events.some((event) => event.kind === "rose" && event.who === ME)) {
-          camera.jumpTo(player);
-        }
+        camera.goWith(player);
 
         showHud(shown);
         showTexts(events, player);
@@ -115,6 +112,9 @@ async function start(): Promise<void> {
       },
     });
     status.textContent = "";
+    followFriends((next) => {
+      match = next;
+    });
   } catch (error) {
     console.error(error);
     status.textContent = LOAD_ERROR;

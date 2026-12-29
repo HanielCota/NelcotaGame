@@ -13,11 +13,12 @@
     <div id="stick" hidden></div>
     <div id="hud" hidden>
       <div id="foe-bars" aria-hidden="true"></div>
+      <div id="name-tags" aria-hidden="true"></div>
       <section id="hero" aria-label="Sua personagem">
         <span class="ring">
           <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
         </span>
-        <p class="title">Espadachim</p>
+        <p id="hero-name" class="title">Espadachim</p>
         <div
           id="health"
           class="meter"
@@ -86,6 +87,18 @@
           <a href="#pedreira">Pedreira</a>
           <a href="#roda-de-pedra">Roda de Pedra</a>
         </nav>
+        <button id="friends-button" type="button" popovertarget="friends">Amigos</button>
+      </section>
+      <section id="friends" popover tabindex="-1" aria-labelledby="friends-title">
+        <h2 id="friends-title">Jogar com amigos</h2>
+        <p id="friends-text" role="status"></p>
+        <label id="invite" hidden>
+          Convite
+          <input id="invite-address" type="text" readonly />
+        </label>
+        <button id="copy-invite" type="button" hidden>Copiar convite</button>
+        <button id="open-room" type="button">Criar sala</button>
+        <button id="leave-room" type="button" hidden>Sair da sala</button>
       </section>
       <p id="hint">
         <span class="for-keys"

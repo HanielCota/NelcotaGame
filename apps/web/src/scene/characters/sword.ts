@@ -16,15 +16,19 @@ export interface HeldSword {
 
 const IN_THE_HAND = [new Matrix4()];
 
-/** A curved sword, with the middle of its grip at the origin and the blade up. */
-export async function createSword(hand: Hand): Promise<HeldSword> {
+/** Makes curved swords, with the middle of the grip at the origin and the blade up. */
+export async function loadSword(): Promise<(hand: Hand) => HeldSword> {
   const { geometry, map } = await loadModel(swordUrl);
-  const sword = new Group();
+  const material = createToonPaint({ map });
 
-  sword.add(
-    createOutlines(geometry, IN_THE_HAND, THIN_OUTLINE),
-    createInstances({ geometry, material: createToonPaint({ map }) }, IN_THE_HAND),
-  );
+  return (hand) => {
+    const object = new Group();
 
-  return { object: sword, hand };
+    object.add(
+      createOutlines(geometry, IN_THE_HAND, THIN_OUTLINE),
+      createInstances({ geometry, material }, IN_THE_HAND),
+    );
+
+    return { object, hand };
+  };
 }

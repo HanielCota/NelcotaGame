@@ -2,7 +2,13 @@
 
 A 3D multiplayer action RPG for the browser, seen from above, with an anime look.
 
-The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. A swordswoman runs, rolls and fights through it, and the camera follows her. She trains with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. Without health she falls, and rises at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows her into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. The game server does not exist yet: the match runs inside the page.
+The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. A swordswoman runs, rolls and fights through it, and the camera follows her. She trains with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. Without health she falls, and rises at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows her into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat.
+
+## Playing with friends
+
+Alone, the match runs inside the page and needs no server. The plate "Amigos", under the map, opens a room for up to four people and gives an address to invite the others. In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has 30 seconds to come back to the same place.
+
+The server lives in the same machine as the page, on port 4181. Nothing is published on the internet yet. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 
 ## Controls
 
@@ -17,6 +23,7 @@ The rules and checks come from Nelcota Infrastructure. For now, the page shows t
 | Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                  |
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
+| Play with friends                   | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
 The mouse aims. Without it, each move turns to who is near.
@@ -29,7 +36,8 @@ It needs [Bun](https://bun.com) 1.5 or later.
 
 ```sh
 bun install             # once
-bun run dev             # opens the game at http://localhost:4180
+bun run dev             # the page at http://localhost:4180 and the game server
+bun run dev:network     # the same, for everybody in the same network
 bun run fix             # formats and fixes what it can
 bun run verify          # format, linter, types and fast tests
 bun run verify:browser  # tests of the screens, in the installed Edge or Chrome

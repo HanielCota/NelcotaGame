@@ -1,0 +1,154 @@
+/* The window of the room, its plate under the map, and the names over the friends. */
+
+#map #friends-button {
+  margin-top: -6px;
+  font-variant-numeric: tabular-nums;
+}
+
+#friends {
+  position: fixed;
+  inset: calc(max(var(--edge), env(safe-area-inset-top)) + 218px)
+    max(var(--edge), env(safe-area-inset-right)) auto auto;
+  width: min(320px, 100% - 2 * var(--edge));
+  max-height: calc(100dvh - 240px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+  user-select: text;
+}
+
+#friends:popover-open {
+  display: grid;
+  gap: 12px;
+}
+
+#friends:focus {
+  outline: none; /* only a stop between two buttons */
+}
+
+#friends h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+#friends p {
+  margin: -8px 0 0;
+  line-height: 1.4;
+}
+
+#invite {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+#invite input {
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--light);
+  color: var(--ink);
+  font: 500 1rem var(--font);
+  text-overflow: ellipsis;
+}
+
+#friends button {
+  min-height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #3f7a1c;
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--light);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+#friends button:hover {
+  background: #356a16;
+}
+
+#friends button:active {
+  box-shadow: none;
+  translate: 0 3px;
+}
+
+/* Leaving is never the main thing to do here. */
+#friends #leave-room {
+  background: var(--paper-shade);
+  color: var(--ink);
+}
+
+#friends #leave-room:hover {
+  background: var(--light);
+}
+
+#friends :is(button, input):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#name-tags {
+  position: absolute;
+  inset: 0;
+}
+
+#name-tags > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  width: 200px;
+  margin-left: -100px;
+  transform: translateY(-100%);
+}
+
+#name-tags .title {
+  max-width: 100%;
+  font-size: 1rem;
+}
+
+#name-tags .bar {
+  position: relative;
+  width: 64px;
+  height: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--wood);
+}
+
+#name-tags .left {
+  position: absolute;
+  inset: 0;
+  background: #7fd0f5; /* the same of their dots in the map */
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+@media (max-width: 640px), (max-height: 480px) {
+  #friends {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 174px);
+    max-height: calc(100dvh - 190px);
+  }
+}
+
+/* A phone held sideways has no room under the map, so the window goes beside it. */
+@media (max-height: 480px) {
+  #friends {
+    top: max(var(--edge), env(safe-area-inset-top));
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + 116px);
+    max-height: calc(100dvh - 24px);
+  }
+}

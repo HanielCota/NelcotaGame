@@ -9,7 +9,8 @@ import {
   STANDING,
 } from "@nelcota/game";
 
-import { type LocalMatch, playLocalMatch, type ShownPlayer } from "./local-match";
+import { playLocalMatch } from "./local-match";
+import type { PlayedMatch, ShownPlayer } from "./shown-match";
 
 const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
 
@@ -51,7 +52,7 @@ test("traveling arrives at once, without sliding over the map", () => {
   expect(speed).toBe(0);
 });
 
-function findStriker(match: LocalMatch): GroundPoint | null {
+function findStriker(match: PlayedMatch): GroundPoint | null {
   return match.advance(STANDING, 0).dummies.find(({ kind }) => kind === "striker") ?? null;
 }
 
