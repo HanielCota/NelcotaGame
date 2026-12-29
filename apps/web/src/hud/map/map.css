@@ -90,12 +90,16 @@
   width: 232px;
   max-height: calc(100dvh - 84px);
   margin: 0;
-  padding: 24px 20px 18px;
+  padding: 20px 18px 18px;
   overflow: auto;
 }
 
+#places header {
+  margin-bottom: 8px;
+  padding-left: 10px;
+}
+
 #places h2 {
-  margin: 0 10px 8px;
   font-size: 1.375rem;
 }
 
@@ -149,11 +153,8 @@
 }
 
 #world-map header {
-  display: flex;
-  gap: 12px;
-  align-items: center;
   height: 60px;
-  padding: 0 8px 0 20px;
+  padding: 0 10px 0 20px;
 }
 
 #world-map h2 {
@@ -162,6 +163,10 @@
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+#world-map .close {
+  margin: 0;
 }
 
 #explored {
@@ -178,11 +183,6 @@
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 13px;
-}
-
-#world-map header button:focus-visible {
-  outline-color: var(--ink);
-  outline-offset: -4px;
 }
 
 #whole-map {
@@ -215,12 +215,10 @@
   }
 }
 
-/* A phone held sideways shows the whole list without scrolling. */
-@media (max-height: 480px) {
+/* A phone has room for the whole list in two columns, without scrolling. */
+@media (max-width: 560px), (max-height: 480px) {
   #places {
-    top: max(var(--edge), env(safe-area-inset-top));
     width: 340px;
-    max-height: calc(100dvh - 24px);
   }
 
   #places:popover-open {
@@ -228,7 +226,24 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  #places h2 {
+  #places header {
     grid-column: 1 / -1;
+  }
+}
+
+/* Held upright, the list goes under the plates of the map. */
+@media (max-width: 560px) {
+  #places {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 178px);
+    right: max(var(--edge), env(safe-area-inset-right));
+    max-width: calc(100% - 2 * var(--edge));
+    max-height: calc(100dvh - 200px);
+  }
+}
+
+@media (max-height: 480px) {
+  #places {
+    top: max(var(--edge), env(safe-area-inset-top));
+    max-height: calc(100dvh - 24px);
   }
 }

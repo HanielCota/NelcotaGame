@@ -73,6 +73,14 @@
   text-align: center;
 }
 
+/* With the colors of the system, a bar without its own ones would be empty. */
+@media (forced-colors: active) {
+  .meter,
+  .ring {
+    forced-color-adjust: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .meter .lost {
     transition: none;

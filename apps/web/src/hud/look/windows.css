@@ -47,6 +47,13 @@
   font: 400 1.75rem/1.1 var(--display);
 }
 
+/* The title of a window, with the way out of it at the end of the line. */
+.window > header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
 .window [hidden] {
   display: none;
 }

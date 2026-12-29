@@ -30,7 +30,7 @@
   max-width: calc(100% - 2 * var(--edge));
   max-height: calc(100dvh - 84px);
   margin: 0;
-  padding: 26px 26px 28px;
+  padding: 22px 20px 28px 26px;
   overflow: auto;
   user-select: text;
 }
@@ -44,8 +44,12 @@
   font-size: 1.5rem;
 }
 
+#friends > :not(header) {
+  margin-right: 6px;
+}
+
 #friends p {
-  margin: -8px 0 0;
+  margin: -8px 6px 0 0;
   line-height: 1.4;
 }
 

@@ -16,6 +16,11 @@
   outline-offset: 3px;
 }
 
+/* On paper, the light ring would not be seen. */
+#hud .window :is(a, button):focus-visible {
+  outline-color: var(--ink);
+}
+
 #hud [hidden],
 #lobby [hidden],
 #lobby[hidden],

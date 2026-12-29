@@ -20,3 +20,12 @@
 
   color-scheme: light;
 }
+
+/* Who asks the system for more contrast gets no soft tones. */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-soft: var(--ink);
+    --line: var(--ink);
+    --red: var(--red-dark);
+  }
+}

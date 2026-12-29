@@ -194,7 +194,7 @@
     <dialog id="account" class="window" aria-labelledby="account-title">
       <header>
         <h2 id="account-title">Entrar</h2>
-        <button id="account-close" class="button quiet round" type="button" aria-label="Fechar">
+        <button id="account-close" class="close" type="button" aria-label="Fechar">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
         </button>
       </header>
@@ -553,6 +553,7 @@
       <div id="foe-bars" aria-hidden="true"></div>
       <div id="name-tags" aria-hidden="true"></div>
       <section id="hero" aria-label="Sua personagem">
+        <h1 class="for-readers">Caju Bravo</h1>
         <span class="ring">
           <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
         </span>
@@ -599,7 +600,7 @@
           <span class="number"></span>
         </div>
       </section>
-      <section id="map" aria-label="Mapa">
+      <section id="map" aria-label="Arredores">
         <button
           id="open-map"
           class="ring"
@@ -618,7 +619,20 @@
           </svg>
         </button>
         <nav id="places" class="window" popover aria-labelledby="places-title">
-          <h2 id="places-title">Viajar para</h2>
+          <header>
+            <h2 id="places-title">Viajar para</h2>
+            <button
+              class="close"
+              type="button"
+              popovertarget="places"
+              popovertargetaction="hide"
+              aria-label="Fechar a lista de lugares"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#icon-cross" />
+              </svg>
+            </button>
+          </header>
           <a href="#rancho">Rancho</a>
           <a href="#coreto">Coreto</a>
           <a href="#lagoa">Lagoa</a>
@@ -640,7 +654,7 @@
             type="button"
             popovertarget="world-map"
             popovertargetaction="hide"
-            class="button quiet round"
+            class="close"
             aria-label="Fechar o mapa"
           >
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -654,7 +668,20 @@
         </div>
       </section>
       <section id="friends" class="window" popover aria-labelledby="friends-title">
-        <h2 id="friends-title">Jogar com amigos</h2>
+        <header>
+          <h2 id="friends-title">Jogar com amigos</h2>
+          <button
+            class="close"
+            type="button"
+            popovertarget="friends"
+            popovertargetaction="hide"
+            aria-label="Fechar os amigos"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-cross" />
+            </svg>
+          </button>
+        </header>
         <p id="friends-text" role="status"></p>
         <div id="invite" class="invite-box" hidden>
           <label for="invite-address">Convite</label>
@@ -723,7 +750,7 @@
           </p>
         </div>
       </section>
-      <div id="moves" role="group" aria-label="Golpes">
+      <section id="moves" aria-label="Golpes">
         <button id="whirlwind" class="skill" type="button">
           <span class="face ring">
             <img src="../../assets/icons/whirlwind.webp" width="192" height="192" alt="" />
@@ -784,7 +811,7 @@
           >
           <span class="name">Atacar</span>
         </button>
-      </div>
+      </section>
     </div>
     <div id="fight-texts" aria-hidden="true"></div>
     <button id="menu-button" class="button round" type="button" aria-label="Menu">
@@ -792,12 +819,19 @@
     </button>
     <dialog id="menu" class="window" closedby="any" aria-labelledby="menu-title">
       <header>
-        <button id="menu-back" class="button quiet round" type="button" aria-label="Voltar" hidden>
+        <button
+          id="menu-back"
+          class="button round"
+          type="button"
+          aria-label="Voltar"
+          aria-describedby="menu-title"
+          hidden
+        >
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back" /></svg>
         </button>
         <h2 id="menu-title">Menu</h2>
       </header>
-      <button id="menu-cross" class="button quiet round" type="button" aria-label="Fechar o menu">
+      <button id="menu-cross" class="close" type="button" aria-label="Fechar o menu">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
       </button>
       <div id="menu-home">
@@ -821,8 +855,8 @@
           ><span id="menu-leave-text">Voltar para a sala</span>
         </button>
       </div>
-      <div id="menu-pages" class="sheet">
-        <section id="menu-settings" aria-labelledby="settings-title" hidden>
+      <div id="menu-pages" class="sheet" role="region">
+        <div id="menu-settings" hidden>
           <h3 id="settings-title">Configurações</h3>
           <fieldset>
             <legend>Qualidade dos gráficos</legend>
@@ -834,8 +868,9 @@
                     id="quality-light"
                     type="radio"
                     name="quality"
+                    aria-labelledby="quality-light-name"
                     aria-describedby="quality-light-text"
-                  />Leve</span
+                  /><span id="quality-light-name">Leve</span></span
                 >
                 <span id="quality-light-text" class="about"
                   >Sem sombras. Escolha esta se o jogo estiver lento.</span
@@ -848,8 +883,9 @@
                     id="quality-medium"
                     type="radio"
                     name="quality"
+                    aria-labelledby="quality-medium-name"
                     aria-describedby="quality-medium-text"
-                  />Média</span
+                  /><span id="quality-medium-name">Média</span></span
                 >
                 <span id="quality-medium-text" class="about"
                   >Com sombras e um pouco menos de detalhe.</span
@@ -862,8 +898,9 @@
                     id="quality-high"
                     type="radio"
                     name="quality"
+                    aria-labelledby="quality-high-name"
                     aria-describedby="quality-high-text"
-                  />Alta</span
+                  /><span id="quality-high-name">Alta</span></span
                 >
                 <span id="quality-high-text" class="about"
                   >Com sombras e os traços mais lisos.</span
@@ -874,7 +911,8 @@
           <div class="options">
             <label id="fullscreen-line" class="option">
               <span
-                >Tela cheia<span id="setting-fullscreen-text" class="about"
+                ><span id="setting-fullscreen-name">Tela cheia</span
+                ><span id="setting-fullscreen-text" class="about"
                   >O jogo ocupa a tela toda. Esc sai dela.</span
                 ></span
               >
@@ -882,12 +920,14 @@
                 id="setting-fullscreen"
                 type="checkbox"
                 role="switch"
+                aria-labelledby="setting-fullscreen-name"
                 aria-describedby="setting-fullscreen-text"
               />
             </label>
             <label class="option">
               <span
-                >Tremor da câmera<span id="setting-shake-text" class="about"
+                ><span id="setting-shake-name">Tremor da câmera</span
+                ><span id="setting-shake-text" class="about"
                   >A imagem treme nos golpes mais fortes.</span
                 ></span
               >
@@ -895,12 +935,14 @@
                 id="setting-shake"
                 type="checkbox"
                 role="switch"
+                aria-labelledby="setting-shake-name"
                 aria-describedby="setting-shake-text"
               />
             </label>
             <label class="option">
               <span
-                >Números de dano<span id="setting-numbers-text" class="about"
+                ><span id="setting-numbers-name">Números de dano</span
+                ><span id="setting-numbers-text" class="about"
                   >Cada golpe mostra quanto tirou de vida.</span
                 ></span
               >
@@ -908,13 +950,14 @@
                 id="setting-numbers"
                 type="checkbox"
                 role="switch"
+                aria-labelledby="setting-numbers-name"
                 aria-describedby="setting-numbers-text"
               />
             </label>
           </div>
           <p class="about">Cada escolha vale na hora e fica guardada neste aparelho.</p>
-        </section>
-        <section id="menu-controls" aria-labelledby="controls-title" hidden>
+        </div>
+        <div id="menu-controls" hidden>
           <h3 id="controls-title">Controles</h3>
           <table class="for-keys">
             <thead>
@@ -1050,7 +1093,7 @@
             <li><strong>Desistir do golpe:</strong> deslize o dedo para fora do botão.</li>
             <li><strong>Parar o furacão:</strong> toque em Furacão de novo.</li>
           </ul>
-        </section>
+        </div>
       </div>
     </dialog>
     <dialog

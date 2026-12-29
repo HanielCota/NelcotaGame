@@ -49,6 +49,22 @@ function findDialog(): HTMLDialogElement {
 /** Room for the list of pages beside the one that is open. The same width as in `menu.css`. */
 const WIDE = "(min-width: 700px)";
 
+/** What the part that scrolls is to who does not see it, or has no mouse to scroll it. */
+function tellPage(pages: HTMLElement, page: PageName): void {
+  pages.removeAttribute("tabindex");
+
+  if (page === "home") {
+    return;
+  }
+
+  pages.setAttribute("aria-labelledby", `${page}-title`);
+
+  // Nothing in the controls takes the focus, so the keyboard needs a place from where to scroll.
+  if (page === "controls") {
+    pages.tabIndex = 0;
+  }
+}
+
 /**
  * The pages of the window. A wide one always shows the list, beside one of them. A narrow one shows
  * the list or a page, with the way back. Gives how to start from the beginning.
@@ -56,6 +72,7 @@ const WIDE = "(min-width: 700px)";
 function createPages(dialog: HTMLDialogElement): (title: string) => void {
   const title = findPart("menu-title");
   const back = findPart("menu-back");
+  const pages = findPart("menu-pages");
   const wide = matchMedia(WIDE);
   let homeTitle = "";
   let page: PageName = "home";
@@ -70,6 +87,8 @@ function createPages(dialog: HTMLDialogElement): (title: string) => void {
       findPart(`menu-${name}`).hidden = name !== page;
       findPart(`open-${name}`).ariaCurrent = name === page ? "page" : null;
     }
+
+    tellPage(pages, page);
   }
 
   function goBack(): void {
@@ -82,7 +101,7 @@ function createPages(dialog: HTMLDialogElement): (title: string) => void {
   for (const name of OPENED_PAGES) {
     findPart(`open-${name}`).addEventListener("click", () => {
       showPage(name);
-      findPart("menu-pages").scrollTop = 0;
+      pages.scrollTop = 0;
 
       if (!wide.matches) {
         back.focus(); // the list where the focus was is gone

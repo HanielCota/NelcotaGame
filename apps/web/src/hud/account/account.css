@@ -48,11 +48,7 @@
 }
 
 #account header {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 5px 8px 17px;
+  padding: 2px 9px 8px 17px;
 }
 
 /* Inside the line of ink, so what scrolls never goes under it. */
