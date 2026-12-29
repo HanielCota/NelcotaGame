@@ -5,10 +5,12 @@ import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
 import {
   type Blast,
+  damageOf,
   ENEMIES,
   type Enemy,
   ENEMY_LIFE,
   type EnemyAction,
+  fullHealthOf,
   hangEnemy,
   isInReach,
   landingsOf,
@@ -175,7 +177,8 @@ function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly GroundP
 
 /** Forgets the fight, and wakes up again when somebody comes close. */
 function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
-  const { health: full, sight, speed } = ENEMIES[enemy.kind];
+  const { sight, speed } = ENEMIES[enemy.kind];
+  const full = fullHealthOf(enemy);
 
   if (findPrey(enemy, preys, sight) !== null) {
     return start(enemy, { kind: "chase", steps: 0 });
@@ -258,7 +261,8 @@ function finishAttack(enemy: Enemy, left: number, preys: readonly GroundPoint[])
 
 /** Follows the leap or the thrown nut until it touches the ground. */
 function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly GroundPoint[]): Outcome {
-  const { flightSeconds, leapMeters, blastRadius, damage } = ENEMIES[enemy.kind];
+  const { flightSeconds, leapMeters, blastRadius } = ENEMIES[enemy.kind];
+  const damage = damageOf(enemy);
   const { from, target, left } = action;
   const share = shareOf(action, flightSeconds);
   const moved: Enemy =
@@ -361,12 +365,11 @@ function endure(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 }
 
 /** Only with its feet on the ground. A leap that already left goes on to its end. */
-function isGettingAngry({ kind, health, isAngry, action }: Enemy): boolean {
-  const { health: full, isMiniBoss } = ENEMIES[kind];
+function isGettingAngry(enemy: Enemy): boolean {
+  const { kind, health, isAngry, action } = enemy;
+  const isHalfDefeated = health > 0 && health <= fullHealthOf(enemy) * ANGRY_SHARE;
 
-  return (
-    isMiniBoss && !isAngry && health > 0 && health <= full * ANGRY_SHARE && action.kind !== "attack"
-  );
+  return ENEMIES[kind].isBoss && !isAngry && isHalfDefeated && action.kind !== "attack";
 }
 
 function act(enemy: Enemy, { preys }: Around): Outcome {

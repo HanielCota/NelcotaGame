@@ -1,8 +1,9 @@
-import { Color, HemisphereLight, type Object3D, Scene } from "three";
+import type { Phase } from "@nelcota/game";
+import { type Object3D, Scene } from "three";
 import { WebGPURenderer } from "three/webgpu";
 
 import type { GameCamera } from "./camera";
-import { Sun } from "./sun";
+import { Daylight } from "./daylight";
 
 interface Drawing {
   /** The browser shrinks the extra pixels, which smooths what MSAA alone cannot: very thin lines. */
@@ -26,6 +27,8 @@ export interface GameView {
   onFrame: (seconds: number) => void;
   /** How much to draw. Read before each frame, because the person may change it. */
   readQuality: () => keyof typeof DRAWINGS;
+  /** The scenery to draw. Read before each frame too. */
+  readPhase: () => Phase;
   /** Called while the scene is prepared, with how much of it is ready, from 0 to 1. */
   onProgress: (share: number) => void;
   /** Called when the graphics card stops answering, and nothing else will be drawn. */
@@ -34,10 +37,10 @@ export interface GameView {
 
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
-  const { objects, camera, onFrame, readQuality, onProgress, onLost } = view;
+  const { objects, camera, onFrame, readQuality, readPhase, onProgress, onLost } = view;
   const renderer = new WebGPURenderer({ antialias: true });
   const scene = new Scene();
-  const sun = new Sun();
+  const daylight = new Daylight();
   const reportLoss = renderer.onDeviceLost.bind(renderer);
   let lastFrame = 0;
   let pixelRatio = 0;
@@ -61,7 +64,7 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
 
   function applyQuality(): void {
     quality = readQuality();
-    sun.light.castShadow = DRAWINGS[quality].hasShadows;
+    daylight.sun.light.castShadow = DRAWINGS[quality].hasShadows;
     fitToBox();
   }
 
@@ -80,13 +83,13 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
     }
 
     onFrame(seconds);
-    sun.follow(camera.update(seconds), camera.distance);
+    daylight.show(readPhase());
+    daylight.sun.follow(camera.update(seconds), camera.distance);
     renderer.render(scene, camera.lens);
   }
 
-  scene.background = new Color("#33561f");
-  scene.add(new HemisphereLight("#fff6e0", "#b9b06a", 1.5), sun.light, sun.light.target);
-  scene.add(...objects);
+  scene.background = daylight.horizon;
+  scene.add(...daylight.objects, ...objects);
   renderer.shadowMap.enabled = true;
   renderer.onDeviceLost = (loss) => {
     reportLoss(loss);
@@ -95,6 +98,7 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
 
   await renderer.init();
   applyQuality();
+  daylight.show(readPhase());
   new ResizeObserver(fitToBox).observe(box);
   // Everything is still visible here, so no skill makes the game stop on its first use.
   await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {

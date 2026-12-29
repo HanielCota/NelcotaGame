@@ -163,7 +163,7 @@ test(
     const here = `document.getElementById("here").textContent`;
 
     await waitUntil(view, `${here} === "Rancho"`);
-    await view.evaluate(`document.querySelector("#map button").click()`);
+    await view.evaluate(`document.querySelector("[popovertarget=places]").click()`);
 
     expect(await view.evaluate(isListOpen)).toBe(true);
 
@@ -171,6 +171,43 @@ test(
     await waitUntil(view, `${here} === "Lagoa"`);
 
     expect(await view.evaluate(isListOpen)).toBe(false);
+  },
+  TEST_MS,
+);
+
+test(
+  "M opens the whole map, which clears where people go, and M or Esc closes it",
+  async () => {
+    await using view = await openGame(WIDTH, HEIGHT);
+    const isOpen = `document.getElementById("world-map").matches(":popover-open")`;
+    const explored = `parseInt(document.getElementById("explored").textContent)`;
+    const names = `[...document.querySelectorAll("#map-names li:not([hidden])")].map((name) => name.textContent)`;
+    const map = { code: "KeyM", key: "m" };
+
+    await waitUntil(view, `${explored} > 0`);
+
+    expect(await view.evaluate(names)).toEqual(["Rancho"]);
+
+    const atStart = await view.evaluate(explored);
+
+    await press(view, map);
+
+    expect(await view.evaluate(isOpen)).toBe(true);
+
+    await view.evaluate(`document.querySelector('#places a[href="#lagoa"]').click()`);
+    await waitUntil(view, `${explored} > ${String(atStart)}`);
+
+    expect(await view.evaluate(names)).toEqual(["Rancho", "Lagoa"]);
+
+    await press(view, map);
+
+    expect(await view.evaluate(isOpen)).toBe(false);
+
+    await press(view, map);
+    await press(view, { code: "Escape", key: "Escape", windowsVirtualKeyCode: 27 });
+
+    expect(await view.evaluate(isOpen)).toBe(false);
+    expect(await view.evaluate(`document.getElementById("menu").open`)).toBe(false);
   },
   TEST_MS,
 );

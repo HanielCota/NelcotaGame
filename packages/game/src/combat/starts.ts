@@ -3,7 +3,14 @@ import type { Command, Want } from "../players/command";
 import { hasFullPower, type Player } from "../players/player";
 import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
-import { aimSkill, aimSkySword, aimSwing, headingTowards, walkHeading } from "./aiming/aim";
+import {
+  aimGuard,
+  aimSkill,
+  aimSkySword,
+  aimSwing,
+  headingTowards,
+  walkHeading,
+} from "./aiming/aim";
 import type { Foe } from "./foe";
 import {
   COMBO_SECONDS,
@@ -100,7 +107,7 @@ function startSkySword(player: Player, command: Command, foes: readonly Foe[]): 
 function startParry(player: Player, command: Command, foes: readonly Foe[]): Player {
   return {
     ...player,
-    heading: aimSkill(player, command, foes),
+    heading: aimGuard(player, command, foes),
     action: { kind: "parry", steps: 0 },
     waits: { ...player.waits, parry: stepsIn(PARRY.wait) },
   };

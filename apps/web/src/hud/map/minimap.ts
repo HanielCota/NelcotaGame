@@ -1,7 +1,7 @@
 import type { GroundPoint } from "@nelcota/game";
 
 import { createMapMarks } from "./map-marks";
-import { FOREST, openBrush, paintMap, PIXELS_PER_METER, toPixels } from "./map-picture";
+import { FOREST, openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
 
 /** From who plays to the border of the map, in meters. */
 const VIEW_RADIUS = 21;
@@ -27,6 +27,7 @@ interface Foe extends GroundPoint {
  */
 export function createMinimap(
   canvas: HTMLCanvasElement,
+  picture: HTMLCanvasElement,
 ): (
   player: GroundPoint & { heading: number },
   foes: readonly Foe[],
@@ -34,7 +35,6 @@ export function createMinimap(
   goal: GroundPoint | null,
 ) => void {
   const brush = openBrush(canvas);
-  const picture = paintMap();
   const side = canvas.width;
   const middle = side / 2;
   const scale = middle / VIEW_RADIUS;

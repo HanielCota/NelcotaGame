@@ -1,6 +1,8 @@
+import { disc, MAP_RADIUS, MARSH, STONE_CIRCLE } from "@nelcota/game";
 import { Group } from "three";
-import { positionWorld } from "three/tsl";
+import { float, positionWorld } from "three/tsl";
 
+import { fallingLeaves, fireflies } from "./drawing/season";
 import { createDriftingLeaves, createFireflies } from "./effects/drifting";
 import { createFire } from "./effects/fire";
 import { createSmoke } from "./effects/smoke";
@@ -28,6 +30,22 @@ import { createForest } from "./trees/forest";
 import { createKingTree } from "./trees/king-tree";
 import { createWater } from "./water/water";
 
+const WHOLE_MAP = disc(0, 0, MAP_RADIUS);
+
+/** What floats in the air: always in its own place, and everywhere when the phase asks for it. */
+function createAir(): Group {
+  const air = new Group();
+
+  air.add(
+    createDriftingLeaves({ area: STONE_CIRCLE, count: 46, share: float(1) }),
+    createDriftingLeaves({ area: WHOLE_MAP, count: 600, share: fallingLeaves }),
+    createFireflies({ area: MARSH, count: 42, share: float(1) }),
+    createFireflies({ area: WHOLE_MAP, count: 600, share: fireflies }),
+  );
+
+  return air;
+}
+
 /** Everything of the Campina do Orvalho that is there before the players arrive. */
 export async function createMeadow(): Promise<Group> {
   const paintCrown = createCrownPainter();
@@ -47,7 +65,7 @@ export async function createMeadow(): Promise<Group> {
   meadow.add(createGrass(paint.meadow), createFlowers(), createSunflowers(), createFallenLeaves());
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
   meadow.add(createDecks(), createFences(), createPartyFlags(), ...models);
-  meadow.add(createFire(), ...createSmoke(), createDriftingLeaves(), createFireflies());
+  meadow.add(createFire(), ...createSmoke(), createAir());
 
   return meadow;
 }

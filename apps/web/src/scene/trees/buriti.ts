@@ -1,11 +1,12 @@
 import { BURITIS } from "@nelcota/game";
 import { type BufferGeometry, Color, CylinderGeometry, Euler, Group, Vector3 } from "three";
-import { positionLocal } from "three/tsl";
+import { attribute, positionLocal } from "three/tsl";
 
 import { createInstances, placeMatrix } from "../drawing/instances";
 import { createOutlines } from "../drawing/paint/outline";
 import { createFlatPaint, createToonPaint } from "../drawing/paint/toon";
 import { PaintedShape } from "../drawing/painted-shape";
+import { seasonLeaves } from "../drawing/season";
 import { windPush } from "../drawing/wind";
 
 const TRUNK_METERS = 5.4;
@@ -76,7 +77,7 @@ export function createBuritis(): Group {
       {
         geometry: createLeaves(),
         material: createFlatPaint({
-          vertexColors: true,
+          colorNode: seasonLeaves(attribute<"vec3">("color", "vec3")),
           positionNode: positionLocal.add(windPush(positionLocal.y.mul(0.018), positionLocal)),
         }),
       },

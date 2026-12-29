@@ -1,6 +1,8 @@
 import { MATCH_PATH, MAX_PLAYERS } from "@nelcota/protocol";
 
+import type { AccountRoutes } from "./accounts/account-routes";
 import { createVisitor, handleConnections } from "./connections";
+import { findKnownPage } from "./known-page";
 import { createPace } from "./pace";
 import type { PageRoutes } from "./page";
 import { Rooms } from "./rooms/rooms";
@@ -11,20 +13,12 @@ const MOST_CONNECTIONS = MOST_ROOMS * MAX_PLAYERS * 2; // a lost one stays for a
 
 const PACE_MILLISECONDS = 8;
 
+/** The biggest request is the form of a new account. The messages of a match have their own limit. */
+const MOST_REQUEST_BYTES = 16 * 1024;
+
 export interface GameServer {
   readonly url: URL;
   stop: () => Promise<void>;
-}
-
-function hostnameOf(address: string | null): string | null {
-  return address === null ? null : (URL.parse(address)?.hostname ?? null);
-}
-
-/** Only pages of this same address may play: a browser lets any site open a WebSocket. */
-function isKnownPage(request: Request): boolean {
-  const page = hostnameOf(request.headers.get("origin"));
-
-  return page !== null && page === hostnameOf(request.url);
 }
 
 interface ServerOptions {
@@ -32,21 +26,30 @@ interface ServerOptions {
   port: number;
   /** While the game is developed, another server gives the page. */
   page?: PageRoutes;
+  accounts?: AccountRoutes;
 }
 
 /** Runs the rooms and talks to their pages, until it is stopped. */
-export function startServer({ hostname, port, page = {} }: ServerOptions): GameServer {
+export function startServer({
+  hostname,
+  port,
+  page = {},
+  accounts = {},
+}: ServerOptions): GameServer {
   const rooms = new Rooms(MOST_ROOMS);
   const readClock = (): number => performance.now();
   const readDue = createPace(readClock);
   const server = Bun.serve({
     hostname,
     port,
+    maxRequestBodySize: MOST_REQUEST_BYTES,
     routes: {
       ...page,
+      ...accounts,
       "/health": () => Response.json({ rooms: rooms.count }),
       [MATCH_PATH]: (request, listener) => {
-        if (!isKnownPage(request)) {
+        // A browser lets any site open a WebSocket.
+        if (findKnownPage(request) === null) {
           return new Response("This page may not play here.", { status: 403 });
         }
 
