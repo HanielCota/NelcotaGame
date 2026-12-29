@@ -9,6 +9,7 @@ interface LobbyActions {
   onPlay: () => void;
   onReady: (isReady: boolean) => void;
   onLeave: () => void;
+  onRename: () => void;
 }
 
 export interface LobbyScreen {
@@ -17,7 +18,7 @@ export interface LobbyScreen {
 }
 
 /** Without a room there is only one person, who starts whenever they want. */
-const ALONE: Waiter = { id: "", isHost: false, isReady: true, isAway: false };
+const ALONE: Waiter = { id: "", nickname: null, isHost: false, isReady: true, isAway: false };
 
 interface MainButton {
   text: string;
@@ -96,7 +97,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
   let isCopying = false;
   /** Who pressed an empty place looks at it, and not at the button of the address. */
   let hasCopied = false;
-  let last: LobbyStatus = { kind: "alone", problem: null };
+  let last: LobbyStatus = { kind: "alone", problem: null, nickname: null };
 
   function copyInvite(): void {
     invite
@@ -109,7 +110,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
   }
 
   // One press opens the room and copies the invite as soon as there is one.
-  const spots = createSpots(findPart("spots"), () => {
+  function inviteSomebody(): void {
     if (hasRoom) {
       copyInvite();
 
@@ -118,6 +119,11 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
 
     isCopying = true;
     actions.onInvite();
+  }
+
+  const spots = createSpots(findPart("spots"), {
+    onInvite: inviteSomebody,
+    onRename: actions.onRename,
   });
 
   return {
@@ -132,7 +138,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
       invite.show(isWaiting ? status.invite : null);
 
       if (status.kind === "alone") {
-        spots.show([ALONE, ...empty], ALONE.id);
+        spots.show([{ ...ALONE, nickname: status.nickname }, ...empty], ALONE.id);
       }
 
       if (isWaiting) {

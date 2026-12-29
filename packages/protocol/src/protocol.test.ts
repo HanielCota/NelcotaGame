@@ -5,6 +5,7 @@ import { STANDING } from "@nelcota/game";
 import {
   MAX_COMMANDS,
   MAX_PAGE_MESSAGE,
+  readNickname,
   readPageMessage,
   readRoomCode,
   readServerMessage,
@@ -25,8 +26,22 @@ test.each([
   expect(readRoomCode(text)).toBe(code);
 });
 
+test.each([
+  ["Haniel", "Haniel"],
+  ["  José   da Mata ", "José da Mata"],
+  ["Joa\u0303o_2", "João_2"],
+  ["abcdefghijklmn", "abcdefghijklmn"],
+  ["abcdefghijklmno", null],
+  ["<b>Ana</b>", null],
+  ["Ana\u202Eana", null],
+  ["   ", null],
+  ["", null],
+])("the typed nickname %j becomes %j", (text, name) => {
+  expect(readNickname(text)).toBe(name);
+});
+
 describe("the waiting room", () => {
-  const ana = { id: "player-1", isHost: true, isReady: false, isAway: false };
+  const ana = { id: "player-1", nickname: "Ana", isHost: true, isReady: false, isAway: false };
   const say = (seats: unknown[]): string =>
     JSON.stringify({ kind: "waiting", room: { seats, canStart: true } });
 
@@ -73,8 +88,18 @@ describe("what a page sends", () => {
     expect(readPageMessage(play(1, command))).toBeNull();
   });
 
+  test("is refused with a nickname that the screen of the friends could not show", () => {
+    const rename = (nickname: unknown): string => JSON.stringify({ kind: "rename", nickname });
+
+    expect(readPageMessage(rename("Ana"))).not.toBeNull();
+    expect(readPageMessage(rename(null))).not.toBeNull();
+    expect(readPageMessage(rename(" Ana"))).toBeNull();
+    expect(readPageMessage(rename("a".repeat(500)))).toBeNull();
+    expect(readPageMessage(rename("<img>"))).toBeNull();
+  });
+
   test("is refused when the code of the room could not be one", () => {
-    const join = { kind: "join", ticket: null, place: "ranch" };
+    const join = { kind: "join", ticket: null, place: "ranch", nickname: null };
 
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFGH" }))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG" }))).toBeNull();

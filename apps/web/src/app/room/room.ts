@@ -1,6 +1,8 @@
 import {
   type MatchState,
+  MAX_NICKNAME,
   MAX_PLAYERS,
+  readNickname,
   readRoomCode,
   ROOM_PARAMETER,
   type WaitingRoom,
@@ -10,6 +12,7 @@ import {
 import { nameOfPlayer } from "../../hud/friends/friend-names";
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
+import { createNicknameWindow } from "../../hud/lobby/nickname-window";
 import { findPart, setText } from "../../hud/page";
 import { type Connection, connectToRoom, type Ending } from "../../network/connection";
 import { findServer } from "../../network/server-address";
@@ -17,6 +20,7 @@ import { playLocalMatch } from "../match/local-match";
 import { OnlineMatch } from "../match/online-match";
 import { ME, type PlayedMatch } from "../match/shown-match";
 import { readPlaceOfAddress } from "../place-links";
+import { loadNickname, saveNickname } from "./kept-nickname";
 import { ONLY_ME, type Seats } from "./lineup";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
@@ -78,10 +82,19 @@ class Room {
   /** The match of the room, after it starts. */
   private match: OnlineMatch | null = null;
   private you = "";
+  private nickname = loadNickname();
   private invite = "";
   private people = 0;
 
   constructor() {
+    const openNickname = createNicknameWindow({
+      mostLetters: MAX_NICKNAME,
+      read: readNickname,
+      onChoose: (nickname) => {
+        this.rename(nickname);
+      },
+    });
+
     this.screen = createLobbyScreen(MAX_PLAYERS, {
       onInvite: () => {
         this.enter(null);
@@ -94,6 +107,9 @@ class Room {
       },
       onLeave: () => {
         this.leave();
+      },
+      onRename: () => {
+        openNickname(this.nickname);
       },
     });
     this.showCompany = createFriendsPanel(() => {
@@ -119,11 +135,29 @@ class Room {
     }
   }
 
+  private rename(nickname: string | null): void {
+    this.nickname = nickname;
+    saveNickname(nickname);
+    this.showOwnName();
+
+    if (this.connection === null) {
+      this.screen.show({ kind: "alone", problem: null, nickname });
+
+      return;
+    }
+
+    this.connection.send({ kind: "rename", nickname }); // the room tells everybody, and this page too
+  }
+
+  private showOwnName(): void {
+    setText(this.title, nameOfPlayer({ id: this.you, nickname: this.nickname }));
+  }
+
   private enter(room: string | null): void {
     this.screen.show({ kind: "opening" });
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch" },
+      { room, place: readPlaceOfAddress() ?? "ranch", nickname: this.nickname },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
@@ -166,7 +200,7 @@ class Room {
     this.invite = writeRoomInAddress(room);
     this.match?.restart(you);
     setText(this.status, "");
-    setText(this.title, nameOfPlayer(you));
+    this.showOwnName();
   }
 
   private tellTrouble(): void {
@@ -208,11 +242,12 @@ class Room {
   private gatherAlone(problem: string | null): void {
     this.connection = null;
     this.match = null;
+    this.you = "";
     writeRoomInAddress(null);
     setText(this.status, "");
-    setText(this.title, nameOfPlayer(""));
+    this.showOwnName();
     this.showStage({ kind: "gathering", seats: ONLY_ME, you: ME });
-    this.screen.show({ kind: "alone", problem });
+    this.screen.show({ kind: "alone", problem, nickname: this.nickname });
   }
 
   private play(match: PlayedMatch): void {

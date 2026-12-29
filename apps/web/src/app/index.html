@@ -98,6 +98,23 @@
         <button id="leave-room" type="button" hidden>Sair da sala</button>
       </div>
     </section>
+    <dialog id="nickname" aria-labelledby="nickname-title">
+      <form id="nickname-form">
+        <h2 id="nickname-title">Seu apelido</h2>
+        <label for="nickname-input">Como os amigos vão ver você</label>
+        <input
+          id="nickname-input"
+          type="text"
+          autocomplete="nickname"
+          spellcheck="false"
+          enterkeyhint="done"
+          aria-describedby="nickname-problem"
+        />
+        <p id="nickname-problem" role="alert"></p>
+        <button id="nickname-cancel" type="button">Cancelar</button>
+        <button class="main" type="submit">Salvar</button>
+      </form>
+    </dialog>
     <div id="stick" hidden></div>
     <div id="hud" hidden>
       <div id="foe-bars" aria-hidden="true"></div>
@@ -177,6 +194,7 @@
           <a href="#roda-de-pedra">Roda de Pedra</a>
         </nav>
         <button id="friends-button" type="button" popovertarget="friends">Amigos</button>
+        <ul id="party" aria-label="Amigos na partida"></ul>
       </section>
       <section id="world-map" popover aria-labelledby="world-map-title">
         <header>

@@ -2,8 +2,20 @@ import { describe, expect, test } from "bun:test";
 
 import { describeLobby, describeWaiter, type LobbyStatus, type Waiter } from "./lobby-text";
 
-const HOST: Waiter = { id: "player-1", isHost: true, isReady: false, isAway: false };
-const FRIEND: Waiter = { id: "player-2", isHost: false, isReady: false, isAway: false };
+const HOST: Waiter = {
+  id: "player-1",
+  nickname: null,
+  isHost: true,
+  isReady: false,
+  isAway: false,
+};
+const FRIEND: Waiter = {
+  id: "player-2",
+  nickname: null,
+  isHost: false,
+  isReady: false,
+  isAway: false,
+};
 
 function waiting(
   changes: Partial<Extract<LobbyStatus, { kind: "waiting" }>>,
@@ -20,12 +32,12 @@ function waiting(
 
 describe("the line of the room", () => {
   test("invites who is alone, unless there is a problem to tell", () => {
-    expect(describeLobby({ kind: "alone", problem: null }, false)).toBe(
+    expect(describeLobby({ kind: "alone", problem: null, nickname: null }, false)).toBe(
       "Convide até 3 amigos, ou jogue só.",
     );
-    expect(describeLobby({ kind: "alone", problem: "Esta sala está cheia." }, false)).toBe(
-      "Esta sala está cheia.",
-    );
+    expect(
+      describeLobby({ kind: "alone", problem: "Esta sala está cheia.", nickname: null }, false),
+    ).toBe("Esta sala está cheia.");
   });
 
   test("says that the invite was copied only when it was", () => {
@@ -44,6 +56,10 @@ describe("the line of the room", () => {
     ];
 
     expect(describeLobby(waiting({ seats }), false)).toBe("Esperando Espadachim 2.");
+
+    expect(
+      describeLobby(waiting({ seats: [HOST, { ...FRIEND, nickname: "Bia" }, null, null] }), false),
+    ).toBe("Esperando Bia.");
   });
 
   test("counts the ones who are waited for when they are many", () => {

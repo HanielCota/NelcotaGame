@@ -63,7 +63,7 @@
   text-overflow: ellipsis;
 }
 
-:is(#friends, #lobby-actions, #menu, #loading) button {
+:is(#friends, #lobby-actions, #menu, #loading, #nickname) button {
   min-height: 44px;
   padding: 0 16px;
   border: 3px solid var(--ink);
@@ -74,27 +74,74 @@
   font: 700 1.0625rem var(--font);
 }
 
-:is(#friends, #lobby-actions, #menu, #loading) button:hover {
+:is(#friends, #lobby-actions, #menu, #loading, #nickname) button:hover {
   background: var(--light);
 }
 
-:is(#friends, #lobby-actions, #menu, #loading) .main {
+:is(#friends, #lobby-actions, #menu, #loading, #nickname) .main {
   background: #3f7a1c;
   color: var(--light);
 }
 
-:is(#friends, #lobby-actions, #menu, #loading) .main:hover {
+:is(#friends, #lobby-actions, #menu, #loading, #nickname) .main:hover {
   background: #356a16;
 }
 
-:is(#friends, #lobby-actions, #menu, #loading) button:active {
+:is(#friends, #lobby-actions, #menu, #loading, #nickname) button:active {
   box-shadow: none;
   translate: 0 3px;
 }
 
-:is(#friends, #menu) :is(button, input):focus-visible {
+:is(#friends, #menu, #nickname) :is(button, input):focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* Who plays together, under the button of the friends. A long name grows to the left. */
+#party {
+  --face: 44px;
+
+  display: grid;
+  gap: 4px;
+  justify-self: end;
+  width: max-content;
+  justify-items: end;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Alone, it takes no room. */
+#party:empty {
+  display: none;
+}
+
+#party li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#party .title {
+  font-size: 1rem;
+}
+
+#map #party .ring {
+  flex: none;
+  width: var(--face);
+  height: var(--face);
+  padding: 2px;
+  border-width: 2px;
+}
+
+#party .ring img {
+  border: 0;
+  background: #17897f;
+}
+
+#map #party .role {
+  width: 30px;
+  height: 30px;
 }
 
 #name-tags {
@@ -144,8 +191,41 @@
   }
 }
 
+/* Under the button of the menu, which is under the map. */
+@media (max-width: 560px) {
+  #party {
+    --face: 36px;
+
+    gap: 2px;
+    margin-top: 58px;
+  }
+
+  #party .title {
+    max-width: 106px; /* the number at the end of the usual name is not cut */
+  }
+}
+
 /* A phone held sideways has no room under the map, so the window goes beside it. */
 @media (max-height: 480px) {
+  #party {
+    --face: 36px;
+
+    position: absolute;
+    top: 52px;
+    right: calc(100% + 12px);
+    gap: 1px;
+    margin: 0;
+  }
+
+  #party .title {
+    max-width: 106px;
+  }
+
+  /* The guide of who is new takes that place, and the names are also over the heads. */
+  #hud:has(#first-steps:not([hidden])) #party {
+    display: none;
+  }
+
   #friends {
     top: max(var(--edge), env(safe-area-inset-top));
     right: calc(max(var(--edge), env(safe-area-inset-right)) + 116px);
