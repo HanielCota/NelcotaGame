@@ -14,7 +14,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = { hasShake: true, hasNumbers: true, quality: "high" };
 
-const STORAGE_KEY = "nelcota-settings";
+export const STORAGE_KEY = "nelcota-settings";
 
 /** Far more than the settings need, so nothing strange is even read. */
 const MOST_CHARACTERS = 500;
