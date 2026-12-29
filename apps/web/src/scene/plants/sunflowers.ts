@@ -1,4 +1,4 @@
-import { type SunflowerKind, SUNFLOWERS } from "@nelcota/game";
+import { SUNFLOWER_KINDS, type SunflowerKind, SUNFLOWERS } from "@nelcota/game";
 import { Group } from "three";
 import { attribute, positionLocal } from "three/tsl";
 
@@ -45,7 +45,5 @@ async function createKind(kind: SunflowerKind): Promise<Group> {
 
 /** The small crop beside the trail that leaves the ranch, and the few that grew alone. */
 export async function createSunflowers(): Promise<Group> {
-  const kinds = ["proud", "twins", "young", "old"] as const satisfies SunflowerKind[];
-
-  return new Group().add(...(await Promise.all(kinds.map(createKind))));
+  return new Group().add(...(await Promise.all(SUNFLOWER_KINDS.map(createKind))));
 }

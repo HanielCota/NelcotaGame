@@ -46,7 +46,9 @@ export const BURITIS: Required<Pick<Placement, "x" | "z" | "turn" | "scale">>[] 
 ];
 
 /** The ages of a sunflower: open, open twice in one stem, still a bud, and heavy with seeds. */
-export type SunflowerKind = "proud" | "twins" | "young" | "old";
+export const SUNFLOWER_KINDS = ["proud", "twins", "young", "old"] as const;
+
+export type SunflowerKind = (typeof SUNFLOWER_KINDS)[number];
 
 export interface Sunflower extends Required<Pick<Placement, "x" | "z" | "turn" | "scale">> {
   kind: SunflowerKind;
