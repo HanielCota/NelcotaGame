@@ -10,7 +10,7 @@ The game opens in a waiting room, in front of the bandstand. "Jogar" starts at o
 
 "Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room.
 
-In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has 30 seconds to come back to the same place.
+In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place.
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 

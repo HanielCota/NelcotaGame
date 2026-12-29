@@ -20,6 +20,9 @@ function canTwoStart({ room: { seats, canStart } }: { room: WaitingRoom }): bool
   return canStart && seats[1] !== null;
 }
 
+/** What a browser says when its page is closed or opened again. */
+const PAGE_CLOSED = 1001;
+
 const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch" };
 
 async function openRoom(page: TestPage): Promise<{ room: string; ticket: string; you: string }> {
@@ -100,6 +103,21 @@ describe("the game server", () => {
 
     expect((await late.next("welcome")).ticket).not.toBe(ticket);
   });
+});
+
+test("a page that is opened again finds its room, even when nobody else was there", async () => {
+  const page = new TestPage(server.url);
+  const { room } = await openRoom(page);
+
+  page.close(PAGE_CLOSED);
+  await page.closed;
+  await Bun.sleep(100); // some steps of the server, in which an empty room would end
+
+  await using again = new TestPage(server.url);
+
+  await again.send({ ...NEW_ROOM, room });
+
+  expect(await again.next("welcome")).toMatchObject({ room, you: "player-1" });
 });
 
 describe("the connection is closed for", () => {

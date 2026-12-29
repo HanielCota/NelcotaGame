@@ -4,8 +4,11 @@
 export const SERVER_PORT = 4181;
 export const MATCH_PATH = "/match";
 
-/** Who loses the connection has this long to come back to the same place. */
-export const AWAY_SECONDS = 30;
+/**
+ * Who loses the connection has this long to come back to the same place. It is enough to send the
+ * invite by another app of a phone, which stops the page meanwhile.
+ */
+export const AWAY_SECONDS = 120;
 
 export {
   type JoinMessage,

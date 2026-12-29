@@ -72,8 +72,9 @@ export class TestPage implements AsyncDisposable {
     this.socket.terminate();
   }
 
-  close(): void {
-    this.socket.close(1000);
+  /** Says goodbye, or ends with the code of another reason. */
+  close(code = 1000): void {
+    this.socket.close(code);
   }
 
   async [Symbol.asyncDispose](): Promise<void> {
