@@ -27,35 +27,37 @@
 #hero .title {
   align-self: end;
   padding-left: 10px;
+  font-size: 1.25rem;
 }
 
 /* The bars come out from behind the picture. */
 #hero .meter {
   margin-left: -14px;
-  border-left: 0;
-  border-radius: 0 9px 9px 0;
 }
 
+/* What the picture covers does not count as part of the bar. */
 #hero .meter :is(.left, .lost, .number) {
-  left: 12px;
+  left: 14px;
 }
 
 #health[data-weak="true"] {
-  --fill: #b3372a;
-  --glow: #dd5c43;
+  --fill: var(--red);
+  --glow: var(--red-light);
 }
 
 #power {
   --fill: #8f2f5c;
   --glow: #d9628f;
 
-  width: 72%;
+  --slant: 6px;
+
+  width: 78%;
   height: 16px;
-  margin-top: -3px;
+  margin-top: 1px;
 }
 
 #hud:has(#health[data-weak="true"]) #hero .ring {
-  background: linear-gradient(135deg, #ee7c62 50%, #b3372a 50%);
+  background: var(--red-light);
 }
 
 /* The borders of the screen warn who looks only at the fight. */
@@ -63,7 +65,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(farthest-corner, transparent 55%, rgb(179 55 42 / 65%));
+  background: radial-gradient(farthest-corner, transparent 55%, rgb(191 50 32 / 65%));
   animation: heartbeat 1.2s ease-in-out infinite;
 }
 

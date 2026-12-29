@@ -76,27 +76,27 @@
         </div>
       </div>
       <p id="loading-tip"></p>
-      <button id="loading-retry" class="main" type="button" hidden>Recarregar</button>
+      <button id="loading-retry" class="button main" type="button" hidden>Recarregar</button>
     </section>
     <p id="status" role="status">Carregando a campina…</p>
     <section id="lobby" aria-labelledby="lobby-title" hidden>
       <h1 id="lobby-title" class="logo">Caju Bravo</h1>
       <p id="lobby-goal">Derrote os chefes e o Cajuzão.</p>
       <p id="lobby-text" role="status"></p>
-      <button id="account-button" type="button" title="Sua conta" hidden>
+      <button id="account-button" class="button" type="button" title="Sua conta" hidden>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg>
         <span id="account-button-name"></span>
       </button>
       <ul id="spots" aria-label="Quem está na sala"></ul>
       <div id="lobby-actions">
-        <button id="play" class="main" type="button">Jogar</button>
+        <button id="play" class="button main" type="button">Jogar</button>
         <div id="lobby-invite" class="invite-box" hidden>
           <label for="lobby-address">Convite</label>
-          <input id="lobby-address" type="text" readonly />
-          <button id="lobby-copy" type="button">Copiar convite</button>
+          <input id="lobby-address" class="written" type="text" readonly />
+          <button id="lobby-copy" class="button" type="button">Copiar convite</button>
         </div>
-        <button id="leave-room" type="button" hidden>Sair da sala</button>
-        <button id="to-account" type="button" hidden>Já tenho conta</button>
+        <button id="leave-room" class="button" type="button" hidden>Sair da sala</button>
+        <button id="to-account" class="button" type="button" hidden>Já tenho conta</button>
       </div>
     </section>
     <svg class="icons" aria-hidden="true">
@@ -130,6 +130,36 @@
       <symbol id="icon-cross" viewBox="0 0 24 24">
         <path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5" fill="none" />
       </symbol>
+      <symbol id="icon-gear" viewBox="0 0 24 24">
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke-width="3.6"
+          stroke-dasharray="3.6 3.469"
+          stroke-linecap="butt"
+        />
+        <circle cx="12" cy="12" r="6.6" />
+        <circle cx="12" cy="12" r="2.3" />
+      </symbol>
+      <symbol id="icon-gamepad" viewBox="0 0 24 24">
+        <path
+          d="M7.5 6.5h9a5 5 0 0 1 5 4.6l.5 5a2.4 2.4 0 0 1-4.3 1.6L16 15.5H8l-1.7 2.2A2.4 2.4 0 0 1 2 16.1l.5-5a5 5 0 0 1 5-4.6Z"
+        />
+        <path d="M8 9.3v3.4M6.3 11h3.4M15.3 11h.01M17.7 11h.01" />
+      </symbol>
+      <symbol id="icon-back" viewBox="0 0 24 24">
+        <path d="M20 12H4.5M11 5l-7 7 7 7" />
+      </symbol>
+      <symbol id="icon-next" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" />
+      </symbol>
+      <symbol id="icon-friends" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.8" />
+        <path
+          d="M2 20.5a7 6.5 0 0 1 14 0ZM15.5 4.5a3.8 3.8 0 0 1 0 7M18.5 14.5a7 6.5 0 0 1 3.5 6"
+        />
+      </symbol>
       <symbol id="icon-flag" viewBox="0 0 24 24">
         <path d="M5 21V3.5" fill="none" />
         <path d="M5 4h14l-3.5 5L19 14H5Z" />
@@ -161,10 +191,10 @@
         />
       </symbol>
     </svg>
-    <dialog id="account" aria-labelledby="account-title">
+    <dialog id="account" class="window" aria-labelledby="account-title">
       <header>
         <h2 id="account-title">Entrar</h2>
-        <button id="account-close" type="button" aria-label="Fechar">
+        <button id="account-close" class="close" type="button" aria-label="Fechar">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
         </button>
       </header>
@@ -174,6 +204,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
           ><input
             id="sign-in-username"
+            class="written"
             name="username"
             type="text"
             autocomplete="username"
@@ -193,6 +224,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="sign-in-password"
+            class="written"
             name="currentPassword"
             type="password"
             autocomplete="current-password"
@@ -203,11 +235,11 @@
         </div>
 
         <p id="sign-in-problem" role="alert"></p>
-        <button id="sign-in-submit" class="main" type="submit">
+        <button id="sign-in-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-door-in" /></svg
           >Entrar
         </button>
-        <button class="change" type="button" data-page="sign-up">Criar uma conta</button>
+        <button class="button quiet" type="button" data-page="sign-up">Criar uma conta</button>
       </form>
       <form id="sign-up-form" hidden>
         <label for="sign-up-username">Usuário</label>
@@ -215,6 +247,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
           ><input
             id="sign-up-username"
+            class="written"
             name="username"
             type="text"
             autocomplete="username"
@@ -237,6 +270,7 @@
             <use href="#icon-envelope" /></svg
           ><input
             id="sign-up-email"
+            class="written"
             name="email"
             type="email"
             autocomplete="email"
@@ -253,6 +287,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="sign-up-password"
+            class="written"
             name="password"
             type="password"
             autocomplete="new-password"
@@ -263,55 +298,59 @@
         </div>
         <p id="sign-up-password-hint" class="hint">Pelo menos 8 letras, números ou símbolos.</p>
         <p id="sign-up-problem" role="alert"></p>
-        <button id="sign-up-submit" class="main" type="submit">
+        <button id="sign-up-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-new-person" /></svg
           >Criar conta
         </button>
-        <button class="change" type="button" data-page="sign-in">Já tenho uma conta</button>
+        <button class="button quiet" type="button" data-page="sign-in">Já tenho uma conta</button>
       </form>
       <form id="signed-in-form" hidden>
         <p id="account-done" class="done" role="status"></p>
-        <button class="row" type="button" data-page="change-name">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag" /></svg
-          ><span class="what">Nome no jogo</span><span id="account-name" class="value"></span
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-pencil" />
-          </svg>
-        </button>
-        <button class="row" type="button" data-page="change-username">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
-          ><span class="what">Usuário</span><span id="account-username" class="value"></span
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-pencil" />
-          </svg>
-        </button>
-        <button class="row" type="button" data-page="change-email">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-envelope" /></svg
-          ><span class="what">Email</span><span id="account-email" class="value"></span
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-pencil" />
-          </svg>
-        </button>
-        <button class="row" type="button" data-page="change-password">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
-          ><span class="what">Senha</span><span class="value">••••••••</span
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-pencil" />
-          </svg>
-        </button>
-        <button class="plain" type="button" data-page="devices">
+        <div class="rows">
+          <button class="row" type="button" data-page="change-name">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag" /></svg
+            ><span class="what">Nome no jogo</span><span id="account-name" class="value"></span
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-pencil" />
+            </svg>
+          </button>
+          <button class="row" type="button" data-page="change-username">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-person" /></svg
+            ><span class="what">Usuário</span><span id="account-username" class="value"></span
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-pencil" />
+            </svg>
+          </button>
+          <button class="row" type="button" data-page="change-email">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-envelope" /></svg
+            ><span class="what">Email</span><span id="account-email" class="value"></span
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-pencil" />
+            </svg>
+          </button>
+          <button class="row" type="button" data-page="change-password">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-padlock" /></svg
+            ><span class="what">Senha</span><span class="value">••••••••</span
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-pencil" />
+            </svg>
+          </button>
+        </div>
+        <button class="button quiet" type="button" data-page="devices">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-phone" /></svg
           >Sair dos outros aparelhos
         </button>
         <p id="signed-in-problem" role="alert"></p>
-        <button id="signed-in-submit" class="plain" type="submit">
+        <button id="signed-in-submit" class="button quiet" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-door-out" /></svg
           >Sair da conta
         </button>
-        <button class="plain delete" type="button" data-page="delete-account">
+        <button class="button quiet delete" type="button" data-page="delete-account">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bin" /></svg
           >Apagar conta
         </button>
@@ -322,6 +361,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag" /></svg
           ><input
             id="change-name-name"
+            class="written"
             name="name"
             type="text"
             autocomplete="nickname"
@@ -333,11 +373,11 @@
         </div>
         <p id="change-name-name-hint" class="hint">Até 14 letras, números e espaços.</p>
         <p id="change-name-problem" role="alert"></p>
-        <button id="change-name-submit" class="main" type="submit">
+        <button id="change-name-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
           >Salvar
         </button>
-        <button class="change" type="button" data-page="signed-in">Voltar</button>
+        <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
       <form id="change-username-form" hidden>
         <label for="change-username-username">Novo usuário</label>
@@ -345,6 +385,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
           ><input
             id="change-username-username"
+            class="written"
             name="username"
             type="text"
             autocomplete="username"
@@ -364,6 +405,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="change-username-password"
+            class="written"
             name="currentPassword"
             type="password"
             autocomplete="current-password"
@@ -374,11 +416,11 @@
         </div>
 
         <p id="change-username-problem" role="alert"></p>
-        <button id="change-username-submit" class="main" type="submit">
+        <button id="change-username-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
           >Salvar
         </button>
-        <button class="change" type="button" data-page="signed-in">Voltar</button>
+        <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
       <form id="change-email-form" hidden>
         <label for="change-email-email">Novo email</label>
@@ -387,6 +429,7 @@
             <use href="#icon-envelope" /></svg
           ><input
             id="change-email-email"
+            class="written"
             name="email"
             type="email"
             autocomplete="email"
@@ -401,6 +444,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="change-email-password"
+            class="written"
             name="currentPassword"
             type="password"
             autocomplete="current-password"
@@ -411,11 +455,11 @@
         </div>
 
         <p id="change-email-problem" role="alert"></p>
-        <button id="change-email-submit" class="main" type="submit">
+        <button id="change-email-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
           >Salvar
         </button>
-        <button class="change" type="button" data-page="signed-in">Voltar</button>
+        <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
       <form id="change-password-form" hidden>
         <label for="change-password-current">Senha de agora</label>
@@ -423,6 +467,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="change-password-current"
+            class="written"
             name="currentPassword"
             type="password"
             autocomplete="current-password"
@@ -437,6 +482,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="change-password-password"
+            class="written"
             name="password"
             type="password"
             autocomplete="new-password"
@@ -449,11 +495,11 @@
           Pelo menos 8 letras, números ou símbolos.
         </p>
         <p id="change-password-problem" role="alert"></p>
-        <button id="change-password-submit" class="main" type="submit">
+        <button id="change-password-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg
           >Salvar
         </button>
-        <button class="change" type="button" data-page="signed-in">Voltar</button>
+        <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
       <form id="devices-form" hidden>
         <p class="note">
@@ -461,12 +507,12 @@
           para entrar de novo. Este aparelho continua na conta.
         </p>
         <p id="devices-problem" role="alert"></p>
-        <button id="devices-submit" class="main" type="submit">
+        <button id="devices-submit" class="button main" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-door-out" /></svg
           >Sair dos outros aparelhos
         </button>
-        <button class="change" type="button" data-page="signed-in">Voltar</button>
+        <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
       <form id="delete-account-form" hidden>
         <p class="note">
@@ -477,6 +523,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
           ><input
             id="delete-account-password"
+            class="written"
             name="currentPassword"
             type="password"
             autocomplete="current-password"
@@ -487,11 +534,11 @@
         </div>
 
         <p id="delete-account-problem" role="alert"></p>
-        <button id="delete-account-submit" class="main delete" type="submit">
+        <button id="delete-account-submit" class="button main delete" type="submit">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bin" /></svg
           >Apagar para sempre
         </button>
-        <button class="change" type="button" data-page="signed-in">Voltar</button>
+        <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
     </dialog>
     <template id="reveal-template"
@@ -506,6 +553,7 @@
       <div id="foe-bars" aria-hidden="true"></div>
       <div id="name-tags" aria-hidden="true"></div>
       <section id="hero" aria-label="Sua personagem">
+        <h1 class="for-readers">Caju Bravo</h1>
         <span class="ring">
           <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
         </span>
@@ -552,7 +600,7 @@
           <span class="number"></span>
         </div>
       </section>
-      <section id="map" aria-label="Mapa">
+      <section id="map" aria-label="Arredores">
         <button
           id="open-map"
           class="ring"
@@ -563,15 +611,28 @@
           <canvas id="minimap" width="288" height="288"></canvas>
           <kbd class="for-keys" aria-hidden="true">M</kbd>
         </button>
-        <button type="button" popovertarget="places">
+        <button id="open-places" class="plate" type="button" popovertarget="places">
           <span class="for-readers">Viajar. Você está em:</span>
           <span id="here"></span>
           <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
             <path d="M1.5 1.5 6 6l4.5-4.5" />
           </svg>
         </button>
-        <nav id="places" popover aria-labelledby="places-title">
-          <h2 id="places-title">Viajar para</h2>
+        <nav id="places" class="window" popover aria-labelledby="places-title">
+          <header>
+            <h2 id="places-title">Viajar para</h2>
+            <button
+              class="close"
+              type="button"
+              popovertarget="places"
+              popovertargetaction="hide"
+              aria-label="Fechar a lista de lugares"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#icon-cross" />
+              </svg>
+            </button>
+          </header>
           <a href="#rancho">Rancho</a>
           <a href="#coreto">Coreto</a>
           <a href="#lagoa">Lagoa</a>
@@ -579,10 +640,13 @@
           <a href="#pedreira">Pedreira</a>
           <a href="#roda-de-pedra">Roda de Pedra</a>
         </nav>
-        <button id="friends-button" type="button" popovertarget="friends">Amigos</button>
+        <button id="friends-button" class="plate" type="button" popovertarget="friends">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-friends" /></svg
+          ><span id="friends-count">Amigos</span>
+        </button>
         <ul id="party" aria-label="Amigos na partida"></ul>
       </section>
-      <section id="world-map" popover aria-labelledby="world-map-title">
+      <section id="world-map" class="window" popover aria-labelledby="world-map-title">
         <header>
           <h2 id="world-map-title">Mapa</h2>
           <p id="explored"></p>
@@ -590,10 +654,11 @@
             type="button"
             popovertarget="world-map"
             popovertargetaction="hide"
+            class="close"
             aria-label="Fechar o mapa"
           >
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path d="M2 2 14 14M14 2 2 14" />
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-cross" />
             </svg>
           </button>
         </header>
@@ -602,15 +667,28 @@
           <ul id="map-names"></ul>
         </div>
       </section>
-      <section id="friends" popover aria-labelledby="friends-title">
-        <h2 id="friends-title">Jogar com amigos</h2>
+      <section id="friends" class="window" popover aria-labelledby="friends-title">
+        <header>
+          <h2 id="friends-title">Jogar com amigos</h2>
+          <button
+            class="close"
+            type="button"
+            popovertarget="friends"
+            popovertargetaction="hide"
+            aria-label="Fechar os amigos"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-cross" />
+            </svg>
+          </button>
+        </header>
         <p id="friends-text" role="status"></p>
         <div id="invite" class="invite-box" hidden>
           <label for="invite-address">Convite</label>
-          <input id="invite-address" type="text" readonly />
-          <button id="copy-invite" class="main" type="button">Copiar convite</button>
+          <input id="invite-address" class="written" type="text" readonly />
+          <button id="copy-invite" class="button main" type="button">Copiar convite</button>
         </div>
-        <button id="leave-match" type="button">Voltar para a sala</button>
+        <button id="leave-match" class="button" type="button">Voltar para a sala</button>
       </section>
       <section id="goal" aria-labelledby="goal-title">
         <h2 id="goal-title" class="title"></h2>
@@ -672,7 +750,7 @@
           </p>
         </div>
       </section>
-      <div id="moves" role="group" aria-label="Golpes">
+      <section id="moves" aria-label="Golpes">
         <button id="whirlwind" class="skill" type="button">
           <span class="face ring">
             <img src="../../assets/icons/whirlwind.webp" width="192" height="192" alt="" />
@@ -733,63 +811,154 @@
           >
           <span class="name">Atacar</span>
         </button>
-      </div>
+      </section>
     </div>
     <div id="fight-texts" aria-hidden="true"></div>
-    <button id="menu-button" type="button" aria-label="Menu">
-      <span class="ring">
-        <img src="../../assets/menu/settings.webp" width="128" height="128" alt="" />
-      </span>
+    <button id="menu-button" class="button round" type="button" aria-label="Menu">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear" /></svg>
     </button>
-    <dialog id="menu" aria-labelledby="menu-title">
-      <div class="sign">
-        <img src="../../assets/menu/sign.webp" width="744" height="284" alt="" />
+    <dialog id="menu" class="window" closedby="any" aria-labelledby="menu-title">
+      <header>
+        <button
+          id="menu-back"
+          class="button round"
+          type="button"
+          aria-label="Voltar"
+          aria-describedby="menu-title"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back" /></svg>
+        </button>
         <h2 id="menu-title">Menu</h2>
+      </header>
+      <button id="menu-cross" class="close" type="button" aria-label="Fechar o menu">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
+      </button>
+      <div id="menu-home">
+        <button id="menu-close" class="button main" type="button" autofocus>Continuar</button>
+        <button id="open-settings" class="row" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear" /></svg
+          >Configurações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-next" />
+          </svg>
+        </button>
+        <button id="open-controls" class="row" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gamepad" /></svg
+          >Controles<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-next" />
+          </svg>
+        </button>
+        <p id="menu-note" hidden>Seus amigos continuam jogando enquanto o menu está aberto.</p>
+        <button id="menu-leave" class="row" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-door-out" /></svg
+          ><span id="menu-leave-text">Voltar para a sala</span>
+        </button>
       </div>
-      <div class="sheet">
-        <div id="menu-home">
-          <p id="menu-note" hidden>Seus amigos continuam jogando enquanto o menu está aberto.</p>
-          <div class="line">
-            <img src="../../assets/menu/continue.webp" width="128" height="128" alt="" />
-            <button id="menu-close" class="main" type="button" autofocus>Continuar</button>
-          </div>
-          <div class="line">
-            <img src="../../assets/menu/settings.webp" width="128" height="128" alt="" />
-            <button id="open-settings" type="button">Configurações</button>
-          </div>
-          <div class="line">
-            <img src="../../assets/menu/controls.webp" width="128" height="128" alt="" />
-            <button id="open-controls" type="button">Controles</button>
-          </div>
-          <div id="menu-leave-line" class="line">
-            <img src="../../assets/menu/leave.webp" width="128" height="128" alt="" />
-            <button id="menu-leave" type="button">Voltar para a sala</button>
-          </div>
-        </div>
+      <div id="menu-pages" class="sheet" role="region">
         <div id="menu-settings" hidden>
-          <label id="fullscreen-line" class="option">
-            Tela cheia
-            <input id="setting-fullscreen" type="checkbox" role="switch" />
-          </label>
-          <label class="option">
-            Tremor da câmera
-            <input id="setting-shake" type="checkbox" role="switch" />
-          </label>
-          <label class="option">
-            Números de dano
-            <input id="setting-numbers" type="checkbox" role="switch" />
-          </label>
-          <fieldset aria-describedby="quality-hint">
+          <h3 id="settings-title">Configurações</h3>
+          <fieldset>
             <legend>Qualidade dos gráficos</legend>
             <div class="choices">
-              <label><input id="quality-light" type="radio" name="quality" />Leve</label>
-              <label><input id="quality-medium" type="radio" name="quality" />Média</label>
-              <label><input id="quality-high" type="radio" name="quality" />Alta</label>
+              <label>
+                <img src="../../assets/quality/light.webp" width="320" height="200" alt="" />
+                <span class="choice"
+                  ><input
+                    id="quality-light"
+                    type="radio"
+                    name="quality"
+                    aria-labelledby="quality-light-name"
+                    aria-describedby="quality-light-text"
+                  /><span id="quality-light-name">Leve</span></span
+                >
+                <span id="quality-light-text" class="about"
+                  >Sem sombras. Escolha esta se o jogo estiver lento.</span
+                >
+              </label>
+              <label>
+                <img src="../../assets/quality/medium.webp" width="320" height="200" alt="" />
+                <span class="choice"
+                  ><input
+                    id="quality-medium"
+                    type="radio"
+                    name="quality"
+                    aria-labelledby="quality-medium-name"
+                    aria-describedby="quality-medium-text"
+                  /><span id="quality-medium-name">Média</span></span
+                >
+                <span id="quality-medium-text" class="about"
+                  >Com sombras e um pouco menos de detalhe.</span
+                >
+              </label>
+              <label>
+                <img src="../../assets/quality/high.webp" width="320" height="200" alt="" />
+                <span class="choice"
+                  ><input
+                    id="quality-high"
+                    type="radio"
+                    name="quality"
+                    aria-labelledby="quality-high-name"
+                    aria-describedby="quality-high-text"
+                  /><span id="quality-high-name">Alta</span></span
+                >
+                <span id="quality-high-text" class="about"
+                  >Com sombras e os traços mais lisos.</span
+                >
+              </label>
             </div>
-            <p id="quality-hint">Se o jogo estiver lento, escolha a leve, sem sombras.</p>
           </fieldset>
+          <div class="options">
+            <label id="fullscreen-line" class="option">
+              <span
+                ><span id="setting-fullscreen-name">Tela cheia</span
+                ><span id="setting-fullscreen-text" class="about"
+                  >O jogo ocupa a tela toda. Esc sai dela.</span
+                ></span
+              >
+              <input
+                id="setting-fullscreen"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-fullscreen-name"
+                aria-describedby="setting-fullscreen-text"
+              />
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-shake-name">Tremor da câmera</span
+                ><span id="setting-shake-text" class="about"
+                  >A imagem treme nos golpes mais fortes.</span
+                ></span
+              >
+              <input
+                id="setting-shake"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-shake-name"
+                aria-describedby="setting-shake-text"
+              />
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-numbers-name">Números de dano</span
+                ><span id="setting-numbers-text" class="about"
+                  >Cada golpe mostra quanto tirou de vida.</span
+                ></span
+              >
+              <input
+                id="setting-numbers"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-numbers-name"
+                aria-describedby="setting-numbers-text"
+              />
+            </label>
+          </div>
+          <p class="about">Cada escolha vale na hora e fica guardada neste aparelho.</p>
         </div>
         <div id="menu-controls" hidden>
+          <h3 id="controls-title">Controles</h3>
           <table class="for-keys">
             <thead>
               <tr>
@@ -799,6 +968,9 @@
               </tr>
             </thead>
             <tbody>
+              <tr class="group">
+                <th colspan="3" scope="rowgroup">Andar</th>
+              </tr>
               <tr>
                 <th scope="row">Correr</th>
                 <td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas</td>
@@ -807,42 +979,79 @@
               <tr>
                 <th scope="row">Correr mais</th>
                 <td>Segure <kbd>Shift</kbd></td>
-                <td>Não tem</td>
+                <td class="none">Não tem</td>
               </tr>
               <tr>
                 <th scope="row">Mirar</th>
                 <td>Mouse</td>
                 <td>Quem está perto</td>
               </tr>
+            </tbody>
+            <tbody>
+              <tr class="group">
+                <th colspan="3" scope="rowgroup">Lutar</th>
+              </tr>
               <tr>
-                <th scope="row">Atacar</th>
+                <th scope="row">
+                  <img src="../../assets/icons/swing.webp" width="192" height="192" alt="" />Atacar
+                </th>
                 <td>Botão esquerdo ou <kbd>J</kbd></td>
                 <td><kbd>X</kbd></td>
               </tr>
               <tr>
-                <th scope="row">Rolar</th>
+                <th scope="row">
+                  <img src="../../assets/icons/dodge.webp" width="192" height="192" alt="" />Rolar
+                </th>
                 <td><kbd>Espaço</kbd></td>
                 <td><kbd>A</kbd></td>
               </tr>
               <tr>
-                <th scope="row">Furacão</th>
+                <th scope="row">
+                  <img
+                    src="../../assets/icons/whirlwind.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  />Furacão
+                </th>
                 <td>Botão direito ou <kbd>L</kbd></td>
                 <td><kbd>Y</kbd></td>
               </tr>
               <tr>
-                <th scope="row">Investida</th>
+                <th scope="row">
+                  <img
+                    src="../../assets/icons/dash.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  />Investida
+                </th>
                 <td><kbd>Q</kbd></td>
                 <td><kbd>B</kbd></td>
               </tr>
               <tr>
-                <th scope="row">Defesa</th>
+                <th scope="row">
+                  <img src="../../assets/icons/parry.webp" width="192" height="192" alt="" />Defesa
+                </th>
                 <td><kbd>E</kbd> na hora do golpe</td>
                 <td><kbd>RB</kbd></td>
               </tr>
               <tr>
-                <th scope="row">Espada do Céu</th>
+                <th scope="row">
+                  <img
+                    src="../../assets/icons/sky-sword.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  />Espada do Céu
+                </th>
                 <td><kbd>R</kbd> com o botão cheio</td>
                 <td><kbd>RT</kbd></td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr class="group">
+                <th colspan="3" scope="rowgroup">No meio de um golpe</th>
               </tr>
               <tr>
                 <th scope="row">Desistir do golpe</th>
@@ -854,20 +1063,25 @@
                 <td>Use o furacão de novo</td>
                 <td><kbd>Y</kbd> de novo</td>
               </tr>
+            </tbody>
+            <tbody>
+              <tr class="group">
+                <th colspan="3" scope="rowgroup">Ver mais</th>
+              </tr>
               <tr>
                 <th scope="row">Câmera</th>
                 <td>Roda do mouse</td>
-                <td>Não tem</td>
+                <td class="none">Não tem</td>
               </tr>
               <tr>
                 <th scope="row">Mapa inteiro</th>
                 <td><kbd>M</kbd></td>
-                <td>Não tem</td>
+                <td class="none">Não tem</td>
               </tr>
               <tr>
                 <th scope="row">Menu</th>
                 <td><kbd>Esc</kbd></td>
-                <td>Não tem</td>
+                <td class="none">Não tem</td>
               </tr>
             </tbody>
           </table>
@@ -880,13 +1094,17 @@
             <li><strong>Parar o furacão:</strong> toque em Furacão de novo.</li>
           </ul>
         </div>
-        <button id="menu-back" type="button" hidden>Voltar</button>
       </div>
     </dialog>
-    <dialog id="fallen" aria-labelledby="fallen-title" aria-describedby="fallen-text">
+    <dialog
+      id="fallen"
+      class="window"
+      aria-labelledby="fallen-title"
+      aria-describedby="fallen-text"
+    >
       <h2 id="fallen-title">Você caiu</h2>
       <p id="fallen-text">Você acorda no rancho, com a vida cheia.</p>
-      <button id="rise" type="button" autofocus>Levantar</button>
+      <button id="rise" class="button main" type="button" autofocus>Levantar</button>
     </dialog>
   </body>
 </html>

@@ -2,40 +2,54 @@
 
 #map #friends-button {
   margin-top: -6px;
+  color: var(--ink);
+  font: 700 1rem/1 var(--font);
   font-variant-numeric: tabular-nums;
+}
+
+#map #friends-button::before {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+#map #friends-button:hover::before,
+#hud:has(#friends:popover-open) #friends-button::before {
+  background: var(--gold);
+}
+
+#friends-button .icon {
+  width: 20px;
+  height: 20px;
 }
 
 #friends {
   position: fixed;
-  inset: calc(max(var(--edge), env(safe-area-inset-top)) + 218px)
-    max(var(--edge), env(safe-area-inset-right)) auto auto;
-  width: min(320px, 100% - 2 * var(--edge));
-  max-height: calc(100dvh - 240px);
-  box-sizing: border-box;
+  inset: calc(max(var(--edge), env(safe-area-inset-top)) + 60px)
+    calc(max(var(--edge), env(safe-area-inset-right)) + 164px) auto auto;
+  width: 330px;
+  max-width: calc(100% - 2 * var(--edge));
+  max-height: calc(100dvh - 84px);
   margin: 0;
-  padding: 16px;
+  padding: 22px 20px 28px 26px;
   overflow: auto;
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
-  pointer-events: auto;
   user-select: text;
 }
 
 #friends:popover-open {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
 #friends h2 {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.4;
+  font-size: 1.5rem;
+}
+
+#friends > :not(header) {
+  margin-right: 6px;
 }
 
 #friends p {
-  margin: -8px 0 0;
+  margin: -8px 6px 0 0;
   line-height: 1.4;
 }
 
@@ -48,53 +62,6 @@
 .invite-box label {
   margin-bottom: -4px;
   font-weight: 600;
-}
-
-.invite-box input {
-  min-width: 0;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 0 10px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--light);
-  color: var(--ink);
-  font: 500 1rem var(--font);
-  text-overflow: ellipsis;
-}
-
-:is(#friends, #lobby-actions, #menu, #loading, #account) button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  background: var(--paper-shade);
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink);
-  font: 700 1.0625rem var(--font);
-}
-
-:is(#friends, #lobby-actions, #menu, #loading, #account) button:hover {
-  background: var(--light);
-}
-
-:is(#friends, #lobby-actions, #menu, #loading, #account) .main {
-  background: #3f7a1c;
-  color: var(--light);
-}
-
-:is(#friends, #lobby-actions, #menu, #loading, #account) .main:hover {
-  background: #356a16;
-}
-
-:is(#friends, #lobby-actions, #menu, #loading, #account) button:active {
-  box-shadow: none;
-  translate: 0 3px;
-}
-
-:is(#friends, #menu, #account) :is(button, input):focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
 }
 
 /* Who plays together, under the button of the friends. A long name grows to the left. */
@@ -186,18 +153,23 @@
 
 @media (max-width: 640px), (max-height: 480px) {
   #friends {
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 174px);
-    max-height: calc(100dvh - 190px);
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + 120px);
   }
 }
 
 /* Under the button of the menu, which is under the map. */
 @media (max-width: 560px) {
+  #friends {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 178px);
+    right: max(var(--edge), env(safe-area-inset-right));
+    max-height: calc(100dvh - 200px);
+  }
+
   #party {
     --face: 36px;
 
     gap: 2px;
-    margin-top: 58px;
+    margin-top: 52px;
   }
 
   #party .title {

@@ -157,7 +157,7 @@ test(
   "the menu leaves the match, and before a match there is nothing to leave",
   async () => {
     await using view = await openGame();
-    const canLeave = `!document.getElementById("menu-leave-line").hidden`;
+    const canLeave = `!document.getElementById("menu-leave").hidden`;
 
     await view.evaluate(click("menu-button"));
 
@@ -193,11 +193,19 @@ test.each([
     const problems = await view.evaluate(`["settings", "controls"].flatMap((name) => {
       const box = document.getElementById("menu");
       const sheet = box.querySelector(".sheet");
+      const title = document.getElementById("menu-title");
+      const cross = document.getElementById("menu-cross");
       const isOutside = () => {
         const { left, right, top, bottom } = box.getBoundingClientRect();
+        const corner = cross.getBoundingClientRect();
+        const middle = [(corner.left + corner.right) / 2, (corner.top + corner.bottom) / 2];
+        const words = new Range();
+
+        words.selectNodeContents(title);
 
         return left < 0 || right > innerWidth || top < 0 || bottom > innerHeight ||
-          sheet.scrollWidth > sheet.clientWidth;
+          sheet.scrollWidth > sheet.clientWidth || words.getBoundingClientRect().right > corner.left ||
+          !cross.contains(document.elementFromPoint(...middle));
       };
       const home = isOutside() ? ["home"] : [];
 
@@ -211,6 +219,65 @@ test.each([
     })`);
 
     expect(problems).toEqual([]);
+  },
+  TEST_MS,
+);
+
+/** The parts of the menu that are on the screen, and the page that the list points to. */
+const SEEN = `({
+  parts: ["menu-back", "menu-home", "menu-settings", "menu-controls"]
+    .filter((id) => document.getElementById(id).checkVisibility()),
+  current: document.querySelector("#menu [aria-current]")?.id ?? null,
+})`;
+
+test(
+  "a wide window shows a page beside the list, and a narrow one shows one of them",
+  async () => {
+    await using view = await openLobby(1280, 720);
+
+    await view.evaluate(click("menu-button"));
+
+    expect(await view.evaluate(SEEN)).toEqual({
+      parts: ["menu-home", "menu-settings"],
+      current: "open-settings",
+    });
+
+    await view.evaluate(click("open-controls"));
+
+    expect(await view.evaluate(SEEN)).toEqual({
+      parts: ["menu-home", "menu-controls"],
+      current: "open-controls",
+    });
+
+    await view.resize(390, 844);
+    await waitUntil(view, `!document.getElementById("menu-back").hidden`);
+
+    expect(await view.evaluate(SEEN)).toEqual({
+      parts: ["menu-back", "menu-controls"],
+      current: "open-controls",
+    });
+
+    await view.evaluate(click("menu-back"));
+
+    expect(await view.evaluate(SEEN)).toEqual({ parts: ["menu-home"], current: null });
+    expect(await view.evaluate(FOCUS)).toBe("open-controls");
+  },
+  TEST_MS,
+);
+
+test(
+  "a press outside of the menu closes it, and one inside does not",
+  async () => {
+    await using view = await openLobby(1280, 720);
+
+    await view.click("#menu-button");
+    await view.click("#menu-title");
+
+    expect(await view.evaluate(IS_OPEN)).toBe(true);
+
+    await view.click(20, 360);
+
+    expect(await view.evaluate(IS_OPEN)).toBe(false);
   },
   TEST_MS,
 );

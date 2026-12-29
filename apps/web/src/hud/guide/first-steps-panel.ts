@@ -42,7 +42,11 @@ export function createFirstSteps(me: string): (progress: Progress) => void {
     }
 
     shown = step;
-    setText(count, `Primeiros passos, ${STEPS.indexOf(step) + 1} de ${STEPS.length}`);
+
+    const place = STEPS.indexOf(step) + 1;
+
+    setText(count, `Primeiros passos, ${place} de ${STEPS.length}`);
+    panel.style.setProperty("--share", (place / STEPS.length).toFixed(3));
   }
 
   panel.hidden = isDone;

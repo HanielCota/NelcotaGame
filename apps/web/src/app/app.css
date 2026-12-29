@@ -1,6 +1,11 @@
-@import "@fontsource-variable/baloo-2";
+@import "@fontsource-variable/cabin";
 @import "@fontsource/caprasimo/400.css";
-@import "../hud/look.css";
+@import "../hud/look/tokens.css";
+@import "../hud/look/texts.css";
+@import "../hud/look/logo.css";
+@import "../hud/look/pieces.css";
+@import "../hud/look/buttons.css";
+@import "../hud/look/windows.css";
 @import "../hud/hero.css";
 @import "../hud/foes/foes.css";
 @import "../hud/map/map.css";
@@ -107,7 +112,7 @@ body {
   box-sizing: border-box;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: rgb(246 231 200 / 35%);
+  background: rgb(253 240 211 / 35%);
   translate: -50% -50%;
   pointer-events: none;
 }

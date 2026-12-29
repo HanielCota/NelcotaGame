@@ -34,7 +34,8 @@ async function openAccount(name: string): Promise<Bun.WebView> {
     async prepare(opened) {
       await setCookie(opened, pages.url, cookie);
     },
-    isReady: `!document.getElementById("account-button").hidden`,
+    // The account is known before the scene, and until the room opens nobody can press anything.
+    isReady: `!document.getElementById("lobby").hidden && !document.getElementById("account-button").hidden`,
   });
 
   await view.evaluate(click("account-button"));

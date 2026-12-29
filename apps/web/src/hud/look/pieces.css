@@ -1,0 +1,88 @@
+/* The pieces of the fight: the frame of a picture, and the bar of what somebody has left. */
+
+.ring {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.ring :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* A dark case with a slanted end, and what is left in two tones. */
+.meter {
+  --share: 1;
+  --fill: #5b9a2c;
+  --glow: #8cc84b;
+  --slant: 9px;
+  --case: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+
+  position: relative;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 6px 0 0 6px;
+  background: var(--ink);
+  clip-path: var(--case);
+}
+
+.meter::before,
+.meter .left,
+.meter .lost {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 3px 0 0 3px;
+  clip-path: var(--case);
+}
+
+.meter::before {
+  background: var(--wood);
+}
+
+.meter .left,
+.meter .lost {
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+.meter .left {
+  background: linear-gradient(var(--glow) 40%, var(--fill) 40%);
+}
+
+/* What a blow took stays for a moment, and then it goes. */
+.meter .lost {
+  background: var(--paper);
+  transition: transform 320ms ease-in 260ms;
+}
+
+.meter .number {
+  position: absolute;
+  inset: 0;
+  font-size: 1rem;
+  line-height: 26px;
+  text-align: center;
+}
+
+/* With the colors of the system, a bar without its own ones would be empty. */
+@media (forced-colors: active) {
+  .meter,
+  .ring {
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter .lost {
+    transition: none;
+  }
+}

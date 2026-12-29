@@ -13,16 +13,17 @@ interface Words {
 }
 
 const WORDS: Readonly<Record<Situation, Words>> = {
-  gathering: { title: "Menu", close: "Fechar", leave: "" },
+  gathering: { title: "Menu", close: "Voltar para a sala", leave: "" },
   alone: { title: "Pausa", close: "Continuar", leave: "Voltar para a sala" },
   together: { title: "Menu", close: "Continuar", leave: "Sair da partida" },
 };
 
-const PAGES = ["home", "settings", "controls"] as const;
+const OPENED_PAGES = ["settings", "controls"] as const;
 
-type PageName = (typeof PAGES)[number];
+type OpenedPage = (typeof OPENED_PAGES)[number];
+type PageName = OpenedPage | "home";
 
-const PAGE_TITLES: Readonly<Record<Exclude<PageName, "home">, string>> = {
+const PAGE_TITLES: Readonly<Record<OpenedPage, string>> = {
   settings: "Configurações",
   controls: "Controles",
 };
@@ -45,21 +46,49 @@ function findDialog(): HTMLDialogElement {
   return dialog;
 }
 
-/** One page at a time, all in the same window. Tells how to go to the first one. */
+/** Room for the list of pages beside the one that is open. The same width as in `menu.css`. */
+const WIDE = "(min-width: 700px)";
+
+/** What the part that scrolls is to who does not see it, or has no mouse to scroll it. */
+function tellPage(pages: HTMLElement, page: PageName): void {
+  pages.removeAttribute("tabindex");
+
+  if (page === "home") {
+    return;
+  }
+
+  pages.setAttribute("aria-labelledby", `${page}-title`);
+
+  // Nothing in the controls takes the focus, so the keyboard needs a place from where to scroll.
+  if (page === "controls") {
+    pages.tabIndex = 0;
+  }
+}
+
+/**
+ * The pages of the window. A wide one always shows the list, beside one of them. A narrow one shows
+ * the list or a page, with the way back. Gives how to start from the beginning.
+ */
 function createPages(dialog: HTMLDialogElement): (title: string) => void {
   const title = findPart("menu-title");
   const back = findPart("menu-back");
+  const pages = findPart("menu-pages");
+  const wide = matchMedia(WIDE);
   let homeTitle = "";
   let page: PageName = "home";
 
-  function showPage(shown: PageName): void {
-    page = shown;
-    back.hidden = shown === "home";
-    setText(title, shown === "home" ? homeTitle : PAGE_TITLES[shown]);
+  function showPage(asked: PageName): void {
+    page = asked === "home" && wide.matches ? "settings" : asked;
+    back.hidden = wide.matches || page === "home";
+    setText(title, page === "home" || wide.matches ? homeTitle : PAGE_TITLES[page]);
+    findPart("menu-home").hidden = page !== "home" && !wide.matches;
 
-    for (const name of PAGES) {
-      findPart(`menu-${name}`).hidden = name !== shown;
+    for (const name of OPENED_PAGES) {
+      findPart(`menu-${name}`).hidden = name !== page;
+      findPart(`open-${name}`).ariaCurrent = name === page ? "page" : null;
     }
+
+    tellPage(pages, page);
   }
 
   function goBack(): void {
@@ -69,18 +98,25 @@ function createPages(dialog: HTMLDialogElement): (title: string) => void {
     opener.focus();
   }
 
-  for (const name of ["settings", "controls"] as const) {
+  for (const name of OPENED_PAGES) {
     findPart(`open-${name}`).addEventListener("click", () => {
       showPage(name);
-      back.focus({ preventScroll: true }); // the page starts from its top
+      pages.scrollTop = 0;
+
+      if (!wide.matches) {
+        back.focus(); // the list where the focus was is gone
+      }
     });
   }
 
   back.addEventListener("click", goBack);
+  wide.addEventListener("change", () => {
+    showPage(page);
+  });
 
   // Esc, and the gesture that goes back on a phone, leave one page at a time.
   dialog.addEventListener("cancel", (event) => {
-    if (page !== "home") {
+    if (page !== "home" && !wide.matches) {
       event.preventDefault();
       goBack();
     }
@@ -92,6 +128,22 @@ function createPages(dialog: HTMLDialogElement): (title: string) => void {
   };
 }
 
+/** Safari does not know `closedby`, which closes the window with a press outside of it. */
+function closeFromOutside(dialog: HTMLDialogElement): void {
+  if ("closedBy" in HTMLDialogElement.prototype) {
+    return;
+  }
+
+  dialog.addEventListener("click", ({ target, clientX, clientY }) => {
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    const isInside = clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+
+    if (target === dialog && !isInside) {
+      dialog.close();
+    }
+  });
+}
+
 /** The menu of the Esc key. It tells nothing about the match, only asks to leave it. */
 export function createMenu(onLeave: () => void): Menu {
   const dialog = findDialog();
@@ -100,9 +152,14 @@ export function createMenu(onLeave: () => void): Menu {
   const showHome = createPages(dialog);
   let settings = loadSettings();
 
-  close.addEventListener("click", () => {
-    dialog.close();
-  });
+  closeFromOutside(dialog);
+
+  for (const way of [close, findPart("menu-cross")]) {
+    way.addEventListener("click", () => {
+      dialog.close();
+    });
+  }
+
   leave.addEventListener("click", () => {
     dialog.close(); // first, because it gives the focus back to where it was
     onLeave();
@@ -122,8 +179,8 @@ export function createMenu(onLeave: () => void): Menu {
       const words = WORDS[situation];
 
       setText(close, words.close);
-      setText(leave, words.leave);
-      findPart("menu-leave-line").hidden = words.leave === "";
+      setText(findPart("menu-leave-text"), words.leave);
+      leave.hidden = words.leave === "";
       findPart("menu-note").hidden = situation !== "together";
       showHome(words.title);
       dialog.showModal();

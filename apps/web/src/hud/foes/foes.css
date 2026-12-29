@@ -28,7 +28,7 @@
 }
 
 #foe-bars .left {
-  background: linear-gradient(#ee7c62 40%, #c23f2c 40%);
+  background: linear-gradient(var(--red-light) 40%, var(--red) 40%);
 }
 
 #foe-bars .lost {
@@ -59,21 +59,21 @@
   align-self: end;
   grid-row: 1;
   padding-right: 10px;
+  font-size: 1.25rem;
   text-align: right;
 }
 
 #target .meter {
-  --fill: #c23f2c;
-  --glow: #ee7c62;
+  --fill: var(--red);
+  --glow: var(--red-light);
+  --case: polygon(0 0, 100% 0, 100% 100%, var(--slant) 100%);
 
   grid-row: 2;
   margin: 0 -14px 12px 0;
-  border-right: 0;
-  border-radius: 9px 0 0 9px;
 }
 
 #target .meter :is(.left, .lost, .number) {
-  right: 12px;
+  right: 14px;
 }
 
 /* Without room in the middle, it goes under who plays. */
