@@ -1,0 +1,36 @@
+import type { GroundPoint } from "@nelcota/game";
+import * as v from "valibot";
+
+/** Far beyond any place, turn or speed of the game. It only keeps absurd numbers out. */
+const FARTHEST = 10_000;
+
+const LONGEST_ID = 40;
+
+export const amount = v.pipe(v.number(), v.finite(), v.minValue(-FARTHEST), v.maxValue(FARTHEST));
+
+/** Steps since something started, or until it ends. */
+export const steps = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
+
+export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
+
+/** For the objects that also are somewhere. */
+export const place = { x: amount, z: amount };
+
+export const point: v.GenericSchema<unknown, GroundPoint> = v.strictObject(place);
+
+export function listOf<Output>(
+  item: v.GenericSchema<unknown, Output>,
+  most: number,
+): v.GenericSchema<unknown, Output[]> {
+  return v.pipe(v.array(item), v.maxLength(most));
+}
+
+/**
+ * A schema that accepts everything of a type of the game, and nothing else. When the game gets a new
+ * action or a new enemy, what is missing here becomes a type error instead of a refused message.
+ */
+export function exactly<Wanted>() {
+  return <Schema extends v.GenericSchema<unknown, Wanted>>(
+    schema: Schema & ([Wanted] extends [v.InferOutput<Schema>] ? unknown : never),
+  ): v.GenericSchema<unknown, Wanted> => schema;
+}

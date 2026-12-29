@@ -1,0 +1,9 @@
+{
+  "name": "@nelcota/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nelcota/game": "workspace:*",
+    "@nelcota/protocol": "workspace:*"
+  }
+}

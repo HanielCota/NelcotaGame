@@ -1,0 +1,72 @@
+import { describe, expect, test } from "bun:test";
+
+import { STANDING } from "@nelcota/game";
+
+import {
+  MAX_COMMANDS,
+  MAX_PAGE_MESSAGE,
+  readPageMessage,
+  readRoomCode,
+  readServerMessage,
+} from "./protocol";
+
+function play(count: number, command: unknown = STANDING): string {
+  return JSON.stringify({ kind: "play", commands: Array.from({ length: count }, () => command) });
+}
+
+test.each([
+  ["ABCDEFGH", "ABCDEFGH"],
+  [" abcdefg2 ", "ABCDEFG2"],
+  ["ABCDEFG", null],
+  ["ABCDEFGHJ", null],
+  ["ABCDEFG0", null],
+  ["", null],
+])("the code %j of an address opens the room %j", (text, code) => {
+  expect(readRoomCode(text)).toBe(code);
+});
+
+describe("what a page sends", () => {
+  test("has from one to the maximum of commands", () => {
+    expect(readPageMessage(play(0))).toBeNull();
+    expect(readPageMessage(play(1))).not.toBeNull();
+    expect(readPageMessage(play(MAX_COMMANDS))).not.toBeNull();
+    expect(readPageMessage(play(MAX_COMMANDS + 1))).toBeNull();
+  });
+
+  test("fits in a message even with every number and every want at its longest", () => {
+    const longest = {
+      walk: { x: -0.123_456_789_012_345_67, z: -0.123_456_789_012_345_67 },
+      target: { x: -99.123_456_789_012_34, z: -99.123_456_789_012_34 },
+      wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"],
+    };
+
+    expect(play(MAX_COMMANDS, longest).length).toBeLessThan(MAX_PAGE_MESSAGE);
+    expect(readPageMessage(play(MAX_COMMANDS, longest))).not.toBeNull();
+  });
+
+  test.each([
+    ["a walk that is not a number", { ...STANDING, walk: { x: null, z: 0 } }],
+    ["a walk without a side", { ...STANDING, walk: { x: 1 } }],
+    ["an absurd target", { ...STANDING, target: { x: 1e300, z: 0 } }],
+    ["a want that does not exist", { ...STANDING, wants: ["win"] }],
+    ["more than the page may say", { ...STANDING, health: 100 }],
+  ])("is refused with %s", (_, command) => {
+    expect(readPageMessage(play(1, command))).toBeNull();
+  });
+
+  test("is refused when the code of the room could not be one", () => {
+    const join = { kind: "join", ticket: null, place: "ranch" };
+
+    expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFGH" }))).not.toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG1" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...join, room: "" }))).toBeNull();
+  });
+});
+
+test.each(["", "null", "[]", "{", `{"kind":"state"}`, `{"kind":"state","state":{}}`])(
+  "the page refuses from the server: %s",
+  (text) => {
+    expect(readServerMessage(text)).toBeNull();
+  },
+);

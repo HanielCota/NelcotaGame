@@ -1,0 +1,50 @@
+import type { Action, EnemyAction } from "@nelcota/game";
+import * as v from "valibot";
+
+import { amount, exactly, id, point, steps } from "./values";
+
+export const action = exactly<Action>()(
+  v.variant("kind", [
+    v.strictObject({ kind: v.literal("free") }),
+    v.strictObject({ kind: v.picklist(["dodge", "whirlwind", "parry", "fallen"]), steps }),
+    v.strictObject({
+      kind: v.literal("swing"),
+      steps,
+      combo: v.picklist([0, 1, 2]),
+      meters: amount,
+    }),
+    v.strictObject({ kind: v.literal("dash"), steps, from: point }),
+    v.strictObject({ kind: v.literal("skySword"), steps, target: point }),
+    v.strictObject({
+      kind: v.literal("counter"),
+      steps,
+      from: point,
+      foe: id,
+      meters: amount,
+      isPerfect: v.boolean(),
+    }),
+  ]),
+);
+
+export const enemyAction = exactly<EnemyAction>()(
+  v.variant("kind", [
+    v.strictObject({
+      kind: v.picklist([
+        "hanging",
+        "waking",
+        "calm",
+        "chase",
+        "rest",
+        "hurt",
+        "roar",
+        "dying",
+        "gone",
+      ]),
+      steps,
+    }),
+    v.strictObject({ kind: v.literal("falling"), steps, shakeSeconds: amount }),
+    v.strictObject({ kind: v.literal("windup"), steps, target: point, left: steps }),
+    v.strictObject({ kind: v.literal("attack"), steps, from: point, target: point, left: steps }),
+    v.strictObject({ kind: v.literal("lifted"), steps, climb: amount }),
+  ]),
+);

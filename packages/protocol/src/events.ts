@@ -1,0 +1,58 @@
+import type { EnemyKind, MatchEvent, StrikeKind } from "@nelcota/game";
+import * as v from "valibot";
+
+import { amount, exactly, id, place, point } from "./values";
+
+const MOVES = ["dodge", "swing", "whirlwind", "dash", "skySword", "parry", "counter"] as const;
+
+const strike = exactly<StrikeKind>()(
+  v.picklist(["swing", "spin", "whirlwind", "dash", "skySword", "counter", "finish"]),
+);
+
+const enemyKind = exactly<EnemyKind>()(
+  v.picklist(["cashew", "greenNut", "stoneCashew", "mudCashew", "goldCashew", "queenNut"]),
+);
+
+/** What happened in the match, for who draws it. */
+export const matchEvent = exactly<MatchEvent>()(
+  v.variant("kind", [
+    v.strictObject({ kind: v.literal("branchShaken"), foe: id, height: amount, ...place }),
+    v.strictObject({ kind: v.picklist(["enemyLanded", "enraged"]), foe: id, ...place }),
+    v.strictObject({
+      kind: v.literal("blast"),
+      foe: id,
+      radius: amount,
+      damage: amount,
+      ...place,
+    }),
+    v.strictObject({
+      kind: v.literal("defeated"),
+      who: id,
+      foe: id,
+      enemy: enemyKind,
+      height: amount,
+      ...place,
+    }),
+    v.strictObject({ kind: v.literal("started"), who: id, move: v.picklist(MOVES), ...place }),
+    v.strictObject({ kind: v.literal("landed"), who: id, strike, from: point, to: point }),
+    v.strictObject({
+      kind: v.literal("hit"),
+      who: id,
+      strike,
+      foe: id,
+      damage: amount,
+      from: point,
+      ...place,
+    }),
+    v.strictObject({
+      kind: v.literal("deflected"),
+      who: id,
+      foe: id,
+      isPerfect: v.boolean(),
+      ...place,
+    }),
+    v.strictObject({ kind: v.literal("hurt"), who: id, damage: amount, ...place }),
+    v.strictObject({ kind: v.picklist(["fell", "rose"]), who: id, ...place }),
+    v.strictObject({ kind: v.literal("powerFull"), who: id }),
+  ]),
+);

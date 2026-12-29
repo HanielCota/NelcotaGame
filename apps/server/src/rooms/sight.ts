@@ -1,0 +1,118 @@
+import {
+  type Action,
+  type Enemy,
+  type GroundPoint,
+  type Match,
+  type MatchEvent,
+  type Player,
+} from "@nelcota/game";
+import type { Friend, MatchState, SeenEnemy } from "@nelcota/protocol";
+
+/** A little farther than the camera and the map of the page show. */
+const SIGHT_METERS = 34;
+
+/** Everything about one person that only their own page has to know. */
+type OwnState = Pick<MatchState, "step" | "done" | "early" | "events">;
+
+/** Who is in the room, and if their connection was lost. */
+export interface Presence {
+  readonly id: string;
+  readonly isAway: boolean;
+}
+
+/** To the millimeter. More than this nobody sees, and it is most of the size of a message. */
+function round(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+function isNear(one: GroundPoint, other: GroundPoint): boolean {
+  return Math.hypot(one.x - other.x, one.z - other.z) <= SIGHT_METERS;
+}
+
+function isSeen(event: MatchEvent, me: string, eyes: GroundPoint): boolean {
+  if ("who" in event && event.who === me) {
+    return true;
+  }
+
+  switch (event.kind) {
+    case "powerFull":
+      return false; // only its owner cares
+    case "landed":
+      return isNear(event.to, eyes);
+    default:
+      return isNear(event, eyes);
+  }
+}
+
+/** The camera shows the enemy or the branch where it would be hanging. */
+function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
+  return isNear(enemy, eyes) || isNear(enemy.perch, eyes);
+}
+
+function describeEnemy(enemy: Enemy): SeenEnemy {
+  const { id, x, z, height, heading, health, isAngry, action } = enemy;
+
+  return {
+    id,
+    x: round(x),
+    z: round(z),
+    height: round(height),
+    heading: round(heading),
+    health: round(health),
+    isAngry,
+    action,
+  };
+}
+
+function describeFriend({ id, isAway }: Presence, player: Player): Friend {
+  const { x, z, heading, speed, health } = player;
+  const action: Action = player.action;
+
+  return {
+    id,
+    x: round(x),
+    z: round(z),
+    heading: round(heading),
+    speed: round(speed),
+    health: round(health),
+    action,
+    isAway,
+  };
+}
+
+/** What somebody sees of the match now. Null when they are not in it. */
+export function lookAround(
+  match: Match,
+  me: string,
+  people: readonly Presence[],
+  { step, done, early, events }: OwnState,
+): MatchState | null {
+  const body = match.findBody(me);
+
+  if (body === undefined) {
+    return null;
+  }
+
+  const { player, presses } = body;
+  const { dummies, enemies, whirlwinds, fallingSwords } = match.readSurroundings();
+
+  return {
+    step,
+    done,
+    early,
+    player,
+    presses: [...presses],
+    friends: people.flatMap((person) => {
+      const friend = person.id === me ? undefined : match.findPlayer(person.id);
+
+      return friend === undefined ? [] : [describeFriend(person, friend)];
+    }),
+    dummies: dummies
+      .filter((dummy) => isNear(dummy, player))
+      .map(({ id, strikeSteps }) => ({ id, strikeSteps })),
+    enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
+    whirlwinds: whirlwinds.filter((wind) => isNear(wind, player)),
+    fallingSwords: fallingSwords.filter((sword) => isNear(sword, player)),
+    events: events.filter((event) => isSeen(event, me, player)),
+  };
+}

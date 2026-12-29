@@ -1,0 +1,10 @@
+{
+  "name": "@nelcota/protocol",
+  "private": true,
+  "type": "module",
+  "exports": "./src/protocol.ts",
+  "dependencies": {
+    "@nelcota/game": "workspace:*",
+    "valibot": "1.6.0"
+  }
+}

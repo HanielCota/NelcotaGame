@@ -9,11 +9,19 @@
         "@types/bun": "1.5.0",
       },
     },
+    "apps/server": {
+      "name": "@nelcota/server",
+      "dependencies": {
+        "@nelcota/game": "workspace:*",
+        "@nelcota/protocol": "workspace:*",
+      },
+    },
     "apps/web": {
       "name": "@nelcota/web",
       "dependencies": {
         "@fontsource-variable/baloo-2": "6.0.0",
         "@nelcota/game": "workspace:*",
+        "@nelcota/protocol": "workspace:*",
         "three": "0.188.0",
       },
       "devDependencies": {
@@ -23,6 +31,13 @@
     "packages/game": {
       "name": "@nelcota/game",
     },
+    "packages/protocol": {
+      "name": "@nelcota/protocol",
+      "dependencies": {
+        "@nelcota/game": "workspace:*",
+        "valibot": "1.6.0",
+      },
+    },
   },
   "packages": {
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.21.0", "", {}, "sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA=="],
@@ -30,6 +45,10 @@
     "@fontsource-variable/baloo-2": ["@fontsource-variable/baloo-2@6.0.0", "", {}, "sha512-3vTcB9foMkdmWN2y+18sLFV8sXT+vo0yiRoHXePj6pT38UpV3Gfu124pyO2aXt3qSnGU/htZfQpmjtTv1LDlPQ=="],
 
     "@nelcota/game": ["@nelcota/game@workspace:packages/game"],
+
+    "@nelcota/protocol": ["@nelcota/protocol@workspace:packages/protocol"],
+
+    "@nelcota/server": ["@nelcota/server@workspace:apps/server"],
 
     "@nelcota/web": ["@nelcota/web@workspace:apps/web"],
 
@@ -70,5 +89,7 @@
     "three": ["three@0.188.0", "", {}, "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
+
+    "valibot": ["valibot@1.6.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
   }
 }
