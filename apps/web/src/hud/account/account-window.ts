@@ -131,17 +131,22 @@ function connectForm(
   };
 }
 
-/** Shows the password while its box is marked. */
+/** The eye shows and hides the password. Gives the way to hide it again. */
 function connectReveal(page: PageName, password: HTMLInputElement): () => void {
-  const reveal = findInput(`${page}-reveal`);
+  const reveal = findPart(`${page}-reveal`);
 
-  function show(): void {
-    password.type = reveal.checked ? "text" : "password";
+  function show(isShown: boolean): void {
+    reveal.ariaPressed = String(isShown);
+    password.type = isShown ? "text" : "password";
   }
 
-  reveal.addEventListener("change", show);
+  reveal.addEventListener("click", () => {
+    show(password.type === "password");
+  });
 
-  return show;
+  return () => {
+    show(false);
+  };
 }
 
 function connectSignIn(limits: AccountLimits, signIn: AccountActions["signIn"]): () => void {

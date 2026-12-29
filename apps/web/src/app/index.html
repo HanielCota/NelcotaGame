@@ -88,7 +88,7 @@
       <p id="lobby-goal">Derrote os quatro chefes.</p>
       <p id="lobby-text" role="status"></p>
       <button id="account-button" type="button">
-        <img src="../../assets/icons/person.svg" width="22" height="22" alt="" />
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg>
         <span id="account-name">Entrar</span>
       </button>
       <ul id="spots" aria-label="Quem está na sala"></ul>
@@ -119,95 +119,195 @@
         <button class="main" type="submit">Salvar</button>
       </form>
     </dialog>
+    <svg class="icons" aria-hidden="true">
+      <symbol id="icon-person" viewBox="0 0 24 24">
+        <circle cx="12" cy="7.5" r="4.5" />
+        <path d="M3 21a9 7.5 0 0 1 18 0Z" />
+      </symbol>
+      <symbol id="icon-new-person" viewBox="0 0 24 24">
+        <circle cx="9.5" cy="7.5" r="4.5" />
+        <path d="M2 21a7.5 7.5 0 0 1 15 0Z" />
+        <path d="M19.5 6v7M16 9.5h7" fill="none" />
+      </symbol>
+      <symbol id="icon-envelope" viewBox="0 0 24 24">
+        <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+        <path d="m3.5 7 8.5 6.5L20.5 7" fill="none" />
+      </symbol>
+      <symbol id="icon-padlock" viewBox="0 0 24 24">
+        <path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" fill="none" />
+        <rect x="4" y="11" width="16" height="10" rx="2.5" />
+        <path d="M12 15v2" fill="none" />
+      </symbol>
+      <symbol id="icon-eye" viewBox="0 0 24 24">
+        <path d="M1.5 12Q6 5 12 5t10.5 7Q18 19 12 19T1.5 12Z" />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-closed-eye" viewBox="0 0 24 24">
+        <path d="M1.5 12Q6 5 12 5t10.5 7Q18 19 12 19T1.5 12Z" />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+        <path d="M4 21 20 3" fill="none" />
+      </symbol>
+      <symbol id="icon-cross" viewBox="0 0 24 24">
+        <path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5" fill="none" />
+      </symbol>
+      <symbol id="icon-door-in" viewBox="0 0 24 24">
+        <path
+          d="M13 3h5.5A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5H13M3 12h12M10.5 7l5 5-5 5"
+          fill="none"
+        />
+      </symbol>
+      <symbol id="icon-door-out" viewBox="0 0 24 24">
+        <path
+          d="M11 3H5.5A2.5 2.5 0 0 0 3 5.5v13A2.5 2.5 0 0 0 5.5 21H11M9 12h12M16 7l5 5-5 5"
+          fill="none"
+        />
+      </symbol>
+    </svg>
     <dialog id="account" aria-labelledby="account-title">
       <header>
         <h2 id="account-title">Entrar</h2>
-        <button id="account-close" type="button">Fechar</button>
+        <button id="account-close" type="button" aria-label="Fechar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
+        </button>
       </header>
       <form id="sign-in-form">
         <label for="sign-in-username">Usuário</label>
-        <input
-          id="sign-in-username"
-          name="username"
-          type="text"
-          autocomplete="username"
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-          enterkeyhint="next"
-          pattern="[A-Za-z0-9._]+"
-          title="Use letras sem acento, números, ponto ou sublinhado."
-          aria-describedby="sign-in-problem"
-          autofocus
-          required
-        />
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
+          ><input
+            id="sign-in-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            pattern="[A-Za-z0-9._]+"
+            title="Use letras sem acento, números, ponto ou sublinhado."
+            aria-describedby="sign-in-problem"
+            autofocus
+            required
+          />
+        </div>
         <label for="sign-in-password">Senha</label>
-        <input
-          id="sign-in-password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          enterkeyhint="done"
-          aria-describedby="sign-in-problem"
-          required
-        />
-        <label class="reveal"><input id="sign-in-reveal" type="checkbox" />Mostrar senha</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="sign-in-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            aria-describedby="sign-in-problem"
+            required
+          /><button
+            id="sign-in-reveal"
+            class="reveal"
+            type="button"
+            aria-label="Mostrar senha"
+            aria-pressed="false"
+            aria-controls="sign-in-password"
+          >
+            <svg class="icon shown" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-eye" /></svg
+            ><svg class="icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-closed-eye" />
+            </svg>
+          </button>
+        </div>
         <p id="sign-in-problem" role="alert"></p>
-        <button id="sign-in-submit" class="main" type="submit">Entrar</button>
+        <button id="sign-in-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-door-in" /></svg
+          >Entrar
+        </button>
         <button id="to-sign-up" class="change" type="button">Criar uma conta</button>
       </form>
       <form id="sign-up-form" hidden>
         <label for="sign-up-username">Usuário</label>
-        <input
-          id="sign-up-username"
-          name="username"
-          type="text"
-          autocomplete="username"
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-          enterkeyhint="next"
-          pattern="[A-Za-z0-9._]+"
-          title="Use letras sem acento, números, ponto ou sublinhado."
-          aria-describedby="sign-up-username-hint sign-up-problem"
-          required
-        />
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
+          ><input
+            id="sign-up-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            pattern="[A-Za-z0-9._]+"
+            title="Use letras sem acento, números, ponto ou sublinhado."
+            aria-describedby="sign-up-username-hint sign-up-problem"
+            required
+          />
+        </div>
         <p id="sign-up-username-hint" class="hint">
           Os amigos veem este nome. Letras sem acento, números, ponto e sublinhado.
         </p>
         <label for="sign-up-email">Email</label>
-        <input
-          id="sign-up-email"
-          name="email"
-          type="email"
-          autocomplete="email"
-          enterkeyhint="next"
-          aria-describedby="sign-up-email-hint sign-up-problem"
-          required
-        />
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-envelope" /></svg
+          ><input
+            id="sign-up-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            enterkeyhint="next"
+            aria-describedby="sign-up-email-hint sign-up-problem"
+            required
+          />
+        </div>
         <p id="sign-up-email-hint" class="hint">
           Só para recuperar a conta. Isso ainda não está pronto, então guarde bem a senha.
         </p>
         <label for="sign-up-password">Senha</label>
-        <input
-          id="sign-up-password"
-          name="password"
-          type="password"
-          autocomplete="new-password"
-          enterkeyhint="done"
-          aria-describedby="sign-up-password-hint sign-up-problem"
-          required
-        />
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-padlock" /></svg
+          ><input
+            id="sign-up-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            enterkeyhint="done"
+            aria-describedby="sign-up-password-hint sign-up-problem"
+            required
+          /><button
+            id="sign-up-reveal"
+            class="reveal"
+            type="button"
+            aria-label="Mostrar senha"
+            aria-pressed="false"
+            aria-controls="sign-up-password"
+          >
+            <svg class="icon shown" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-eye" /></svg
+            ><svg class="icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-closed-eye" />
+            </svg>
+          </button>
+        </div>
         <p id="sign-up-password-hint" class="hint">Pelo menos 8 letras, números ou símbolos.</p>
-        <label class="reveal"><input id="sign-up-reveal" type="checkbox" />Mostrar senha</label>
         <p id="sign-up-problem" role="alert"></p>
-        <button id="sign-up-submit" class="main" type="submit">Criar conta</button>
+        <button id="sign-up-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-new-person" /></svg
+          >Criar conta
+        </button>
         <button id="to-sign-in" class="change" type="button">Já tenho uma conta</button>
       </form>
       <form id="signed-in-form" hidden>
-        <p class="hint">Você entrou como <strong id="signed-in-name"></strong>.</p>
+        <p class="who">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg
+          ><span>Você entrou como <strong id="signed-in-name"></strong>.</span>
+        </p>
         <p id="signed-in-problem" role="alert"></p>
-        <button id="signed-in-submit" class="main" type="submit">Sair da conta</button>
+        <button id="signed-in-submit" class="main" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-door-out" /></svg
+          >Sair da conta
+        </button>
       </form>
     </dialog>
     <div id="stick" hidden></div>

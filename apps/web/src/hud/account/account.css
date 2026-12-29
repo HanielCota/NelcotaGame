@@ -26,8 +26,20 @@
   translate: 0 3px;
 }
 
-#account-button img {
+/* The drawings of the page itself, which take the colour of the text beside them. */
+.icons {
+  display: none;
+}
+
+.icon {
   flex: none;
+  width: 22px;
+  height: 22px;
+  fill: var(--gold);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 #account-name {
@@ -58,6 +70,7 @@
 #account {
   max-height: calc(100dvh - 16px);
   overflow: auto;
+  scrollbar-color: var(--wood) transparent;
 }
 
 #account form[hidden] {
@@ -71,23 +84,91 @@
   font-weight: 500;
 }
 
+/* The drawing and the eye sit over the field, which keeps its whole width to press. */
+#account .field {
+  display: grid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+#account .field > * {
+  grid-area: 1 / 1;
+}
+
+#account .field > .icon {
+  z-index: 1;
+  margin-left: 14px;
+  pointer-events: none;
+}
+
+#account .field input {
+  width: 100%;
+  padding-left: 46px;
+}
+
+#account .field input[name="password"] {
+  padding-right: 52px;
+}
+
+/* Edge has an eye of its own. */
+#account input::-ms-reveal {
+  display: none;
+}
+
 #account .reveal {
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  width: 44px;
+  margin-right: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#account .reveal:active {
+  translate: none;
+}
+
+#account .reveal[aria-pressed="false"] .hidden,
+#account .reveal[aria-pressed="true"] .shown {
+  display: none;
+}
+
+#account #account-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+#account [role="alert"]:not(:empty) {
+  padding-left: 30px;
+  background: url("../../../assets/icons/alert.svg") left 0 / 22px no-repeat;
+}
+
+#account .who {
   display: flex;
   gap: 10px;
   align-items: center;
-  min-height: 44px;
-}
-
-#account .reveal input {
-  width: 22px;
-  min-height: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: #3f7a1c;
+  color: var(--ink);
 }
 
 #account :is(.main, .change) {
   grid-column: 1 / -1;
+}
+
+#account .main {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+#account .main .icon {
+  fill: none;
 }
 
 #account .main[aria-disabled="true"] {

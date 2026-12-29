@@ -45,6 +45,10 @@ const FIND_GAME = `(() => {
 const NAME = `document.getElementById("account-name").textContent`;
 const PLATE = `document.querySelector("#spots .plate:not([hidden]) .title").textContent`;
 const IS_OPEN = `document.getElementById("account").open`;
+const EYE = `[
+  document.getElementById("sign-in-password").type,
+  document.getElementById("sign-in-reveal").ariaPressed,
+]`;
 const FOCUS = "document.activeElement.id";
 
 async function openLobby(): Promise<Bun.WebView> {
@@ -155,9 +159,18 @@ test(
     await type(view, "sign-in-password", PASSWORD);
 
     expect(await view.evaluate(textOf("sign-in-problem"))).toBe("");
+    expect(await view.evaluate(EYE)).toEqual(["password", "false"]);
+
+    await view.evaluate(click("sign-in-reveal"));
+
+    expect(await view.evaluate(EYE)).toEqual(["text", "true"]);
+
+    await view.evaluate(`document.getElementById("sign-in-password").focus()`);
 
     await pressEnter(view);
     await waitUntil(view, `${NAME} === "Bia"`);
+
+    expect(await view.evaluate(EYE)).toEqual(["password", "false"]);
   },
   TEST_MS,
 );
