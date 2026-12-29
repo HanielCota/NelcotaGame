@@ -14,7 +14,7 @@ import * as v from "valibot";
 import { action, enemyAction } from "./actions";
 import { matchEvent, miniBossKind } from "./events";
 import { roomCode, ticket } from "./page-messages";
-import { readMessage } from "./read-message";
+import { createReader } from "./read-message";
 import { amount, id, listOf, place, steps } from "./values";
 
 /** Small groups play together. */
@@ -175,6 +175,4 @@ export type ServerMessage = v.InferOutput<typeof serverMessage>;
 export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
 
 /** Null when it is not a message of the game. */
-export function readServerMessage(text: string): ServerMessage | null {
-  return readMessage(serverMessage, text, MAX_SERVER_MESSAGE);
-}
+export const readServerMessage = createReader(serverMessage, MAX_SERVER_MESSAGE);

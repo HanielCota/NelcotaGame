@@ -73,6 +73,13 @@ describe("what a page sends", () => {
     expect(readPageMessage(play(1, command))).toBeNull();
   });
 
+  test("is refused when it is longer than the limit, even if the rest is right", () => {
+    const text = JSON.stringify({ kind: "start" });
+
+    expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE))).not.toBeNull();
+    expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE + 1))).toBeNull();
+  });
+
   test("is refused when the code of the room could not be one", () => {
     const join = { kind: "join", ticket: null, place: "ranch" };
 
