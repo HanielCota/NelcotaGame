@@ -12,20 +12,30 @@ import { BODY_RADIUS } from "../movement/body";
 import { floorHeightAt, hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
 import { STEPS_PER_SECOND } from "../time";
-import { cleanCommand } from "./command";
+import { cleanCommand, STANDING } from "./command";
 import { isDodging, placePlayer, type Player } from "./player";
-import { RUN_METERS_PER_SECOND, stepPlayer } from "./step-player";
+import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND, stepPlayer } from "./step-player";
 
 const NOWHERE: GroundPoint = { x: 0, z: 0 };
 const EAST: GroundPoint = { x: 1, z: 0 };
 const NORTH: GroundPoint = { x: 0, z: -1 };
 
 function stepWalking(player: Player, walk: GroundPoint): Player {
-  return stepPlayer(player, cleanCommand({ walk, target: null, wants: [] }), []);
+  return stepPlayer(player, cleanCommand({ ...STANDING, walk }), []);
 }
 
 function stepRolling(player: Player, walk: GroundPoint): Player {
-  return stepPlayer(player, cleanCommand({ walk, target: null, wants: ["dodge"] }), []);
+  return stepPlayer(player, cleanCommand({ ...STANDING, walk, wants: ["dodge"] }), []);
+}
+
+function sprintFor(player: Player, walk: GroundPoint, seconds: number): Player {
+  let last = player;
+
+  for (let step = 0; step < seconds * STEPS_PER_SECOND; step += 1) {
+    last = stepPlayer(last, cleanCommand({ ...STANDING, walk, isSprinting: true }), []);
+  }
+
+  return last;
 }
 
 function walkFor(from: GroundPoint, walk: GroundPoint, seconds: number): Player[] {
@@ -126,6 +136,40 @@ test("whoever turns back makes a small curve, always ahead of the body", () => {
   }
 
   expect(Math.cos(player.heading)).toBeCloseTo(-1, 2);
+});
+
+describe("sprinting", () => {
+  test("goes faster than running, and slows down to the run when the key is released", () => {
+    const fast = sprintFor(placePlayer(PLACES.stoneCircle), EAST, 0.5);
+
+    expect(fast.speed).toBeCloseTo(SPRINT_METERS_PER_SECOND, 1);
+
+    let player = fast;
+
+    for (let step = 0; step < STEPS_PER_SECOND / 2; step += 1) {
+      player = stepWalking(player, EAST);
+    }
+
+    expect(player.speed).toBeCloseTo(RUN_METERS_PER_SECOND, 1);
+  });
+
+  test("moves nobody who does not walk, and half of the walk is half of the speed", () => {
+    const start = placePlayer(PLACES.stoneCircle);
+
+    expect(sprintFor(start, NOWHERE, 0.5)).toMatchObject(PLACES.stoneCircle);
+    expect(sprintFor(start, { x: 0.5, z: 0 }, 1).speed).toBeCloseTo(
+      SPRINT_METERS_PER_SECOND / 2,
+      1,
+    );
+  });
+
+  test("passes through no wall", () => {
+    const south = placePlayer({ x: HOUSE.x, z: HOUSE.z + 9 });
+
+    for (let seconds = 0.2; seconds < 3; seconds += 0.2) {
+      expect(isInsideSolid(sprintFor(south, NORTH, seconds), BODY_RADIUS)).toBe(false);
+    }
+  });
 });
 
 describe("the way", () => {

@@ -28,13 +28,16 @@ export function rememberWants(presses: Presses, wants: readonly Want[]): Presses
   return new Map([...presses, ...wants.map((want) => [want, memoryOf(want)] as const)]);
 }
 
-/** One step of somebody who holds this walk and this target. The command must be clean. */
+/** What somebody holds from one step to the next. */
+export type Held = Omit<Command, "wants">;
+
+/** One step of somebody who holds all of this. The command must be clean. */
 export function stepBody(
   { player: before, presses }: Body,
-  { walk, target }: Pick<Command, "walk" | "target">,
+  held: Held,
   foes: readonly Foe[],
 ): Body {
-  const player = stepPlayer(before, { walk, target, wants: [...presses.keys()] }, foes);
+  const player = stepPlayer(before, { ...held, wants: [...presses.keys()] }, foes);
   const { action } = player;
   const started = action.kind !== "free" && action.steps === 1 ? action.kind : null;
   const left = [...presses]
@@ -49,7 +52,7 @@ export function stepBody(
  * the match knows about blows and falls.
  */
 export function guessStep({ player, presses }: Body, command: Command, foes: readonly Foe[]): Body {
-  const { walk, target, wants } = cleanCommand(command);
+  const { wants, ...held } = cleanCommand(command);
 
-  return stepBody({ player, presses: rememberWants(presses, wants) }, { walk, target }, foes);
+  return stepBody({ player, presses: rememberWants(presses, wants) }, held, foes);
 }

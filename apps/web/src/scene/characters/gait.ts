@@ -1,4 +1,4 @@
-import { approach, DODGE, RUN_METERS_PER_SECOND } from "@nelcota/game";
+import { approach, DODGE, RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "@nelcota/game";
 import {
   type AnimationAction,
   type AnimationClip,
@@ -11,12 +11,13 @@ import { moveOf, MOVES, type PlayedMove } from "./moves";
 import type { Pose } from "./pose";
 import { Settle } from "./settle";
 
-const STEADY = ["idle", "guard", "run"] as const;
+const STEADY = ["idle", "guard", "run", "sprint"] as const;
 
 type Steady = (typeof STEADY)[number];
 
-/** Speed at which the feet of the running animation do not slide. */
+/** Speeds at which the feet do not slide. Both animations have the same steps at the same moments. */
 const RUN_ANIMATION_SPEED = 7.6;
+const SPRINT_ANIMATION_SPEED = 9.1;
 
 /** Faster than this the body only runs. */
 const RUN_ALONE = RUN_METERS_PER_SECOND * 0.6;
@@ -36,10 +37,11 @@ const SETTLE_OUT_OF_MOVE = 15;
 const SAME_MOMENT = 0.02;
 
 function sharesOf(speed: number, stillSeconds: number): Record<Steady, number> {
-  const run = MathUtils.smoothstep(speed, 0, RUN_ALONE);
-  const idle = MathUtils.smoothstep(stillSeconds, RELAX_SECONDS, RELAX_SECONDS + 1) * (1 - run);
+  const moving = MathUtils.smoothstep(speed, 0, RUN_ALONE);
+  const sprint = MathUtils.smoothstep(speed, RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND);
+  const idle = MathUtils.smoothstep(stillSeconds, RELAX_SECONDS, RELAX_SECONDS + 1) * (1 - moving);
 
-  return { idle, guard: 1 - run - idle, run };
+  return { idle, guard: 1 - moving - idle, run: moving - sprint, sprint };
 }
 
 /** Moves a body: the feet at the pace of the ground, and each move at the moment of its action. */
@@ -47,7 +49,12 @@ export class Gait {
   private readonly mixer: AnimationMixer;
   private readonly settle: Settle;
   private readonly actions: ReadonlyMap<string, AnimationAction>;
-  private readonly shares: Record<Steady, number> = { idle: 1, guard: 0, run: 0 };
+  private readonly shares: Record<Steady, number> = {
+    idle: 1,
+    guard: 0,
+    run: 0,
+    sprint: 0,
+  };
   private last: PlayedMove | null = null;
   private stillSeconds = RELAX_SECONDS + 1;
 
@@ -118,6 +125,10 @@ export class Gait {
       this.actionOf(name).weight = isFree ? this.shares[name] : 0;
     }
 
-    this.actionOf("run").timeScale = speed / RUN_ANIMATION_SPEED;
+    const stride = this.shares.sprint / Math.max(this.shares.run + this.shares.sprint, 0.001);
+    const pace = speed / MathUtils.lerp(RUN_ANIMATION_SPEED, SPRINT_ANIMATION_SPEED, stride);
+
+    this.actionOf("run").timeScale = pace;
+    this.actionOf("sprint").timeScale = pace; // the same feet on the ground, or mixing them would limp
   }
 }

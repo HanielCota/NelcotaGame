@@ -32,4 +32,10 @@ test("one turn of the wheel is about one step, in whatever the browser counts it
   expect(await turn(100, "DOM_DELTA_PIXEL")).toBe(1);
   expect(await turn(3, "DOM_DELTA_LINE")).toBeCloseTo(1, 1);
   expect(await turn(-1, "DOM_DELTA_PAGE")).toBe(-1);
+
+  // Whoever sprints holds Shift, and the wheel still has to work.
+  expect(
+    await view.evaluate(`document.body.dispatchEvent(
+      new WheelEvent("wheel", { deltaX: 100, shiftKey: true })), takeZoom()`),
+  ).toBe(1);
 }, 20_000);

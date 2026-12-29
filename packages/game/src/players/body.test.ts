@@ -10,7 +10,7 @@ import { placePlayer } from "./player";
 
 const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
 
-/** Every kind of thing that somebody does alone: runs, rolls, strikes twice and turns back. */
+/** Every kind of thing that somebody does alone: runs, sprints, rolls, strikes twice and turns back. */
 function commandAt(step: number): Command {
   switch (step) {
     case 10:
@@ -18,6 +18,11 @@ function commandAt(step: number): Command {
     case 60:
     case 70:
       return { ...EAST, wants: ["swing"] };
+    case 35:
+    case 36:
+    case 37:
+    case 38:
+      return { ...EAST, isSprinting: true };
     case 130:
       return { ...EAST, wants: ["dash"] };
     default:

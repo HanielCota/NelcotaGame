@@ -24,6 +24,8 @@ export interface ControlParts {
 /** What the person wants, whatever they hold: keys, mouse, fingers or a gamepad. */
 export interface Controls {
   readWalk: () => Walk;
+  /** If who walks asks to go faster. */
+  isSprinting: () => boolean;
   /** Everything that was asked for since the last time. The attack repeats while it is held. */
   takeWants: () => Want[];
   /** The skill that is held but not used yet, or whose button is under the mouse. */
@@ -54,11 +56,8 @@ export function listenToControls({ box, stick, buttons, onMenu }: ControlParts):
   listenToMouseButtons(box, presses);
   listenToButtons(buttons, presses, dropAim);
 
-  const readers = [
-    listenToKeys(presses, { onKeysAlone: dropAim, onMenu }),
-    listenToStick(box, stick),
-    listenToGamepad(presses, dropAim),
-  ];
+  const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu });
+  const readers = [keys.readWalk, listenToStick(box, stick), listenToGamepad(presses, dropAim)];
 
   return {
     readWalk() {
@@ -67,6 +66,7 @@ export function listenToControls({ box, stick, buttons, onMenu }: ControlParts):
       // Who holds two things at once walks with the strongest one.
       return walks.reduce((best, walk) => (lengthOf(walk) > lengthOf(best) ? walk : best), STOPPED);
     },
+    isSprinting: keys.isSprinting,
     takeWants: () => presses.take(),
     readAimedSkill: () => presses.readAimedSkill(),
     readAim: () => (isMouseAiming ? readMouse() : null),

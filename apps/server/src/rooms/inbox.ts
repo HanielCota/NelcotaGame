@@ -52,12 +52,11 @@ export class Inbox {
 
     this.forgive();
 
-    const { walk, target } = this.held;
-    const { wants } = this;
+    const { held, wants } = this;
 
     this.wants = [];
 
-    return { walk, target, wants };
+    return { ...held, wants };
   }
 
   private finishNext(): boolean {

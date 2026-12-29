@@ -97,6 +97,7 @@ describe("who fell", () => {
     const fallen = { ...wounded(FULL_HEALTH), power: SKY_SWORD.damageToFill };
     const after = live(fallen, 2, {
       walk: { x: 1, z: 0 },
+      isSprinting: true,
       target: PLACES.ranch,
       wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry"],
     });

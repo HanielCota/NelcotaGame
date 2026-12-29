@@ -400,6 +400,7 @@ describe("what each one sees", () => {
       const turn = step / 90;
       const command: Command = {
         walk: { x: Math.sin(turn), z: Math.cos(turn) },
+        isSprinting: step % 200 < 100,
         target: null,
         wants: WANTS.filter((_, index) => step % (40 + index * 7) === 0),
       };

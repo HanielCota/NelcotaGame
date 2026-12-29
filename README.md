@@ -42,7 +42,8 @@ To try the same thing here, run `docker build -t nelcota-game .` and `docker run
 | ----------------------------------- | ------------------------ | ------------------------ | ------------------- |
 | Run                                 | WASD or the arrows       | Hold the ground and drag | Left stick or cross |
 | Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                   |
-| Roll                                | Space, Shift or K        | "Rolar"                  | A                   |
+| Run faster                          | Hold Shift               | Not available yet        | Not available yet   |
+| Roll                                | Space or K               | "Rolar"                  | A                   |
 | Whirlwind                           | Right button or L        | "Furacão"                | Y                   |
 | Dash that cuts                      | Q                        | "Investida"              | B                   |
 | Guard, which answers a blow         | E                        | "Defesa"                 | RB                  |

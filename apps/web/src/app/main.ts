@@ -88,7 +88,7 @@ function readCommand(controls: Controls, target: Command["target"], isMenuOpen: 
   // The camera never turns, so the right of the screen is always the east.
   const { right, down } = controls.readWalk();
 
-  return { walk: { x: right, z: down }, target, wants };
+  return { walk: { x: right, z: down }, isSprinting: controls.isSprinting(), target, wants };
 }
 
 interface PlayParts {

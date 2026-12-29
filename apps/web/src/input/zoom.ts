@@ -14,14 +14,21 @@ const PIXELS_PER_PAGE = PIXELS_PER_STEP;
 
 const MOST_STEPS_AT_ONCE = 3;
 
-function pixelsOf({ deltaY, deltaMode }: WheelEvent): number {
-  switch (deltaMode) {
+/** With Shift held, the browser says that a common wheel turns to the side. */
+function turnOf({ shiftKey, deltaX, deltaY }: WheelEvent): number {
+  return shiftKey && deltaY === 0 ? deltaX : deltaY;
+}
+
+function pixelsOf(event: WheelEvent): number {
+  const turn = turnOf(event);
+
+  switch (event.deltaMode) {
     case WheelEvent.DOM_DELTA_LINE:
-      return deltaY * PIXELS_PER_LINE;
+      return turn * PIXELS_PER_LINE;
     case WheelEvent.DOM_DELTA_PAGE:
-      return deltaY * PIXELS_PER_PAGE;
+      return turn * PIXELS_PER_PAGE;
     default:
-      return deltaY;
+      return turn;
   }
 }
 
