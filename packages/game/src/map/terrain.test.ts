@@ -95,9 +95,9 @@ describe("terrain", () => {
   });
 
   test("is lower inside the water, and shallow in the marsh", () => {
-    expect(heightAt({ water: 1, soil: 0 })).toBeCloseTo(0);
-    expect(heightAt({ water: -2, soil: 0 })).toBeLessThan(-0.5);
-    expect(heightAt({ water: -2, soil: 1 })).toBeGreaterThan(-0.4);
+    expect(heightAt({ water: 1, shallow: 0 })).toBeCloseTo(0);
+    expect(heightAt({ water: -2, shallow: 0 })).toBeLessThan(-0.5);
+    expect(heightAt({ water: -2, shallow: 1 })).toBeGreaterThan(-0.4);
   });
 
   test("keeps every place inside the map", () => {

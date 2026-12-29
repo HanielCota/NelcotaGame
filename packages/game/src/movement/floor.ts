@@ -13,7 +13,7 @@ const ARCH = { halfLength: 3.7, halfWidth: 1.45, endMeters: 0.76, middleMeters: 
 const RAMP_METERS = 0.9;
 
 /** Water up to the knees slows nobody. Deeper than this, nobody enters. */
-const DEEPEST_STEP_METERS = 0.42;
+export const DEEPEST_STEP_METERS = 0.42;
 
 /** Lower than any ground, where there are no planks to stand on. */
 const NO_FLOOR = Number.NEGATIVE_INFINITY;

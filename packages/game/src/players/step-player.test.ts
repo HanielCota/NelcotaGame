@@ -159,7 +159,9 @@ describe("the way", () => {
       expect(isInsideSolid(player, BODY_RADIUS)).toBe(false);
     }
   });
+});
 
+describe("the water and the wood over it", () => {
   test("nobody enters the deep water or leaves the map, from any side", () => {
     for (let angle = 0; angle < Math.PI * 2; angle += 0.4) {
       const walk = { x: Math.sin(angle), z: Math.cos(angle) };
@@ -183,6 +185,26 @@ describe("the way", () => {
     expect(south.z).toBeLessThan(z + PIER.halfWidth + 0.2);
   });
 
+  test("the brook between the marsh and the lagoon can be crossed on foot", () => {
+    for (const start of [
+      { x: -35.5, z: -13 },
+      { x: -36, z: -11.6 },
+    ]) {
+      const crossing = walkFor(start, EAST, 1);
+
+      expect(terrainAt(lastOf(crossing).x, lastOf(crossing).z).water).toBeGreaterThan(0);
+      expect(lastOf(crossing).x - start.x).toBeCloseTo(RUN_METERS_PER_SECOND, 0);
+    }
+  });
+
+  test("nobody crosses the brook of the bridge beside it", () => {
+    for (const x of [-4, -2, 5, 7]) {
+      const steps = walkFor({ x, z: -11.5 }, NORTH, 2);
+
+      expect(lastOf(steps).z).toBeGreaterThan(-16.5);
+    }
+  });
+
   test("the floor climbs over the bridge without steps", () => {
     const heights = Array.from({ length: 121 }, (_, index) => {
       const along = (index - 60) / 10;
@@ -194,7 +216,8 @@ describe("the way", () => {
       return floorHeightAt(point);
     });
 
-    expect(Math.max(...heights)).toBeCloseTo(1.32, 1);
+    expect(Math.max(...heights)).toBeCloseTo(0.77, 1);
+    expect(floorHeightAt({ x: BRIDGE.x, z: BRIDGE.z + 3.6 })).toBeLessThan(0.3);
     expect(terrainAt(BRIDGE.x, BRIDGE.z).water).toBeLessThan(-1);
     expect(biggestStep(heights)).toBeLessThan(0.15);
   });

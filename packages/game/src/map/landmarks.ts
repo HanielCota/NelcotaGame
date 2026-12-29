@@ -16,7 +16,7 @@ export const BANDSTAND = { x: 20.5, z: 12.4 } as const satisfies Placement;
 export const BRIDGE = {
   x: 1.7,
   z: -15.4,
-  y: -0.05,
+  y: -0.6, // the first plank is one step above the shore
   turn: Math.PI / 2,
 } as const satisfies Placement;
 export const MILL = { x: -42.2, z: 3.4 } as const satisfies Placement;

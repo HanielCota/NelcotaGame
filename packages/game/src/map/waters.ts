@@ -55,6 +55,18 @@ export const BROOKS: GroundLine[] = [
   },
 ];
 
+/** Where a brook without a bridge is shallow, so everybody can cross it on foot. */
+export const FORDS: GroundLine[] = [
+  {
+    halfWidth: 1.4,
+    points: pointsOf([
+      [-28.8, -17.8],
+      [-33.4, -13.4],
+      [-35, -10.8],
+    ]),
+  },
+];
+
 /** A floor of planks from one point to the other. */
 export interface Deck {
   from: GroundPoint;
