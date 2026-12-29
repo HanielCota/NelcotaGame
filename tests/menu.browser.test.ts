@@ -106,7 +106,7 @@ test(
   async () => {
     await using view = await openGame();
 
-    await view.evaluate(`document.querySelector("#map button").click()`);
+    await view.evaluate(`document.querySelector("[popovertarget=places]").click()`);
     await press(view, ESCAPE);
 
     expect(await view.evaluate(`document.querySelector(":popover-open")`)).toBeNull();

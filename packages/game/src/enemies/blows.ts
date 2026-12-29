@@ -56,7 +56,7 @@ function actionAfter({ action, kind }: Enemy, health: number, strike: StrikeKind
     return { kind: "dying", steps: 0 };
   }
 
-  if (ENEMIES[kind].isMiniBoss) {
+  if (ENEMIES[kind].isBoss) {
     return action;
   }
 
@@ -70,7 +70,7 @@ function actionAfter({ action, kind }: Enemy, health: number, strike: StrikeKind
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
 export function hurtEnemy(enemy: Enemy, { strike, damage, from }: Blow): Enemy {
   const health = Math.max(enemy.health - damage, 0);
-  const force = ENEMIES[enemy.kind].isMiniBoss ? 0 : PUSHES[strike];
+  const force = ENEMIES[enemy.kind].isBoss ? 0 : PUSHES[strike];
 
   return {
     ...enemy,
@@ -82,7 +82,7 @@ export function hurtEnemy(enemy: Enemy, { strike, damage, from }: Blow): Enemy {
 
 /** The wind hurts a mini boss too, but does not lift it. */
 export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
-  if (ENEMIES[enemy.kind].isMiniBoss) {
+  if (ENEMIES[enemy.kind].isBoss) {
     return false;
   }
 

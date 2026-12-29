@@ -1,7 +1,8 @@
-import { float, positionLocal, smoothstep } from "three/tsl";
+import { attribute, float, positionLocal, smoothstep } from "three/tsl";
 import type { MeshToonNodeMaterial } from "three/webgpu";
 
 import { createToonPaint } from "../drawing/paint/toon";
+import { seasonLeaves } from "../drawing/season";
 import { windPush } from "../drawing/wind";
 import type { LeafPaint } from "./leaf-ball";
 
@@ -15,7 +16,7 @@ export function createLeafPaint(): MeshToonNodeMaterial {
   const high = smoothstep(float(0.2), float(4), positionLocal.y);
 
   return createToonPaint({
-    vertexColors: true,
+    colorNode: seasonLeaves(attribute<"vec3">("color", "vec3")),
     positionNode: positionLocal.add(windPush(high.mul(0.09), positionLocal)),
   });
 }

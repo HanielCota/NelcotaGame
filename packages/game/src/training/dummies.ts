@@ -50,10 +50,15 @@ export function stepDummy(dummy: Dummy, bodies: readonly GroundPoint[]): Dummy {
   return { ...dummy, strikeSteps: (dummy.strikeSteps + 1) % stepsIn(DUMMY_STRIKE.seconds) };
 }
 
+/** Until the arm of the dummy hits who stands there. Infinity when it is not going to. */
+export function stepsUntilStrike({ x, z, strikeSteps }: Dummy, body: GroundPoint): number {
+  const steps = stepsIn(DUMMY_STRIKE.landsAt) - strikeSteps;
+  const isComing = strikeSteps > 0 && steps >= 0;
+
+  return isComing && Math.hypot(body.x - x, body.z - z) <= DUMMY_STRIKE.reach ? steps : Infinity;
+}
+
 /** If the arm of the dummy hits somebody who stands there in this step. */
-export function isHitByDummy({ x, z, strikeSteps }: Dummy, body: GroundPoint): boolean {
-  return (
-    strikeSteps === stepsIn(DUMMY_STRIKE.landsAt) &&
-    Math.hypot(body.x - x, body.z - z) <= DUMMY_STRIKE.reach
-  );
+export function isHitByDummy(dummy: Dummy, body: GroundPoint): boolean {
+  return stepsUntilStrike(dummy, body) === 0;
 }

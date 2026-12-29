@@ -15,29 +15,30 @@ const OPEN_FIELD = "Campo aberto";
 /** Farther than this from the middle of every place, somebody is between them. */
 const PLACE_METERS = 13;
 
-const SPOTS = [
-  ["ranch", PLACES.ranch],
-  ["crossroads", PLACES.crossroads],
-  ["bandstand", PLACES.bandstand],
-  ["lagoon", PLACES.lagoon],
-  ["marsh", PLACES.marsh],
-  ["quarry", PLACES.quarry],
-  ["stoneCircle", PLACES.stoneCircle],
-] as const satisfies [PlaceName, GroundPoint][];
+/** Where each name goes on a map. */
+export const PLACE_SPOTS: readonly { readonly name: string; readonly spot: GroundPoint }[] = [
+  { name: NAMES.ranch, spot: PLACES.ranch },
+  { name: NAMES.crossroads, spot: PLACES.crossroads },
+  { name: NAMES.bandstand, spot: PLACES.bandstand },
+  { name: NAMES.lagoon, spot: PLACES.lagoon },
+  { name: NAMES.marsh, spot: PLACES.marsh },
+  { name: NAMES.quarry, spot: PLACES.quarry },
+  { name: NAMES.stoneCircle, spot: PLACES.stoneCircle },
+];
 
 /** What the player calls the place where somebody is. */
 export function nameOfPlaceAt({ x, z }: GroundPoint): string {
-  let name = OPEN_FIELD;
+  let here = OPEN_FIELD;
   let nearest = PLACE_METERS;
 
-  for (const [place, spot] of SPOTS) {
+  for (const { name, spot } of PLACE_SPOTS) {
     const meters = Math.hypot(spot.x - x, spot.z - z);
 
     if (meters < nearest) {
-      name = NAMES[place];
+      here = name;
       nearest = meters;
     }
   }
 
-  return name;
+  return here;
 }

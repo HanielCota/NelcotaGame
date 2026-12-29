@@ -1,4 +1,4 @@
-import { type GroundArea, MARSH, STONE_CIRCLE } from "@nelcota/game";
+import { type GroundArea } from "@nelcota/game";
 import { DoubleSide, IcosahedronGeometry, type InstancedMesh, PlaneGeometry, Vector3 } from "three";
 import {
   cos,
@@ -15,9 +15,14 @@ import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
 
 import { createSwarm } from "../drawing/swarm";
 
-const LEAVES = 46;
 const LEAF_FALL_METERS = 7;
-const FIREFLIES = 42;
+
+/** Where they float, how many there are, and from 0, nobody sees them, to 1. */
+interface Drift {
+  readonly area: GroundArea;
+  readonly count: number;
+  readonly share: Node<"float">;
+}
 
 function randomPlace(area: GroundArea, key: number): { x: Node<"float">; z: Node<"float"> } {
   const x = hash(float(instanceIndex).add(key))
@@ -38,9 +43,9 @@ function reachOf({ radiusX, radiusZ }: GroundArea): number {
   return Math.hypot(radiusX, radiusZ) + LEAF_FALL_METERS;
 }
 
-/** Golden leaves that come down slowly over the stone circle, turning in the wind. */
-export function createDriftingLeaves(): InstancedMesh {
-  const { x, z } = randomPlace(STONE_CIRCLE, 1);
+/** Golden leaves that come down slowly, turning in the wind. */
+export function createDriftingLeaves({ area, count, share }: Drift): InstancedMesh {
+  const { x, z } = randomPlace(area, 1);
   const phase = hash(float(instanceIndex).add(90));
   const fall = time.mul(0.075).add(phase).fract();
   const swing = time.mul(1.3).add(phase.mul(20));
@@ -57,17 +62,17 @@ export function createDriftingLeaves(): InstancedMesh {
     material: new MeshBasicNodeMaterial({
       color: "#f2bd4a",
       side: DoubleSide,
-      positionNode: turned.add(place),
+      positionNode: turned.mul(share).add(place),
     }),
-    count: LEAVES,
-    middle: new Vector3(STONE_CIRCLE.x, 0, STONE_CIRCLE.z),
-    radius: reachOf(STONE_CIRCLE),
+    count,
+    middle: new Vector3(area.x, 0, area.z),
+    radius: reachOf(area),
   });
 }
 
-/** Small lights that wake up and fall asleep over the puddles of the marsh. */
-export function createFireflies(): InstancedMesh {
-  const { x, z } = randomPlace(MARSH, 7);
+/** Small lights that wake up and fall asleep. */
+export function createFireflies({ area, count, share }: Drift): InstancedMesh {
+  const { x, z } = randomPlace(area, 7);
   const phase = hash(float(instanceIndex).add(300)).mul(30);
   const glow = sin(time.mul(1.1).add(phase)).mul(0.5).add(0.5);
 
@@ -83,10 +88,10 @@ export function createFireflies(): InstancedMesh {
     geometry: new IcosahedronGeometry(0.055, 1),
     material: new MeshBasicNodeMaterial({
       color: "#fff3a0",
-      positionNode: positionGeometry.mul(glow).add(place),
+      positionNode: positionGeometry.mul(glow).mul(share).add(place),
     }),
-    count: FIREFLIES,
-    middle: new Vector3(MARSH.x, 0, MARSH.z),
-    radius: reachOf(MARSH),
+    count,
+    middle: new Vector3(area.x, 0, area.z),
+    radius: reachOf(area),
   });
 }

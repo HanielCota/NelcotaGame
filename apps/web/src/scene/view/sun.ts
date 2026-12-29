@@ -13,9 +13,9 @@ const REACH_PER_METER = 1.2;
 const ACROSS = new Vector3(0, 1, 0).cross(TO_THE_SUN).normalize();
 const UPWARD = TO_THE_SUN.clone().cross(ACROSS);
 
-/** The late afternoon light. Its shadows cover only what is near the camera. */
+/** The sun, or the moon at night. Its shadows cover only what is near the camera. */
 export class Sun {
-  readonly light = new DirectionalLight("#fff0d6", 2.3);
+  readonly light = new DirectionalLight();
 
   constructor() {
     const { shadow } = this.light;

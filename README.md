@@ -2,11 +2,11 @@
 
 A 3D multiplayer action RPG for the browser, seen from above, with an anime look.
 
-The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. A swordswoman runs, rolls and fights through it, and the camera follows her. She trains with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. Without health she falls, and rises at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows her into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat.
+The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. A swordswoman runs, rolls and fights through it, and the camera follows her. She trains with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. Without health she falls, and rises at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows her into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He leaps twice in a row and never comes back.
 
 ## The goal
 
-A match is won when the four mini bosses are defeated, in any order. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around the swordswoman and a diamond on the map point to it. After the victory the match goes on, so a new one starts from the waiting room.
+A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and they have more health and hit harder. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around the swordswoman and a diamond on the map point to it. After the victory the match goes on, so a new one starts from the waiting room.
 
 Who opens the game for the first time also learns six steps at the ranch, one at a time: run, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. "Pular dicas" skips the rest, and the browser remembers it.
 
@@ -16,19 +16,35 @@ While the files arrive, a bar shows how much is ready, over a picture of the ban
 
 The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, and that match runs inside the page, without a server.
 
-"Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room.
+"Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
+
+The plate with the pencil, over each person in their own page, changes their nickname. It has up to 14 letters, numbers, spaces and `. _ -`, stays in the browser for the next time, and the server checks it again. Who has none is called "Espadachim" and the number of their place.
 
 In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place.
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 
+## Accounts
+
+"Entrar", beside the gear of the waiting room, signs in or makes an account with a username, an email and a password. An account is optional: who has none plays alone and with friends as before. Who is signed in and chose no nickname is called by the username, in any browser.
+
+The server keeps the accounts in a SQLite file, with [Better Auth](https://better-auth.com) and [Drizzle](https://orm.drizzle.team). The password is stored only as an Argon2id hash, and the session is a cookie that no script reads. Nobody confirms the email yet, so there is no way to recover a password, and an email in an account does not prove who owns it: before signing in by email or with another service, treat the accounts that were never confirmed.
+
+The tables are in `apps/server/src/accounts/tables.ts`. After changing them, run `bun run db:generate` and commit the new file of `apps/server/src/migrations/`. The server applies what is missing each time it starts. Never edit a migration that was already published.
+
+While the game is developed, the database is `.data/nelcota.sqlite`, and nothing has to be configured. To start again without accounts, stop the server and delete that folder.
+
 ## Publishing
 
-The `Dockerfile` puts the page and the game server in one container, on port 4181. It needs no variable and no volume. In Dokploy:
+The `Dockerfile` puts the page and the game server in one container, on port 4181. It needs two variables and a volume. In Dokploy:
 
 1. Create an application from this repository, with the branch `main` and the build path `/`.
 2. In the build, choose `Dockerfile`, with the file `Dockerfile` and the context `.`.
 3. Add a domain with the container port `4181`, HTTPS and the certificate of Let's Encrypt. Its DNS needs an A record with the address of the server.
+4. In the environment, set `BETTER_AUTH_URL` to that address, such as `https://jogo.example.com`, and `BETTER_AUTH_SECRET` to the answer of `openssl rand -base64 32`. Without them the server does not start, and says which one is missing. Changing the secret signs everybody out.
+5. Add a volume mounted in `/data`. Without it, each new version deletes every account.
+
+Make a backup of the volume: the accounts are nowhere else. The limit of attempts to sign in counts the address that the proxy writes in `X-Forwarded-For`, so do not open the port of the container to the internet.
 
 HTTPS is not optional: without it the browser neither uses WebGPU nor copies the invite.
 
@@ -36,7 +52,7 @@ An app that shows shared links, such as WhatsApp or Discord, finds the name, a t
 
 Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress.
 
-To try the same thing here, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 nelcota-game`, and open http://localhost:4181.
+To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 --env-file .env nelcota-game`, and open http://localhost:4181.
 
 ## Controls
 
@@ -54,11 +70,14 @@ To try the same thing here, run `docker build -t nelcota-game .` and `docker run
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
 | Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
+| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
-The mouse aims. Without it, each move turns to who is near.
+The mouse aims. Without it, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 
-The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; Esc, a roll or sliding out of the button gives up. The mouse over the button of a skill also shows it.
+The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; the attack, Esc, a roll or sliding out of the button gives up. Using the whirlwind again while it blows ends it early, and its wait goes on. The mouse over the button of a skill also shows it.
+
+The whole map starts dark in each match, and clears around where the person of the page walks. It keeps what they saw until the match ends.
 
 ## Menu and settings
 
@@ -78,7 +97,8 @@ bun run fix             # formats and fixes what it can
 bun run verify          # format, linter, types and fast tests
 bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
 bun run build           # the page and the server for publishing, in dist/
-bun run start           # runs what was built, at http://localhost:4181
+bun run start           # runs what was built, at http://localhost:4181, with the variables of .env
+bun run db:generate     # writes the migration of what changed in the tables
 ```
 
 ## Where things are

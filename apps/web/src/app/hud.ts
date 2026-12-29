@@ -1,9 +1,10 @@
 import {
-  ENEMIES,
   type Enemy,
   floorHeightAt,
   FULL_HEALTH,
+  fullHealthOf,
   isInReach,
+  type Phase,
   SKY_SWORD,
 } from "@nelcota/game";
 
@@ -12,8 +13,11 @@ import { createFoeBars } from "../hud/foes/foe-bars";
 import { createTargetPicker } from "../hud/foes/pick-target";
 import { createTargetFrame } from "../hud/foes/target-frame";
 import { createNameTags } from "../hud/friends/name-tags";
+import { createParty } from "../hud/friends/party";
+import { createMapPicture } from "../hud/map/map-picture";
 import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
+import { createWorldMap } from "../hud/map/world-map";
 import { createMeter } from "../hud/meter";
 import { findPart, setText } from "../hud/page";
 import { createSkillBar } from "../hud/skill-bar";
@@ -63,14 +67,14 @@ function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
 
   return ({ events, enemies, player }) => {
     const wounded = enemies.filter(
-      (enemy) => isInReach(enemy) && enemy.health < ENEMIES[enemy.kind].health,
+      (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
     );
 
     showTarget(pickTarget(events, enemies, player));
     showBars(
-      wounded.map(({ id, kind, health, x, z, height }) => ({
+      wounded.map(({ id, kind, phase, health, x, z, height }) => ({
         id,
-        share: health / ENEMIES[kind].health,
+        share: health / fullHealthOf({ kind, phase }),
         place: placeOnScreen(
           lens,
           { x, y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS, z },
@@ -81,15 +85,18 @@ function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
   };
 }
 
-/** The name and the health over each friend. */
+/** The name and the health over each friend, and who they are under the map. */
 function createFriendParts({ lens }: GameCamera): ShowPart {
   const layer = findPart("name-tags");
   const showTags = createNameTags(layer);
+  const showParty = createParty(findPart("party"));
 
   return ({ friends }) => {
+    showParty(friends);
     showTags(
-      friends.map(({ id, isAway, health, x, z }) => ({
+      friends.map(({ id, nickname, isAway, health, x, z }) => ({
         id,
+        nickname,
         isAway,
         share: health / FULL_HEALTH,
         place: placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }, layer),
@@ -98,17 +105,32 @@ function createFriendParts({ lens }: GameCamera): ShowPart {
   };
 }
 
-/** The map of the surroundings and the name of the place. Its list of places closes when one is chosen. */
-function createMapParts(): (match: ShownMatch, goal: Enemy | null) => void {
-  const canvas = findPart("minimap");
-  const places = findPart("places");
-  const here = findPart("here");
+function findCanvas(id: string): HTMLCanvasElement {
+  const canvas = findPart(id);
 
   if (!(canvas instanceof HTMLCanvasElement)) {
-    throw new Error("The map of the page is not a canvas.");
+    throw new Error(`The part "${id}" of the page is not a canvas.`);
   }
 
-  const drawMap = createMinimap(canvas);
+  return canvas;
+}
+
+interface MapParts {
+  start: () => void;
+  show: (match: ShownMatch, goal: Enemy | null) => void;
+}
+
+/**
+ * The map of the surroundings, the whole one and the name of the place. The list of places closes
+ * when one is chosen.
+ */
+function createMapParts(): MapParts {
+  const places = findPart("places");
+  const here = findPart("here");
+  const picture = createMapPicture();
+  const drawMinimap = createMinimap(findCanvas("minimap"), picture.canvas);
+  const worldMap = createWorldMap(findCanvas("whole-map"), picture.canvas);
+  let phase: Phase | null = null;
 
   places.addEventListener("click", ({ target }) => {
     if (target instanceof HTMLAnchorElement) {
@@ -116,9 +138,24 @@ function createMapParts(): (match: ShownMatch, goal: Enemy | null) => void {
     }
   });
 
-  return ({ player, enemies, friends }, goal) => {
-    drawMap(player, enemies.filter(isInReach), friends, goal);
-    setText(here, nameOfPlaceAt(player));
+  return {
+    start() {
+      phase = null;
+    },
+    show({ phase: now, player, enemies, friends }, goal) {
+      const foes = enemies.filter(isInReach);
+
+      // Another scenery, to discover from the beginning.
+      if (now !== phase) {
+        phase = now;
+        picture.paint(now);
+        worldMap.start();
+      }
+
+      drawMinimap(player, foes, friends, goal);
+      worldMap.show({ player, foes, friends, goal });
+      setText(here, nameOfPlaceAt(player));
+    },
   };
 }
 
@@ -133,18 +170,21 @@ export function createHud(me: string, camera: GameCamera, buttons: ControlParts[
   const showPlayer = createPlayerParts(buttons);
   const showFoes = createFoeParts(me, camera);
   const showFriends = createFriendParts(camera);
-  const showMap = createMapParts();
+  const map = createMapParts();
   const guide = createGuide(me, camera);
 
   return {
-    start: guide.start,
+    start() {
+      map.start();
+      guide.start();
+    },
     show(match) {
       const goal = findGoal(match);
 
       showPlayer(match.player);
       showFoes(match);
       showFriends(match);
-      showMap(match, goal);
+      map.show(match, goal);
       guide.show(match, goal);
     },
   };

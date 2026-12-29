@@ -19,6 +19,8 @@ export interface ControlParts {
   buttons: Record<Want, HTMLElement>;
   /** Esc was pressed, with nothing else for it to close. */
   onMenu: () => void;
+  /** The key of the whole map was pressed. */
+  onMap: () => void;
 }
 
 /** What the person wants, whatever they hold: keys, mouse, fingers or a gamepad. */
@@ -38,7 +40,7 @@ export interface Controls {
   letGo: () => void;
 }
 
-export function listenToControls({ box, stick, buttons, onMenu }: ControlParts): Controls {
+export function listenToControls({ box, stick, buttons, onMenu, onMap }: ControlParts): Controls {
   const presses = new Presses();
   const readMouse = listenToMouse(box);
   let isMouseAiming = true;
@@ -56,7 +58,7 @@ export function listenToControls({ box, stick, buttons, onMenu }: ControlParts):
   listenToMouseButtons(box, presses);
   listenToButtons(buttons, presses, dropAim);
 
-  const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu });
+  const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu, onMap });
   const readers = [keys.readWalk, listenToStick(box, stick), listenToGamepad(presses, dropAim)];
 
   return {

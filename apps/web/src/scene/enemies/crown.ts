@@ -16,7 +16,7 @@ const FLARE = 1.12; // wider at the top
 const HERE = [new Matrix4()];
 
 /** The sign of every mini boss: whoever wears it is not a common enemy. */
-export function createCrown({ radius, x, y }: CrownFit): Group {
+export function createCrown({ radius, x, y }: CrownFit, color: string): Group {
   const band = new CylinderGeometry(radius * FLARE, radius, radius * BAND, 24, 1, true);
   const spikes = Array.from({ length: SPIKES }, (_, index) => {
     const turn = (index / SPIKES) * Math.PI * 2;
@@ -28,7 +28,7 @@ export function createCrown({ radius, x, y }: CrownFit): Group {
     );
   });
   const geometry = mergeGeometries([band, ...spikes]);
-  const material = createToonPaint({ color: "#ffc933", side: DoubleSide });
+  const material = createToonPaint({ color, side: DoubleSide });
   const crown = new Group();
 
   crown.add(createOutlines(geometry, HERE), createInstances({ geometry, material }, HERE));

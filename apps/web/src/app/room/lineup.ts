@@ -22,7 +22,15 @@ export function createLineup(): (
 
       return seat === null || seat === undefined
         ? []
-        : [{ ...placePlayer(spot), id: seat.id, isAway: seat.isAway, actionSeconds: 0 }];
+        : [
+            {
+              ...placePlayer(spot),
+              id: seat.id,
+              nickname: seat.nickname,
+              isAway: seat.isAway,
+              actionSeconds: 0,
+            },
+          ];
     });
     const me = people.find(({ id }) => id === you);
 
@@ -36,4 +44,6 @@ export function createLineup(): (
 }
 
 /** Without a room there is only the person of this page. */
-export const ONLY_ME: Seats = [{ id: ME, isHost: true, isReady: true, isAway: false }];
+export const ONLY_ME: Seats = [
+  { id: ME, nickname: null, isHost: true, isReady: true, isAway: false },
+];

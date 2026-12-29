@@ -61,6 +61,7 @@ const LISTEN = `void (
     box: ${BOX},
     stick: document.getElementById("stick"),
     onMenu: () => (globalThis.menus = (globalThis.menus ?? 0) + 1),
+    onMap: () => {},
     buttons: Object.fromEntries(
       [...document.querySelectorAll("button")].map((button) => [button.id, button]),
     ),
@@ -231,6 +232,15 @@ test(
 
     expect(await view.evaluate(WANTS)).toEqual(["whirlwind"]);
     expect(await view.evaluate(AIMED)).toBeNull();
+
+    await view.evaluate(point("pointerdown", `${mouse}, buttons: 2`));
+    await view.evaluate(point("pointermove", `${mouse}, buttons: 3`));
+
+    expect(await view.evaluate(AIMED)).toBeNull();
+
+    await view.evaluate(point("pointerup", `${mouse}, buttons: 0`));
+
+    expect(await view.evaluate(WANTS)).toEqual([]);
 
     await view.evaluate(press("keydown", `code: "KeyJ"`));
 

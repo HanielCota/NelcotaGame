@@ -1,6 +1,8 @@
 import {
   type MatchState,
+  MAX_NICKNAME,
   MAX_PLAYERS,
+  readNickname,
   readRoomCode,
   ROOM_PARAMETER,
   type WaitingRoom,
@@ -10,6 +12,7 @@ import {
 import { nameOfPlayer } from "../../hud/friends/friend-names";
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
+import { createNicknameWindow } from "../../hud/lobby/nickname-window";
 import { findPart, setText } from "../../hud/page";
 import { type Connection, connectToRoom, type Ending } from "../../network/connection";
 import { findServer } from "../../network/server-address";
@@ -17,6 +20,8 @@ import { playLocalMatch } from "../match/local-match";
 import { OnlineMatch } from "../match/online-match";
 import { ME, type PlayedMatch } from "../match/shown-match";
 import { readPlaceOfAddress } from "../place-links";
+import { openAccount } from "./account";
+import { loadNickname, saveNickname } from "./kept-nickname";
 import { ONLY_ME, type Seats } from "./lineup";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
@@ -60,6 +65,7 @@ function closeWindow(id: string): void {
 function closeMatchWindows(): void {
   findPart("friends").hidePopover();
   findPart("places").hidePopover();
+  findPart("world-map").hidePopover();
   closeWindow("fallen");
 }
 
@@ -77,10 +83,24 @@ class Room {
   /** The match of the room, after it starts. */
   private match: OnlineMatch | null = null;
   private you = "";
+  /** What the person chose in this browser. */
+  private nickname = loadNickname();
+  /** The username of who is signed in, for when there is no nickname. */
+  private username: string | null = null;
   private invite = "";
+  /** Why this person is alone, when it was not their choice. */
+  private problem: string | null = null;
   private people = 0;
 
   constructor() {
+    const openNickname = createNicknameWindow({
+      mostLetters: MAX_NICKNAME,
+      read: readNickname,
+      onChoose: (nickname) => {
+        this.rename(nickname);
+      },
+    });
+
     this.screen = createLobbyScreen(MAX_PLAYERS, {
       onInvite: () => {
         this.enter(null);
@@ -93,6 +113,9 @@ class Room {
       },
       onLeave: () => {
         this.leave();
+      },
+      onRename: () => {
+        openNickname(this.name);
       },
     });
     this.showCompany = createFriendsPanel(() => {
@@ -118,11 +141,43 @@ class Room {
     }
   }
 
+  /** Null when nobody is signed in. */
+  signIn(username: string | null): void {
+    this.username = username;
+    this.tellName();
+  }
+
+  private get name(): string | null {
+    return this.nickname ?? this.username;
+  }
+
+  private rename(nickname: string | null): void {
+    this.nickname = nickname;
+    saveNickname(nickname);
+    this.tellName();
+  }
+
+  private tellName(): void {
+    this.showOwnName();
+
+    if (this.connection === null) {
+      this.screen.show({ kind: "alone", problem: this.problem, nickname: this.name });
+
+      return;
+    }
+
+    this.connection.send({ kind: "rename", nickname: this.name }); // the room tells everybody, and this page too
+  }
+
+  private showOwnName(): void {
+    setText(this.title, nameOfPlayer({ id: this.you, nickname: this.name }));
+  }
+
   private enter(room: string | null): void {
     this.screen.show({ kind: "opening" });
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch" },
+      { room, place: readPlaceOfAddress() ?? "ranch", nickname: this.name },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
@@ -165,7 +220,7 @@ class Room {
     this.invite = writeRoomInAddress(room);
     this.match?.restart(you);
     setText(this.status, "");
-    setText(this.title, nameOfPlayer(you));
+    this.showOwnName();
   }
 
   private tellTrouble(): void {
@@ -205,13 +260,15 @@ class Room {
   }
 
   private gatherAlone(problem: string | null): void {
+    this.problem = problem;
     this.connection = null;
     this.match = null;
+    this.you = "";
     writeRoomInAddress(null);
     setText(this.status, "");
-    setText(this.title, nameOfPlayer(""));
+    this.showOwnName();
     this.showStage({ kind: "gathering", seats: ONLY_ME, you: ME });
-    this.screen.show({ kind: "alone", problem });
+    this.screen.show({ kind: "alone", problem, nickname: this.name });
   }
 
   private play(match: PlayedMatch): void {
@@ -238,5 +295,11 @@ export type { Room };
 
 /** Lets people gather and play together. */
 export function createRoom(): Room {
-  return new Room();
+  const room = new Room();
+
+  openAccount((username) => {
+    room.signIn(username);
+  });
+
+  return room;
 }
