@@ -53,9 +53,11 @@ function landCounter(
     return null;
   }
 
+  const target = foes.find(({ id }) => id === action.foe) ?? here;
+
   return strike(
     "finish",
-    { from: here, to: foes.find(({ id }) => id === action.foe) ?? here },
+    { from: here, to: { x: target.x, z: target.z } }, // only the place: pages refuse a message with more
     foes.filter((foe) => foe.id === action.foe || gapTo(here, foe) <= FINISH.reach),
     FINISH.damage + blowDamage * FINISH.returnedShare,
   );

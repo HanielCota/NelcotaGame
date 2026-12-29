@@ -1,6 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
-import { type Command, PLACES, STANDING, stepsIn, WANTS } from "@nelcota/game";
+import {
+  type Command,
+  createMatch,
+  type Dummy,
+  DUMMY_STRIKE,
+  PLACES,
+  STANDING,
+  stepsIn,
+  WANTS,
+} from "@nelcota/game";
 import {
   AWAY_SECONDS,
   type MatchState,
@@ -94,6 +103,34 @@ function advance(room: Room, steps: number, act: () => void = () => undefined): 
 }
 
 const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
+
+function findStriker(): Dummy {
+  const { dummies } = createMatch().readSurroundings();
+  const striker = dummies.find(({ kind }) => kind === "striker");
+
+  if (striker === undefined) {
+    throw new Error("No dummy of the ranch strikes.");
+  }
+
+  return striker;
+}
+
+/** Raises the guard just before the blow, which makes it a perfect one. */
+function guardAgainst({ id }: Dummy, page: FakePage): Command {
+  const strikeSteps =
+    statesOf(page)
+      .at(-1)
+      ?.dummies.find((dummy) => dummy.id === id)?.strikeSteps ?? 0;
+  const isBlowNear = strikeSteps >= stepsIn(DUMMY_STRIKE.landsAt - 0.1);
+
+  return { ...STANDING, wants: isBlowNear ? ["parry"] : [] };
+}
+
+function strikesSeenBy(page: FakePage): string[] {
+  return statesOf(page)
+    .flatMap(({ events }) => events)
+    .flatMap((event) => (event.kind === "landed" ? [event.strike] : []));
+}
 
 describe("a room", () => {
   test("shows to each one where the others are", () => {
@@ -300,6 +337,23 @@ describe("what each one sees", () => {
 
     expect(idsOf(quarryPage)).toContain("mini-boss-0");
     expect(idsOf(ranchPage)).not.toContain("mini-boss-0");
+  });
+
+  test("is accepted by everybody when somebody answers a perfect guard", () => {
+    const room = new Room("ABCDEFGH");
+    const [anaPage, biaPage] = [openPage(), openPage()];
+    const ana = enter(room, anaPage);
+    const striker = findStriker();
+    const dash: Command = { ...STANDING, target: { x: striker.x, z: striker.z }, wants: ["dash"] };
+
+    play(room, ana, enter(room, biaPage));
+    room.receive(ana, { kind: "play", commands: [dash] });
+    advance(room, stepsIn(6), () => {
+      room.receive(ana, { kind: "play", commands: [guardAgainst(striker, anaPage)] });
+    });
+
+    expect(strikesSeenBy(anaPage)).toContain("finish");
+    expect(strikesSeenBy(biaPage)).toContain("finish");
   });
 
   test("is always accepted by the page, during a whole fight of four people", () => {
