@@ -6,6 +6,8 @@ The rules and checks come from Nelcota Infrastructure. For now, the page shows t
 
 ## Playing with friends
 
+While the files arrive, a bar shows how much is ready, over a picture of the bandstand. The picture is the view of the waiting room without anybody, in `apps/web/assets/loading/`, so take it again when that place changes.
+
 The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, and that match runs inside the page, without a server.
 
 "Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room.

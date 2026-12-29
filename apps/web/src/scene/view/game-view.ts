@@ -26,13 +26,15 @@ export interface GameView {
   onFrame: (seconds: number) => void;
   /** How much to draw. Read before each frame, because the person may change it. */
   readQuality: () => keyof typeof DRAWINGS;
+  /** Called while the scene is prepared, with how much of it is ready, from 0 to 1. */
+  onProgress: (share: number) => void;
   /** Called when the graphics card stops answering, and nothing else will be drawn. */
   onLost: () => void;
 }
 
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
-  const { objects, camera, onFrame, readQuality, onLost } = view;
+  const { objects, camera, onFrame, readQuality, onProgress, onLost } = view;
   const renderer = new WebGPURenderer({ antialias: true });
   const scene = new Scene();
   const sun = new Sun();
@@ -95,7 +97,10 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
   applyQuality();
   new ResizeObserver(fitToBox).observe(box);
   // Everything is still visible here, so no skill makes the game stop on its first use.
-  await renderer.compileAsync(scene, camera.lens);
+  await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
+    onProgress(loaded / total);
+  });
+  drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
   box.append(renderer.domElement);
   await renderer.setAnimationLoop(drawFrame);
 }

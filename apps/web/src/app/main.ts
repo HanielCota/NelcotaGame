@@ -9,11 +9,13 @@ import {
   STANDING,
 } from "@nelcota/game";
 
+import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
 import { loadHeroine } from "../scene/characters/heroine";
-import { createFightView, type FightView } from "../scene/combat";
+import { type FightView, loadFight } from "../scene/combat";
+import { watchFiles } from "../scene/files";
 import { createMeadow } from "../scene/meadow";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
@@ -29,6 +31,9 @@ import { createRoom, type Room, type Stage } from "./room/room";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
 const LOST_ERROR = "A placa de vídeo parou de responder. Recarregue a página para voltar.";
+
+/** The share of the loading that is waiting for files. The rest prepares the scene. */
+const FILES_SHARE = 0.7;
 
 type FightAim = Parameters<FightView["show"]>[1];
 
@@ -167,8 +172,24 @@ function createInputs(
   return { menu, controls };
 }
 
+/** Everything that comes from files, at the same time. */
+async function loadScene(): Promise<{
+  meadow: Awaited<ReturnType<typeof createMeadow>>;
+  createHeroine: Awaited<ReturnType<typeof loadHeroine>>;
+  createFightView: Awaited<ReturnType<typeof loadFight>>;
+}> {
+  const [meadow, createHeroine, createFightView] = await Promise.all([
+    createMeadow(),
+    loadHeroine(),
+    loadFight(),
+  ]);
+
+  return { meadow, createHeroine, createFightView };
+}
+
 async function start(): Promise<void> {
   const status = findPart("status");
+  const loading = createLoadingScreen();
 
   try {
     const box = findPart("game");
@@ -183,10 +204,14 @@ async function start(): Promise<void> {
       }
     });
 
+    watchFiles((share) => {
+      loading.show(share * FILES_SHARE);
+    });
+
     const wake = createWake();
-    const [meadow, createHeroine] = await Promise.all([createMeadow(), loadHeroine()]);
+    const { meadow, createHeroine, createFightView } = await loadScene();
     const heroine = createHeroine();
-    const fight = await createFightView({ me: ME, heroine, createHeroine, camera });
+    const fight = createFightView({ me: ME, heroine, createHeroine, camera });
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
       heroine.show(shown.player, seconds);
@@ -213,15 +238,20 @@ async function start(): Promise<void> {
         controls.takeWants(); // what was pressed before the match does not count in it
         drawMatch(gather(stage.seats, stage.you), seconds, NO_AIM);
       },
+      onProgress(share) {
+        loading.show(FILES_SHARE + share * (1 - FILES_SHARE));
+      },
       onLost() {
         status.textContent = LOST_ERROR;
       },
     });
     status.textContent = "";
     room.open();
+    loading.close();
   } catch (error) {
     console.error(error);
     status.textContent = LOAD_ERROR;
+    loading.fail();
   }
 }
 

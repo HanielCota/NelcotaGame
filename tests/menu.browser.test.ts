@@ -186,7 +186,8 @@ test.each([
     await using view = await openLobby(width, height);
 
     await view.evaluate(click("menu-button"));
-    await view.evaluate(`document.getAnimations().forEach((animation) => animation.finish())`);
+    await view.evaluate(`document.getElementById("menu").getAnimations({ subtree: true })
+      .forEach((animation) => animation.finish())`);
 
     const problems = await view.evaluate(`["settings", "controls"].flatMap((name) => {
       const box = document.getElementById("menu");
