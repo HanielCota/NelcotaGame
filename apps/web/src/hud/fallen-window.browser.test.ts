@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 const TEST_MS = 20_000;
 const PAGE = `<!doctype html>
   <body>
-    <button id="before" autofocus>Antes</button>
+    <button id="before">Antes</button>
     <dialog id="fallen"><button id="rise">Levantar</button></dialog>
   </body>`;
 
@@ -45,6 +45,7 @@ async function openWindow(): Promise<Bun.WebView> {
   await view.evaluate(`import("/file.js").then(({ createFallenWindow }) => {
     const rise = document.getElementById("rise");
 
+    document.getElementById("before").focus(); // "autofocus" waits for a picture, which may come late
     globalThis.asked = 0;
     globalThis.show = createFallenWindow(document.getElementById("fallen"), rise);
     rise.addEventListener("click", () => (asked += 1));
