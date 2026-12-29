@@ -26,13 +26,21 @@ const WINDOWS = {
 
 /**
  * Each key waits for a picture of the scene, which takes long without a graphics card. Nothing here
- * looks at the scene, so it is drawn very small.
+ * looks at the scene, so the test can hold it still, and let it go on when the match has to start.
  */
-const SMALL_SCENE = `(() => {
-  const sheet = new CSSStyleSheet();
+const HOLD_SCENE = `(() => {
+  const ask = window.requestAnimationFrame.bind(window);
+  const held = [];
+  let isHeld = false;
 
-  sheet.replaceSync("#game { inset: auto !important; width: 32px !important; height: 18px !important; }");
-  document.adoptedStyleSheets = [sheet];
+  window.requestAnimationFrame = (draw) => (isHeld ? held.push(draw) : ask(draw));
+  window.holdScene = (wantsStill) => {
+    isHeld = wantsStill;
+
+    if (!isHeld) {
+      held.splice(0).forEach((draw) => ask(draw));
+    }
+  };
 })()`;
 
 type WindowName = keyof typeof WINDOWS;
@@ -51,9 +59,13 @@ afterAll(async () => {
 async function openLobby(width: number, height: number): Promise<Bun.WebView> {
   const isReady = `!document.getElementById("lobby").hidden`;
 
-  const script = `${SIGNED_IN};\n${SMALL_SCENE}`;
+  const script = `${SIGNED_IN};\n${HOLD_SCENE}`;
 
-  return await openPage(server.url.href, { width, height, script, isReady });
+  const view = await openPage(server.url.href, { width, height, script, isReady });
+
+  await view.evaluate("holdScene(true)");
+
+  return view;
 }
 
 async function press(view: Bun.WebView, key: "Tab" | "Enter", modifiers = 0): Promise<void> {
@@ -198,8 +210,10 @@ test.each(SIZES)(
 
     expect(await visit(view, "account")).toEqual(perfect("account"));
 
+    await view.evaluate("holdScene(false)");
     await view.evaluate(`document.getElementById("play").click()`);
     await waitUntil(view, `document.getElementById("here").textContent !== ""`);
+    await view.evaluate("holdScene(true)");
 
     expect(await visit(view, "places")).toEqual(perfect("places"));
     expect(await visit(view, "friends")).toEqual(perfect("friends"));
