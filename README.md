@@ -12,7 +12,21 @@ The game opens in a waiting room, in front of the bandstand. "Jogar" starts at o
 
 In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has 30 seconds to come back to the same place.
 
-The server lives in the same machine as the page, on port 4181. Nothing is published on the internet yet. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
+While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
+
+## Publishing
+
+The `Dockerfile` puts the page and the game server in one container, on port 4181. It needs no variable and no volume. In Dokploy:
+
+1. Create an application from this repository, with the branch `main` and the build path `/`.
+2. In the build, choose `Dockerfile`, with the file `Dockerfile` and the context `.`.
+3. Add a domain with the container port `4181`, HTTPS and the certificate of Let's Encrypt. Its DNS needs an A record with the address of the server.
+
+HTTPS is not optional: without it the browser neither uses WebGPU nor copies the invite.
+
+Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress.
+
+To try the same thing here, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 nelcota-game`, and open http://localhost:4181.
 
 ## Controls
 
@@ -45,6 +59,8 @@ bun run dev:network     # the same, for everybody in the same network
 bun run fix             # formats and fixes what it can
 bun run verify          # format, linter, types and fast tests
 bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
+bun run build           # the page and the server for publishing, in dist/
+bun run start           # runs what was built, at http://localhost:4181
 ```
 
 ## Where things are
