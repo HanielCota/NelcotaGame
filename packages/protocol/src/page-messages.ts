@@ -1,7 +1,7 @@
 import { type Command, type PlaceName, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
-import { readMessage } from "./read-message";
+import { createReader } from "./read-message";
 import { exactly, listOf, point } from "./values";
 
 /** The letters and numbers of the code of a room. None of them looks like another one. */
@@ -85,6 +85,4 @@ export type PageMessage = v.InferOutput<typeof pageMessage>;
 export type JoinMessage = Extract<PageMessage, { kind: "join" }>;
 
 /** Null when it is not a message of the game. */
-export function readPageMessage(text: string): PageMessage | null {
-  return readMessage(pageMessage, text, MAX_PAGE_MESSAGE);
-}
+export const readPageMessage = createReader(pageMessage, MAX_PAGE_MESSAGE);
