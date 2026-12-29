@@ -1,5 +1,5 @@
 import type { GroundPoint } from "../geometry/shapes";
-import { type Enemy, hangEnemy, type MiniBossKind } from "./enemy";
+import { type Enemy, type EnemyKind, hangEnemy, type MiniBossKind } from "./enemy";
 
 /**
  * Where each mini boss stands guard: beside a side trail, and never where people arrive, so nobody
@@ -16,11 +16,22 @@ const MINI_BOSS_SPOTS: Record<MiniBossKind, GroundPoint> = {
   queenNut: { x: -18.5, z: 19 },
 };
 
+/** Everybody to defeat in a match, from the weakest, which is also the closest to the ranch. */
+export const MINI_BOSSES: readonly MiniBossKind[] = [
+  "queenNut",
+  "mudCashew",
+  "goldCashew",
+  "stoneCashew",
+];
+
+/** Null for the fruits of the trees. */
+export function findMiniBoss(kind: EnemyKind): MiniBossKind | null {
+  return MINI_BOSSES.find((boss) => boss === kind) ?? null;
+}
+
 /** One of each, already on its feet. */
 export function placeMiniBosses(): Enemy[] {
-  const kinds: readonly MiniBossKind[] = ["stoneCashew", "mudCashew", "goldCashew", "queenNut"];
-
-  return kinds.map((kind, index) => {
+  return MINI_BOSSES.map((kind, index) => {
     const home = MINI_BOSS_SPOTS[kind];
 
     return hangEnemy({

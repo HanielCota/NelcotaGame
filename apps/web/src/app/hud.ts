@@ -1,4 +1,11 @@
-import { ENEMIES, floorHeightAt, FULL_HEALTH, isInReach, SKY_SWORD } from "@nelcota/game";
+import {
+  ENEMIES,
+  type Enemy,
+  floorHeightAt,
+  FULL_HEALTH,
+  isInReach,
+  SKY_SWORD,
+} from "@nelcota/game";
 
 import { createFallenWindow } from "../hud/fallen-window";
 import { createFoeBars } from "../hud/foes/foe-bars";
@@ -14,6 +21,7 @@ import type { ControlParts } from "../input/controls";
 import { sizeOf } from "../scene/enemies/enemy-looks";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
+import { createGuide, findGoal } from "./guide";
 import type { ShownMatch, ShownPlayer } from "./match/shown-match";
 
 /** From the feet of an enemy to its bar: the body, which may be a big one, and a little air. */
@@ -91,7 +99,7 @@ function createFriendParts({ lens }: GameCamera): ShowPart {
 }
 
 /** The map of the surroundings and the name of the place. Its list of places closes when one is chosen. */
-function createMapParts(): ShowPart {
+function createMapParts(): (match: ShownMatch, goal: Enemy | null) => void {
   const canvas = findPart("minimap");
   const places = findPart("places");
   const here = findPart("here");
@@ -108,40 +116,36 @@ function createMapParts(): ShowPart {
     }
   });
 
-  return ({ player, enemies, friends }) => {
-    drawMap(player, enemies.filter(isInReach), friends);
+  return ({ player, enemies, friends }, goal) => {
+    drawMap(player, enemies.filter(isInReach), friends, goal);
     setText(here, nameOfPlaceAt(player));
   };
 }
 
-/** How to walk is said only until somebody walks. */
-function createHint(): (player: ShownPlayer) => void {
-  const hint = findPart("hint");
-
-  return ({ speed }) => {
-    if (speed > 0) {
-      hint.hidden = true;
-    }
-  };
+export interface Hud {
+  /** Somebody has just entered a match. */
+  start: () => void;
+  show: ShowPart;
 }
 
 /** Everything over the game. It writes in the page only what changed. */
-export function createHud(
-  me: string,
-  camera: GameCamera,
-  buttons: ControlParts["buttons"],
-): ShowPart {
+export function createHud(me: string, camera: GameCamera, buttons: ControlParts["buttons"]): Hud {
   const showPlayer = createPlayerParts(buttons);
   const showFoes = createFoeParts(me, camera);
   const showFriends = createFriendParts(camera);
   const showMap = createMapParts();
-  const showHint = createHint();
+  const guide = createGuide(me, camera);
 
-  return (match) => {
-    showPlayer(match.player);
-    showFoes(match);
-    showFriends(match);
-    showMap(match);
-    showHint(match.player);
+  return {
+    start: guide.start,
+    show(match) {
+      const goal = findGoal(match);
+
+      showPlayer(match.player);
+      showFoes(match);
+      showFriends(match);
+      showMap(match, goal);
+      guide.show(match, goal);
+    },
   };
 }

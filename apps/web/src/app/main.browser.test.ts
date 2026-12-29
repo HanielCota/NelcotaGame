@@ -132,7 +132,7 @@ test.each([
     const problems = await view.evaluate(`(() => {
       document.getElementById("target").hidden = false; // as in a fight
 
-      const parts = ["hero", "target", "map", "moves"].map((id) => {
+      const parts = ["hero", "target", "map", "moves", "first-steps"].map((id) => {
         const { left, right, top, bottom } = document.getElementById(id).getBoundingClientRect();
 
         return { id, left, right, top, bottom };

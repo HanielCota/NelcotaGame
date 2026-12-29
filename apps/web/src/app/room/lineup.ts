@@ -12,8 +12,8 @@ export function createLineup(): (
   spots: readonly GroundPoint[],
 ) => ShownMatch {
   // The living cashews stay out: from this close, the ones behind the trees would show through.
-  const { dummies, whirlwinds, fallingSwords } = createMatch().readSurroundings();
-  const still = { dummies, whirlwinds, fallingSwords, enemies: [], friends: [] };
+  const start = createMatch().readSurroundings();
+  const still = { ...start, enemies: [], friends: [] };
   const world = worldBetween({ before: still, after: still, share: 1, lag: 0 });
 
   return (seats, you, spots) => {

@@ -68,12 +68,18 @@ function createPlay(
   buttons: ControlParts["buttons"],
   drawMatch: (match: ShownMatch, seconds: number, aim: FightAim) => void,
 ): ShowMatch {
-  const showHud = createHud(ME, camera, buttons);
+  const hud = createHud(ME, camera, buttons);
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
   let feet = 0;
+  let played: PlayedMatch | null = null;
 
   return (match, seconds) => {
+    if (match !== played) {
+      played = match;
+      hud.start();
+    }
+
     // The camera never turns, so the right of the screen is always the east.
     const { right, down } = controls.readWalk();
     const command: Command = {
@@ -90,7 +96,7 @@ function createPlay(
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
-    showHud(shown);
+    hud.show(shown);
     showTexts(events, player);
     showAim(player, foes, seconds);
   };

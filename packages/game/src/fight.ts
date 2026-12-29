@@ -5,8 +5,9 @@ import { deflect } from "./combat/parry";
 import { SKY_SWORD, WHIRLWIND } from "./combat/skills";
 import { landStrike, type Strike } from "./combat/strikes";
 import { callWhirlwind, landWhirlwind, stepWhirlwind, type Whirlwind } from "./combat/whirlwind";
-import type { Enemy } from "./enemies/enemy";
+import type { Enemy, EnemyKind, MiniBossKind } from "./enemies/enemy";
 import { type EnemyDeed, Horde } from "./enemies/horde";
+import { findMiniBoss } from "./enemies/mini-bosses";
 import { distanceToArea } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
@@ -29,6 +30,8 @@ export interface Surroundings {
   readonly enemies: readonly Enemy[];
   readonly whirlwinds: readonly Whirlwind[];
   readonly fallingSwords: readonly FallingSword[];
+  /** The goal of the match: each mini boss counts once for everybody, even after it comes back. */
+  readonly defeatedBosses: readonly MiniBossKind[];
 }
 
 /** What somebody wants, and for how many steps each press still counts. */
@@ -66,6 +69,7 @@ export class Fight implements Surroundings {
   dummies: Dummy[] = placeDummies();
   whirlwinds: Whirlwind[] = [];
   fallingSwords: FallingSword[] = [];
+  defeatedBosses: readonly MiniBossKind[] = [];
   private events: MatchEvent[] = [];
   private called = 0;
 
@@ -246,10 +250,19 @@ export class Fight implements Surroundings {
         const { kind: enemy, height } = defeated;
 
         this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, x, z });
+        this.countBoss(enemy);
       }
     }
 
     this.gatherPower(who, powerFrom(strike));
+  }
+
+  private countBoss(enemy: EnemyKind): void {
+    const boss = findMiniBoss(enemy);
+
+    if (boss !== null && !this.defeatedBosses.includes(boss)) {
+      this.defeatedBosses = [...this.defeatedBosses, boss];
+    }
   }
 
   private gatherPower(who: string, more: number): void {

@@ -24,6 +24,7 @@ export {
   landingsOf,
   warningSeconds,
 } from "./enemies/enemy";
+export { MINI_BOSSES } from "./enemies/mini-bosses";
 export { approach, smoothstep, turnBetween } from "./geometry/blend";
 export {
   disc,
@@ -49,6 +50,7 @@ export {
   MARSH,
   type PlaceName,
   PLACES,
+  RANCH,
   STONE_CIRCLE,
   WALK_RADIUS,
 } from "./map/places";

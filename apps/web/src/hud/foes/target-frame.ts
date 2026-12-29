@@ -1,22 +1,8 @@
-import { ENEMIES, type Enemy, type EnemyKind } from "@nelcota/game";
+import { ENEMIES, type Enemy } from "@nelcota/game";
 
-import cashew from "../../../assets/portraits/cashew.webp";
-import goldCashew from "../../../assets/portraits/gold-cashew.webp";
-import greenNut from "../../../assets/portraits/green-nut.webp";
-import mudCashew from "../../../assets/portraits/mud-cashew.webp";
-import queenNut from "../../../assets/portraits/queen-nut.webp";
-import stoneCashew from "../../../assets/portraits/stone-cashew.webp";
 import { createMeter } from "../meter";
 import { findPart, setText } from "../page";
-
-const LOOKS: Record<EnemyKind, { name: string; picture: string }> = {
-  cashew: { name: "Caju", picture: cashew },
-  greenNut: { name: "Maturi", picture: greenNut },
-  stoneCashew: { name: "Caju de Pedra", picture: stoneCashew },
-  mudCashew: { name: "Caju do Brejo", picture: mudCashew },
-  goldCashew: { name: "Caju Dourado", picture: goldCashew },
-  queenNut: { name: "Rainha Maturi", picture: queenNut },
-};
+import { FOE_LOOKS } from "./foe-looks";
 
 function findPicture(frame: HTMLElement): HTMLImageElement {
   const picture = frame.querySelector("img");
@@ -54,8 +40,8 @@ export function createTargetFrame(): (
     }
 
     shown = target.id;
-    picture.src = LOOKS[target.kind].picture;
-    setText(name, LOOKS[target.kind].name);
+    picture.src = FOE_LOOKS[target.kind].picture;
+    setText(name, FOE_LOOKS[target.kind].name);
     health.settle();
   };
 }

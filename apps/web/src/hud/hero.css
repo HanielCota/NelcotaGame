@@ -79,15 +79,6 @@
   }
 }
 
-#hint {
-  position: absolute;
-  inset: auto 0 156px;
-  margin: 0;
-  padding: 0 16px;
-  font-size: 1.125rem;
-  text-align: center;
-}
-
 @media (max-width: 640px) {
   #hero {
     --picture: 72px;
@@ -98,17 +89,5 @@
   #hero .title {
     margin-right: -8px;
     font-size: 0.9375rem;
-  }
-}
-
-@media (pointer: coarse) {
-  #hint {
-    inset: 62% 0 auto;
-  }
-}
-
-@media (pointer: coarse) and (max-height: 480px) {
-  #hint {
-    inset: auto 0 118px;
   }
 }

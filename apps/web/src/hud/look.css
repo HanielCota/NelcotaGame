@@ -45,9 +45,11 @@
 .meter .number,
 .missing,
 .name,
-#hint,
+#goal-next,
+#news,
 #status,
 #lobby h1,
+#lobby-goal,
 #lobby-text {
   color: var(--light);
   font-weight: 700;

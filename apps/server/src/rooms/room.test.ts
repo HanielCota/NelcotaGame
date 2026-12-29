@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { type Command, PLACES, STANDING, stepsIn, WANTS } from "@nelcota/game";
+import { type Command, createMatch, PLACES, STANDING, stepsIn, WANTS } from "@nelcota/game";
 import {
   AWAY_SECONDS,
   type MatchState,
@@ -297,9 +297,12 @@ describe("what each one sees", () => {
     advance(room, STEPS_PER_STATE);
 
     const idsOf = (page: FakePage): string[] => lastStateOf(page).enemies.map(({ id }) => id);
+    const guard = createMatch()
+      .readSurroundings()
+      .enemies.find(({ kind }) => kind === "stoneCashew");
 
-    expect(idsOf(quarryPage)).toContain("mini-boss-0");
-    expect(idsOf(ranchPage)).not.toContain("mini-boss-0");
+    expect(idsOf(quarryPage)).toContain(String(guard?.id));
+    expect(idsOf(ranchPage)).not.toContain(String(guard?.id));
   });
 
   test("is always accepted by the page, during a whole fight of four people", () => {

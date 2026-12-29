@@ -272,7 +272,8 @@ test(
 
         const textBox = document.createRange();
 
-        textBox.selectNodeContents(document.getElementById("lobby-text"));
+        textBox.setStart(document.getElementById("lobby-goal"), 0);
+        textBox.setEnd(document.getElementById("lobby-text"), 1);
 
         const parts = [
           ["text", textBox],
