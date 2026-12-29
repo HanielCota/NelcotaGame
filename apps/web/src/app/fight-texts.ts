@@ -11,26 +11,29 @@ const DEFLECTED = "Defendeu!";
 const PERFECT = "Perfeito!";
 const SKY_SWORD_READY = "Espada do Céu pronta!";
 
+/** The page tells only what happened to its own person, who may not want the numbers. */
+function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
+  const isNumber = event.kind === "hit" || event.kind === "hurt";
+
+  return "who" in event && event.who === me && (hasNumbers || !isNumber);
+}
+
 /** Writes over the world what the person of this page did: the damage, the wounds and the guards. */
 export function createFightTexts(
   layer: HTMLElement,
   { lens }: GameCamera,
   me: string,
-): (events: readonly MatchEvent[], player: GroundPoint) => void {
+): (events: readonly MatchEvent[], player: GroundPoint, hasNumbers: boolean) => void {
   const texts = createFloatingTexts(layer);
 
   function overHead({ x, z }: GroundPoint): ScreenPoint {
     return placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z }, layer);
   }
 
-  return (events, player) => {
+  return (events, player, hasNumbers) => {
     const here = { x: player.x, z: player.z };
 
-    for (const event of events) {
-      if (!("who" in event) || event.who !== me) {
-        continue;
-      }
-
+    for (const event of events.filter((one) => isTold(one, me, hasNumbers))) {
       if (event.kind === "hit") {
         const look = event.damage >= STRONG_DAMAGE ? "strong-damage" : "damage";
 

@@ -69,8 +69,13 @@ export class Presses {
     }
   }
 
-  cancelAim(): void {
+  /** Tells if there was a skill to give up on. */
+  cancelAim(): boolean {
+    const wasAiming = this.aimed !== null;
+
     this.aimed = null;
+
+    return wasAiming;
   }
 
   cancelAll(): void {

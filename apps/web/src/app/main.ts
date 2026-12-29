@@ -6,8 +6,10 @@ import {
   isInReach,
   reachOfSkill,
   type SkillReach,
+  STANDING,
 } from "@nelcota/game";
 
+import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
 import { loadHeroine } from "../scene/characters/heroine";
@@ -23,7 +25,7 @@ import { createHud } from "./hud";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { followPlaceLinks } from "./place-links";
 import { createGatheringView } from "./room/gathering-view";
-import { createRoom } from "./room/room";
+import { createRoom, type Room, type Stage } from "./room/room";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
 const LOST_ERROR = "A placa de vídeo parou de responder. Recarregue a página para voltar.";
@@ -62,9 +64,38 @@ function findReach(
 
 type ShowMatch = (match: PlayedMatch, seconds: number) => void;
 
+function situationOf(stage: Stage): Situation {
+  if (stage.kind === "gathering") {
+    return "gathering";
+  }
+
+  return stage.match.isShared ? "together" : "alone";
+}
+
+/** Asks for nothing while the menu covers the game. Only who fell may still rise, over it. */
+function readCommand(controls: Controls, target: Command["target"], isMenuOpen: boolean): Command {
+  const wants = controls.takeWants();
+
+  if (isMenuOpen) {
+    return { ...STANDING, wants: wants.filter((want) => want === "rise") };
+  }
+
+  // The camera never turns, so the right of the screen is always the east.
+  const { right, down } = controls.readWalk();
+
+  return { walk: { x: right, z: down }, target, wants };
+}
+
+interface PlayParts {
+  box: HTMLElement;
+  camera: GameCamera;
+  controls: Controls;
+  menu: Menu;
+}
+
 /** What the person of this page does in the match, and what they see of it. */
 function createPlay(
-  { box, camera, controls }: { box: HTMLElement; camera: GameCamera; controls: Controls },
+  { box, camera, controls, menu }: PlayParts,
   buttons: ControlParts["buttons"],
   drawMatch: (match: ShownMatch, seconds: number, aim: FightAim) => void,
 ): ShowMatch {
@@ -74,26 +105,66 @@ function createPlay(
   let feet = 0;
 
   return (match, seconds) => {
-    // The camera never turns, so the right of the screen is always the east.
-    const { right, down } = controls.readWalk();
-    const command: Command = {
-      walk: { x: right, z: down },
-      target: findTarget(controls.readAim(), box, camera, feet),
-      wants: controls.takeWants(),
-    };
+    // Alone, the match waits exactly as it was.
+    if (menu.isOpen() && !match.isShared) {
+      return;
+    }
+
+    const target = findTarget(controls.readAim(), box, camera, feet);
+    const command = readCommand(controls, target, menu.isOpen());
+    const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
     const { player, dummies, enemies, events } = shown;
     const foes = [...dummies, ...enemies.filter(isInReach)];
 
     feet = floorHeightAt(player);
     drawMatch(shown, seconds, { reach: findReach(controls, player, command, foes), foes });
+    camera.isStill = !hasShake;
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
     showHud(shown);
-    showTexts(events, player);
+    showTexts(events, player, hasNumbers);
     showAim(player, foes, seconds);
   };
+}
+
+/** Everything but the Esc key that opens the menu. */
+function listenToMenuButton(openMenu: () => void, isPlaying: () => boolean): void {
+  const button = findPart("menu-button");
+
+  button.addEventListener("click", openMenu);
+  // The mouse does not take the focus from the game, or the next Space would press this again.
+  button.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+  });
+  // In the full screen the browser keeps the Esc for itself, so leaving it also opens the menu.
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement === null && isPlaying()) {
+      openMenu();
+    }
+  });
+}
+
+/** The controls and the menu, which know each other: Esc opens it, and it lets go of the controls. */
+function createInputs(
+  box: HTMLElement,
+  buttons: ControlParts["buttons"],
+  room: Room,
+): { menu: Menu; controls: Controls } {
+  const menu = createMenu(() => {
+    room.leaveMatch();
+  });
+  const controls = listenToControls({ box, stick: findPart("stick"), buttons, onMenu: openMenu });
+
+  function openMenu(): void {
+    controls.letGo();
+    menu.open(situationOf(room.stage));
+  }
+
+  listenToMenuButton(openMenu, () => room.stage.kind === "playing");
+
+  return { menu, controls };
 }
 
 async function start(): Promise<void> {
@@ -104,7 +175,7 @@ async function start(): Promise<void> {
     const camera = new GameCamera();
     const room = createRoom();
     const buttons = findButtons();
-    const controls = listenToControls({ box, stick: findPart("stick"), buttons });
+    const { menu, controls } = createInputs(box, buttons, room);
 
     followPlaceLinks(findPart("places"), (place) => {
       if (room.stage.kind === "playing") {
@@ -123,14 +194,13 @@ async function start(): Promise<void> {
       wake.show(shown.player, seconds);
     }
 
-    const play = createPlay({ box, camera, controls }, buttons, drawMatch);
+    const play = createPlay({ box, camera, controls, menu }, buttons, drawMatch);
     const gather = createGatheringView(camera, findPart("lobby"), room.screen.placeSpots);
-
-    camera.isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     await openGameView(box, {
       objects: [meadow, heroine.object, fight.object, wake.object],
       camera,
+      readQuality: () => menu.readSettings().quality,
       onFrame(seconds) {
         const { stage } = room;
 

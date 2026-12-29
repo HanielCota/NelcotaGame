@@ -50,16 +50,19 @@ function writeRoomInAddress(room: string | null): string {
 export type Stage =
   { kind: "gathering"; seats: Seats; you: string } | { kind: "playing"; match: PlayedMatch };
 
+function closeWindow(id: string): void {
+  const dialog = findPart(id);
+
+  if (dialog instanceof HTMLDialogElement) {
+    dialog.close();
+  }
+}
+
 /** What was open in the match would stay over the room, where nothing closes it anymore. */
 function closeMatchWindows(): void {
-  const fallen = findPart("fallen");
-
   findPart("friends").hidePopover();
   findPart("places").hidePopover();
-
-  if (fallen instanceof HTMLDialogElement) {
-    fallen.close();
-  }
+  closeWindow("fallen");
 }
 
 /** Everything about who plays together: the screen of the room, the address and the start of the match. */
@@ -95,9 +98,14 @@ class Room {
       },
     });
     this.showCompany = createFriendsPanel(() => {
-      this.leave();
-      findPart("play").focus();
+      this.leaveMatch();
     });
+  }
+
+  /** Back to the screen before the match. */
+  leaveMatch(): void {
+    this.leave();
+    findPart("play").focus();
   }
 
   /** Shows the room, and goes to the one of the address if somebody was invited to it. */
@@ -213,6 +221,11 @@ class Room {
   }
 
   private showStage(stage: Stage): void {
+    // Its words are about the other stage. Friends who come and go do not close it.
+    if (stage.kind !== this.stage.kind) {
+      closeWindow("menu");
+    }
+
     this.stage = stage;
     this.lobby.hidden = stage.kind === "playing";
     this.hud.hidden = stage.kind === "gathering";

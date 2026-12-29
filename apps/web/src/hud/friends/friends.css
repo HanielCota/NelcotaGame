@@ -63,7 +63,7 @@
   text-overflow: ellipsis;
 }
 
-:is(#friends, #lobby-actions) button {
+:is(#friends, #lobby-actions, #menu) button {
   min-height: 44px;
   padding: 0 16px;
   border: 3px solid var(--ink);
@@ -74,25 +74,25 @@
   font: 700 1.0625rem var(--font);
 }
 
-:is(#friends, #lobby-actions) button:hover {
+:is(#friends, #lobby-actions, #menu) button:hover {
   background: var(--light);
 }
 
-:is(#friends, #lobby-actions) .main {
+:is(#friends, #lobby-actions, #menu) .main {
   background: #3f7a1c;
   color: var(--light);
 }
 
-:is(#friends, #lobby-actions) .main:hover {
+:is(#friends, #lobby-actions, #menu) .main:hover {
   background: #356a16;
 }
 
-:is(#friends, #lobby-actions) button:active {
+:is(#friends, #lobby-actions, #menu) button:active {
   box-shadow: none;
   translate: 0 3px;
 }
 
-#friends :is(button, input):focus-visible {
+:is(#friends, #menu) :is(button, input):focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }

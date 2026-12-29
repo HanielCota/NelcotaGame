@@ -42,11 +42,18 @@ To try the same thing here, run `docker build -t nelcota-game .` and `docker run
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
+| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
 The mouse aims. Without it, each move turns to who is near.
 
 The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; Esc, a roll or sliding out of the button gives up. The mouse over the button of a skill also shows it.
+
+## Menu and settings
+
+Esc opens the menu, before and during a match. Alone, the match stops while it is open; with friends it goes on, and the menu says so. When a skill is being aimed or a window is open, Esc only closes that. In full screen the browser keeps the Esc to leave it, and leaving it also opens the menu.
+
+The settings are the full screen, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. They stay in the browser of each device. Who asks the system for less movement starts without the shaking.
 
 ## Commands
 

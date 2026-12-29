@@ -187,6 +187,131 @@
       </div>
     </div>
     <div id="fight-texts" aria-hidden="true"></div>
+    <button id="menu-button" type="button" aria-label="Menu">
+      <span class="ring">
+        <img src="../../assets/menu/settings.webp" width="128" height="128" alt="" />
+      </span>
+    </button>
+    <dialog id="menu" aria-labelledby="menu-title">
+      <div class="sign">
+        <img src="../../assets/menu/sign.webp" width="744" height="284" alt="" />
+        <h2 id="menu-title">Menu</h2>
+      </div>
+      <div class="sheet">
+        <div id="menu-home">
+          <p id="menu-note" hidden>Seus amigos continuam jogando enquanto o menu está aberto.</p>
+          <div class="line">
+            <img src="../../assets/menu/continue.webp" width="128" height="128" alt="" />
+            <button id="menu-close" class="main" type="button" autofocus>Continuar</button>
+          </div>
+          <div class="line">
+            <img src="../../assets/menu/settings.webp" width="128" height="128" alt="" />
+            <button id="open-settings" type="button">Configurações</button>
+          </div>
+          <div class="line">
+            <img src="../../assets/menu/controls.webp" width="128" height="128" alt="" />
+            <button id="open-controls" type="button">Controles</button>
+          </div>
+          <div id="menu-leave-line" class="line">
+            <img src="../../assets/menu/leave.webp" width="128" height="128" alt="" />
+            <button id="menu-leave" type="button">Voltar para a sala</button>
+          </div>
+        </div>
+        <div id="menu-settings" hidden>
+          <label id="fullscreen-line" class="option">
+            Tela cheia
+            <input id="setting-fullscreen" type="checkbox" role="switch" />
+          </label>
+          <label class="option">
+            Tremor da câmera
+            <input id="setting-shake" type="checkbox" role="switch" />
+          </label>
+          <label class="option">
+            Números de dano
+            <input id="setting-numbers" type="checkbox" role="switch" />
+          </label>
+          <fieldset aria-describedby="quality-hint">
+            <legend>Qualidade dos gráficos</legend>
+            <div class="choices">
+              <label><input id="quality-light" type="radio" name="quality" />Leve</label>
+              <label><input id="quality-medium" type="radio" name="quality" />Média</label>
+              <label><input id="quality-high" type="radio" name="quality" />Alta</label>
+            </div>
+            <p id="quality-hint">Se o jogo estiver lento, escolha a leve, sem sombras.</p>
+          </fieldset>
+        </div>
+        <div id="menu-controls" hidden>
+          <table class="for-keys">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Teclado e mouse</th>
+                <th scope="col">Controle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Correr</th>
+                <td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas</td>
+                <td>Alavanca esquerda</td>
+              </tr>
+              <tr>
+                <th scope="row">Mirar</th>
+                <td>Mouse</td>
+                <td>Quem está perto</td>
+              </tr>
+              <tr>
+                <th scope="row">Atacar</th>
+                <td>Botão esquerdo ou <kbd>J</kbd></td>
+                <td><kbd>X</kbd></td>
+              </tr>
+              <tr>
+                <th scope="row">Rolar</th>
+                <td><kbd>Espaço</kbd></td>
+                <td><kbd>A</kbd></td>
+              </tr>
+              <tr>
+                <th scope="row">Furacão</th>
+                <td>Botão direito ou <kbd>L</kbd></td>
+                <td><kbd>Y</kbd></td>
+              </tr>
+              <tr>
+                <th scope="row">Investida</th>
+                <td><kbd>Q</kbd></td>
+                <td><kbd>B</kbd></td>
+              </tr>
+              <tr>
+                <th scope="row">Defesa</th>
+                <td><kbd>E</kbd> na hora do golpe</td>
+                <td><kbd>RB</kbd></td>
+              </tr>
+              <tr>
+                <th scope="row">Espada do Céu</th>
+                <td><kbd>R</kbd> com o botão cheio</td>
+                <td><kbd>RT</kbd></td>
+              </tr>
+              <tr>
+                <th scope="row">Câmera</th>
+                <td>Roda do mouse</td>
+                <td>Não tem</td>
+              </tr>
+              <tr>
+                <th scope="row">Menu</th>
+                <td><kbd>Esc</kbd></td>
+                <td>Não tem</td>
+              </tr>
+            </tbody>
+          </table>
+          <ul class="for-fingers">
+            <li><strong>Correr:</strong> segure o chão e arraste.</li>
+            <li><strong>Lutar:</strong> use os botões no canto da tela.</li>
+            <li><strong>Golpe especial:</strong> segure para ver o alcance, e solte para usar.</li>
+            <li><strong>Desistir do golpe:</strong> deslize o dedo para fora do botão.</li>
+          </ul>
+        </div>
+        <button id="menu-back" type="button" hidden>Voltar</button>
+      </div>
+    </dialog>
     <dialog id="fallen" aria-labelledby="fallen-title" aria-describedby="fallen-text">
       <h2 id="fallen-title">Você caiu</h2>
       <p id="fallen-text">Você acorda no rancho, com a vida cheia.</p>

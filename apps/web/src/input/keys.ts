@@ -33,17 +33,45 @@ const KEYS_WITHOUT_MOUSE = new Set(["KeyJ", "Enter", "KeyL"]);
 const PRESSING_KEYS = new Set(["Space", "Enter"]);
 
 function isForThePage(code: string): boolean {
+  if (document.querySelector("dialog:modal") !== null) {
+    return true;
+  }
+
   return (
     PRESSING_KEYS.has(code) &&
-    document.activeElement?.matches("a:focus-visible, button:focus-visible, dialog button") === true
+    document.activeElement?.matches("a:focus-visible, button:focus-visible") === true
   );
 }
 
-/** Lets go of a skill without using it. */
-const CANCEL_KEY = "Escape";
+/** Lets go of a skill without using it, closes what is open or, without either, opens the menu. */
+const MENU_KEY = "Escape";
+
+function leaveOrOpenMenu(event: KeyboardEvent, presses: Presses, onMenu: () => void): void {
+  if (event.repeat) {
+    event.preventDefault(); // or a held key would open and close the menu again and again
+
+    return;
+  }
+
+  const wasAiming = presses.cancelAim();
+
+  // The browser closes these by itself, with the same key.
+  if (wasAiming || document.querySelector("dialog:modal, :popover-open") !== null) {
+    return;
+  }
+
+  event.preventDefault(); // or the same press would close the menu that it opens
+  onMenu();
+}
+
+interface KeyActions {
+  /** Somebody plays without the mouse. */
+  onKeysAlone: () => void;
+  onMenu: () => void;
+}
 
 /** Reads the direction of the keys that are held, and what each key asks for. */
-export function listenToKeys(presses: Presses, onKeysAlone: () => void): () => Walk {
+export function listenToKeys(presses: Presses, { onKeysAlone, onMenu }: KeyActions): () => Walk {
   const held = new Set<string>();
 
   function act(event: KeyboardEvent): void {
@@ -55,7 +83,7 @@ export function listenToKeys(presses: Presses, onKeysAlone: () => void): () => W
     }
 
     if (isForThePage(code)) {
-      if (repeat) {
+      if (repeat && PRESSING_KEYS.has(code)) {
         event.preventDefault(); // who holds the attack does not press a window that just opened
       }
 
@@ -83,8 +111,8 @@ export function listenToKeys(presses: Presses, onKeysAlone: () => void): () => W
       return;
     }
 
-    if (event.code === CANCEL_KEY) {
-      presses.cancelAim();
+    if (event.code === MENU_KEY) {
+      leaveOrOpenMenu(event, presses, onMenu);
     }
 
     held.add(event.code);
