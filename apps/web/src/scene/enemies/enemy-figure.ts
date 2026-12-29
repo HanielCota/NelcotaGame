@@ -6,7 +6,7 @@ import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
 import { createCrown } from "./crown";
-import { CROWN_FITS, isMiniBoss, modelOf, MODELS, sizeOf, tintPicture } from "./enemy-looks";
+import { CROWN_FITS, isBoss, modelOf, MODELS, sizeOf, tintPicture } from "./enemy-looks";
 import { type ShownEnemy, type Stance, stanceOf } from "./stance";
 
 /** Bones that the models bring. The left one is on the side of positive x. */
@@ -95,7 +95,7 @@ function paintBody(body: Object3D, kind: EnemyKind): MeshToonNodeMaterial[] {
       throw new Error(`The part "${skin.name}" of an enemy has no toon paint.`);
     }
 
-    if (isMiniBoss(kind) && material.map !== null) {
+    if (isBoss(kind) && material.map !== null) {
       material.colorNode = tintPicture(material.map, kind);
     }
 
@@ -127,7 +127,7 @@ class Figure implements EnemyFigure {
     this.legs = LEGS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
     this.paints = paintBody(model, kind);
 
-    if (isMiniBoss(kind)) {
+    if (isBoss(kind)) {
       this.body.add(createCrown(CROWN_FITS[modelOf(kind)]));
     }
 

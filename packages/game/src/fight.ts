@@ -11,9 +11,9 @@ import {
   stepWhirlwind,
   type Whirlwind,
 } from "./combat/whirlwind";
-import type { Enemy, EnemyKind, MiniBossKind } from "./enemies/enemy";
+import { findBoss, MINI_BOSSES } from "./enemies/bosses";
+import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
 import { type EnemyDeed, Horde } from "./enemies/horde";
-import { findMiniBoss } from "./enemies/mini-bosses";
 import { distanceToArea } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
@@ -36,8 +36,8 @@ export interface Surroundings {
   readonly enemies: readonly Enemy[];
   readonly whirlwinds: readonly Whirlwind[];
   readonly fallingSwords: readonly FallingSword[];
-  /** The goal of the match: each mini boss counts once for everybody, even after it comes back. */
-  readonly defeatedBosses: readonly MiniBossKind[];
+  /** The goal of the match: each boss counts once for everybody, even after it comes back. */
+  readonly defeatedBosses: readonly BossKind[];
 }
 
 /** What somebody wants, and for how many steps each press still counts. */
@@ -74,7 +74,7 @@ export class Fight implements Surroundings {
   dummies: Dummy[] = placeDummies();
   whirlwinds: Whirlwind[] = [];
   fallingSwords: FallingSword[] = [];
-  defeatedBosses: readonly MiniBossKind[] = [];
+  defeatedBosses: readonly BossKind[] = [];
   private events: MatchEvent[] = [];
   private called = 0;
 
@@ -273,10 +273,16 @@ export class Fight implements Surroundings {
   }
 
   private countBoss(enemy: EnemyKind): void {
-    const boss = findMiniBoss(enemy);
+    const boss = findBoss(enemy);
 
-    if (boss !== null && !this.defeatedBosses.includes(boss)) {
-      this.defeatedBosses = [...this.defeatedBosses, boss];
+    if (boss === null || this.defeatedBosses.includes(boss)) {
+      return;
+    }
+
+    this.defeatedBosses = [...this.defeatedBosses, boss];
+
+    if (MINI_BOSSES.every((mini) => this.defeatedBosses.includes(mini))) {
+      this.horde.callKing();
     }
   }
 

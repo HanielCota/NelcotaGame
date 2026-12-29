@@ -55,7 +55,7 @@ test("nobody falls from the trees while nobody is near", () => {
   const horde = new Horde();
 
   expect(run(horde, 3, [PLACES.ranch])).toEqual([]);
-  expect(horde.readTargets().filter(({ kind }) => !ENEMIES[kind].isMiniBoss)).toEqual([]);
+  expect(horde.readTargets().filter(({ kind }) => !ENEMIES[kind].isBoss)).toEqual([]);
 });
 
 test("the fruits fall when somebody passes, wake up on the ground and attack", () => {

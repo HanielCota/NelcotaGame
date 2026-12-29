@@ -1,5 +1,6 @@
 import type { GroundPoint } from "../geometry/shapes";
-import { type Enemy, type EnemyKind, hangEnemy, type MiniBossKind } from "./enemy";
+import { STONE_CIRCLE } from "../map/places";
+import { type BossKind, type Enemy, type EnemyKind, hangEnemy, type MiniBossKind } from "./enemy";
 
 /**
  * Where each mini boss stands guard: beside a side trail, and never where people arrive, so nobody
@@ -16,7 +17,13 @@ const MINI_BOSS_SPOTS: Record<MiniBossKind, GroundPoint> = {
   queenNut: { x: -18.5, z: 19 },
 };
 
-/** Everybody to defeat in a match, from the weakest, which is also the closest to the ranch. */
+/** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
+const KING_SPOT: GroundPoint = { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z - 5.5 };
+
+/** The end of a branch of the ancient tree. */
+const KING_PERCH = { x: 4, z: -55.7, height: 7.4 } as const;
+
+/** Who calls the king when all of them are defeated, from the weakest, which is also the closest to the ranch. */
 export const MINI_BOSSES: readonly MiniBossKind[] = [
   "queenNut",
   "mudCashew",
@@ -24,9 +31,12 @@ export const MINI_BOSSES: readonly MiniBossKind[] = [
   "stoneCashew",
 ];
 
+/** Everybody to defeat in a match, in the best order. */
+export const BOSSES: readonly BossKind[] = [...MINI_BOSSES, "kingCashew"];
+
 /** Null for the fruits of the trees. */
-export function findMiniBoss(kind: EnemyKind): MiniBossKind | null {
-  return MINI_BOSSES.find((boss) => boss === kind) ?? null;
+export function findBoss(kind: EnemyKind): BossKind | null {
+  return BOSSES.find((boss) => boss === kind) ?? null;
 }
 
 /** One of each, already on its feet. */
@@ -42,4 +52,20 @@ export function placeMiniBosses(): Enemy[] {
       heading: 0,
     });
   });
+}
+
+/** The king, who hangs from his branch until somebody enters the stone circle. */
+export function hangKing(): Enemy {
+  return hangEnemy({
+    id: "king-0",
+    kind: "kingCashew",
+    perch: KING_PERCH,
+    home: KING_SPOT,
+    heading: 0,
+  });
+}
+
+/** Before the last fight he is nowhere to be seen. */
+export function hideKing(): Enemy {
+  return { ...hangKing(), action: { kind: "gone", steps: 0 } };
 }

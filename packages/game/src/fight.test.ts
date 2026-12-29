@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { FALLING_SWORD } from "./combat/falling-sword";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { WIND } from "./combat/whirlwind";
+import { hideKing, MINI_BOSSES } from "./enemies/bosses";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
@@ -478,4 +479,24 @@ test("the same mini boss defeated twice counts once", () => {
 
 test("the cashews of the trees are not a goal of the match", () => {
   expect(defeat("cashew").defeatedBosses).toEqual([]);
+});
+
+test("the defeat of the king counts too", () => {
+  expect(defeat("kingCashew").defeatedBosses).toEqual(["kingCashew"]);
+});
+
+test("the king comes only after the last of the four mini bosses", () => {
+  const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
+  const fight = new Fight(new Horde([enemy, hideKing()]));
+
+  fight.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
+  fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
+
+  expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
+
+  fight.wish("ana", ask("swing", { target: enemy }));
+  run(fight, 1);
+
+  expect(fight.defeatedBosses).toHaveLength(MINI_BOSSES.length);
+  expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });

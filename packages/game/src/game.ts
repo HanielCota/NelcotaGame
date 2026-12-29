@@ -14,6 +14,7 @@ export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } fro
 export type { StrikeKind } from "./combat/strikes";
 export { type Whirlwind, WIND } from "./combat/whirlwind";
 export {
+  type BossKind,
   ENEMIES,
   type Enemy,
   type EnemyAction,
@@ -24,7 +25,7 @@ export {
   landingsOf,
   warningSeconds,
 } from "./enemies/enemy";
-export { MINI_BOSSES } from "./enemies/mini-bosses";
+export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { approach, smoothstep, turnBetween } from "./geometry/blend";
 export {
   disc,

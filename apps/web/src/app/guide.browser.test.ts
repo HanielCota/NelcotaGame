@@ -56,7 +56,7 @@ test(
     expect(await view.evaluate(NEWS)).toBe("Derrote os quatro chefes da campina");
     expect(await view.evaluate(NEXT)).toMatch(/^Rainha Maturi, perto da Lagoa: \d+ m$/);
     expect(await view.evaluate(`document.getElementById("way").hidden`)).toBe(false);
-    expect(await view.evaluate(`document.querySelectorAll("#bosses li").length`)).toBe(4);
+    expect(await view.evaluate(`document.querySelectorAll("#bosses li").length`)).toBe(5);
     expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 1 de 6");
     expect(await view.evaluate(SHOWN)).toBe("step-walk");
 

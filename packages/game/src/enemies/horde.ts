@@ -2,8 +2,8 @@ import type { Whirlwind } from "../combat/whirlwind";
 import type { GroundPoint } from "../geometry/shapes";
 import { stepsIn } from "../time";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
+import { hangKing, hideKing, placeMiniBosses } from "./bosses";
 import { type Blast, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
-import { placeMiniBosses } from "./mini-bosses";
 import { placeEnemies } from "./perches";
 import { stepEnemy } from "./step-enemy";
 
@@ -13,7 +13,7 @@ export type EnemyDeed =
   | (GroundPoint & { readonly kind: "branchShaken"; readonly foe: string; readonly height: number })
   | (GroundPoint & { readonly kind: "enemyLanded"; readonly foe: string })
   | (Blast & { readonly kind: "blast"; readonly foe: string })
-  /** A mini boss lost half of its health, and roars. */
+  /** A boss lost half of its health, and roars. */
   | (GroundPoint & { readonly kind: "enraged"; readonly foe: string });
 
 /** What the change of action of an enemy means for who watches. */
@@ -45,9 +45,19 @@ export class Horde {
         action: { kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const, // already grown
       })),
       ...placeMiniBosses(),
+      hideKing(),
     ],
   ) {
     this.enemies = enemies;
+  }
+
+  /** The king grows in his tree. He comes only once. */
+  callKing(): void {
+    this.replace((enemy) =>
+      enemy.kind === "kingCashew" && enemy.action.kind === "gone" && enemy.health > 0
+        ? hangKing()
+        : enemy,
+    );
   }
 
   /** Who a blade can reach now. */
@@ -57,7 +67,7 @@ export class Horde {
 
   /** Who the wind does not lift, and stays around instead. */
   readHeavy(): Enemy[] {
-    return this.readTargets().filter(({ kind }) => ENEMIES[kind].isMiniBoss);
+    return this.readTargets().filter(({ kind }) => ENEMIES[kind].isBoss);
   }
 
   find(id: string): Enemy | undefined {

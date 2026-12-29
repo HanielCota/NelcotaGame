@@ -362,10 +362,10 @@ function endure(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 
 /** Only with its feet on the ground. A leap that already left goes on to its end. */
 function isGettingAngry({ kind, health, isAngry, action }: Enemy): boolean {
-  const { health: full, isMiniBoss } = ENEMIES[kind];
+  const { health: full, isBoss } = ENEMIES[kind];
 
   return (
-    isMiniBoss && !isAngry && health > 0 && health <= full * ANGRY_SHARE && action.kind !== "attack"
+    isBoss && !isAngry && health > 0 && health <= full * ANGRY_SHARE && action.kind !== "attack"
   );
 }
 
