@@ -86,6 +86,57 @@ test("the wind stays with who it caught and hurts many times", () => {
   expect(fight.whirlwinds).toEqual([]);
 });
 
+test("asking for the whirlwind again ends the one that is blowing, and not the wait", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.seconds);
+
+  expect(fight.whirlwinds).toHaveLength(1);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+
+  expect(hitsOf(run(fight, WIND.seconds - WIND.lastHitAt), "whirlwind")).toEqual([]);
+  expect(fight.whirlwinds).toEqual([]);
+  expect(fight.players.get("ana")?.waits.whirlwind).toBeGreaterThan(0);
+});
+
+test("a second press before the wind is born does not waste it", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.releasesAt - 0.1);
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+
+  expect(hitsOf(run(fight, WIND.seconds), "whirlwind").length).toBeGreaterThanOrEqual(4);
+});
+
+test("nobody ends the wind of somebody else", () => {
+  const fight = standBy(STRAW, 2);
+
+  fight.place("bia", placePlayer(PLACES.quarry));
+  fight.wish("ana", ask("whirlwind", { target: STRAW }));
+  run(fight, WHIRLWIND.seconds);
+  fight.wish("bia", ask("whirlwind"));
+  run(fight, WIND.seconds - WIND.lastHitAt + 0.1);
+
+  expect(fight.whirlwinds.map(({ owner }) => owner)).toEqual(["ana", "bia"]);
+});
+
+test("a wind that ends early lets go of who it was carrying", () => {
+  const fight = meet("cashew", 2);
+
+  fight.wish("ana", ask("whirlwind", { target: enemyOf(fight) }));
+  run(fight, WHIRLWIND.seconds);
+
+  expect(enemyOf(fight).action.kind).toBe("lifted");
+
+  fight.wish("ana", ask("whirlwind"));
+  run(fight, 1);
+
+  expect(enemyOf(fight).height).toBe(0);
+});
+
 test("the sword of the sky needs all the power, spends it, and is stronger in the middle", () => {
   const poor = standBy(STRAW, 3, SKY_SWORD.damageToFill - 1);
   const rich = standBy(STRAW, 3, SKY_SWORD.damageToFill);
