@@ -14,6 +14,7 @@ import { terrainAt } from "../map/terrain";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
+import type { Phase } from "../phase";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy, type Perch } from "./enemy";
 
 /** Who grows together in one tree. The trees take these groups in turns. */
@@ -99,7 +100,7 @@ function findLanding(
 const WILD_ORCHARD = ORCHARD_TREES.filter(({ x, z }) => distanceToArea(RANCH, x, z) >= FAR_METERS);
 
 /** Every fruit of the map that turns into an enemy, already grown on its branch. */
-export function placeEnemies(): Enemy[] {
+export function placeEnemies(phase: Phase): Enemy[] {
   return WILD_ORCHARD.flatMap((tree, treeIndex) => {
     const chance = createChance(treeIndex * 101 + 7);
     const landings: Landing[] = [];
@@ -118,6 +119,7 @@ export function placeEnemies(): Enemy[] {
         hangEnemy({
           id: `enemy-${treeIndex}-${index}`,
           kind,
+          phase,
           ...landing,
           heading: headingTo(landing.home, tree), // its back to the camera, so the face is a surprise
         }),

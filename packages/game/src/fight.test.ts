@@ -1,16 +1,17 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
 import { FALLING_SWORD } from "./combat/falling-sword";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { WIND } from "./combat/whirlwind";
-import { hideKing, MINI_BOSSES } from "./enemies/bosses";
+import { BOSSES, hideKing, MINI_BOSSES } from "./enemies/bosses";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
-import { type GroundPoint, pointAhead } from "./geometry/shapes";
-import { PLACES } from "./map/places";
+import { distanceToArea, type GroundPoint, pointAhead } from "./geometry/shapes";
+import { PLACES, RANCH } from "./map/places";
 import { DUMMY_SPOTS } from "./map/training-yard";
 import type { MatchEvent } from "./match-event";
+import { PHASE_REST_SECONDS, PHASES } from "./phase";
 import { type Command, STANDING, type Want } from "./players/command";
 import { FALL } from "./players/health";
 import { FULL_HEALTH, placePlayer } from "./players/player";
@@ -31,9 +32,16 @@ function standBy(dummy: { x: number; z: number }, meters: number, power = 0): Fi
 /** Somebody in the open field, with one enemy on its feet to the south. */
 function meet(kind: EnemyKind, meters: number, place: GroundPoint = PLACES.stoneCircle): Fight {
   const home = pointAhead(place, 0, meters);
-  const fruit = hangEnemy({ id: "enemy", kind, home, perch: { ...home, height: 2 }, heading: 0 });
+  const fruit = hangEnemy({
+    id: "enemy",
+    kind,
+    phase: 1,
+    home,
+    perch: { ...home, height: 2 },
+    heading: 0,
+  });
   const enemy: Enemy = { ...fruit, height: 0, action: { kind: "chase", steps: 0 } };
-  const fight = new Fight(new Horde([enemy]));
+  const fight = new Fight(1, new Horde([enemy]));
 
   fight.place("ana", { ...placePlayer(place), heading: 0 });
 
@@ -324,7 +332,7 @@ function defeat(kind: EnemyKind, count = 1): Fight {
     id: `enemy-${index}`,
     health: 1,
   }));
-  const fight = new Fight(new Horde(enemies));
+  const fight = new Fight(1, new Horde(enemies));
 
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
   fight.wish("ana", ask("swing", { target: enemy }));
@@ -358,7 +366,7 @@ test("the defeat of the king counts too", () => {
 
 test("the king comes only after the last of the four mini bosses", () => {
   const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
-  const fight = new Fight(new Horde([enemy, hideKing()]));
+  const fight = new Fight(1, new Horde([enemy, hideKing(1)]));
 
   fight.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
@@ -370,4 +378,57 @@ test("the king comes only after the last of the four mini bosses", () => {
 
   expect(fight.defeatedBosses).toHaveLength(MINI_BOSSES.length);
   expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
+});
+
+describe("the end of a phase", () => {
+  const rest = PHASE_REST_SECONDS;
+
+  test("takes everybody to the next one, at the ranch, whole again and with their power", () => {
+    const fight = defeat("kingCashew");
+
+    weaken(fight, 10);
+    fight.place("bia", {
+      ...placePlayer(PLACES.lagoon),
+      health: 0,
+      action: { kind: "fallen", steps: 1 },
+    });
+
+    const power = fight.players.get("ana")?.power;
+
+    run(fight, rest - 1.5);
+    expect(fight.phase).toBe(1);
+
+    run(fight, 1.6);
+    expect(fight.phase).toBe(2);
+    expect(fight.defeatedBosses).toEqual([]);
+    expect(fight.players.get("ana")?.power).toBe(power);
+
+    for (const player of fight.players.values()) {
+      expect(player.health).toBe(FULL_HEALTH);
+      expect(distanceToArea(RANCH, player.x, player.z)).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("brings the same enemies back, stronger", () => {
+    const enemies = PHASES.map((phase) => new Fight(phase).enemies);
+    const [first = [], second = [], third = []] = enemies;
+    const names = first.map(({ id }) => id);
+
+    expect(enemies.map((all) => all.map(({ id }) => id))).toEqual([names, names, names]);
+
+    for (const [index, { health }] of first.entries()) {
+      expect(second[index]?.health).toBeGreaterThan(health);
+      expect(third[index]?.health).toBeGreaterThan(Number(second[index]?.health));
+    }
+  });
+
+  test("the last one has nowhere to go: the match stays won", () => {
+    const fight = new Fight(3, new Horde([]));
+
+    fight.defeatedBosses = BOSSES;
+    run(fight, rest + 1);
+
+    expect(fight.phase).toBe(3);
+    expect(fight.defeatedBosses).toEqual(BOSSES);
+  });
 });

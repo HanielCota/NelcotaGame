@@ -1,9 +1,10 @@
 import type { Whirlwind } from "../combat/whirlwind";
 import type { GroundPoint } from "../geometry/shapes";
+import type { Phase } from "../phase";
 import { stepsIn } from "../time";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
 import { hangKing, hideKing, placeMiniBosses } from "./bosses";
-import { type Blast, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
+import { type Blast, damageOf, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
 import { placeEnemies } from "./perches";
 import { stepEnemy } from "./step-enemy";
 
@@ -34,20 +35,21 @@ function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
   return isLanding ? { kind: "enemyLanded", foe, x, z } : null;
 }
 
-/** Every enemy of a match, in the trees and on the ground. */
+/** Who lives in the map when a phase starts. The order and the names are the same in all of them. */
+export function growEnemies(phase: Phase): Enemy[] {
+  const fruits = placeEnemies(phase).map((enemy) => ({
+    ...enemy,
+    action: { kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const, // already grown
+  }));
+
+  return [...fruits, ...placeMiniBosses(phase), hideKing(phase)];
+}
+
+/** Every enemy of a phase, in the trees and on the ground. */
 export class Horde {
   enemies: readonly Enemy[];
 
-  constructor(
-    enemies: readonly Enemy[] = [
-      ...placeEnemies().map((enemy) => ({
-        ...enemy,
-        action: { kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const, // already grown
-      })),
-      ...placeMiniBosses(),
-      hideKing(),
-    ],
-  ) {
+  constructor(enemies: readonly Enemy[]) {
     this.enemies = enemies;
   }
 
@@ -55,7 +57,7 @@ export class Horde {
   callKing(): void {
     this.replace((enemy) =>
       enemy.kind === "kingCashew" && enemy.action.kind === "gone" && enemy.health > 0
-        ? hangKing()
+        ? hangKing(enemy.phase)
         : enemy,
     );
   }
@@ -78,7 +80,7 @@ export class Horde {
   damageOf(id: string): number {
     const enemy = this.find(id);
 
-    return enemy === undefined ? 0 : ENEMIES[enemy.kind].damage;
+    return enemy === undefined ? 0 : damageOf(enemy);
   }
 
   /** Returns the enemy when this blow defeats it. Who is not an enemy, such as a dummy, is ignored. */

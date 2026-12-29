@@ -4,6 +4,7 @@ import {
   type Enemy,
   floorHeightAt,
   isInReach,
+  type Phase,
   reachOfSkill,
   type SkillReach,
   STANDING,
@@ -224,12 +225,14 @@ async function start(): Promise<void> {
       loading.show(share * FILES_SHARE);
     });
 
+    let phase: Phase = 1;
     const wake = createWake();
     const { meadow, createHeroine, createFightView } = await loadScene();
     const heroine = createHeroine();
     const fight = createFightView({ me: ME, heroine, createHeroine, camera });
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
+      ({ phase } = shown);
       heroine.show(shown.player, seconds);
       fight.show(shown, aim, seconds);
       wake.show(shown.player, seconds);
@@ -242,6 +245,7 @@ async function start(): Promise<void> {
       objects: [meadow, heroine.object, fight.object, wake.object],
       camera,
       readQuality: () => menu.readSettings().quality,
+      readPhase: () => phase,
       onFrame(seconds) {
         const { stage } = room;
 

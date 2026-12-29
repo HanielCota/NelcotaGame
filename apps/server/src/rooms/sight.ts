@@ -96,7 +96,8 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } = match.readSurroundings();
+  const { phase, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } =
+    match.readSurroundings();
 
   return {
     step,
@@ -115,6 +116,7 @@ export function lookAround(
     enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
     whirlwinds: whirlwinds.filter((wind) => isNear(wind, player)),
     fallingSwords: fallingSwords.filter((sword) => isNear(sword, player)),
+    phase,
     defeatedBosses,
     events: events.filter((event) => isSeen(event, me, player)),
   };

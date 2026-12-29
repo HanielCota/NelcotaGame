@@ -1,13 +1,12 @@
-import { BOSSES, type BossKind } from "@nelcota/game";
+import { BOSSES, type BossKind, nextPhase, type Phase } from "@nelcota/game";
 
 import { FOE_LOOKS } from "../foes/foe-looks";
 import { findPart, setText } from "../page";
-import { describeNews, findNextBoss, START_NEWS } from "./goal-text";
+import { describeNews, describePhase, findNextBoss, type Progress } from "./goal-text";
 
-const TITLE = "Derrote os quatro chefes";
-const LAST_TITLE = "Derrote o Cajuzão";
 const DONE_TITLE = "A campina está livre";
 const DONE_TEXT = "Para jogar de novo, abra Amigos e volte para a sala.";
+const REST_TEXT = "A próxima fase já vai começar.";
 
 /** Where each one stands guard, in the names of the list of places. */
 const GUARDED: Readonly<Record<BossKind, string>> = {
@@ -19,35 +18,44 @@ const GUARDED: Readonly<Record<BossKind, string>> = {
 };
 
 export interface Goal {
-  /** Announces the goal to who has just entered a match. */
+  /** Who has just entered a match hears the phase again. */
   start: () => void;
   /** The meters go to the next boss. */
-  show: (defeated: readonly BossKind[], meters: number) => void;
+  show: (progress: Progress, meters: number) => void;
 }
 
-function nameOf(boss: BossKind): string {
-  return FOE_LOOKS[boss].name;
-}
+function titleOf(progress: Progress): string {
+  const { phase } = progress;
 
-function titleOf(defeated: readonly BossKind[]): string {
-  switch (findNextBoss(defeated)) {
+  switch (findNextBoss(progress)) {
     case null:
-      return DONE_TITLE;
+      return nextPhase(phase) === null ? DONE_TITLE : `Fase ${phase} vencida`;
     case "kingCashew":
-      return LAST_TITLE;
+      return `Fase ${phase}: derrote o Cajuzão`;
     default:
-      return TITLE;
+      return `Fase ${phase}: derrote os chefes`;
   }
 }
 
+function describeWay(progress: Progress, meters: number): string {
+  const boss = findNextBoss(progress);
+
+  if (boss !== null) {
+    const { name } = FOE_LOOKS[progress.phase][boss];
+
+    return `${name}, ${GUARDED[boss]}: ${Math.round(meters)} m`;
+  }
+
+  return nextPhase(progress.phase) === null ? DONE_TEXT : REST_TEXT;
+}
+
 /** The pictures of everybody to defeat. The styles read `data-state`. */
-function createBossRow(row: HTMLElement): (defeated: readonly BossKind[]) => void {
+function createBossRow(row: HTMLElement): (progress: Progress) => void {
   const bosses = BOSSES.map((kind) => {
     const item = document.createElement("li");
     const picture = document.createElement("img");
 
     item.className = "ring";
-    picture.src = FOE_LOOKS[kind].picture;
     picture.width = 192;
     picture.height = 192;
     item.append(picture);
@@ -56,16 +64,26 @@ function createBossRow(row: HTMLElement): (defeated: readonly BossKind[]) => voi
     return { kind, item, picture };
   });
 
-  return (defeated) => {
-    const next = findNextBoss(defeated);
+  let painted: Phase | null = null;
+
+  return (progress) => {
+    const { phase, defeatedBosses } = progress;
+    const next = findNextBoss(progress);
 
     for (const { kind, item, picture } of bosses) {
-      const isDefeated = defeated.includes(kind);
+      const isDefeated = defeatedBosses.includes(kind);
+      const look = FOE_LOOKS[phase][kind];
 
       item.dataset["state"] = isDefeated ? "defeated" : "waiting";
       item.toggleAttribute("data-next", kind === next);
-      picture.alt = isDefeated ? `${nameOf(kind)}, fora de combate` : nameOf(kind);
+      picture.alt = isDefeated ? `${look.name}, fora de combate` : look.name;
+
+      if (phase !== painted) {
+        picture.src = look.picture;
+      }
     }
+
+    painted = phase;
   };
 }
 
@@ -91,15 +109,19 @@ export function createGoal(): Goal {
   const next = findPart("goal-next");
   const showRow = createBossRow(findPart("bosses"));
   const tell = createNews();
-  let shown: readonly BossKind[] | null = null;
+  let shown: Progress | null = null;
 
-  function showDefeated(defeated: readonly BossKind[]): void {
-    // Who enters in the middle of a match does not hear the old news.
-    const news = shown === null ? null : describeNews(shown, defeated, nameOf);
+  function showProgress(progress: Progress): void {
+    const looks = FOE_LOOKS[progress.phase];
+    // Who enters in the middle of a match hears where they are, and not the old news.
+    const news =
+      shown === null
+        ? describePhase(progress.phase)
+        : describeNews(shown, progress, (boss) => looks[boss].name);
 
-    showRow(defeated);
-    setText(title, titleOf(defeated));
-    shown = defeated;
+    showRow(progress);
+    setText(title, titleOf(progress));
+    shown = progress;
 
     if (news !== null) {
       tell(news);
@@ -109,19 +131,16 @@ export function createGoal(): Goal {
   return {
     start() {
       shown = null;
-      tell(START_NEWS);
     },
-    show(defeated, meters) {
-      if (shown?.length !== defeated.length) {
-        showDefeated(defeated);
+    show({ phase, defeatedBosses }, meters) {
+      const isNews =
+        shown?.phase !== phase || shown.defeatedBosses.length !== defeatedBosses.length;
+
+      if (isNews) {
+        showProgress({ phase, defeatedBosses });
       }
 
-      const boss = findNextBoss(defeated);
-
-      setText(
-        next,
-        boss === null ? DONE_TEXT : `${nameOf(boss)}, ${GUARDED[boss]}: ${Math.round(meters)} m`,
-      );
+      setText(next, describeWay({ phase, defeatedBosses }, meters));
     },
   };
 }

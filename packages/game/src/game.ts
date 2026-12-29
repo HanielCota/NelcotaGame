@@ -19,6 +19,7 @@ export {
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
+  fullHealthOf,
   type EnemyKind,
   type MiniBossKind,
   isInReach,
@@ -71,6 +72,7 @@ export type { Surroundings } from "./fight";
 export { createMatch, type Match } from "./match";
 export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
+export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/health";
