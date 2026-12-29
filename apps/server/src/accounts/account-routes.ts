@@ -5,7 +5,17 @@ import { log } from "../log";
 import { type Accounts, ADDRESS_HEADER } from "./accounts";
 
 /** Better Auth offers many more. What the page does not use stays closed. */
-const OPEN_PATHS = ["/get-session", "/sign-in/username", "/sign-up/email", "/sign-out"] as const;
+const OPEN_PATHS = [
+  "/get-session",
+  "/sign-in/username",
+  "/sign-up/email",
+  "/sign-out",
+  "/update-user",
+  "/change-email",
+  "/change-password",
+  "/revoke-other-sessions",
+  "/delete-user",
+] as const;
 
 type Listener = Pick<Bun.Server<unknown>, "requestIP">;
 

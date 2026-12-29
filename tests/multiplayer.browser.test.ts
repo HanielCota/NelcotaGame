@@ -2,6 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 
 import { startServer } from "../apps/server/src/server";
 import { TestPage } from "../apps/server/src/test-page";
+import { TEST_PLAYERS } from "../apps/server/src/test-players";
 import page from "../apps/web/src/app/index.html";
 import { waitUntil } from "../apps/web/src/app/wait-until";
 
@@ -15,7 +16,7 @@ const pages = Bun.serve({
   development: false,
   routes: { "/": page },
 });
-const game = startServer({ hostname: "127.0.0.1", port: 0 });
+const game = startServer({ hostname: "127.0.0.1", port: 0, players: TEST_PLAYERS });
 
 afterAll(async () => {
   await Promise.all([pages.stop(true), game.stop()]);

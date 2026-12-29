@@ -7,7 +7,7 @@ export const ACCOUNTS_PATH = "/api/auth";
 
 export const MIN_USERNAME = 3;
 
-/** Who has an account and no nickname plays with this name, so it is never longer than a nickname. */
+/** A new account plays with this name until it chooses a nickname, so it is never longer than one. */
 export const MAX_USERNAME = MAX_NICKNAME;
 
 export const MIN_PASSWORD = 8;
@@ -22,6 +22,13 @@ const username = v.pipe(
   v.maxLength(MAX_USERNAME),
   v.regex(/^[a-z\d._]+$/i),
 );
+
+const password = v.pipe(v.string(), v.minLength(MIN_PASSWORD), v.maxLength(MAX_PASSWORD));
+
+/** Null when nobody could have this password. */
+export function readPassword(text: unknown): string | null {
+  return v.is(password, text) ? text : null;
+}
 
 /** Null when nobody could have this username. Capital letters are kept, but do not make it another one. */
 export function readUsername(text: unknown): string | null {

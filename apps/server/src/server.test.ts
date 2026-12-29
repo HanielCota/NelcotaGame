@@ -5,11 +5,12 @@ import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcot
 
 import { type GameServer, startServer } from "./server";
 import { TestPage } from "./test-page";
+import { signedInAs, TEST_PLAYERS } from "./test-players";
 
 let server: GameServer;
 
 beforeEach(() => {
-  server = startServer({ hostname: "127.0.0.1", port: 0 });
+  server = startServer({ hostname: "127.0.0.1", port: 0, players: TEST_PLAYERS });
 });
 
 afterEach(async () => {
@@ -23,7 +24,7 @@ function canTwoStart({ room: { seats, canStart } }: { room: WaitingRoom }): bool
 /** What a browser says when its page is closed or opened again. */
 const PAGE_CLOSED = 1001;
 
-const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch", nickname: null };
+const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch" };
 
 async function openRoom(page: TestPage): Promise<{ room: string; ticket: string; you: string }> {
   await page.send(NEW_ROOM);
@@ -50,6 +51,16 @@ describe("the game server", () => {
 
     expect(you).toBe("player-2");
     expect(state.friends.map(({ id }) => id)).toEqual(["player-1"]);
+  });
+
+  test("calls each person by the name of their account", async () => {
+    await using ana = new TestPage(server.url);
+    await using bia = new TestPage(server.url, { cookie: signedInAs("Bia") });
+    const { room } = await openRoom(ana);
+
+    await bia.send({ ...NEW_ROOM, room });
+    await ana.until("waiting", ({ room: { seats } }) => seats[1]?.nickname === "Bia");
+    await bia.until("waiting", ({ room: { seats } }) => seats[0]?.nickname === "Ana");
   });
 
   test("tells who has a wrong code that the room does not exist", async () => {
@@ -127,6 +138,7 @@ describe("the connection is closed for", () => {
     ["starts before joining", { kind: "start" }],
     ["is ready in a way that does not exist", { kind: "ready", isReady: "yes" }],
     ["plays before joining", { kind: "play", commands: [STANDING] }],
+    ["says their own name", { ...NEW_ROOM, nickname: "Bia" }],
     ["says where the player is", { ...NEW_ROOM, x: 10, z: 10 }],
     ["asks for a place that does not exist", { ...NEW_ROOM, place: "constructor" }],
   ])("who %s", async (_, message) => {
@@ -162,8 +174,20 @@ describe("the connection is closed for", () => {
     expect(await page.closed).toBe(1013);
   });
 
+  test("who is signed out, or has the cookie of nobody", async () => {
+    await using signedOut = new TestPage(server.url, { cookie: "" });
+    await using unknown = new TestPage(server.url, { cookie: "better-auth.session_token=made.up" });
+    const plain = await fetch(new URL(MATCH_PATH, server.url), {
+      headers: { origin: "http://127.0.0.1:4180" },
+      signal: AbortSignal.timeout(2000),
+    });
+
+    expect(await Promise.all([signedOut.closed, unknown.closed])).toEqual([1006, 1006]);
+    expect(plain.status).toBe(401);
+  });
+
   test("a page of another site, or without an origin", async () => {
-    await using stranger = new TestPage(server.url, "https://example.com");
+    await using stranger = new TestPage(server.url, { origin: "https://example.com" });
     const plain = await fetch(new URL(MATCH_PATH, server.url), {
       signal: AbortSignal.timeout(2000),
     });

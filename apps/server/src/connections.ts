@@ -7,6 +7,7 @@ import {
 
 import { log } from "./log";
 import { createMessageLimit } from "./pace";
+import type { Players } from "./players";
 import type { Link, Room, Seat } from "./rooms/room";
 import type { Rooms } from "./rooms/rooms";
 
@@ -27,6 +28,8 @@ interface Joined {
 
 /** What the server knows about one connection. Who plays comes from here, never from a message. */
 export interface Visitor {
+  /** The id of the account, for the players to find. */
+  readonly player: string;
   isAllowed: () => boolean;
   joinTimer: Timer | undefined;
   link: Link | undefined;
@@ -50,7 +53,8 @@ function createLink(socket: Socket): Link {
 function join(
   rooms: Rooms,
   link: Link,
-  { room: code, ticket, place, nickname }: JoinMessage,
+  { room: code, ticket, place }: JoinMessage,
+  nickname: string,
 ): Joined | null {
   const room = code === null ? rooms.open() : rooms.find(code);
 
@@ -60,7 +64,8 @@ function join(
     return null;
   }
 
-  const seat = (ticket === null ? null : room.comeBack(ticket, link)) ?? room.enter(place, link);
+  const seat =
+    (ticket === null ? null : room.comeBack(ticket, link)) ?? room.enter({ place, nickname }, link);
 
   if (seat === null) {
     link.send({ kind: "refused", reason: "roomFull" });
@@ -73,8 +78,9 @@ function join(
   return { room, seat };
 }
 
-export function createVisitor(readClock: () => number): Visitor {
+export function createVisitor(player: string, readClock: () => number): Visitor {
   return {
+    player,
     isAllowed: createMessageLimit(MESSAGE_LIMIT, readClock),
     joinTimer: undefined,
     link: undefined,
@@ -82,23 +88,43 @@ export function createVisitor(readClock: () => number): Visitor {
   };
 }
 
+interface Parts {
+  rooms: Rooms;
+  players: Players;
+  readClock: () => number;
+}
+
 /** Does what the page asked, or tells that it is not the moment for it. */
-function obey(rooms: Rooms, visitor: Visitor, link: Link, message: PageMessage): boolean {
-  const { joined } = visitor;
+function obey(
+  { rooms, players }: Parts,
+  visitor: Visitor,
+  link: Link,
+  message: PageMessage,
+): boolean {
+  const { joined, player } = visitor;
 
   if (message.kind === "join") {
-    if (joined !== null) {
+    const nickname = players.readName(player);
+
+    if (joined !== null || nickname === null) {
       return false;
     }
 
     clearTimeout(visitor.joinTimer);
-    visitor.joined = join(rooms, link, message);
+    visitor.joined = join(rooms, link, message, nickname);
 
     return true;
   }
 
   if (joined === null) {
     return false;
+  }
+
+  // The page says only that the name changed. What it is now comes from the account.
+  if (message.kind === "rename") {
+    joined.seat.nickname = players.readName(player) ?? joined.seat.nickname;
+
+    return true;
   }
 
   // Who came back by another connection already left this one.
@@ -109,7 +135,7 @@ function obey(rooms: Rooms, visitor: Visitor, link: Link, message: PageMessage):
   return true;
 }
 
-function receive(rooms: Rooms, socket: Socket, text: string | Buffer): void {
+function receive(parts: Parts, socket: Socket, text: string | Buffer): void {
   const visitor = socket.data;
 
   if (!visitor.isAllowed()) {
@@ -121,7 +147,7 @@ function receive(rooms: Rooms, socket: Socket, text: string | Buffer): void {
   const message = typeof text === "string" ? readPageMessage(text) : null;
   const { link } = visitor;
 
-  if (message === null || link === undefined || !obey(rooms, visitor, link, message)) {
+  if (message === null || link === undefined || !obey(parts, visitor, link, message)) {
     log("message refused", { length: text.length });
     socket.close(CLOSE.notAllowed);
 
@@ -157,12 +183,9 @@ function sayGoodbye({ data: { joinTimer, joined, link } }: Socket, code: number)
 }
 
 /** What happens in each connection, for the server that opens them. */
-export function handleConnections(
-  rooms: Rooms,
-  readClock: () => number,
-): Bun.WebSocketHandler<Visitor> {
+export function handleConnections(parts: Parts): Bun.WebSocketHandler<Visitor> {
   return {
-    data: createVisitor(readClock), // only tells the type of the visitors
+    data: createVisitor("", parts.readClock), // only tells the type of the visitors
     maxPayloadLength: MAX_PAGE_MESSAGE,
     idleTimeout: SILENCE_SECONDS,
     backpressureLimit: MOST_WAITING_BYTES,
@@ -175,7 +198,7 @@ export function handleConnections(
       }, JOIN_MILLISECONDS);
     },
     message(socket, text) {
-      receive(rooms, socket, text);
+      receive(parts, socket, text);
     },
     close: sayGoodbye,
     error(error, socket) {

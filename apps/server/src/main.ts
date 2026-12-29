@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 
 import { SERVER_PORT } from "@nelcota/protocol";
 
+import { createAccountPlayers } from "./accounts/account-players";
 import { createAccountRoutes } from "./accounts/account-routes";
 import { createAccounts } from "./accounts/accounts";
 import { openDatabase } from "./accounts/database";
@@ -27,6 +28,7 @@ const server = startServer({
   port: SERVER_PORT,
   page,
   accounts: createAccountRoutes(accounts, !isPublished),
+  players: createAccountPlayers(accounts, database),
 });
 
 function stop(): void {

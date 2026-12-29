@@ -17,6 +17,7 @@ export {
   MAX_USERNAME,
   MIN_PASSWORD,
   MIN_USERNAME,
+  readPassword,
   readUsername,
 } from "./accounts";
 export {

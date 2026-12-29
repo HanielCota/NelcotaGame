@@ -31,8 +31,7 @@ const MAX_EVENTS = 1000;
 /** Somebody in the room, before the match starts. */
 export interface Person {
   readonly id: string;
-  /** Null when they did not choose one. */
-  readonly nickname: string | null;
+  readonly nickname: string;
   /** Starts the match. It is who entered first among the ones who are connected. */
   readonly isHost: boolean;
   readonly isReady: boolean;
@@ -51,8 +50,7 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<Player, "x" | "z" | "heading" | "speed" | "action" | "health"> & {
   readonly id: string;
-  /** Null when they did not choose one. */
-  readonly nickname: string | null;
+  readonly nickname: string;
   /** The connection was lost, and the place is kept for a while. */
   readonly isAway: boolean;
 };
@@ -102,7 +100,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   id,
-  nickname: v.nullable(nickname),
+  nickname,
   ...place,
   heading: amount,
   speed: amount,
@@ -154,7 +152,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
 
 const person: v.GenericSchema<unknown, Person> = v.strictObject({
   id,
-  nickname: v.nullable(nickname),
+  nickname,
   isHost: v.boolean(),
   isReady: v.boolean(),
   isAway: v.boolean(),

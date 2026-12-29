@@ -5,6 +5,7 @@ import { join } from "node:path";
 
 import { readPage } from "./page";
 import { type GameServer, startServer } from "./server";
+import { TEST_PLAYERS } from "./test-players";
 
 const SCRIPT = "play();".repeat(100);
 
@@ -21,7 +22,12 @@ beforeAll(async () => {
     Bun.write(`${folder}/index.html`, "<!doctype html><title>Campina</title>"),
     Bun.write(`${folder}/index-abc.js`, SCRIPT),
   ]);
-  server = startServer({ hostname: "127.0.0.1", port: 0, page: await readPage(folder) });
+  server = startServer({
+    hostname: "127.0.0.1",
+    port: 0,
+    players: TEST_PLAYERS,
+    page: await readPage(folder),
+  });
 });
 
 afterAll(async () => {

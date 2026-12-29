@@ -1,14 +1,22 @@
 import { MATCH_PATH, readServerMessage, type ServerMessage } from "@nelcota/protocol";
 
+import { signedInAs } from "./test-players";
+
 /** Bun lets a program say which page it comes from, but the types of the browser win over its own. */
-function openSocket(address: string, origin: string): Bun.WebSocket {
+function openSocket(address: string, headers: Record<string, string>): Bun.WebSocket {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the reason above
   const Socket = WebSocket as unknown as new (
     url: string,
     options: Bun.WebSocketOptions,
   ) => Bun.WebSocket;
 
-  return new Socket(address, { headers: { origin } });
+  return new Socket(address, { headers });
+}
+
+interface PageOptions {
+  origin?: string;
+  /** Empty for who is signed out. */
+  cookie?: string;
 }
 
 /** For the tests: a page of the game, without the game. */
@@ -17,8 +25,14 @@ export class TestPage implements AsyncDisposable {
   private readonly received: ServerMessage[] = [];
   readonly closed: Promise<number>;
 
-  constructor(server: URL, origin = "http://127.0.0.1:4180") {
-    this.socket = openSocket(new URL(MATCH_PATH, server).href.replace("http", "ws"), origin);
+  constructor(
+    server: URL,
+    { origin = "http://127.0.0.1:4180", cookie = signedInAs("Ana") }: PageOptions = {},
+  ) {
+    this.socket = openSocket(new URL(MATCH_PATH, server).href.replace("http", "ws"), {
+      origin,
+      cookie,
+    });
     this.closed = new Promise((resolve) => {
       this.socket.addEventListener("close", ({ code }) => {
         resolve(code);

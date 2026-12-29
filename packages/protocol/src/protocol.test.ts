@@ -88,18 +88,17 @@ describe("what a page sends", () => {
     expect(readPageMessage(play(1, command))).toBeNull();
   });
 
-  test("is refused with a nickname that the screen of the friends could not show", () => {
-    const rename = (nickname: unknown): string => JSON.stringify({ kind: "rename", nickname });
+  test("is refused when it tells a name, which only the account does", () => {
+    const join = { kind: "join", room: null, ticket: null, place: "ranch" };
 
-    expect(readPageMessage(rename("Ana"))).not.toBeNull();
-    expect(readPageMessage(rename(null))).not.toBeNull();
-    expect(readPageMessage(rename(" Ana"))).toBeNull();
-    expect(readPageMessage(rename("a".repeat(500)))).toBeNull();
-    expect(readPageMessage(rename("<img>"))).toBeNull();
+    expect(readPageMessage(JSON.stringify(join))).not.toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...join, nickname: "Ana" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify({ kind: "rename" }))).not.toBeNull();
+    expect(readPageMessage(JSON.stringify({ kind: "rename", nickname: "Ana" }))).toBeNull();
   });
 
   test("is refused when the code of the room could not be one", () => {
-    const join = { kind: "join", ticket: null, place: "ranch", nickname: null };
+    const join = { kind: "join", ticket: null, place: "ranch" };
 
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFGH" }))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG" }))).toBeNull();
