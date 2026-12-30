@@ -37,6 +37,12 @@ const FRIEND_METERS = 2.7;
 
 type ShowPart = (match: ShownMatch) => void;
 
+export interface Hud {
+  /** Somebody has just entered a match. */
+  start: () => void;
+  show: ShowPart;
+}
+
 /** The health, the strength of the sword of the sky, the skills and the window of who fell. */
 function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlayer) => void {
   const fallen = findPart("fallen");
@@ -59,29 +65,32 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
 }
 
 /** Who is being fought, and a bar over each wounded enemy. */
-function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
-  const pickTarget = createTargetPicker(me);
+function createFoeParts(me: string, { lens }: GameCamera): Hud {
+  const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
   const layer = findPart("foe-bars");
   const showBars = createFoeBars(layer);
 
-  return ({ events, enemies, player }) => {
-    const wounded = enemies.filter(
-      (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
-    );
+  return {
+    start: targets.start,
+    show({ events, enemies, player }) {
+      const wounded = enemies.filter(
+        (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
+      );
 
-    showTarget(pickTarget(events, enemies, player));
-    showBars(
-      wounded.map(({ id, kind, phase, health, x, z, height }) => ({
-        id,
-        share: health / fullHealthOf({ kind, phase }),
-        place: placeOnScreen(
-          lens,
-          { x, y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS, z },
-          layer,
-        ),
-      })),
-    );
+      showTarget(targets.pick(events, enemies, player));
+      showBars(
+        wounded.map(({ id, kind, phase, health, x, z, height }) => ({
+          id,
+          share: health / fullHealthOf({ kind, phase }),
+          place: placeOnScreen(
+            lens,
+            { x, y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS, z },
+            layer,
+          ),
+        })),
+      );
+    },
   };
 }
 
@@ -173,22 +182,17 @@ function createMapParts(): MapParts {
   };
 }
 
-export interface Hud {
-  /** Somebody has just entered a match. */
-  start: () => void;
-  show: ShowPart;
-}
-
 /** Everything over the game. It writes in the page only what changed. */
 export function createHud(me: string, camera: GameCamera, buttons: ControlParts["buttons"]): Hud {
   const showPlayer = createPlayerParts(buttons);
-  const showFoes = createFoeParts(me, camera);
+  const foes = createFoeParts(me, camera);
   const showFriends = createFriendParts(camera);
   const map = createMapParts();
   const guide = createGuide(me, camera);
 
   return {
     start() {
+      foes.start();
       map.start();
       guide.start();
     },
@@ -196,7 +200,7 @@ export function createHud(me: string, camera: GameCamera, buttons: ControlParts[
       const goal = findGoal(match);
 
       showPlayer(match.player);
-      showFoes(match);
+      foes.show(match);
       showFriends(match);
       map.show(match, goal);
       guide.show(match, goal);

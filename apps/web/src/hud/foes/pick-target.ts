@@ -13,27 +13,41 @@ function isInFight(foe: Foe, player: GroundPoint): boolean {
   );
 }
 
-/** The enemy that somebody is fighting: the last one they hit, until it dies or stays behind. */
-export function createTargetPicker(
-  me: string,
-): <Any extends Foe>(
-  events: readonly MatchEvent[],
-  enemies: readonly Any[],
-  player: GroundPoint,
-) => Any | null {
+export interface TargetPicker {
+  /** Forgets everybody, because the enemies of the next match have the same names. */
+  start: () => void;
+  /** The last enemy that somebody hit, until it dies or stays behind. */
+  pick: <Any extends Foe>(
+    events: readonly MatchEvent[],
+    enemies: readonly Any[],
+    player: GroundPoint,
+  ) => Any | null;
+}
+
+/** Finds the enemy that somebody is fighting. */
+export function createTargetPicker(me: string): TargetPicker {
   let held: string | null = null;
 
-  return (events, enemies, player) => {
-    for (const event of events) {
-      if (event.kind === "hit" && event.who === me && enemies.some(({ id }) => id === event.foe)) {
-        held = event.foe;
+  return {
+    start() {
+      held = null;
+    },
+    pick(events, enemies, player) {
+      for (const event of events) {
+        if (
+          event.kind === "hit" &&
+          event.who === me &&
+          enemies.some(({ id }) => id === event.foe)
+        ) {
+          held = event.foe;
+        }
       }
-    }
 
-    const target = enemies.find((enemy) => enemy.id === held && isInFight(enemy, player)) ?? null;
+      const target = enemies.find((enemy) => enemy.id === held && isInFight(enemy, player)) ?? null;
 
-    held = target?.id ?? null;
+      held = target?.id ?? null;
 
-    return target;
+      return target;
+    },
   };
 }
