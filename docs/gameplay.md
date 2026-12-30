@@ -121,6 +121,8 @@ The whole map starts dark in each match, and clears around where the person of t
 
 Esc opens the menu, before and during a match. Alone, the match stops while it is open; with friends it goes on, and the menu says so. When a skill is being aimed or a window is open, Esc only closes that. In full screen the browser keeps the Esc to leave it, and leaving it also opens the menu.
 
-In a window at least 700 pixels wide, the settings and the controls open beside the list of the menu. In a narrower one, each page takes the whole menu, and Esc goes back one page. A press outside of the menu closes it.
+In a window at least 700 pixels wide, the settings, the controls and the updates open beside the list of the menu. In a narrower one, each page takes the whole menu, and Esc goes back one page. A press outside of the menu closes it.
+
+"Atualizações", the last page of the list and the quietest, tells what changed in the game, by day and with the newest first. Nothing calls attention to it: no window opens and no number shows up. Its lines are in `apps/web/src/app/index.html`, and a change that players notice adds one there, in the words of who plays.
 
 The settings are the full screen, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.
