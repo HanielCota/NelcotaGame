@@ -1,5 +1,17 @@
 /** The numbers of every move, in seconds and meters. */
 
+/** The moments of one move, counted from its start. Infinity for the ones that never come. */
+export interface MoveTiming {
+  /** Until the body is free again. */
+  readonly seconds: number;
+  /** From here on, a skill or a roll may take its place. A skill is never lost before it did its part. */
+  readonly cutAt: number;
+  /** From here on, walking ends it. */
+  readonly restsAt: number;
+  /** From here on, the next swing or shot may start. */
+  readonly swingsAt: number;
+}
+
 export const DODGE = { seconds: 0.38, wait: 0.75 } as const;
 
 export interface Swing {

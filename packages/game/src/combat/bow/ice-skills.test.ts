@@ -14,8 +14,8 @@ import { placePlayer, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { type AimedSkill, reachOfSkill } from "../aiming/skill-reach";
 import { SKY_SWORD } from "../skills";
+import { ARROWS } from "./arrow-kinds";
 import { ICE_RAIN } from "./arrow-rain";
-import { ARROWS } from "./arrows";
 import { RAIN_SHOT, SHOTS, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
 import { FROST_LEAP, ICE_VOLLEY, SHATTER } from "./ice-skills";
 

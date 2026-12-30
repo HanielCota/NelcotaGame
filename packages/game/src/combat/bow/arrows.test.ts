@@ -5,8 +5,9 @@ import { HOUSE } from "../../map/landmarks";
 import { stepsIn } from "../../time";
 import type { Foe } from "../foe";
 import type { Strike } from "../strikes";
+import { type ArrowKind, ARROWS } from "./arrow-kinds";
 import { type ArrowRain, ICE_RAIN, landArrowRain, stepArrowRain } from "./arrow-rain";
-import { type ArrowKind, ARROWS, type FlyingArrow, shootArrow, stepArrow } from "./arrows";
+import { type FlyingArrow, shootArrow, stepArrow } from "./arrows";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
 

@@ -10,7 +10,8 @@ import { FULL_HEALTH, placePlayer, type Player } from "../../players/player";
 import { stepPlayer } from "../../players/step-player";
 import { stepsIn } from "../../time";
 import { SKY_SWORD } from "../skills";
-import { ARROWS, type FlyingArrow } from "./arrows";
+import { ARROWS } from "./arrow-kinds";
+import type { FlyingArrow } from "./arrows";
 import { SHOTS, STEADY_SHOT, WALKING_SHOT } from "./bow-skills";
 
 const HERE: GroundPoint = { x: 0, z: -38 };

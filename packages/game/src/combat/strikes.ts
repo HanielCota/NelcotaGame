@@ -2,7 +2,7 @@ import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
-import type { ArrowKind } from "./bow/arrows";
+import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";

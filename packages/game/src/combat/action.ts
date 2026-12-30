@@ -1,6 +1,6 @@
 import type { GroundPoint } from "../geometry/shapes";
 import type { Want } from "../players/command";
-import { STEP_SECONDS, stepsIn } from "../time";
+import { STEP_SECONDS, stepsIn, type Underway } from "../time";
 import { type BowAction, bowTimingOf, isBowAction } from "./bow/bow-action";
 import {
   type ComboStep,
@@ -8,16 +8,12 @@ import {
   DASH,
   DODGE,
   FINISH,
+  type MoveTiming,
   PARRY,
   SKY_SWORD,
   SWINGS,
   WHIRLWIND,
 } from "./skills";
-
-interface Underway {
-  /** Steps since it started. */
-  readonly steps: number;
-}
 
 /** What a body is doing. Only one thing at a time. */
 export type Action =
@@ -48,7 +44,7 @@ export type Action =
 export type ActiveAction = Exclude<Action, { kind: "free" }>;
 
 /** The ones that no bow is needed for. */
-type SwordAction = Exclude<Action, BowAction>;
+type SwordAction = Exclude<ActiveAction, BowAction>;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
 export type MoveKind = Exclude<ActiveAction["kind"], "fallen">;
@@ -90,125 +86,76 @@ export function isNow({ steps }: Underway, seconds: number): boolean {
   return steps === stepsIn(seconds);
 }
 
-function secondsOfSwordMove(action: Exclude<ActiveAction, BowAction>): number {
+/** Nothing takes its place before the end. */
+function commitment(seconds: number): MoveTiming {
+  return { seconds, cutAt: Infinity, restsAt: Infinity, swingsAt: Infinity };
+}
+
+/** A perfect answer has two strikes, and a common one has only the first. */
+function counterTiming(isPerfect: boolean): MoveTiming {
+  const seconds = isPerfect ? FINISH.seconds : COUNTER.seconds;
+  const answeredAt = isPerfect ? FINISH.landsAt : COUNTER.cutsAt;
+
+  return { seconds, cutAt: answeredAt, restsAt: answeredAt, swingsAt: answeredAt };
+}
+
+function swordTimingOf(action: SwordAction): MoveTiming {
   switch (action.kind) {
-    case "dodge":
-      return DODGE.seconds;
-    case "swing":
-      return SWINGS[action.combo].seconds;
-    case "whirlwind":
-      return WHIRLWIND.seconds;
-    case "dash":
-      return DASH.seconds;
-    case "skySword":
-      return SKY_SWORD.seconds;
-    case "parry":
-      return PARRY.seconds;
+    case "swing": {
+      const { seconds, restsAt } = SWINGS[action.combo];
+
+      return { seconds, cutAt: 0, restsAt, swingsAt: Infinity };
+    }
+
+    case "whirlwind": {
+      const { seconds, releasesAt, restsAt } = WHIRLWIND;
+
+      return { seconds, cutAt: releasesAt, restsAt, swingsAt: restsAt };
+    }
+
+    case "dash": {
+      const { seconds, landsAt, restsAt } = DASH;
+
+      return { seconds, cutAt: landsAt, restsAt, swingsAt: landsAt };
+    }
+
+    case "skySword": {
+      const { seconds, callsAt, restsAt } = SKY_SWORD;
+
+      return { seconds, cutAt: callsAt, restsAt, swingsAt: restsAt };
+    }
+
     case "counter":
-      return action.isPerfect ? FINISH.seconds : COUNTER.seconds;
+      return counterTiming(action.isPerfect);
+    case "dodge":
+      return commitment(DODGE.seconds);
+    case "parry":
+      return commitment(PARRY.seconds);
     case "fallen":
-      return Infinity;
+      return commitment(Infinity);
   }
+}
+
+function timingOf(action: ActiveAction): MoveTiming {
+  return isBowAction(action) ? bowTimingOf(action) : swordTimingOf(action);
 }
 
 /** Seconds from the start of an action until the body is free again. */
 export function secondsOf(action: ActiveAction): number {
-  if (isBowAction(action)) {
-    return bowTimingOf(action).seconds;
-  }
-
-  return secondsOfSwordMove(action);
+  return timingOf(action).seconds;
 }
 
-/** A perfect answer has two strikes, and a common one has only the first. */
-function hasAnswered(action: Action): boolean {
-  if (action.kind !== "counter") {
-    return false;
-  }
-
-  return isPast(action, action.isPerfect ? FINISH.landsAt : COUNTER.cutsAt);
-}
-
-function canCutSwordMove(action: SwordAction): boolean {
-  switch (action.kind) {
-    case "free":
-    case "swing":
-      return true;
-    case "whirlwind":
-      return isPast(action, WHIRLWIND.releasesAt);
-    case "dash":
-      return isPast(action, DASH.landsAt);
-    case "skySword":
-      return isPast(action, SKY_SWORD.callsAt);
-    case "counter":
-      return hasAnswered(action);
-    case "dodge":
-    case "parry":
-    case "fallen":
-      return false;
-  }
-}
-
-/** A skill is cut only after it did its part, so it is never lost. A guard is a commitment. */
+/** If a skill or a roll may take the place of the action. */
 export function canCut(action: Action): boolean {
-  if (isBowAction(action)) {
-    return isPast(action, bowTimingOf(action).cutAt);
-  }
-
-  return canCutSwordMove(action);
-}
-
-function canWalkAwayFromSwordMove(action: SwordAction): boolean {
-  switch (action.kind) {
-    case "swing":
-      return isPast(action, SWINGS[action.combo].restsAt);
-    case "whirlwind":
-      return isPast(action, WHIRLWIND.restsAt);
-    case "dash":
-      return isPast(action, DASH.restsAt);
-    case "skySword":
-      return isPast(action, SKY_SWORD.restsAt);
-    case "free":
-    case "dodge":
-    case "parry":
-    case "counter":
-    case "fallen":
-      return hasAnswered(action);
-  }
+  return action.kind === "free" || isPast(action, timingOf(action).cutAt);
 }
 
 /** If whoever wants to walk may leave the action before its end. */
 export function canWalkAway(action: Action): boolean {
-  if (isBowAction(action)) {
-    return isPast(action, bowTimingOf(action).restsAt);
-  }
-
-  return canWalkAwayFromSwordMove(action);
-}
-
-function canSwingAfterSwordMove(action: SwordAction): boolean {
-  switch (action.kind) {
-    case "free":
-      return true;
-    case "dash":
-      return isPast(action, DASH.landsAt);
-    case "swing":
-      return false;
-    case "whirlwind":
-    case "skySword":
-    case "dodge":
-    case "parry":
-    case "counter":
-    case "fallen":
-      return canWalkAway(action);
-  }
+  return action.kind !== "free" && isPast(action, timingOf(action).restsAt);
 }
 
 /** A swing waits for the one before it, and only for what a skill still has to do. */
 export function canSwing(action: Action): boolean {
-  if (isBowAction(action)) {
-    return isPast(action, bowTimingOf(action).shootsAt);
-  }
-
-  return canSwingAfterSwordMove(action);
+  return action.kind === "free" || isPast(action, timingOf(action).swingsAt);
 }

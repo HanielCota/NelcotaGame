@@ -1,5 +1,5 @@
 import type { ComboStep } from "../skills";
-import type { ArrowKind } from "./arrows";
+import type { ArrowKind } from "./arrow-kinds";
 
 /** What the ice does, in seconds and meters. The gestures of the bow are in `bow-skills.ts`. */
 
