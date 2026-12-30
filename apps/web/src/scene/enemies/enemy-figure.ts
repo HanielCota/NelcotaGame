@@ -16,7 +16,7 @@ import {
   MODELS,
   sizeOf,
 } from "./enemy-looks";
-import { createHeadwear, type Headwear } from "./headwear";
+import { createHeadwearMaker, type Headwear } from "./headwear";
 import { createIceBlockMaker, type IceBlock } from "./ice-block";
 import { type ShownEnemy, type Stance, stanceOf } from "./stance";
 
@@ -124,6 +124,12 @@ function paintBody(body: Object3D, tint: EnemyTint): MeshToonNodeMaterial[] {
   });
 }
 
+/** What goes with a body, made from the same shapes and paints for everybody. */
+interface Extras {
+  readonly ice: IceBlock;
+  readonly headwear: Headwear;
+}
+
 class Figure implements EnemyFigure {
   readonly object = new Group();
   readonly showHalo: EnemyFigure["showHalo"];
@@ -145,17 +151,17 @@ class Figure implements EnemyFigure {
   private flash = 0;
   private cold = 0;
 
-  constructor(model: Object3D, kind: EnemyKind, ice: IceBlock) {
+  constructor(model: Object3D, kind: EnemyKind, { ice, headwear }: Extras) {
     this.kind = kind;
     this.ice = ice;
+    this.headwear = headwear;
     this.scale = sizeOf(kind);
     this.body = requireBone(model, "body");
     this.arms = ARMS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
     this.legs = LEGS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
     this.paints = paintBody(model, this.tint);
 
-    this.headwear = createHeadwear(CROWN_FITS[modelOf(kind)], isBoss(kind));
-    this.body.add(this.headwear.object);
+    this.body.add(headwear.object);
     this.showHalo = createHalo(model);
 
     this.object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
@@ -284,6 +290,17 @@ export async function loadEnemyFigures(): Promise<(kind: EnemyKind) => EnemyFigu
   const scenes = { cashew: cashew.scene, greenNut: greenNut.scene };
 
   const createIceBlock = createIceBlockMaker();
+  const createHeadwear = {
+    cashew: createHeadwearMaker(CROWN_FITS.cashew),
+    greenNut: createHeadwearMaker(CROWN_FITS.greenNut),
+  };
 
-  return (kind) => new Figure(clone(scenes[modelOf(kind)]), kind, createIceBlock());
+  return (kind) => {
+    const model = modelOf(kind);
+
+    return new Figure(clone(scenes[model]), kind, {
+      ice: createIceBlock(),
+      headwear: createHeadwear[model](isBoss(kind)),
+    });
+  };
 }

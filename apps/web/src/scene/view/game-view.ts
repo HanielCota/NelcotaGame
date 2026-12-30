@@ -35,6 +35,24 @@ export interface GameView {
   onLost: () => void;
 }
 
+/** Everything, also what the lens does not see from where it starts. Gives how to undo it. */
+function showToAnyLens(scene: Scene): () => void {
+  const culled: Object3D[] = [];
+
+  scene.traverse((part) => {
+    if (part.frustumCulled) {
+      part.frustumCulled = false;
+      culled.push(part);
+    }
+  });
+
+  return () => {
+    for (const part of culled) {
+      part.frustumCulled = true;
+    }
+  };
+}
+
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
   const { objects, camera, onFrame, readQuality, readPhase, onProgress, onLost } = view;
@@ -99,10 +117,14 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
   applyQuality();
   daylight.show(readPhase());
   new ResizeObserver(fitToBox).observe(box);
+
   // Everything is still visible here, so no skill makes the game stop on its first use.
+  const hideAgain = showToAnyLens(scene);
+
   await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
     onProgress(loaded / total);
   });
+  hideAgain();
   drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
   box.append(renderer.domElement);
   await renderer.setAnimationLoop(drawFrame);

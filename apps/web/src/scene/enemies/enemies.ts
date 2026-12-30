@@ -19,6 +19,10 @@ import { createNutMaker, isThrowing, type ThrownNut } from "./thrown-nut";
 /** Farther than this from who plays, the camera never sees anybody. */
 const SEEN_METERS = 30;
 
+/** The most that are this close at once. A body takes long to paint, so none is made in the fight. */
+const MOST_CASHEWS = 17;
+const MOST_GREEN_NUTS = 6;
+
 export interface Enemies {
   object: Group;
   show: (enemies: readonly ShownEnemy[], player: GroundPoint, seconds: number) => void;
@@ -67,8 +71,8 @@ export async function createEnemies(): Promise<Enemies> {
   const create = await loadEnemyFigures();
   const object = new Group();
   const figures: Record<EnemyKind, NamedPool<EnemyFigure>> = {
-    cashew: new NamedPool(object, () => create("cashew")),
-    greenNut: new NamedPool(object, () => create("greenNut")),
+    cashew: new NamedPool(object, () => create("cashew"), MOST_CASHEWS),
+    greenNut: new NamedPool(object, () => create("greenNut"), MOST_GREEN_NUTS),
     stoneCashew: new NamedPool(object, () => create("stoneCashew")),
     mudCashew: new NamedPool(object, () => create("mudCashew")),
     goldCashew: new NamedPool(object, () => create("goldCashew")),

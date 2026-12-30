@@ -38,8 +38,6 @@ export function createIceBlockMaker(): () => IceBlock {
   return () => {
     const object = new Group().add(feet.clone(), block.clone());
 
-    object.visible = false;
-
     return {
       object,
       show({ action, actionSeconds }) {

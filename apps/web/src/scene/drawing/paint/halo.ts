@@ -75,6 +75,9 @@ function isOutline(part: Object3D): part is Mesh {
   return part instanceof Mesh && part.renderOrder === DRAW_ORDER.outline;
 }
 
+/** Many bodies wear the same shape. */
+const closedShapes = new WeakMap<BufferGeometry, BufferGeometry>();
+
 /** With one direction for each corner, a hat or a crown grows whole instead of opening at its edges. */
 function closeEdges(outline: Mesh): BufferGeometry {
   const { geometry } = outline;
@@ -84,6 +87,12 @@ function closeEdges(outline: Mesh): BufferGeometry {
     return geometry;
   }
 
+  const known = closedShapes.get(geometry);
+
+  if (known !== undefined) {
+    return known;
+  }
+
   const bare = new BufferGeometry().setIndex(geometry.index);
 
   bare.setAttribute("position", geometry.getAttribute("position"));
@@ -91,6 +100,7 @@ function closeEdges(outline: Mesh): BufferGeometry {
   const closed = mergeVertices(bare);
 
   closed.computeVertexNormals();
+  closedShapes.set(geometry, closed);
 
   return closed;
 }
