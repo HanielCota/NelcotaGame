@@ -12,13 +12,23 @@ describe("saved settings", () => {
   });
 
   test("what the person chose comes back", () => {
-    const chosen: Settings = { hasShake: false, hasNumbers: false, quality: "light" };
+    const chosen: Settings = {
+      hasShake: false,
+      hasNumbers: false,
+      hasBigCursor: true,
+      quality: "light",
+    };
 
     expect(read(JSON.stringify(chosen))).toEqual(chosen);
   });
 
   test("a wrong value does not spoil the others", () => {
-    const kept = JSON.stringify({ hasShake: "no", hasNumbers: false, quality: "ultra" });
+    const kept = JSON.stringify({
+      hasShake: "no",
+      hasNumbers: false,
+      hasBigCursor: 48,
+      quality: "ultra",
+    });
 
     expect(read(kept)).toEqual({ ...DEFAULT_SETTINGS, hasNumbers: false });
   });

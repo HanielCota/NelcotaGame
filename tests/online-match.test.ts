@@ -271,9 +271,9 @@ describe.each(NETWORKS)("a friend, on %s", (_, delay, _mostMeters) => {
   });
 });
 
-test.each(NETWORKS)("a hunter, on %s, shoots each arrow once for everybody", (_, delay) => {
+test.each(NETWORKS)("an archer, on %s, shoots each arrow once for everybody", (_, delay) => {
   const room = new Room("ABCDEFGH");
-  const ana = new RemotePage(room, delay, "ranch", "hunter");
+  const ana = new RemotePage(room, delay, "ranch", "iceArcher");
   const bia = new RemotePage(room, delay, "ranch");
   const together = (
     commandAt: (step: number) => Command,
@@ -287,22 +287,19 @@ test.each(NETWORKS)("a hunter, on %s, shoots each arrow once for everybody", (_,
   const quiet = ana.pictures.length;
 
   play(room, together(pressAt("swing", 0)), 1);
-  play(room, together(pressAt("dash", 0)), 2);
-  play(room, together(pressAt("parry", 0)), 1);
+  play(room, together(pressAt("parry", 0)), 2);
 
   const own = ana.pictures.slice(quiet).map(({ player }) => player);
   const seen = bia.pictures.flatMap(({ friends }) => friends);
   const arrowsOf = ({ pictures }: RemotePage): Set<string> =>
     new Set(pictures.flatMap(({ arrows }) => arrows.map(({ id, owner }) => `${id} ${owner}`)));
 
-  expect(own.map(({ action }) => action.kind)).toContain("leapShot");
+  expect(own.map(({ action }) => action.kind)).toContain("frostLeap");
   expect(biggestStride(own)).toBeLessThan(RUN_STRIDE * 3); // the leap itself is faster than a run
   expect(seen.map(({ action }) => action.kind)).toContain("shot");
-  expect(seen.every(({ hero }) => hero === "hunter")).toBe(true);
-  expect(own.at(-1)?.quickSteps).toBeGreaterThan(0);
-  expect(seen.at(-1)?.quickSteps).toBeGreaterThan(0);
-  expect(arrowsOf(ana).size).toBe(2);
-  expect(arrowsOf(bia).size).toBe(2);
+  expect(seen.every(({ hero }) => hero === "iceArcher")).toBe(true);
+  expect(arrowsOf(ana).size).toBe(1);
+  expect(arrowsOf(bia).size).toBe(1);
   expect(hitsOf(ana)).not.toBeEmpty();
   expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
 });
@@ -328,7 +325,7 @@ test.each(NETWORKS)("the ice of an archer, on %s, is the same for everybody", (_
   const arrowsOf = ({ pictures }: RemotePage): Set<string> =>
     new Set(pictures.flatMap(({ arrows }) => arrows.map(({ id }) => id)));
   const rainsOf = ({ pictures }: RemotePage): Set<string> =>
-    new Set(pictures.flatMap(({ arrowRains }) => arrowRains.map(({ id, kind }) => id + kind)));
+    new Set(pictures.flatMap(({ arrowRains }) => arrowRains.map(({ id }) => id)));
 
   for (const move of ["iceVolley", "arrowRain", "frostLeap"] as const) {
     expect(own).toContain(move);

@@ -1,5 +1,5 @@
 import { type Action, isNow, type MoveKind } from "./combat/action";
-import { type ArrowRain, landArrowRain, rainOf, stepArrowRain } from "./combat/bow/arrow-rain";
+import { type ArrowRain, landArrowRain, stepArrowRain } from "./combat/bow/arrow-rain";
 import {
   type Arrow,
   type FlyingArrow,
@@ -77,12 +77,7 @@ function startedMove(action: Action): MoveKind | null {
 }
 
 /** What spends the power, and the answers of a guard, do not fill it. */
-const WITHOUT_POWER: ReadonlySet<StrikeKind> = new Set([
-  "skySword",
-  "sunArrow",
-  "winterArrow",
-  "finish",
-]);
+const WITHOUT_POWER: ReadonlySet<StrikeKind> = new Set(["skySword", "winterArrow", "finish"]);
 
 function powerFrom(strike: Strike): number {
   if (WITHOUT_POWER.has(strike.kind)) {
@@ -258,10 +253,7 @@ export class Fight implements Surroundings {
     if (action.kind === "arrowRain" && isNow(action, RAIN_SHOT.releasesAt)) {
       const { x, z } = action.target;
 
-      this.arrowRains = [
-        ...this.arrowRains,
-        { id: this.nextId(), owner: id, kind: rainOf(player.hero), x, z, steps: 0 },
-      ];
+      this.arrowRains = [...this.arrowRains, { id: this.nextId(), owner: id, x, z, steps: 0 }];
     }
 
     const shot = releasedArrow(player);

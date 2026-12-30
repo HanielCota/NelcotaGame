@@ -103,11 +103,6 @@
             <span>Espadachim</span>
           </label>
           <label>
-            <input id="hero-hunter" type="radio" name="hero" />
-            <img src="../../assets/portraits/hunter.webp" width="192" height="192" alt="" />
-            <span>Caçador</span>
-          </label>
-          <label>
             <input id="hero-iceArcher" type="radio" name="hero" />
             <img src="../../assets/portraits/ice-archer.webp" width="192" height="192" alt="" />
             <span>Arqueira</span>
@@ -837,23 +832,6 @@
                 Defesa bem na hora em que ele chegar.</span
               >
             </span>
-            <span data-hero="hunter" hidden>
-              <span class="for-keys"
-                >Aperte <kbd>E</kbd> para atirar bem mais rápido por cinco segundos.</span
-              >
-              <span class="for-fingers"
-                >Toque em
-                <img
-                  class="move"
-                  data-move-icon="parry"
-                  src="../../assets/icons/swordswoman/parry.webp"
-                  width="192"
-                  height="192"
-                  alt=""
-                />
-                Tiros Rápidos para atirar bem mais rápido por cinco segundos.</span
-              >
-            </span>
             <span data-hero="iceArcher" hidden>
               <span class="for-keys"
                 >Aperte <kbd>E</kbd> para saltar para trás e congelar quem chegou perto.</span
@@ -1134,6 +1112,21 @@
                 role="switch"
                 aria-labelledby="setting-numbers-name"
                 aria-describedby="setting-numbers-text"
+              />
+            </label>
+            <label id="cursor-line" class="option">
+              <span
+                ><span id="setting-cursor-name">Cursor grande</span
+                ><span id="setting-cursor-text" class="about"
+                  >O cursor do mouse fica maior e mais fácil de achar.</span
+                ></span
+              >
+              <input
+                id="setting-cursor"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-cursor-name"
+                aria-describedby="setting-cursor-text"
               />
             </label>
           </div>

@@ -10,6 +10,7 @@ import {
 import { type BufferGeometry, Group, MathUtils, Matrix4 } from "three";
 
 import { createInstances } from "../drawing/instances";
+import { createHalo } from "../drawing/paint/halo";
 import { createOutlines } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
 import { createDangerMark, type DangerMark } from "./danger-mark";
@@ -28,6 +29,8 @@ export interface Dummies {
   show: (dummies: readonly ShownDummy[], seconds: number) => void;
   /** Swings away from where the blow comes. False when this is not the name of a dummy. */
   hit: (id: string, from: GroundPoint, damage: number) => boolean;
+  /** Draws a light line around one dummy, or around nobody. */
+  aimAt: (id: string | null) => void;
 }
 
 /** The post bends back and forth, and stops. */
@@ -67,6 +70,7 @@ function armTurnAt(seconds: number): number {
 /** One dummy, which bends with the blows. */
 class DummyDrawing {
   readonly object = new Group();
+  readonly showHalo: (isShown: boolean) => void;
   private readonly body = new Group();
   private readonly arms: Group;
   private readonly mark: DangerMark | null;
@@ -80,6 +84,7 @@ class DummyDrawing {
     this.mark = isStriker ? createDangerMark(DUMMY_STRIKE.reach) : null;
     this.body.add(createPart(createBody(kind)), this.arms);
     this.object.add(createPart(createPost()), this.body);
+    this.showHalo = createHalo(this.object);
     this.object.position.set(x, floorHeightAt({ x, z }), z);
 
     if (this.mark !== null) {
@@ -157,6 +162,11 @@ export function createDummies(): Dummies {
       drawing.hit(headingTo(from, drawing.object.position), damage);
 
       return true;
+    },
+    aimAt(aimed) {
+      for (const [id, drawing] of drawings) {
+        drawing.showHalo(id === aimed);
+      }
     },
   };
 }

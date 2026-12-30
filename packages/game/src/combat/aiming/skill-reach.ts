@@ -4,7 +4,7 @@ import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import { hasFullPower, type Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
-import { rainOf, RAINS } from "../bow/arrow-rain";
+import { ICE_RAIN } from "../bow/arrow-rain";
 import { type ArrowKind, ARROWS, arrowWay } from "../bow/arrows";
 import { RAIN_SHOT } from "../bow/bow-skills";
 import { ICE_VOLLEY } from "../bow/ice-skills";
@@ -13,7 +13,7 @@ import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { WIND, windWay } from "../whirlwind";
-import { aimPlace, aimShot, aimSkill } from "./aim";
+import { aimDash, aimPlace, aimShot, aimSkill } from "./aim";
 
 /** The skills that go to a place, which a person may want to see before using them. */
 export const AIMED_SKILLS = ["whirlwind", "dash", "skySword"] as const;
@@ -75,7 +75,7 @@ const rainWay: FindWay = (caller, command, foes) => {
     shape: "sky",
     from: target,
     to: target,
-    halfWidth: RAINS[rainOf(caller.hero)].reach,
+    halfWidth: ICE_RAIN.reach,
     core: 0,
     farthest: RAIN_SHOT.farthest,
   };
@@ -86,7 +86,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     dash: ({ x, z, heading }, command, foes) => ({
       shape: "run",
       from: { x, z },
-      to: dashEnd({ x, z }, aimSkill({ x, z, heading }, command, foes)),
+      to: dashEnd({ x, z }, aimDash({ x, z, heading }, command, foes)),
       halfWidth: DASH.halfWidth,
       core: 0,
       farthest: null,
@@ -110,12 +110,6 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
         farthest: SKY_SWORD.farthest,
       };
     },
-  },
-  hunter: {
-    dash: (caller, command, foes) => shotWay("leapArrow", caller, aimShot(caller, command, foes)),
-    whirlwind: rainWay,
-    skySword: (caller, command, foes) =>
-      shotWay("sunArrow", caller, aimSkill(caller, command, foes)),
   },
   iceArcher: {
     dash: (caller, command, foes) => ({

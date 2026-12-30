@@ -1,9 +1,9 @@
 import type { ComboStep } from "../skills";
 import type { ArrowKind } from "./arrows";
 
-/** What only the bow of ice does, in seconds and meters. The other moves borrow the gestures of the common bow. */
+/** What the ice does, in seconds and meters. The gestures of the bow are in `bow-skills.ts`. */
 
-/** The same rhythm of the common bow, and every arrow slows who it hits. */
+/** The arrow of each shot of the combo. All of them slow who they hit. */
 export const ICE_SHOTS = [
   "iceArrow",
   "iceArrow",
@@ -23,9 +23,6 @@ export const ICE_VOLLEY = {
   seconds: 1.4,
   wait: 8,
 } as const;
-
-/** The gesture is the one of the common rain. What falls freezes everybody. */
-export const ICE_RAIN_WAIT = 11;
 
 /** A jump back that leaves ice in the place that it left, for who came too close. */
 export const FROST_LEAP = {

@@ -4,8 +4,7 @@ import type { HeroKind } from "../players/hero";
 import { hasFullPower, type Player } from "../players/player";
 import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
-import { aimGuard, aimPlace, aimSkill, aimSwing, headingTowards } from "./aiming/aim";
-import { BOW_MOVES } from "./bow/bow-starts";
+import { aimDash, aimGuard, aimPlace, aimSkill, aimSwing, headingTowards } from "./aiming/aim";
 import { ICE_MOVES } from "./bow/ice-starts";
 import type { Foe } from "./foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
@@ -58,7 +57,7 @@ function startWhirlwind(player: Player, command: Command, foes: readonly Foe[]):
 function startDash(player: Player, command: Command, foes: readonly Foe[]): Player {
   return {
     ...player,
-    heading: aimSkill(player, command, foes),
+    heading: aimDash(player, command, foes),
     action: { kind: "dash", steps: 0, from: { x: player.x, z: player.z } },
     waits: { ...player.waits, dash: stepsIn(DASH.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(DASH.landsAt)),
@@ -116,7 +115,6 @@ const SWORD_MOVES: readonly Move[] = [
 
 const MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
-  hunter: BOW_MOVES,
   iceArcher: ICE_MOVES,
 };
 

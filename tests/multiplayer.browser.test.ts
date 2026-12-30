@@ -318,7 +318,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 15, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 14, over: [], outside: [] });
     }
   },
   TEST_MS,
@@ -410,28 +410,31 @@ test(
     await view.evaluate(`document.getElementById("hero-swordswoman").focus()`);
     await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...arrow });
     await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...arrow });
-    await bia.until("waiting", ({ room }) => room.seats[0]?.hero === "hunter");
+    await bia.until("waiting", ({ room }) => room.seats[0]?.hero === "iceArcher");
     await waitUntil(view, `${shot} === "Atirar"`);
-    await bia.send({ kind: "choose", hero: "hunter" });
+    await bia.send({ kind: "choose", hero: "iceArcher" });
     await bia.send({ kind: "ready", isReady: true });
     await waitUntil(view, CAN_PLAY);
     await view.evaluate(click("play"));
     await waitUntil(view, `${IS_PLAYING} && ${TAGS} === "Bia"`);
 
-    expect(await view.evaluate(PARTY)).toBe("Bia/Caçador");
+    expect(await view.evaluate(PARTY)).toBe("Bia/Arqueira");
     expect(await view.evaluate(shot)).toBe("Atirar");
     expect(await view.evaluate(`document.querySelector("#parry .name").textContent`)).toBe(
-      "Tiros Rápidos",
+      "Salto Glacial",
     );
     expect(
       await view.evaluate(
         `[...document.querySelectorAll("#step-parry > :not([hidden])")].map((part) => part.dataset.hero).join()`,
       ),
-    ).toBe("hunter");
+    ).toBe("iceArcher");
 
     await view.evaluate(click("leave-match"));
     await view.navigate(pages.url.href);
-    await waitUntil(view, `document.getElementById("hero-hunter").checked && ${shot} === "Atirar"`);
+    await waitUntil(
+      view,
+      `document.getElementById("hero-iceArcher").checked && ${shot} === "Atirar"`,
+    );
   },
   TEST_MS,
 );

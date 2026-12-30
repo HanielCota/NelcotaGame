@@ -17,11 +17,6 @@ const PUSHES: Record<StrikeKind, number> = {
   finish: 11,
   whirlwind: 0,
   skySword: 20,
-  arrow: 2,
-  strongArrow: 8,
-  leapArrow: 9,
-  sunArrow: 16,
-  arrowRain: 1,
   iceArrow: 2,
   strongIceArrow: 6,
   volleyArrow: 0.6,
@@ -31,13 +26,7 @@ const PUSHES: Record<StrikeKind, number> = {
 };
 
 /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
-const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set([
-  "swing",
-  "arrow",
-  "arrowRain",
-  "iceArrow",
-  "volleyArrow",
-]);
+const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "iceArrow", "volleyArrow"]);
 
 /** Seconds that the cold of each blow makes somebody slow. */
 const CHILL_SECONDS: Partial<Record<StrikeKind, number>> = {

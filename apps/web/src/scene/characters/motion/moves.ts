@@ -1,4 +1,4 @@
-import { type Action, FINISH, type HeroKind, QUICK_SHOTS } from "@nelcota/game";
+import { type Action, FINISH, type HeroKind } from "@nelcota/game";
 
 import type { Pose } from "../pose";
 
@@ -16,17 +16,6 @@ const SWORD_MOVES = [
   "finish",
 ] as const;
 
-const BOW_MOVES = [
-  "dodge",
-  "fall",
-  "shotRight",
-  "shotLow",
-  "shotStrong",
-  "arrowRain",
-  "leapShot",
-  "quickShots",
-] as const;
-
 const ICE_MOVES = [
   "dodge",
   "fall",
@@ -38,13 +27,11 @@ const ICE_MOVES = [
   "frostLeap",
 ] as const;
 
-export type Move =
-  (typeof SWORD_MOVES)[number] | (typeof BOW_MOVES)[number] | (typeof ICE_MOVES)[number];
+export type Move = (typeof SWORD_MOVES)[number] | (typeof ICE_MOVES)[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
 export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
-  hunter: BOW_MOVES,
   iceArcher: ICE_MOVES,
 };
 
@@ -75,10 +62,7 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
     case "swing":
       return { move: COMBO_MOVES[action.combo], seconds };
     case "shot":
-      return {
-        move: COMBO_SHOTS[action.combo],
-        seconds: action.isQuick ? seconds * QUICK_SHOTS.rate : seconds,
-      };
+      return { move: COMBO_SHOTS[action.combo], seconds };
     case "sunShot":
       return { move: "shotStrong", seconds };
     case "fallen":

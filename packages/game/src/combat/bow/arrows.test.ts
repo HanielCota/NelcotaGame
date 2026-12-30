@@ -5,7 +5,7 @@ import { HOUSE } from "../../map/landmarks";
 import { stepsIn } from "../../time";
 import type { Foe } from "../foe";
 import type { Strike } from "../strikes";
-import { type ArrowRain, landArrowRain, RAINS, stepArrowRain } from "./arrow-rain";
+import { type ArrowRain, ICE_RAIN, landArrowRain, stepArrowRain } from "./arrow-rain";
 import { type ArrowKind, ARROWS, type FlyingArrow, shootArrow, stepArrow } from "./arrows";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
@@ -44,14 +44,14 @@ function hitsOf(strikes: readonly Strike[]): string[] {
 
 describe("an arrow", () => {
   test("stops at the first one on its way, wherever they are in the list", () => {
-    expect(hitsOf(fly("arrow", HERE, [foeAt("far", 6), foeAt("near", 4)]))).toEqual(["near"]);
+    expect(hitsOf(fly("iceArrow", HERE, [foeAt("far", 6), foeAt("near", 4)]))).toEqual(["near"]);
   });
 
   test("hits who is touching the bow", () => {
-    expect(hitsOf(fly("arrow", HERE, [foeAt("near", 0.6)]))).toEqual(["near"]);
+    expect(hitsOf(fly("iceArrow", HERE, [foeAt("near", 0.6)]))).toEqual(["near"]);
   });
 
-  test.each(["strongArrow", "leapArrow", "sunArrow"] as const)(
+  test.each(["strongIceArrow", "winterArrow"] as const)(
     "of the kind %s goes through everybody, and hurts each one once",
     (kind) => {
       const strikes = fly(kind, HERE, [foeAt("far", 6), foeAt("near", 4)]);
@@ -65,48 +65,39 @@ describe("an arrow", () => {
   );
 
   test("passes beside who is out of its width", () => {
-    const { halfWidth } = ARROWS.arrow;
+    const { halfWidth } = ARROWS.iceArrow;
 
-    expect(hitsOf(fly("arrow", HERE, [foeAt("in", 4, 0.4 + halfWidth - 0.01)]))).toEqual(["in"]);
-    expect(hitsOf(fly("arrow", HERE, [foeAt("out", 4, 0.4 + halfWidth + 0.01)]))).toEqual([]);
+    expect(hitsOf(fly("iceArrow", HERE, [foeAt("in", 4, 0.4 + halfWidth - 0.01)]))).toEqual(["in"]);
+    expect(hitsOf(fly("iceArrow", HERE, [foeAt("out", 4, 0.4 + halfWidth + 0.01)]))).toEqual([]);
   });
 
   test("ends before who is too far", () => {
-    const { meters } = ARROWS.arrow;
+    const { meters } = ARROWS.iceArrow;
 
-    expect(hitsOf(fly("arrow", HERE, [foeAt("far", meters + 2)]))).toEqual([]);
+    expect(hitsOf(fly("iceArrow", HERE, [foeAt("far", meters + 2)]))).toEqual([]);
   });
 
   test("stops at a wall, and tells it without hurting who is behind", () => {
     const north = { x: HOUSE.x, z: HOUSE.z - 7 };
     const behind = { id: "behind", radius: 0.4, x: HOUSE.x, z: HOUSE.z + 2 };
-    const strikes = fly("strongArrow", north, [behind]);
+    const strikes = fly("strongIceArrow", north, [behind]);
 
     expect(hitsOf(strikes)).toEqual([]);
     expect(strikes).toHaveLength(1);
   });
 });
 
-test("the rain hurts who is under it, at a steady pace, and then ends", () => {
-  const foes = [foeAt("in", RAINS.arrowRain.reach), foeAt("out", RAINS.arrowRain.reach + 0.5)];
+test("the rain hurts who is under it once, and its ice stays for a while", () => {
+  const foes = [foeAt("in", ICE_RAIN.reach), foeAt("out", ICE_RAIN.reach + 0.5)];
   const strikes: (Strike | null)[] = [];
-  let rain: ArrowRain | null = {
-    id: "rain-1",
-    owner: "ana",
-    kind: "arrowRain",
-    ...HERE,
-    steps: 0,
-  };
-  let steps = 0;
+  let rain: ArrowRain | null = { id: "rain-1", owner: "ana", ...HERE, steps: 0 };
 
   while (rain !== null) {
     strikes.push(landArrowRain(rain, foes));
     rain = stepArrowRain(rain);
-    steps += 1;
   }
 
-  const hits = strikes.filter((strike) => strike !== null);
-
-  expect(hitsOf(hits)).toEqual(Array.from({ length: 6 }, () => "in"));
-  expect(steps).toBe(stepsIn(RAINS.arrowRain.seconds));
+  expect(hitsOf(strikes.filter((strike) => strike !== null))).toEqual(["in"]);
+  expect(strikes.findIndex((strike) => strike !== null)).toBe(stepsIn(ICE_RAIN.fallsAt));
+  expect(strikes).toHaveLength(stepsIn(ICE_RAIN.seconds));
 });

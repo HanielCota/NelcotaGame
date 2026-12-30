@@ -18,8 +18,14 @@ const SWING_HELP: Help = { meters: 3.4, angle: 1.1 };
 const SKILL_HELP: Help = { meters: 9, angle: 1.1 };
 
 /** An arrow goes far, and an exact pointer needs only a little help with who moves. */
-const SHOT_HELP: Help = { meters: ARROWS.arrow.meters, angle: 1.1 };
+const SHOT_HELP: Help = { meters: ARROWS.iceArrow.meters, angle: 1.1 };
 const POINTED_SHOT_HELP: Help = { ...SHOT_HELP, angle: 0.14 };
+
+/**
+ * From the skin of a foe, a pointer this close still points at them. They walk while the command is
+ * on its way to the server.
+ */
+const POINTED_METERS = 0.3;
 
 /** With nobody near and nothing pointed, what comes from the sky falls this far ahead. */
 const PLACE_AHEAD = 4;
@@ -66,13 +72,42 @@ function closestFoe(
     .toSorted((one, other) => gapTo(player, one) - gapTo(player, other))[0];
 }
 
+/** Who is under the pointer, when an attack that goes this far gets to them. */
+function pointedFoe(
+  player: Body,
+  foes: readonly Foe[],
+  { target }: Command,
+  { meters }: Help,
+): Foe | undefined {
+  if (target === null) {
+    return undefined;
+  }
+
+  return foes
+    .filter((foe) => gapTo(target, foe) <= POINTED_METERS && gapTo(player, foe) < meters)
+    .toSorted((one, other) => gapTo(target, one) - gapTo(target, other))[0];
+}
+
+/** Without a pointer, who walks away from a foe still attacks them when nobody is on the way. */
+function foeWithoutPointer(
+  player: Body,
+  foes: readonly Foe[],
+  command: Command,
+  help: Help,
+): Foe | undefined {
+  return (
+    closestFoe(player, foes, walkHeading(command), help) ?? closestFoe(player, foes, null, help)
+  );
+}
+
 /**
- * A swing turns by itself to who is near the wanted direction. Who points with nothing and stands
- * still has no wanted direction, and then any side will do.
+ * A swing goes to who is pointed at, or turns by itself to who is near the wanted direction. Who
+ * points with nothing and stands still has no wanted direction, and then any side will do.
  */
 export function aimSwing(player: Player, command: Command, foes: readonly Foe[]): Aim {
   const wanted = pointedHeading(player, command) ?? walkHeading(command);
-  const foe = closestFoe(player, foes, wanted, SWING_HELP);
+  const foe =
+    pointedFoe(player, foes, command, SWING_HELP) ?? closestFoe(player, foes, wanted, SWING_HELP);
 
   if (foe === undefined) {
     return { heading: wanted ?? player.heading, gap: null };
@@ -84,7 +119,6 @@ export function aimSwing(player: Player, command: Command, foes: readonly Foe[])
 /** How far the common attack of each one gets: a swing goes with its step forward. */
 const ATTACK_METERS: Record<HeroKind, number> = {
   swordswoman: SWING_HELP.meters,
-  hunter: SHOT_HELP.meters,
   iceArcher: SHOT_HELP.meters,
 };
 
@@ -93,19 +127,18 @@ export function canAttackReach(from: Pick<Player, "x" | "z" | "hero">, foe: Foe)
   return gapTo(from, foe) < ATTACK_METERS[from.hero];
 }
 
-/**
- * A shot goes to who is in the way of the pointer, or exactly to where it points. Without a pointer,
- * who walks away from a foe still shoots at them.
- */
+/** A shot goes to who is pointed at, to who is almost in the way, or exactly to the pointer. */
 export function aimShot(player: Body, command: Command, foes: readonly Foe[]): number {
   const pointed = pointedHeading(player, command);
-  const wanted = pointed ?? walkHeading(command);
-  const help = pointed === null ? SHOT_HELP : POINTED_SHOT_HELP;
   const foe =
-    closestFoe(player, foes, wanted, help) ??
-    (pointed === null ? closestFoe(player, foes, null, help) : undefined);
+    pointed === null
+      ? foeWithoutPointer(player, foes, command, SHOT_HELP)
+      : (pointedFoe(player, foes, command, POINTED_SHOT_HELP) ??
+        closestFoe(player, foes, pointed, POINTED_SHOT_HELP));
 
-  return foe === undefined ? (wanted ?? player.heading) : headingTo(player, foe);
+  return foe === undefined
+    ? (pointed ?? walkHeading(command) ?? player.heading)
+    : headingTo(player, foe);
 }
 
 /** The skills obey the pointer. Only without one they look for somebody. */
@@ -116,10 +149,22 @@ export function aimSkill(player: Body, command: Command, foes: readonly Foe[]): 
     return pointed;
   }
 
+  const foe = foeWithoutPointer(player, foes, command, SKILL_HELP);
+
+  return foe === undefined ? (walkHeading(command) ?? player.heading) : headingTo(player, foe);
+}
+
+/** A dash is also the way out of a fight, so it never turns back to who somebody walks away from. */
+export function aimDash(player: Body, command: Command, foes: readonly Foe[]): number {
   const wanted = walkHeading(command);
+
+  if (wanted === null || pointedHeading(player, command) !== null) {
+    return aimSkill(player, command, foes);
+  }
+
   const foe = closestFoe(player, foes, wanted, SKILL_HELP);
 
-  return foe === undefined ? (wanted ?? player.heading) : headingTo(player, foe);
+  return foe === undefined ? wanted : headingTo(player, foe);
 }
 
 /** A guard turns to the blow that is coming, even from behind. Without one it obeys the pointer. */
@@ -137,11 +182,10 @@ export function aimPlace(
   foes: readonly Foe[],
   farthest: number,
 ): GroundPoint {
-  const wanted = walkHeading(command);
   const place =
     command.target ??
-    closestFoe(player, foes, wanted, SKILL_HELP) ??
-    pointAhead(player, wanted ?? player.heading, PLACE_AHEAD);
+    foeWithoutPointer(player, foes, command, SKILL_HELP) ??
+    pointAhead(player, walkHeading(command) ?? player.heading, PLACE_AHEAD);
   const meters = Math.hypot(place.x - player.x, place.z - player.z);
 
   return pointAhead(player, headingTo(player, place), Math.min(meters, farthest));

@@ -1,5 +1,11 @@
-import { type ArrowKind, ARROWS, floorHeightAt, STEP_SECONDS } from "@nelcota/game";
-import { Group, InstancedMesh, Mesh, PlaneGeometry } from "three";
+import {
+  type ArrowKind,
+  ARROWS,
+  floorHeightAt,
+  type GroundPoint,
+  STEP_SECONDS,
+} from "@nelcota/game";
+import { Group, InstancedMesh, Mesh, type Object3D, PlaneGeometry } from "three";
 import {
   cos,
   float,
@@ -14,12 +20,6 @@ import {
 } from "three/tsl";
 import type { UniformNode } from "three/webgpu";
 
-import {
-  type FlyingArrow,
-  type ShownArrow,
-  STEADY_WIDTH,
-  type WoodArrowKind,
-} from "../arrows/flying-arrow";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
@@ -31,7 +31,8 @@ const FLIGHT_HEIGHT = 1.45;
 /** The light is born round, like the head of a comet. Higher is shorter. */
 const ROUND_HEAD = 4;
 
-export type IceArrowKind = Exclude<ArrowKind, WoodArrowKind>;
+/** The light of a shot of who stood still is this many times wider, so people see that it is stronger. */
+const STEADY_WIDTH = 1.8;
 
 interface IceArrowLook {
   /** How many times bigger than the shape. The camera is far. */
@@ -41,17 +42,26 @@ interface IceArrowLook {
   hasWind: boolean;
 }
 
-const LOOKS: Record<IceArrowKind, IceArrowLook> = {
+const LOOKS: Record<ArrowKind, IceArrowLook> = {
   iceArrow: { size: 1.15, tail: { meters: 3, width: 0.6 }, hasWind: false },
   strongIceArrow: { size: 1.5, tail: { meters: 4.4, width: 1 }, hasWind: false },
   volleyArrow: { size: 0.95, tail: { meters: 3.6, width: 0.52 }, hasWind: false },
   winterArrow: { size: 2.9, tail: { meters: 8.5, width: 2 }, hasWind: true },
 };
 
-export type ShownIceArrow = ShownArrow & { kind: IceArrowKind };
+/** An arrow of the match, at the moment of the picture. */
+export interface ShownArrow extends GroundPoint {
+  id: string;
+  kind: ArrowKind;
+  heading: number;
+  isSteady: boolean;
+  /** Seconds since it left the bow. */
+  seconds: number;
+}
 
-export function isIceArrow(arrow: ShownArrow): arrow is ShownIceArrow {
-  return arrow.kind in LOOKS;
+export interface FlyingArrow {
+  object: Object3D;
+  show: (arrow: ShownArrow) => void;
 }
 
 /** Cold air with torn borders: blue outside, white in the middle. */
@@ -112,7 +122,7 @@ function createWind(age: UniformNode<"float", number>): InstancedMesh {
 }
 
 /** Prepares what every arrow of ice shares. */
-export function createIceArrowMaker(): () => FlyingArrow<ShownIceArrow> {
+export function createIceArrowMaker(): () => FlyingArrow {
   const lanceShape = createLyingLance();
   // Its end is at the origin, and it goes back from there, lying down.
   const tailShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);

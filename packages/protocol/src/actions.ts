@@ -11,9 +11,7 @@ export const action = exactly<Action>()(
         "dodge",
         "whirlwind",
         "parry",
-        "leapShot",
         "sunShot",
-        "quickShots",
         "iceVolley",
         "frostLeap",
         "fallen",
@@ -32,7 +30,6 @@ export const action = exactly<Action>()(
       kind: v.literal("shot"),
       steps,
       combo: v.picklist([0, 1, 2]),
-      isQuick: v.boolean(),
     }),
     v.strictObject({
       kind: v.literal("counter"),

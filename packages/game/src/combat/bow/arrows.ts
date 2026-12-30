@@ -1,24 +1,15 @@
 import { isFrozen } from "../../enemies/enemy";
 import { type GroundPoint, pointAhead } from "../../geometry/shapes";
 import { stopsArrow } from "../../movement/solids";
-import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import { type Action, isNow } from "../action";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
-import { LEAP_SHOT, SHOTS, shotTimingOf, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
+import { SHOTS, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
 import { ICE_SHOTS, ICE_VOLLEY, SHATTER } from "./ice-skills";
 
-export type ArrowKind =
-  | "arrow"
-  | "strongArrow"
-  | "leapArrow"
-  | "sunArrow"
-  | "iceArrow"
-  | "strongIceArrow"
-  | "volleyArrow"
-  | "winterArrow";
+export type ArrowKind = "iceArrow" | "strongIceArrow" | "volleyArrow" | "winterArrow";
 
 interface ArrowLook {
   readonly metersPerSecond: number;
@@ -33,10 +24,6 @@ interface ArrowLook {
 
 /** Less damage than the swords for each second, because it comes from where nobody hits back. */
 export const ARROWS = {
-  arrow: { metersPerSecond: 26, meters: 11, halfWidth: 0.35, damage: 8, isPiercing: false },
-  strongArrow: { metersPerSecond: 30, meters: 13, halfWidth: 0.5, damage: 19, isPiercing: true },
-  leapArrow: { metersPerSecond: 28, meters: 11, halfWidth: 0.7, damage: 24, isPiercing: true },
-  sunArrow: { metersPerSecond: 24, meters: 18, halfWidth: 1.6, damage: 110, isPiercing: true },
   iceArrow: { metersPerSecond: 26, meters: 11, halfWidth: 0.35, damage: 7, isPiercing: false },
   strongIceArrow: {
     metersPerSecond: 30,
@@ -89,42 +76,26 @@ function volleyTurn(steps: number): number | null {
   return isLeaving ? Math.sin(arrow * VOLLEY_WAVE) * spread : null;
 }
 
-function releasedKind(action: Action, hero: HeroKind): ArrowKind | null {
+function releasedKind(action: Action): ArrowKind | null {
   switch (action.kind) {
-    case "shot": {
-      const { releasesAt } = shotTimingOf(action.combo, action.isQuick);
-
-      if (!isNow(action, releasesAt)) {
-        return null;
-      }
-
-      return hero === "iceArcher" ? ICE_SHOTS[action.combo] : SHOTS[action.combo].arrow;
-    }
-
-    case "leapShot":
-      return isNow(action, LEAP_SHOT.releasesAt) ? "leapArrow" : null;
-    case "sunShot": {
-      if (!isNow(action, SUN_SHOT.releasesAt)) {
-        return null;
-      }
-
-      return hero === "iceArcher" ? "winterArrow" : "sunArrow";
-    }
-
+    case "shot":
+      return isNow(action, SHOTS[action.combo].releasesAt) ? ICE_SHOTS[action.combo] : null;
+    case "sunShot":
+      return isNow(action, SUN_SHOT.releasesAt) ? "winterArrow" : null;
     default:
       return null;
   }
 }
 
 /** The arrow that leaves the string in this step, or null. */
-export function releasedArrow({ action, hero, heading }: Player): Shot | null {
+export function releasedArrow({ action, heading }: Player): Shot | null {
   if (action.kind === "iceVolley") {
     const turn = volleyTurn(action.steps);
 
     return turn === null ? null : { kind: "volleyArrow", heading: heading + turn };
   }
 
-  const kind = releasedKind(action, hero);
+  const kind = releasedKind(action);
 
   return kind === null ? null : { kind, heading };
 }

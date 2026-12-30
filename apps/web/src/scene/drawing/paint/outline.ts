@@ -20,7 +20,7 @@ export const OUTLINE_COLOR = "#3b2618";
 const THINNEST_LINE_PIXELS = 1.4;
 
 /** How many meters one pixel of the drawing covers, there where the corner is. */
-function metersPerPixel(): Node<"float"> {
+export function metersPerPixel(): Node<"float"> {
   const metersAway = modelViewMatrix.mul(vec4(positionLocal, 1)).z.negate();
   const pixelsPerMeterAtOne = cameraProjectionMatrix
     .mul(vec4(0, 1, 0, 0))
