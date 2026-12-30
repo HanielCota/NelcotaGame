@@ -1,4 +1,5 @@
 import type { Players } from "./accounts/account-players";
+import type { Friendships } from "./contacts/friendships";
 
 const COOKIE = "test-player=";
 
@@ -15,4 +16,13 @@ export const TEST_PLAYERS: Players = {
     return Promise.resolve(cookie.startsWith(COOKIE) ? cookie.slice(COOKIE.length) : null);
   },
   readName: (id) => id,
+};
+
+/** For the tests where nobody knows anybody. The ones about friends use a real database. */
+export const NO_FRIENDSHIPS: Friendships = {
+  list: () => [],
+  areFriends: () => false,
+  ask: () => ({ problem: "noAccount" }),
+  accept: () => false,
+  remove: () => undefined,
 };

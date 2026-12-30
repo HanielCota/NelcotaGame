@@ -73,7 +73,7 @@ class RemotePage {
     this.wire = new Wire(delay);
 
     const seat = room.enter(
-      { place, hero, nickname: "Ana" },
+      { place, hero, nickname: "Ana", player: "ana" },
       {
         send: (message) => {
           const text = JSON.stringify(message);

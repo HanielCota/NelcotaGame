@@ -50,7 +50,7 @@ function openPage(): FakePage {
 }
 
 function enter(room: Room, page: Link, place: keyof typeof PLACES = "ranch"): Seat {
-  const seat = room.enter({ place, hero: "swordswoman", nickname: "Ana" }, page);
+  const seat = room.enter({ place, hero: "swordswoman", nickname: "Ana", player: "ana" }, page);
 
   if (seat === null) {
     throw new Error("The room is full.");
@@ -221,7 +221,9 @@ describe("a room", () => {
     const seats = Array.from({ length: MAX_PLAYERS }, () => enter(room, openPage()));
 
     expect(new Set(seats.map(({ id }) => id)).size).toBe(MAX_PLAYERS);
-    expect(room.enter({ place: "ranch", hero: "hunter", nickname: "Ana" }, openPage())).toBeNull();
+    expect(
+      room.enter({ place: "ranch", hero: "hunter", nickname: "Ana", player: "ana" }, openPage()),
+    ).toBeNull();
   });
 });
 
@@ -358,15 +360,22 @@ describe("who loses the connection", () => {
     advance(room, stepsIn(AWAY_SECONDS));
 
     expect(lastStateOf(biaPage).friends).toMatchObject([{ id: ana.id, isAway: true }]);
-    expect(room.comeBack(crypto.randomUUID(), openPage())).toBeNull();
+    expect(room.comeBack({ ticket: crypto.randomUUID(), player: "ana" }, openPage())).toBeNull();
 
     const page = openPage();
 
-    expect(room.comeBack(ana.ticket, page)?.id).toBe(ana.id);
+    expect(room.comeBack(ana, page)?.id).toBe(ana.id);
 
     advance(room, STEPS_PER_STATE);
 
     expect(lastStateOf(page)).toMatchObject({ player: PLACES.lagoon, done: 0 });
+  });
+
+  test("does not lose the place to another account that has the ticket", () => {
+    const room = new Room("ABCDEFGH");
+    const { ticket } = enter(room, openPage());
+
+    expect(room.comeBack({ ticket, player: "somebody-else" }, openPage())).toBeNull();
   });
 
   test("closes the old connection by coming back in a new one", () => {
@@ -374,7 +383,7 @@ describe("who loses the connection", () => {
     const old = openPage();
     const ana = enter(room, old);
 
-    room.comeBack(ana.ticket, openPage());
+    room.comeBack(ana, openPage());
 
     expect(old.isClosed).toBe(true);
   });
@@ -387,7 +396,7 @@ describe("who loses the connection", () => {
     advance(room, stepsIn(AWAY_SECONDS) + 1);
 
     expect(room.isOver).toBe(true);
-    expect(room.comeBack(ana.ticket, openPage())).toBeNull();
+    expect(room.comeBack(ana, openPage())).toBeNull();
   });
 });
 

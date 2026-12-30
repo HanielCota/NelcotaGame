@@ -5,12 +5,17 @@ import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcot
 
 import { type GameServer, startServer } from "./server";
 import { TestPage } from "./test-page";
-import { signedInAs, TEST_PLAYERS } from "./test-players";
+import { NO_FRIENDSHIPS, signedInAs, TEST_PLAYERS } from "./test-players";
 
 let server: GameServer;
 
 beforeEach(() => {
-  server = startServer({ hostname: "127.0.0.1", port: 0, players: TEST_PLAYERS });
+  server = startServer({
+    hostname: "127.0.0.1",
+    port: 0,
+    friendships: NO_FRIENDSHIPS,
+    players: TEST_PLAYERS,
+  });
 });
 
 afterEach(async () => {
