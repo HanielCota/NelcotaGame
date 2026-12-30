@@ -74,6 +74,11 @@
   transition: transform 300ms ease-out;
 }
 
+/* Round, as something that rolls along the bar. */
+#loading-track :is(.ring, .ring img) {
+  border-radius: 50%;
+}
+
 #loading-track .ring {
   width: 64px;
   height: 64px;

@@ -16,6 +16,7 @@ export interface Waits {
 
 /** What everybody starts with, and never has more than. */
 export const FULL_HEALTH = 100;
+export const FULL_STAMINA = 100;
 
 /** What somebody bought before a match. */
 export interface Kit {
@@ -56,6 +57,10 @@ export interface Player extends Build {
   readonly safeSteps: number;
   /** Steps until the health starts to come back. */
   readonly breathlessSteps: number;
+  /** What the roll and the skills spend, from 0 to `FULL_STAMINA`. */
+  readonly stamina: number;
+  /** Steps until the stamina starts to come back. */
+  readonly windedSteps: number;
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
@@ -77,6 +82,8 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     health: FULL_HEALTH,
     safeSteps: 0,
     breathlessSteps: 0,
+    stamina: FULL_STAMINA,
+    windedSteps: 0,
   };
 }
 

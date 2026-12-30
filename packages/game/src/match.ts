@@ -4,9 +4,9 @@ import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
 import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
-import { isFallen } from "./players/health";
 import type { HeroKind } from "./players/hero";
 import { type Kit, NO_KIT, type Player } from "./players/player";
+import { isFallen } from "./players/vitals/health";
 import type { Tally } from "./tallies";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
@@ -63,13 +63,19 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
     },
     travel(id, place) {
       const player = requirePlayer(id);
-      const { health, breathlessSteps } = player;
+      const { health, breathlessSteps, stamina, windedSteps } = player;
 
       if (isFallen(player)) {
         return;
       }
 
-      fight.place(id, { ...fight.arrive(id, place, player), health, breathlessSteps });
+      fight.place(id, {
+        ...fight.arrive(id, place, player),
+        health,
+        breathlessSteps,
+        stamina,
+        windedSteps,
+      });
     },
     restock(id, drinks) {
       fight.restock(id, drinks);

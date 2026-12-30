@@ -125,6 +125,8 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   health: amount,
   safeSteps: steps,
   breathlessSteps: steps,
+  stamina: amount,
+  windedSteps: steps,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({

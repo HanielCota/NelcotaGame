@@ -25,7 +25,7 @@ type Look = Pick<Player, "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
-  Pick<Player, "waits" | "power" | "drinks"> & {
+  Pick<Player, "waits" | "power" | "drinks" | "stamina"> & {
     /** Seconds since the action started. */
     actionSeconds: number;
   };

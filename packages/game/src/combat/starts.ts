@@ -2,6 +2,7 @@ import { clamp } from "../geometry/blend";
 import type { Command } from "../players/command";
 import type { HeroKind } from "../players/hero";
 import { hasFullPower, type Player } from "../players/player";
+import { hasStaminaFor, spendStamina } from "../players/vitals/stamina";
 import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
 import { aimDash, aimGuard, aimPlace, aimSkill, aimSwing, headingTowards } from "./aiming/aim";
@@ -122,8 +123,9 @@ const MOVES: Record<HeroKind, readonly Move[]> = {
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */
 export function startMove(player: Player, command: Command, foes: readonly Foe[]): Player {
   const move = MOVES[player.hero].find(
-    ({ want, isReady }) => command.wants.includes(want) && isReady(player),
+    ({ want, isReady }) =>
+      command.wants.includes(want) && isReady(player) && hasStaminaFor(player, want),
   );
 
-  return move === undefined ? player : move.start(player, command, foes);
+  return move === undefined ? player : move.start(spendStamina(player, move.want), command, foes);
 }

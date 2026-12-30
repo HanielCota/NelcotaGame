@@ -13,8 +13,8 @@ import { PLACES } from "./map/places";
 import { DUMMY_SPOTS } from "./map/training-yard";
 import type { MatchEvent } from "./match-event";
 import { type Command, STANDING, type Want } from "./players/command";
-import { FALL } from "./players/health";
 import { FULL_HEALTH, placePlayer } from "./players/player";
+import { FALL } from "./players/vitals/health";
 import { stepsIn } from "./time";
 import { DUMMY_STRIKE } from "./training/dummies";
 

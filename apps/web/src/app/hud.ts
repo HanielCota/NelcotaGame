@@ -3,6 +3,7 @@ import {
   type Enemy,
   floorHeightAt,
   FULL_HEALTH,
+  FULL_STAMINA,
   fullHealthOf,
   isEnemy,
   isInReach,
@@ -51,7 +52,7 @@ export interface Hud {
   show: (match: ShownMatch, locked: Dummy | Enemy | null) => void;
 }
 
-/** The health, the strength of the sword of the sky, the skills and the window of who fell. */
+/** The health, the strength of the sword of the sky, the stamina, the skills and the window of who fell. */
 function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlayer) => void {
   const fallen = findPart("fallen");
 
@@ -61,12 +62,14 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
 
   const health = createMeter(findPart("health"));
   const power = createMeter(findPart("power"));
+  const stamina = createMeter(findPart("stamina"));
   const showSkills = createSkillBar(buttons);
   const showFallen = createFallenWindow(fallen, buttons.rise);
 
   return (player) => {
     health.show(player.health, FULL_HEALTH);
     power.show(player.power, SKY_SWORD.damageToFill);
+    stamina.show(player.stamina, FULL_STAMINA);
     showSkills(player);
     showFallen(player);
   };

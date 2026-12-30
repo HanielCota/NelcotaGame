@@ -69,6 +69,11 @@
   --rarity: var(--legendary);
 }
 
+/* The skill is ready, and who plays is out of breath for it. */
+.skill[data-tired="true"] img {
+  filter: brightness(0.55) saturate(0.35);
+}
+
 /* What is still missing is a shadow that opens like the hands of a clock. */
 .face::after {
   content: "";
@@ -149,6 +154,49 @@
   color: var(--navy);
   font: 900 1.125rem/22px var(--display);
   text-align: center;
+}
+
+/* Over the moves: who runs all the time has to read it only once. */
+#sprint {
+  position: absolute;
+  right: var(--from-right);
+  bottom: calc(var(--from-bottom) + 146px);
+  margin: 0;
+  padding: 5px 12px 5px 6px;
+  background: var(--glass);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+#sprint kbd {
+  margin-right: 4px;
+}
+
+#sprint[data-on="true"] {
+  background: var(--sun);
+  color: var(--navy);
+}
+
+@media (width <= 760px) {
+  #sprint {
+    right: auto;
+    bottom: var(--over-moves);
+    left: var(--from-left);
+  }
+
+  /* The steps take its place, and one of them teaches the same. */
+  #hud:has(#first-steps:not([hidden])) #sprint {
+    display: none;
+  }
+}
+
+/* The skills take the whole corner, and who plays the middle. */
+@media (max-height: 480px) {
+  #sprint {
+    right: auto;
+    bottom: calc(var(--from-bottom) + 76px);
+    left: var(--from-left);
+  }
 }
 
 /* A finger has no key to press. */

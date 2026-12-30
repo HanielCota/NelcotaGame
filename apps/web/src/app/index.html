@@ -1030,6 +1030,19 @@
             <div class="left"></div>
           </div>
         </div>
+        <div
+          id="stamina"
+          class="meter"
+          role="meter"
+          aria-label="Fôlego"
+          aria-valuemin="0"
+          aria-valuenow="0"
+        >
+          <div class="track">
+            <div class="lost"></div>
+            <div class="left"></div>
+          </div>
+        </div>
       </section>
       <section id="target" aria-label="Inimigo" hidden>
         <span class="ring">
@@ -1170,10 +1183,13 @@
         <div id="steps" role="status">
           <p id="step-walk">
             <span class="for-keys"
-              >Corra com <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas, segure
-              <kbd>Shift</kbd> para ir mais rápido e mire com o mouse.</span
+              >Ande com <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas, e mire com
+              o mouse.</span
             >
-            <span class="for-fingers">Segure o chão e arraste para correr.</span>
+            <span class="for-fingers">Segure o chão e arraste para andar.</span>
+          </p>
+          <p id="step-sprint" hidden>
+            Agora corra: segure <kbd>Shift</kbd> enquanto anda. Correr não gasta fôlego.
           </p>
           <p id="step-hit" hidden>
             <span class="for-keys"
@@ -1194,11 +1210,11 @@
           </p>
           <p id="step-dodge" hidden>
             <span class="for-keys"
-              >Círculo vermelho no chão é aviso de golpe. Role com <kbd>Espaço</kbd> para
-              escapar.</span
+              >Círculo vermelho no chão é aviso de golpe. Role com <kbd>Espaço</kbd> para escapar.
+              Rolar gasta o fôlego, a barra amarela.</span
             >
             <span class="for-fingers"
-              >Círculo vermelho no chão é aviso de golpe. Toque em
+              >Círculo vermelho é aviso de golpe. Toque em
               <img
                 class="move"
                 src="../../assets/icons/dodge.webp"
@@ -1206,7 +1222,7 @@
                 height="192"
                 alt=""
               />
-              Rolar para escapar.</span
+              Rolar para escapar. Gasta a barra amarela.</span
             >
           </p>
           <p id="step-parry" hidden>
@@ -1268,6 +1284,7 @@
           </p>
         </div>
       </section>
+      <p id="sprint" class="for-keys"><kbd>Shift</kbd> Correr</p>
       <section id="moves" aria-label="Golpes">
         <button id="drink" class="skill" type="button" hidden>
           <span class="face ring">
@@ -1578,14 +1595,14 @@
                 <th colspan="3" scope="rowgroup">Andar</th>
               </tr>
               <tr>
-                <th scope="row">Correr</th>
+                <th scope="row">Andar</th>
                 <td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas</td>
                 <td>Alavanca esquerda</td>
               </tr>
               <tr>
-                <th scope="row">Correr mais</th>
+                <th scope="row">Correr</th>
                 <td>Segure <kbd>Shift</kbd></td>
-                <td class="none">Não tem</td>
+                <td>Segure <kbd>LT</kbd></td>
               </tr>
               <tr>
                 <th scope="row">Mirar</th>

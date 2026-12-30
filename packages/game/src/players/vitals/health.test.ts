@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { DODGE, SKY_SWORD } from "../combat/skills";
-import { PLACES } from "../map/places";
-import { stepsIn } from "../time";
-import { type Command, STANDING } from "./command";
+import { DODGE, SKY_SWORD } from "../../combat/skills";
+import { PLACES } from "../../map/places";
+import { stepsIn } from "../../time";
+import { type Command, STANDING } from "../command";
+import { FULL_HEALTH, placePlayer, type Player } from "../player";
+import { stepPlayer } from "../step-player";
 import { canRise, FALL, hurtPlayer, isFallen, RECOVERY, SAFE_SECONDS_AFTER_BLOW } from "./health";
-import { FULL_HEALTH, placePlayer, type Player } from "./player";
-import { stepPlayer } from "./step-player";
 
 const FIELD = PLACES.crossroads;
 const HALF = FULL_HEALTH * RECOVERY.field.upToShare;

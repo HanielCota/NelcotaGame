@@ -1,6 +1,6 @@
-import { stepsIn } from "../time";
+import { stepsIn } from "../../time";
+import { FULL_HEALTH, type Player } from "../player";
 import { isFallen } from "./health";
-import { FULL_HEALTH, type Player } from "./player";
 
 /** A drink that somebody buys before the match, and that heals in the middle of the fight. */
 export const CAJUINA = {

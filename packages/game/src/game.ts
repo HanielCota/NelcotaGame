@@ -102,13 +102,21 @@ export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
 export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
-export { CAJUINA } from "./players/cajuina";
+export { CAJUINA } from "./players/vitals/cajuina";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
-export { canRise, FALL } from "./players/health";
-export { type Heart, HEART } from "./players/hearts";
+export { canRise, FALL } from "./players/vitals/health";
+export { type Heart, HEART } from "./players/vitals/hearts";
+export { hasStaminaFor, STAMINA_COSTS } from "./players/vitals/stamina";
 export { HEROES, type HeroKind } from "./players/hero";
 export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
-export { FULL_HEALTH, type Kit, NO_KIT, type Player, placePlayer } from "./players/player";
+export {
+  FULL_HEALTH,
+  FULL_STAMINA,
+  type Kit,
+  NO_KIT,
+  type Player,
+  placePlayer,
+} from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
 export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";

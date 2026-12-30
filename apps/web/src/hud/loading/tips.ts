@@ -10,6 +10,7 @@ const TIPS = [
   "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
   "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
   "A Flecha Polar dói mais em quem está congelado.",
+  "Rolar e usar habilidades gasta fôlego, a barra amarela. Bater e correr não gastam.",
   "Cada golpe que acerta enche o golpe mais forte de todos.",
 ] as const;
 

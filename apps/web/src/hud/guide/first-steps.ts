@@ -1,12 +1,13 @@
 import type { MatchEvent } from "@nelcota/game";
 
 /** What a new player learns, in this order, named after the buttons. The page has one text for each. */
-export const STEPS = ["walk", "hit", "dodge", "parry", "special", "leave"] as const;
+export const STEPS = ["walk", "sprint", "hit", "dodge", "parry", "special", "leave"] as const;
 
 export type StepName = (typeof STEPS)[number];
 
 export interface Progress {
   readonly isWalking: boolean;
+  readonly isSprinting: boolean;
   readonly isAtRanch: boolean;
   readonly events: readonly MatchEvent[];
 }
@@ -41,15 +42,22 @@ function stepOfEvent(event: MatchEvent, me: string): StepName | null {
 }
 
 /** What somebody has just shown that they know, in any order. */
-export function findLearned({ isWalking, isAtRanch, events }: Progress, me: string): StepName[] {
+export function findLearned(
+  { isWalking, isSprinting, isAtRanch, events }: Progress,
+  me: string,
+): StepName[] {
   return [
     ...(isWalking ? (["walk"] as const) : []),
+    ...(isSprinting ? (["sprint"] as const) : []),
     ...(isAtRanch ? [] : (["leave"] as const)),
     ...events.map((event) => stepOfEvent(event, me)).filter((step) => step !== null),
   ];
 }
 
 /** The first thing that is still missing. Null when nothing is. */
-export function findCurrentStep(learned: ReadonlySet<StepName>): StepName | null {
-  return STEPS.find((step) => !learned.has(step)) ?? null;
+export function findCurrentStep(
+  steps: readonly StepName[],
+  learned: ReadonlySet<StepName>,
+): StepName | null {
+  return steps.find((step) => !learned.has(step)) ?? null;
 }

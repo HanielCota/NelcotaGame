@@ -15,6 +15,9 @@ export function createFirstSteps(
   const panel = findPart("first-steps");
   const count = findPart("step-count");
   const learned = new Set<StepName>();
+  // Who plays with the fingers has only one speed.
+  const isTouch = matchMedia("(pointer: coarse)").matches;
+  const steps = STEPS.filter((step) => step !== "sprint" || !isTouch);
   let shown: StepName | null = null;
 
   function showStep(step: StepName | null): void {
@@ -29,10 +32,10 @@ export function createFirstSteps(
       findPart(`step-${name}`).hidden = name !== step;
     }
 
-    const place = STEPS.indexOf(step) + 1;
+    const place = steps.indexOf(step) + 1;
 
-    setText(count, `Primeiros passos, ${place} de ${STEPS.length}`);
-    panel.style.setProperty("--share", (place / STEPS.length).toFixed(3));
+    setText(count, `Primeiros passos, ${place} de ${steps.length}`);
+    panel.style.setProperty("--share", (place / steps.length).toFixed(3));
   }
 
   function finish(): void {
@@ -57,7 +60,7 @@ export function createFirstSteps(
       learned.add(step);
     }
 
-    const step = findCurrentStep(learned);
+    const step = findCurrentStep(steps, learned);
 
     if (step === null) {
       finish();

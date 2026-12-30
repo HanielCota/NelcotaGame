@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { hangEnemy } from "../enemies/enemy";
-import { Horde } from "../enemies/horde";
-import { Fight } from "../fight";
-import { pointAhead } from "../geometry/shapes";
-import type { MatchEvent } from "../match-event";
-import { stepsIn } from "../time";
-import { STANDING } from "./command";
+import { hangEnemy } from "../../enemies/enemy";
+import { Horde } from "../../enemies/horde";
+import { Fight } from "../../fight";
+import { pointAhead } from "../../geometry/shapes";
+import type { MatchEvent } from "../../match-event";
+import { stepsIn } from "../../time";
+import { STANDING } from "../command";
+import { FULL_HEALTH, placePlayer, type Player } from "../player";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./hearts";
-import { FULL_HEALTH, placePlayer, type Player } from "./player";
 
 const HERE = { x: 0, z: -38 };
 const READY: Heart = { id: "heart-1", ...HERE, steps: stepsIn(HEART.hopSeconds) };

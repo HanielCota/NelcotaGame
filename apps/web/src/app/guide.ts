@@ -7,6 +7,7 @@ import {
   metersBetween,
   pointAhead,
   RANCH,
+  SPRINT_METERS_PER_SECOND,
 } from "@nelcota/game";
 
 import { createFirstSteps, type Lessons } from "../hud/guide/first-steps-panel";
@@ -22,6 +23,9 @@ const ARROW_METERS = 2.3;
 
 /** Closer than this the boss is already on the screen. */
 const NEAR_METERS = 9;
+
+/** Nobody walks this fast without sprinting. A roll goes faster, and is not a run. */
+const SPRINTING = SPRINT_METERS_PER_SECOND * 0.9;
 
 export interface Guide {
   /** Somebody has just entered a match. */
@@ -65,16 +69,24 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
   const goalPanel = createGoal();
   const showWay = createWay(camera);
   const showSteps = createFirstSteps(me, lessons);
+  const hint = findPart("sprint");
 
   return {
     start: goalPanel.start,
     show({ player, events, phase, defeatedBosses }, goal) {
+      const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
       const meters = goal === null ? 0 : metersBetween(player, goal);
 
       goalPanel.show({ phase, defeatedBosses }, meters);
       showWay(player, goal);
+
+      if (hint.dataset["on"] !== String(isSprinting)) {
+        hint.dataset["on"] = String(isSprinting);
+      }
+
       showSteps({
         isWalking: player.speed > 0,
+        isSprinting,
         isAtRanch: distanceToArea(RANCH, player.x, player.z) <= 0,
         events,
       });

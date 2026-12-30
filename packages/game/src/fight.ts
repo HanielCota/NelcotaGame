@@ -16,11 +16,11 @@ import type { Phase } from "./phase";
 import { PhaseProgress } from "./phase-progress";
 import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
-import { drinkCajuina } from "./players/cajuina";
 import { type Command, STANDING } from "./players/command";
-import { canRise, hurtPlayer, isFallen } from "./players/health";
-import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/hearts";
 import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
+import { drinkCajuina } from "./players/vitals/cajuina";
+import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
+import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/vitals/hearts";
 import { Tallies, type Tally } from "./tallies";
 import {
   type Dummy,

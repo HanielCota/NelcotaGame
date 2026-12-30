@@ -23,6 +23,7 @@ afterAll(async () => {
 const COUNT = `document.getElementById("step-count").textContent`;
 const SHOWN = `[...document.querySelectorAll("#steps p:not([hidden])")].map(({ id }) => id).join()`;
 const STEPS_HIDDEN = `document.getElementById("first-steps").hidden`;
+const HINT_IS_ON = `document.getElementById("sprint").dataset.on === "true"`;
 const NEWS = `document.getElementById("news").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
 
@@ -61,6 +62,7 @@ test(
   async () => {
     await using view = await openGame("Ana");
     const walk = { code: "KeyD", key: "d" };
+    const sprint = { code: "ShiftLeft", key: "Shift" };
     const roll = { code: "Space", key: " " };
 
     await play(view);
@@ -69,18 +71,23 @@ test(
     expect(await view.evaluate(NEXT)).toMatch(/^Rainha Maturi, perto da Lagoa: \d+ m$/);
     expect(await view.evaluate(`document.getElementById("way").hidden`)).toBe(false);
     expect(await view.evaluate(`document.querySelectorAll("#bosses li").length`)).toBe(5);
-    expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 1 de 6");
+    expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 1 de 7");
     expect(await view.evaluate(SHOWN)).toBe("step-walk");
 
     await hold(view, walk);
-    await waitUntil(view, `${SHOWN} === "step-hit"`);
+    await waitUntil(view, `${SHOWN} === "step-sprint"`);
+    expect(await view.evaluate(HINT_IS_ON)).toBe(false);
+
+    await hold(view, sprint);
+    await waitUntil(view, `${SHOWN} === "step-hit" && ${HINT_IS_ON}`);
+    await release(view, sprint);
     await release(view, walk);
 
     // Out of order: it is not asked again later.
     await hold(view, roll);
     await release(view, roll);
 
-    expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 2 de 6");
+    expect(await view.evaluate(COUNT)).toBe("Primeiros passos, 3 de 7");
   },
   TEST_MS,
 );
@@ -113,6 +120,7 @@ const SIZES = [
   [600, 800, false],
   [768, 1024, false],
   [1280, 720, false],
+  [844, 390, false],
 ] as const;
 
 test(
@@ -130,7 +138,7 @@ test(
       await view.resize(width, height);
       // eslint-disable-next-line no-await-in-loop -- the reason above
       const problems = await view.evaluate(`(() => {
-        const names = ["hero", "goal", "map", "moves", "first-steps", "drink"];
+        const names = ["hero", "goal", "map", "moves", "first-steps", "drink", "sprint"];
         const steps = [...document.querySelectorAll("#steps p")];
         const found = steps.flatMap((step) => {
           steps.forEach((other) => (other.hidden = other !== step));
