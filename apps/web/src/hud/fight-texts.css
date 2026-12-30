@@ -60,6 +60,13 @@
   animation-duration: 1100ms;
 }
 
+#fight-texts .ailment {
+  text-transform: uppercase;
+  color: var(--guava-light);
+  font-size: 2.125rem;
+  animation-duration: 1300ms;
+}
+
 @keyframes rise {
   0% {
     opacity: 0;

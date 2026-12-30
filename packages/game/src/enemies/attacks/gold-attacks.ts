@@ -40,6 +40,7 @@ export const GOLD_ATTACKS = {
     seconds: 1.35,
     repeats: 1,
     motion: { kind: "leap", meters: 4.2, seconds: 0.65 },
+    ailment: "gilded",
     zones: ({ target }) => [
       land(0.65, circle(target, 2.4)),
       land(1.2, ring(target, 2.2, 5), { warns: 0.7, share: 0.8 }),

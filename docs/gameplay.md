@@ -57,6 +57,20 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 | Rainha Maturi | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                             |
 | Cajuzão       | Jumps that shake the middle, the outside and the middle again; two leaps with rings; two runs; four rays that turn around him; two circles of mines; fists in front and then behind; a hail of cashews in a spiral |
 
+## What the bosses leave on a body
+
+One special attack of each boss, and three of the Cajuzão, leave something on who they hurt. A guard, or being out of the mark, avoids both. Only one lasts at a time, and after it nobody gets another for 2.5 seconds, so no boss holds somebody until the end.
+
+| Effect     | From                                                      | Lasts | What it does                                                                                              | On the body                           |
+| ---------- | --------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Atordoada  | Both fists of the Caju de Pedra or of the Cajuzão         | 2.4 s | Walks at 45% of the pace, without the sprint. The roll and the skills still work                          | Stars over the head, and a dizzy walk |
+| Envenenada | The mud of the Caju do Brejo                              | 4 s   | Takes 2 of health every half second, and always leaves 1                                                  | Green, with bubbles                   |
+| Virou ouro | The leap of the Caju Dourado, and the rays of the Cajuzão | 1.1 s | Nobody moves, and nothing else hurts                                                                      | A statue of gold                      |
+| Enraizada  | The cage of the Rainha Maturi                             | 1.4 s | The feet stay, without the roll, the dash or the leap. The arms still fight, and a guard tears the thorns | Roots with thorns around the legs     |
+| Congelada  | The hail of the Cajuzão                                   | 1.1 s | As the gold                                                                                               | A block of ice                        |
+
+Everybody in the match sees them. Over the health, a plate takes the place of the name and says which one it is and how much is left, and the buttons of what the body cannot do get dark.
+
 A mine waits on the ground for 9 seconds. It gets ready in 0.9 seconds, and after that who comes within 1.6 meters lights it: its mark fills in 0.6 seconds, and it blows up over 2.1 meters. One that nobody touched blows up by itself. All of them go away when their owner is defeated.
 
 ## The circle of a boss

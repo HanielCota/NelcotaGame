@@ -1,3 +1,5 @@
+import type { AilmentKind } from "@nelcota/game";
+
 import type { Burst } from "./bursts";
 
 const DUST = ["#f1dfb8", "#e0c392", "#caa06e"] as const;
@@ -222,3 +224,18 @@ export const BURSTS = {
     seconds: 1.3,
   },
 } as const satisfies Record<string, Burst>;
+
+/** When something of a boss gets to somebody. */
+export const AILMENT_BURSTS: Readonly<Record<AilmentKind, Burst>> = {
+  rooted: BURSTS.thorns,
+  frozen: BURSTS.manyGlints,
+  gilded: BURSTS.coins,
+  dazed: BURSTS.rocks,
+  poisoned: BURSTS.greenJuice,
+};
+
+/** What held the whole body comes apart at its end. */
+export const ENDED_AILMENT_BURSTS: Partial<Readonly<Record<AilmentKind, Burst>>> = {
+  frozen: BURSTS.manyIceShards,
+  gilded: BURSTS.coins,
+};

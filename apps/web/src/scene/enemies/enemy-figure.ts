@@ -15,6 +15,7 @@ import { paintSkin } from "../characters/skin";
 import { Handover } from "../drawing/motion/handover";
 import { moveSpring, type Spring } from "../drawing/motion/spring";
 import { createHalo } from "../drawing/paint/halo";
+import { createIceBlockMaker, type Hold, type IceBlock } from "../ice/ice-block";
 import { requireBone } from "./body/bone";
 import { BossJoints } from "./body/boss-joints";
 import { type Course, FruitLimbs, type Limbs, SMALLEST } from "./body/limbs";
@@ -27,7 +28,6 @@ import {
   MODELS,
   sizeOf,
 } from "./enemy-looks";
-import { createIceBlockMaker, type IceBlock } from "./ice-block";
 import { type Stance, STANDING } from "./pose";
 import { type ShownEnemy, stanceOf } from "./stance";
 import { createHeadwearMaker, type Headwear } from "./wear/headwear";
@@ -87,6 +87,12 @@ function fuseOf(enemy: ShownEnemy): number {
 /** The same action twice in a row, as in three dashes, has another name each time. */
 function nameOf({ action, attacksDone }: ShownEnemy): string {
   return `${action.kind}-${attacksDone}`;
+}
+
+function holdOf({ action, actionSeconds }: ShownEnemy): Hold | null {
+  return action.kind === "frozen"
+    ? { seconds: actionSeconds, left: action.seconds - actionSeconds }
+    : null;
 }
 
 export interface EnemyFigure {
@@ -207,7 +213,7 @@ class Figure implements EnemyFigure {
     this.glow(enemy, time);
     this.headwear.burn(fuseOf(enemy), time);
     this.chill(enemy, seconds);
-    this.ice.show(enemy);
+    this.ice.show(holdOf(enemy));
   }
 
   /** The ice holds it in the middle of whatever it was doing. */

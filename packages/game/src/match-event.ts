@@ -3,6 +3,7 @@ import type { StrikeKind } from "./combat/strikes";
 import type { EnemyKind } from "./enemies/enemy";
 import type { EnemyDeed } from "./enemies/horde";
 import type { GroundPoint } from "./geometry/shapes";
+import type { AilmentKind } from "./players/vitals/ailments";
 
 /** What happened in one step, for who draws it or plays its sound. */
 export type MatchEvent =
@@ -48,6 +49,14 @@ export type MatchEvent =
       readonly isPerfect: boolean;
     })
   | (GroundPoint & { readonly kind: "hurt"; readonly who: string; readonly damage: number })
+  /** A blow of a boss left something on somebody. It comes right after that blow. */
+  | (GroundPoint & {
+      readonly kind: "afflicted";
+      readonly who: string;
+      readonly ailment: AilmentKind;
+    })
+  /** The poison took this much health. */
+  | (GroundPoint & { readonly kind: "poisoned"; readonly who: string; readonly damage: number })
   /** Somebody took a heart from the ground, and has this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
   /** Somebody drank one of theirs, and has this much more health. */

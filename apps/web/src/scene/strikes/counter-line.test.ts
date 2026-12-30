@@ -25,6 +25,8 @@ function poseAt(x: number, actionSeconds: number, kind: "counter" | "free" = "co
     speed: 0,
     action: kind === "counter" ? counter : { kind },
     actionSeconds,
+    ailment: null,
+    ailmentSeconds: 0,
   };
 }
 

@@ -2,7 +2,7 @@ import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } fr
 import * as v from "valibot";
 
 import { attackKind } from "./actions";
-import { amount, coins, exactly, id, place, point } from "./values";
+import { ailmentKind, amount, coins, exactly, id, place, point } from "./values";
 
 const MOVES = [
   "dodge",
@@ -106,7 +106,8 @@ export const matchEvent = exactly<MatchEvent>()(
       isPerfect: v.boolean(),
       ...place,
     }),
-    v.strictObject({ kind: v.literal("hurt"), who: id, damage: amount, ...place }),
+    v.strictObject({ kind: v.picklist(["hurt", "poisoned"]), who: id, damage: amount, ...place }),
+    v.strictObject({ kind: v.literal("afflicted"), who: id, ailment: ailmentKind, ...place }),
     v.strictObject({ kind: v.picklist(["healed", "drank"]), who: id, health: amount, ...place }),
     v.strictObject({ kind: v.picklist(["fell", "rose"]), who: id, ...place }),
     v.strictObject({ kind: v.literal("powerFull"), who: id }),

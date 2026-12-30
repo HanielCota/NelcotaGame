@@ -1,5 +1,6 @@
 import { headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
 import type { Player } from "../../players/player";
+import { isRooted } from "../../players/vitals/ailments";
 import { stepsIn } from "../../time";
 import { isPast } from "../action";
 import type { Foe } from "../foe";
@@ -31,6 +32,7 @@ export function deflect(player: Player, foe: Foe): Player | null {
       meters: metersBetween(player, stop),
       isPerfect,
     },
+    ailment: isRooted(player) ? null : player.ailment, // the answer tears the thorns
     waits: { ...player.waits, parry: stepsIn(PARRY.waitAfterBlow) },
     safeSteps: Math.max(player.safeSteps, stepsIn(seconds + SAFE_SECONDS_AFTER)),
     combo: { next: 2, steps: stepsIn(seconds + COMBO_SECONDS) },

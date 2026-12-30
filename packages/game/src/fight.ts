@@ -6,6 +6,7 @@ import { deflect } from "./combat/received/parry";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
+import { ATTACKS } from "./enemies/attacks/attacks";
 import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
@@ -21,6 +22,7 @@ import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
+import { afflictPlayer, type AilmentKind, poisonIn } from "./players/vitals/ailments";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/vitals/hearts";
@@ -219,19 +221,21 @@ export class Fight {
     }
 
     const foes = this.readFoes();
-    const { player, presses: left } = stepBody(
-      { player: presses.has("drink") ? this.drink(id, before) : before, presses },
-      held,
-      foes,
-    );
+    const ready = presses.has("drink") ? this.drink(id, before) : before;
+    const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
     const { action, x, z } = player;
     const started = startedMove(action);
+    const poison = poisonIn(ready);
 
     this.players.set(id, player);
     this.wishes.set(id, { ...wish, presses: left });
 
     if (started !== null) {
       this.events.push({ kind: "started", who: id, move: started, x, z });
+    }
+
+    if (poison > 0) {
+      this.events.push({ kind: "poisoned", who: id, damage: poison, x, z });
     }
 
     this.called.call(id, player);
@@ -415,6 +419,7 @@ export class Fight {
       this.strikeAll({
         foe: dummy,
         damage: DUMMY_STRIKE.damage,
+        ailment: null,
         reaches: (body) => isHitByDummy(dummy, body),
       });
     }
@@ -442,6 +447,7 @@ export class Fight {
       this.strikeAll({
         foe: enemy,
         damage: blast.damage,
+        ailment: blast.attack === null ? null : (ATTACKS[blast.attack].ailment ?? null),
         reaches: (body) => isInShape(blast.shape, body),
       });
     }
@@ -454,18 +460,18 @@ export class Fight {
   }
 
   private landBlows(): void {
-    for (const { who, foe, damage, reaches } of this.blows.take(
+    for (const { who, reaches, ...blow } of this.blows.take(
       (id) => this.wishes.get(id)?.delay ?? 0,
     )) {
       const player = this.players.get(who);
 
       if (player !== undefined && reaches(player)) {
-        this.takeBlow(who, foe, damage);
+        this.takeBlow(who, blow);
       }
     }
   }
 
-  private takeBlow(id: string, foe: Foe, damage: number): void {
+  private takeBlow(id: string, { foe, damage, ailment }: Omit<LandedBlow, "reaches">): void {
     const player = this.players.get(id);
 
     // Nobody falls behind the results of a match that is won.
@@ -498,5 +504,22 @@ export class Fight {
       this.events.push({ kind: "fell", who: id, x, z });
       this.tallies.add(id, { falls: 1 });
     }
+
+    if (ailment !== null) {
+      this.afflict(id, hurt, ailment);
+    }
+  }
+
+  private afflict(who: string, player: Player, ailment: AilmentKind): void {
+    const afflicted = afflictPlayer(player, ailment);
+
+    if (afflicted === player) {
+      return;
+    }
+
+    const { x, z } = player;
+
+    this.players.set(who, afflicted);
+    this.events.push({ kind: "afflicted", who, ailment, x, z });
   }
 }

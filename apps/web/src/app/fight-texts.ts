@@ -1,5 +1,6 @@
 import { floorHeightAt, type GroundPoint, type HeroKind, type MatchEvent } from "@nelcota/game";
 
+import { AILMENT_NAMES } from "../hud/ailment/ailment-plate";
 import { createFloatingTexts, type ScreenPoint } from "../hud/floating-texts";
 import { HERO_LOOKS } from "../hud/heroes/hero-looks";
 import type { GameCamera } from "../scene/view/camera";
@@ -15,7 +16,7 @@ type Teller = GroundPoint & { readonly hero: HeroKind };
 
 /** The page tells only what is about its own person, who may not want the numbers. */
 function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
-  const isNumber = ["hit", "hurt", "healed", "drank"].includes(event.kind);
+  const isNumber = ["hit", "hurt", "poisoned", "healed", "drank"].includes(event.kind);
 
   // Everybody of the match receives the coins, whoever gave the last blow.
   if (event.kind === "defeated") {
@@ -37,8 +38,21 @@ export function createFightTexts(
     return placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z });
   }
 
+  /** Away from the damage of the same blow, which rises from the head. */
+  function tellAilment(event: MatchEvent): void {
+    if (event.kind !== "afflicted") {
+      return;
+    }
+
+    const { x, z } = event;
+
+    texts.add(`${AILMENT_NAMES[event.ailment]}!`, "ailment", () =>
+      placeOnScreen(camera, { x, y: floorHeightAt(event), z }),
+    );
+  }
+
   function tellHealth(event: MatchEvent, here: GroundPoint): void {
-    if (event.kind === "hurt") {
+    if (event.kind === "hurt" || event.kind === "poisoned") {
       texts.add(`−${Math.round(event.damage)}`, "wound", () => overHead(event));
     }
 
@@ -62,6 +76,7 @@ export function createFightTexts(
       }
 
       tellHealth(event, here);
+      tellAilment(event);
 
       if (event.kind === "deflected") {
         texts.add(event.isPerfect ? PERFECT : DEFLECTED, "praise", () => overHead(here));
