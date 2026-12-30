@@ -174,6 +174,31 @@ test(
 );
 
 test(
+  "every choice is kept when the page closes right after them",
+  async () => {
+    await using view = await openAs(
+      { pages, game },
+      { name: "Caio", width: WIDTH, height: HEIGHT, isReady: IS_READY },
+    );
+    const isChecked = (id: string): string => `document.getElementById("${id}").checked`;
+
+    await view.evaluate(`void (
+      window.isOldPage = true,
+      ${click("setting-numbers")},
+      ${click("setting-shake")},
+      ${click("setting-cursor")},
+      location.reload()
+    )`);
+    await waitUntil(view, `window.isOldPage !== true && ${IS_READY}`);
+
+    expect(await view.evaluate(isChecked("setting-numbers"))).toBe(false);
+    expect(await view.evaluate(isChecked("setting-shake"))).toBe(false);
+    expect(await view.evaluate(isChecked("setting-cursor"))).toBe(true);
+  },
+  TEST_MS,
+);
+
+test(
   "the menu leaves the match, and before a match there is nothing to leave",
   async () => {
     await using view = await openGame();
