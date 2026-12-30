@@ -3,6 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { createMatch, floorHeightAt, PLACES } from "@nelcota/game";
 import { Vector3 } from "three";
 
+import { HERO_STORAGE_KEY } from "../hud/lobby/hero-choice";
 import { GameCamera } from "../scene/view/camera";
 import page from "./index.html";
 import { SIGNED_IN } from "./room/test-account";
@@ -44,17 +45,27 @@ function findDummyPixel(width: number, height: number): { x: number; y: number }
 
 const CURSOR = `getComputedStyle(document.getElementById("game")).cursor`;
 
-test(
-  "the sword is dark over a far dummy, bright when it gets near, and gone over a link",
-  async () => {
-    await using view = await openPage(server.url.href, {
-      width: 1280,
-      height: 720,
-      script: SIGNED_IN,
-      isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
-    });
+function cursorOfButton(id: string): string {
+  return `getComputedStyle(document.getElementById("${id}")).cursor`;
+}
 
-    await view.evaluate(`document.getElementById("play").click()`);
+async function openMatch(script = ""): Promise<Bun.WebView> {
+  const view = await openPage(server.url.href, {
+    width: 1280,
+    height: 720,
+    script: `${SIGNED_IN};${script}`,
+    isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
+  });
+
+  await view.evaluate(`document.getElementById("play").click()`);
+
+  return view;
+}
+
+test(
+  "the sword is gray over a far dummy, bright when it gets near, and gone over a link",
+  async () => {
+    await using view = await openMatch();
 
     const arrow = await view.evaluate(CURSOR);
     const mouse = findDummyPixel(1280, 720);
@@ -62,7 +73,7 @@ test(
     await view.cdp("Input.dispatchMouseEvent", { type: "mouseMoved", ...mouse });
     await waitUntil(view, `document.getElementById("game").dataset.aim === "far"`);
 
-    const dark = await view.evaluate(CURSOR);
+    const gray = await view.evaluate(CURSOR);
 
     // The mouse stays still. She walks, and the page keeps the cursor of the moment she gets near.
     await view.evaluate(`void (
@@ -80,7 +91,7 @@ test(
 
     const bright = await view.evaluate("nearCursor");
 
-    expect(new Set([arrow, dark, bright]).size).toBe(3);
+    expect(new Set([arrow, gray, bright]).size).toBe(3);
     expect(bright).toMatch(/^url\(.+\) 1 1, crosshair$/);
 
     const link = `document.querySelector("#places a").getBoundingClientRect()`;
@@ -93,6 +104,41 @@ test(
     await waitUntil(view, `document.getElementById("game").dataset.aim === "free"`);
 
     expect(await view.evaluate(CURSOR)).toBe(arrow);
+  },
+  TEST_MS,
+);
+
+test(
+  "the archer of the ice aims with an arrow, and a skill that is not ready does not light up",
+  async () => {
+    await using archer = await openMatch(
+      `localStorage.setItem("${HERO_STORAGE_KEY}", "iceArcher")`,
+    );
+
+    await archer.cdp("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      ...findDummyPixel(1280, 720),
+    });
+
+    // From the same place, a sword does not get there.
+    await waitUntil(archer, `document.getElementById("game").dataset.aim === "near"`);
+
+    const iceArrow = await archer.evaluate(
+      `getComputedStyle(document.documentElement).getPropertyValue("--ice")`,
+    );
+    const cursor = String(await archer.evaluate(CURSOR));
+
+    // The browser writes the quotes of an address only in one of them.
+    expect(cursor.replaceAll('"', "")).toBe(`${String(iceArrow).replaceAll('"', "")}, crosshair`);
+
+    // The strongest skill starts without power, and the dash starts ready.
+    await waitUntil(
+      archer,
+      `document.getElementById("sky-sword").getAttribute("aria-disabled") === "true"`,
+    );
+
+    expect(await archer.evaluate(cursorOfButton("sky-sword"))).toMatch(/^url\(.+\) 1 1, default$/);
+    expect(await archer.evaluate(cursorOfButton("dash"))).toMatch(/^url\(.+\) 1 1, pointer$/);
   },
   TEST_MS,
 );

@@ -36,6 +36,16 @@ const PIXELS_PER_PIXEL = `(() => {
   return canvas.width / canvas.clientWidth;
 })()`;
 
+/** How wide the browser finds the drawing of the cursor, in pixels. */
+const CURSOR_WIDTH = `(async () => {
+  const image = new Image();
+
+  image.src = getComputedStyle(document.getElementById("game")).cursor.split('"')[1];
+  await image.decode();
+
+  return image.naturalWidth;
+})()`;
+
 function click(id: string): string {
   return `document.getElementById("${id}").click()`;
 }
@@ -140,6 +150,12 @@ test(
 
     expect(await view.evaluate(`document.getElementById("setting-numbers").checked`)).toBe(false);
 
+    expect(await view.evaluate(CURSOR_WIDTH)).toBe(32);
+
+    await view.evaluate(click("setting-cursor"));
+
+    expect(await view.evaluate(CURSOR_WIDTH)).toBe(48);
+
     await view.evaluate(click("quality-light"));
     await waitUntil(view, `${PIXELS_PER_PIXEL} === 1`);
     await view.navigate(server.url.href);
@@ -149,6 +165,8 @@ test(
     expect(await view.evaluate(`document.getElementById("quality-light").checked`)).toBe(true);
     expect(await view.evaluate(`document.getElementById("setting-numbers").checked`)).toBe(false);
     expect(await view.evaluate(`document.getElementById("setting-shake").checked`)).toBe(true);
+    expect(await view.evaluate(`document.getElementById("setting-cursor").checked`)).toBe(true);
+    expect(await view.evaluate(CURSOR_WIDTH)).toBe(48);
   },
   TEST_MS,
 );

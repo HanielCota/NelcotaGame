@@ -39,7 +39,7 @@ const FILES_SHARE = 0.7;
 
 type FightAim = Parameters<FightView["show"]>[1];
 
-const NO_AIM: FightAim = { reach: null, foes: [] };
+const NO_AIM: FightAim = { aimed: null, reach: null, foes: [] };
 
 function findButtons(): ControlParts["buttons"] {
   return {
@@ -110,6 +110,7 @@ function createPlay(
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
   let feet = 0;
+  let foes: readonly (Dummy | Enemy)[] = [];
   let played: PlayedMatch | null = null;
 
   return (match, seconds) => {
@@ -123,22 +124,28 @@ function createPlay(
       return;
     }
 
-    const target = findTarget(controls.readAim(), box, camera, feet);
+    const target = findTarget(controls.readAim(), box.getBoundingClientRect(), camera, {
+      feet,
+      bodies: foes,
+    });
     const command = readCommand(controls, target, menu.isOpen());
     const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
     const { player, dummies, enemies, events } = shown;
-    const foes = [...dummies, ...enemies.filter(isInReach)];
 
+    foes = [...dummies, ...enemies.filter(isInReach)];
     feet = floorHeightAt(player);
-    drawMatch(shown, seconds, { reach: findReach(controls, player, command, foes), foes });
+    drawMatch(shown, seconds, {
+      aimed: showAim(player, foes, seconds),
+      reach: findReach(controls, player, command, foes),
+      foes,
+    });
     camera.isStill = !hasShake;
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
     hud.show(shown);
     showTexts(events, player, hasNumbers);
-    showAim(player, foes, seconds);
   };
 }
 

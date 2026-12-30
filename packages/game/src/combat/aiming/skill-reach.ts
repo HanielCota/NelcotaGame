@@ -13,7 +13,7 @@ import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { WIND, windWay } from "../whirlwind";
-import { aimPlace, aimShot, aimSkill } from "./aim";
+import { aimDash, aimPlace, aimShot, aimSkill } from "./aim";
 
 /** The skills that go to a place, which a person may want to see before using them. */
 export const AIMED_SKILLS = ["whirlwind", "dash", "skySword"] as const;
@@ -86,7 +86,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     dash: ({ x, z, heading }, command, foes) => ({
       shape: "run",
       from: { x, z },
-      to: dashEnd({ x, z }, aimSkill({ x, z, heading }, command, foes)),
+      to: dashEnd({ x, z }, aimDash({ x, z, heading }, command, foes)),
       halfWidth: DASH.halfWidth,
       core: 0,
       farthest: null,

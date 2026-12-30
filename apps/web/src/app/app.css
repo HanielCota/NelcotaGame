@@ -28,55 +28,87 @@ body {
 }
 
 /*
- * The tip of the blade is always at the same point, which is where the click happens. The drawings
- * have 32px, because browsers drop a bigger cursor near the edge of the window. Who asks the system
- * for more contrast keeps the cursor chosen there.
+ * The tip of the blade is always at the same point, which is where the click happens. The usual
+ * drawings have 32px, because browsers drop a bigger cursor near the edge of the window. The big ones
+ * are for who chose them in the menu.
  */
+:root {
+  --arrow: url("../../assets/cursors/usual/page/arrow.svg") 1 1;
+  --arrow-press: url("../../assets/cursors/usual/page/arrow-press.svg") 1 1;
+  --arrow-lit: url("../../assets/cursors/usual/page/arrow-lit.svg") 1 1;
+  --arrow-lit-press: url("../../assets/cursors/usual/page/arrow-lit-press.svg") 1 1;
+  --arrow-off: url("../../assets/cursors/usual/page/arrow-off.svg") 1 1;
+  --sword: url("../../assets/cursors/usual/aim/sword.svg") 1 1;
+  --sword-far: url("../../assets/cursors/usual/aim/sword-far.svg") 1 1;
+  --sword-strike: url("../../assets/cursors/usual/aim/sword-strike.svg") 1 1;
+  --ice: url("../../assets/cursors/usual/aim/ice.svg") 1 1;
+  --ice-far: url("../../assets/cursors/usual/aim/ice-far.svg") 1 1;
+  --ice-strike: url("../../assets/cursors/usual/aim/ice-strike.svg") 1 1;
+}
+
+:root[data-cursor="big"] {
+  --arrow: url("../../assets/cursors/big/page/arrow.svg") 2 2;
+  --arrow-press: url("../../assets/cursors/big/page/arrow-press.svg") 2 2;
+  --arrow-lit: url("../../assets/cursors/big/page/arrow-lit.svg") 2 2;
+  --arrow-lit-press: url("../../assets/cursors/big/page/arrow-lit-press.svg") 2 2;
+  --arrow-off: url("../../assets/cursors/big/page/arrow-off.svg") 2 2;
+  --sword: url("../../assets/cursors/big/aim/sword.svg") 2 2;
+  --sword-far: url("../../assets/cursors/big/aim/sword-far.svg") 2 2;
+  --sword-strike: url("../../assets/cursors/big/aim/sword-strike.svg") 2 2;
+  --ice: url("../../assets/cursors/big/aim/ice.svg") 2 2;
+  --ice-far: url("../../assets/cursors/big/aim/ice-far.svg") 2 2;
+  --ice-strike: url("../../assets/cursors/big/aim/ice-strike.svg") 2 2;
+}
+
+/* Who asks the system for more contrast keeps the cursor chosen there. */
 @media (forced-colors: none) and (not (prefers-contrast: more)) {
   body {
-    cursor:
-      url("../../assets/cursors/arrow.svg") 1 1,
-      default;
+    cursor: var(--arrow), default;
   }
 
   body:active {
-    cursor:
-      url("../../assets/cursors/arrow-press.svg") 1 1,
-      default;
+    cursor: var(--arrow-press), default;
   }
 
   a,
   button,
   #menu :is(label, input) {
-    cursor:
-      url("../../assets/cursors/arrow-lit.svg") 1 1,
-      pointer;
+    cursor: var(--arrow-lit), pointer;
   }
 
   a:active,
   button:active,
   #menu :is(label, input):active {
-    cursor:
-      url("../../assets/cursors/arrow-lit-press.svg") 1 1,
-      pointer;
+    cursor: var(--arrow-lit-press), pointer;
+  }
+
+  /* What does not answer now, such as a skill that is still coming back. */
+  button:is(:disabled, [aria-disabled="true"]) {
+    cursor: var(--arrow-off), default;
+  }
+
+  #game {
+    --near: var(--sword);
+    --far: var(--sword-far);
+    --strike: var(--sword-strike);
+  }
+
+  #game[data-hero="iceArcher"] {
+    --near: var(--ice);
+    --far: var(--ice-far);
+    --strike: var(--ice-strike);
   }
 
   #game[data-aim="far"] {
-    cursor:
-      url("../../assets/cursors/sword-far.svg") 1 1,
-      default;
+    cursor: var(--far), default;
   }
 
   #game[data-aim="near"] {
-    cursor:
-      url("../../assets/cursors/sword.svg") 1 1,
-      crosshair;
+    cursor: var(--near), crosshair;
   }
 
   #game[data-aim="near"]:active {
-    cursor:
-      url("../../assets/cursors/sword-strike.svg") 1 1,
-      crosshair;
+    cursor: var(--strike), crosshair;
   }
 }
 

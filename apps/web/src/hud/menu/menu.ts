@@ -144,6 +144,11 @@ function closeFromOutside(dialog: HTMLDialogElement): void {
   });
 }
 
+/** The styles of the page choose the drawings of the cursor from this. */
+function showCursor({ hasBigCursor }: Settings): void {
+  document.documentElement.dataset["cursor"] = hasBigCursor ? "big" : "usual";
+}
+
 /** The menu of the Esc key. It tells nothing about the match, only asks to leave it. */
 export function createMenu(onLeave: () => void): Menu {
   const dialog = findDialog();
@@ -152,6 +157,7 @@ export function createMenu(onLeave: () => void): Menu {
   const showHome = createPages(dialog);
   let settings = loadSettings();
 
+  showCursor(settings);
   closeFromOutside(dialog);
 
   for (const way of [close, findPart("menu-cross")]) {
@@ -168,6 +174,7 @@ export function createMenu(onLeave: () => void): Menu {
   connectSettings(settings, (chosen) => {
     settings = chosen;
     saveSettings(chosen);
+    showCursor(chosen);
   });
 
   return {

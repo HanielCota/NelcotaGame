@@ -14,6 +14,7 @@ import { Group } from "three";
 import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People, type ShownPerson } from "./characters/people";
 import type { Pose } from "./characters/pose";
+import { colorHalos } from "./drawing/paint/halo";
 import { Pool } from "./drawing/pool";
 import { BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
@@ -48,8 +49,16 @@ export interface ShownFight {
   events: readonly MatchEvent[];
 }
 
-/** What a skill would touch, while the person still aims it. */
+/** Who is under the mouse. */
+export interface Aimed {
+  id: string;
+  /** If the common attack gets to them from here. */
+  isInReach: boolean;
+}
+
+/** Who the person points at, and what a skill would touch while they still aim it. */
 interface Aiming {
+  aimed: Aimed | null;
   reach: SkillReach | null;
   foes: readonly Standing[];
 }
@@ -186,6 +195,17 @@ class Reactions {
 
     this.watch(fight.whirlwinds, fight.fallingSwords);
     this.ice.show(fight.arrows, enemies, seconds);
+  }
+
+  aimAt(aimed: Aimed | null): void {
+    const id = aimed?.id ?? null;
+
+    this.dummies.aimAt(id);
+    this.enemies.aimAt(id);
+
+    if (aimed !== null) {
+      colorHalos(aimed.isInReach);
+    }
   }
 
   private react(event: MatchEvent, foes: readonly (ShownDummy | ShownEnemy)[]): void {
@@ -377,8 +397,9 @@ function createFightView(
 
   return {
     object,
-    show(fight, { reach, foes }, seconds) {
+    show(fight, { aimed, reach, foes }, seconds) {
       reactions.show(fight, seconds);
+      reactions.aimAt(aimed);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
         fight.player,

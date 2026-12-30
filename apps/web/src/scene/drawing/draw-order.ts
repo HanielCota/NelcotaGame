@@ -7,6 +7,9 @@ export const DRAW_ORDER = {
   water: -4,
   ground: -3,
   outline: -1,
+  /** Where a body is, so the light line that comes next stays out of it. */
+  mask: 0.4,
+  halo: 0.5,
   hidden: 1,
   smoke: 2,
   mark: 2.1,
