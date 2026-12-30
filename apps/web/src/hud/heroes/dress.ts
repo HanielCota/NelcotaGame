@@ -1,7 +1,8 @@
-import type { HeroKind } from "@nelcota/game";
+import type { HeroKind, OutfitName } from "@nelcota/game";
 
 import { findPart, setText } from "../page";
 import { HERO_LOOKS, type HeroMove } from "./hero-looks";
+import { artOf } from "./outfit-looks";
 
 const MOVES: readonly HeroMove[] = ["swing", "whirlwind", "dash", "parry", "skySword"];
 
@@ -31,22 +32,29 @@ function showTexts(parts: Iterable<HTMLElement>, text: string): void {
  * `data-move-about` and `data-move-icon` say which move a part is about, and `data-hero` keeps a
  * part for one hero.
  */
-export function createDress(): (hero: HeroKind) => void {
+export function createDress(): (hero: HeroKind, outfit: OutfitName | null) => void {
   const power = findPart("power");
   let worn: HeroKind | null = null;
+  let drawn = "";
 
-  return (hero) => {
+  return (hero, outfit) => {
+    const art = artOf(hero, outfit);
+
+    if (art !== drawn) {
+      drawn = art;
+      showPictures(findAll("data-hero-art"), art);
+    }
+
     if (hero === worn) {
       return;
     }
 
     worn = hero;
 
-    const { role, about, portrait, art, color, moves } = HERO_LOOKS[hero];
+    const { role, about, portrait, color, moves } = HERO_LOOKS[hero];
 
     document.documentElement.style.setProperty("--hero", color);
     showPictures(findAll("data-hero-face"), portrait);
-    showPictures(findAll("data-hero-art"), art);
     showTexts(findAll("data-hero-role"), role);
     showTexts(findAll("data-hero-about"), about);
     power.ariaLabel = `Força da ${moves.skySword.name}`;

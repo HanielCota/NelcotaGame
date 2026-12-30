@@ -129,6 +129,7 @@ export class Reactions {
         this.people.find(event.who)?.flinch();
         break;
       case "healed":
+      case "drank":
         this.throw(BURSTS.cure, event, 0.9);
         break;
       case "fell":

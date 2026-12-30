@@ -1,0 +1,391 @@
+/* The stall: the chosen thing up close at the left, and everything that is for sale at the right. */
+
+#counter {
+  position: absolute;
+  inset: calc(40 * var(--u)) max(var(--side), env(safe-area-inset-right))
+    max(calc(48 * var(--u)), env(safe-area-inset-bottom))
+    max(var(--side), env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 764fr) minmax(0, 1028fr);
+  gap: calc(16 * var(--u));
+}
+
+#offer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+/* A flat color with one plane of light, as in the pictures of the game. */
+:is(#offer, #goods) .picture {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, var(--good) 58%, rgb(0 0 0 / 12%) 58.2%) var(--good);
+}
+
+#offer .picture img {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  width: auto;
+  height: 138%;
+  translate: -50%;
+}
+
+#offer[data-good="cajuina"] .picture img {
+  top: 10%;
+  height: 80%;
+}
+
+#offer .words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px calc(28 * var(--u));
+  align-items: center;
+  padding: calc(26 * var(--u)) calc(30 * var(--u));
+  background: var(--ink);
+}
+
+#offer h2 {
+  margin: 0;
+  font-size: max(1.75rem, calc(72 * var(--u)));
+  line-height: 0.92;
+}
+
+#offer-about {
+  margin: calc(10 * var(--u)) 0 0;
+  color: var(--soft);
+  font-size: max(1rem, calc(22 * var(--u)));
+  line-height: 1.35;
+}
+
+#buy {
+  gap: calc(24 * var(--u));
+  min-width: calc(250 * var(--u));
+  min-height: max(52px, calc(100 * var(--u)));
+  font-size: max(1.625rem, calc(50 * var(--u)));
+}
+
+#buy-price {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8em;
+}
+
+:is(#buy-price, #goods .state[data-coins])::before {
+  content: "";
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  background: url("../../../assets/icons/coin.svg") center / contain no-repeat;
+}
+
+#offer .said {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 6px;
+  font-size: max(1rem, calc(22 * var(--u)));
+}
+
+#offer .said p {
+  margin: 0;
+}
+
+/* An empty one would still take its gap. */
+#offer .said p:empty {
+  display: none;
+}
+
+#goods {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#goods :is(legend, input) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#goods label {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+  background: var(--ink);
+}
+
+#goods .picture img {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: auto;
+  height: 150%;
+  translate: -50%;
+}
+
+#goods .name {
+  padding: calc(16 * var(--u)) calc(16 * var(--u)) 0;
+  font: 700 max(1.125rem, calc(32 * var(--u))) / 1 var(--display);
+  text-transform: uppercase;
+}
+
+/* The big picture already says it. */
+#goods .about {
+  display: none;
+}
+
+#goods .state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+  color: var(--soft);
+  font: 700 max(1.125rem, calc(30 * var(--u))) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+#goods .state[data-coins] {
+  color: inherit;
+}
+
+/* The drink is wide, because it has something to explain. */
+#goods label:has([value="cajuina"]) {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: calc(196 * var(--u)) minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  height: calc(210 * var(--u));
+}
+
+#goods label:has([value="cajuina"]) .picture {
+  grid-row: 1 / -1;
+}
+
+#goods label:has([value="cajuina"]) .picture img {
+  top: 8%;
+  height: 84%;
+}
+
+#goods label:has([value="cajuina"]) .name {
+  padding: calc(28 * var(--u)) calc(28 * var(--u)) 0;
+  font-size: max(1.25rem, calc(42 * var(--u)));
+}
+
+#goods label:has([value="cajuina"]) .about {
+  display: block;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  padding: calc(12 * var(--u)) calc(28 * var(--u));
+  color: var(--soft);
+  font-size: max(0.9375rem, calc(22 * var(--u)));
+  line-height: 1.35;
+}
+
+#goods label:has([value="cajuina"]) .state {
+  grid-column: 3;
+  grid-row: 1;
+  padding: calc(28 * var(--u)) calc(28 * var(--u)) 0;
+}
+
+#goods label:has(:checked) {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+#goods :checked ~ :is(.about, .state) {
+  color: inherit;
+}
+
+#goods label:has(:focus-visible) {
+  z-index: 1;
+  outline: 4px solid var(--sun);
+}
+
+#goods input:focus-visible {
+  outline: none !important; /* the whole card shows it */
+}
+
+@media (hover: hover) {
+  #goods label:not(:has(:checked)):hover {
+    background: var(--ink-2);
+  }
+}
+
+/* Upright: the picture, what is for sale, and what to do close to the thumb. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #counter {
+    inset: 0;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  #offer {
+    display: contents;
+  }
+
+  #offer .picture img {
+    height: max(150%, 380px);
+  }
+
+  #offer[data-good="cajuina"] .picture img {
+    top: 6%;
+    height: 88%;
+  }
+
+  #offer .words {
+    grid-row: 3;
+    gap: 4px 14px;
+    padding: 12px var(--side) max(14px, env(safe-area-inset-bottom));
+    background: var(--ink-2);
+  }
+
+  /* The words under the name take the whole line, under the button too. */
+  #offer .words > :first-child {
+    display: contents;
+  }
+
+  #offer h2 {
+    font-size: 2rem;
+  }
+
+  #offer-about {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #offer-about {
+    margin-top: 4px;
+  }
+
+  #goods {
+    grid-row: 2;
+    grid-template-rows: auto auto;
+    gap: 4px;
+    padding: 4px;
+    background: var(--ink-2);
+  }
+
+  #goods .picture {
+    height: clamp(64px, 13vh, 130px);
+  }
+
+  #goods .name {
+    padding: 8px 6px 0;
+    font-size: 1rem;
+  }
+
+  #goods .state {
+    gap: 5px;
+    align-self: end;
+    padding: 5px 6px 8px;
+    font-size: 1rem;
+  }
+
+  #goods label {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  #goods label:has([value="cajuina"]) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    align-items: center;
+    height: 52px;
+  }
+
+  #goods label:has([value="cajuina"]) .picture {
+    height: 100%;
+  }
+
+  #goods label:has([value="cajuina"]) .about {
+    display: none;
+  }
+
+  #goods label:has([value="cajuina"]) :is(.name, .state) {
+    align-self: center;
+    padding: 0 12px;
+    font-size: 1.25rem;
+  }
+}
+
+/* Sideways: what is for sale at the left, and the chosen one at the right. */
+@media (max-height: 480px) {
+  #counter {
+    inset: 0;
+    grid-template-columns: min(50vw, 460px) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  #offer {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #offer .words {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 14px;
+  }
+
+  #offer h2 {
+    font-size: 1.75rem;
+  }
+
+  #offer-about {
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+
+  #buy {
+    min-height: 48px;
+  }
+
+  #goods {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 4px;
+    padding: 4px 4px max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    background: var(--ink-2);
+  }
+
+  #goods .name {
+    padding: 6px 6px 0;
+    font-size: 1rem;
+  }
+
+  #goods .state {
+    gap: 5px;
+    padding: 4px 6px 6px;
+    font-size: 1rem;
+  }
+
+  #goods label:has([value="cajuina"]) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    height: 48px;
+  }
+
+  #goods label:has([value="cajuina"]) .picture {
+    height: 100%;
+  }
+
+  #goods label:has([value="cajuina"]) .about {
+    display: none;
+  }
+
+  #goods label:has([value="cajuina"]) :is(.name, .state) {
+    padding: 0 10px;
+    font-size: 1.125rem;
+  }
+}

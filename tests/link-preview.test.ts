@@ -7,6 +7,7 @@ import { readPage } from "../apps/server/src/page";
 import { type GameServer, startServer } from "../apps/server/src/server";
 import {
   NO_FRIENDSHIPS,
+  NO_SHOP,
   NO_UPGRADES,
   NO_WALLETS,
   TEST_PLAYERS,
@@ -93,6 +94,7 @@ beforeAll(async () => {
     players: TEST_PLAYERS,
     wallets: NO_WALLETS,
     upgrades: NO_UPGRADES,
+    shop: NO_SHOP,
     page: await readPage(folder),
   });
 }, TIMEOUT_MS);

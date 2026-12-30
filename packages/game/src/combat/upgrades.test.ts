@@ -8,7 +8,7 @@ import { createMatch } from "../match";
 import type { MatchEvent } from "../match-event";
 import { STANDING, type Want } from "../players/command";
 import { HEROES, type HeroKind } from "../players/hero";
-import { type Build, placePlayer } from "../players/player";
+import { type Build, NO_KIT, placePlayer } from "../players/player";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import { MOVE_NUMBERS } from "./move-numbers";
 import { SKY_SWORD } from "./skills";
@@ -116,8 +116,8 @@ describe("in the match", () => {
   ] as const)("the %s waits less for a better %s", (hero, move) => {
     const wait = Number(MOVE_NUMBERS[hero][move].wait);
 
-    expect(waitAfter({ hero, levels: NO_LEVELS }, move)).toBe(stepsIn(wait) - 1);
-    expect(waitAfter({ hero, levels: { ...NO_LEVELS, [move]: TOP_LEVEL } }, move)).toBe(
+    expect(waitAfter({ hero, ...NO_KIT }, move)).toBe(stepsIn(wait) - 1);
+    expect(waitAfter({ hero, ...NO_KIT, levels: { ...NO_LEVELS, [move]: TOP_LEVEL } }, move)).toBe(
       stepsIn(wait * 0.7) - 1,
     );
   });
@@ -135,7 +135,7 @@ describe("in the match", () => {
     const levels = { ...NO_LEVELS, dash: 3 };
     const match = createMatch();
 
-    match.join("ana", "ranch", "iceArcher", levels);
+    match.join("ana", "ranch", "iceArcher", { ...NO_KIT, levels });
     match.travel("ana", "lagoon");
     expect(match.findPlayer("ana")).toMatchObject({ hero: "iceArcher", levels });
 

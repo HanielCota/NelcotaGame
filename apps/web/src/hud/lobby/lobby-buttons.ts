@@ -189,6 +189,7 @@ export function createLobbyButtons(
   goBy(findPart("to-play"), () => (IN_ROOM.has(shown.kind) ? "room" : "ways"));
   goBy(findPart("to-heroes"), () => "heroes");
   goBy(findPart("to-upgrades"), () => "upgrades");
+  goBy(findPart("to-shop"), () => "shop");
   goBy(changeHero, () => "heroes");
 
   connectWay("play-alone", actions.onPlay, () => shown.kind === "alone");

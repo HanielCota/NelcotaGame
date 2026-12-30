@@ -1,7 +1,7 @@
 import type { Action } from "@nelcota/game";
 import type { Texture } from "three";
 import { step, texture, uniform, uv, vec2 } from "three/tsl";
-import type { Node } from "three/webgpu";
+import type { Node, TextureNode } from "three/webgpu";
 
 import type { Pose } from "./pose";
 
@@ -40,12 +40,24 @@ export class Face {
   private seconds = 1; // the first blink is not in the first picture
   private effort = 0;
   private pain = 0;
+  private readonly pictures: TextureNode[] = [];
 
   /** The color of the body, with the face of now. */
   paint(picture: Texture): Node<"vec4"> {
     const isFace = step(FACES_START, uv().y);
 
-    return texture(picture, uv().add(vec2(isFace.mul(this.shown).mul(FACE_WIDTH), 0)));
+    const paint = texture(picture, uv().add(vec2(isFace.mul(this.shown).mul(FACE_WIDTH), 0)));
+
+    this.pictures.push(paint);
+
+    return paint;
+  }
+
+  /** The same body in another picture, such as new clothes. */
+  repaint(picture: Texture): void {
+    for (const paint of this.pictures) {
+      paint.value = picture;
+    }
   }
 
   flinch(): void {

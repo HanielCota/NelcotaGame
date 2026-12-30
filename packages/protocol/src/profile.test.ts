@@ -18,6 +18,7 @@ const NOTHING_CHOSEN = {
   hasBigCursor: null,
   quality: null,
 };
+const NO_GOODS = { drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } };
 const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
 
 describe("what was kept about somebody", () => {
@@ -59,7 +60,12 @@ describe("the coins", () => {
     [null, false],
   ])("%p in a message is accepted: %p", (coins, isAccepted) => {
     const profile = readProfile(
-      JSON.stringify({ coins, preferences: NOTHING_CHOSEN, levels: NO_HERO_LEVELS }),
+      JSON.stringify({
+        coins,
+        preferences: NOTHING_CHOSEN,
+        levels: NO_HERO_LEVELS,
+        goods: NO_GOODS,
+      }),
     );
     const message = readServerMessage(JSON.stringify({ kind: "coins", coins }));
 

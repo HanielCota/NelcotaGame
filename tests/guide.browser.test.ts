@@ -1,9 +1,10 @@
 import { afterAll, expect, test } from "bun:test";
 
 import { startTestServer } from "../apps/server/src/accounts/test-accounts";
+import { bag } from "../apps/server/src/profiles/tables";
 import page from "../apps/web/src/app/index.html";
 import { waitUntil } from "../apps/web/src/app/test-page";
-import { openAs } from "./test-game";
+import { accountOf, cookieOf, openAs } from "./test-game";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
@@ -34,6 +35,17 @@ async function play(view: Bun.WebView): Promise<void> {
 
 async function openGame(name: string): Promise<Bun.WebView> {
   return await openAs({ pages, game }, { name, width: 480, height: 270, isReady: IS_READY });
+}
+
+/** With drinks in the bag, which put one more button among the skills. */
+async function openWithDrinks(name: string): Promise<Bun.WebView> {
+  await cookieOf(game, name);
+  game.database
+    .insert(bag)
+    .values({ userId: accountOf(game, name), drinks: 3 })
+    .run();
+
+  return await openGame(name);
 }
 
 async function hold(view: Bun.WebView, key: { code: string; key: string }): Promise<void> {
@@ -98,6 +110,7 @@ const SIZES = [
   [390, 844, true],
   [740, 360, true],
   [768, 1024, true],
+  [600, 800, false],
   [768, 1024, false],
   [1280, 720, false],
 ] as const;
@@ -105,7 +118,7 @@ const SIZES = [
 test(
   "in every size, no step covers another part of the screen or leaves the window",
   async () => {
-    await using view = await openGame("Caio");
+    await using view = await openWithDrinks("Caio");
 
     await play(view);
 
@@ -117,7 +130,7 @@ test(
       await view.resize(width, height);
       // eslint-disable-next-line no-await-in-loop -- the reason above
       const problems = await view.evaluate(`(() => {
-        const names = ["hero", "goal", "map", "moves", "first-steps"];
+        const names = ["hero", "goal", "map", "moves", "first-steps", "drink"];
         const steps = [...document.querySelectorAll("#steps p")];
         const found = steps.flatMap((step) => {
           steps.forEach((other) => (other.hidden = other !== step));
@@ -126,7 +139,7 @@ test(
           const isOver = ({ box: one }, { box: other }) =>
             one.left < other.right && one.right > other.left && one.top < other.bottom && one.bottom > other.top;
           const over = parts.flatMap((one, place) =>
-            parts.slice(place + 1).filter((other) => isOver(one, other)).map(({ id }) => one.id + " / " + id),
+            parts.slice(place + 1).filter((other) => other.id !== "drink" || one.id !== "moves").filter((other) => isOver(one, other)).map(({ id }) => one.id + " / " + id),
           );
           const outside = parts
             .filter(({ box }) => box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight)
@@ -147,7 +160,7 @@ test(
 test(
   "in every size, each skill has room for a finger and covers no other",
   async () => {
-    await using view = await openGame("Duda");
+    await using view = await openWithDrinks("Duda");
 
     await play(view);
 
@@ -179,7 +192,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], count: 6, over: [], small: [] });
+      expect(problems).toEqual({ size: [width, height], count: 7, over: [], small: [] });
     }
   },
   TEST_MS,

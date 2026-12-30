@@ -1,15 +1,18 @@
-import { TOP_LEVEL, UPGRADED_MOVES } from "@nelcota/game";
+import { CAJUINA, OUTFITS, TOP_LEVEL, UPGRADED_MOVES } from "@nelcota/game";
 import * as v from "valibot";
 
 import { hero } from "./page-messages";
 import { createReader } from "./read-message";
-import { coins, levels } from "./values";
+import { coins, drinks, levels, listOf, outfit, outfitName } from "./values";
 
 /** Where the server answers what it keeps about who is signed in. */
 export const PROFILE_PATH = "/api/profile";
 
 /** Where a page asks for a better move, and hears the whole profile after it. */
 export const UPGRADES_PATH = "/api/profile/upgrades";
+
+/** Where a page buys clothes and drinks, and says what each hero wears. It also hears the whole profile. */
+export const SHOP_PATH = "/api/profile/shop";
 
 const MAX_CHANGE = 512;
 const MAX_PROFILE = 2048;
@@ -55,7 +58,30 @@ const upgradeOrder = v.strictObject({
 
 export type UpgradeOrder = v.InferOutput<typeof upgradeOrder>;
 
-const profile = v.strictObject({ coins, preferences, levels: heroLevels });
+/** What somebody bought in the shop, and still has. */
+const goods = v.strictObject({
+  drinks,
+  outfits: listOf(outfitName, OUTFITS.length),
+  worn: v.strictObject({ swordswoman: outfit, iceArcher: outfit }),
+});
+
+export type Goods = v.InferOutput<typeof goods>;
+
+const shopOrder = v.variant("kind", [
+  /** To have these clothes, already on the hero that they were made for. */
+  v.strictObject({ kind: v.literal("outfit"), outfit: outfitName }),
+  /** To put on clothes that they already have, or the ones of always. */
+  v.strictObject({ kind: v.literal("wear"), hero, outfit }),
+  /** To have this many in the bag, so an order that arrives twice is the same one. */
+  v.strictObject({
+    kind: v.literal("drinks"),
+    count: v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(CAJUINA.most)),
+  }),
+]);
+
+export type ShopOrder = v.InferOutput<typeof shopOrder>;
+
+const profile = v.strictObject({ coins, preferences, levels: heroLevels, goods });
 
 /** What stays with an account, wherever the person signs in. */
 export type Profile = v.InferOutput<typeof profile>;
@@ -70,6 +96,9 @@ export const readPreferenceChange = createReader(preferenceChange, MAX_CHANGE);
 
 /** Null when it is not an order of an upgrade. */
 export const readUpgradeOrder = createReader(upgradeOrder, MAX_CHANGE);
+
+/** Null when it is not an order of the shop. */
+export const readShopOrder = createReader(shopOrder, MAX_CHANGE);
 
 /** Null when it is not a profile. */
 export const readProfile = createReader(profile, MAX_PROFILE);

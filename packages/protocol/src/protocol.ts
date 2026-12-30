@@ -44,6 +44,7 @@ export {
   ROOM_PARAMETER,
 } from "./page-messages";
 export {
+  type Goods,
   type HeroLevels,
   type PreferenceChange,
   type Preferences,
@@ -52,7 +53,10 @@ export {
   readPreferenceChange,
   readPreferences,
   readProfile,
+  readShopOrder,
   readUpgradeOrder,
+  SHOP_PATH,
+  type ShopOrder,
   type UpgradeOrder,
   UPGRADES_PATH,
 } from "./profile";

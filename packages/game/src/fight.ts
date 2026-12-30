@@ -16,6 +16,7 @@ import type { Phase } from "./phase";
 import { PhaseProgress } from "./phase-progress";
 import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
+import { drinkCajuina } from "./players/cajuina";
 import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/hearts";
@@ -144,10 +145,10 @@ export class Fight {
   }
 
   /** Somebody who has just arrived in a place, beside who is already there. */
-  arrive(id: string, place: PlaceName, { hero, levels }: Build): Player {
+  arrive(id: string, place: PlaceName, { hero, levels, outfit, drinks }: Build): Player {
     const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
 
-    return placePlayer(arriveAt(place, others), { hero, levels });
+    return placePlayer(arriveAt(place, others), { hero, levels, outfit, drinks });
   }
 
   /** Somebody who was not in the match enters it. */
@@ -184,6 +185,15 @@ export class Fight {
     return this.events;
   }
 
+  /** How many drinks somebody still has, when they also spend them somewhere else. */
+  restock(id: string, drinks: number): void {
+    const player = this.players.get(id);
+
+    if (player !== undefined) {
+      this.players.set(id, { ...player, drinks });
+    }
+  }
+
   private movePlayer(id: string, before: Player): void {
     const { held, presses } = this.wishes.get(id) ?? NO_WISH;
 
@@ -194,7 +204,11 @@ export class Fight {
     }
 
     const foes = this.readFoes();
-    const { player, presses: left } = stepBody({ player: before, presses }, held, foes);
+    const { player, presses: left } = stepBody(
+      { player: presses.has("drink") ? this.drink(id, before) : before, presses },
+      held,
+      foes,
+    );
     const { action, x, z } = player;
     const started = startedMove(action);
 
@@ -212,6 +226,18 @@ export class Fight {
     if (strike !== null) {
       this.land(id, strike);
     }
+  }
+
+  private drink(who: string, before: Player): Player {
+    const player = drinkCajuina(before);
+
+    if (player !== before) {
+      const { x, z, health } = player;
+
+      this.events.push({ kind: "drank", who, health: health - before.health, x, z });
+    }
+
+    return player;
   }
 
   /** Everybody that a blade can reach now. */

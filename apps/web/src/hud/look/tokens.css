@@ -43,6 +43,13 @@
   }
 }
 
+/* In a narrow window the drink comes over the row of the skills. */
+@media (max-width: 760px) and (pointer: fine) {
+  :root:has(#drink:not([hidden])) {
+    --over-moves: calc(var(--from-bottom) + 158px);
+  }
+}
+
 /* The skills around the thumb are taller than in a row. */
 @media (pointer: coarse) {
   :root {

@@ -1,7 +1,16 @@
 import type { GroundPoint } from "../geometry/shapes";
 import { MAP_RADIUS } from "../map/places";
 
-export const WANTS = ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"] as const;
+export const WANTS = [
+  "swing",
+  "dodge",
+  "whirlwind",
+  "dash",
+  "skySword",
+  "parry",
+  "drink",
+  "rise",
+] as const;
 
 /** One thing that somebody can ask for with one key or one button. */
 export type Want = (typeof WANTS)[number];

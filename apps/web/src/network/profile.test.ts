@@ -24,6 +24,11 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
     coins: 12,
     preferences: readPreferences({ quality: "light" }),
     levels: { swordswoman: NO_LEVELS, iceArcher: { ...NO_LEVELS, dash: 1 } },
+    goods: {
+      drinks: 2,
+      outfits: ["pitanga" as const],
+      worn: { swordswoman: null, iceArcher: "pitanga" as const },
+    },
   };
   const heard: string[] = [];
   const line = connectToProfile(
@@ -37,10 +42,12 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
   expect(await line.read()).toEqual(profile);
   expect(await line.save({ hasShake: false })).toBe(true);
   expect(await line.improve(ORDER)).toEqual(profile);
+  expect(await line.order({ kind: "drinks", count: 2 })).toEqual(profile);
   expect(heard).toEqual([
     "GET /api/profile ",
     'PATCH /api/profile {"hasShake":false}',
     'POST /api/profile/upgrades {"hero":"iceArcher","move":"dash","level":1}',
+    'POST /api/profile/shop {"kind":"drinks","count":2}',
   ]);
 });
 

@@ -12,6 +12,7 @@ import { log } from "./log";
 import { readPage } from "./page";
 import { createPreferenceBook } from "./profiles/preferences";
 import { createProfileRoutes } from "./profiles/profile-routes";
+import { createShop } from "./profiles/shop";
 import { createUpgrades } from "./profiles/upgrades";
 import { createWallets } from "./profiles/wallets";
 import { startServer } from "./server";
@@ -31,19 +32,21 @@ const accounts = createAccounts(database, { ...settings, isPageElsewhere: !isPub
 const players = createAccountPlayers(accounts, database);
 const wallets = createWallets(database);
 const upgrades = createUpgrades(database);
+const shop = createShop(database);
 const server = startServer({
   hostname: values.host,
   port: SERVER_PORT,
   page,
   accounts: createAccountRoutes(accounts, !isPublished),
   profiles: createProfileRoutes(
-    { players, preferences: createPreferenceBook(database), wallets, upgrades },
+    { players, preferences: createPreferenceBook(database), wallets, upgrades, shop },
     !isPublished,
   ),
   players,
   friendships: createFriendships(database),
   wallets,
   upgrades,
+  shop,
 });
 
 function stop(): void {

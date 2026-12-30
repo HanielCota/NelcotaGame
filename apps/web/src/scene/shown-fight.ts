@@ -1,7 +1,6 @@
 import type { MatchEvent } from "@nelcota/game";
 
 import type { ShownPerson } from "./characters/people";
-import type { Pose } from "./characters/pose";
 import type { ShownHeart } from "./effects/heart";
 import type { ShownEnemy } from "./enemies/stance";
 import type { ShownRain } from "./ice/ground/blizzard";
@@ -12,7 +11,7 @@ import type { ShownDummy } from "./training/dummies";
 
 /** Everything of the fight at the moment of the picture. */
 export interface ShownFight {
-  player: Pose;
+  player: Omit<ShownPerson, "id">;
   friends: readonly ShownPerson[];
   dummies: readonly ShownDummy[];
   enemies: readonly ShownEnemy[];

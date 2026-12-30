@@ -5,7 +5,14 @@ import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcot
 
 import { type GameServer, startServer } from "./server";
 import { TestPage } from "./test-page";
-import { NO_FRIENDSHIPS, NO_UPGRADES, NO_WALLETS, signedInAs, TEST_PLAYERS } from "./test-players";
+import {
+  NO_FRIENDSHIPS,
+  NO_SHOP,
+  NO_UPGRADES,
+  NO_WALLETS,
+  signedInAs,
+  TEST_PLAYERS,
+} from "./test-players";
 
 let server: GameServer;
 
@@ -17,6 +24,7 @@ beforeEach(() => {
     players: TEST_PLAYERS,
     wallets: NO_WALLETS,
     upgrades: NO_UPGRADES,
+    shop: NO_SHOP,
   });
 });
 

@@ -67,5 +67,6 @@ export function listenToButtons(
   connect("dash", buttons.dash);
   connect("skySword", buttons.skySword);
   connect("parry", buttons.parry);
+  connect("drink", buttons.drink);
   connect("rise", buttons.rise);
 }

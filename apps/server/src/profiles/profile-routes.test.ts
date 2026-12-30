@@ -10,6 +10,7 @@ import {
   type TestServer,
   type TestVisitor,
 } from "../accounts/test-accounts";
+import { NO_SHOP } from "../test-players";
 import { preference, wallet } from "./tables";
 import { createWallets } from "./wallets";
 
@@ -61,6 +62,7 @@ describe("the profile", () => {
       coins: 0,
       preferences: NOTHING_CHOSEN,
       levels: NO_HERO_LEVELS,
+      goods: NO_SHOP.read(""),
     });
 
     const answers = [
@@ -153,6 +155,7 @@ describe("the server refuses", () => {
       coins: 0,
       preferences: NOTHING_CHOSEN,
       levels: NO_HERO_LEVELS,
+      goods: NO_SHOP.read(""),
     });
   });
 

@@ -29,6 +29,13 @@
       "when": 1798653679927,
       "tag": "0003_upgrades",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798654592951,
+      "tag": "0004_shop",
+      "breakpoints": true
     }
   ]
 }

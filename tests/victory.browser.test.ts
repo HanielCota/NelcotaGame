@@ -31,6 +31,7 @@ const ANA: Result = {
   id: "player-1",
   nickname: "Ana",
   hero: "swordswoman",
+  outfit: null,
   damage: 12_480,
   defeats: 41,
   falls: 1,
@@ -130,7 +131,7 @@ test(
     expect(await view.evaluate(textOf("victory-leave"))).toBe("Sair da sala");
 
     // All in one go, because the real room goes on playing, and its next state would open the match.
-    const seat = `{ id: "player-1", nickname: "Ana", hero: "swordswoman", isHost: true, isReady: false, isAway: false }`;
+    const seat = `{ id: "player-1", nickname: "Ana", hero: "swordswoman", outfit: null, isHost: true, isReady: false, isAway: false }`;
     const seen = await view.evaluate(`(() => {
       const look = () => ({ isOpen: ${IS_OPEN}, isLobbyHidden: document.getElementById("lobby").hidden, focus: ${FOCUS} });
 

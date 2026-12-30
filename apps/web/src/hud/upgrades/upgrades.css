@@ -193,7 +193,8 @@
   font-size: max(1rem, calc(20 * var(--u)));
 }
 
-#upgrade-offer .said:not(:has(:not(:empty))) {
+/* An empty one would still take its gap. */
+#upgrade-offer .said p:empty {
   display: none;
 }
 

@@ -1,7 +1,9 @@
+import type { HeroKind, Kit } from "@nelcota/game";
 import { ROOM_ALPHABET, ROOM_CODE_LENGTH } from "@nelcota/protocol";
 
 import { log } from "../log";
 import type { Payments } from "../profiles/payments";
+import type { Shop } from "../profiles/shop";
 import type { Upgrades } from "../profiles/upgrades";
 import { Room } from "./room";
 
@@ -13,20 +15,22 @@ function createCode(): string {
   ).join("");
 }
 
+/** What the accounts of who plays have, and receive or spend in the matches. */
+interface Belongings {
+  readonly payments: Payments;
+  readonly upgrades: Pick<Upgrades, "readHero">;
+  readonly shop: Pick<Shop, "read" | "drink">;
+}
+
 /** Every room of the server. */
 export class Rooms {
   private readonly rooms = new Map<string, Room>();
   private readonly mostRooms: number;
-  private readonly payments: Payments;
-  private readonly upgrades: Pick<Upgrades, "readHero">;
+  private readonly belongings: Belongings;
 
-  constructor(
-    mostRooms: number,
-    { payments, upgrades }: { payments: Payments; upgrades: Pick<Upgrades, "readHero"> },
-  ) {
+  constructor(mostRooms: number, belongings: Belongings) {
     this.mostRooms = mostRooms;
-    this.payments = payments;
-    this.upgrades = upgrades;
+    this.belongings = belongings;
   }
 
   get count(): number {
@@ -42,9 +46,12 @@ export class Rooms {
     const room = new Room(createCode(), {
       isAlone,
       onPrize: (players, coins) => {
-        this.payments.promise(players, coins);
+        this.belongings.payments.promise(players, coins);
       },
-      readLevels: this.upgrades.readHero,
+      readKit: (player, hero) => this.readKit(player, hero),
+      onDrink: (player) => {
+        this.countDrink(player);
+      },
     });
 
     this.rooms.set(room.code, room);
@@ -79,7 +86,7 @@ export class Rooms {
 
   /** Pays the prizes of every match, also of who already left it. */
   pay(): void {
-    const balances = this.payments.settle();
+    const balances = this.belongings.payments.settle();
 
     if (balances.size === 0) {
       return;
@@ -87,6 +94,22 @@ export class Rooms {
 
     for (const room of this.rooms.values()) {
       room.tellCoins(balances);
+    }
+  }
+
+  private readKit(player: string, hero: HeroKind): Kit {
+    const { upgrades, shop } = this.belongings;
+    const { drinks, worn } = shop.read(player);
+
+    return { levels: upgrades.readHero(player, hero), outfit: worn[hero], drinks };
+  }
+
+  /** The same bag goes to every match of an account, so all of them know what is left in it. */
+  private countDrink(player: string): void {
+    const left = this.belongings.shop.drink(player);
+
+    for (const room of this.rooms.values()) {
+      room.restock(player, left);
     }
   }
 

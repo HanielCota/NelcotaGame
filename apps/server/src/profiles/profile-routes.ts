@@ -2,7 +2,9 @@ import {
   type Profile,
   PROFILE_PATH,
   readPreferenceChange,
+  readShopOrder,
   readUpgradeOrder,
+  SHOP_PATH,
   UPGRADES_PATH,
 } from "@nelcota/protocol";
 
@@ -10,6 +12,7 @@ import type { Players } from "../accounts/account-players";
 import { answerPage, findKnownPage } from "../known-page";
 import { createAttemptLimit } from "../pace";
 import type { PreferenceBook } from "./preferences";
+import type { Shop, ShopRefusal } from "./shop";
 import type { UpgradeRefusal, Upgrades } from "./upgrades";
 import type { Wallets } from "./wallets";
 
@@ -21,6 +24,7 @@ interface Parts {
   preferences: PreferenceBook;
   wallets: Wallets;
   upgrades: Upgrades;
+  shop: Shop;
   readClock?: () => number;
 }
 
@@ -30,11 +34,13 @@ function refuse(status: number, code: string, message: string): Response {
   return Response.json({ code, message }, { status });
 }
 
-const UPGRADE_REFUSALS: Readonly<Record<UpgradeRefusal, readonly [code: string, message: string]>> =
-  {
-    tooFar: ["TOO_FAR", "A level before this one is missing."],
-    tooExpensive: ["TOO_EXPENSIVE", "There are not enough coins."],
-  };
+const REFUSALS: Readonly<
+  Record<UpgradeRefusal | ShopRefusal, readonly [code: string, message: string]>
+> = {
+  tooFar: ["TOO_FAR", "The one before this one is missing."],
+  tooExpensive: ["TOO_EXPENSIVE", "There are not enough coins."],
+  notOwned: ["NOT_OWNED", "These clothes were not bought for this hero."],
+};
 
 const SIGNED_OUT = { status: 401, code: "SIGNED_OUT", message: "Only for who is signed in." };
 
@@ -69,18 +75,51 @@ function createChangeDoor(
   };
 }
 
+/** Everything that is paid with coins, or that was. The answer is how the profile is after it. */
+function createOrders(
+  { upgrades, shop }: Pick<Parts, "upgrades" | "shop">,
+  tell: (player: string) => Response,
+): { improve: Change; trade: Change } {
+  function answer(player: string, refusal: UpgradeRefusal | ShopRefusal | null): Response {
+    return refusal === null ? tell(player) : refuse(409, ...REFUSALS[refusal]);
+  }
+
+  return {
+    improve(player, text) {
+      const order = readUpgradeOrder(text);
+
+      if (order === null) {
+        return refuse(400, "INVALID_ORDER", "This is not an order of an upgrade.");
+      }
+
+      return answer(player, upgrades.buy(player, order));
+    },
+    trade(player, text) {
+      const order = readShopOrder(text);
+
+      if (order === null) {
+        return refuse(400, "INVALID_ORDER", "This is not an order of the shop.");
+      }
+
+      return answer(player, shop.serve(player, order));
+    },
+  };
+}
+
 /** What the server keeps about who is signed in: they read all of it, and change only what they choose. */
 export function createProfileRoutes(
-  { players, preferences, wallets, upgrades, readClock = () => performance.now() }: Parts,
+  { players, preferences, wallets, upgrades, shop, readClock = () => performance.now() }: Parts,
   isPageElsewhere: boolean,
 ): ProfileRoutes {
   const change = createChangeDoor(players, readClock);
+  const { improve, trade } = createOrders({ upgrades, shop }, tell);
 
   function tell(player: string): Response {
     const profile: Profile = {
       coins: wallets.read(player),
       preferences: preferences.read(player),
       levels: upgrades.read(player),
+      goods: shop.read(player),
     };
 
     return Response.json(profile, { headers: { "cache-control": "no-store" } });
@@ -108,21 +147,9 @@ export function createProfileRoutes(
     return new Response(null, { status: 204 });
   }
 
-  function improve(player: string, text: string): Response {
-    const order = readUpgradeOrder(text);
-
-    if (order === null) {
-      return refuse(400, "INVALID_ORDER", "This is not an order of an upgrade.");
-    }
-
-    const refusal = upgrades.buy(player, order);
-
-    return refusal === null ? tell(player) : refuse(409, ...UPGRADE_REFUSALS[refusal]);
-  }
-
-  async function answerOrder(request: Request): Promise<Response> {
+  async function takeOrder(request: Request, apply: Change): Promise<Response> {
     return request.method === "POST"
-      ? await change(request, improve)
+      ? await change(request, apply)
       : new Response(null, { status: 405, headers: { allow: "POST" } });
   }
 
@@ -141,6 +168,8 @@ export function createProfileRoutes(
     [PROFILE_PATH]: async (request) =>
       await answerPage(request, isPageElsewhere, async () => await answer(request)),
     [UPGRADES_PATH]: async (request) =>
-      await answerPage(request, isPageElsewhere, async () => await answerOrder(request)),
+      await answerPage(request, isPageElsewhere, async () => await takeOrder(request, improve)),
+    [SHOP_PATH]: async (request) =>
+      await answerPage(request, isPageElsewhere, async () => await takeOrder(request, trade)),
   };
 }

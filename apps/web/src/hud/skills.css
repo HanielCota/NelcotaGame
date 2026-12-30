@@ -106,6 +106,19 @@
   fill: var(--guava);
 }
 
+/* How many are left, across from the key. */
+#drink-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  min-width: 22px;
+  background: var(--bone);
+  color: var(--ink);
+  font: 800 1.125rem/22px var(--display);
+  text-align: center;
+}
+
 /* A finger has no key to press. */
 @media (pointer: coarse) {
   #moves kbd {
@@ -166,6 +179,13 @@
     font-size: 0.875rem;
   }
 
+  /* A seventh one does not fit beside the others. */
+  #drink {
+    position: absolute;
+    right: 12px;
+    bottom: calc(100% + 10px);
+  }
+
   #moves .mouse svg {
     width: 12px;
     height: 16px;
@@ -178,9 +198,13 @@
     inset: auto var(--from-right) var(--from-bottom) auto;
     display: grid;
     grid-template-areas:
-      ". swing whirlwind sky-sword"
+      "drink swing whirlwind sky-sword"
       "dash parry dodge sky-sword";
     gap: 8px;
+  }
+
+  #drink {
+    grid-area: drink;
   }
 
   #whirlwind {
@@ -256,6 +280,16 @@
   #sky-sword {
     --face: 64px;
     --turn: 96deg;
+  }
+
+  /* Behind the others, because it is used less. */
+  #drink {
+    --face: 46px;
+    --arc: 190px;
+    --turn: 43deg;
+
+    right: calc(var(--hub) + cos(var(--turn)) * var(--arc) - var(--face) / 2);
+    bottom: calc(var(--hub) + sin(var(--turn)) * var(--arc) - var(--face) / 2);
   }
 
   #swing {

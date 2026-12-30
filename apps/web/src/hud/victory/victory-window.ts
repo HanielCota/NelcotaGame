@@ -1,6 +1,7 @@
-import type { HeroKind, Tally } from "@nelcota/game";
+import type { HeroKind, OutfitName, Tally } from "@nelcota/game";
 
 import { HERO_LOOKS } from "../heroes/hero-looks";
+import { artOf } from "../heroes/outfit-looks";
 import { describeAmount } from "../numbers";
 import { findPart, setText } from "../page";
 
@@ -9,6 +10,7 @@ export interface VictoryResult extends Tally {
   readonly id: string;
   readonly nickname: string;
   readonly hero: HeroKind;
+  readonly outfit: OutfitName | null;
 }
 
 export interface VictoryWindow {
@@ -37,12 +39,12 @@ function createPart(tag: keyof HTMLElementTagNameMap, text: string, className = 
   return part;
 }
 
-function createPicture(hero: HeroKind): HTMLElement {
+function createPicture({ hero, outfit }: VictoryResult): HTMLElement {
   const box = document.createElement("div");
   const picture = document.createElement("img");
 
   box.className = "picture";
-  picture.src = HERO_LOOKS[hero].art;
+  picture.src = artOf(hero, outfit);
   picture.alt = "";
   box.append(picture);
 
@@ -77,7 +79,7 @@ function createPerson(result: VictoryResult, isMe: boolean): HTMLElement {
   person.dataset["wears"] = hero;
   person.style.setProperty("--hero", color);
   person.toggleAttribute("data-me", isMe);
-  person.append(createPicture(hero), plate);
+  person.append(createPicture(result), plate);
 
   return person;
 }

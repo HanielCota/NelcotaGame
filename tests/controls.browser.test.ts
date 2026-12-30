@@ -20,6 +20,7 @@ const PAGE = `<!doctype html>
     <button id="dash">Investida</button>
     <button id="skySword">Espada do Céu</button>
     <button id="parry">Defesa</button>
+    <button id="drink">Beber cajuína</button>
     <button id="rise">Levantar</button>
   </body>`;
 
@@ -203,10 +204,14 @@ test(
     expect(await view.evaluate(WANTS)).toEqual([]);
 
     await view.evaluate(
-      `void ["KeyQ", "KeyE", "KeyR", "KeyL"].forEach((code) => (${press("keydown", "code")}, ${press("keyup", "code")}))`,
+      `void ["KeyQ", "KeyE", "KeyR", "KeyL", "KeyF"].forEach((code) => (${press("keydown", "code")}, ${press("keyup", "code")}))`,
     );
 
-    expect(await view.evaluate(WANTS)).toEqual(["dash", "parry", "skySword", "whirlwind"]);
+    expect(await view.evaluate(WANTS)).toEqual(["dash", "parry", "skySword", "whirlwind", "drink"]);
+
+    await view.evaluate(`document.getElementById("drink").click()`);
+
+    expect(await view.evaluate(WANTS)).toEqual(["drink"]);
   },
   TEST_MS,
 );

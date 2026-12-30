@@ -1,4 +1,4 @@
-import type { HeroKind } from "@nelcota/game";
+import type { HeroKind, OutfitName } from "@nelcota/game";
 import { MAX_PLAYERS, type Profile, readRoomCode } from "@nelcota/protocol";
 
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
@@ -28,7 +28,9 @@ const PROBLEMS: Record<Ending, string> = {
 };
 
 /** What the page shows now: the screens before the match, or a match. */
-export type Stage = { kind: "gathering"; hero: HeroKind } | { kind: "playing"; match: PlayedMatch };
+export type Stage =
+  | { kind: "gathering"; hero: HeroKind; outfit: OutfitName | null }
+  | { kind: "playing"; match: PlayedMatch };
 
 /** Where this person is. Each one holds only what exists while they are there. */
 type Where =
@@ -114,7 +116,9 @@ export class Room {
   constructor(profiles: ProfileLine, preferences: PreferenceDesk) {
     this.profiles = profiles;
     this.preferences = preferences;
-    this.belongings = new Belongings(profiles, this.choice.read());
+    this.belongings = new Belongings(profiles, this.choice.read(), () => {
+      this.choose(this.choice.read());
+    });
     this.arrival = this.arrive();
     this.stage = this.gather();
     this.screen = createLobbyScreen(MAX_PLAYERS, {
@@ -353,7 +357,9 @@ export class Room {
   }
 
   private gather(): Stage {
-    return { kind: "gathering", hero: this.choice.read() };
+    const hero = this.choice.read();
+
+    return { kind: "gathering", hero, outfit: this.belongings.readOutfit(hero) };
   }
 
   /** In a room the server tells everybody, and this page too. */
@@ -433,6 +439,8 @@ export class Room {
   }
 
   private showStage(stage: Stage): void {
+    const isBack = this.stage.kind === "playing" && stage.kind === "gathering";
+
     // Its words are about the other stage. Friends who come and go do not close it.
     if (stage.kind !== this.stage.kind) {
       closeWindow("menu");
@@ -445,6 +453,10 @@ export class Room {
 
     if (stage.kind === "gathering") {
       closeMatchWindows();
+    }
+
+    if (isBack) {
+      this.belongings.refresh().catch(console.error);
     }
   }
 }

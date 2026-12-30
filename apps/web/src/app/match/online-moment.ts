@@ -39,6 +39,7 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
   "deflected",
   "hurt",
   "healed",
+  "drank",
   "fell",
   "rose",
 ]);

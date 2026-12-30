@@ -1,14 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import type { Action } from "./combat/action";
-import { NO_LEVELS } from "./combat/upgrades";
 import { BOSSES } from "./enemies/bosses";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
 import { distanceToArea } from "./geometry/shapes";
 import { PLACES, RANCH } from "./map/places";
 import { PHASE_REST_SECONDS, PHASES, VICTORY_REST_SECONDS } from "./phase";
-import { FULL_HEALTH, placePlayer } from "./players/player";
+import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import { stepsIn } from "./time";
 
 const FALLEN: Action = { kind: "fallen", steps: 1 };
@@ -71,7 +70,7 @@ describe("the results of a match", () => {
   test("come a little after the last king falls, and stay as they were", () => {
     const fight = new Fight(3, new Horde([]));
 
-    fight.enter("ana", "ranch", { hero: "swordswoman", levels: NO_LEVELS });
+    fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
     fight.progress.defeatedBosses = BOSSES;
 
     run(fight, VICTORY_REST_SECONDS - 0.5);

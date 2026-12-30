@@ -78,6 +78,7 @@ const RESULT = {
   id: "player-1",
   nickname: "Ana",
   hero: "swordswoman",
+  outfit: null,
   damage: 1235,
 } as const;
 

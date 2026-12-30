@@ -1,10 +1,11 @@
 import {
   createMatch,
   type HeroKind,
-  type Levels,
+  type Kit,
   type Match,
   type MatchEvent,
-  NO_LEVELS,
+  NO_KIT,
+  type OutfitName,
   type PlaceName,
   stepsIn,
 } from "@nelcota/game";
@@ -55,6 +56,8 @@ export interface Seat {
   nickname: string;
   /** Chosen before the match, and the same until its end. */
   hero: HeroKind;
+  /** What this hero of theirs wears. */
+  outfit: OutfitName | null;
   isReady: boolean;
   inbox: Inbox;
   /** Null after the connection was lost. */
@@ -72,8 +75,10 @@ interface RoomOptions {
   isAlone?: boolean;
   /** Somebody was defeated, and each of these accounts receives this many coins. */
   onPrize?: (players: ReadonlySet<string>, coins: number) => void;
-  /** What this account made better in this hero. */
-  readLevels?: (player: string, hero: HeroKind) => Levels;
+  /** What this account bought for this hero. */
+  readKit?: (player: string, hero: HeroKind) => Kit;
+  /** Somebody of this account drank one of theirs. */
+  onDrink?: (player: string) => void;
   /** A test may bring one that is almost won. */
   createMatch?: () => Match;
 }
@@ -95,7 +100,8 @@ export class Room {
   private readonly isAlone: boolean;
   private readonly onPrize: (players: ReadonlySet<string>, coins: number) => void;
   private readonly createMatch: () => Match;
-  private readonly readLevels: (player: string, hero: HeroKind) => Levels;
+  private readonly readKit: (player: string, hero: HeroKind) => Kit;
+  private readonly onDrink: (player: string) => void;
   /** What each one did, after the match is won. */
   private results: Result[] | null = null;
 
@@ -104,7 +110,8 @@ export class Room {
     {
       isAlone = false,
       onPrize = () => undefined,
-      readLevels = () => NO_LEVELS,
+      readKit = () => NO_KIT,
+      onDrink = () => undefined,
       createMatch: create = openMatch,
     }: RoomOptions = {},
   ) {
@@ -112,7 +119,8 @@ export class Room {
     this.isAlone = isAlone;
     this.onPrize = onPrize;
     this.createMatch = create;
-    this.readLevels = readLevels;
+    this.readKit = readKit;
+    this.onDrink = onDrink;
   }
 
   get isOver(): boolean {
@@ -144,6 +152,7 @@ export class Room {
       return null;
     }
 
+    const kit = this.readKit(player, hero);
     const seat: Seat = {
       id,
       ticket: crypto.randomUUID(),
@@ -151,13 +160,14 @@ export class Room {
       place,
       nickname,
       hero,
+      outfit: kit.outfit,
       isReady: false,
       inbox: new Inbox(),
       link,
       awaySteps: 0,
     };
 
-    this.match?.join(id, place, hero, this.readLevels(player, hero));
+    this.match?.join(id, place, hero, kit);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
@@ -268,6 +278,15 @@ export class Room {
     }
   }
 
+  /** How many drinks this account still has. */
+  restock(player: string, drinks: number): void {
+    for (const seat of this.seats.values()) {
+      if (seat.player === player) {
+        this.match?.restock(seat.id, drinks);
+      }
+    }
+  }
+
   private advanceMatch(match: Match): void {
     for (const { id, inbox } of this.seats.values()) {
       match.command(id, inbox.take());
@@ -277,6 +296,7 @@ export class Room {
 
     this.news.push(...events);
     this.givePrizes(events);
+    this.countDrinks(events);
     this.celebrate(match);
 
     if (this.step % STEPS_PER_STATE === 0) {
@@ -293,12 +313,12 @@ export class Room {
       return;
     }
 
-    this.results = [...this.seats.values()].flatMap(({ id, nickname, hero }) => {
+    this.results = [...this.seats.values()].flatMap(({ id, nickname, hero, outfit }) => {
       const tally = tallies.get(id);
 
       return tally === undefined
         ? []
-        : [{ id, nickname, hero, ...tally, damage: Math.round(tally.damage) }];
+        : [{ id, nickname, hero, outfit, ...tally, damage: Math.round(tally.damage) }];
     });
 
     for (const seat of this.seats.values()) {
@@ -359,6 +379,19 @@ export class Room {
     }
   }
 
+  private countDrinks(events: readonly MatchEvent[]): void {
+    for (const event of events) {
+      const seat =
+        event.kind === "drank"
+          ? [...this.seats.values()].find(({ id }) => id === event.who)
+          : undefined;
+
+      if (seat !== undefined) {
+        this.onDrink(seat.player);
+      }
+    }
+  }
+
   private findHost(): Seat | undefined {
     return [...this.seats.values()].find(({ link }) => link !== null);
   }
@@ -372,10 +405,11 @@ export class Room {
     );
   }
 
-  /** Nobody becomes another hero in the middle of a match. */
+  /** Nobody becomes another hero in the middle of a match. The same one again may wear something new. */
   private choose(seat: Seat, hero: HeroKind): void {
     if (this.match === null) {
       seat.hero = hero;
+      seat.outfit = this.readKit(seat.player, hero).outfit;
     }
   }
 
@@ -386,8 +420,11 @@ export class Room {
 
     this.match = this.createMatch();
 
-    for (const { id, player, place, hero } of this.seats.values()) {
-      this.match.join(id, place, hero, this.readLevels(player, hero));
+    for (const seat of this.seats.values()) {
+      const kit = this.readKit(seat.player, seat.hero);
+
+      seat.outfit = kit.outfit;
+      this.match.join(seat.id, seat.place, seat.hero, kit);
     }
   }
 
@@ -441,9 +478,17 @@ export class Room {
           return null;
         }
 
-        const { nickname, hero, isReady, link } = seat;
+        const { nickname, hero, outfit, isReady, link } = seat;
 
-        return { id, nickname, hero, isHost: seat === host, isReady, isAway: link === null };
+        return {
+          id,
+          nickname,
+          hero,
+          outfit,
+          isHost: seat === host,
+          isReady,
+          isAway: link === null,
+        };
       }),
       canStart: this.canStart(),
     };
