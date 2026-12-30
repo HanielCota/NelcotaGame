@@ -14,7 +14,12 @@ import {
 } from "three/tsl";
 import type { UniformNode } from "three/webgpu";
 
-import type { FlyingArrow, ShownArrow, WoodArrowKind } from "../arrows/flying-arrow";
+import {
+  type FlyingArrow,
+  type ShownArrow,
+  STEADY_WIDTH,
+  type WoodArrowKind,
+} from "../arrows/flying-arrow";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
@@ -123,8 +128,9 @@ export function createIceArrowMaker(): () => FlyingArrow<ShownIceArrow> {
 
     return {
       object,
-      show({ kind, x, z, heading, seconds }) {
+      show({ kind, x, z, heading, isSteady, seconds }) {
         const { size, tail: cold, hasWind } = LOOKS[kind];
+        const wide = isSteady ? STEADY_WIDTH : 1;
         const flown = (seconds + STEP_SECONDS) * ARROWS[kind].metersPerSecond;
 
         age.value = seconds;
@@ -132,7 +138,7 @@ export function createIceArrowMaker(): () => FlyingArrow<ShownIceArrow> {
         lance.rotation.z = seconds * 9;
         const share = Math.min(flown / cold.meters, 1);
 
-        tail.scale.set(cold.width * share, 1, cold.meters * share);
+        tail.scale.set(cold.width * wide * share, 1, cold.meters * share);
         tail.position.z = size * 0.8;
         wind.visible = hasWind;
         object.position.set(x, floorHeightAt({ x, z }) + FLIGHT_HEIGHT, z);

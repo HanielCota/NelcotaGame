@@ -16,7 +16,7 @@ import { type AimedSkill, reachOfSkill } from "../aiming/skill-reach";
 import { SKY_SWORD } from "../skills";
 import { RAINS } from "./arrow-rain";
 import { ARROWS } from "./arrows";
-import { RAIN_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
+import { RAIN_SHOT, SHOTS, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
 import { FROST_LEAP, ICE_VOLLEY, SHATTER } from "./ice-skills";
 
 const HERE: GroundPoint = PLACES.stoneCircle;
@@ -114,20 +114,14 @@ describe("the arrows of ice", () => {
     expect(walked(stepsIn(2)) / walked(0)).toBeCloseTo(0.5, 1);
   });
 
-  test("are the same with the legs asking to walk, because she stops to shoot", () => {
-    const fight = meet("stoneCashew", 7);
-    const [hit] = hitsOf(press(fight, "swing", 0.5, { walk: { x: 1, z: 0 } }));
+  test("make who they hit slow when she walks too", () => {
+    const fight = meet("stoneCashew", 4);
+    const [hit] = hitsOf(press(fight, "swing", 0.4, { walk: { x: 1, z: 0 } }));
 
-    expect(hit?.damage).toBe(ARROWS.iceArrow.damage);
-    expect(fight.arrows.some(({ isSteady }) => isSteady)).toBe(false);
-  });
-
-  test("leave from a body that does not walk", () => {
-    const fight = meet("stoneCashew", 7);
-
-    press(fight, "swing", SHOTS[0].releasesAt, { walk: { x: 1, z: 0 } });
-
-    expect(archerOf(fight).x).toBeCloseTo(HERE.x, 1);
+    expect(hit?.strike).toBe("iceArrow");
+    expect(hit?.damage).toBe(Math.round(ARROWS.iceArrow.damage * WALKING_SHOT.damageShare));
+    expect(enemyOf(fight).chillSteps).toBeGreaterThan(0);
+    expect(archerOf(fight).x).toBeGreaterThan(HERE.x + 0.5);
   });
 
   test("the third one of the combo is the strongest", () => {

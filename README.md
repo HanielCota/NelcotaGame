@@ -22,7 +22,7 @@ The waiting room has three faces over "Jogar", and each person chooses one until
 | E          | Defesa        | Tiros Rápidos: for five seconds he shoots 1.7 times faster   | Salto Glacial: leaps back and leaves ice that freezes who is close |
 | R          | Espada do Céu | Flecha do Sol: a wide arrow that goes through everything     | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    |
 
-The hunter shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
+The hunter and the archer shoot while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
 The hunter fights from far, so his arrows take less health in each second than the swords do. He has no guard: he leaves with a leap or a roll.
 

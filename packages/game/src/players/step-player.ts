@@ -1,6 +1,6 @@
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
-import { canShootWalking, shotTimingOf, WALKING_SHOT } from "../combat/bow/bow-skills";
+import { shotTimingOf, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
@@ -75,7 +75,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return walkOf(player, command);
   }
 
-  if (action.kind === "shot" && canShootWalking(player.hero)) {
+  if (action.kind === "shot") {
     return walkShooting(player, action, command, foes);
   }
 
