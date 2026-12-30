@@ -13,8 +13,8 @@ import { createPeople, type People } from "./characters/people";
 import { colorHalos } from "./drawing/paint/halo";
 import { BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
+import { isGroundShaking, splashesOf } from "./enemies/attacks/splashes";
 import type { Enemies } from "./enemies/enemies";
-import { splashesOf } from "./enemies/splashes";
 import type { ShownEnemy } from "./enemies/stance";
 import { IceEffects } from "./ice/ice-effects";
 import type { Aimed, ShownFight } from "./shown-fight";
@@ -32,6 +32,9 @@ export interface Feeling {
   createCharacter: CreateCharacter;
   camera: GameCamera;
 }
+
+/** A boss that falls shakes the ground of everybody who sees it. */
+const QUAKE_SHAKE = 0.45;
 
 const STARS = 4; // that may shine at the same time
 const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
@@ -82,7 +85,7 @@ export class Reactions {
 
     this.people.show([{ ...player, id: this.feeling.me }, ...friends], seconds);
     this.dummies.show(dummies, seconds);
-    this.enemies.show(enemies, player, seconds);
+    this.enemies.show(fight, seconds);
     this.bursts.show(seconds);
 
     for (const star of this.stars) {
@@ -143,12 +146,16 @@ export class Reactions {
   private splash(event: MatchEvent, enemies: readonly ShownEnemy[]): void {
     const enemy = "foe" in event ? enemies.find(({ id }) => id === event.foe) : undefined;
 
-    if (enemy === undefined || !("x" in event)) {
+    if (enemy === undefined) {
       return;
     }
 
-    for (const { burst, height } of splashesOf(event, enemy)) {
-      this.throw(burst, event, height);
+    for (const { burst, height, x, z } of splashesOf(event, enemy)) {
+      this.throw(burst, { x, z }, height);
+    }
+
+    if (isGroundShaking(event)) {
+      this.feel(this.feeling.me, QUAKE_SHAKE);
     }
   }
 
@@ -256,7 +263,7 @@ export class Reactions {
     this.nextStar = (this.nextStar + 1) % STARS;
   }
 
-  /** The camera shakes only with what its own person does or takes. */
+  /** The camera shakes with what its own person does, takes or feels under their feet. */
   private feel(who: string, strength: number): void {
     if (who === this.feeling.me) {
       this.feeling.camera.shake(strength);

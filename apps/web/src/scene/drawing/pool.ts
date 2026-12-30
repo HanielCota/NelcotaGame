@@ -11,10 +11,14 @@ export class Pool<Kind extends Drawing> {
   private readonly create: () => Kind;
   private readonly drawings: Kind[] = [];
 
-  constructor(parent: Group, create: () => Kind) {
+  /** The first ones exist from the start, so their paint is ready before the first use. */
+  constructor(parent: Group, create: () => Kind, ready = 1) {
     this.parent = parent;
     this.create = create;
-    this.add(); // the first one exists from the start, so its paint is ready before the first use
+
+    for (let made = 0; made < ready; made += 1) {
+      this.add();
+    }
   }
 
   show<Item>(items: readonly Item[], draw: (drawing: Kind, item: Item) => void): void {

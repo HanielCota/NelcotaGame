@@ -1,0 +1,44 @@
+import { Group } from "three";
+
+import { Pool } from "../../drawing/pool";
+import { createDangerMark, type DangerMark } from "../../training/danger-mark";
+import type { ShownEnemy } from "../stance";
+import { blowsOf, blowsOfMine, flyingFrom, type ShownMine } from "./coming-blows";
+import { createMineMaker, type MineNut } from "./mine-nut";
+import { createThornMaker, isShooting, type RoyalThorn } from "./royal-thorn";
+import { createNutMaker, type ThrownNut } from "./thrown-nut";
+
+/** A boss draws this many at once. The rest of its marks is made when they are needed. */
+const READY_MARKS = 16;
+
+export interface AttackView {
+  object: Group;
+  show: (enemies: readonly ShownEnemy[], mines: readonly ShownMine[]) => void;
+}
+
+/** What the attacks put on the ground and in the air, besides the bodies. */
+export function createAttackView(): AttackView {
+  const object = new Group();
+  const marks = new Pool<DangerMark>(object, createDangerMark, READY_MARKS);
+  const nuts = new Pool<ThrownNut>(object, createNutMaker());
+  const thorns = new Pool<RoyalThorn>(object, createThornMaker());
+  const traps = new Pool<MineNut>(object, createMineMaker());
+
+  return {
+    object,
+    show(enemies, mines) {
+      marks.show([...enemies.flatMap(blowsOf), ...mines.flatMap(blowsOfMine)], (mark, blow) => {
+        mark.show(blow.shape, blow.moment);
+      });
+      nuts.show(enemies.flatMap(flyingFrom), (nut, flying) => {
+        nut.show(flying);
+      });
+      thorns.show(enemies.filter(isShooting), (thorn, enemy) => {
+        thorn.show(enemy);
+      });
+      traps.show(mines, (trap, mine) => {
+        trap.show(mine);
+      });
+    },
+  };
+}

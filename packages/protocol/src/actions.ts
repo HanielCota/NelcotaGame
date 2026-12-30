@@ -1,4 +1,4 @@
-import type { Action, EnemyAction } from "@nelcota/game";
+import { type Action, ATTACK_KINDS, type AttackKind, type EnemyAction } from "@nelcota/game";
 import * as v from "valibot";
 
 import { amount, exactly, id, point, steps } from "./values";
@@ -42,6 +42,8 @@ export const action = exactly<Action>()(
   ]),
 );
 
+export const attackKind = exactly<AttackKind>()(v.picklist(ATTACK_KINDS));
+
 export const enemyAction = exactly<EnemyAction>()(
   v.variant("kind", [
     v.strictObject({
@@ -59,8 +61,14 @@ export const enemyAction = exactly<EnemyAction>()(
       steps,
     }),
     v.strictObject({ kind: v.literal("falling"), steps, shakeSeconds: amount }),
-    v.strictObject({ kind: v.literal("windup"), steps, target: point, left: steps }),
-    v.strictObject({ kind: v.literal("attack"), steps, from: point, target: point, left: steps }),
+    v.strictObject({
+      kind: v.picklist(["windup", "attack"]),
+      steps,
+      attack: attackKind,
+      from: point,
+      target: point,
+      left: steps,
+    }),
     v.strictObject({ kind: v.literal("lifted"), steps, climb: amount }),
     v.strictObject({ kind: v.literal("frozen"), steps, seconds: amount }),
   ]),

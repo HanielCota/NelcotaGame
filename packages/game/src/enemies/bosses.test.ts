@@ -14,7 +14,6 @@ import {
   type Enemy,
   ENEMY_LIFE,
   hangEnemy,
-  landingsOf,
   type MiniBossKind,
   restSeconds,
   warningSeconds,
@@ -52,13 +51,6 @@ function only(horde: Horde): Enemy {
   }
 
   return enemy;
-}
-
-/** How many steps passed until each blast. */
-function stepsToBlasts(horde: Horde, seconds: number, prey: GroundPoint): number[] {
-  return Array.from({ length: stepsIn(seconds) }, (_, step) =>
-    horde.step([prey]).some(({ kind }) => kind === "blast") ? [step + 1] : [],
-  ).flat();
 }
 
 test.each(placeMiniBosses(1))(
@@ -104,7 +96,7 @@ test("a mini boss waits until somebody comes close, and then attacks", () => {
 
 test("a blow hurts a mini boss without pushing it or breaking its attack", () => {
   const horde = guard("stoneCashew");
-  const prey = pointAhead(FIELD, 0, 4);
+  const prey = pointAhead(FIELD, 0, 3);
 
   run(horde, 0.2, [prey]);
   horde.hurt(ID, { strike: "skySword", damage: 50, from: prey });
@@ -132,7 +124,7 @@ test("with half of its health it roars once, and then warns and rests for less t
   const { health } = ENEMIES.goldCashew;
   const horde = guard("goldCashew");
   const calm = only(horde);
-  const prey = pointAhead(FIELD, 0, 6);
+  const prey = pointAhead(FIELD, 0, 3);
   const blow = { strike: "swing", from: prey } as const;
 
   horde.hurt(ID, { ...blow, damage: health / 2 - 1 });
@@ -147,7 +139,7 @@ test("with half of its health it roars once, and then warns and rests for less t
 
   expect(run(horde, ENEMY_LIFE.roaring - 0.1, [prey])).toEqual([]);
   expect(run(horde, 6, [prey]).map(({ kind }) => kind)).not.toContain("enraged");
-  expect(warningSeconds(angry)).toBeLessThan(warningSeconds(calm));
+  expect(warningSeconds("meteor", true)).toBeLessThan(warningSeconds("meteor", false));
   expect(restSeconds(angry)).toBeLessThan(restSeconds(calm));
 });
 
@@ -157,40 +149,6 @@ test("left alone, it gets its health back and forgets that it was angry", () => 
   run(horde, 10, []);
 
   expect(only(horde)).toMatchObject({ health: ENEMIES.stoneCashew.health, isAngry: false });
-});
-
-test("the muddy one leaps three times in a row, and only then rests", () => {
-  const { windupSeconds, flightSeconds, restSeconds: rests } = ENEMIES.mudCashew;
-  const turn = windupSeconds + flightSeconds;
-  const steps = stepsToBlasts(guard("mudCashew"), turn * 4 + rests + 0.5, pointAhead(FIELD, 0, 4));
-  const waits = steps.slice(1).map((step, index) => (step - Number(steps[index])) / 60);
-
-  expect(waits).toHaveLength(3);
-  expect(waits[0]).toBeCloseTo(turn, 1);
-  expect(waits[1]).toBeCloseTo(turn, 1);
-  expect(Number(waits[2])).toBeGreaterThan(turn + rests - 0.05);
-});
-
-test("the muddy one stops leaping when nobody is there anymore", () => {
-  const horde = guard("mudCashew");
-
-  horde.step([pointAhead(FIELD, 0, 4)]);
-
-  expect(run(horde, 1.5, []).map(({ kind }) => kind)).toEqual(["blast"]);
-});
-
-test("the nuts of the queen fall together, with room for a person between them", () => {
-  const { blastRadius, nutsAround } = ENEMIES.queenNut;
-  const prey = pointAhead(FIELD, 0, 7);
-  const deeds = run(guard("queenNut"), 1.8, [prey]);
-  const nuts = landingsOf("queenNut", prey);
-  const gaps = nuts.flatMap((nut, index) =>
-    nuts.slice(index + 1).map((other) => metersBetween(nut, other)),
-  );
-
-  expect(deeds).toHaveLength(nutsAround + 1);
-  expect(deeds[0]).toMatchObject({ kind: "blast", ...prey });
-  expect(Math.min(...gaps)).toBeGreaterThan((blastRadius + BODY_RADIUS) * 2);
 });
 
 test("a defeated mini boss takes minutes to come back, on its feet", () => {

@@ -1,23 +1,18 @@
 import {
   type BossWatch,
-  ENEMIES,
   type EnemyKind,
-  floorHeightAt,
   type GroundPoint,
-  landingsOf,
   metersBetween,
-  PARRY,
-  warningSeconds,
   watchOf,
 } from "@nelcota/game";
 import { Group } from "three";
 
-import { NamedPool, Pool } from "../drawing/pool";
-import { createDangerMark, type DangerMark, MARK_HEIGHT } from "../training/danger-mark";
+import { NamedPool } from "../drawing/pool";
+import type { ShownFight } from "../shown-fight";
+import { createAttackView } from "./attacks/attack-view";
 import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
 import type { ShownEnemy } from "./stance";
-import { createNutMaker, isThrowing, type ThrownNut } from "./thrown-nut";
 
 /** Farther than this from who plays, the camera never sees anybody. */
 const SEEN_METERS = 30;
@@ -29,7 +24,7 @@ const MOST_BOMBS = 4;
 
 export interface Enemies {
   object: Group;
-  show: (enemies: readonly ShownEnemy[], player: GroundPoint, seconds: number) => void;
+  show: (fight: Pick<ShownFight, "enemies" | "mines" | "player">, seconds: number) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
   hit: (id: string) => void;
   /** Draws a light line around one enemy, or around nobody. */
@@ -49,40 +44,6 @@ function watchedBy(enemy: ShownEnemy): WatchedBoss[] {
   return watch === null ? [] : [{ id: enemy.id, home: enemy.home, watch }];
 }
 
-/** One place that the attack of an enemy is about to touch. */
-interface Landing extends GroundPoint {
-  enemy: ShownEnemy;
-}
-
-function landingsBy(enemy: ShownEnemy): Landing[] {
-  const { action, kind } = enemy;
-
-  if (action.kind !== "windup" && action.kind !== "attack") {
-    return [];
-  }
-
-  return landingsOf(kind, action.target).map(({ x, z }) => ({ x, z, enemy }));
-}
-
-/** Seconds from the start of the warning, and how long until the blow lands. */
-function warningOf(enemy: ShownEnemy): { passed: number; all: number } {
-  const warning = warningSeconds(enemy);
-  const before = enemy.action.kind === "attack" ? warning : 0;
-
-  return {
-    passed: before + enemy.actionSeconds,
-    all: warning + ENEMIES[enemy.kind].flightSeconds,
-  };
-}
-
-function showMark(mark: DangerMark, { enemy, x, z }: Landing): void {
-  const { passed, all } = warningOf(enemy);
-
-  mark.object.position.set(x, floorHeightAt({ x, z }) + MARK_HEIGHT, z);
-  mark.object.scale.setScalar(ENEMIES[enemy.kind].blastRadius);
-  mark.show(passed / all, all - passed < PARRY.windowSeconds);
-}
-
 /** The living cashews: in the trees, on the ground and in the air. */
 export async function createEnemies(): Promise<Enemies> {
   const create = await loadEnemyFigures();
@@ -97,15 +58,16 @@ export async function createEnemies(): Promise<Enemies> {
     queenNut: new NamedPool(object, () => create("queenNut")),
     kingCashew: new NamedPool(object, () => create("kingCashew")),
   };
-  const marks = new Pool<DangerMark>(object, () => createDangerMark(1));
+  const attacks = createAttackView();
   const areas = new NamedPool<BossArea>(object, createBossArea);
-  const nuts = new Pool<ThrownNut>(object, createNutMaker());
   const drawn = new Map<string, EnemyFigure>();
   let time = 0;
 
+  object.add(attacks.object);
+
   return {
     object,
-    show(enemies, player, seconds) {
+    show({ enemies, mines, player }, seconds) {
       const seen = enemies.filter(
         (enemy) => enemy.action.kind !== "gone" && metersBetween(player, enemy) < SEEN_METERS,
       );
@@ -126,10 +88,7 @@ export async function createEnemies(): Promise<Enemies> {
       areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
         area.show(home, watch, seconds);
       });
-      marks.show(seen.flatMap(landingsBy), showMark);
-      nuts.show(seen.filter(isThrowing).flatMap(landingsBy), (nut, { enemy, x, z }) => {
-        nut.show(enemy, { x, z });
-      });
+      attacks.show(seen, mines);
     },
     hit(id) {
       drawn.get(id)?.hit();

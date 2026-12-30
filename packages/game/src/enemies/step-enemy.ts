@@ -3,6 +3,9 @@ import { approach, clamp, lerp, turnTowards } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
+import { type AttackKind, ATTACKS, poseIn } from "./attacks/attacks";
+import { chooseAttack, targetOf } from "./attacks/choose-attack";
+import { middleOf } from "./attacks/shape";
 import {
   type Blast,
   damageOf,
@@ -13,10 +16,9 @@ import {
   fullHealthOf,
   hangEnemy,
   isInReach,
-  landingsOf,
+  isMarked,
   type Perch,
   restSeconds,
-  shareOf,
   speedOf,
   warningSeconds,
 } from "./enemy";
@@ -56,6 +58,10 @@ const ANGRY_SHARE = 0.5;
 /** How far ahead it looks for a way to back off. */
 const RETREAT_METERS = 2;
 
+/** A boss walks for this long before an attack against who is farther than this. */
+const STALK_SECONDS = 0.7;
+const STALK_METERS = 3.5;
+
 /** Pulls down who the wind lifted. */
 const AIR_GRAVITY = 16;
 
@@ -71,9 +77,11 @@ interface Outcome {
   readonly enemy: Enemy;
   /** Where its attack touched the ground in this step. */
   readonly blasts: readonly Blast[];
+  /** Where it left something that blows up later. */
+  readonly mines: readonly GroundPoint[];
 }
 
-const NO_BLASTS: readonly Blast[] = [];
+const NOTHING: Omit<Outcome, "enemy"> = { blasts: [], mines: [] };
 
 type ActionOf<Kind extends EnemyAction["kind"]> = Extract<EnemyAction, { kind: Kind }>;
 
@@ -194,16 +202,32 @@ function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   };
 }
 
-/** The leap ends where a body fits. What is thrown flies over everything, and a bomb goes nowhere. */
-function aimAt(enemy: Enemy, prey: GroundPoint): GroundPoint {
-  const { explodes, leapMeters } = ENEMIES[enemy.kind];
-  const { x, z } = explodes ? enemy : prey;
+/** Announces an attack against somebody. */
+function announce(enemy: Enemy, attack: AttackKind, prey: GroundPoint, left: number): Enemy {
+  const { x, z, attacksDone } = enemy;
 
-  return leapMeters > 0 ? moveEnemy(enemy, { x: x - enemy.x, z: z - enemy.z }) : { x, z };
+  return {
+    ...enemy,
+    lastAttack: attack,
+    attacksDone: attacksDone + 1,
+    action: {
+      kind: "windup",
+      steps: 0,
+      attack,
+      from: { x, z },
+      target: targetOf(attack, enemy, prey, feetOf(enemy)),
+      left,
+    },
+  };
+}
+
+/** A boss walks a little after somebody between two attacks, unless they are right in front of it. */
+function isStalking({ kind, action }: Enemy, gap: number): boolean {
+  return ENEMIES[kind].isBoss && gap > STALK_METERS && action.steps < stepsIn(STALK_SECONDS);
 }
 
 function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
-  const { range, comfort, attacks } = ENEMIES[enemy.kind];
+  const { comfort, attacks } = ENEMIES[enemy.kind];
   const speed = speedOf(enemy);
   const prey = findPrey(enemy, preys, chaseMetersOf(enemy));
 
@@ -222,23 +246,21 @@ function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
     }
   }
 
-  if (gap <= range) {
-    return start(enemy, {
-      kind: "windup",
-      steps: 0,
-      target: aimAt(enemy, prey),
-      left: attacks - 1,
-    });
+  const attack = isStalking(enemy, gap) ? null : chooseAttack({ ...enemy, attacks }, gap);
+
+  if (attack !== null) {
+    return announce(enemy, attack, prey, ATTACKS[attack].repeats - 1);
   }
 
   return walkTo(enemy, prey, speed);
 }
 
 function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
-  const { x, z } = enemy;
-  const { steps, left } = action;
-  // A light blow may still push who is about to blow up, and the mark goes along.
-  const target = ENEMIES[enemy.kind].explodes ? { x, z } : action.target;
+  const { x, z, isAngry } = enemy;
+  const { steps, attack } = action;
+  // A light blow may still push a small one, and the marks around it go along.
+  const from = { x, z };
+  const target = ENEMIES[enemy.kind].explodes ? from : action.target;
   // Right over its target it has no side to turn to.
   const heading =
     metersBetween(enemy, target) < SHORTEST_AIM
@@ -248,58 +270,50 @@ function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
           headingTo(enemy, target),
           approach(AIM_PER_SECOND, STEP_SECONDS),
         );
+  const isLeaving = steps >= stepsIn(warningSeconds(attack, isAngry));
 
-  if (steps < stepsIn(warningSeconds(enemy))) {
-    return { ...enemy, heading, action: { ...action, target } };
-  }
-
-  return { ...enemy, heading, action: { kind: "attack", steps: 0, from: { x, z }, target, left } };
+  return {
+    ...enemy,
+    heading,
+    action: isLeaving
+      ? { ...action, kind: "attack", steps: 0, from, target }
+      : { ...action, from, target },
+  };
 }
 
-/** The attack is over: another one starts at once if there is somebody to take it, or it rests. */
-function finishAttack(enemy: Enemy, left: number, preys: readonly GroundPoint[]): Enemy {
+/** The attack is over: it comes again at once if there is somebody to take it, or the enemy rests. */
+function finishAttack(
+  enemy: Enemy,
+  { attack, left }: ActionOf<"attack">,
+  preys: readonly GroundPoint[],
+): Enemy {
   if (ENEMIES[enemy.kind].explodes) {
     return { ...enemy, health: 0, action: { kind: "dying", steps: 0 } };
   }
 
-  const prey = left > 0 ? findPrey(enemy, preys, ENEMIES[enemy.kind].range) : null;
+  const prey = left > 0 ? findPrey(enemy, preys, ATTACKS[attack].farthest) : null;
 
-  return start(
-    enemy,
-    prey === null
-      ? { kind: "rest", steps: 0 }
-      : { kind: "windup", steps: 0, target: aimAt(enemy, prey), left: left - 1 },
-  );
+  return prey === null
+    ? start(enemy, { kind: "rest", steps: 0 })
+    : announce(enemy, attack, prey, left - 1);
 }
 
-/** Follows the leap or the thrown nut until it touches the ground. */
+/** Moves the body with its attack, and finds what lands in this step. */
 function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly GroundPoint[]): Outcome {
-  const { flightSeconds, leapMeters, blastRadius } = ENEMIES[enemy.kind];
+  const { seconds, zones } = ATTACKS[action.attack];
   const damage = damageOf(enemy);
-  const { from, target, left } = action;
-  const share = shareOf(action, flightSeconds);
-  const moved: Enemy =
-    leapMeters > 0
-      ? {
-          ...enemy,
-          x: lerp(from.x, target.x, share),
-          z: lerp(from.z, target.z, share),
-          height: Math.sin(share * Math.PI) * leapMeters,
-        }
-      : enemy;
-
-  if (share < 1) {
-    return { enemy: moved, blasts: NO_BLASTS };
-  }
+  const moved = { ...enemy, ...poseIn(action.attack, action, action.steps * STEP_SECONDS) };
+  const landed = zones(action).filter(({ landsAt }) => stepsIn(landsAt) === action.steps);
+  const isOver = action.steps >= stepsIn(seconds);
 
   return {
-    enemy: finishAttack({ ...moved, height: 0 }, left, preys),
-    blasts: landingsOf(enemy.kind, target).map(({ x, z }) => ({
-      x,
-      z,
-      radius: blastRadius,
-      damage,
+    enemy: isOver ? finishAttack({ ...moved, height: 0 }, action, preys) : moved,
+    blasts: landed.map(({ shape, share }) => ({
+      attack: action.attack,
+      shape,
+      damage: Math.round(damage * share),
     })),
+    mines: landed.filter(({ isMine }) => isMine).map(({ shape }) => middleOf(shape)),
   };
 }
 
@@ -395,20 +409,21 @@ function act(enemy: Enemy, { preys }: Around): Outcome {
   if (isGettingAngry(enemy)) {
     const roaring = start(enemy, { kind: "roar", steps: 0 });
 
-    return { enemy: { ...roaring, isAngry: true }, blasts: NO_BLASTS };
+    return { enemy: { ...roaring, isAngry: true }, ...NOTHING };
   }
 
   return enemy.action.kind === "attack"
     ? attack(enemy, enemy.action, preys)
-    : { enemy: live(enemy, enemy.action, preys), blasts: NO_BLASTS };
+    : { enemy: live(enemy, enemy.action, preys), ...NOTHING };
 }
 
-/** Slides from the last blow, and out of the bodies of the others. */
+/** Slides from the last blow, and out of the bodies of the others. A boss that attacks moves for nobody. */
 function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
-  const { id, push, radius, height } = enemy;
+  const { id, kind, push, radius, height, action } = enemy;
+  const isRooted = ENEMIES[kind].isBoss && isMarked(action);
   const isPushed = Math.hypot(push.x, push.z) >= WEAKEST_PUSH;
 
-  if (!isInReach(enemy) || (height > 0 && !isPushed)) {
+  if (isRooted || !isInReach(enemy) || (height > 0 && !isPushed)) {
     return enemy;
   }
 

@@ -8,6 +8,7 @@ import {
   lerp,
   type MatchEvent,
   metersBetween,
+  type Mine,
   type PlaceName,
   type Player,
   STEP_SECONDS,
@@ -52,6 +53,8 @@ export interface ShownMatch extends ShownCalled {
   dummies: (Dummy & { strikeSeconds: number })[];
   /** `actionSeconds` counts from the start of the action of each one. */
   enemies: (Enemy & { actionSeconds: number })[];
+  /** `fuseSeconds` counts since somebody lit it. */
+  mines: (Mine & { seconds: number; fuseSeconds: number | null })[];
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
@@ -184,6 +187,11 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
     arrows: calledBetween(before.arrows, after.arrows, moment),
     arrowRains: calledBetween(before.arrowRains, after.arrowRains, moment),
+    mines: after.mines.map((mine) => ({
+      ...mine,
+      seconds: secondsAt(mine.steps, lag),
+      fuseSeconds: mine.fuseSteps === null ? null : secondsAt(mine.fuseSteps, lag),
+    })),
     hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,

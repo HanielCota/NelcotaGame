@@ -2,6 +2,7 @@ import type { MatchEvent } from "@nelcota/game";
 
 import type { ShownPerson } from "./characters/people";
 import type { ShownHeart } from "./effects/heart";
+import type { ShownMine } from "./enemies/attacks/coming-blows";
 import type { ShownEnemy } from "./enemies/stance";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
@@ -19,6 +20,7 @@ export interface ShownFight {
   fallingSwords: readonly ShownSword[];
   arrows: readonly ShownArrow[];
   arrowRains: readonly ShownRain[];
+  mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   /** What happened since the last picture. */
   events: readonly MatchEvent[];

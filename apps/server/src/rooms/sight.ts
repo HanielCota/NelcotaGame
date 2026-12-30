@@ -107,7 +107,8 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { phase, dummies, enemies, hearts, defeatedBosses, ...called } = match.readSurroundings();
+  const { phase, dummies, enemies, mines, hearts, defeatedBosses, ...called } =
+    match.readSurroundings();
   const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, player)));
 
   return {
@@ -127,6 +128,7 @@ export function lookAround(
     enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
     ...seen,
     arrows: seen.arrows.map(describeArrow),
+    mines: mines.filter((mine) => isNear(mine, player)),
     hearts: hearts.filter((heart) => isNear(heart, player)),
     phase,
     defeatedBosses,

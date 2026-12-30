@@ -1,6 +1,7 @@
-import type { ArrowKind, BossKind, EnemyKind, MatchEvent, StrikeKind } from "@nelcota/game";
+import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } from "@nelcota/game";
 import * as v from "valibot";
 
+import { attackKind } from "./actions";
 import { amount, coins, exactly, id, place, point } from "./values";
 
 const MOVES = [
@@ -45,6 +46,26 @@ const enemyKind = exactly<EnemyKind>()(
 
 export const bossKind = exactly<BossKind>()(v.picklist(BOSS_KINDS));
 
+const shape = exactly<Shape>()(
+  v.variant("kind", [
+    v.strictObject({
+      kind: v.literal("arc"),
+      ...place,
+      inner: amount,
+      radius: amount,
+      heading: amount,
+      halfAngle: amount,
+    }),
+    v.strictObject({
+      kind: v.literal("lane"),
+      ...place,
+      heading: amount,
+      meters: amount,
+      halfWidth: amount,
+    }),
+  ]),
+);
+
 /** What happened in the match, for who draws it. */
 export const matchEvent = exactly<MatchEvent>()(
   v.variant("kind", [
@@ -53,7 +74,8 @@ export const matchEvent = exactly<MatchEvent>()(
     v.strictObject({
       kind: v.literal("blast"),
       foe: id,
-      radius: amount,
+      attack: v.nullable(attackKind),
+      shape,
       damage: amount,
       ...place,
     }),

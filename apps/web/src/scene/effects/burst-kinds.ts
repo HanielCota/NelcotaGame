@@ -12,10 +12,38 @@ const JUICE = ["#ffc42e", "#f58a1f", "#ea4a2a"] as const;
 const GREEN_JUICE = ["#d6e04a", "#a9cc3a", "#74a72c"] as const;
 const CURE = ["#ffffff", "#ff9db0", "#f0445a"] as const;
 const SHELL = ["#a08a7c", "#7d6a60", "#c2ad9d"] as const;
+const ROCK = ["#9aa3b8", "#7b8399", "#c3cad8"] as const;
+const MUD = ["#6b4a2a", "#84603a", "#4f3620"] as const;
+const COINS = ["#fff3b0", "#ffd23d", "#ffb01f"] as const;
+const THORNS = ["#c6f03a", "#8ccf2f", "#c869e6"] as const;
+const RED_LEAVES = ["#d3283a", "#a3182c", "#f2702f"] as const;
 const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 
 /** What each thing throws around. */
 export const BURSTS = {
+  /** A blow of a boss lands in many places at once, so each place throws only a few pieces. */
+  rocks: { shape: "shard", tones: ROCK, count: 6, speed: 5, rise: 1.3, size: 0.2, seconds: 0.7 },
+  fewDust: { shape: "puff", tones: DUST, count: 5, speed: 3, rise: 0.3, size: 0.2, seconds: 0.55 },
+  mud: { shape: "puff", tones: MUD, count: 8, speed: 4.4, rise: 1.2, size: 0.15, seconds: 0.6 },
+  coins: { shape: "glint", tones: COINS, count: 7, speed: 4.5, rise: 1.3, size: 0.3, seconds: 0.7 },
+  thorns: {
+    shape: "shard",
+    tones: THORNS,
+    count: 6,
+    speed: 4.6,
+    rise: 1.5,
+    size: 0.17,
+    seconds: 0.6,
+  },
+  redLeaves: {
+    shape: "petal",
+    tones: RED_LEAVES,
+    count: 7,
+    speed: 4.6,
+    rise: 1.2,
+    size: 0.28,
+    seconds: 0.8,
+  },
   startDust: {
     shape: "puff",
     tones: DUST,

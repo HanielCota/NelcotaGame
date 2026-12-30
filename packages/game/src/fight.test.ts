@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { FALLING_SWORD } from "./combat/called/falling-sword";
 import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
+import { ATTACKS } from "./enemies/attacks/attacks";
 import { hideKing, MINI_BOSSES } from "./enemies/bosses";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
@@ -291,8 +292,12 @@ test("the wind of who left goes on without giving power to anybody", () => {
   expect(hitsOf(run(fight, 2), "whirlwind").length).toBeGreaterThan(0);
 });
 
-test.each(["cashew", "greenNut"] as const)("a %s hurts who stands where its blow lands", (kind) => {
-  const { range, windupSeconds, flightSeconds, damage } = ENEMIES[kind];
+test.each([
+  ["cashew", "pounce"],
+  ["greenNut", "toss"],
+] as const)("a %s hurts who stands where its %s lands", (kind, attack) => {
+  const { damage } = ENEMIES[kind];
+  const { farthest: range, windupSeconds, seconds: flightSeconds } = ATTACKS[attack];
   const fight = meet(kind, range - 0.2);
 
   fight.place("bia", placePlayer(pointAhead(PLACES.stoneCircle, Math.PI, 4)));
@@ -304,7 +309,7 @@ test.each(["cashew", "greenNut"] as const)("a %s hurts who stands where its blow
 });
 
 test("who leaves the mark in time is not hurt", () => {
-  const { range, windupSeconds, flightSeconds } = ENEMIES.cashew;
+  const { farthest: range, windupSeconds, seconds: flightSeconds } = ATTACKS.pounce;
   const fight = meet("cashew", range - 0.2);
 
   run(fight, windupSeconds);
@@ -317,7 +322,8 @@ test("who leaves the mark in time is not hurt", () => {
 });
 
 test("a guard at the right moment gives an enemy its own blow back", () => {
-  const { range, windupSeconds, flightSeconds, damage } = ENEMIES.cashew;
+  const { damage } = ENEMIES.cashew;
+  const { farthest: range, windupSeconds, seconds: flightSeconds } = ATTACKS.pounce;
   const fight = meet("cashew", range - 0.2);
   const events = run(fight, windupSeconds + flightSeconds - 0.1);
 
@@ -341,7 +347,7 @@ function turnToEnemy(fight: Fight): number {
 }
 
 test("a guard turns to the nut that comes from behind, wherever the mouse points", () => {
-  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const { farthest: range, windupSeconds, seconds: flightSeconds } = ATTACKS.toss;
   const fight = meet("greenNut", range - 0.2);
   const north = pointAhead(PLACES.stoneCircle, Math.PI, 5);
   const events = run(fight, windupSeconds + flightSeconds - 0.3);
@@ -370,18 +376,25 @@ test("a guard turns to the dummy that is about to strike from behind", () => {
 });
 
 test("a guard turns to the blow that lands first", () => {
-  const { range, windupSeconds, flightSeconds } = ENEMIES.greenNut;
+  const { farthest: range, windupSeconds, seconds: flightSeconds } = ATTACKS.toss;
   const near = enemyOf(meet("greenNut", range - 0.2));
   const target = PLACES.stoneCircle;
   const late: Enemy = {
     ...near,
     ...pointAhead(target, Math.PI, 5),
     id: "late",
-    action: { kind: "windup", steps: 0, target, left: 0 },
+    action: { kind: "windup", steps: 0, attack: "toss", from: near, target, left: 0 },
   };
   const early: Enemy = {
     ...near,
-    action: { kind: "windup", steps: stepsIn(windupSeconds), target, left: 0 },
+    action: {
+      kind: "windup",
+      steps: stepsIn(windupSeconds),
+      attack: "toss",
+      from: near,
+      target,
+      left: 0,
+    },
   };
   const fight = new Fight(1, new Horde([early, late]));
 
@@ -394,7 +407,7 @@ test("a guard turns to the blow that lands first", () => {
 });
 
 test("a guard obeys the mouse when no blow is about to land on the body", () => {
-  const { range, windupSeconds } = ENEMIES.greenNut;
+  const { farthest: range, windupSeconds } = ATTACKS.toss;
   const fight = meet("greenNut", range - 0.2);
   const away = pointAhead(PLACES.stoneCircle, Math.PI, 4);
 
@@ -439,16 +452,16 @@ test("the wind stays with a mini boss, which it hurts many times and never lifts
 
   fight.wish("ana", ask("whirlwind", { target: enemyOf(fight) }));
 
-  const heights: number[] = [];
+  const actions = new Set<string>();
   const events = Array.from({ length: stepsIn(0.9) }, () => {
-    heights.push(enemyOf(fight).height);
+    actions.add(enemyOf(fight).action.kind);
 
     return fight.step();
   }).flat();
 
   events.push(...run(fight, 2.4));
 
-  expect(Math.max(...heights)).toBe(0);
+  expect(actions).not.toContain("lifted");
   expect(hitsOf(events, "whirlwind").length).toBeGreaterThanOrEqual(4);
 });
 
