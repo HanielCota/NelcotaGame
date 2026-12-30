@@ -14,10 +14,16 @@ function findPicture(frame: HTMLElement): HTMLImageElement {
   return picture;
 }
 
+interface TargetState {
+  readonly isLocked: boolean;
+  /** It gave up the fight, and its health goes up. */
+  readonly isHealing: boolean;
+}
+
 /** The picture, the name and the health of who is being fought. */
 export function createTargetFrame(): (
   target: Pick<Enemy, "id" | "kind" | "phase" | "health"> | null,
-  isLocked: boolean,
+  state: TargetState,
 ) => void {
   const frame = findPart("target");
   const picture = findPicture(frame);
@@ -25,7 +31,11 @@ export function createTargetFrame(): (
   const health = createMeter(findPart("target-health"));
   let shown: string | null = null;
 
-  return (target, isLocked) => {
+  return (target, { isLocked, isHealing }) => {
+    if ("healing" in frame.dataset !== isHealing) {
+      frame.toggleAttribute("data-healing", isHealing);
+    }
+
     if ("locked" in frame.dataset !== isLocked) {
       frame.toggleAttribute("data-locked", isLocked);
       frame.ariaLabel = isLocked ? "Alvo travado" : "Inimigo";

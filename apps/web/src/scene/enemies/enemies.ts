@@ -1,4 +1,5 @@
 import {
+  type BossWatch,
   ENEMIES,
   type EnemyKind,
   floorHeightAt,
@@ -7,11 +8,13 @@ import {
   metersBetween,
   PARRY,
   warningSeconds,
+  watchOf,
 } from "@nelcota/game";
 import { Group } from "three";
 
 import { NamedPool, Pool } from "../drawing/pool";
 import { createDangerMark, type DangerMark, MARK_HEIGHT } from "../training/danger-mark";
+import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
 import type { ShownEnemy } from "./stance";
 import { createNutMaker, isThrowing, type ThrownNut } from "./thrown-nut";
@@ -30,6 +33,19 @@ export interface Enemies {
   hit: (id: string) => void;
   /** Draws a light line around one enemy, or around nobody. */
   aimAt: (id: string | null) => void;
+}
+
+/** A boss that is not at peace, and what its circle on the ground tells. */
+interface WatchedBoss {
+  id: string;
+  home: GroundPoint;
+  watch: BossWatch;
+}
+
+function watchedBy(enemy: ShownEnemy): WatchedBoss[] {
+  const watch = watchOf(enemy);
+
+  return watch === null ? [] : [{ id: enemy.id, home: enemy.home, watch }];
 }
 
 /** One place that the attack of an enemy is about to touch. */
@@ -80,6 +96,7 @@ export async function createEnemies(): Promise<Enemies> {
     kingCashew: new NamedPool(object, () => create("kingCashew")),
   };
   const marks = new Pool<DangerMark>(object, () => createDangerMark(1));
+  const areas = new NamedPool<BossArea>(object, createBossArea);
   const nuts = new Pool<ThrownNut>(object, createNutMaker());
   const drawn = new Map<string, EnemyFigure>();
   let time = 0;
@@ -104,6 +121,9 @@ export async function createEnemies(): Promise<Enemies> {
         );
       }
 
+      areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
+        area.show(home, watch, seconds);
+      });
       marks.show(seen.flatMap(landingsBy), showMark);
       nuts.show(seen.filter(isThrowing).flatMap(landingsBy), (nut, { enemy, x, z }) => {
         nut.show(enemy, { x, z });

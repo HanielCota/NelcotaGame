@@ -46,6 +46,7 @@ export {
   warningSeconds,
 } from "./enemies/enemy";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
+export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
 export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";
 export {
   disc,

@@ -9,12 +9,15 @@ import {
   isInReach,
   type Phase,
   SKY_SWORD,
+  watchOf,
 } from "@nelcota/game";
 
 import { createFallenWindow } from "../hud/fallen-window";
+import type { ScreenPoint } from "../hud/floating-texts";
 import { createFoeBars } from "../hud/foes/foe-bars";
 import { createLockMark, type LockPlace } from "../hud/foes/lock-mark";
 import { createTargetPicker } from "../hud/foes/pick-target";
+import { createRetreatSigns } from "../hud/foes/retreat-signs";
 import { createTargetFrame } from "../hud/foes/target-frame";
 import { createNameTags } from "../hud/friends/name-tags";
 import { createParty } from "../hud/friends/party";
@@ -90,12 +93,20 @@ function placeLock(camera: GameCamera, foe: Dummy | Enemy): LockPlace {
   };
 }
 
+/** Where the bar of an enemy goes. */
+function placeOverHead(camera: GameCamera, { x, z, height, kind }: Enemy): ScreenPoint {
+  const y = floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS;
+
+  return placeOnScreen(camera, { x, y, z });
+}
+
 /** Who is being fought, and a bar over each wounded enemy. */
 function createFoeParts(me: string, camera: GameCamera): Hud {
   const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
   const showBars = createFoeBars(findPart("foe-bars"));
   const showLock = createLockMark(findPart("lock-mark"));
+  const showRetreats = createRetreatSigns(findPart("retreat-signs"));
 
   return {
     start: targets.start,
@@ -107,17 +118,21 @@ function createFoeParts(me: string, camera: GameCamera): Hud {
       const fought = targets.pick(events, enemies, player);
       const lockedEnemy = locked !== null && isEnemy(locked) ? locked : null;
 
-      showTarget(lockedEnemy ?? fought, lockedEnemy !== null);
+      const healing = wounded.filter((enemy) => watchOf(enemy) === "retreating");
+      // Who left the circle no longer sees the boss, and still has to know what it lost.
+      const target = lockedEnemy ?? fought ?? healing[0] ?? null;
+
+      showTarget(target, {
+        isLocked: lockedEnemy !== null,
+        isHealing: healing.some((enemy) => enemy === target),
+      });
+      showRetreats(healing.map((enemy) => ({ id: enemy.id, place: placeOverHead(camera, enemy) })));
       showLock(locked === null ? null : placeLock(camera, locked));
       showBars(
-        wounded.map(({ id, kind, phase, health, x, z, height }) => ({
-          id,
-          share: health / fullHealthOf({ kind, phase }),
-          place: placeOnScreen(camera, {
-            x,
-            y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS,
-            z,
-          }),
+        wounded.map((enemy) => ({
+          id: enemy.id,
+          share: enemy.health / fullHealthOf(enemy),
+          place: placeOverHead(camera, enemy),
         })),
       );
     },
