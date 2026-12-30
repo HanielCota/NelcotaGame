@@ -3,7 +3,7 @@ import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../ge
 import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
-import { ARROWS } from "../bow/arrows";
+import { ARROWS } from "../bow/arrow-kinds";
 import { type Foe, gapTo } from "../foe";
 import { findNextStriker } from "./next-blow";
 

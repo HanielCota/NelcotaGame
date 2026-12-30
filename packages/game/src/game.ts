@@ -3,7 +3,8 @@
 export { type Action, type ActiveAction, canCut } from "./combat/action";
 export { canAttackReach } from "./combat/aiming/aim";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
-export { type Arrow, type ArrowKind, ARROWS } from "./combat/bow/arrows";
+export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";
+export type { Arrow } from "./combat/bow/arrows";
 export { RAIN_SHOT, SHOTS, SUN_SHOT, WALKING_SHOT } from "./combat/bow/bow-skills";
 export { FROST_LEAP, ICE_VOLLEY } from "./combat/bow/ice-skills";
 export { FALLING_SWORD, type FallingSword } from "./combat/falling-sword";
