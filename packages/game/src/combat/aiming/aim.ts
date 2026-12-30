@@ -85,6 +85,7 @@ export function aimSwing(player: Player, command: Command, foes: readonly Foe[])
 const ATTACK_METERS: Record<HeroKind, number> = {
   swordswoman: SWING_HELP.meters,
   hunter: SHOT_HELP.meters,
+  iceArcher: SHOT_HELP.meters,
 };
 
 /** If an attack that starts now would get to the foe. */

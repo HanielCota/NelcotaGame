@@ -2,9 +2,10 @@
 
 export { type Action, type ActiveAction, canCut } from "./combat/action";
 export { canAttackReach } from "./combat/aiming/aim";
-export { type ArrowRain, RAIN } from "./combat/bow/arrow-rain";
+export { type ArrowRain, type RainKind, RAINS } from "./combat/bow/arrow-rain";
 export { type Arrow, type ArrowKind, ARROWS } from "./combat/bow/arrows";
 export { LEAP_SHOT, QUICK_SHOTS, RAIN_SHOT, SHOTS, SUN_SHOT } from "./combat/bow/bow-skills";
+export { FROST_LEAP, ICE_VOLLEY } from "./combat/bow/ice-skills";
 export { FALLING_SWORD, type FallingSword } from "./combat/falling-sword";
 export { dashTravel } from "./combat/pace";
 export {
@@ -25,6 +26,7 @@ export {
   fullHealthOf,
   type EnemyKind,
   type MiniBossKind,
+  isFrozen,
   isInReach,
   landingsOf,
   warningSeconds,

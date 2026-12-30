@@ -7,6 +7,11 @@ export const BODY_RADIUS = 0.35;
 /** Turns to try, in radians, when something without a wall, such as deep water, is ahead. */
 const WAYS_AROUND = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4];
 
+/** If a body could stand there. */
+export function fitsBody(place: GroundPoint, radius: number): boolean {
+  return hasFloor(place) && !isInsideSolid(place, radius);
+}
+
 /** The first place, among the ways around, where a body fits and has a floor. */
 function moveShortly(from: GroundPoint, meters: GroundPoint, radius: number): GroundPoint {
   for (const turn of WAYS_AROUND) {
@@ -20,7 +25,7 @@ function moveShortly(from: GroundPoint, meters: GroundPoint, radius: number): Gr
       radius,
     );
 
-    if (hasFloor(to) && !isInsideSolid(to, radius)) {
+    if (fitsBody(to, radius)) {
       return to;
     }
   }

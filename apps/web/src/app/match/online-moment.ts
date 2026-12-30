@@ -49,7 +49,12 @@ const CALLED: ReadonlySet<StrikeKind> = new Set([
   "strongArrow",
   "leapArrow",
   "sunArrow",
+  "iceArrow",
+  "strongIceArrow",
+  "volleyArrow",
+  "winterArrow",
   "arrowRain",
+  "iceRain",
 ]);
 
 function complete<Any extends { readonly id: string }>(

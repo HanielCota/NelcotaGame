@@ -2,7 +2,7 @@ import { type ArrowKind, ARROWS, floorHeightAt, type GroundPoint } from "@nelcot
 import { Color, Group, Mesh, type Object3D, PlaneGeometry } from "three";
 import { mix, smoothstep, uniform, uv } from "three/tsl";
 
-import { createArrowMaker } from "../characters/weapons/arrow-shape";
+import { type ArrowStyle, createArrowMaker } from "../characters/weapons/arrow-shape";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint, past } from "../drawing/paint/brush";
 
@@ -13,6 +13,7 @@ const FLIGHT_HEIGHT = 1.55;
 const ROUND_HEAD = 5;
 
 interface ArrowLook {
+  style: ArrowStyle;
   /** How many times bigger than the one in the hand. The camera is far. */
   size: number;
   /** The light that it leaves behind, in meters. */
@@ -20,10 +21,46 @@ interface ArrowLook {
 }
 
 const LOOKS: Record<ArrowKind, ArrowLook> = {
-  arrow: { size: 1.35, trail: { meters: 2.4, width: 0.2, color: new Color("#ffe7a8") } },
-  strongArrow: { size: 1.7, trail: { meters: 3.6, width: 0.46, color: new Color("#ffc535") } },
-  leapArrow: { size: 1.7, trail: { meters: 3.2, width: 0.5, color: new Color("#5db8f5") } },
-  sunArrow: { size: 3.6, trail: { meters: 6.5, width: 2.3, color: new Color("#ffae1f") } },
+  arrow: {
+    style: "wood",
+    size: 1.35,
+    trail: { meters: 2.4, width: 0.2, color: new Color("#ffe7a8") },
+  },
+  strongArrow: {
+    style: "wood",
+    size: 1.7,
+    trail: { meters: 3.6, width: 0.46, color: new Color("#ffc535") },
+  },
+  leapArrow: {
+    style: "wood",
+    size: 1.7,
+    trail: { meters: 3.2, width: 0.5, color: new Color("#5db8f5") },
+  },
+  sunArrow: {
+    style: "wood",
+    size: 3.6,
+    trail: { meters: 6.5, width: 2.3, color: new Color("#ffae1f") },
+  },
+  iceArrow: {
+    style: "ice",
+    size: 1.35,
+    trail: { meters: 2.4, width: 0.22, color: new Color("#8fdcff") },
+  },
+  strongIceArrow: {
+    style: "ice",
+    size: 1.7,
+    trail: { meters: 3.6, width: 0.5, color: new Color("#46b4f7") },
+  },
+  volleyArrow: {
+    style: "ice",
+    size: 1.2,
+    trail: { meters: 2.8, width: 0.2, color: new Color("#a6e6ff") },
+  },
+  winterArrow: {
+    style: "ice",
+    size: 3.6,
+    trail: { meters: 6.5, width: 2.3, color: new Color("#36a6f5") },
+  },
 };
 
 /** An arrow of the match, at the moment of the picture. */
@@ -42,13 +79,14 @@ export interface FlyingArrow {
 
 /** Prepares what every arrow shares. */
 export function createFlyingArrowMaker(): () => FlyingArrow {
-  const createArrow = createArrowMaker();
+  const createWood = createArrowMaker("wood");
+  const createIce = createArrowMaker("ice");
   // Its end is at the origin, and it goes back from there, lying down.
   const trailShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
 
   return () => {
     const object = new Group();
-    const arrow = createArrow();
+    const arrows: Record<ArrowStyle, Group> = { wood: createWood(), ice: createIce() };
     const color = uniform(new Color());
     const place = uv(); // y goes from 0, at the arrow, to 1, far behind
     const aside = place.x.sub(0.5).abs().mul(2);
@@ -63,15 +101,17 @@ export function createFlyingArrowMaker(): () => FlyingArrow {
     );
 
     trail.renderOrder = DRAW_ORDER.effect;
-    object.add(arrow, trail);
+    object.add(arrows.wood, arrows.ice, trail);
 
     return {
       object,
       show({ kind, x, z, heading, seconds }) {
-        const { size, trail: tail } = LOOKS[kind];
+        const { style, size, trail: tail } = LOOKS[kind];
         const flown = seconds * ARROWS[kind].metersPerSecond;
 
-        arrow.scale.setScalar(size);
+        arrows.wood.visible = style === "wood";
+        arrows.ice.visible = style === "ice";
+        arrows[style].scale.setScalar(size);
         trail.scale.set(tail.width, 1, Math.min(tail.meters, Math.max(flown, 0.01)));
         trail.position.z = size * 0.8;
         color.value.copy(tail.color);

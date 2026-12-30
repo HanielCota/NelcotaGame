@@ -19,6 +19,7 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     health: 10,
     push: { x: 0, z: 0 },
     isAngry: false,
+    chillSteps: 0,
     perch: PERCH,
     home: PERCH,
     ...more,
@@ -82,4 +83,12 @@ test("a mini boss that roars raises its fists and swells, and ends as it started
   expect(roarAt(0)).toMatchObject({ size: 1, stretch: 1 });
   expect(roarAt(1).size).toBeCloseTo(1);
   expect(roarAt(1).fists).toBeCloseTo(0);
+});
+
+test("inside the ice nothing moves", () => {
+  const frozenAt = (seconds: number): Stance =>
+    stanceOf(shown({ kind: "frozen", steps: 0, seconds: 2 }, seconds), seconds);
+
+  expect(frozenAt(0.3)).toEqual(frozenAt(1.7));
+  expect(frozenAt(0).lift).toBe(0);
 });

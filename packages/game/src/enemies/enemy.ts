@@ -181,6 +181,10 @@ export const ENEMY_LIFE = {
 const ANGRY_WARNING = 0.75;
 const ANGRY_REST = 0.6;
 
+/** Who is cold walks with this share of its speed, and rests for this many times longer. */
+const CHILLED_PACE = 0.5;
+const CHILLED_REST = 1.5;
+
 /** From the target to each nut that falls around it: it leaves room to stand between them. */
 const NUTS_AROUND_METERS = 3.6;
 
@@ -212,6 +216,8 @@ export type EnemyAction =
   | (Underway & { readonly kind: "roar" })
   /** In the air by the force of the wind. `climb` is the speed upward. */
   | (Underway & { readonly kind: "lifted"; readonly climb: number })
+  /** Inside the ice, where it does nothing for this long. In the air it falls first. */
+  | (Underway & { readonly kind: "frozen"; readonly seconds: number })
   | (Underway & { readonly kind: "dying" })
   /** Defeated, until a new fruit grows in its place. */
   | (Underway & { readonly kind: "gone" });
@@ -236,6 +242,8 @@ export interface Enemy extends Foe {
   readonly push: GroundPoint;
   /** Only a mini boss gets angry, and it forgets that when it has all its health again. */
   readonly isAngry: boolean;
+  /** Steps in which the cold still makes it slow. */
+  readonly chillSteps: number;
   readonly action: EnemyAction;
 }
 
@@ -265,8 +273,20 @@ export function warningSeconds({ kind, isAngry }: Pick<Enemy, "kind" | "isAngry"
   return ENEMIES[kind].windupSeconds * (isAngry ? ANGRY_WARNING : 1);
 }
 
-export function restSeconds({ kind, isAngry }: Pick<Enemy, "kind" | "isAngry">): number {
-  return ENEMIES[kind].restSeconds * (isAngry ? ANGRY_REST : 1);
+export function restSeconds({
+  kind,
+  isAngry,
+  chillSteps,
+}: Pick<Enemy, "kind" | "isAngry" | "chillSteps">): number {
+  const anger = isAngry ? ANGRY_REST : 1;
+  const cold = chillSteps > 0 ? CHILLED_REST : 1;
+
+  return ENEMIES[kind].restSeconds * anger * cold;
+}
+
+/** Meters per second that it walks now. */
+export function speedOf({ kind, chillSteps }: Pick<Enemy, "kind" | "chillSteps">): number {
+  return ENEMIES[kind].speed * (chillSteps > 0 ? CHILLED_PACE : 1);
 }
 
 /** Every place that one attack of this kind touches: the target first, and then around it. */
@@ -311,9 +331,21 @@ export function isInReach({ action }: Pick<Enemy, "action">): boolean {
   }
 }
 
+/** A dummy does nothing by itself, and an enemy always does something. */
+export function isEnemy(foe: Foe): foe is Enemy {
+  return "action" in foe;
+}
+
+export function isFrozen(foe: Foe): boolean {
+  return isEnemy(foe) && foe.action.kind === "frozen";
+}
+
 /** A new fruit, which still has to grow. Who has no branch is born on its feet. */
 export function hangEnemy(
-  enemy: Omit<Enemy, "x" | "z" | "height" | "health" | "push" | "isAngry" | "action" | "radius">,
+  enemy: Omit<
+    Enemy,
+    "x" | "z" | "height" | "health" | "push" | "isAngry" | "chillSteps" | "action" | "radius"
+  >,
 ): Enemy {
   const { x, z, height } = enemy.perch;
 
@@ -326,6 +358,7 @@ export function hangEnemy(
     health: fullHealthOf(enemy),
     push: { x: 0, z: 0 },
     isAngry: false,
+    chillSteps: 0,
     action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },
   };
 }

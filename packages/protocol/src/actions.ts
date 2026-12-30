@@ -14,6 +14,8 @@ export const action = exactly<Action>()(
         "leapShot",
         "sunShot",
         "quickShots",
+        "iceVolley",
+        "frostLeap",
         "fallen",
       ]),
       steps,
@@ -63,5 +65,6 @@ export const enemyAction = exactly<EnemyAction>()(
     v.strictObject({ kind: v.literal("windup"), steps, target: point, left: steps }),
     v.strictObject({ kind: v.literal("attack"), steps, from: point, target: point, left: steps }),
     v.strictObject({ kind: v.literal("lifted"), steps, climb: amount }),
+    v.strictObject({ kind: v.literal("frozen"), steps, seconds: amount }),
   ]),
 );

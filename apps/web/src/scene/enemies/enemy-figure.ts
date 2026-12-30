@@ -16,6 +16,7 @@ import {
   sizeOf,
 } from "./enemy-looks";
 import { createHeadwear, type Headwear } from "./headwear";
+import { createIceBlockMaker, type IceBlock } from "./ice-block";
 import { type ShownEnemy, type Stance, stanceOf } from "./stance";
 
 /** Bones that the models bring. The left one is on the side of positive x. */
@@ -53,6 +54,11 @@ const ANGER_COLOR = new Color("#ff3b14");
 const ANGER_STRENGTH = 0.34;
 const ANGER_PULSE = 0.16;
 const ANGER_PULSES_PER_SECOND = 7; // in radians
+
+/** How much of the color of the ice each one takes: only cold, or inside it. */
+const CHILLED = 0.68;
+const FROZEN = 0.8;
+const COLD_PER_SECOND = 9;
 
 /** What a blow does to the body: a squeeze that shakes like a jelly. */
 const JELLY_PULL = 420;
@@ -129,12 +135,15 @@ class Figure implements EnemyFigure {
   private readonly kind: EnemyKind;
   private readonly tint = createEnemyTint();
   private readonly headwear: Headwear;
+  private readonly ice: IceBlock;
   private phase: Phase | null = null;
   private id = "";
   private flash = 0;
+  private cold = 0;
 
-  constructor(model: Object3D, kind: EnemyKind) {
+  constructor(model: Object3D, kind: EnemyKind, ice: IceBlock) {
     this.kind = kind;
+    this.ice = ice;
     this.scale = sizeOf(kind);
     this.body = requireBone(model, "body");
     this.arms = ARMS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
@@ -148,7 +157,7 @@ class Figure implements EnemyFigure {
     this.spin.position.y = MIDDLE;
     model.position.y = -MIDDLE;
     this.spin.add(model);
-    this.object.add(this.spin);
+    this.object.add(this.spin, ice.object);
   }
 
   hit(): void {
@@ -181,12 +190,22 @@ class Figure implements EnemyFigure {
     this.moveLimbs(stance);
     this.flash *= Math.exp(-FLASH_FADE_PER_SECOND * seconds);
     this.glow(enemy, time);
+    this.chill(enemy, seconds);
+    this.ice.show(enemy);
   }
 
   private wear(phase: Phase): void {
     this.phase = phase;
     this.tint.wear(ENEMY_LOOKS[phase][this.kind]);
     this.headwear.wear(phase);
+  }
+
+  private chill({ chillSteps, action }: ShownEnemy, seconds: number): void {
+    const chilled = chillSteps > 0 ? CHILLED : 0;
+    const goal = action.kind === "frozen" ? FROZEN : chilled;
+
+    this.cold = MathUtils.damp(this.cold, goal, COLD_PER_SECOND, seconds);
+    this.tint.chill(this.cold);
   }
 
   private glow({ isAngry, action }: ShownEnemy, time: number): void {
@@ -208,6 +227,7 @@ class Figure implements EnemyFigure {
     this.jelly.size = 0;
     this.jelly.speed = 0;
     this.flash = 0;
+    this.cold = 0;
   }
 
   private shake(seconds: number): void {
@@ -258,5 +278,7 @@ export async function loadEnemyFigures(): Promise<(kind: EnemyKind) => EnemyFigu
   ]);
   const scenes = { cashew: cashew.scene, greenNut: greenNut.scene };
 
-  return (kind) => new Figure(clone(scenes[modelOf(kind)]), kind);
+  const createIceBlock = createIceBlockMaker();
+
+  return (kind) => new Figure(clone(scenes[modelOf(kind)]), kind, createIceBlock());
 }

@@ -16,7 +16,7 @@ import { BOSSES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
-import { arrowKind, bossKind, matchEvent } from "./events";
+import { arrowKind, bossKind, matchEvent, rainKind } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import { amount, id, listOf, place, steps } from "./values";
@@ -65,7 +65,7 @@ export type Friend = Pick<
 /** What changes in an enemy. The rest is the same in every match of a phase, so the page already has it. */
 export type SeenEnemy = Pick<
   Enemy,
-  "id" | "x" | "z" | "height" | "heading" | "health" | "isAngry" | "action"
+  "id" | "x" | "z" | "height" | "heading" | "health" | "isAngry" | "chillSteps" | "action"
 >;
 
 export type SeenDummy = Pick<Dummy, "id" | "strikeSteps">;
@@ -129,6 +129,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   heading: amount,
   health: amount,
   isAngry: v.boolean(),
+  chillSteps: steps,
   action: enemyAction,
 });
 
@@ -140,10 +141,17 @@ const whirlwind: v.GenericSchema<unknown, Whirlwind> = v.strictObject({
   steps,
 });
 
-/** What stays where it was called: a sword of the sky or a rain of arrows. */
-const fallen: v.GenericSchema<unknown, FallingSword & ArrowRain> = v.strictObject({
+const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
   id,
   owner: id,
+  ...place,
+  steps,
+});
+
+const arrowRain: v.GenericSchema<unknown, ArrowRain> = v.strictObject({
+  id,
+  owner: id,
+  kind: rainKind,
   ...place,
   steps,
 });
@@ -167,9 +175,9 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   dummies: listOf(v.strictObject({ id, strikeSteps: steps }), MAX_THINGS),
   enemies: listOf(seenEnemy, MAX_THINGS),
   whirlwinds: listOf(whirlwind, MAX_THINGS),
-  fallingSwords: listOf(fallen, MAX_THINGS),
+  fallingSwords: listOf(fallingSword, MAX_THINGS),
   arrows: listOf(arrow, MAX_THINGS),
-  arrowRains: listOf(fallen, MAX_THINGS),
+  arrowRains: listOf(arrowRain, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
   events: listOf(matchEvent, MAX_EVENTS),

@@ -1,14 +1,10 @@
-import { type Enemy, stepsUntilBlast } from "../../enemies/enemy";
+import { isEnemy, stepsUntilBlast } from "../../enemies/enemy";
 import type { GroundPoint } from "../../geometry/shapes";
 import { type Dummy, stepsUntilStrike } from "../../training/dummies";
 import type { Foe } from "../foe";
 
 function isDummy(foe: Foe): foe is Dummy {
   return "strikeSteps" in foe;
-}
-
-function isEnemy(foe: Foe): foe is Enemy {
-  return "action" in foe;
 }
 
 /** Steps until the blow of this foe lands on who stands here. Infinity when none is coming. */

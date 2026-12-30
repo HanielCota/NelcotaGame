@@ -11,7 +11,7 @@ import { stepPlayer } from "../../players/step-player";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import { type AimedSkill, reachOfSkill } from "../aiming/skill-reach";
 import { SKY_SWORD } from "../skills";
-import { RAIN } from "./arrow-rain";
+import { RAINS } from "./arrow-rain";
 import { ARROWS } from "./arrows";
 import { LEAP_SHOT, QUICK_SHOTS, SHOTS } from "./bow-skills";
 
@@ -134,7 +134,7 @@ test("the rain falls on the place that was pointed, after the arrows go up", () 
   const onStraw = hits.filter(({ foe }) => foe === hits[0]?.foe);
 
   expect(onStraw).toHaveLength(6);
-  expect(onStraw.every(({ damage }) => damage === RAIN.damage)).toBe(true);
+  expect(onStraw.every(({ damage }) => damage === RAINS.arrowRain.damage)).toBe(true);
   expect(fight.arrowRains).toEqual([]);
 });
 

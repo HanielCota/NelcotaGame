@@ -13,6 +13,7 @@ import { Group } from "three";
 
 import { createArrowRain, type ShownRain } from "./arrows/arrow-rain";
 import { createFlyingArrowMaker, type ShownArrow } from "./arrows/flying-arrow";
+import { createFrostNova } from "./arrows/frost-nova";
 import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People, type ShownPerson } from "./characters/people";
 import type { Pose } from "./characters/pose";
@@ -66,6 +67,7 @@ interface Feeling {
 }
 
 const STARS = 4; // that may shine at the same time
+const NOVAS = 4; // one for each person of a room
 const DUSTY_MOVES = new Set([
   "dodge",
   "dash",
@@ -74,6 +76,8 @@ const DUSTY_MOVES = new Set([
   "leapShot",
   "sunShot",
   "quickShots",
+  "iceVolley",
+  "frostLeap",
 ]);
 
 /** Seconds that the blade stays in what it hits. */
@@ -86,12 +90,19 @@ const BITES: Partial<Record<StrikeKind, number>> = {
 };
 
 /** They hurt again and again, or everybody at once, and so many lights would hide the fight. */
-const QUIET_STRIKES: ReadonlySet<StrikeKind> = new Set(["whirlwind", "skySword", "arrowRain"]);
+const QUIET_STRIKES: ReadonlySet<StrikeKind> = new Set([
+  "whirlwind",
+  "skySword",
+  "arrowRain",
+  "volleyArrow",
+  "iceRain",
+  "frostNova",
+]);
 
 /** The ones that the camera feels less, because they are the most common. */
 const LIGHT_SHAKE = 0.18;
 const SHAKE = 0.3;
-const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "arrow"]);
+const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "arrow", "iceArrow"]);
 
 /** What a blow that goes from one place to another leaves on its way. */
 interface Trail {
@@ -109,6 +120,13 @@ const TRAILS: Partial<Record<StrikeKind, Trail>> = {
 
 /** Also when a wall stops it. */
 const ARROW_SPARKS: readonly Splash[] = [{ burst: BURSTS.guardSparks, height: 1.4 }];
+const ICE_SHARDS: readonly Splash[] = [{ burst: BURSTS.iceShards, height: 1.4 }];
+
+/** The ground freezes at once. */
+const FREEZING: readonly Splash[] = [
+  { burst: BURSTS.frostDust, height: 0.2 },
+  { burst: BURSTS.manyIceShards, height: 0.4 },
+];
 
 /** What each blow raises where it arrives. The ones without a line raise nothing. */
 const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
@@ -130,6 +148,15 @@ const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
     { burst: BURSTS.manyPetals, height: 0.9 },
   ],
   arrowRain: [{ burst: BURSTS.startDust, height: 0.15 }],
+  iceArrow: ICE_SHARDS,
+  strongIceArrow: ICE_SHARDS,
+  volleyArrow: ICE_SHARDS,
+  winterArrow: [
+    { burst: BURSTS.skyLight, height: 1.4 },
+    { burst: BURSTS.manyIceShards, height: 0.9 },
+  ],
+  iceRain: FREEZING,
+  frostNova: FREEZING,
 };
 
 /** How strong the camera trembles when a blow arrives, even if it hits nobody. */
@@ -139,6 +166,9 @@ const LANDING_SHAKES: Partial<Record<StrikeKind, number>> = {
   finish: 0.8,
   skySword: 1,
   sunArrow: 0.8,
+  winterArrow: 0.8,
+  iceRain: 0.5,
+  frostNova: 0.45,
 };
 
 const PARTING_HEIGHTS = [0.5, 1.2, 2, 2.8, 3.6];
@@ -161,6 +191,10 @@ class Reactions {
   private readonly bursts = createBursts();
   private readonly stars = Array.from({ length: STARS }, createClashStar);
   private nextStar = 0;
+  private readonly novas = Array.from({ length: NOVAS }, createFrostNova);
+  private nextNova = 0;
+  /** Who was inside the ice in the last picture. */
+  private readonly iced = new Set<string>();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
 
@@ -169,7 +203,7 @@ class Reactions {
     this.people = createPeople(feeling.createCharacter);
     this.enemies = enemies;
     this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.people.object);
-    this.object.add(...this.stars.map((star) => star.object));
+    this.object.add(...[...this.stars, ...this.novas].map(({ object }) => object));
   }
 
   show(fight: ShownFight, seconds: number): void {
@@ -180,8 +214,8 @@ class Reactions {
     this.enemies.show(enemies, player, seconds);
     this.bursts.show(seconds);
 
-    for (const star of this.stars) {
-      star.show(seconds);
+    for (const light of [...this.stars, ...this.novas]) {
+      light.show(seconds);
     }
 
     for (const event of events) {
@@ -190,6 +224,7 @@ class Reactions {
     }
 
     this.watch(whirlwinds, fallingSwords);
+    this.breakIce(enemies);
   }
 
   private react(event: MatchEvent, foes: readonly (ShownDummy | ShownEnemy)[]): void {
@@ -257,6 +292,11 @@ class Reactions {
       this.flash(to, { height: 0.9, size: 3, turn: 0.5 });
     }
 
+    if (strike === "frostNova") {
+      this.novas[this.nextNova]?.burst(to);
+      this.nextNova = (this.nextNova + 1) % NOVAS;
+    }
+
     this.feel(who, LANDING_SHAKES[strike] ?? 0);
   }
 
@@ -315,6 +355,20 @@ class Reactions {
     }
   }
 
+  /** The pieces fly when somebody leaves the ice, alive or not. */
+  private breakIce(enemies: readonly ShownEnemy[]): void {
+    for (const enemy of enemies) {
+      if (enemy.action.kind === "frozen") {
+        this.iced.add(enemy.id);
+        continue;
+      }
+
+      if (this.iced.delete(enemy.id)) {
+        this.throw(BURSTS.manyIceShards, enemy, 0.8);
+      }
+    }
+  }
+
   private throw(burst: Burst, { x, z }: GroundPoint, height: number): void {
     this.bursts.throw(burst, { x, y: floorHeightAt({ x, z }) + height, z });
   }
@@ -369,7 +423,10 @@ function createFightView(
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
   const arrows = new Pool(object, createFlyingArrowMaker());
-  const rains = new Pool(object, createArrowRain);
+  const rains = {
+    arrowRain: new Pool(object, () => createArrowRain("arrowRain")),
+    iceRain: new Pool(object, () => createArrowRain("iceRain")),
+  };
 
   object.add(reactions.object, veil.object, reaches.object);
 
@@ -394,9 +451,15 @@ function createFightView(
       arrows.show(fight.arrows, (drawing, arrow) => {
         drawing.show(arrow);
       });
-      rains.show(fight.arrowRains, (drawing, rain) => {
-        drawing.show(rain);
-      });
+
+      for (const [kind, pool] of Object.entries(rains)) {
+        pool.show(
+          fight.arrowRains.filter((rain) => rain.kind === kind),
+          (drawing, rain) => {
+            drawing.show(rain);
+          },
+        );
+      }
     },
   };
 }

@@ -1,19 +1,22 @@
 import type { GroundPoint } from "../../geometry/shapes";
 import type { ComboStep } from "../skills";
 import { LEAP_SHOT, QUICK_SHOTS, RAIN_SHOT, shotTimingOf, SUN_SHOT } from "./bow-skills";
+import { FROST_LEAP, ICE_VOLLEY } from "./ice-skills";
 
 interface Underway {
   /** Steps since it started. */
   readonly steps: number;
 }
 
-/** What only the bow does. */
+/** What only a bow does. The arrows that leave it depend on who holds it. */
 export type BowAction =
   | (Underway & { readonly kind: "shot"; readonly combo: ComboStep; readonly isQuick: boolean })
   | (Underway & { readonly kind: "arrowRain"; readonly target: GroundPoint })
   | (Underway & { readonly kind: "leapShot" })
   | (Underway & { readonly kind: "sunShot" })
-  | (Underway & { readonly kind: "quickShots" });
+  | (Underway & { readonly kind: "quickShots" })
+  | (Underway & { readonly kind: "iceVolley" })
+  | (Underway & { readonly kind: "frostLeap" });
 
 const BOW_ACTIONS: ReadonlySet<string> = new Set<BowAction["kind"]>([
   "shot",
@@ -21,6 +24,8 @@ const BOW_ACTIONS: ReadonlySet<string> = new Set<BowAction["kind"]>([
   "leapShot",
   "sunShot",
   "quickShots",
+  "iceVolley",
+  "frostLeap",
 ]);
 
 export function isBowAction(action: { readonly kind: string }): action is BowAction {
@@ -52,8 +57,9 @@ export function bowTimingOf(action: BowAction): BowTiming {
       return { seconds, cutAt: releasesAt, restsAt, shootsAt: restsAt };
     }
 
-    case "leapShot": {
-      const { seconds, landsAt, restsAt } = LEAP_SHOT;
+    case "leapShot":
+    case "frostLeap": {
+      const { seconds, landsAt, restsAt } = action.kind === "leapShot" ? LEAP_SHOT : FROST_LEAP;
 
       return { seconds, cutAt: landsAt, restsAt, shootsAt: landsAt };
     }
@@ -68,6 +74,12 @@ export function bowTimingOf(action: BowAction): BowTiming {
       const { seconds, shootsAt } = QUICK_SHOTS;
 
       return { seconds, cutAt: 0, restsAt: shootsAt, shootsAt };
+    }
+
+    case "iceVolley": {
+      const { seconds, cutAt, restsAt } = ICE_VOLLEY;
+
+      return { seconds, cutAt, restsAt, shootsAt: restsAt };
     }
   }
 }

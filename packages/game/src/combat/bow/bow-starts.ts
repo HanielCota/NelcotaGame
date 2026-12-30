@@ -8,7 +8,7 @@ import { type Move, NEXT_IN_COMBO, ROLL } from "../moves";
 import { COMBO_SECONDS } from "../skills";
 import { LEAP_SHOT, QUICK_SHOTS, RAIN_SHOT, shotTimingOf, SUN_SHOT } from "./bow-skills";
 
-function startShot(player: Player, command: Command, foes: readonly Foe[]): Player {
+export function startShot(player: Player, command: Command, foes: readonly Foe[]): Player {
   const combo = player.combo.steps > 0 ? player.combo.next : 0;
   const isQuick = player.quickSteps > 0;
   const { seconds } = shotTimingOf(combo, isQuick);
@@ -21,7 +21,7 @@ function startShot(player: Player, command: Command, foes: readonly Foe[]): Play
   };
 }
 
-function startArrowRain(player: Player, command: Command, foes: readonly Foe[]): Player {
+export function startArrowRain(player: Player, command: Command, foes: readonly Foe[]): Player {
   const target = aimPlace(player, command, foes, RAIN_SHOT.farthest);
 
   return {
@@ -42,7 +42,8 @@ function startLeapShot(player: Player, command: Command, foes: readonly Foe[]): 
   };
 }
 
-function startSunShot(player: Player, command: Command, foes: readonly Foe[]): Player {
+/** The arrow with the whole power. Each bow has its own. */
+export function startSunShot(player: Player, command: Command, foes: readonly Foe[]): Player {
   return {
     ...player,
     heading: aimSkill(player, command, foes),

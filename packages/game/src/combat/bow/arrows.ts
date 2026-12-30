@@ -1,13 +1,24 @@
+import { isFrozen } from "../../enemies/enemy";
 import { type GroundPoint, pointAhead } from "../../geometry/shapes";
 import { stopsArrow } from "../../movement/solids";
+import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
-import { STEP_SECONDS } from "../../time";
+import { STEP_SECONDS, stepsIn } from "../../time";
 import { type Action, isNow } from "../action";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
 import { LEAP_SHOT, SHOTS, shotTimingOf, SUN_SHOT } from "./bow-skills";
+import { ICE_SHOTS, ICE_VOLLEY, SHATTER } from "./ice-skills";
 
-export type ArrowKind = "arrow" | "strongArrow" | "leapArrow" | "sunArrow";
+export type ArrowKind =
+  | "arrow"
+  | "strongArrow"
+  | "leapArrow"
+  | "sunArrow"
+  | "iceArrow"
+  | "strongIceArrow"
+  | "volleyArrow"
+  | "winterArrow";
 
 interface ArrowLook {
   readonly metersPerSecond: number;
@@ -26,6 +37,16 @@ export const ARROWS = {
   strongArrow: { metersPerSecond: 30, meters: 13, halfWidth: 0.5, damage: 19, isPiercing: true },
   leapArrow: { metersPerSecond: 28, meters: 11, halfWidth: 0.7, damage: 24, isPiercing: true },
   sunArrow: { metersPerSecond: 24, meters: 18, halfWidth: 1.6, damage: 110, isPiercing: true },
+  iceArrow: { metersPerSecond: 26, meters: 11, halfWidth: 0.35, damage: 7, isPiercing: false },
+  strongIceArrow: {
+    metersPerSecond: 30,
+    meters: 13,
+    halfWidth: 0.5,
+    damage: 16,
+    isPiercing: true,
+  },
+  volleyArrow: { metersPerSecond: 32, meters: 12, halfWidth: 0.35, damage: 4, isPiercing: false },
+  winterArrow: { metersPerSecond: 24, meters: 18, halfWidth: 1.6, damage: 90, isPiercing: true },
 } as const satisfies Record<ArrowKind, ArrowLook>;
 
 /** It leaves the bow this far ahead of the body. */
@@ -50,37 +71,72 @@ export interface FlyingArrow extends Arrow {
   readonly struck: readonly string[];
 }
 
-/** The arrow that leaves the string in this step, or null. */
-export function releasedArrow(action: Action): ArrowKind | null {
+/** What leaves the string, and to where. */
+export type Shot = Pick<Arrow, "kind" | "heading">;
+
+/** Each arrow of a volley goes a little to one side, always the same one for the same arrow. */
+const VOLLEY_WAVE = 2.4;
+
+/** To which side the arrow of a volley that leaves in this step goes, in radians, or null. */
+function volleyTurn(steps: number): number | null {
+  const { startsAt, secondsPerArrow, arrows, spread } = ICE_VOLLEY;
+  const arrow = (steps - stepsIn(startsAt)) / stepsIn(secondsPerArrow);
+  const isLeaving = Number.isInteger(arrow) && arrow >= 0 && arrow < arrows;
+
+  return isLeaving ? Math.sin(arrow * VOLLEY_WAVE) * spread : null;
+}
+
+function releasedKind(action: Action, hero: HeroKind): ArrowKind | null {
   switch (action.kind) {
     case "shot": {
       const { releasesAt } = shotTimingOf(action.combo, action.isQuick);
 
-      return isNow(action, releasesAt) ? SHOTS[action.combo].arrow : null;
+      if (!isNow(action, releasesAt)) {
+        return null;
+      }
+
+      return hero === "iceArcher" ? ICE_SHOTS[action.combo] : SHOTS[action.combo].arrow;
     }
 
     case "leapShot":
       return isNow(action, LEAP_SHOT.releasesAt) ? "leapArrow" : null;
-    case "sunShot":
-      return isNow(action, SUN_SHOT.releasesAt) ? "sunArrow" : null;
+    case "sunShot": {
+      if (!isNow(action, SUN_SHOT.releasesAt)) {
+        return null;
+      }
+
+      return hero === "iceArcher" ? "winterArrow" : "sunArrow";
+    }
+
     default:
       return null;
   }
 }
 
+/** The arrow that leaves the string in this step, or null. */
+export function releasedArrow({ action, hero, heading }: Player): Shot | null {
+  if (action.kind === "iceVolley") {
+    const turn = volleyTurn(action.steps);
+
+    return turn === null ? null : { kind: "volleyArrow", heading: heading + turn };
+  }
+
+  const kind = releasedKind(action, hero);
+
+  return kind === null ? null : { kind, heading };
+}
+
 export function shootArrow(
   id: string,
   owner: string,
-  kind: ArrowKind,
-  player: Player,
+  { kind, heading }: Shot,
+  shooter: GroundPoint,
 ): FlyingArrow {
-  const { heading } = player;
-
   return {
     id,
     owner,
     kind,
-    ...pointAhead(player, heading, BIRTH_METERS),
+    ...pointAhead(shooter, heading, BIRTH_METERS),
     heading,
     steps: 0,
     struck: [],
@@ -104,6 +160,13 @@ export function arrowWay(
   return { from, to };
 }
 
+/** The ice around somebody breaks with the arrow of the winter, and hurts too. */
+function damageTo(foe: Foe, kind: ArrowKind): number {
+  const { damage } = ARROWS[kind];
+
+  return kind === "winterArrow" && isFrozen(foe) ? Math.round(damage * SHATTER) : damage;
+}
+
 export interface ArrowStep {
   /** Null when it is over. */
   readonly arrow: FlyingArrow | null;
@@ -114,7 +177,7 @@ export interface ArrowStep {
 /** Moves an arrow by one step. */
 export function stepArrow(arrow: FlyingArrow, foes: readonly Foe[]): ArrowStep {
   const { kind, heading, struck } = arrow;
-  const { metersPerSecond, meters, halfWidth, damage, isPiercing } = ARROWS[kind];
+  const { metersPerSecond, meters, halfWidth, isPiercing } = ARROWS[kind];
   const steps = arrow.steps + 1;
   const from = { x: arrow.x, z: arrow.z };
   const to = pointAhead(from, heading, metersPerSecond * STEP_SECONDS);
@@ -134,7 +197,7 @@ export function stepArrow(arrow: FlyingArrow, foes: readonly Foe[]): ArrowStep {
             kind,
             from: pointAhead(from, heading, -FORCE_METERS),
             to,
-            hits: hit.map((foe) => ({ foe, damage })),
+            hits: hit.map((foe) => ({ foe, damage: damageTo(foe, kind) })),
           }
         : null,
   };

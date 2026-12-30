@@ -225,6 +225,11 @@ function struggle(enemy: ShownEnemy, time: number): Stance {
   return { ...STANDING, stretch: 1.1, sway: effort * 0.35, steps: effort, fists: 0.9 };
 }
 
+/** The ice caught it in the middle of a step. */
+function freeze(): Stance {
+  return { ...STANDING, tilt: 0.14, steps: 0.5, fists: 0.45 };
+}
+
 /** Swells, shakes and raises both fists, so everybody sees that the fight has changed. */
 function roar({ actionSeconds }: ShownEnemy, time: number): Stance {
   const share = MathUtils.clamp(actionSeconds / ENEMY_LIFE.roaring, 0, 1);
@@ -254,6 +259,7 @@ const STANCES: Record<EnemyAction["kind"], (enemy: ShownEnemy, time: number) => 
   rest,
   hurt: () => ({ ...STANDING, lift: 0.08, stretch: 0.9, tilt: -0.4, steps: 0.8, fists: 0.7 }),
   lifted: struggle,
+  frozen: freeze,
   roar,
   dying: die,
   gone: () => ({ ...STANDING, size: 0 }),

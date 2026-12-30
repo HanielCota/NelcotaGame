@@ -116,6 +116,7 @@ describe("what a page sends", () => {
     const choose = (hero: unknown): string => JSON.stringify({ kind: "choose", hero });
 
     expect(readPageMessage(choose("hunter"))).not.toBeNull();
+    expect(readPageMessage(choose("iceArcher"))).not.toBeNull();
     expect(readPageMessage(choose("swordswoman"))).not.toBeNull();
     expect(readPageMessage(choose("king"))).toBeNull();
     expect(readPageMessage(choose(null))).toBeNull();

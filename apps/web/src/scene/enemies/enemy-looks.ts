@@ -1,6 +1,6 @@
 import { type BossKind, ENEMIES, type EnemyKind, type Phase } from "@nelcota/game";
 import { Color, type Texture } from "three";
-import { saturation, texture, uniform } from "three/tsl";
+import { mix, saturation, texture, uniform, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
 
 import cashewUrl from "../../../assets/models/enemies/cashew.glb";
@@ -83,17 +83,32 @@ export interface EnemyTint {
   /** The colors of the model, changed. */
   readonly recolor: (picture: Texture) => Node<"vec3">;
   readonly wear: (look: EnemyLook) => void;
+  /** From 0 to 1, how much of the color goes to the ice. */
+  readonly chill: (share: number) => void;
+}
+
+/** The dark parts turn blue and the light ones white, so the drawing is still there. */
+function ofIce(color: Node<"vec3">): Node<"vec3"> {
+  return mix(vec3(0.02, 0.2, 0.75), vec3(0.45, 0.85, 1), saturation(color, 0).mul(1.6).min(1));
 }
 
 export function createEnemyTint(): EnemyTint {
   const share = uniform(1);
   const tint = uniform(new Color());
+  const cold = uniform(0);
 
   return {
-    recolor: (picture) => saturation(texture(picture).rgb, share).mul(tint),
+    recolor(picture) {
+      const color = saturation(texture(picture).rgb, share).mul(tint);
+
+      return mix(color, ofIce(color), cold);
+    },
     wear(look) {
       share.value = look.saturation;
       tint.value.set(look.tint).multiplyScalar(look.light);
+    },
+    chill(amount) {
+      cold.value = amount;
     },
   };
 }

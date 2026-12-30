@@ -34,7 +34,7 @@ export interface HeroChoice {
   read: () => HeroKind;
 }
 
-/** The two faces of the screen before the match. */
+/** The faces of the screen before the match. */
 export function createHeroChoice(onChoose: (hero: HeroKind) => void): HeroChoice {
   let chosen = loadHero();
 
