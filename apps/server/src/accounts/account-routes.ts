@@ -1,6 +1,6 @@
 import { ACCOUNTS_PATH } from "@nelcota/protocol";
 
-import { findKnownPage } from "../known-page";
+import { answerPage } from "../known-page";
 import { log } from "../log";
 import { type Accounts, ADDRESS_HEADER } from "./accounts";
 
@@ -31,16 +31,6 @@ function findVisitorAddress(request: Request, listener: Listener): string {
   return forwarded === "" ? (listener.requestIP(request)?.address ?? "") : forwarded;
 }
 
-/** Lets the page of the other port read the answers, which the browser hides by default. */
-function openToPage(response: Response, page: string): Response {
-  response.headers.set("access-control-allow-origin", page);
-  response.headers.set("access-control-allow-credentials", "true");
-  response.headers.set("access-control-allow-headers", "content-type");
-  response.headers.append("vary", "origin");
-
-  return response;
-}
-
 export function createAccountRoutes(accounts: Accounts, isPageElsewhere: boolean): AccountRoutes {
   async function answer(path: string, request: Request, listener: Listener): Promise<Response> {
     const headers = new Headers(request.headers);
@@ -60,21 +50,12 @@ export function createAccountRoutes(accounts: Accounts, isPageElsewhere: boolean
   return Object.fromEntries(
     OPEN_PATHS.map((path) => [
       `${ACCOUNTS_PATH}${path}`,
-      async (request, listener) => {
-        const page = isPageElsewhere ? findKnownPage(request) : null;
-
-        if (page === null) {
-          return await answer(path, request, listener);
-        }
-
-        // The browser asks for permission before it sends JSON to another port.
-        return openToPage(
-          request.method === "OPTIONS"
-            ? new Response(null, { status: 204 })
-            : await answer(path, request, listener),
-          page,
-        );
-      },
+      async (request, listener) =>
+        await answerPage(
+          request,
+          isPageElsewhere,
+          async () => await answer(path, request, listener),
+        ),
     ]),
   );
 }

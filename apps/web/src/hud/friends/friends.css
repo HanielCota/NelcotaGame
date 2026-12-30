@@ -187,7 +187,7 @@
   #party {
     --face: 34px;
 
-    top: calc(var(--from-top) + 108px);
+    top: calc(var(--from-top) + 138px);
     gap: 4px;
   }
 

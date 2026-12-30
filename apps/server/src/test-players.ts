@@ -1,5 +1,6 @@
 import type { Players } from "./accounts/account-players";
 import type { Friendships } from "./contacts/friendships";
+import type { Wallets } from "./profiles/wallets";
 
 const COOKIE = "test-player=";
 
@@ -26,3 +27,6 @@ export const NO_FRIENDSHIPS: Friendships = {
   accept: () => false,
   remove: () => undefined,
 };
+
+/** For the tests where nobody wins coins. The ones about coins use a real database. */
+export const NO_WALLETS: Wallets = { read: () => 0, pay: () => new Map() };

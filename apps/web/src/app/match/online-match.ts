@@ -18,7 +18,7 @@ type Send = (message: PageMessage) => void;
 
 /** A match whose rules run in the server, from its first state on. */
 export class OnlineMatch implements PlayedMatch {
-  readonly isShared = true;
+  readonly isShared: boolean;
   private readonly send: Send;
   private readonly playback: Playback<OnlineMoment>;
   private readonly guess: Guess;
@@ -31,10 +31,15 @@ export class OnlineMatch implements PlayedMatch {
   /** They are shown as soon as they arrive, with the body that is not in the past. */
   private ownEvents: MatchEvent[] = [];
 
-  constructor(first: MatchState, you: string, send: Send) {
+  constructor(
+    first: MatchState,
+    { you, isShared }: { you: string; isShared: boolean },
+    send: Send,
+  ) {
     const moment = openState(first, you);
 
     this.you = you;
+    this.isShared = isShared;
     this.send = send;
     this.foes = foesOf(moment);
     this.playback = new Playback(moment);

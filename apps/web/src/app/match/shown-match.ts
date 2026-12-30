@@ -58,7 +58,7 @@ export interface ShownMatch extends ShownCalled {
   events: MatchEvent[];
 }
 
-/** A match that this page plays, wherever its rules run. */
+/** A match that this page plays, whose rules run in the server. */
 export interface PlayedMatch {
   /** Others may be in it, so it goes on while the menu of this page is open. */
   readonly isShared: boolean;

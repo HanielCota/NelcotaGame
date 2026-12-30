@@ -23,7 +23,7 @@
 @media (min-width: 761px), (max-height: 480px) {
   #lobby {
     display: grid;
-    grid-template: "logo goal" "logo text" / auto 1fr;
+    grid-template: "logo goal" "logo text" "coins ." / auto 1fr;
     align-content: start;
   }
 
@@ -43,6 +43,10 @@
 
   #lobby-text {
     grid-area: text;
+  }
+
+  #lobby-coins {
+    grid-area: coins;
   }
 }
 
@@ -387,7 +391,7 @@
     display: none;
   }
 
-  #lobby-text {
+  #lobby-coins[hidden] ~ #lobby-text {
     margin-top: 22px;
   }
 }

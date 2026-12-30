@@ -71,6 +71,8 @@ const pageMessage = v.variant("kind", [
     ticket: v.nullable(ticket),
     place: placeName,
     hero,
+    /** Of a new room: nobody else enters it, and its match starts at once. */
+    isAlone: v.boolean(),
   }),
   /** The name changed in the account, and the server reads it there again. */
   v.strictObject({ kind: v.literal("rename") }),

@@ -6,11 +6,27 @@ For now, the game has the first map, Campina do Orvalho: a ranch, a bandstand, a
 
 A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and they have more health and hit harder. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. After the victory the match goes on, so a new one starts from the waiting room.
 
-Who opens the game for the first time also learns six steps at the ranch, one at a time: run, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. "Pular dicas" skips the rest, and the browser remembers it.
+Who opens the game for the first time also learns six steps at the ranch, one at a time: run, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. "Pular dicas" skips the rest, and the account remembers it.
+
+## The coins
+
+Each enemy that is defeated gives coins to everybody who is in the match, whoever gave the last blow. They do not have to be picked up. The number rises from the enemy, and the total is under the goal of the match and in the waiting room.
+
+| Defeated      | Phase 1 | Phase 2 | Phase 3 |
+| ------------- | ------- | ------- | ------- |
+| Ripe cashew   | 2       | 4       | 6       |
+| Green cashew  | 3       | 6       | 9       |
+| Caju do Brejo | 25      | 50      | 75      |
+| Caju de Pedra | 30      | 60      | 90      |
+| Rainha Maturi | 30      | 60      | 90      |
+| Caju Dourado  | 40      | 80      | 120     |
+| Cajuzão       | 100     | 200     | 300     |
+
+Who fell or lost the connection for a moment receives them too. The server decides how many, and writes them in the account four times per second, so closing the page loses none. For now there is nothing to buy with them.
 
 ## The heroes
 
-The waiting room has two faces over "Jogar", and each person chooses one until the match starts. The browser remembers it. The buttons are the same for all, and each hero has other moves behind them:
+The waiting room has two faces over "Jogar", and each person chooses one until the match starts. The account remembers it. The buttons are the same for all, and each hero has other moves behind them:
 
 | Button     | Espadachim    | Arqueira                                                           |
 | ---------- | ------------- | ------------------------------------------------------------------ |
@@ -30,15 +46,15 @@ The archer controls the place instead of hurting more. Who is cold walks at half
 
 While the files arrive, a bar shows how much is ready, over a picture of the bandstand. The picture is the view of the waiting room without anybody, in `apps/web/assets/loading/`, so take it again when that place changes.
 
-The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, and that match runs inside the page, without a server.
+The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, in a match of their own that nobody else can enter.
 
 "Convidar", in an empty place, opens the window "Amigos". There "Convidar" calls a friend who is online, and "Copiar convite" copies the address that brings who is not in the list. Both open a room for up to four people. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
 
-The window "Amigos" also opens by its own button in the waiting room. A friend is added by their username, and the friendship begins when the other person accepts. Only then each one sees if the other is out of the game, online, in a room or playing. A match alone runs in the browser, so in it a person is only "online". Who is called sees a note over the game, also in the middle of a match, and "Entrar" takes them to the room. The call ends when who called leaves the room. A list holds up to 100 people, and each account can ask and call 40 times in five minutes.
+The window "Amigos" also opens by its own button in the waiting room. A friend is added by their username, and the friendship begins when the other person accepts. Only then each one sees if the other is out of the game, online, in a room or playing. Who plays alone is only "online" for them, because nobody can go there. Who is called sees a note over the game, also in the middle of a match, and "Entrar" takes them to the room. The call ends when who called leaves the room. A list holds up to 100 people, and each account can ask and call 40 times in five minutes.
 
 The plate with the pencil, over each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
-In a room the game server decides everything: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place.
+The game server decides everything, also for who plays alone: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place. A match alone waits for them, and also stops while the page is hidden.
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 
@@ -74,4 +90,4 @@ Esc opens the menu, before and during a match. Alone, the match stops while it i
 
 In a window at least 700 pixels wide, the settings and the controls open beside the list of the menu. In a narrower one, each page takes the whole menu, and Esc goes back one page. A press outside of the menu closes it.
 
-The settings are the full screen, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the browser of each device. Who asks the system for less movement starts without the shaking.
+The settings are the full screen, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.

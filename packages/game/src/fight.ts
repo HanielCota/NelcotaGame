@@ -6,6 +6,7 @@ import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
+import { prizeOf } from "./enemies/prizes";
 import { createChance } from "./geometry/chance";
 import { distanceToArea, type GroundPoint, metersBetween } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
@@ -253,9 +254,10 @@ export class Fight {
       const defeated = this.horde.hurt(foe.id, { strike: kind, damage, from });
 
       if (defeated !== null) {
-        const { kind: enemy, height } = defeated;
+        const { kind: enemy, height, phase } = defeated;
+        const coins = prizeOf(enemy, phase);
 
-        this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, x, z });
+        this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, coins, x, z });
 
         if (this.progress.count(enemy)) {
           this.horde.callKing();

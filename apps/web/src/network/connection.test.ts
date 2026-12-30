@@ -91,7 +91,7 @@ async function listenUntil(address: string, last: string): Promise<string[]> {
 
     connection = connectToRoom(
       address,
-      { room: null, place: "ranch", hero: "iceArcher" },
+      { room: null, place: "ranch", hero: "iceArcher", isAlone: false },
       {
         onWelcome({ you }) {
           tell(`welcome ${you}`);
@@ -101,6 +101,9 @@ async function listenUntil(address: string, last: string): Promise<string[]> {
         },
         onState() {
           tell("state");
+        },
+        onCoins(coins) {
+          tell(`coins ${coins}`);
         },
         onTrouble() {
           tell("trouble");
@@ -126,8 +129,15 @@ test("the page comes back by itself, with the room and the ticket that it receiv
     "welcome player-2",
   ]);
   expect(heard).toEqual([
-    { kind: "join", room: null, ticket: null, place: "ranch", hero: "iceArcher" },
-    { kind: "join", room: "ABCDEFGH", ticket: TICKET, place: "ranch", hero: "iceArcher" },
+    { kind: "join", room: null, ticket: null, place: "ranch", hero: "iceArcher", isAlone: false },
+    {
+      kind: "join",
+      room: "ABCDEFGH",
+      ticket: TICKET,
+      place: "ranch",
+      hero: "iceArcher",
+      isAlone: false,
+    },
   ]);
 });
 

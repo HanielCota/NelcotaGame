@@ -50,6 +50,7 @@ apps/
       rooms/        who is in each match, and its loop
       accounts/     who has an account, their sessions and the database
       contacts/     who is a friend of whom, who is online and who calls
+      profiles/     the coins and the choices of each account
       migrations/   the versions of the database, made by drizzle-kit
 packages/
   game/             rules of the game, used by the page and by the server

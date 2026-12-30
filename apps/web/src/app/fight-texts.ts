@@ -13,14 +13,19 @@ const PERFECT = "Perfeito!";
 
 type Teller = GroundPoint & { readonly hero: HeroKind };
 
-/** The page tells only what happened to its own person, who may not want the numbers. */
+/** The page tells only what is about its own person, who may not want the numbers. */
 function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
   const isNumber = ["hit", "hurt", "healed"].includes(event.kind);
+
+  // Everybody of the match receives the coins, whoever gave the last blow.
+  if (event.kind === "defeated") {
+    return true;
+  }
 
   return "who" in event && event.who === me && (hasNumbers || !isNumber);
 }
 
-/** Writes over the world what the person of this page did: the damage, the wounds, the cures and the guards. */
+/** Writes over the world what the person of this page did: the damage, the wounds, the cures, the guards and the coins. */
 export function createFightTexts(
   layer: HTMLElement,
   { lens }: GameCamera,
@@ -40,6 +45,10 @@ export function createFightTexts(
         const look = event.damage >= STRONG_DAMAGE ? "strong-damage" : "damage";
 
         texts.add(String(Math.round(event.damage)), look, () => overHead(event));
+      }
+
+      if (event.kind === "defeated") {
+        texts.add(`+${event.coins}`, "coin", () => overHead(event));
       }
 
       if (event.kind === "hurt") {

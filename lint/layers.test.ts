@@ -77,6 +77,13 @@ const BLOCKED: Record<string, string> = {
   "apps/web/src/app/reads-server.ts": importOf("../../../server/src/main"),
   "apps/web/src/app/reads-inside-game.ts": importOf("@nelcota/game/src/combat/damage"),
   "apps/web/src/scene/reads-entities.ts": importOf("koota"),
+  "apps/web/src/hud/keeps-choice.ts":
+    'export const keep = (): void => localStorage.setItem("hero", "archer");\n',
+  "apps/web/src/app/keeps-visit.ts":
+    'export const keep = (): void => globalThis.sessionStorage.setItem("place", "ranch");\n',
+  "apps/web/src/network/keeps-game.ts":
+    'export const keep = (): IDBOpenDBRequest => indexedDB.open("game");\n',
+  "apps/web/src/network/reads-cookie.ts": "export const read = (): string => document.cookie;\n",
   "apps/web/src/scene/opens-menu.ts": importOf("../hud/health"),
   "apps/web/src/scene/reads-message.ts": importOf("@nelcota/protocol"),
   "apps/web/src/hud/moves-camera.ts": importOf("../scene/camera"),

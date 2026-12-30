@@ -1,15 +1,16 @@
 import type { HeroKind } from "@nelcota/game";
-import { MAX_PLAYERS, readRoomCode } from "@nelcota/protocol";
+import { MAX_PLAYERS, type Profile, readRoomCode } from "@nelcota/protocol";
 
+import { showCoins } from "../../hud/coins/coin-counter";
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
 import { createHeroChoice } from "../../hud/lobby/hero-choice";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
 import { findPart, setText } from "../../hud/page";
 import type { Account, Session } from "../../network/accounts";
 import type { Ending } from "../../network/connection";
-import { playLocalMatch } from "../match/local-match";
+import type { ProfileLine } from "../../network/profile";
 import { ME, type PlayedMatch } from "../match/shown-match";
-import { readPlaceOfAddress } from "../place-links";
+import type { PreferenceDesk } from "../profile/preferences";
 import { openAccount } from "./account";
 import { openContacts } from "./contacts";
 import { seatOnly, type Seats } from "./lineup";
@@ -22,8 +23,8 @@ const PROBLEMS: Record<Ending, string> = {
   noRoom: "Esta sala não existe mais. Convide de novo para abrir outra.",
   roomFull: `Esta sala está cheia. Cabem ${MAX_PLAYERS} pessoas.`,
   serverFull: "O servidor está cheio agora. Tente de novo daqui a pouco.",
-  unreachable: "O servidor do jogo não respondeu. Você ainda pode jogar só.",
-  lost: "A sala fechou ou a conexão não voltou. Convide de novo para abrir outra.",
+  unreachable: "O servidor do jogo não respondeu. Tente de novo daqui a pouco.",
+  lost: "A sala fechou ou a conexão não voltou. Jogue ou convide de novo para abrir outra.",
 };
 
 /** What the page shows now: people who wait, or a match. */
@@ -36,7 +37,20 @@ type Where =
   | { readonly kind: "outside" }
   /** In no room. The problem is why, when it was not their choice. */
   | { readonly kind: "alone"; readonly name: string; readonly problem: string | null }
-  | { readonly kind: "visiting"; readonly name: string; readonly visit: RoomVisit };
+  | {
+      readonly kind: "visiting";
+      readonly name: string;
+      readonly visit: RoomVisit;
+      /** Friends do not enter the room of a match alone. */
+      readonly isAlone: boolean;
+    };
+
+/** Who is signed in, when the page opens. */
+interface Arrival {
+  readonly session: Session;
+  /** Null when nobody is signed in, or when the server did not tell it. */
+  readonly profile: Profile | null;
+}
 
 function closeWindow(id: string): void {
   const dialog = findPart(id);
@@ -60,7 +74,10 @@ export class Room {
   stage: Stage;
   readonly placeSpots: LobbyScreen["placeSpots"];
   private readonly screen: LobbyScreen;
+  private readonly profiles: ProfileLine;
+  private readonly preferences: PreferenceDesk;
   private readonly choice = createHeroChoice((hero) => {
+    this.preferences.change({ hero });
     this.choose(hero);
   });
   private readonly lobby = findPart("lobby");
@@ -69,8 +86,9 @@ export class Room {
   private readonly status = findPart("status");
   private readonly showCompany: (company: Company) => void;
   private where: Where = { kind: "outside" };
+  private account: Account | null = null;
   private readonly desk = openAccount((account) => {
-    this.changeAccount(account);
+    this.changeAccount(account, () => this.profiles.read()).catch(console.error);
     findPart("play").focus();
   });
   private readonly contacts = openContacts({
@@ -83,9 +101,12 @@ export class Room {
     },
   });
   /** Asked while the scene loads, so nobody waits for both. */
-  private session: Promise<Session> = this.desk.read();
+  private arrival: Promise<Arrival>;
 
-  constructor() {
+  constructor(profiles: ProfileLine, preferences: PreferenceDesk) {
+    this.profiles = profiles;
+    this.preferences = preferences;
+    this.arrival = this.arrive();
     this.stage = this.standAlone();
     this.screen = createLobbyScreen(MAX_PLAYERS, {
       onCall: () => {
@@ -132,7 +153,7 @@ export class Room {
 
   /** Shows the room to who is signed in, and asks everybody else for an account. */
   async open(): Promise<void> {
-    const session = await this.session;
+    const { session, profile } = await this.arrival;
 
     if ("problem" in session) {
       this.wait("unreachable");
@@ -140,31 +161,68 @@ export class Room {
       return;
     }
 
-    this.changeAccount(session.account);
+    await this.changeAccount(session.account, () => Promise.resolve(profile));
+  }
+
+  private async arrive(): Promise<Arrival> {
+    const session = await this.desk.read();
+    const isSignedIn = "account" in session && session.account !== null;
+
+    return { session, profile: isSignedIn ? await this.profiles.read() : null };
   }
 
   private async askAgain(): Promise<void> {
     this.wait("checking");
-    this.session = this.desk.read();
+    this.arrival = this.arrive();
     await this.open();
   }
 
-  private changeAccount(account: Account | null): void {
+  private async changeAccount(
+    account: Account | null,
+    readProfile: ProfileLine["read"],
+  ): Promise<void> {
+    this.account = account;
     this.contacts.follow(account?.username ?? null);
 
     if (account === null) {
+      this.forgetProfile();
       this.wait("signedOut");
 
       return;
     }
 
-    if (this.where.kind === "outside") {
-      this.enterAddress(account.name);
+    if (this.where.kind !== "outside") {
+      this.rename(account.name);
 
       return;
     }
 
-    this.rename(account.name);
+    this.wait("checking");
+
+    const profile = await readProfile();
+
+    // Meanwhile they may have left the account.
+    if (account !== this.account) {
+      return;
+    }
+
+    if (profile === null) {
+      this.wait("unreachable");
+
+      return;
+    }
+
+    this.preferences.signIn(profile.preferences);
+    this.choice.show(profile.preferences.hero);
+    showCoins(profile.coins);
+    this.enterAddress(account.name);
+  }
+
+  /** The next person of this page finds nothing of the last one. */
+  private forgetProfile(): void {
+    this.preferences.signOut();
+    this.choice.show(null);
+    showCoins(null);
   }
 
   /** Nobody plays yet. The invite stays in the address for when they can. */
@@ -199,7 +257,9 @@ export class Room {
       this.enter(null);
     }
 
-    return this.where.kind === "visiting" && (await this.where.visit.hasOpened);
+    return (
+      this.where.kind === "visiting" && !this.where.isAlone && (await this.where.visit.hasOpened)
+    );
   }
 
   private rename(name: string): void {
@@ -219,19 +279,21 @@ export class Room {
   }
 
   /** Only who is in no room enters one. */
-  private enter(room: string | null): void {
+  private enter(room: string | null, isAlone = false): void {
     if (this.where.kind !== "alone") {
       return;
     }
 
     const { name } = this.where;
 
-    this.screen.show({ kind: "opening" });
-    this.where = { kind: "visiting", name, visit: this.visit(room) };
+    this.screen.show({ kind: isAlone ? "starting" : "opening" });
+    this.where = { kind: "visiting", name, visit: this.visit(room, isAlone), isAlone };
   }
 
-  private visit(room: string | null): RoomVisit {
-    return new RoomVisit(room, this.choice.read, {
+  private visit(room: string | null, isAlone: boolean): RoomVisit {
+    const destination = { room, isAlone, readHero: this.choice.read };
+
+    return new RoomVisit(destination, {
       onWelcome: () => {
         setText(this.status, "");
       },
@@ -243,6 +305,7 @@ export class Room {
         this.play(match);
       },
       onCompany: this.showCompany,
+      onCoins: showCoins,
       onTrouble: (isPlaying) => {
         this.tellTrouble(isPlaying);
       },
@@ -258,7 +321,7 @@ export class Room {
     const session = await this.desk.read();
 
     if ("account" in session && session.account === null) {
-      this.changeAccount(null);
+      await this.changeAccount(null, () => Promise.resolve(null));
     }
   }
 
@@ -284,8 +347,7 @@ export class Room {
       return;
     }
 
-    this.showCompany({ kind: "alone" });
-    this.play(playLocalMatch(readPlaceOfAddress() ?? "ranch", this.choice.read()));
+    this.enter(null, true);
   }
 
   private leave(problem: string | null = null): void {

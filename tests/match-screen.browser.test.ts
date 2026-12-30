@@ -1,20 +1,18 @@
 import { afterAll, expect, test } from "bun:test";
 
+import { startTestServer } from "../apps/server/src/accounts/test-accounts";
+import page from "../apps/web/src/app/index.html";
+import { waitUntil } from "../apps/web/src/app/test-page";
 import {
   createMatch,
   DUMMY_STRIKE,
-  floorHeightAt,
   FULL_HEALTH,
   headingTo,
   PLACES,
   pointAhead,
-} from "@nelcota/game";
-import { Vector3 } from "three";
-
-import { GameCamera } from "../scene/view/camera";
-import page from "./index.html";
-import { SIGNED_IN } from "./room/test-account";
-import { openPage, waitUntil } from "./test-page";
+} from "../packages/game/src/game";
+import { findPixel } from "./test-camera";
+import { openAs } from "./test-game";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
@@ -22,15 +20,22 @@ const TEST_MS = 90_000; // more than a page may take to open, so the test says w
 const WIDTH = 480;
 const HEIGHT = 270;
 
-const server = Bun.serve({
+const pages = Bun.serve({
   port: 0,
   hostname: "127.0.0.1",
   development: false,
   routes: { "/": page },
 });
+const game = startTestServer({ address: "http://localhost:4181" });
+
+/** As fast as the page of the same test, which needs a long fight. */
+const fastGame = startTestServer({
+  address: "http://localhost:4181",
+  readClock: () => performance.now() * 6,
+});
 
 afterAll(async () => {
-  await server.stop(true);
+  await Promise.all([pages.stop(true), game.stop(), fastGame.stop()]);
 });
 
 /** A frame of the page may count up to a tenth of a second, so this one goes as fast as it can. */
@@ -52,17 +57,34 @@ const WITHOUT_PICTURE = `for (const draw of ["drawArrays", "drawElements", "draw
 const HEALTH = `Number(document.getElementById("health").getAttribute("aria-valuenow"))`;
 const IS_FALLEN = `document.getElementById("fallen").open`;
 
-async function openGame(width: number, height: number, script = ""): Promise<Bun.WebView> {
-  const view = await openPage(server.url.href, {
-    width,
-    height,
-    script: `${SIGNED_IN};\n${FAST_CLOCK};\n${script}`,
-    isReady: `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`,
-  });
+const IS_READY = `document.getElementById("status").textContent === "" && document.getElementById("play").ariaDisabled === "false"`;
 
+async function play(view: Bun.WebView): Promise<Bun.WebView> {
   await view.evaluate(`document.getElementById("play").click()`);
+  await waitUntil(view, `document.getElementById("here").textContent !== ""`);
 
   return view;
+}
+
+async function openGame(width: number, height: number): Promise<Bun.WebView> {
+  return await play(
+    await openAs({ pages, game }, { name: "Ana", width, height, isReady: IS_READY }),
+  );
+}
+
+async function openFastGame(): Promise<Bun.WebView> {
+  return await play(
+    await openAs(
+      { pages, game: fastGame },
+      {
+        name: "Bia",
+        width: WIDTH,
+        height: HEIGHT,
+        script: `${FAST_CLOCK};\n${WITHOUT_PICTURE}`,
+        isReady: IS_READY,
+      },
+    ),
+  );
 }
 
 /** The pixel of a point between who has just arrived at the ranch and the dummy that strikes. */
@@ -75,18 +97,9 @@ function findWayToStriker(width: number, height: number): { x: number; y: number
     throw new Error("The ranch has no dummy that strikes.");
   }
 
-  const camera = new GameCamera();
   const place = pointAhead(PLACES.ranch, headingTo(PLACES.ranch, striker), 2);
 
-  camera.lens.aspect = width / height;
-  camera.lens.updateProjectionMatrix();
-  camera.jumpTo(PLACES.ranch);
-  camera.update(0);
-  camera.lens.updateMatrixWorld();
-
-  const spot = new Vector3(place.x, floorHeightAt(PLACES.ranch), place.z).project(camera.lens);
-
-  return { x: ((spot.x + 1) / 2) * width, y: ((1 - spot.y) / 2) * height };
+  return findPixel({ width, height, from: PLACES.ranch }, place);
 }
 
 async function press(view: Bun.WebView, key: Record<string, string | number>): Promise<void> {
@@ -113,7 +126,7 @@ async function fallBesideStriker(view: Bun.WebView): Promise<void> {
 test(
   "the blows empty the bar, and the button of who fell brings everything back",
   async () => {
-    await using view = await openGame(WIDTH, HEIGHT, WITHOUT_PICTURE);
+    await using view = await openFastGame();
 
     await waitUntil(view, `${HEALTH} === ${FULL_HEALTH}`);
     await fallBesideStriker(view);

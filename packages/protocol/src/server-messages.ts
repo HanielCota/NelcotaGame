@@ -21,7 +21,7 @@ import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
-import { amount, id, listOf, place, steps } from "./values";
+import { amount, coins, id, listOf, place, steps } from "./values";
 
 /** Small groups play together. */
 export const MAX_PLAYERS = 4;
@@ -209,6 +209,8 @@ const serverMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("waiting"), room: waitingRoom }),
   /** The first one tells that the match started. */
   v.strictObject({ kind: v.literal("state"), state: matchState }),
+  /** All the coins of this person, when they enter and each time that they receive more. */
+  v.strictObject({ kind: v.literal("coins"), coins }),
 ]);
 
 export type ServerMessage = v.InferOutput<typeof serverMessage>;

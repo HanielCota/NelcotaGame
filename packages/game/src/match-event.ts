@@ -14,6 +14,8 @@ export type MatchEvent =
       readonly foe: string;
       readonly enemy: EnemyKind;
       readonly height: number;
+      /** What each person of the match receives for it. */
+      readonly coins: number;
     })
   /** Somebody started a move. */
   | (GroundPoint & {

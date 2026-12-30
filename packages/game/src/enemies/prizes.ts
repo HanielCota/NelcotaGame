@@ -1,0 +1,21 @@
+import type { Phase } from "../phase";
+import type { EnemyKind } from "./enemy";
+
+/** The coins of each enemy in the first phase. */
+const PRIZES: Readonly<Record<EnemyKind, number>> = {
+  cashew: 2,
+  greenNut: 3,
+  mudCashew: 25,
+  stoneCashew: 30,
+  queenNut: 30,
+  goldCashew: 40,
+  kingCashew: 100,
+};
+
+/**
+ * The coins that each person of the match receives for a defeat, twice as many in the second phase
+ * and three times in the third. Everybody gets the same, so friends never fight for the last blow.
+ */
+export function prizeOf(enemy: EnemyKind, phase: Phase): number {
+  return PRIZES[enemy] * phase;
+}

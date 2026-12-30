@@ -36,33 +36,34 @@ function connectFullscreen(): void {
   });
 }
 
-/** Shows what was chosen before, and tells each new choice at once. */
-export function connectSettings(first: Settings, onChange: (settings: Settings) => void): void {
-  let settings = first;
+const SWITCH_NAMES = ["hasShake", "hasNumbers", "hasBigCursor"] as const;
 
-  function choose(chosen: Partial<Settings>): void {
-    settings = { ...settings, ...chosen };
-    onChange(settings);
-  }
-
-  for (const name of ["hasShake", "hasNumbers", "hasBigCursor"] as const) {
+/** Tells each new choice at once. Gives the way to show what is chosen. */
+export function connectSettings(
+  onChoose: (choice: Partial<Settings>) => void,
+): (settings: Settings) => void {
+  for (const name of SWITCH_NAMES) {
     const choice = findInput(SWITCHES[name]);
 
-    choice.checked = settings[name];
     choice.addEventListener("change", () => {
-      choose({ [name]: choice.checked });
+      onChoose({ [name]: choice.checked });
     });
   }
 
   for (const quality of QUALITIES) {
-    const choice = findInput(QUALITY_CHOICES[quality]);
-
-    choice.checked = settings.quality === quality;
     // Only the one that was just chosen speaks.
-    choice.addEventListener("change", () => {
-      choose({ quality });
+    findInput(QUALITY_CHOICES[quality]).addEventListener("change", () => {
+      onChoose({ quality });
     });
   }
 
   connectFullscreen();
+
+  return (settings) => {
+    for (const name of SWITCH_NAMES) {
+      findInput(SWITCHES[name]).checked = settings[name];
+    }
+
+    findInput(QUALITY_CHOICES[settings.quality]).checked = true;
+  };
 }

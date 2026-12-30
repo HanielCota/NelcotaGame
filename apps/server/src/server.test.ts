@@ -5,7 +5,7 @@ import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcot
 
 import { type GameServer, startServer } from "./server";
 import { TestPage } from "./test-page";
-import { NO_FRIENDSHIPS, signedInAs, TEST_PLAYERS } from "./test-players";
+import { NO_FRIENDSHIPS, NO_WALLETS, signedInAs, TEST_PLAYERS } from "./test-players";
 
 let server: GameServer;
 
@@ -15,6 +15,7 @@ beforeEach(() => {
     port: 0,
     friendships: NO_FRIENDSHIPS,
     players: TEST_PLAYERS,
+    wallets: NO_WALLETS,
   });
 });
 
@@ -29,7 +30,14 @@ function canTwoStart({ room: { seats, canStart } }: { room: WaitingRoom }): bool
 /** What a browser says when its page is closed or opened again. */
 const PAGE_CLOSED = 1001;
 
-const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch", hero: "swordswoman" };
+const NEW_ROOM = {
+  kind: "join",
+  room: null,
+  ticket: null,
+  place: "ranch",
+  hero: "swordswoman",
+  isAlone: false,
+};
 
 async function openRoom(page: TestPage): Promise<{ room: string; ticket: string; you: string }> {
   await page.send(NEW_ROOM);

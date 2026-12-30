@@ -11,6 +11,11 @@ export const amount = v.pipe(v.number(), v.finite(), v.minValue(-FARTHEST), v.ma
 /** Steps since something started, or until it ends. */
 export const steps = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
 
+/** The most that somebody keeps. It has room for years, and still fits on the screen. */
+export const MAX_COINS = 999_999_999;
+
+export const coins = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(MAX_COINS));
+
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 
 /** For the objects that also are somewhere. */

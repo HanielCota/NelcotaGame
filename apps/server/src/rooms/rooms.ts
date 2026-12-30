@@ -1,6 +1,7 @@
 import { ROOM_ALPHABET, ROOM_CODE_LENGTH } from "@nelcota/protocol";
 
 import { log } from "../log";
+import type { Payments } from "../profiles/payments";
 import { Room } from "./room";
 
 /** The code is what opens a room, so it cannot be guessed. The alphabet has 32 signs: no bias. */
@@ -15,9 +16,11 @@ function createCode(): string {
 export class Rooms {
   private readonly rooms = new Map<string, Room>();
   private readonly mostRooms: number;
+  private readonly payments: Payments;
 
-  constructor(mostRooms: number) {
+  constructor(mostRooms: number, payments: Payments) {
     this.mostRooms = mostRooms;
+    this.payments = payments;
   }
 
   get count(): number {
@@ -25,12 +28,17 @@ export class Rooms {
   }
 
   /** Null when the server is full. */
-  open(): Room | null {
+  open(isAlone: boolean): Room | null {
     if (this.rooms.size >= this.mostRooms) {
       return null;
     }
 
-    const room = new Room(createCode());
+    const room = new Room(createCode(), {
+      isAlone,
+      onPrize: (players, coins) => {
+        this.payments.promise(players, coins);
+      },
+    });
 
     this.rooms.set(room.code, room);
     log("room opened", { rooms: this.rooms.size });
@@ -59,6 +67,19 @@ export class Rooms {
         this.rooms.delete(room.code);
         log("room ended", { rooms: this.rooms.size });
       }
+    }
+  }
+
+  /** Pays the prizes of every match, also of who already left it. */
+  pay(): void {
+    const balances = this.payments.settle();
+
+    if (balances.size === 0) {
+      return;
+    }
+
+    for (const room of this.rooms.values()) {
+      room.tellCoins(balances);
     }
   }
 

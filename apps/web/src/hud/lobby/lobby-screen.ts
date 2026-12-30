@@ -68,6 +68,7 @@ function mainButtonOf(status: LobbyStatus): MainButton {
       return PLAY;
     case "checking":
     case "opening":
+    case "starting":
     case "returning":
       return { ...PLAY, isWaiting: true };
     case "waiting":

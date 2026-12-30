@@ -26,6 +26,11 @@ export class Inbox {
   private watchedSteps = 0;
   private leastEarly = 0;
 
+  /** Nothing arrived for so long that the page is stopped, or gone. */
+  get isSilent(): boolean {
+    return this.silentSteps > SILENT_STEPS;
+  }
+
   add(commands: readonly Command[]): void {
     this.silentSteps = 0;
 

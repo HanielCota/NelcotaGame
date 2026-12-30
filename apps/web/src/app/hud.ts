@@ -14,6 +14,7 @@ import { createTargetPicker } from "../hud/foes/pick-target";
 import { createTargetFrame } from "../hud/foes/target-frame";
 import { createNameTags } from "../hud/friends/name-tags";
 import { createParty } from "../hud/friends/party";
+import type { Lessons } from "../hud/guide/first-steps-panel";
 import { createMapPicture } from "../hud/map/map-picture";
 import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
@@ -180,12 +181,17 @@ export interface Hud {
 }
 
 /** Everything over the game. It writes in the page only what changed. */
-export function createHud(me: string, camera: GameCamera, buttons: ControlParts["buttons"]): Hud {
+export function createHud(
+  me: string,
+  camera: GameCamera,
+  buttons: ControlParts["buttons"],
+  lessons: Lessons,
+): Hud {
   const showPlayer = createPlayerParts(buttons);
   const showFoes = createFoeParts(me, camera);
   const showFriends = createFriendParts(camera);
   const map = createMapParts();
-  const guide = createGuide(me, camera);
+  const guide = createGuide(me, camera, lessons);
 
   return {
     start() {

@@ -45,6 +45,10 @@ describe("the line of the room", () => {
     expect(describeLobby({ kind: "signedOut", isInvited: true }, false)).toStartWith("Um amigo");
   });
 
+  test("says that the match of who plays alone is about to begin", () => {
+    expect(describeLobby({ kind: "starting" }, false)).toBe("Começando a partida…");
+  });
+
   test("says that the invite was copied only when it was", () => {
     const status = waiting({ seats: [HOST, null, null, null], canStart: true });
 
