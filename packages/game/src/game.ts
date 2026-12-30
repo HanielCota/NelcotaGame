@@ -4,7 +4,14 @@ export { type Action, type ActiveAction, canCut } from "./combat/action";
 export { canAttackReach } from "./combat/aiming/aim";
 export { type ArrowRain, type RainKind, RAINS } from "./combat/bow/arrow-rain";
 export { type Arrow, type ArrowKind, ARROWS } from "./combat/bow/arrows";
-export { LEAP_SHOT, QUICK_SHOTS, RAIN_SHOT, SHOTS, SUN_SHOT } from "./combat/bow/bow-skills";
+export {
+  LEAP_SHOT,
+  QUICK_SHOTS,
+  RAIN_SHOT,
+  SHOTS,
+  SUN_SHOT,
+  WALKING_SHOT,
+} from "./combat/bow/bow-skills";
 export { FROST_LEAP, ICE_VOLLEY } from "./combat/bow/ice-skills";
 export { FALLING_SWORD, type FallingSword } from "./combat/falling-sword";
 export { dashTravel } from "./combat/pace";
@@ -89,6 +96,7 @@ export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/health";
+export { type Heart, HEART } from "./players/hearts";
 export { HEROES, type HeroKind } from "./players/hero";
 export { FULL_HEALTH, type Player, placePlayer } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";

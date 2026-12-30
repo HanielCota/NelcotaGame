@@ -45,3 +45,35 @@ export function createMessageLimit(
     return true;
   };
 }
+
+/**
+ * Lets each person try this many times in each stretch of time. The count is by person and not by
+ * connection, so opening another one gives no new attempts.
+ */
+export function createAttemptLimit(
+  { most, milliseconds }: { most: number; milliseconds: number },
+  readClock: () => number,
+): (who: string) => boolean {
+  const attempts = new Map<string, number>();
+  let start = readClock();
+
+  return (who) => {
+    const now = readClock();
+
+    // Everybody starts again together, so nobody is remembered for longer than that.
+    if (now - start >= milliseconds) {
+      attempts.clear();
+      start = now;
+    }
+
+    const made = attempts.get(who) ?? 0;
+
+    if (made >= most) {
+      return false;
+    }
+
+    attempts.set(who, made + 1);
+
+    return true;
+  };
+}

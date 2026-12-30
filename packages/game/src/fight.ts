@@ -5,6 +5,7 @@ import {
   type FlyingArrow,
   releasedArrow,
   shootArrow,
+  steadyArrow,
   stepArrow,
 } from "./combat/bow/arrows";
 import { RAIN_SHOT } from "./combat/bow/bow-skills";
@@ -23,7 +24,8 @@ import {
 import { findBoss, MINI_BOSSES } from "./enemies/bosses";
 import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
-import { distanceToArea } from "./geometry/shapes";
+import { createChance } from "./geometry/chance";
+import { distanceToArea, type GroundPoint } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import { nextPhase, type Phase, PHASE_REST_SECONDS } from "./phase";
@@ -31,6 +33,7 @@ import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
+import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/hearts";
 import type { HeroKind } from "./players/hero";
 import { hasFullPower, placePlayer, type Player } from "./players/player";
 import { stepsIn } from "./time";
@@ -50,6 +53,7 @@ export interface Surroundings {
   readonly fallingSwords: readonly FallingSword[];
   readonly arrows: readonly Arrow[];
   readonly arrowRains: readonly ArrowRain[];
+  readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** The goal of the phase: each boss counts once for everybody, even after it comes back. */
   readonly defeatedBosses: readonly BossKind[];
@@ -99,15 +103,18 @@ export class Fight implements Surroundings {
   fallingSwords: FallingSword[] = [];
   arrows: FlyingArrow[] = [];
   arrowRains: ArrowRain[] = [];
+  hearts: Heart[] = [];
   defeatedBosses: readonly BossKind[] = [];
   private events: MatchEvent[] = [];
   private called = 0;
+  private readonly chance: () => number;
   /** Steps since the king of this phase was defeated. */
   private restedSteps = 0;
 
-  constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase))) {
+  constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
     this.phase = phase;
     this.horde = horde;
+    this.chance = createChance(seed);
   }
 
   get enemies(): readonly Enemy[] {
@@ -173,6 +180,7 @@ export class Fight implements Surroundings {
     this.moveSkills();
     this.moveDummies();
     this.moveEnemies();
+    this.moveHearts();
     this.movePhase();
 
     return this.events;
@@ -259,7 +267,9 @@ export class Fight implements Surroundings {
     const shot = releasedArrow(player);
 
     if (shot !== null) {
-      this.arrows = [...this.arrows, shootArrow(this.nextId(), id, shot, player)];
+      const straight = shootArrow(this.nextId(), id, shot, player);
+
+      this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
     }
   }
 
@@ -337,10 +347,42 @@ export class Fight implements Surroundings {
 
         this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, x, z });
         this.countBoss(enemy);
+        this.dropHeart({ x, z });
       }
     }
 
     this.gatherPower(who, powerFrom(strike));
+  }
+
+  private dropHeart({ x, z }: GroundPoint): void {
+    if (this.chance() < HEART.chance) {
+      this.hearts = [...this.hearts, { id: this.nextId(), x, z, steps: 0 }];
+    }
+  }
+
+  private moveHearts(): void {
+    this.hearts = this.hearts
+      .map(stepHeart)
+      .filter((heart) => heart !== null)
+      .filter((heart) => !this.takeHeart(heart));
+  }
+
+  /** If somebody took it now. */
+  private takeHeart(heart: Heart): boolean {
+    const taker = [...this.players].find(([, player]) => canTakeHeart(heart, player));
+
+    if (taker === undefined) {
+      return false;
+    }
+
+    const [who, player] = taker;
+    const healed = healPlayer(player);
+    const { x, z } = player;
+
+    this.players.set(who, healed);
+    this.events.push({ kind: "healed", who, health: healed.health - player.health, x, z });
+
+    return true;
   }
 
   private countBoss(enemy: EnemyKind): void {
@@ -380,6 +422,7 @@ export class Fight implements Surroundings {
     this.fallingSwords = [];
     this.arrows = [];
     this.arrowRains = [];
+    this.hearts = [];
     this.defeatedBosses = [];
 
     for (const [id, { hero, power }] of this.players) {

@@ -56,6 +56,7 @@ function click(id: string): string {
 
 async function openRoom(view: Bun.WebView): Promise<string> {
   await view.evaluate(`${INVITE}.click()`);
+  await view.evaluate(click("contacts-copy"));
   await waitUntil(view, `!document.getElementById("lobby-invite").hidden`);
 
   return String(await view.evaluate(`document.getElementById("lobby-address").value`));
@@ -182,6 +183,8 @@ test(
     await using view = await openGame();
 
     await pressEnter(view, INVITE);
+    await waitUntil(view, `document.getElementById("contacts").open`);
+    await pressEnter(view, `document.getElementById("contacts-copy")`);
     await waitUntil(view, `!document.getElementById("lobby-invite").hidden`);
 
     const invite = String(await view.evaluate(`document.getElementById("lobby-address").value`));
@@ -295,7 +298,7 @@ test(
 
         const parts = [
           ["text", textBox],
-          ...[...document.querySelectorAll("#lobby-title, #spots .plate, #spots .invite, #lobby-actions > :not(#hero-choice), #hero-choice label, #menu-button, #account-button")]
+          ...[...document.querySelectorAll("#lobby-title, #spots .plate, #spots .invite, #lobby-actions > :not(#hero-choice), #hero-choice label, #menu-button, #account-button, #contacts-button")]
             .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
         ]
           .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
@@ -315,7 +318,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 14, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 15, over: [], outside: [] });
     }
   },
   TEST_MS,

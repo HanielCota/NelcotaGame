@@ -20,6 +20,7 @@ import { OnlineMatch } from "../match/online-match";
 import { ME, type PlayedMatch } from "../match/shown-match";
 import { readPlaceOfAddress } from "../place-links";
 import { openAccount } from "./account";
+import { openContacts } from "./contacts";
 import { seatOnly, type Seats } from "./lineup";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
@@ -87,12 +88,24 @@ export class Room {
   private connection: Connection | null = null;
   /** The match of the room, after it starts. */
   private match: OnlineMatch | null = null;
+  /** Empty while there is no room. */
   private you = "";
+  /** Who waits for a room that is opening. */
+  private opening: PromiseWithResolvers<boolean> | null = null;
   /** Null while nobody is signed in, and then nobody plays. */
   private account: Account | null = null;
   private readonly desk = openAccount((account) => {
     this.changeAccount(account);
     findPart("play").focus();
+  });
+  private readonly contacts = openContacts({
+    openRoom: () => this.openRoom(),
+    enterRoom: (room) => {
+      this.moveTo(room);
+    },
+    copyInvite: () => {
+      this.screen.copyInvite();
+    },
   });
   /** Asked while the scene loads, so nobody waits for both. */
   private session: Promise<Session> = this.desk.read();
@@ -104,6 +117,9 @@ export class Room {
   constructor() {
     this.stage = this.standAlone();
     this.screen = createLobbyScreen(MAX_PLAYERS, {
+      onCall: () => {
+        this.contacts.open();
+      },
       onInvite: () => {
         this.enter(null);
       },
@@ -166,6 +182,8 @@ export class Room {
   private changeAccount(account: Account | null): void {
     const isNew = this.account === null;
 
+    this.contacts.follow(account?.username ?? null);
+
     if (account === null) {
       this.connection?.leave();
       this.account = null;
@@ -201,6 +219,32 @@ export class Room {
     if (room !== null) {
       this.enter(room);
     }
+  }
+
+  /** Leaves everything for the room of a friend. */
+  private moveTo(room: string): void {
+    this.leaveMatch();
+    this.enter(room);
+  }
+
+  /** Opens a room, if there is none. False when it did not open. */
+  private async openRoom(): Promise<boolean> {
+    if (this.you !== "") {
+      return true;
+    }
+
+    this.opening ??= Promise.withResolvers();
+
+    if (this.connection === null) {
+      this.enter(null);
+    }
+
+    return await this.opening.promise;
+  }
+
+  private finishOpening(hasRoom: boolean): void {
+    this.opening?.resolve(hasRoom);
+    this.opening = null;
   }
 
   private tellName(): void {
@@ -294,6 +338,7 @@ export class Room {
     this.connection?.send({ kind: "choose", hero: this.choice.read() });
     setText(this.status, "");
     this.showOwnName();
+    this.finishOpening(true);
   }
 
   private tellTrouble(): void {
@@ -337,6 +382,7 @@ export class Room {
     this.connection = null;
     this.match = null;
     this.you = "";
+    this.finishOpening(false);
     writeRoomInAddress(null);
     setText(this.status, "");
     this.showOwnName();
@@ -352,6 +398,7 @@ export class Room {
     // Its words are about the other stage. Friends who come and go do not close it.
     if (stage.kind !== this.stage.kind) {
       closeWindow("menu");
+      this.contacts.close();
     }
 
     this.stage = stage;

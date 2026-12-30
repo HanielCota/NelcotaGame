@@ -1,3 +1,4 @@
+import type { HeroKind } from "../../players/hero";
 import type { ComboStep } from "../skills";
 import type { ArrowKind } from "./arrows";
 
@@ -18,6 +19,22 @@ export const SHOTS = [
   { seconds: 0.42, releasesAt: 0.16, restsAt: 0.3, arrow: "arrow" },
   { seconds: 0.7, releasesAt: 0.34, restsAt: 0.5, arrow: "strongArrow" },
 ] as const satisfies Shot[];
+
+/** Only the hunter shoots on the way, and pays or gains for it. The archer of the ice stops for each shot. */
+export function canShootWalking(hero: HeroKind): boolean {
+  return hero === "hunter";
+}
+
+/** Who plants the feet shoots straight and hard. */
+export const STEADY_SHOT = { damageShare: 1.2 } as const;
+
+/** Who walks while shooting loses a little of both. */
+export const WALKING_SHOT = {
+  metersPerSecond: 3.4,
+  damageShare: 0.8,
+  /** How far the arrow leaves its way, to each side, in radians. */
+  spread: 0.1,
+} as const;
 
 /** Many arrows go up together, and come down on a place. */
 export const RAIN_SHOT = {

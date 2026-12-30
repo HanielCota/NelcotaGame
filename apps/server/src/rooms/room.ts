@@ -33,6 +33,8 @@ export interface Link {
 }
 
 interface Newcomer {
+  /** The id of their account. */
+  player: string;
   /** Where this person arrives when the match starts. */
   place: PlaceName;
   hero: HeroKind;
@@ -44,6 +46,8 @@ interface Newcomer {
 export interface Seat {
   readonly id: string;
   readonly ticket: string;
+  /** The id of their account. */
+  readonly player: string;
   readonly place: PlaceName;
   nickname: string;
   /** Chosen before the match, and the same until its end. */
@@ -76,8 +80,21 @@ export class Room {
     return this.seats.size === 0 && this.emptySteps === 0;
   }
 
+  get isPlaying(): boolean {
+    return this.match !== null;
+  }
+
+  get isFull(): boolean {
+    return this.findFreeId() === null;
+  }
+
+  /** The accounts of who is connected. */
+  get players(): string[] {
+    return [...this.seats.values()].filter(({ link }) => link !== null).map(({ player }) => player);
+  }
+
   /** Null when the room is full. */
-  enter({ place, hero, nickname }: Newcomer, link: Link): Seat | null {
+  enter({ player, place, hero, nickname }: Newcomer, link: Link): Seat | null {
     const id = this.findFreeId();
 
     if (id === null) {
@@ -87,6 +104,7 @@ export class Room {
     const seat: Seat = {
       id,
       ticket: crypto.randomUUID(),
+      player,
       place,
       nickname,
       hero,
@@ -104,10 +122,10 @@ export class Room {
   }
 
   /** Null when nobody has this ticket here, or no longer has. */
-  comeBack(ticket: string, link: Link): Seat | null {
+  comeBack({ ticket, player }: Pick<Seat, "ticket" | "player">, link: Link): Seat | null {
     const seat = this.seats.get(ticket);
 
-    if (seat === undefined) {
+    if (seat?.player !== player) {
       return null;
     }
 
@@ -218,7 +236,7 @@ export class Room {
       return;
     }
 
-    this.match = createMatch();
+    this.match = createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0]);
 
     for (const { id, place, hero } of this.seats.values()) {
       this.match.join(id, place, hero);

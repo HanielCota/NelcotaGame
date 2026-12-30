@@ -7,7 +7,15 @@ import { STEP_SECONDS, stepsIn } from "../../time";
 import { type Action, isNow } from "../action";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
-import { LEAP_SHOT, SHOTS, shotTimingOf, SUN_SHOT } from "./bow-skills";
+import {
+  canShootWalking,
+  LEAP_SHOT,
+  SHOTS,
+  shotTimingOf,
+  STEADY_SHOT,
+  SUN_SHOT,
+  WALKING_SHOT,
+} from "./bow-skills";
 import { ICE_SHOTS, ICE_VOLLEY, SHATTER } from "./ice-skills";
 
 export type ArrowKind =
@@ -63,12 +71,15 @@ export interface Arrow extends GroundPoint {
   readonly kind: ArrowKind;
   readonly heading: number;
   readonly steps: number;
+  /** A common shot of who stood still. It is stronger. */
+  readonly isSteady: boolean;
 }
 
 /** What only the match has to know about it. */
 export interface FlyingArrow extends Arrow {
   /** The names of who it already hit. */
   readonly struck: readonly string[];
+  readonly damage: number;
 }
 
 /** What leaves the string, and to where. */
@@ -139,7 +150,34 @@ export function shootArrow(
     ...pointAhead(shooter, heading, BIRTH_METERS),
     heading,
     steps: 0,
+    isSteady: false,
     struck: [],
+    damage: ARROWS[kind].damage,
+  };
+}
+
+/** What the legs do to a common shot. The skills are always the same. Damage is a whole number. */
+export function steadyArrow(
+  arrow: FlyingArrow,
+  { action, hero, speed }: Player,
+  chance: () => number,
+): FlyingArrow {
+  if (action.kind !== "shot" || !canShootWalking(hero)) {
+    return arrow;
+  }
+
+  if (speed === 0) {
+    return {
+      ...arrow,
+      isSteady: true,
+      damage: Math.round(arrow.damage * STEADY_SHOT.damageShare),
+    };
+  }
+
+  return {
+    ...arrow,
+    heading: arrow.heading + (chance() * 2 - 1) * WALKING_SHOT.spread,
+    damage: Math.round(arrow.damage * WALKING_SHOT.damageShare),
   };
 }
 
@@ -161,9 +199,7 @@ export function arrowWay(
 }
 
 /** The ice around somebody breaks with the arrow of the winter, and hurts too. */
-function damageTo(foe: Foe, kind: ArrowKind): number {
-  const { damage } = ARROWS[kind];
-
+function damageTo(foe: Foe, { kind, damage }: FlyingArrow): number {
   return kind === "winterArrow" && isFrozen(foe) ? Math.round(damage * SHATTER) : damage;
 }
 
@@ -197,7 +233,7 @@ export function stepArrow(arrow: FlyingArrow, foes: readonly Foe[]): ArrowStep {
             kind,
             from: pointAhead(from, heading, -FORCE_METERS),
             to,
-            hits: hit.map((foe) => ({ foe, damage: damageTo(foe, kind) })),
+            hits: hit.map((foe) => ({ foe, damage: damageTo(foe, arrow) })),
           }
         : null,
   };

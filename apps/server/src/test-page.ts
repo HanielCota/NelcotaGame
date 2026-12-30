@@ -17,23 +17,29 @@ function openSocket(address: string, headers: Record<string, string>): Bun.WebSo
   return new Socket(address, { headers });
 }
 
-interface PageOptions {
+export interface PageOptions {
   origin?: string;
   /** Empty for who is signed out. */
   cookie?: string;
 }
 
-/** For the tests: a page of the game, without the game. */
-export class TestPage implements AsyncDisposable {
+interface Channel<Message> {
+  path: string;
+  read: (text: string) => Message | null;
+}
+
+/** For the tests: one connection of a page, without the page. */
+export class TestLine<Message extends { kind: string }> implements AsyncDisposable {
   private readonly socket: Bun.WebSocket;
-  private readonly received: ServerMessage[] = [];
+  private received: Message[] = [];
   readonly closed: Promise<number>;
 
   constructor(
     server: URL,
+    { path, read }: Channel<Message>,
     { origin = "http://127.0.0.1:4180", cookie = signedInAs("Ana") }: PageOptions = {},
   ) {
-    this.socket = openSocket(new URL(MATCH_PATH, server).href.replace("http", "ws"), {
+    this.socket = openSocket(new URL(path, server).href.replace("http", "ws"), {
       origin,
       cookie,
     });
@@ -43,7 +49,7 @@ export class TestPage implements AsyncDisposable {
       });
     });
     this.socket.addEventListener("message", ({ data: text }) => {
-      const message = readServerMessage(String(text));
+      const message = read(String(text));
 
       if (message !== null) {
         this.received.push(message);
@@ -56,10 +62,8 @@ export class TestPage implements AsyncDisposable {
     this.socket.send(typeof message === "string" ? message : JSON.stringify(message));
   }
 
-  async next<Kind extends ServerMessage["kind"]>(
-    kind: Kind,
-  ): Promise<Extract<ServerMessage, { kind: Kind }>> {
-    const isWanted = (message: ServerMessage): message is Extract<ServerMessage, { kind: Kind }> =>
+  async next<Kind extends Message["kind"]>(kind: Kind): Promise<Extract<Message, { kind: Kind }>> {
+    const isWanted = (message: Message): message is Extract<Message, { kind: Kind }> =>
       message.kind === kind;
 
     await this.wait(() => this.received.some(isWanted));
@@ -70,15 +74,15 @@ export class TestPage implements AsyncDisposable {
       throw new Error(`No message of the kind "${kind}" arrived.`);
     }
 
-    this.received.splice(0, this.received.indexOf(message) + 1);
+    this.received = this.received.filter((one) => one !== message);
 
     return message;
   }
 
   /** Reads the messages of this kind until one of them is the wanted one. */
-  async until<Kind extends ServerMessage["kind"]>(
+  async until<Kind extends Message["kind"]>(
     kind: Kind,
-    isWanted: (message: Extract<ServerMessage, { kind: Kind }>) => boolean,
+    isWanted: (message: Extract<Message, { kind: Kind }>) => boolean,
   ): Promise<void> {
     if (!isWanted(await this.next(kind))) {
       await this.until(kind, isWanted);
@@ -104,5 +108,12 @@ export class TestPage implements AsyncDisposable {
     await expect
       .poll(isDone, { interval: 5, timeout: WAIT_MS, message: "The server took too long." })
       .toBe(true);
+  }
+}
+
+/** For the tests: a page of the game, without the game. */
+export class TestPage extends TestLine<ServerMessage> {
+  constructor(server: URL, options?: PageOptions) {
+    super(server, { path: MATCH_PATH, read: readServerMessage }, options);
   }
 }

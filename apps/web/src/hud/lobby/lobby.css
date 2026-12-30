@@ -381,6 +381,15 @@
   #lobby-text {
     font-size: 0.9375rem;
   }
+
+  /* The button of the friends takes its line, and the match tells the goal again. */
+  #lobby-goal {
+    display: none;
+  }
+
+  #lobby-text {
+    margin-top: 22px;
+  }
 }
 
 /* A small phone: the people need the height more than the name of the field does. */

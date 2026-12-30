@@ -21,6 +21,16 @@ export {
   readUsername,
 } from "./accounts";
 export {
+  type Contact,
+  CONTACTS_PATH,
+  type ContactsNews,
+  type ContactsProblem,
+  type ContactsRequest,
+  MAX_CONTACTS,
+  readContactsNews,
+  readContactsRequest,
+} from "./contacts";
+export {
   type JoinMessage,
   MAX_COMMANDS,
   MAX_NICKNAME,

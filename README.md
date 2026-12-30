@@ -2,7 +2,7 @@
 
 A 3D multiplayer action RPG for the browser, seen from above, with an anime look.
 
-The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. Who plays is a swordswoman, a hunter with a bow or an archer of the ice, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He leaps twice in a row and never comes back.
+The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. Who plays is a swordswoman, a hunter with a bow or an archer of the ice, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He leaps twice in a row and never comes back.
 
 ## The goal
 
@@ -22,6 +22,8 @@ The waiting room has three faces over "Jogar", and each person chooses one until
 | E          | Defesa        | Tiros Rápidos: for five seconds he shoots 1.7 times faster   | Salto Glacial: leaps back and leaves ice that freezes who is close |
 | R          | Espada do Céu | Flecha do Sol: a wide arrow that goes through everything     | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    |
 
+The hunter shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
+
 The hunter fights from far, so his arrows take less health in each second than the swords do. He has no guard: he leaves with a leap or a roll.
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
@@ -32,7 +34,9 @@ While the files arrive, a bar shows how much is ready, over a picture of the ban
 
 The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, and that match runs inside the page, without a server.
 
-"Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
+"Convidar", in an empty place, opens the window "Amigos". There "Convidar" calls a friend who is online, and "Copiar convite" copies the address that brings who is not in the list. Both open a room for up to four people. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
+
+The window "Amigos" also opens by its own button in the waiting room. A friend is added by their username, and the friendship begins when the other person accepts. Only then each one sees if the other is out of the game, online, in a room or playing. A match alone runs in the browser, so in it a person is only "online". Who is called sees a note over the game, also in the middle of a match, and "Entrar" takes them to the room. The call ends when who called leaves the room. A list holds up to 100 people, and each account can ask and call 40 times in five minutes.
 
 The plate with the pencil, over each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
@@ -48,7 +52,9 @@ The button beside the gear of the waiting room opens the account. There people c
 
 The server keeps the accounts in a SQLite file, with [Better Auth](https://better-auth.com) and [Drizzle](https://orm.drizzle.team). The password is stored only as an Argon2id hash, and the session is a cookie that no script reads. Nobody confirms the email yet, so there is no way to recover a password, and an email in an account does not prove who owns it: before signing in by email or with another service, treat the accounts that were never confirmed.
 
-The tables are in `apps/server/src/accounts/tables.ts`. After changing them, run `bun run db:generate` and commit the new file of `apps/server/src/migrations/`. The server applies what is missing each time it starts. Never edit a migration that was already published.
+Deleting an account also ends its friendships. A friend who has the game open sees it in the next change of their list.
+
+The tables are in `apps/server/src/accounts/tables.ts` and `apps/server/src/contacts/tables.ts`. After changing them, run `bun run db:generate` and commit the new file of `apps/server/src/migrations/`. The server applies what is missing each time it starts. Never edit a migration that was already published.
 
 While the game is developed, the database is `.data/nelcota.sqlite`, and nothing has to be configured. To start again without accounts, stop the server and delete that folder.
 
@@ -87,6 +93,7 @@ To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker 
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
+| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet   |
 | Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
 | Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |

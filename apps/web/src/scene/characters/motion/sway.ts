@@ -1,7 +1,7 @@
 import { type HeroKind, turnBetween } from "@nelcota/game";
 import { Euler, MathUtils, type Object3D, Quaternion, Vector3 } from "three";
 
-import type { Pose } from "./pose";
+import type { Pose } from "../pose";
 
 /** How a piece of cloth or hair hangs from the body. The angles are in radians. */
 interface Hanging {
@@ -25,7 +25,7 @@ const TAILS_AND_COAT: readonly Hanging[] = [
 const HANGING: Record<HeroKind, readonly Hanging[]> = {
   swordswoman: TAILS_AND_COAT,
   iceArcher: TAILS_AND_COAT,
-  hunter: [{ bones: ["hair", "hairMiddle", "hairTip"], lift: 0.08, throw: 0.05, hold: 0.4 }],
+  hunter: [{ bones: ["scarf", "scarfMiddle", "scarfTip"], lift: 0.13, throw: 0.06, hold: 0.3 }],
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */

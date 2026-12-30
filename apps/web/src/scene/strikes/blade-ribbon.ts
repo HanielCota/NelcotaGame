@@ -3,7 +3,7 @@ import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh, Vector3 } from
 import { attribute, mix, smoothstep, uniform, vec2, vec3 } from "three/tsl";
 import type { UniformNode } from "three/webgpu";
 
-import { type Move, moveOf } from "../characters/moves";
+import { type Move, moveOf } from "../characters/motion/moves";
 import type { Pose } from "../characters/pose";
 import type { Hand, HeldSword } from "../characters/weapons/sword";
 import { DRAW_ORDER } from "../drawing/draw-order";

@@ -87,8 +87,8 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
 }
 
 /** The match also knows who it already hit, and pages refuse a message with more. */
-function describeArrow({ id, owner, kind, x, z, heading, steps }: Arrow): Arrow {
-  return { id, owner, kind, x: round(x), z: round(z), heading: round(heading), steps };
+function describeArrow({ id, owner, kind, x, z, heading, steps, isSteady }: Arrow): Arrow {
+  return { id, owner, kind, x: round(x), z: round(z), heading: round(heading), steps, isSteady };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -126,6 +126,7 @@ export function lookAround(
     fallingSwords: called.fallingSwords.filter((sword) => isNear(sword, player)),
     arrows: called.arrows.filter((arrow) => isNear(arrow, player)).map(describeArrow),
     arrowRains: called.arrowRains.filter((rain) => isNear(rain, player)),
+    hearts: called.hearts.filter((heart) => isNear(heart, player)),
     phase,
     defeatedBosses,
     events: events.filter((event) => isSeen(event, me, player)),

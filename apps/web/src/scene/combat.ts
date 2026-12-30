@@ -19,6 +19,7 @@ import type { Pose } from "./characters/pose";
 import { Pool } from "./drawing/pool";
 import { BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
+import { createHeartMaker, type ShownHeart } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
 import { type Splash, splashesOf } from "./enemies/splashes";
 import type { ShownEnemy } from "./enemies/stance";
@@ -44,6 +45,7 @@ export interface ShownFight {
   fallingSwords: readonly ShownSword[];
   arrows: readonly ShownArrow[];
   arrowRains: readonly ShownRain[];
+  hearts: readonly ShownHeart[];
   /** What happened since the last picture. */
   events: readonly MatchEvent[];
 }
@@ -229,15 +231,14 @@ class Reactions {
         this.feel(event.who, 0.6);
         this.people.find(event.who)?.flinch();
         break;
+      case "healed":
+        this.throw(BURSTS.cure, event, 0.9);
+        break;
       case "fell":
         this.feel(event.who, 1);
         break;
-      case "rose":
-        break; // the camera goes there
-      case "powerFull":
-        break; // the button of the skill tells it
       default:
-        break; // what the enemies do is in splash()
+        break; // splash() shows the enemies, the camera follows who rises, and a button tells the power
     }
   }
 
@@ -398,6 +399,7 @@ function createFightView(
     arrowRain: new Pool(object, createArrowRain),
     iceRain: new Pool(object, createBlizzard),
   };
+  const hearts = new Pool(object, createHeartMaker());
 
   object.add(reactions.object, veil.object, reaches.object);
 
@@ -434,6 +436,10 @@ function createFightView(
           },
         );
       }
+
+      hearts.show(fight.hearts, (drawing, heart) => {
+        drawing.show(heart);
+      });
     },
   };
 }

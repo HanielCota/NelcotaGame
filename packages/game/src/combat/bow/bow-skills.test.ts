@@ -12,8 +12,8 @@ import { STEP_SECONDS, stepsIn } from "../../time";
 import { type AimedSkill, reachOfSkill } from "../aiming/skill-reach";
 import { SKY_SWORD } from "../skills";
 import { RAINS } from "./arrow-rain";
-import { ARROWS } from "./arrows";
-import { LEAP_SHOT, QUICK_SHOTS, SHOTS } from "./bow-skills";
+import { ARROWS, type FlyingArrow } from "./arrows";
+import { LEAP_SHOT, QUICK_SHOTS, SHOTS, STEADY_SHOT, WALKING_SHOT } from "./bow-skills";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
 const [STRAW, , STRIKER] = DUMMY_SPOTS;
@@ -69,12 +69,15 @@ describe("the shots", () => {
       return fight.step();
     }).flat();
 
+    const light = Math.round(ARROWS.arrow.damage * STEADY_SHOT.damageShare);
+    const strong = Math.round(ARROWS.strongArrow.damage * STEADY_SHOT.damageShare);
+
     expect(events.filter(isHit).map(({ strike, damage }) => [strike, damage])).toEqual([
-      ["arrow", ARROWS.arrow.damage],
-      ["arrow", ARROWS.arrow.damage],
-      ["strongArrow", ARROWS.strongArrow.damage],
+      ["arrow", light],
+      ["arrow", light],
+      ["strongArrow", strong],
     ]);
-    expect(hunterOf(fight).power).toBe(ARROWS.arrow.damage * 2 + ARROWS.strongArrow.damage);
+    expect(hunterOf(fight).power).toBe(light * 2 + strong);
   });
 
   test("an arrow that left the bow arrives even if the shot is cut", () => {
@@ -104,6 +107,70 @@ describe("the shots", () => {
 
     expect(shoot(0).heading).toBeCloseTo(0.1);
     expect(shoot(1).heading).toBeCloseTo(1);
+  });
+});
+
+describe("who walks while shooting", () => {
+  const EAST = { x: 1, z: 0 };
+
+  /** Every arrow of somebody who shoots for this long, at the moment when it leaves the bow. */
+  function shootFor(seconds: number, walk: GroundPoint): { fight: Fight; arrows: FlyingArrow[] } {
+    const fight = new Fight();
+
+    fight.place("ana", placePlayer(HERE, "hunter"));
+
+    const arrows = Array.from({ length: stepsIn(seconds) }, () => {
+      const target = pointAhead(hunterOf(fight), 0, 10); // the pointer goes along with them
+
+      fight.wish("ana", { ...STANDING, walk, target, wants: ["swing"] });
+      fight.step();
+
+      return fight.arrows.filter(({ steps }) => steps === 1);
+    }).flat();
+
+    return { fight, arrows };
+  }
+
+  test("goes on walking, slower than in a run, and looks at the target", () => {
+    const { fight } = shootFor(1, EAST);
+    const { x, z, heading } = hunterOf(fight);
+
+    expect(x - HERE.x).toBeGreaterThan(WALKING_SHOT.metersPerSecond * 0.8);
+    expect(x - HERE.x).toBeLessThan(WALKING_SHOT.metersPerSecond * 1.05);
+    expect(z).toBeCloseTo(HERE.z);
+    expect(Math.abs(heading)).toBeLessThan(0.05);
+  });
+
+  test("shoots weaker arrows that leave their way a little, and never too much", () => {
+    const { arrows } = shootFor(8, EAST);
+    const away = arrows.map(({ heading }) => Math.abs(heading));
+
+    expect(arrows.length).toBeGreaterThan(12);
+    expect(Math.max(...away)).toBeGreaterThan(WALKING_SHOT.spread * 0.4);
+    expect(Math.max(...away)).toBeLessThanOrEqual(WALKING_SHOT.spread);
+    expect(arrows[0]?.damage).toBe(Math.round(ARROWS.arrow.damage * WALKING_SHOT.damageShare));
+    expect(arrows.some(({ isSteady }) => isSteady)).toBe(false);
+  });
+
+  test("shoots straight and harder when they stop", () => {
+    const { arrows } = shootFor(3, STANDING.walk);
+
+    expect(arrows.every(({ isSteady }) => isSteady)).toBe(true);
+    expect(arrows.every(({ heading }) => heading === 0)).toBe(true);
+    expect(arrows[0]?.damage).toBe(Math.round(ARROWS.arrow.damage * STEADY_SHOT.damageShare));
+  });
+
+  test("still shoots at who is behind, without a pointer", () => {
+    const foe = { id: "foe", radius: 0.4, ...pointAhead(HERE, Math.PI, 5) };
+    const walk = { x: 0, z: 1 };
+    const player = stepPlayer(
+      placePlayer(HERE, "hunter"),
+      { ...STANDING, walk, wants: ["swing"] },
+      [foe],
+    );
+
+    expect(Math.abs(turnBetween(player.heading, Math.PI))).toBeLessThan(0.01);
+    expect(player.z).toBeGreaterThan(HERE.z);
   });
 });
 

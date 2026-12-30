@@ -1,5 +1,6 @@
 import { ACCOUNTS_PATH } from "@nelcota/protocol";
 
+import { createFriendships } from "../contacts/friendships";
 import { type GameServer, startServer } from "../server";
 import { createAccountPlayers } from "./account-players";
 import { createAccountRoutes } from "./account-routes";
@@ -37,6 +38,7 @@ export function startTestServer({
     port: 0,
     accounts: createAccountRoutes(accounts, isPageElsewhere),
     players: createAccountPlayers(accounts, database),
+    friendships: createFriendships(database),
   });
 
   return {

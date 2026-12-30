@@ -1,6 +1,6 @@
 import { type Action, FINISH, type HeroKind, QUICK_SHOTS } from "@nelcota/game";
 
-import type { Pose } from "./pose";
+import type { Pose } from "../pose";
 
 const SWORD_MOVES = [
   "dodge",

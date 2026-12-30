@@ -20,7 +20,7 @@ const FEATHER_TURNS = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
 /** What the arrows of each bow are made of. The feathers go around the shaft in this order. */
 const STYLES = {
-  wood: { shaft: "#6a4638", tip: "#fcd494", feathers: ["#ffbc1c", "#2f6fd6", "#ffbc1c"], point: 1 },
+  wood: { shaft: "#6a4638", tip: "#fcd494", feathers: ["#f4581c", "#ff8a3a", "#f4581c"], point: 1 },
   ice: {
     shaft: "#7c4630",
     tip: "#8fdcff",

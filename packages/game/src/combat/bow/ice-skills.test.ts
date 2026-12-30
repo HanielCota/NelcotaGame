@@ -114,6 +114,22 @@ describe("the arrows of ice", () => {
     expect(walked(stepsIn(2)) / walked(0)).toBeCloseTo(0.5, 1);
   });
 
+  test("are the same with the legs asking to walk, because she stops to shoot", () => {
+    const fight = meet("stoneCashew", 7);
+    const [hit] = hitsOf(press(fight, "swing", 0.5, { walk: { x: 1, z: 0 } }));
+
+    expect(hit?.damage).toBe(ARROWS.iceArrow.damage);
+    expect(fight.arrows.some(({ isSteady }) => isSteady)).toBe(false);
+  });
+
+  test("leave from a body that does not walk", () => {
+    const fight = meet("stoneCashew", 7);
+
+    press(fight, "swing", SHOTS[0].releasesAt, { walk: { x: 1, z: 0 } });
+
+    expect(archerOf(fight).x).toBeCloseTo(HERE.x, 1);
+  });
+
   test("the third one of the combo is the strongest", () => {
     const fight = meet("stoneCashew", 6);
     const seconds = SHOTS.reduce((sum, shot) => sum + shot.seconds, 0) + 0.1;

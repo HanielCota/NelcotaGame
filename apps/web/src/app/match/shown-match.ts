@@ -6,6 +6,7 @@ import {
   type Enemy,
   type FallingSword,
   type GroundPoint,
+  type Heart,
   lerp,
   type MatchEvent,
   type PlaceName,
@@ -55,6 +56,7 @@ export interface ShownMatch {
   fallingSwords: (FallingSword & { seconds: number })[];
   arrows: (Arrow & { seconds: number })[];
   arrowRains: (ArrowRain & { seconds: number })[];
+  hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
   events: MatchEvent[];
@@ -140,7 +142,7 @@ function enemyBetween(
   };
 }
 
-/** What left the body of who called it: a wind, a sword, an arrow. */
+/** What appears during the fight: a wind, a sword, an arrow, a heart. */
 function calledBetween<Called extends GroundPoint & { readonly id: string; steps: number }>(
   before: readonly Called[],
   after: readonly Called[],
@@ -185,6 +187,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
     arrows: calledBetween(before.arrows, after.arrows, moment),
     arrowRains: calledBetween(before.arrowRains, after.arrowRains, moment),
+    hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,
   };

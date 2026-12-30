@@ -36,6 +36,12 @@
   animation-duration: 900ms;
 }
 
+#fight-texts .cure {
+  color: #b9f08a;
+  font-size: 1.75rem;
+  animation-duration: 1100ms;
+}
+
 #fight-texts .praise {
   color: #ffe08a;
   font-size: 1.625rem;

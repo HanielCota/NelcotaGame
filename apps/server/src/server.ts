@@ -1,18 +1,28 @@
-import { MATCH_PATH, MAX_PLAYERS } from "@nelcota/protocol";
+import { CONTACTS_PATH, MATCH_PATH, MAX_PLAYERS } from "@nelcota/protocol";
 
 import type { Players } from "./accounts/account-players";
 import type { AccountRoutes } from "./accounts/account-routes";
-import { createVisitor, handleConnections } from "./connections";
+import { createContactVisitor } from "./contacts/contact-visitor";
+import { Contacts } from "./contacts/contacts";
+import type { Friendships } from "./contacts/friendships";
 import { findKnownPage } from "./known-page";
 import { createPace } from "./pace";
 import type { PageRoutes } from "./page";
+import { RoomVisitor } from "./rooms/room-visitor";
 import { Rooms } from "./rooms/rooms";
+import { createSocketState, SOCKETS, type SocketState, type Visitor } from "./sockets";
 
 /** Four people in a match cost 0.07 ms per step, so all the rooms together leave most of a core free. */
 const MOST_ROOMS = 50;
-const MOST_CONNECTIONS = MOST_ROOMS * MAX_PLAYERS * 2; // a lost one stays for a while
+const MOST_IN_ROOMS = MOST_ROOMS * MAX_PLAYERS * 2; // a lost one stays for a while
+
+/** Everybody who has the game open hears about their friends, also outside of a room. */
+const MOST_CONNECTIONS = MOST_IN_ROOMS + 1000;
 
 const PACE_MILLISECONDS = 8;
+
+/** How long friends take to learn that somebody arrived or left. */
+const NEWS_MILLISECONDS = 500;
 
 /** The biggest request is the form of a new account. The messages of a match have their own limit. */
 const MOST_REQUEST_BYTES = 16 * 1024;
@@ -29,6 +39,46 @@ interface ServerOptions {
   page?: PageRoutes;
   accounts?: AccountRoutes;
   players: Players;
+  friendships: Friendships;
+}
+
+type Upgrader = Pick<Bun.Server<SocketState>, "upgrade" | "pendingWebSockets">;
+
+/** Gives the way to open one kind of connection, only for who is signed in and in a page of the game. */
+function createDoor(
+  players: Players,
+  readClock: () => number,
+  createVisitor: (player: string) => Visitor,
+): (request: Request, listener: Upgrader) => Promise<Response | undefined> {
+  return async (request, listener) => {
+    // A browser lets any site open a WebSocket.
+    if (findKnownPage(request) === null) {
+      return new Response("This page may not play here.", { status: 403 });
+    }
+
+    if (listener.pendingWebSockets >= MOST_CONNECTIONS) {
+      return new Response("The server is full.", { status: 503 });
+    }
+
+    const player = await players.find(request);
+
+    if (player === null) {
+      return new Response("Only for who is signed in.", { status: 401 });
+    }
+
+    return listener.upgrade(request, { data: createSocketState(createVisitor(player), readClock) })
+      ? undefined
+      : new Response("Only for WebSocket.", { status: 426 });
+  };
+}
+
+/** The matches go on, even when something about the friends fails. */
+function tellNews(contacts: Contacts): void {
+  try {
+    contacts.advance();
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 /** Runs the rooms and talks to their pages, until it is stopped. */
@@ -38,9 +88,11 @@ export function startServer({
   page = {},
   accounts = {},
   players,
+  friendships,
 }: ServerOptions): GameServer {
   const rooms = new Rooms(MOST_ROOMS);
   const readClock = (): number => performance.now();
+  const contacts = new Contacts({ friendships, findRooms: () => rooms.findByPlayer(), readClock });
   const readDue = createPace(readClock);
   const server = Bun.serve({
     hostname,
@@ -50,39 +102,29 @@ export function startServer({
       ...page,
       ...accounts,
       "/health": () => Response.json({ rooms: rooms.count }),
-      [MATCH_PATH]: async (request, listener) => {
-        // A browser lets any site open a WebSocket.
-        if (findKnownPage(request) === null) {
-          return new Response("This page may not play here.", { status: 403 });
-        }
-
-        if (listener.pendingWebSockets >= MOST_CONNECTIONS) {
-          return new Response("The server is full.", { status: 503 });
-        }
-
-        const player = await players.find(request);
-
-        if (player === null) {
-          return new Response("Only for who is signed in.", { status: 401 });
-        }
-
-        return listener.upgrade(request, { data: createVisitor(player, readClock) })
-          ? undefined
-          : new Response("Only for WebSocket.", { status: 426 });
-      },
+      [MATCH_PATH]: createDoor(
+        players,
+        readClock,
+        (player) => new RoomVisitor({ rooms, players }, player),
+      ),
+      [CONTACTS_PATH]: createDoor(players, readClock, (player) =>
+        createContactVisitor({ contacts, players }, player),
+      ),
     },
-    websocket: handleConnections({ rooms, players, readClock }),
+    websocket: SOCKETS,
   });
   const loop = setInterval(() => {
     for (let due = readDue(); due > 0; due -= 1) {
       rooms.advance();
     }
   }, PACE_MILLISECONDS);
+  const news = setInterval(tellNews, NEWS_MILLISECONDS, contacts);
 
   return {
     url: server.url,
     async stop() {
       clearInterval(loop);
+      clearInterval(news);
       await server.stop(true);
     },
   };
