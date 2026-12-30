@@ -1,9 +1,9 @@
 import type { Phase } from "@nelcota/game";
 import { type Object3D, Scene } from "three";
-import { WebGPURenderer } from "three/webgpu";
 
 import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
+import { createRenderer } from "./renderer";
 
 interface Drawing {
   /** The browser shrinks the extra pixels, which smooths what MSAA alone cannot: very thin lines. */
@@ -38,10 +38,9 @@ export interface GameView {
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
   const { objects, camera, onFrame, readQuality, readPhase, onProgress, onLost } = view;
-  const renderer = new WebGPURenderer({ antialias: true, stencil: true }); // the halo asks for it
+  const renderer = await createRenderer(onLost);
   const scene = new Scene();
   const daylight = new Daylight();
-  const reportLoss = renderer.onDeviceLost.bind(renderer);
   let lastFrame = 0;
   let pixelRatio = 0;
   let quality = readQuality();
@@ -90,13 +89,6 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
 
   scene.background = daylight.horizon;
   scene.add(...daylight.objects, ...objects);
-  renderer.shadowMap.enabled = true;
-  renderer.onDeviceLost = (loss) => {
-    reportLoss(loss);
-    onLost();
-  };
-
-  await renderer.init();
   applyQuality();
   daylight.show(readPhase());
   new ResizeObserver(fitToBox).observe(box);
