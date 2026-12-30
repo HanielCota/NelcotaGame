@@ -24,9 +24,9 @@ afterAll(async () => {
   await Promise.all([pages.stop(true), game.stop()]);
 });
 
+const END = { code: "End", key: "End", windowsVirtualKeyCode: 35 };
 const ESCAPE = { code: "Escape", key: "Escape", windowsVirtualKeyCode: 27 };
 const DASH = { code: "KeyQ", key: "q" };
-const END = { code: "End", key: "End", windowsVirtualKeyCode: 35 };
 const SPACE = { code: "Space", key: " ", text: " ", windowsVirtualKeyCode: 32 };
 
 const IS_OPEN = `document.getElementById("menu").open`;
