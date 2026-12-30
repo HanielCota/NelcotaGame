@@ -7,11 +7,13 @@ import type { ShownMatch } from "../apps/web/src/app/match/shown-match";
 import {
   type Command,
   type HeroKind,
+  ICE_VOLLEY,
   PLACES,
   RUN_METERS_PER_SECOND,
   STANDING,
   STEP_SECONDS,
   stepsIn,
+  type StrikeKind,
   type Want,
 } from "../packages/game/src/game";
 import {
@@ -180,6 +182,12 @@ function hitsOf({ pictures }: RemotePage): string[] {
     .flatMap((event) => (event.kind === "hit" ? [event.who] : []));
 }
 
+function landingsOf({ pictures }: RemotePage, strike: StrikeKind): number {
+  return pictures
+    .flatMap(({ events }) => events)
+    .filter((event) => event.kind === "landed" && event.strike === strike).length;
+}
+
 const NETWORKS = [
   ["a fast network", FAST, 0.01],
   // A command that arrives too late turns the body a few steps after the hand did.
@@ -296,6 +304,42 @@ test.each(NETWORKS)("a hunter, on %s, shoots each arrow once for everybody", (_,
   expect(arrowsOf(ana).size).toBe(2);
   expect(arrowsOf(bia).size).toBe(2);
   expect(hitsOf(ana)).not.toBeEmpty();
+  expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
+});
+
+test.each(NETWORKS)("the ice of an archer, on %s, is the same for everybody", (_, delay) => {
+  const room = new Room("ABCDEFGH");
+  const ana = new RemotePage(room, delay, "ranch", "iceArcher");
+  const bia = new RemotePage(room, delay, "ranch");
+  const together = (
+    commandAt: (step: number) => Command,
+  ): { page: RemotePage; commandAt: typeof commandAt }[] => [
+    { page: ana, commandAt },
+    { page: bia, commandAt: stand },
+  ];
+
+  play(room, together(stand), 1);
+  play(room, together(pressAt("dash", 0)), 2);
+  play(room, together(pressAt("whirlwind", 0)), 4);
+  play(room, together(pressAt("parry", 0)), 2);
+
+  const own = ana.pictures.map(({ player }) => player.action.kind);
+  const seen = bia.pictures.flatMap(({ friends }) => friends.map(({ action }) => action.kind));
+  const arrowsOf = ({ pictures }: RemotePage): Set<string> =>
+    new Set(pictures.flatMap(({ arrows }) => arrows.map(({ id }) => id)));
+  const rainsOf = ({ pictures }: RemotePage): Set<string> =>
+    new Set(pictures.flatMap(({ arrowRains }) => arrowRains.map(({ id, kind }) => id + kind)));
+
+  for (const move of ["iceVolley", "arrowRain", "frostLeap"] as const) {
+    expect(own).toContain(move);
+    expect(seen).toContain(move);
+  }
+
+  expect(arrowsOf(ana).size).toBe(ICE_VOLLEY.arrows);
+  expect(rainsOf(ana).size).toBe(1);
+  expect(rainsOf(ana)).toEqual(rainsOf(bia));
+  expect(landingsOf(ana, "frostNova")).toBe(1);
+  expect(landingsOf(bia, "frostNova")).toBe(1);
   expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
 });
 

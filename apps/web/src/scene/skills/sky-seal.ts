@@ -4,7 +4,7 @@ import {
   type GroundPoint,
   smoothstep as stepOf,
 } from "@nelcota/game";
-import { CylinderGeometry, Group, Mesh, type Object3D, PlaneGeometry } from "three";
+import { Group, Mesh, type Object3D, PlaneGeometry } from "three";
 import {
   atan,
   float,
@@ -17,24 +17,22 @@ import {
   smoothstep,
   step,
   uniform,
-  uv,
-  vec2,
   vec3,
   vec4,
 } from "three/tsl";
 import type { Node, UniformNode } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
-import { brushNoise, createGlowPaint, onCircle, past, ring } from "../drawing/paint/brush";
+import { brushNoise, createGlowPaint, ring } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import { drawSealStar } from "./seal-star";
+import { createShockCrown, CROWN_SECONDS } from "./shock-crown";
 
 /** The cracks go a little past the reach of the blow. */
 const PAST_THE_REACH = 1.4;
 const SEAL_HEIGHT = 0.12;
 const OPEN_SECONDS = 0.3;
 
-const WAVE_SECONDS = 0.5;
 const WAVE_HEIGHT = 2.1;
 const FULL_TURN = Math.PI * 2;
 
@@ -139,7 +137,7 @@ function drawBreak(life: Life): Node<"vec4"> {
     .oneMinus()
     .mul(0.5)
     .mul(left);
-  const spread = smoothstep(0, WAVE_SECONDS, age);
+  const spread = smoothstep(0, CROWN_SECONDS, age);
   const wave = ring(
     reach,
     mix(0.15, 1.3, spread.max(0.0001).sqrt()),
@@ -166,45 +164,15 @@ function createSeal(life: Life): Mesh {
   return mesh;
 }
 
-/** A crown of painted air that opens from the blow. */
-function createWave({ age }: Life): Mesh {
-  const wall = uv();
-  const share = age.div(WAVE_SECONDS).clamp(0.0001, 1);
-  const opened = share.oneMinus().pow(3).oneMinus();
-  const around = wall.x.mul(FULL_TURN);
-  const height = share.pow(0.55).mul(Math.PI).sin().mul(WAVE_HEIGHT);
-  const radius = mix(0.5, FALLING_SWORD.reach * 1.12, opened).add(wall.y.mul(0.7));
-
-  // Read around a circle, so the wall has no seam.
-  const flame = brushNoise(
-    onCircle(around)
-      .mul(7)
-      .add(vec2(0, wall.y.mul(0.9).sub(age.mul(2)))),
-  );
-  const edge = flame.mul(1.15).sub(wall.y.mul(0.85)).sub(share.mul(0.55));
-  const blue = mix(paint(DEEP), paint(BLUE), past(edge, 0.05));
-  const light = mix(blue, paint(LIGHT), past(edge, 0.2));
-
-  const mesh = new Mesh(
-    new CylinderGeometry(1, 1, 1, 72, 8, true),
-    createGlowPaint({
-      positionNode: vec3(around.sin().mul(radius), wall.y.mul(height), around.cos().mul(radius)),
-      colorNode: mix(light, vec3(1), past(edge, 0.42)),
-      opacityNode: past(edge, 0).mul(0.92),
-    }),
-  );
-
-  mesh.renderOrder = DRAW_ORDER.effect;
-  mesh.frustumCulled = false; // the paint decides where it is
-
-  return mesh;
-}
-
 /** Everything that the sword of the sky does to the ground. */
 export function createSkySeal(): SkySeal {
   const life: Life = { open: uniform(0), fall: uniform(0), age: uniform(-1), left: uniform(1) };
   const object = new Group();
-  const wave = createWave(life);
+  const wave = createShockCrown(life.age, {
+    reach: FALLING_SWORD.reach * 1.12,
+    height: WAVE_HEIGHT,
+    tones: [DEEP, BLUE, LIGHT],
+  });
 
   object.add(createSeal(life), wave);
 
@@ -218,7 +186,7 @@ export function createSkySeal(): SkySeal {
       life.fall.value = Math.min(seconds / landsAt, 1);
       life.age.value = age;
       life.left.value = 1 - stepOf(seconds, partsAt, total);
-      wave.visible = age >= 0 && age < WAVE_SECONDS;
+      wave.visible = age >= 0 && age < CROWN_SECONDS;
       object.position.set(x, floorHeightAt({ x, z }), z);
     },
   };

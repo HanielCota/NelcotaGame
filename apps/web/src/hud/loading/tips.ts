@@ -10,6 +10,8 @@ const TIPS = [
   "Com o Caçador, use os Tiros Rápidos antes de atirar em um chefe.",
   "Com o Caçador, pare para atirar: a flecha vai reta e tira mais vida.",
   "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
+  "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
+  "A Flecha Polar dói mais em quem está congelado.",
   "Cada golpe que acerta enche o golpe mais forte de todos.",
 ] as const;
 

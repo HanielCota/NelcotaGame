@@ -6,6 +6,7 @@ import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
 import { aimGuard, aimPlace, aimSkill, aimSwing, headingTowards } from "./aiming/aim";
 import { BOW_MOVES } from "./bow/bow-starts";
+import { ICE_MOVES } from "./bow/ice-starts";
 import type { Foe } from "./foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
 import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
@@ -116,6 +117,7 @@ const SWORD_MOVES: readonly Move[] = [
 const MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
   hunter: BOW_MOVES,
+  iceArcher: ICE_MOVES,
 };
 
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */

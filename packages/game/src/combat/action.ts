@@ -68,6 +68,8 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   sunShot: "skySword",
   parry: "parry",
   quickShots: "parry",
+  iceVolley: "dash",
+  frostLeap: "parry",
   counter: null,
   fallen: null,
 };

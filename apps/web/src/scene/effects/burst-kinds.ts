@@ -4,6 +4,8 @@ const DUST = ["#f1dfb8", "#e0c392", "#caa06e"] as const;
 const LEAVES = ["#74bd42", "#5aa83a", "#96cf52"] as const;
 const PETALS = ["#f79cc0", "#ffb9d3", "#e97fab"] as const;
 const SKY = ["#ffffff", "#d8f3ff", "#8fd0f5"] as const;
+const ICE = ["#e6faff", "#a9e4ff", "#58b8f8"] as const;
+const SNOW = ["#ffffff", "#e6faff", "#cdf0ff"] as const;
 const STEEL = ["#ffffff", "#ffe9a8", "#ffc535", "#f08a1c"] as const;
 const JUICE = ["#ffc42e", "#f58a1f", "#ea4a2a"] as const;
 const GREEN_JUICE = ["#d6e04a", "#a9cc3a", "#74a72c"] as const;
@@ -142,6 +144,34 @@ export const BURSTS = {
     seconds: 0.9,
   },
   skyLight: { shape: "spark", tones: SKY, count: 30, speed: 10, rise: 1, size: 0.06, seconds: 0.7 },
+  iceShards: {
+    shape: "shard",
+    tones: ICE,
+    count: 6,
+    speed: 5,
+    rise: 0.9,
+    size: 0.1,
+    seconds: 0.55,
+  },
+  manyIceShards: {
+    shape: "shard",
+    tones: ICE,
+    count: 22,
+    speed: 7,
+    rise: 1.2,
+    size: 0.17,
+    seconds: 0.85,
+  },
+  glints: { shape: "glint", tones: SNOW, count: 5, speed: 2.4, rise: 1, size: 0.13, seconds: 0.7 },
+  manyGlints: {
+    shape: "glint",
+    tones: SNOW,
+    count: 26,
+    speed: 4.6,
+    rise: 0.9,
+    size: 0.19,
+    seconds: 1.5,
+  },
   partingPetals: {
     shape: "petal",
     tones: PETALS,

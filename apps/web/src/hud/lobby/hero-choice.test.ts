@@ -4,6 +4,7 @@ import { readHero } from "./hero-choice";
 
 test.each([
   ["hunter", "hunter"],
+  ["iceArcher", "iceArcher"],
   ["swordswoman", "swordswoman"],
   [null, "swordswoman"],
   ["", "swordswoman"],

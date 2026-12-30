@@ -318,7 +318,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 14, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 15, over: [], outside: [] });
     }
   },
   TEST_MS,

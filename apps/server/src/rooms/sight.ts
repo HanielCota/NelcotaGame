@@ -52,7 +52,7 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
 }
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
-  const { id, x, z, height, heading, health, isAngry, action } = enemy;
+  const { id, x, z, height, heading, health, isAngry, chillSteps, action } = enemy;
 
   return {
     id,
@@ -62,6 +62,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     heading: round(heading),
     health: round(health),
     isAngry,
+    chillSteps,
     action,
   };
 }

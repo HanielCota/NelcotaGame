@@ -2,7 +2,7 @@
 
 A 3D multiplayer action RPG for the browser, seen from above, with an anime look.
 
-The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. Who plays is a swordswoman or a hunter with a bow, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He leaps twice in a row and never comes back.
+The rules and checks come from Nelcota Infrastructure. For now, the page shows the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. Who plays is a swordswoman, a hunter with a bow or an archer of the ice, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. Four mini bosses, bigger and with a crown, guard side trails: the Caju de Pedra by the quarry falls like a rock, the Caju do Brejo west of the marsh leaps three times in a row, the Caju Dourado on the way from the quarry to the stone circle leaps from far, and the Rainha Maturi by the lagoon makes nuts rain. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He leaps twice in a row and never comes back.
 
 ## The goal
 
@@ -12,19 +12,21 @@ Who opens the game for the first time also learns six steps at the ranch, one at
 
 ## The heroes
 
-The waiting room has two faces over "Jogar", and each person chooses one until the match starts. The browser remembers it. The buttons are the same for both, and each hero has other moves behind them:
+The waiting room has three faces over "Jogar", and each person chooses one until the match starts. The browser remembers it. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Caçador                                                      |
-| ---------- | ------------- | ------------------------------------------------------------ |
-| Left mouse | Three cuts    | Three shots. The third arrow goes through everybody          |
-| Right      | Furacão       | Chuva de Flechas: arrows fall for two seconds on a place     |
-| Q          | Investida     | Salto: leaps away from the pointer and shoots an arrow at it |
-| E          | Defesa        | Tiros Rápidos: for five seconds he shoots 1.7 times faster   |
-| R          | Espada do Céu | Flecha do Sol: a wide arrow that goes through everything     |
+| Button     | Espadachim    | Caçador                                                      | Arqueira                                                           |
+| ---------- | ------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Left mouse | Three cuts    | Three shots. The third arrow goes through everybody          | Three shots of ice that make who they hit slow                     |
+| Right      | Furacão       | Chuva de Flechas: arrows fall for two seconds on a place     | Nevasca: arrows fall together and freeze everybody on a place      |
+| Q          | Investida     | Salto: leaps away from the pointer and shoots an arrow at it | Rajada: twenty arrows in one second, which follow the pointer      |
+| E          | Defesa        | Tiros Rápidos: for five seconds he shoots 1.7 times faster   | Salto Glacial: leaps back and leaves ice that freezes who is close |
+| R          | Espada do Céu | Flecha do Sol: a wide arrow that goes through everything     | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    |
 
 The hunter shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
 The hunter fights from far, so his arrows take less health in each second than the swords do. He has no guard: he leaves with a leap or a roll.
+
+The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
 ## Playing with friends
 

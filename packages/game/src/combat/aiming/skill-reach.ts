@@ -4,9 +4,10 @@ import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import { hasFullPower, type Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
-import { RAIN } from "../bow/arrow-rain";
+import { rainOf, RAINS } from "../bow/arrow-rain";
 import { type ArrowKind, ARROWS, arrowWay } from "../bow/arrows";
 import { RAIN_SHOT } from "../bow/bow-skills";
+import { ICE_VOLLEY } from "../bow/ice-skills";
 import { FALLING_SWORD } from "../falling-sword";
 import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
@@ -66,6 +67,20 @@ function shotWay(kind: ArrowKind, shooter: GroundPoint, heading: number): Way {
   };
 }
 
+/** Where the arrows that go up come down. */
+const rainWay: FindWay = (caller, command, foes) => {
+  const target = aimPlace(caller, command, foes, RAIN_SHOT.farthest);
+
+  return {
+    shape: "sky",
+    from: target,
+    to: target,
+    halfWidth: RAINS[rainOf(caller.hero)].reach,
+    core: 0,
+    farthest: RAIN_SHOT.farthest,
+  };
+};
+
 const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
   swordswoman: {
     dash: ({ x, z, heading }, command, foes) => ({
@@ -98,20 +113,19 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
   },
   hunter: {
     dash: (caller, command, foes) => shotWay("leapArrow", caller, aimShot(caller, command, foes)),
-    whirlwind(caller, command, foes) {
-      const target = aimPlace(caller, command, foes, RAIN_SHOT.farthest);
-
-      return {
-        shape: "sky",
-        from: target,
-        to: target,
-        halfWidth: RAIN.reach,
-        core: 0,
-        farthest: RAIN_SHOT.farthest,
-      };
-    },
+    whirlwind: rainWay,
     skySword: (caller, command, foes) =>
       shotWay("sunArrow", caller, aimSkill(caller, command, foes)),
+  },
+  iceArcher: {
+    dash: (caller, command, foes) => ({
+      ...shotWay("volleyArrow", caller, aimShot(caller, command, foes)),
+      // The arrows open like a fan, and this is its middle.
+      halfWidth: ARROWS.volleyArrow.halfWidth + ICE_VOLLEY.spread * (ARROWS.volleyArrow.meters / 2),
+    }),
+    whirlwind: rainWay,
+    skySword: (caller, command, foes) =>
+      shotWay("winterArrow", caller, aimSkill(caller, command, foes)),
   },
 };
 

@@ -1,4 +1,10 @@
-import { floorHeightAt, type GroundPoint, RAIN, smoothstep as stepOf } from "@nelcota/game";
+import {
+  floorHeightAt,
+  type GroundPoint,
+  type RainKind,
+  RAINS,
+  smoothstep as stepOf,
+} from "@nelcota/game";
 import {
   atan,
   attribute,
@@ -28,6 +34,7 @@ import { createGlowPaint, past, ring } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import { createFlatPaint } from "../drawing/paint/toon";
 
+const RAIN = RAINS.arrowRain;
 const FULL_TURN = Math.PI * 2;
 const ARROWS_IN_RAIN = 54;
 const ARROW_SIZE = 1.9;
@@ -48,6 +55,7 @@ const FADE_SECONDS = 0.25;
 /** A rain of the match, at the moment of the picture. */
 export interface ShownRain extends GroundPoint {
   id: string;
+  kind: RainKind;
   /** Seconds since the arrows left the bow. */
   seconds: number;
 }
@@ -85,7 +93,7 @@ function createFallingArrows({ age }: Life): InstancedMesh {
   );
 
   const arrows = new InstancedMesh(
-    createArrowShape(),
+    createArrowShape("wood"),
     createFlatPaint({
       positionNode: turned
         .mul(size)

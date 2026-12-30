@@ -21,6 +21,8 @@ const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "arrowRain",
   "leapShot",
   "sunShot",
+  "iceVolley",
+  "frostLeap",
 ]);
 
 /** The mouth does not close between two strikes in a row. */

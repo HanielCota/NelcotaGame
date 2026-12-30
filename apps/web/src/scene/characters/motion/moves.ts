@@ -27,12 +27,25 @@ const BOW_MOVES = [
   "quickShots",
 ] as const;
 
-export type Move = (typeof SWORD_MOVES)[number] | (typeof BOW_MOVES)[number];
+const ICE_MOVES = [
+  "dodge",
+  "fall",
+  "shotRight",
+  "shotLow",
+  "shotStrong",
+  "arrowRain",
+  "iceVolley",
+  "frostLeap",
+] as const;
+
+export type Move =
+  (typeof SWORD_MOVES)[number] | (typeof BOW_MOVES)[number] | (typeof ICE_MOVES)[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
 export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
   hunter: BOW_MOVES,
+  iceArcher: ICE_MOVES,
 };
 
 export interface PlayedMove {

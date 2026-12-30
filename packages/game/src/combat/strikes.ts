@@ -2,7 +2,9 @@ import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
+import type { RainKind } from "./bow/arrow-rain";
 import type { ArrowKind } from "./bow/arrows";
+import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
 
@@ -16,7 +18,8 @@ export type StrikeKind =
   | "whirlwind"
   | "skySword"
   | ArrowKind
-  | "arrowRain";
+  | RainKind
+  | "frostNova";
 
 /** A blade that reached its place in this step, with who was there. */
 export interface Strike {
@@ -72,6 +75,24 @@ function landCounter(
   );
 }
 
+/** The ice that stays where a leap started. */
+function landFrost(
+  { x, z }: Player,
+  action: Extract<Action, { kind: "frostLeap" }>,
+  foes: readonly Foe[],
+): Strike | null {
+  const here = { x, z };
+
+  return isNow(action, FROST_LEAP.freezesAt)
+    ? strike(
+        "frostNova",
+        { from: here, to: here },
+        foes.filter((foe) => gapTo(here, foe) <= FROST_LEAP.reach),
+        FROST_LEAP.damage,
+      )
+    : null;
+}
+
 /** The blow that a player lands in this step, or null. The skills that fly alone are not here. */
 export function landStrike(
   player: Player,
@@ -105,6 +126,10 @@ export function landStrike(
           DASH.damage,
         )
       : null;
+  }
+
+  if (action.kind === "frostLeap") {
+    return landFrost(player, action, foes);
   }
 
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;

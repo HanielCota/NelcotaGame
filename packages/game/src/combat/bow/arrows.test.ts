@@ -2,11 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import { type GroundPoint, pointAhead } from "../../geometry/shapes";
 import { HOUSE } from "../../map/landmarks";
-import { placePlayer } from "../../players/player";
 import { stepsIn } from "../../time";
 import type { Foe } from "../foe";
 import type { Strike } from "../strikes";
-import { type ArrowRain, landArrowRain, RAIN, stepArrowRain } from "./arrow-rain";
+import { type ArrowRain, landArrowRain, RAINS, stepArrowRain } from "./arrow-rain";
 import { type ArrowKind, ARROWS, type FlyingArrow, shootArrow, stepArrow } from "./arrows";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
@@ -20,7 +19,7 @@ function foeAt(id: string, meters: number, aside = 0): Foe {
 /** Lets an arrow fly until its end. */
 function fly(kind: ArrowKind, from: GroundPoint, foes: readonly Foe[]): Strike[] {
   const strikes: Strike[] = [];
-  let arrow: FlyingArrow | null = shootArrow("arrow-1", "ana", kind, placePlayer(from, "hunter"));
+  let arrow: FlyingArrow | null = shootArrow("arrow-1", "ana", { kind, heading: 0 }, from);
 
   for (let step = 0; arrow !== null; step += 1) {
     if (step > stepsIn(2)) {
@@ -89,9 +88,15 @@ describe("an arrow", () => {
 });
 
 test("the rain hurts who is under it, at a steady pace, and then ends", () => {
-  const foes = [foeAt("in", RAIN.reach), foeAt("out", RAIN.reach + 0.5)];
+  const foes = [foeAt("in", RAINS.arrowRain.reach), foeAt("out", RAINS.arrowRain.reach + 0.5)];
   const strikes: (Strike | null)[] = [];
-  let rain: ArrowRain | null = { id: "rain-1", owner: "ana", ...HERE, steps: 0 };
+  let rain: ArrowRain | null = {
+    id: "rain-1",
+    owner: "ana",
+    kind: "arrowRain",
+    ...HERE,
+    steps: 0,
+  };
   let steps = 0;
 
   while (rain !== null) {
@@ -103,5 +108,5 @@ test("the rain hurts who is under it, at a steady pace, and then ends", () => {
   const hits = strikes.filter((strike) => strike !== null);
 
   expect(hitsOf(hits)).toEqual(Array.from({ length: 6 }, () => "in"));
-  expect(steps).toBe(stepsIn(RAIN.seconds));
+  expect(steps).toBe(stepsIn(RAINS.arrowRain.seconds));
 });

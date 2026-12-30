@@ -17,6 +17,7 @@ import {
   type Perch,
   restSeconds,
   shareOf,
+  speedOf,
   warningSeconds,
 } from "./enemy";
 import { headingAround } from "./way-around";
@@ -111,7 +112,7 @@ function findPrey(
   return nearest;
 }
 
-function feetOf({ radius }: Enemy): number {
+export function feetOf({ radius }: Enemy): number {
   return Math.max(radius * FEET_SHARE, BODY_RADIUS);
 }
 
@@ -177,7 +178,7 @@ function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly GroundP
 
 /** Forgets the fight, and wakes up again when somebody comes close. */
 function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
-  const { sight, speed } = ENEMIES[enemy.kind];
+  const { sight } = ENEMIES[enemy.kind];
   const full = fullHealthOf(enemy);
 
   if (findPrey(enemy, preys, sight) !== null) {
@@ -188,7 +189,11 @@ function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   const isAngry = enemy.isAngry && health < full;
   const isHome = metersBetween(enemy, enemy.home) <= HOME_METERS;
 
-  return { ...(isHome ? enemy : walkTo(enemy, enemy.home, speed * HOME_PACE)), health, isAngry };
+  return {
+    ...(isHome ? enemy : walkTo(enemy, enemy.home, speedOf(enemy) * HOME_PACE)),
+    health,
+    isAngry,
+  };
 }
 
 /** The leap ends where a body fits. What is thrown flies over everything. */
@@ -201,7 +206,8 @@ function aimAt(enemy: Enemy, prey: GroundPoint): GroundPoint {
 }
 
 function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
-  const { range, comfort, speed, attacks } = ENEMIES[enemy.kind];
+  const { range, comfort, attacks } = ENEMIES[enemy.kind];
+  const speed = speedOf(enemy);
   const prey = findPrey(enemy, preys, GIVE_UP_METERS);
 
   if (prey === null) {
@@ -301,6 +307,14 @@ function floatInWind(enemy: Enemy, action: ActionOf<"lifted">): Enemy {
   };
 }
 
+/** Falls like a stone when the ice caught it in the air, and leaves the ice only on the ground. */
+function thaw(enemy: Enemy, { steps, seconds }: ActionOf<"frozen">): Enemy {
+  const fallen = AIR_GRAVITY * steps * STEP_SECONDS ** 2;
+  const height = Math.max(enemy.height - fallen, 0);
+
+  return height === 0 ? pause({ ...enemy, height }, seconds) : { ...enemy, height };
+}
+
 /** Stands still for a while, and then goes back to the fight. */
 function pause(enemy: Enemy, seconds: number): Enemy {
   return enemy.action.steps >= stepsIn(seconds) ? start(enemy, { kind: "chase", steps: 0 }) : enemy;
@@ -355,6 +369,8 @@ function endure(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
       return pause(enemy, ENEMY_LIFE.roaring);
     case "lifted":
       return floatInWind(enemy, action);
+    case "frozen":
+      return thaw(enemy, action);
     case "dying":
       return die(enemy);
     case "gone":
@@ -364,12 +380,14 @@ function endure(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   }
 }
 
-/** Only with its feet on the ground. A leap that already left goes on to its end. */
+/** Only with its feet on the ground. A leap that already left goes on to its end, and ice holds the roar too. */
 function isGettingAngry(enemy: Enemy): boolean {
   const { kind, health, isAngry, action } = enemy;
   const isHalfDefeated = health > 0 && health <= fullHealthOf(enemy) * ANGRY_SHARE;
 
-  return ENEMIES[kind].isBoss && !isAngry && isHalfDefeated && action.kind !== "attack";
+  const isHeld = action.kind === "attack" || action.kind === "frozen";
+
+  return ENEMIES[kind].isBoss && !isAngry && isHalfDefeated && !isHeld;
 }
 
 function act(enemy: Enemy, { preys }: Around): Outcome {
@@ -420,6 +438,10 @@ function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
 /** One step of 1/60 of a second of the life of an enemy. */
 export function stepEnemy(before: Enemy, around: Around): Outcome {
   const slid = slide(before, around.others);
+  const chillSteps = Math.max(slid.chillSteps - 1, 0);
 
-  return act(start(slid, { ...slid.action, steps: slid.action.steps + 1 }), around);
+  return act(
+    start({ ...slid, chillSteps }, { ...slid.action, steps: slid.action.steps + 1 }),
+    around,
+  );
 }

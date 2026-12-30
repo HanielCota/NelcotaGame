@@ -1,4 +1,13 @@
-import { BufferAttribute, BufferGeometry, Color, Group, MathUtils, SphereGeometry } from "three";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  MathUtils,
+  OctahedronGeometry,
+  SphereGeometry,
+  Vector3,
+} from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
   attribute,
@@ -8,6 +17,7 @@ import {
   hash,
   instanceIndex,
   mix,
+  normalGeometry,
   positionGeometry,
   rotate,
   smoothstep,
@@ -32,6 +42,12 @@ import { TO_CAMERA } from "../view/camera";
 
 const MOST_PIECES = 160; // of each shape at the same time
 
+/** They shine over the scenery instead of standing in it. */
+const LIGHTS: ReadonlySet<PieceShape> = new Set(["spark", "glint"]);
+
+/** Up in the picture, for flat things that look at the camera. */
+const FLAT_UP = new Vector3(0, TO_CAMERA.z, -TO_CAMERA.y);
+
 /** Balls of a small cloud: the middle of each one and its radius. */
 const BALLS = [
   [0, 0, 0, 0.72],
@@ -42,7 +58,7 @@ const BALLS = [
   [0.1, -0.1, 0.56, 0.44],
 ] as const;
 
-export type PieceShape = "puff" | "petal" | "spark";
+export type PieceShape = "puff" | "petal" | "spark" | "shard" | "glint";
 
 /** Some pieces thrown at once from one point. */
 export interface Burst {
@@ -112,6 +128,8 @@ const WEIGHTS: Record<PieceShape, Weight> = {
   puff: { brake: 4.2, fall: 0 },
   petal: { brake: 2.6, fall: 2.4 },
   spark: { brake: 3.4, fall: 9 },
+  shard: { brake: 1.8, fall: 15 },
+  glint: { brake: 2.8, fall: 0.5 },
 };
 
 const PAINTS: Record<PieceShape, (flight: Flight) => Material> = {
@@ -142,6 +160,36 @@ const PAINTS: Record<PieceShape, (flight: Flight) => Material> = {
       colorNode: tone.mul(attribute<"vec3">("color", "vec3")),
     });
   },
+  shard({ place, share, size, tone }) {
+    const chance = hash(float(instanceIndex));
+    const swing = share.mul(chance.mul(14).add(6)).add(chance.mul(40));
+    const turn = vec3(swing, swing.mul(0.6), swing.mul(1.4));
+    const left = smoothstep(0.65, 1, share).oneMinus();
+    const lit = step(0, rotate(normalGeometry, turn).dot(vec3(TO_CAMERA)).sub(0.35));
+
+    return createGlowPaint({
+      transparent: false,
+      depthWrite: true,
+      positionNode: rotate(positionGeometry.mul(size.mul(left)), turn).add(place),
+      colorNode: mix(tone.mul(vec3(0.42, 0.68, 0.94)), mix(tone, vec3(1), 0.45), lit),
+    });
+  },
+  glint({ place, share, size, tone }) {
+    const chance = hash(float(instanceIndex));
+
+    // Each one twinkles at its own pace, and is gone at the end.
+    const twinkle = share.mul(chance.mul(16).add(9)).add(chance.mul(6)).sin().mul(0.35).add(0.65);
+    const left = smoothstep(0, 0.08, share).mul(smoothstep(0.5, 1, share).oneMinus());
+    const corner = positionGeometry.xy.mul(size.mul(twinkle).mul(left));
+
+    return createGlowPaint({
+      positionNode: vec3(FLAT_UP)
+        .mul(corner.y)
+        .add(vec3(corner.x, 0, 0))
+        .add(place),
+      colorNode: tone,
+    });
+  },
   spark({ place, speed, share, size, tone }) {
     const way = speed.normalize();
     const aside = cross(way, vec3(TO_CAMERA)).normalize();
@@ -157,12 +205,30 @@ const PAINTS: Record<PieceShape, (flight: Flight) => Material> = {
   },
 };
 
+/** Four corners that become a star, drawn flat to the camera. */
+const STAR_CORNERS = [0, 1, 0.16, 0.16, 1, 0, 0.16, -0.16, 0, -1, -0.16, -0.16, -1, 0, -0.16, 0.16];
+
+function createStar(): BufferGeometry {
+  const corners = Array.from({ length: STAR_CORNERS.length / 2 }, (_, corner) => [
+    STAR_CORNERS[corner * 2] ?? 0,
+    STAR_CORNERS[corner * 2 + 1] ?? 0,
+    0,
+  ]).flat();
+
+  return new BufferGeometry()
+    .setAttribute("position", new BufferAttribute(new Float32Array(corners), 3))
+    .setIndex([7, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 1, 3, 7, 3, 5]);
+}
+
 const SHAPES: Record<PieceShape, () => BufferGeometry> = {
   puff: () =>
     mergeGeometries(
       BALLS.map(([x, y, z, radius]) => new SphereGeometry(radius, 9, 7).translate(x, y, z)),
     ),
   petal: () => createPetal().scale(3.3, 3.3, 3.3), // so its size is in meters, from end to end
+  /** A long splinter with flat faces. */
+  shard: () => new OctahedronGeometry(1).scale(0.42, 1.25, 0.3),
+  glint: createStar,
   /** A diamond, sharp at both ends. */
   spark: () =>
     new BufferGeometry()
@@ -199,7 +265,7 @@ class Pieces {
     this.push.array.fill(1); // a life of 0 seconds would divide by nothing
     this.mesh = new Mesh(shape, PAINTS[kind](followFlight(this.clock, WEIGHTS[kind])));
     this.mesh.frustumCulled = false; // the paint decides where each piece is
-    this.mesh.renderOrder = kind === "spark" ? DRAW_ORDER.effect : 0;
+    this.mesh.renderOrder = LIGHTS.has(kind) ? DRAW_ORDER.effect : 0;
   }
 
   throw({ tones, count, speed, rise, size, seconds }: Burst, { x, y, z }: BurstPlace): void {
@@ -238,6 +304,8 @@ export function createBursts(): Bursts {
     puff: new Pieces("puff"),
     petal: new Pieces("petal"),
     spark: new Pieces("spark"),
+    shard: new Pieces("shard"),
+    glint: new Pieces("glint"),
   };
   const all = Object.values(pieces);
   const object = new Group();

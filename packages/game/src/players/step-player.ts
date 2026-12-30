@@ -1,6 +1,6 @@
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
-import { shotTimingOf, WALKING_SHOT } from "../combat/bow/bow-skills";
+import { canShootWalking, shotTimingOf, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
@@ -22,6 +22,7 @@ export const SPRINT_METERS_PER_SECOND = 8;
 const SPEED_CHANGE = 16;
 const TURN_CHANGE = 16;
 const FINISH_TURN_CHANGE = 22;
+const VOLLEY_TURN_CHANGE = 12;
 
 const STILL_METERS_PER_SECOND = 0.02;
 
@@ -74,11 +75,15 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return walkOf(player, command);
   }
 
-  if (action.kind === "shot") {
+  if (action.kind === "shot" && canShootWalking(player.hero)) {
     return walkShooting(player, action, command, foes);
   }
 
   const speed = speedOf(action);
+
+  if (action.kind === "iceVolley") {
+    return { heading: turnTo(heading, aimShot(player, command, foes), VOLLEY_TURN_CHANGE), speed };
+  }
 
   if (action.kind !== "counter" || !isPast(action, FINISH.turnsAt)) {
     return { heading, speed };
@@ -92,9 +97,13 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
 }
 
 /** Who runs or jumps through a foe is not stopped by it. Everybody else goes around. */
-function goesThroughFoes({ kind }: Action): boolean {
-  return kind === "dash" || kind === "counter" || kind === "dodge" || kind === "leapShot";
-}
+const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
+  "dash",
+  "counter",
+  "dodge",
+  "leapShot",
+  "frostLeap",
+]);
 
 function countDown(waits: Waits): Waits {
   return {
@@ -136,7 +145,7 @@ export function stepPlayer(player: Player, command: Command, foes: readonly Foe[
   const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = speed * STEP_SECONDS;
   const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
-  const { x, z } = goesThroughFoes(started.action)
+  const { x, z } = THROUGH_FOES.has(started.action.kind)
     ? ahead
     : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
 

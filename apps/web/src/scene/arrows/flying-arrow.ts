@@ -22,7 +22,10 @@ interface ArrowLook {
   trail: { meters: number; width: number; color: Color };
 }
 
-const LOOKS: Record<ArrowKind, ArrowLook> = {
+/** The ones of the common bow. Every other arrow is of ice. */
+export type WoodArrowKind = "arrow" | "strongArrow" | "leapArrow" | "sunArrow";
+
+const LOOKS: Record<WoodArrowKind, ArrowLook> = {
   arrow: { size: 1.35, trail: { meters: 2.4, width: 0.2, color: new Color("#ffe7a8") } },
   strongArrow: { size: 1.7, trail: { meters: 3.6, width: 0.46, color: new Color("#ffc535") } },
   leapArrow: { size: 1.7, trail: { meters: 3.2, width: 0.5, color: new Color("#5db8f5") } },
@@ -39,14 +42,20 @@ export interface ShownArrow extends GroundPoint {
   seconds: number;
 }
 
-export interface FlyingArrow {
+export type ShownWoodArrow = ShownArrow & { kind: WoodArrowKind };
+
+export function isWoodArrow(arrow: ShownArrow): arrow is ShownWoodArrow {
+  return arrow.kind in LOOKS;
+}
+
+export interface FlyingArrow<Shown extends ShownArrow = ShownWoodArrow> {
   object: Object3D;
-  show: (arrow: ShownArrow) => void;
+  show: (arrow: Shown) => void;
 }
 
 /** Prepares what every arrow shares. */
 export function createFlyingArrowMaker(): () => FlyingArrow {
-  const createArrow = createArrowMaker();
+  const createArrow = createArrowMaker("wood");
   // Its end is at the origin, and it goes back from there, lying down.
   const trailShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
 

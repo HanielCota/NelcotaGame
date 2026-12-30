@@ -15,22 +15,16 @@ interface Hanging {
   hold: number;
 }
 
+/** Two tails of hair and a coat. */
+const TAILS_AND_COAT: readonly Hanging[] = [
+  { bones: ["hairLeft", "hairLeftMiddle", "hairLeftTip"], lift: 0.09, throw: 0.05, hold: 0.35 },
+  { bones: ["hairRight", "hairRightMiddle", "hairRightTip"], lift: 0.09, throw: 0.05, hold: 0.35 },
+  { bones: ["coatTail", "coatTip"], lift: 0.06, throw: 0.03, hold: 0.5 },
+];
+
 const HANGING: Record<HeroKind, readonly Hanging[]> = {
-  swordswoman: [
-    {
-      bones: ["hairLeft", "hairLeftMiddle", "hairLeftTip"],
-      lift: 0.09,
-      throw: 0.05,
-      hold: 0.35,
-    },
-    {
-      bones: ["hairRight", "hairRightMiddle", "hairRightTip"],
-      lift: 0.09,
-      throw: 0.05,
-      hold: 0.35,
-    },
-    { bones: ["coatTail", "coatTip"], lift: 0.06, throw: 0.03, hold: 0.5 },
-  ],
+  swordswoman: TAILS_AND_COAT,
+  iceArcher: TAILS_AND_COAT,
   hunter: [{ bones: ["scarf", "scarfMiddle", "scarfTip"], lift: 0.13, throw: 0.06, hold: 0.3 }],
 };
 
