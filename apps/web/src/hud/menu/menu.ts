@@ -18,7 +18,7 @@ const WORDS: Readonly<Record<Situation, Words>> = {
   together: { title: "Menu", close: "Continuar", leave: "Sair da partida" },
 };
 
-const OPENED_PAGES = ["settings", "controls"] as const;
+const OPENED_PAGES = ["settings", "controls", "updates"] as const;
 
 type OpenedPage = (typeof OPENED_PAGES)[number];
 type PageName = OpenedPage | "home";
@@ -26,6 +26,7 @@ type PageName = OpenedPage | "home";
 const PAGE_TITLES: Readonly<Record<OpenedPage, string>> = {
   settings: "Configurações",
   controls: "Controles",
+  updates: "Atualizações",
 };
 
 export interface Menu {
@@ -67,8 +68,8 @@ function tellPage(pages: HTMLElement, page: PageName): void {
 
   pages.setAttribute("aria-labelledby", `${page}-title`);
 
-  // Nothing in the controls takes the focus, so the keyboard needs a place from where to scroll.
-  if (page === "controls") {
+  // Only the settings have what takes the focus. The others need a place from where the keyboard scrolls.
+  if (page !== "settings") {
     pages.tabIndex = 0;
   }
 }

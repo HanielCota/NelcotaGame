@@ -24,6 +24,7 @@ afterAll(async () => {
   await Promise.all([pages.stop(true), game.stop()]);
 });
 
+const END = { code: "End", key: "End", windowsVirtualKeyCode: 35 };
 const ESCAPE = { code: "Escape", key: "Escape", windowsVirtualKeyCode: 27 };
 const DASH = { code: "KeyQ", key: "q" };
 const HOME = { code: "Home", key: "Home", windowsVirtualKeyCode: 36 };
@@ -274,7 +275,7 @@ test.each([
     await view.evaluate(`document.getElementById("menu").getAnimations({ subtree: true })
       .forEach((animation) => animation.finish())`);
 
-    const problems = await view.evaluate(`["settings", "controls"].flatMap((name) => {
+    const problems = await view.evaluate(`["settings", "controls", "updates"].flatMap((name) => {
       const box = document.getElementById("menu");
       const sheet = box.querySelector(".sheet");
       const title = document.getElementById("menu-title");
@@ -309,7 +310,7 @@ test.each([
 
 /** The parts of the menu that are on the screen, and the page that the list points to. */
 const SEEN = `({
-  parts: ["menu-back", "menu-home", "menu-settings", "menu-controls"]
+  parts: ["menu-back", "menu-home", "menu-settings", "menu-controls", "menu-updates"]
     .filter((id) => document.getElementById(id).checkVisibility()),
   current: document.querySelector("#menu [aria-current]")?.id ?? null,
 })`;
@@ -345,6 +346,44 @@ test(
 
     expect(await view.evaluate(SEEN)).toEqual({ parts: ["menu-home"], current: null });
     expect(await view.evaluate(FOCUS)).toBe("open-controls");
+  },
+  TEST_MS,
+);
+
+test(
+  "the updates are the last page of the list, with the newest day first, and scroll with the keyboard",
+  async () => {
+    await using view = await openLobby(740, 360);
+
+    await view.evaluate(click("menu-button"));
+
+    expect(
+      await view.evaluate(`[...document.querySelectorAll("#menu-home .row")]
+        .filter((row) => row.checkVisibility()).at(-1).innerText`),
+    ).toBe("Atualizações");
+
+    await view.evaluate(click("open-updates"));
+
+    expect(await view.evaluate(SEEN)).toEqual({
+      parts: ["menu-home", "menu-updates"],
+      current: "open-updates",
+    });
+
+    const days = await view.evaluate<string[]>(
+      `[...document.querySelectorAll("#menu-updates time")].map(({ dateTime }) => dateTime)`,
+    );
+
+    expect(days.length).toBeGreaterThan(0);
+    expect(days).toEqual(days.toSorted().toReversed());
+
+    const pages = `document.getElementById("menu-pages")`;
+
+    await view.evaluate(`${pages}.focus()`);
+    await press(view, END);
+    await waitUntil(view, `${pages}.scrollTop > 0`);
+
+    expect(await view.evaluate(FOCUS)).toBe("menu-pages");
+    expect(await view.evaluate(`${pages}.getAttribute("aria-labelledby")`)).toBe("updates-title");
   },
   TEST_MS,
 );
