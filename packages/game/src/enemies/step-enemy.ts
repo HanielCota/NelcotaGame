@@ -407,44 +407,29 @@ function act(enemy: Enemy, { preys }: Around): Outcome {
 
 /** Slides from the last blow, and out of the bodies of the others. */
 function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
-  const { push, radius, height } = enemy;
+  const { id, push, radius, height } = enemy;
   const isPushed = Math.hypot(push.x, push.z) >= WEAKEST_PUSH;
 
   if (!isInReach(enemy) || (height > 0 && !isPushed)) {
     return enemy;
   }
 
-  const slid = isPushed
-    ? moveEnemy(enemy, { x: push.x * STEP_SECONDS, z: push.z * STEP_SECONDS })
+  const feet = feetOf(enemy);
+  const { x, z } = isPushed
+    ? moveBody(enemy, { x: push.x * STEP_SECONDS, z: push.z * STEP_SECONDS }, feet)
     : enemy;
-  const apart =
-    height > 0
-      ? slid
-      : moveEnemy(
-          { ...enemy, ...slid },
-          pushFromFoes(
-            slid,
-            radius,
-            others.filter(({ id }) => id !== enemy.id),
-          ),
-        );
-  const left = 1 - approach(PUSH_BRAKE, STEP_SECONDS);
+  const slid = { id, x, z };
+  const apart = height > 0 ? slid : moveBody(slid, pushFromFoes(slid, radius, others), feet);
+  const left = isPushed ? 1 - approach(PUSH_BRAKE, STEP_SECONDS) : 0;
 
-  return {
-    ...enemy,
-    x: apart.x,
-    z: apart.z,
-    push: isPushed ? { x: push.x * left, z: push.z * left } : { x: 0, z: 0 },
-  };
+  return { ...enemy, x: apart.x, z: apart.z, push: { x: push.x * left, z: push.z * left } };
 }
 
 /** One step of 1/60 of a second of the life of an enemy. */
 export function stepEnemy(before: Enemy, around: Around): Outcome {
   const slid = slide(before, around.others);
   const chillSteps = Math.max(slid.chillSteps - 1, 0);
+  const action = { ...slid.action, steps: slid.action.steps + 1 };
 
-  return act(
-    start({ ...slid, chillSteps }, { ...slid.action, steps: slid.action.steps + 1 }),
-    around,
-  );
+  return act({ ...slid, chillSteps, action }, around);
 }

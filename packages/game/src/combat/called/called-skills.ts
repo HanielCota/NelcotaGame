@@ -123,6 +123,10 @@ export class CalledSkills implements Called {
   }
 
   private moveWinds({ readHeavy, blow }: Field): void {
+    if (this.whirlwinds.length === 0) {
+      return;
+    }
+
     const heavy = readHeavy();
 
     this.whirlwinds = this.whirlwinds

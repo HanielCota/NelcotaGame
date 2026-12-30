@@ -127,10 +127,12 @@ function enemyBetween(
 ): ShownMatch["enemies"][number] {
   // A new fruit appears on its branch, without flying from where the last one died.
   const from = before === undefined || before.action.kind === "gone" ? after : before;
+  const { x, z } = placeBetween(from, after, share);
 
   return {
     ...after,
-    ...placeBetween(from, after, share),
+    x,
+    z,
     height: lerp(from.height, after.height, share),
     heading: turnTowards(from.heading, after.heading, share),
     actionSeconds: secondsAt(after.action.steps, lag),
