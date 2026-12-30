@@ -89,6 +89,19 @@
       </button>
       <ul id="spots" aria-label="Quem está na sala"></ul>
       <div id="lobby-actions">
+        <fieldset id="hero-choice">
+          <legend>Jogar com</legend>
+          <label>
+            <input id="hero-swordswoman" type="radio" name="hero" />
+            <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+            <span>Espadachim</span>
+          </label>
+          <label>
+            <input id="hero-hunter" type="radio" name="hero" />
+            <img src="../../assets/portraits/hunter.webp" width="192" height="192" alt="" />
+            <span>Caçador</span>
+          </label>
+        </fieldset>
         <button id="play" class="button main" type="button">Jogar</button>
         <div id="lobby-invite" class="invite-box" hidden>
           <label for="lobby-address">Convite</label>
@@ -552,7 +565,7 @@
     <div id="hud" hidden>
       <div id="foe-bars" aria-hidden="true"></div>
       <div id="name-tags" aria-hidden="true"></div>
-      <section id="hero" aria-label="Sua personagem">
+      <section id="hero" aria-label="Você">
         <h1 class="for-readers">Caju Bravo</h1>
         <span class="ring">
           <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
@@ -717,7 +730,8 @@
               >Chegue perto do boneco de palha e segure o botão esquerdo do mouse para bater.</span
             >
             <span class="for-fingers"
-              >Chegue perto do boneco de palha e segure Atacar para bater.</span
+              >Chegue perto do boneco de palha e segure
+              <span data-move-name="swing">Atacar</span> para bater.</span
             >
           </p>
           <p id="step-dodge" hidden>
@@ -734,7 +748,8 @@
               >Ou devolva o golpe: aperte <kbd>E</kbd> bem na hora em que ele chegar.</span
             >
             <span class="for-fingers"
-              >Ou devolva o golpe: toque em Defesa bem na hora em que ele chegar.</span
+              >Ou devolva o golpe: toque em <span data-move-name="parry">Defesa</span> bem na hora
+              em que ele chegar.</span
             >
           </p>
           <p id="step-special" hidden>
@@ -742,7 +757,8 @@
               >Segure <kbd>Q</kbd> para ver o alcance do golpe especial, e solte para usar.</span
             >
             <span class="for-fingers"
-              >Segure Investida para ver o alcance do golpe especial, e solte para usar.</span
+              >Segure <span data-move-name="dash">Investida</span> para ver o alcance do golpe
+              especial, e solte para usar.</span
             >
           </p>
           <p id="step-leave" hidden>
@@ -753,7 +769,13 @@
       <section id="moves" aria-label="Golpes">
         <button id="whirlwind" class="skill" type="button">
           <span class="face ring">
-            <img src="../../assets/icons/whirlwind.webp" width="192" height="192" alt="" />
+            <img
+              data-move-icon="whirlwind"
+              src="../../assets/icons/swordswoman/whirlwind.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span class="missing" aria-hidden="true"></span>
           </span>
           <kbd class="mouse right"
@@ -763,31 +785,49 @@
               <path d="M9 1.5v8M1.5 9.5h15" /></svg
             ><span class="for-readers">Botão direito do mouse</span></kbd
           >
-          <span class="name">Furacão</span>
+          <span class="name" data-move-name="whirlwind">Furacão</span>
         </button>
         <button id="dash" class="skill" type="button">
           <span class="face ring">
-            <img src="../../assets/icons/dash.webp" width="192" height="192" alt="" />
+            <img
+              data-move-icon="dash"
+              src="../../assets/icons/swordswoman/dash.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span class="missing" aria-hidden="true"></span>
           </span>
           <kbd>Q</kbd>
-          <span class="name">Investida</span>
+          <span class="name" data-move-name="dash">Investida</span>
         </button>
         <button id="parry" class="skill" type="button">
           <span class="face ring">
-            <img src="../../assets/icons/parry.webp" width="192" height="192" alt="" />
+            <img
+              data-move-icon="parry"
+              src="../../assets/icons/swordswoman/parry.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span class="missing" aria-hidden="true"></span>
           </span>
           <kbd>E</kbd>
-          <span class="name">Defesa</span>
+          <span class="name" data-move-name="parry">Defesa</span>
         </button>
         <button id="sky-sword" class="skill" type="button">
           <span class="face ring">
-            <img src="../../assets/icons/sky-sword.webp" width="192" height="192" alt="" />
+            <img
+              data-move-icon="skySword"
+              src="../../assets/icons/swordswoman/sky-sword.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span class="missing" aria-hidden="true"></span>
           </span>
           <kbd>R</kbd>
-          <span class="name">Espada do Céu</span>
+          <span class="name" data-move-name="skySword">Espada do Céu</span>
         </button>
         <button id="dodge" class="skill" type="button">
           <span class="face ring">
@@ -799,7 +839,13 @@
         </button>
         <button id="swing" class="skill" type="button">
           <span class="face ring">
-            <img src="../../assets/icons/swing.webp" width="192" height="192" alt="" />
+            <img
+              data-move-icon="swing"
+              src="../../assets/icons/swordswoman/swing.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span class="missing" aria-hidden="true"></span>
           </span>
           <kbd class="mouse left"
@@ -809,7 +855,7 @@
               <path d="M9 1.5v8M1.5 9.5h15" /></svg
             ><span class="for-readers">Botão esquerdo do mouse</span></kbd
           >
-          <span class="name">Atacar</span>
+          <span class="name" data-move-name="swing">Atacar</span>
         </button>
       </section>
     </div>
@@ -993,7 +1039,13 @@
               </tr>
               <tr>
                 <th scope="row">
-                  <img src="../../assets/icons/swing.webp" width="192" height="192" alt="" />Atacar
+                  <img
+                    data-move-icon="swing"
+                    src="../../assets/icons/swordswoman/swing.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  /><span data-move-name="swing">Atacar</span>
                 </th>
                 <td>Botão esquerdo ou <kbd>J</kbd></td>
                 <td><kbd>X</kbd></td>
@@ -1008,11 +1060,12 @@
               <tr>
                 <th scope="row">
                   <img
-                    src="../../assets/icons/whirlwind.webp"
+                    data-move-icon="whirlwind"
+                    src="../../assets/icons/swordswoman/whirlwind.webp"
                     width="192"
                     height="192"
                     alt=""
-                  />Furacão
+                  /><span data-move-name="whirlwind">Furacão</span>
                 </th>
                 <td>Botão direito ou <kbd>L</kbd></td>
                 <td><kbd>Y</kbd></td>
@@ -1020,18 +1073,25 @@
               <tr>
                 <th scope="row">
                   <img
-                    src="../../assets/icons/dash.webp"
+                    data-move-icon="dash"
+                    src="../../assets/icons/swordswoman/dash.webp"
                     width="192"
                     height="192"
                     alt=""
-                  />Investida
+                  /><span data-move-name="dash">Investida</span>
                 </th>
                 <td><kbd>Q</kbd></td>
                 <td><kbd>B</kbd></td>
               </tr>
               <tr>
                 <th scope="row">
-                  <img src="../../assets/icons/parry.webp" width="192" height="192" alt="" />Defesa
+                  <img
+                    data-move-icon="parry"
+                    src="../../assets/icons/swordswoman/parry.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  /><span data-move-name="parry">Defesa</span>
                 </th>
                 <td><kbd>E</kbd> na hora do golpe</td>
                 <td><kbd>RB</kbd></td>
@@ -1039,11 +1099,12 @@
               <tr>
                 <th scope="row">
                   <img
-                    src="../../assets/icons/sky-sword.webp"
+                    data-move-icon="skySword"
+                    src="../../assets/icons/swordswoman/sky-sword.webp"
                     width="192"
                     height="192"
                     alt=""
-                  />Espada do Céu
+                  /><span data-move-name="skySword">Espada do Céu</span>
                 </th>
                 <td><kbd>R</kbd> com o botão cheio</td>
                 <td><kbd>RT</kbd></td>
@@ -1058,7 +1119,7 @@
                 <td>Botão esquerdo ou <kbd>Esc</kbd> antes de soltar</td>
                 <td><kbd>X</kbd> antes de soltar</td>
               </tr>
-              <tr>
+              <tr data-hero="swordswoman">
                 <th scope="row">Parar o furacão</th>
                 <td>Use o furacão de novo</td>
                 <td><kbd>Y</kbd> de novo</td>
@@ -1091,7 +1152,9 @@
             <li><strong>Mapa inteiro:</strong> toque no mapa.</li>
             <li><strong>Golpe especial:</strong> segure para ver o alcance, e solte para usar.</li>
             <li><strong>Desistir do golpe:</strong> deslize o dedo para fora do botão.</li>
-            <li><strong>Parar o furacão:</strong> toque em Furacão de novo.</li>
+            <li data-hero="swordswoman">
+              <strong>Parar o furacão:</strong> toque em Furacão de novo.
+            </li>
           </ul>
         </div>
       </div>

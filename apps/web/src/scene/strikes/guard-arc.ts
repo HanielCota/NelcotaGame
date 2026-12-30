@@ -1,4 +1,4 @@
-import { floorHeightAt, PARRY, smoothstep as stepOf } from "@nelcota/game";
+import { type Action, BLOCK, floorHeightAt, PARRY, smoothstep as stepOf } from "@nelcota/game";
 import { Mesh, PlaneGeometry, Quaternion, Vector3 } from "three";
 import { mix, positionGeometry, uniform, vec2, vec3 } from "three/tsl";
 
@@ -11,6 +11,19 @@ import type { StrikeEffect } from "./strike-effect";
 const RADIUS = 1.35;
 const MIDDLE_HEIGHT = 1.05;
 const SCREEN_AXIS = new Vector3(0, 0, 1);
+
+/** Until when a guard of now may stop a blow, or holds the one that came. Null without a guard. */
+function guardOf(action: Action): { perfectSeconds: number; windowSeconds: number } | null {
+  if (action.kind === "parry") {
+    return PARRY;
+  }
+
+  if (action.kind !== "block") {
+    return null;
+  }
+
+  return action.foe === null ? BLOCK : { ...BLOCK, windowSeconds: BLOCK.pushesAt };
+}
 
 /** A crescent on the side of the guard. While it is white, the answer is perfect. */
 export function createGuardArc(): StrikeEffect {
@@ -45,13 +58,15 @@ export function createGuardArc(): StrikeEffect {
     object,
     show(pose) {
       const { action, actionSeconds: now, heading } = pose;
-      const { perfectSeconds, windowSeconds } = PARRY;
+      const guard = guardOf(action);
 
-      object.visible = action.kind === "parry" && now < windowSeconds;
+      object.visible = guard !== null && now < guard.windowSeconds;
 
-      if (!object.visible) {
+      if (guard === null || !object.visible) {
         return;
       }
+
+      const { perfectSeconds, windowSeconds } = guard;
 
       open.value = stepOf(now, -0.03, 0.07) * 1.02;
       shine.value = 1 - stepOf(now, perfectSeconds - 0.02, perfectSeconds + 0.04);

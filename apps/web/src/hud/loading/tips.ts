@@ -5,8 +5,9 @@ const TIPS = [
   "Ninguém te segue até o rancho, e lá a vida volta inteira.",
   "Os cajus acordam quando alguém passa perto dos cajueiros.",
   "Quatro chefes com coroa guardam as trilhas da campina.",
-  "Use o Furacão de novo enquanto ele gira para acabar com ele.",
-  "Cada golpe que acerta enche a Espada do Céu.",
+  "Com a Espadachim, use o Furacão de novo para ele parar de girar.",
+  "O Salto do Caçador foge do inimigo e atira nele ao mesmo tempo.",
+  "Cada golpe que acerta enche o golpe mais forte de todos.",
 ] as const;
 
 /** The seconds of the clock choose it, so that who comes back often reads another. */

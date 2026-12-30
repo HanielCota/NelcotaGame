@@ -10,11 +10,12 @@ import {
   STANDING,
 } from "@nelcota/game";
 
+import { createDress } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
-import { loadHeroine } from "../scene/characters/heroine";
+import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
 import { watchFiles } from "../scene/files";
 import { createMeadow } from "../scene/meadow";
@@ -192,16 +193,16 @@ function createInputs(
 /** Everything that comes from files, at the same time. */
 async function loadScene(): Promise<{
   meadow: Awaited<ReturnType<typeof createMeadow>>;
-  createHeroine: Awaited<ReturnType<typeof loadHeroine>>;
+  createCharacter: CreateCharacter;
   createFightView: Awaited<ReturnType<typeof loadFight>>;
 }> {
-  const [meadow, createHeroine, createFightView] = await Promise.all([
+  const [meadow, createCharacter, createFightView] = await Promise.all([
     createMeadow(),
-    loadHeroine(),
+    loadCast(),
     loadFight(),
   ]);
 
-  return { meadow, createHeroine, createFightView };
+  return { meadow, createCharacter, createFightView };
 }
 
 async function start(): Promise<void> {
@@ -227,13 +228,13 @@ async function start(): Promise<void> {
 
     let phase: Phase = 1;
     const wake = createWake();
-    const { meadow, createHeroine, createFightView } = await loadScene();
-    const heroine = createHeroine();
-    const fight = createFightView({ me: ME, heroine, createHeroine, camera });
+    const dress = createDress();
+    const { meadow, createCharacter, createFightView } = await loadScene();
+    const fight = createFightView({ me: ME, createCharacter, camera });
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
       ({ phase } = shown);
-      heroine.show(shown.player, seconds);
+      dress(shown.player.hero);
       fight.show(shown, aim, seconds);
       wake.show(shown.player, seconds);
     }
@@ -242,7 +243,7 @@ async function start(): Promise<void> {
     const gather = createGatheringView(camera, findPart("lobby"), room.screen.placeSpots);
 
     await openGameView(box, {
-      objects: [meadow, heroine.object, fight.object, wake.object],
+      objects: [meadow, fight.object, wake.object],
       camera,
       readQuality: () => menu.readSettings().quality,
       readPhase: () => phase,

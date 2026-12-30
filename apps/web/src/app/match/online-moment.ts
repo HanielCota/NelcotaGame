@@ -41,10 +41,16 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
   "rose",
 ]);
 
-/** The wind and the sword of the sky are drawn with the others, in the past. */
-function isCalled(strike: StrikeKind): boolean {
-  return strike === "whirlwind" || strike === "skySword";
-}
+/** What leaves the body is drawn with the others, in the past. */
+const CALLED: ReadonlySet<StrikeKind> = new Set([
+  "whirlwind",
+  "skySword",
+  "arrow",
+  "strongArrow",
+  "leapArrow",
+  "sunArrow",
+  "arrowRain",
+]);
 
 function complete<Any extends { readonly id: string }>(
   known: readonly Any[],
@@ -55,7 +61,7 @@ function complete<Any extends { readonly id: string }>(
   return known.map((one) => ({ ...one, ...news.get(one.id) }));
 }
 
-/** Everybody that a blade can reach, in the same order of the match. */
+/** Everybody that a blow can reach, in the same order of the match. */
 export function foesOf({ dummies, enemies }: Surroundings): (Dummy | Enemy)[] {
   return [...dummies, ...enemies.filter(isInReach)];
 }
@@ -74,7 +80,8 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     }
 
     // What a blow causes, such as a defeat, comes right after it.
-    isFromSkill = "strike" in event ? isCalled(event.strike) : isFromSkill && !BODY.has(event.kind);
+    isFromSkill =
+      "strike" in event ? CALLED.has(event.strike) : isFromSkill && !BODY.has(event.kind);
     (isFromSkill ? events : ownEvents).push({ ...event, who: ME });
   }
 
@@ -91,6 +98,8 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     enemies: complete(start.enemies, state.enemies),
     whirlwinds: state.whirlwinds.map(claim),
     fallingSwords: state.fallingSwords.map(claim),
+    arrows: state.arrows.map(claim),
+    arrowRains: state.arrowRains.map(claim),
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,
   };

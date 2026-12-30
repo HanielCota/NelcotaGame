@@ -18,6 +18,8 @@ function quiet(phase: Phase): MatchState {
     enemies: [],
     whirlwinds: [],
     fallingSwords: [],
+    arrows: [],
+    arrowRains: [],
     phase,
     defeatedBosses: [],
     events: [],

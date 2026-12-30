@@ -7,7 +7,7 @@ import {
   type Object3D,
 } from "three";
 
-import { moveOf, MOVES, type PlayedMove } from "./moves";
+import { type Move, moveOf, type PlayedMove } from "./moves";
 import type { Pose } from "./pose";
 import { Settle } from "./settle";
 
@@ -24,7 +24,7 @@ const RUN_ALONE = RUN_METERS_PER_SECOND * 0.6;
 
 const STILL_SPEED = 0.1;
 
-/** Standing for this long, she lowers the guard. */
+/** Standing for this long, they lower the guard. */
 const RELAX_SECONDS = 5;
 
 const CHANGE_PER_SECOND = 9;
@@ -49,6 +49,7 @@ export class Gait {
   private readonly mixer: AnimationMixer;
   private readonly settle: Settle;
   private readonly actions: ReadonlyMap<string, AnimationAction>;
+  private readonly moves: readonly Move[];
   private readonly shares: Record<Steady, number> = {
     idle: 1,
     guard: 0,
@@ -58,14 +59,15 @@ export class Gait {
   private last: PlayedMove | null = null;
   private stillSeconds = RELAX_SECONDS + 1;
 
-  constructor(body: Object3D, clips: readonly AnimationClip[]) {
+  constructor(body: Object3D, clips: readonly AnimationClip[], moves: readonly Move[]) {
+    this.moves = moves;
     this.mixer = new AnimationMixer(body);
     this.settle = new Settle(body, clips);
     this.actions = new Map(
       clips.map((clip) => [clip.name, this.mixer.clipAction(clip).setEffectiveWeight(0).play()]),
     );
 
-    for (const move of MOVES) {
+    for (const move of moves) {
       this.actionOf(move).paused = true; // the match says at which moment each move is
     }
   }
@@ -96,7 +98,7 @@ export class Gait {
   }
 
   private play(played: PlayedMove | null): void {
-    for (const move of MOVES) {
+    for (const move of this.moves) {
       this.actionOf(move).weight = Number(played?.move === move);
     }
 

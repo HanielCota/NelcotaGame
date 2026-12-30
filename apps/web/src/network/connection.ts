@@ -199,7 +199,7 @@ class RoomConnection implements Connection {
 /** Enters a room, or opens a new one when the message has no room. */
 export function connectToRoom(
   address: string,
-  newcomer: Pick<JoinMessage, "room" | "place">,
+  newcomer: Pick<JoinMessage, "room" | "place" | "hero">,
   listener: ConnectionListener,
 ): Connection {
   return new RoomConnection(address, { kind: "join", ...newcomer, ticket: null }, listener);

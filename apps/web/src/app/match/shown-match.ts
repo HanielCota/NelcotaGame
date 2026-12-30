@@ -1,4 +1,6 @@
 import {
+  type Arrow,
+  type ArrowRain,
   type Command,
   type Dummy,
   type Enemy,
@@ -20,7 +22,7 @@ export const ME = "me";
 const JUMP_METERS = 4;
 
 /** What everybody sees of somebody. */
-type Look = Pick<Player, "x" | "z" | "heading" | "speed" | "action" | "health">;
+type Look = Pick<Player, "hero" | "x" | "z" | "heading" | "speed" | "action" | "health">;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
@@ -48,6 +50,8 @@ export interface ShownMatch {
   enemies: (Enemy & { actionSeconds: number })[];
   whirlwinds: (Whirlwind & { seconds: number })[];
   fallingSwords: (FallingSword & { seconds: number })[];
+  arrows: (Arrow & { seconds: number })[];
+  arrowRains: (ArrowRain & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
   events: MatchEvent[];
@@ -133,6 +137,23 @@ function enemyBetween(
   };
 }
 
+/** What left the body of who called it: a wind, a sword, an arrow. */
+function calledBetween<Called extends GroundPoint & { readonly id: string; steps: number }>(
+  before: readonly Called[],
+  after: readonly Called[],
+  { share, lag }: Between<World>,
+): (Called & { seconds: number })[] {
+  return after.map((called) => ({
+    ...called,
+    ...placeBetween(
+      before.find(({ id }) => id === called.id),
+      called,
+      share,
+    ),
+    seconds: secondsAt(called.steps, lag),
+  }));
+}
+
 /**
  * The match always walks in steps of the same size, and the screen draws whenever it can. A picture
  * between two steps mixes both, so the movement is smooth on any screen.
@@ -157,19 +178,10 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     enemies: after.enemies.map((enemy, index) =>
       enemyBetween(before.enemies[index], enemy, moment),
     ),
-    whirlwinds: after.whirlwinds.map((wind) => ({
-      ...wind,
-      ...placeBetween(
-        before.whirlwinds.find(({ id }) => id === wind.id),
-        wind,
-        share,
-      ),
-      seconds: secondsAt(wind.steps, lag),
-    })),
-    fallingSwords: after.fallingSwords.map((sword) => ({
-      ...sword,
-      seconds: secondsAt(sword.steps, lag),
-    })),
+    whirlwinds: calledBetween(before.whirlwinds, after.whirlwinds, moment),
+    fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
+    arrows: calledBetween(before.arrows, after.arrows, moment),
+    arrowRains: calledBetween(before.arrowRains, after.arrowRains, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,
   };

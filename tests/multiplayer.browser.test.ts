@@ -66,7 +66,7 @@ async function sendFriend(invite: string, name = "Bia"): Promise<TestPage> {
   const friend = new TestPage(game.url, { cookie: await cookieOf(game, name) });
   const room = new URL(invite).searchParams.get("sala");
 
-  await friend.send({ kind: "join", room, ticket: null, place: "ranch" });
+  await friend.send({ kind: "join", room, ticket: null, place: "ranch", hero: "swordswoman" });
   await friend.next("welcome");
 
   return friend;
@@ -295,7 +295,7 @@ test(
 
         const parts = [
           ["text", textBox],
-          ...[...document.querySelectorAll("#lobby-title, #spots .plate, #spots .invite, #lobby-actions > *, #menu-button, #account-button")]
+          ...[...document.querySelectorAll("#lobby-title, #spots .plate, #spots .invite, #lobby-actions > :not(#hero-choice), #hero-choice label, #menu-button, #account-button")]
             .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
         ]
           .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
@@ -315,7 +315,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 11, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 13, over: [], outside: [] });
     }
   },
   TEST_MS,
@@ -390,6 +390,37 @@ test(
     await view.evaluate(click("leave-match"));
     await view.navigate(pages.url.href);
     await waitUntil(view, `${PLATES} === "Rita Clara Você, pronto"`);
+  },
+  TEST_MS,
+);
+
+test(
+  "each one plays with the hero that they chose, which stays after a reload",
+  async () => {
+    await using view = await openGame();
+    const invite = await openRoom(view);
+    const shot = `document.querySelector("#swing .name").textContent`;
+    const arrow = { code: "ArrowRight", key: "ArrowRight", windowsVirtualKeyCode: 39 };
+
+    await using bia = await sendFriend(invite, "Bia");
+
+    await view.evaluate(`document.getElementById("hero-swordswoman").focus()`);
+    await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...arrow });
+    await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...arrow });
+    await bia.until("waiting", ({ room }) => room.seats[0]?.hero === "hunter");
+    await waitUntil(view, `${shot} === "Atirar"`);
+    await bia.send({ kind: "choose", hero: "hunter" });
+    await bia.send({ kind: "ready", isReady: true });
+    await waitUntil(view, CAN_PLAY);
+    await view.evaluate(click("play"));
+    await waitUntil(view, `${IS_PLAYING} && ${TAGS} === "Bia"`);
+
+    expect(await view.evaluate(PARTY)).toBe("Bia/Caçador");
+    expect(await view.evaluate(shot)).toBe("Atirar");
+
+    await view.evaluate(click("leave-match"));
+    await view.navigate(pages.url.href);
+    await waitUntil(view, `document.getElementById("hero-hunter").checked && ${shot} === "Atirar"`);
   },
   TEST_MS,
 );

@@ -1,5 +1,6 @@
 import {
   createMatch,
+  type HeroKind,
   type MatchEvent,
   type PlaceName,
   type Player,
@@ -14,7 +15,7 @@ interface Moment {
 }
 
 /** A match with one person, inside the page. */
-export function playLocalMatch(place: PlaceName): PlayedMatch {
+export function playLocalMatch(place: PlaceName, hero: HeroKind): PlayedMatch {
   const match = createMatch();
   let waiting = 0;
 
@@ -28,7 +29,7 @@ export function playLocalMatch(place: PlaceName): PlayedMatch {
     return { player, world: { ...match.readSurroundings(), friends: [] } };
   }
 
-  match.join(ME, place);
+  match.join(ME, place, hero);
 
   let before = readMoment();
   let after = before;

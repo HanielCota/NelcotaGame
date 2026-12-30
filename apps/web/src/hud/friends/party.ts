@@ -1,37 +1,60 @@
+import type { HeroKind } from "@nelcota/game";
+
+import { HERO_LOOKS } from "../heroes/hero-looks";
 import { setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
-import { SWORDSWOMAN } from "./hero-looks";
 
-type Friend = Named & { readonly isAway: boolean };
+type Friend = Named & { readonly hero: HeroKind; readonly isAway: boolean };
 
 interface Line {
   object: HTMLElement;
-  name: HTMLElement;
+  show: (friend: Friend) => void;
 }
 
-function createPicture(source: string, meaning: string): HTMLElement {
+interface Picture {
+  frame: HTMLElement;
+  picture: HTMLImageElement;
+}
+
+function createPicture(): Picture {
   const frame = document.createElement("span");
   const picture = document.createElement("img");
 
   frame.className = "ring";
-  picture.src = source;
-  picture.alt = meaning;
+  picture.alt = "";
   frame.append(picture);
 
-  return frame;
+  return { frame, picture };
 }
 
 function createLine(): Line {
   const object = document.createElement("li");
   const name = document.createElement("span");
-  const face = createPicture(SWORDSWOMAN.portrait, "");
-  const role = createPicture(SWORDSWOMAN.icon, SWORDSWOMAN.role);
+  const face = createPicture();
+  const role = createPicture();
+  let shown: HeroKind | null = null;
 
   name.className = "title";
-  role.classList.add("role");
-  object.append(name, role, face);
+  role.frame.classList.add("role");
+  object.append(name, role.frame, face.frame);
 
-  return { object, name };
+  return {
+    object,
+    show(friend) {
+      setText(name, nameOfFriend(friend));
+
+      if (friend.hero === shown) {
+        return;
+      }
+
+      const look = HERO_LOOKS[friend.hero];
+
+      shown = friend.hero;
+      face.picture.src = look.portrait;
+      role.picture.src = look.icon;
+      role.picture.alt = look.role;
+    },
+  };
 }
 
 /** The face, the class and the name of each friend, under the map. */
@@ -47,7 +70,7 @@ export function createParty(list: HTMLElement): (friends: readonly Friend[]) => 
         list.append(line.object);
       }
 
-      setText(line.name, nameOfFriend(friend));
+      line.show(friend);
     }
 
     for (const { object } of lines.splice(friends.length)) {

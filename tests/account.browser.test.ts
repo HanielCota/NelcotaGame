@@ -65,7 +65,13 @@ test(
 
     await using friend = new TestPage(game.url, { cookie: await cookieOf(game, "Rui") });
 
-    await friend.send({ kind: "join", room: null, ticket: null, place: "ranch" });
+    await friend.send({
+      kind: "join",
+      room: null,
+      ticket: null,
+      place: "ranch",
+      hero: "swordswoman",
+    });
 
     const { room } = await friend.next("welcome");
 

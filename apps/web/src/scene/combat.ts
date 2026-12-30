@@ -7,17 +7,20 @@ import {
   pointAhead,
   type SkillReach,
   SKY_SWORD,
+  type StrikeKind,
 } from "@nelcota/game";
 import { Group } from "three";
 
-import { createFriends, type Friends, type ShownFriend } from "./characters/friends";
-import type { Character } from "./characters/heroine";
+import { createArrowRain, type ShownRain } from "./arrows/arrow-rain";
+import { createFlyingArrowMaker, type ShownArrow } from "./arrows/flying-arrow";
+import type { CreateCharacter } from "./characters/cast";
+import { createPeople, type People, type ShownPerson } from "./characters/people";
 import type { Pose } from "./characters/pose";
 import { Pool } from "./drawing/pool";
 import { BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
 import { createEnemies, type Enemies } from "./enemies/enemies";
-import { splashesOf } from "./enemies/splashes";
+import { type Splash, splashesOf } from "./enemies/splashes";
 import type { ShownEnemy } from "./enemies/stance";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
 import { createReachView, type Standing } from "./skills/reach/reach-view";
@@ -25,18 +28,19 @@ import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type ShownSword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel, type ShownWind } from "./skills/wind-funnel";
 import { createClashStar } from "./strikes/clash-star";
-import { createStrikes } from "./strikes/strikes";
 import { createDummies, type ShownDummy } from "./training/dummies";
 import type { GameCamera } from "./view/camera";
 
 /** Everything of the fight at the moment of the picture. */
 export interface ShownFight {
   player: Pose;
-  friends: readonly ShownFriend[];
+  friends: readonly ShownPerson[];
   dummies: readonly ShownDummy[];
   enemies: readonly ShownEnemy[];
   whirlwinds: readonly (ShownWind & { id: string })[];
   fallingSwords: readonly ShownSword[];
+  arrows: readonly ShownArrow[];
+  arrowRains: readonly ShownRain[];
   /** What happened since the last picture. */
   events: readonly MatchEvent[];
 }
@@ -49,29 +53,92 @@ interface Aiming {
 
 export interface FightView {
   object: Group;
-  /** After the body, because the blades are where its hands are now. */
   show: (fight: ShownFight, aiming: Aiming, seconds: number) => void;
 }
 
 type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
 
-/** Who draws the fight of one person: the camera and the bodies feel the blows. */
+/** Who draws the fight of one person: their camera feels the blows. */
 interface Feeling {
   me: string;
-  heroine: Character;
-  /** Makes a body for each friend. */
-  createHeroine: () => Character;
+  createCharacter: CreateCharacter;
   camera: GameCamera;
 }
 
 const STARS = 4; // that may shine at the same time
-const DUSTY_MOVES = new Set(["dodge", "dash", "whirlwind", "skySword"]);
+const DUSTY_MOVES = new Set(["dodge", "dash", "whirlwind", "skySword", "leapShot", "sunShot"]);
 
-/** Seconds that the blade stays in what it hits. */
-const BITES = { swing: 0.045, spin: 0.06, dash: 0.05, counter: 0.045, finish: 0.08 } as const;
+/** Seconds that the blade, or the bow that pushes, stays in what it hits. */
+const BITES: Partial<Record<StrikeKind, number>> = {
+  swing: 0.045,
+  spin: 0.06,
+  dash: 0.05,
+  counter: 0.045,
+  finish: 0.08,
+  shove: 0.05,
+};
 
-const DASH_PETAL_SHARES = [0.15, 0.5, 0.85];
-const COUNTER_PETAL_SHARES = [0.35, 0.8];
+/** They hurt again and again, or everybody at once, and so many lights would hide the fight. */
+const QUIET_STRIKES: ReadonlySet<StrikeKind> = new Set(["whirlwind", "skySword", "arrowRain"]);
+
+/** The ones that the camera feels less, because they are the most common. */
+const LIGHT_SHAKE = 0.18;
+const SHAKE = 0.3;
+const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "arrow"]);
+
+/** What a blow that goes from one place to another leaves on its way. */
+interface Trail {
+  burst: Burst;
+  height: number;
+  /** From 0, where it started, to 1. */
+  shares: readonly number[];
+}
+
+const NO_TRAIL: Trail = { burst: BURSTS.petals, height: 0, shares: [] };
+const TRAILS: Partial<Record<StrikeKind, Trail>> = {
+  dash: { burst: BURSTS.petals, height: 0.9, shares: [0.15, 0.5, 0.85] },
+  counter: { burst: BURSTS.petals, height: 1, shares: [0.35, 0.8] },
+};
+
+/** Also when a wall stops it. */
+const ARROW_SPARKS: readonly Splash[] = [{ burst: BURSTS.guardSparks, height: 1.4 }];
+
+/** What each blow raises where it arrives. The ones without a line raise nothing. */
+const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
+  spin: [{ burst: BURSTS.spinDust, height: 0.12 }],
+  finish: [
+    { burst: BURSTS.perfectSparks, height: 1 },
+    { burst: BURSTS.manyPetals, height: 0.9 },
+  ],
+  skySword: [
+    { burst: BURSTS.skyDust, height: 0.25 },
+    { burst: BURSTS.skyLight, height: 0.4 },
+    { burst: BURSTS.manyPetals, height: 0.6 },
+  ],
+  shove: [
+    { burst: BURSTS.spinDust, height: 0.12 },
+    { burst: BURSTS.petals, height: 1 },
+  ],
+  arrow: ARROW_SPARKS,
+  strongArrow: ARROW_SPARKS,
+  leapArrow: ARROW_SPARKS,
+  sunArrow: [
+    { burst: BURSTS.perfectSparks, height: 1.4 },
+    { burst: BURSTS.manyPetals, height: 0.9 },
+  ],
+  arrowRain: [{ burst: BURSTS.startDust, height: 0.15 }],
+};
+
+/** How strong the camera trembles when a blow arrives, even if it hits nobody. */
+const LANDING_SHAKES: Partial<Record<StrikeKind, number>> = {
+  dash: 0.35,
+  counter: 0.45,
+  finish: 0.8,
+  skySword: 1,
+  shove: 0.45,
+  sunArrow: 0.8,
+};
+
 const PARTING_HEIGHTS = [0.5, 1.2, 2, 2.8, 3.6];
 
 /** Where the steel meets a blow: before the body, on the side that it comes from. */
@@ -86,7 +153,7 @@ function between(from: GroundPoint, to: GroundPoint, share: number): GroundPoint
 class Reactions {
   readonly object = new Group();
   private readonly feeling: Feeling;
-  private readonly friends: Friends;
+  private readonly people: People;
   private readonly dummies = createDummies();
   private readonly enemies: Enemies;
   private readonly bursts = createBursts();
@@ -97,16 +164,16 @@ class Reactions {
 
   constructor(feeling: Feeling, enemies: Enemies) {
     this.feeling = feeling;
-    this.friends = createFriends(feeling.createHeroine);
+    this.people = createPeople(feeling.createCharacter);
     this.enemies = enemies;
-    this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.friends.object);
+    this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.people.object);
     this.object.add(...this.stars.map((star) => star.object));
   }
 
   show(fight: ShownFight, seconds: number): void {
     const { player, friends, events, dummies, enemies, whirlwinds, fallingSwords } = fight;
 
-    this.friends.show(friends, seconds);
+    this.people.show([{ ...player, id: this.feeling.me }, ...friends], seconds);
     this.dummies.show(dummies, seconds);
     this.enemies.show(enemies, player, seconds);
     this.bursts.show(seconds);
@@ -140,7 +207,7 @@ class Reactions {
       case "hurt":
         this.throw(BURSTS.hitSparks, event, 1.1);
         this.feel(event.who, 0.6);
-        this.findBody(event.who)?.flinch();
+        this.people.find(event.who)?.flinch();
         break;
       case "fell":
         this.feel(event.who, 1);
@@ -174,40 +241,21 @@ class Reactions {
   }
 
   private land({ who, strike, from, to }: EventOf<"landed">): void {
-    switch (strike) {
-      case "spin":
-        this.throw(BURSTS.spinDust, to, 0.12);
-        break;
-      case "dash":
-        for (const share of DASH_PETAL_SHARES) {
-          this.throw(BURSTS.petals, between(from, to, share), 0.9);
-        }
+    const { burst, height, shares } = TRAILS[strike] ?? NO_TRAIL;
 
-        this.feel(who, 0.35);
-        break;
-      case "counter":
-        for (const share of COUNTER_PETAL_SHARES) {
-          this.throw(BURSTS.petals, between(from, to, share), 1);
-        }
-
-        this.feel(who, 0.45);
-        break;
-      case "finish":
-        this.throw(BURSTS.perfectSparks, to, 1);
-        this.throw(BURSTS.manyPetals, to, 0.9);
-        this.flash(to, { height: 0.9, size: 3, turn: 0.5 });
-        this.feel(who, 0.8);
-        break;
-      case "skySword":
-        this.throw(BURSTS.skyDust, to, 0.25);
-        this.throw(BURSTS.skyLight, to, 0.4);
-        this.throw(BURSTS.manyPetals, to, 0.6);
-        this.feel(who, 1);
-        break;
-      case "swing":
-      case "whirlwind":
-        break;
+    for (const share of shares) {
+      this.throw(burst, between(from, to, share), height);
     }
+
+    for (const splash of LANDINGS[strike] ?? []) {
+      this.throw(splash.burst, to, splash.height);
+    }
+
+    if (strike === "finish") {
+      this.flash(to, { height: 0.9, size: 3, turn: 0.5 });
+    }
+
+    this.feel(who, LANDING_SHAKES[strike] ?? 0);
   }
 
   private hit({ who, strike, foe, damage, from, x, z }: EventOf<"hit">): void {
@@ -217,14 +265,14 @@ class Reactions {
       this.throw(BURSTS.straw, { x, z }, 1.1);
     }
 
-    if (strike === "whirlwind" || strike === "skySword") {
+    if (QUIET_STRIKES.has(strike)) {
       return;
     }
 
     this.throw(BURSTS.hitSparks, { x, z }, 1.1);
     this.flash({ x, z }, { height: 1.15, size: 0.95, turn: damage });
-    this.feel(who, strike === "swing" ? 0.18 : 0.3);
-    this.findBody(who)?.bite(BITES[strike]);
+    this.feel(who, LIGHT_STRIKES.has(strike) ? LIGHT_SHAKE : SHAKE);
+    this.people.find(who)?.bite(BITES[strike] ?? 0);
   }
 
   private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {
@@ -274,10 +322,6 @@ class Reactions {
     this.nextStar = (this.nextStar + 1) % STARS;
   }
 
-  private findBody(who: string): Character | undefined {
-    return who === this.feeling.me ? this.feeling.heroine : this.friends.find(who);
-  }
-
   /** The camera shakes only with what its own person does or takes. */
   private feel(who: string, strength: number): void {
     if (who === this.feeling.me) {
@@ -317,19 +361,19 @@ function createFightView(
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
-  const strikes = createStrikes(feeling.heroine.swords);
   const veil = createNightVeil();
   const reaches = createReachView();
   const winds = new Pool(object, createWindFunnel);
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
+  const arrows = new Pool(object, createFlyingArrowMaker());
+  const rains = new Pool(object, createArrowRain);
 
-  object.add(reactions.object, strikes.object, veil.object, reaches.object);
+  object.add(reactions.object, veil.object, reaches.object);
 
   return {
     object,
     show(fight, { reach, foes }, seconds) {
-      strikes.show(fight.player, seconds);
       reactions.show(fight, seconds);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
@@ -344,6 +388,12 @@ function createFightView(
       });
       swords.show(fight.fallingSwords, (drawing, sword) => {
         drawing.show(sword);
+      });
+      arrows.show(fight.arrows, (drawing, arrow) => {
+        drawing.show(arrow);
+      });
+      rains.show(fight.arrowRains, (drawing, rain) => {
+        drawing.show(rain);
       });
     },
   };

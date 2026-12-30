@@ -16,7 +16,7 @@ const BORN_SHARE = 0.55;
  * How much of the real width is drawn. A way as wide as the blow covers the screen, and the marks
  * around the foes already tell who is hit beside it.
  */
-const DRAWN_WIDTHS: Record<AimedSkill, number> = { dash: 0.7, whirlwind: 0.42, skySword: 1 };
+const DRAWN_WIDTHS: Record<SkillReach["shape"], number> = { run: 0.7, wind: 0.42, sky: 1 };
 
 interface Tone {
   deep: Color;
@@ -59,8 +59,8 @@ export function createReachArea(): ReachArea {
 
   return {
     object,
-    show({ skill, isReady, from, to, halfWidth: reached, core }, open, seconds) {
-      const halfWidth = reached * DRAWN_WIDTHS[skill];
+    show({ skill, shape, isReady, from, to, halfWidth: reached, core }, open, seconds) {
+      const halfWidth = reached * DRAWN_WIDTHS[shape];
       const length = Math.hypot(to.x - from.x, to.z - from.z);
       const heading = length === 0 ? 0 : headingTo(from, to);
       const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
@@ -82,9 +82,9 @@ export function createReachArea(): ReachArea {
       look.light.value.copy(light);
       look.ready.value = Number(isReady);
       look.open.value = open;
-      look.arrows.value = Number(skill === "dash");
-      look.wind.value = Number(skill === "whirlwind");
-      look.star.value = Number(skill === "skySword");
+      look.arrows.value = Number(shape === "run");
+      look.wind.value = Number(shape === "wind");
+      look.star.value = Number(shape === "sky");
       look.clock.value += isReady ? seconds : 0; // it stands still while the skill waits
     },
   };

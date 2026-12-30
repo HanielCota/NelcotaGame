@@ -6,11 +6,13 @@ import { OnlineMatch } from "../apps/web/src/app/match/online-match";
 import type { ShownMatch } from "../apps/web/src/app/match/shown-match";
 import {
   type Command,
+  type HeroKind,
   PLACES,
   RUN_METERS_PER_SECOND,
   STANDING,
   STEP_SECONDS,
   stepsIn,
+  type Want,
 } from "../packages/game/src/game";
 import {
   type PageMessage,
@@ -62,11 +64,16 @@ class RemotePage {
   private readonly tell: (message: PageMessage) => void;
   private you = "";
 
-  constructor(room: Room, delay: Delay, place: keyof typeof PLACES) {
+  constructor(
+    room: Room,
+    delay: Delay,
+    place: keyof typeof PLACES,
+    hero: HeroKind = "swordswoman",
+  ) {
     this.wire = new Wire(delay);
 
     const seat = room.enter(
-      { place, nickname: "Ana" },
+      { place, hero, nickname: "Ana" },
       {
         send: (message) => {
           const text = JSON.stringify(message);
@@ -163,9 +170,9 @@ function pace(step: number): Command {
 
 const stand = (): Command => STANDING;
 
-const dashAt =
-  (moment: number) =>
-  (step: number): Command => ({ ...STANDING, wants: step === moment ? ["dash"] : [] });
+const pressAt =
+  (want: Want, moment: number) =>
+  (step: number): Command => ({ ...STANDING, wants: step === moment ? [want] : [] });
 
 function hitsOf({ pictures }: RemotePage): string[] {
   return pictures
@@ -200,7 +207,7 @@ describe.each(NETWORKS)("the own body, on %s", (_, delay, mostMeters) => {
     // At the ranch no enemy pushes anybody.
     const room = new Room("ABCDEFGH");
     const page = new RemotePage(room, delay, "ranch");
-    const alone = playLocalMatch("ranch");
+    const alone = playLocalMatch("ranch", "swordswoman");
 
     play(room, [{ page, commandAt: stand }], 1);
 
@@ -245,7 +252,7 @@ describe.each(NETWORKS)("a friend, on %s", (_, delay, _mostMeters) => {
     play(
       room,
       [
-        { page: ana, commandAt: dashAt(60) },
+        { page: ana, commandAt: pressAt("dash", 60) },
         { page: bia, commandAt: stand },
       ],
       3,
@@ -254,6 +261,39 @@ describe.each(NETWORKS)("a friend, on %s", (_, delay, _mostMeters) => {
     expect(hitsOf(ana)).toEqual(["me"]);
     expect(hitsOf(bia)).toEqual(["player-1"]);
   });
+});
+
+test.each(NETWORKS)("a hunter, on %s, shoots each arrow once for everybody", (_, delay) => {
+  const room = new Room("ABCDEFGH");
+  const ana = new RemotePage(room, delay, "ranch", "hunter");
+  const bia = new RemotePage(room, delay, "ranch");
+  const together = (
+    commandAt: (step: number) => Command,
+  ): { page: RemotePage; commandAt: typeof commandAt }[] => [
+    { page: ana, commandAt },
+    { page: bia, commandAt: stand },
+  ];
+
+  play(room, together(stand), 1);
+
+  const quiet = ana.pictures.length;
+
+  play(room, together(pressAt("swing", 0)), 1);
+  play(room, together(pressAt("dash", 0)), 2);
+
+  const own = ana.pictures.slice(quiet).map(({ player }) => player);
+  const seen = bia.pictures.flatMap(({ friends }) => friends);
+  const arrowsOf = ({ pictures }: RemotePage): Set<string> =>
+    new Set(pictures.flatMap(({ arrows }) => arrows.map(({ id, owner }) => `${id} ${owner}`)));
+
+  expect(own.map(({ action }) => action.kind)).toContain("leapShot");
+  expect(biggestStride(own)).toBeLessThan(RUN_STRIDE * 3); // the leap itself is faster than a run
+  expect(seen.map(({ action }) => action.kind)).toContain("shot");
+  expect(seen.every(({ hero }) => hero === "hunter")).toBe(true);
+  expect(arrowsOf(ana).size).toBe(2);
+  expect(arrowsOf(bia).size).toBe(2);
+  expect(hitsOf(ana)).not.toBeEmpty();
+  expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
 });
 
 test("traveling arrives at once, and the friend sees it without a slide over the map", () => {
