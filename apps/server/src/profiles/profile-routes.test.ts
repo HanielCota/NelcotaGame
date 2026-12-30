@@ -66,8 +66,11 @@ describe("the profile", () => {
     });
 
     const answers = [
-      await ask({ cookie: ana.cookie, change: { hero: "iceArcher", hasShake: false } }),
-      await ask({ cookie: ana.cookie, change: { hasShake: true, quality: "light" } }),
+      await ask({
+        cookie: ana.cookie,
+        change: { hero: "iceArcher", hasShake: false },
+      }),
+      await ask({ cookie: ana.cookie, change: { hasShake: true, hudSize: 75 } }),
       await ask({ cookie: ana.cookie, change: {} }),
     ];
 
@@ -76,7 +79,7 @@ describe("the profile", () => {
       ...NOTHING_CHOSEN,
       hero: "iceArcher",
       hasShake: true,
-      quality: "light",
+      hudSize: 75,
     });
   });
 
@@ -142,6 +145,7 @@ describe("the server refuses", () => {
     ["coins", { coins: 1000 }],
     ["somebody else", { userId: "bia", quality: "light" }],
     ["a hero that does not exist", { hero: "constructor" }],
+    ["a HUD that nobody could read", { hudSize: 1 }],
     ["a wrong kind of value", { hasShake: "yes" }],
     ["nothing at all", null],
     ["a list", [{ quality: "light" }]],

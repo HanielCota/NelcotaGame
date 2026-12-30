@@ -16,6 +16,7 @@ const NOTHING_CHOSEN = {
   hasShake: null,
   hasNumbers: null,
   hasBigCursor: null,
+  hudSize: null,
   quality: null,
 };
 const NO_GOODS = { drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } };
@@ -24,7 +25,9 @@ const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
 describe("what was kept about somebody", () => {
   test("is nothing in the beginning, and a wrong choice does not spoil the others", () => {
     expect(readPreferences()).toEqual(NOTHING_CHOSEN);
-    expect(readPreferences({ hero: "hunter", quality: "ultra", hasShake: false })).toEqual({
+    expect(
+      readPreferences({ hero: "hunter", quality: "ultra", hudSize: 7, hasShake: false }),
+    ).toEqual({
       ...NOTHING_CHOSEN,
       hasShake: false,
     });
@@ -36,7 +39,16 @@ describe("a change of the preferences", () => {
     expect(readPreferenceChange('{"quality":"light"}')).toEqual({ quality: "light" });
   });
 
+  test.each([60, 65, 100])("may make the HUD as big as %p percent", (hudSize) => {
+    expect(readPreferenceChange(JSON.stringify({ hudSize }))).toEqual({ hudSize });
+  });
+
   test.each([
+    '{"hudSize":55}',
+    '{"hudSize":105}',
+    '{"hudSize":72}',
+    '{"hudSize":80.5}',
+    '{"hudSize":"80"}',
     '{"hero":"king"}',
     '{"coins":5}',
     '{"hasShake":null}',

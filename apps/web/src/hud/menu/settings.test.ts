@@ -6,6 +6,7 @@ const NOTHING_CHOSEN: ChosenSettings = {
   hasShake: null,
   hasNumbers: null,
   hasBigCursor: null,
+  hudSize: null,
   quality: null,
 };
 
@@ -18,6 +19,7 @@ test("what the person chose wins, also when it is to turn something off", () => 
     hasShake: false,
     hasNumbers: false,
     hasBigCursor: true,
+    hudSize: 70,
     quality: "light",
   } as const;
 

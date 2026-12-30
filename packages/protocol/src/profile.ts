@@ -17,6 +17,17 @@ export const SHOP_PATH = "/api/profile/shop";
 const MAX_CHANGE = 512;
 const MAX_PROFILE = 2048;
 
+/** The size of what is drawn over the match, in percent. */
+const HUD_SIZE = { least: 60, most: 100, step: 5 } as const;
+
+const hudSize = v.pipe(
+  v.number(),
+  v.safeInteger(),
+  v.minValue(HUD_SIZE.least),
+  v.maxValue(HUD_SIZE.most),
+  v.multipleOf(HUD_SIZE.step),
+);
+
 const quality = v.picklist(["light", "medium", "high"]);
 
 /** What somebody chooses, one thing at a time. */
@@ -27,6 +38,7 @@ const preferenceChange = v.strictObject({
   hasShake: v.exactOptional(v.boolean()),
   hasNumbers: v.exactOptional(v.boolean()),
   hasBigCursor: v.exactOptional(v.boolean()),
+  hudSize: v.exactOptional(hudSize),
   quality: v.exactOptional(quality),
 });
 
@@ -39,6 +51,7 @@ const preferences = v.object({
   hasShake: v.fallback(v.nullable(v.boolean()), null),
   hasNumbers: v.fallback(v.nullable(v.boolean()), null),
   hasBigCursor: v.fallback(v.nullable(v.boolean()), null),
+  hudSize: v.fallback(v.nullable(hudSize), null),
   quality: v.fallback(v.nullable(quality), null),
 });
 

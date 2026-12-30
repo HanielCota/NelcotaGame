@@ -276,7 +276,7 @@
   margin-top: 2px;
 }
 
-#menu .option input {
+#menu .option [type="checkbox"] {
   position: relative;
   flex: none;
   width: 54px;
@@ -289,7 +289,7 @@
   transition: background-color 120ms ease-out;
 }
 
-#menu .option input::before {
+#menu .option [type="checkbox"]::before {
   content: "";
   position: absolute;
   top: 4px;
@@ -300,19 +300,62 @@
   transition: translate 120ms ease-out;
 }
 
-#menu .option input:checked {
+#menu .option [type="checkbox"]:checked {
   border-color: var(--sun);
   background: var(--sun);
 }
 
-#menu .option input:checked::before {
+#menu .option [type="checkbox"]:checked::before {
   background: var(--navy);
   translate: 22px;
 }
 
-#menu .option input:focus-visible {
+#menu .option [type="checkbox"]:focus-visible {
   outline: 3px solid var(--sun);
   outline-offset: 3px;
+}
+
+#menu .slider {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+}
+
+#menu [type="range"] {
+  width: clamp(110px, 22vw, 180px);
+  height: 44px;
+  margin: 0;
+  accent-color: var(--sun);
+}
+
+#menu [type="range"]:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+/* A narrow window has no room for it beside its words. */
+@media (max-width: 699px) {
+  #menu .option:has(.slider) {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  #menu .slider {
+    width: 100%;
+  }
+
+  #menu [type="range"] {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* As wide as the longest one, so the slider stays still. */
+#setting-hud-size-value {
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 /* The controls. */
@@ -473,6 +516,11 @@
     scroll-padding-top: 56px; /* the title stays over what moves */
   }
 
+  /* Who comes back to a choice with the keyboard also sees its picture, which is over it. */
+  #menu .choices input {
+    scroll-margin-top: 140px;
+  }
+
   /* It stays while the page moves, so nothing goes under the cross. */
   #menu h3 {
     position: sticky;
@@ -540,16 +588,16 @@
 
 /* The colors of the system erase the ones that tell what is chosen, so its own controls come back. */
 @media (forced-colors: active) {
-  #menu :is(.option, .choices) input {
+  #menu :is(.option, .choices) :is([type="checkbox"], [type="radio"]) {
     appearance: auto;
   }
 
-  #menu .option input {
+  #menu .option [type="checkbox"] {
     width: 24px;
     height: 24px;
   }
 
-  #menu .option input::before {
+  #menu .option [type="checkbox"]::before {
     content: none;
   }
 
@@ -560,8 +608,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #menu .option input,
-  #menu .option input::before {
+  #menu .option [type="checkbox"],
+  #menu .option [type="checkbox"]::before {
     transition: none;
   }
 }

@@ -26,6 +26,7 @@ afterAll(async () => {
 
 const ESCAPE = { code: "Escape", key: "Escape", windowsVirtualKeyCode: 27 };
 const DASH = { code: "KeyQ", key: "q" };
+const HOME = { code: "Home", key: "Home", windowsVirtualKeyCode: 36 };
 const SPACE = { code: "Space", key: " ", text: " ", windowsVirtualKeyCode: 32 };
 
 const IS_OPEN = `document.getElementById("menu").open`;
@@ -169,6 +170,37 @@ test(
     expect(await view.evaluate(`document.getElementById("setting-cursor").checked`)).toBe(true);
     expect(await view.evaluate(CURSOR_WIDTH)).toBe(48);
     expect(await view.evaluate("localStorage.length + sessionStorage.length")).toBe(0);
+  },
+  TEST_MS,
+);
+
+test(
+  "the HUD gets smaller while the slider moves, and has the same size after a reload",
+  async () => {
+    await using view = await openGame("Duda");
+    const widthOf = (id: string): string =>
+      `document.getElementById("${id}").getBoundingClientRect().width`;
+    const before = Number(await view.evaluate(widthOf("map")));
+
+    await press(view, ESCAPE);
+    await view.evaluate(click("open-settings"));
+    await view.evaluate(`document.getElementById("setting-hud-size").focus()`);
+    await press(view, HOME);
+
+    expect(await view.evaluate(`document.getElementById("setting-hud-size-value").innerText`)).toBe(
+      "60%",
+    );
+    expect(await view.evaluate(widthOf("map"))).toBeCloseTo(before * 0.6, 0);
+
+    // What stands over somebody of the world still counts true pixels.
+    expect(await view.evaluate(`${widthOf("foe-bars")} === innerWidth`)).toBe(true);
+
+    await view.evaluate(`void (window.isOldPage = true, location.reload())`);
+    await waitUntil(view, `window.isOldPage !== true && ${IS_READY}`);
+    await view.evaluate(click("play-alone"));
+    await waitUntil(view, `document.getElementById("here").textContent !== ""`);
+
+    expect(await view.evaluate(widthOf("map"))).toBeCloseTo(before * 0.6, 0);
   },
   TEST_MS,
 );
