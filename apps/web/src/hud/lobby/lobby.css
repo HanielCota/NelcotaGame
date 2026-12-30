@@ -358,7 +358,7 @@
   }
 }
 
-/* Three names do not fit in one line beside their faces, so each one goes under its own. */
+/* The names do not fit in one line beside their faces, so each one goes under its own. */
 @media (max-width: 520px) and (min-height: 481px) {
   #hero-choice {
     gap: 8px;

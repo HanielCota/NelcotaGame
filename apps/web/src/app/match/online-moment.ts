@@ -46,15 +46,10 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
 const CALLED: ReadonlySet<StrikeKind> = new Set([
   "whirlwind",
   "skySword",
-  "arrow",
-  "strongArrow",
-  "leapArrow",
-  "sunArrow",
   "iceArrow",
   "strongIceArrow",
   "volleyArrow",
   "winterArrow",
-  "arrowRain",
   "iceRain",
 ]);
 

@@ -18,7 +18,7 @@ const SWING_HELP: Help = { meters: 3.4, angle: 1.1 };
 const SKILL_HELP: Help = { meters: 9, angle: 1.1 };
 
 /** An arrow goes far, and an exact pointer needs only a little help with who moves. */
-const SHOT_HELP: Help = { meters: ARROWS.arrow.meters, angle: 1.1 };
+const SHOT_HELP: Help = { meters: ARROWS.iceArrow.meters, angle: 1.1 };
 const POINTED_SHOT_HELP: Help = { ...SHOT_HELP, angle: 0.14 };
 
 /** With nobody near and nothing pointed, what comes from the sky falls this far ahead. */
@@ -84,7 +84,6 @@ export function aimSwing(player: Player, command: Command, foes: readonly Foe[])
 /** How far the common attack of each one gets: a swing goes with its step forward. */
 const ATTACK_METERS: Record<HeroKind, number> = {
   swordswoman: SWING_HELP.meters,
-  hunter: SHOT_HELP.meters,
   iceArcher: SHOT_HELP.meters,
 };
 

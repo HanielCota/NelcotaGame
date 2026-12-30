@@ -3,9 +3,7 @@ import { type AnimationClip, Group, type Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 
-import bowUrl from "../../../assets/models/characters/bow.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
-import hunterUrl from "../../../assets/models/characters/hunter.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import iceBowUrl from "../../../assets/models/characters/ice-bow.glb";
 import { type Character, createCharacter, type Weapons } from "./character";
@@ -57,19 +55,16 @@ function holdOnlyBow(body: Object3D, holdBow: HoldBow): Weapons {
 
 /** Loads everybody that people may play with. */
 export async function loadCast(): Promise<CreateCharacter> {
-  const [heroine, hunter, iceArcher, createSword, holdBow, holdIceBow] = await Promise.all([
+  const [heroine, iceArcher, createSword, holdBow] = await Promise.all([
     loadBody(heroineUrl),
-    loadBody(hunterUrl),
     loadBody(iceArcherUrl),
     loadSword(),
-    loadBow(bowUrl, "wood"),
-    loadBow(iceBowUrl, "ice"),
+    loadBow(iceBowUrl),
   ]);
-  const models: Record<HeroKind, BodyModel> = { swordswoman: heroine, hunter, iceArcher };
+  const models: Record<HeroKind, BodyModel> = { swordswoman: heroine, iceArcher };
   const arms: Record<HeroKind, (body: Object3D) => Weapons> = {
     swordswoman: (body) => holdSwords(body, createSword),
-    hunter: (body) => holdOnlyBow(body, holdBow),
-    iceArcher: (body) => holdOnlyBow(body, holdIceBow),
+    iceArcher: (body) => holdOnlyBow(body, holdBow),
   };
 
   return (hero) => {

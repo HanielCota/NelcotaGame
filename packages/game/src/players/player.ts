@@ -31,8 +31,6 @@ export interface Player {
   readonly power: number;
   /** The next swing or shot of the combo, and for how many steps it waits. */
   readonly combo: { readonly next: ComboStep; readonly steps: number };
-  /** Steps in which every shot is faster. Only the bow has it. */
-  readonly quickSteps: number;
   /** From 0, on the ground, to `FULL_HEALTH`. */
   readonly health: number;
   /** Steps in which nothing hurts. */
@@ -52,7 +50,6 @@ export function placePlayer({ x, z }: GroundPoint, hero: HeroKind = "swordswoman
     waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
-    quickSteps: 0,
     health: FULL_HEALTH,
     safeSteps: 0,
     breathlessSteps: 0,

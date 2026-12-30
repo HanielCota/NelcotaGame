@@ -139,11 +139,11 @@ describe("the heroes of a room", () => {
     const ana = enter(room, anaPage);
     const bia = enter(room, biaPage);
 
-    room.receive(ana, { kind: "choose", hero: "hunter" });
+    room.receive(ana, { kind: "choose", hero: "iceArcher" });
     advance(room, 1);
 
     expect(lastWaitingOf(biaPage).seats).toMatchObject([
-      { hero: "hunter" },
+      { hero: "iceArcher" },
       { hero: "swordswoman" },
       null,
       null,
@@ -157,17 +157,17 @@ describe("the heroes of a room", () => {
     const { friends } = lastStateOf(biaPage);
     const arrows = statesOf(biaPage).flatMap((state) => state.arrows);
 
-    expect(lastStateOf(anaPage).player.hero).toBe("hunter");
-    expect(friends[0]?.hero).toBe("hunter");
-    expect(arrows[0]).toMatchObject({ owner: ana.id, kind: "arrow" });
+    expect(lastStateOf(anaPage).player.hero).toBe("iceArcher");
+    expect(friends[0]?.hero).toBe("iceArcher");
+    expect(arrows[0]).toMatchObject({ owner: ana.id, kind: "iceArrow" });
   });
 
-  test("a rain of arrows and the biggest arrow fit in what the page accepts", () => {
+  test("the skills of the archer fit in what the page accepts", () => {
     const room = new Room("ABCDEFGH");
     const page = openPage();
     const ana = enter(room, page);
 
-    room.receive(ana, { kind: "choose", hero: "hunter" });
+    room.receive(ana, { kind: "choose", hero: "iceArcher" });
     play(room, ana);
 
     for (const want of WANTS) {
@@ -176,7 +176,10 @@ describe("the heroes of a room", () => {
     }
 
     expect(statesOf(page).some(({ arrowRains }) => arrowRains.length > 0)).toBe(true);
-    expect(statesOf(page).some(({ arrows }) => arrows[0]?.kind === "leapArrow")).toBe(true);
+
+    for (const strike of ["iceArrow", "iceRain", "volleyArrow", "frostNova"]) {
+      expect(strikesSeenBy(page)).toContain(strike);
+    }
   });
 });
 
@@ -222,7 +225,7 @@ describe("a room", () => {
 
     expect(new Set(seats.map(({ id }) => id)).size).toBe(MAX_PLAYERS);
     expect(
-      room.enter({ place: "ranch", hero: "hunter", nickname: "Ana", player: "ana" }, openPage()),
+      room.enter({ place: "ranch", hero: "iceArcher", nickname: "Ana", player: "ana" }, openPage()),
     ).toBeNull();
   });
 });

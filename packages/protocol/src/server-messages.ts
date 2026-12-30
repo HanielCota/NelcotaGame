@@ -17,7 +17,7 @@ import { BOSSES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
-import { arrowKind, bossKind, matchEvent, rainKind } from "./events";
+import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import { amount, id, listOf, place, steps } from "./values";
@@ -55,7 +55,7 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<
   Player,
-  "hero" | "x" | "z" | "heading" | "speed" | "action" | "quickSteps" | "health"
+  "hero" | "x" | "z" | "heading" | "speed" | "action" | "health"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -105,7 +105,6 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   waits: v.strictObject({ dodge: steps, whirlwind: steps, dash: steps, parry: steps }),
   power: amount,
   combo: v.strictObject({ next: v.picklist([0, 1, 2]), steps }),
-  quickSteps: steps,
   health: amount,
   safeSteps: steps,
   breathlessSteps: steps,
@@ -119,7 +118,6 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   heading: amount,
   speed: amount,
   action,
-  quickSteps: steps,
   health: amount,
   isAway: v.boolean(),
 });
@@ -153,7 +151,6 @@ const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
 const arrowRain: v.GenericSchema<unknown, ArrowRain> = v.strictObject({
   id,
   owner: id,
-  kind: rainKind,
   ...place,
   steps,
 });

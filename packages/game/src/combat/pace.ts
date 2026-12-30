@@ -1,7 +1,6 @@
 import { clamp, smoothstep } from "../geometry/blend";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import { type ActiveAction, elapsedOf } from "./action";
-import { LEAP_SHOT } from "./bow/bow-skills";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { COUNTER, DASH, DODGE, SWINGS } from "./skills";
 
@@ -34,8 +33,6 @@ function metersAt(action: ActiveAction, elapsed: number): number {
       return DASH.meters * dashTravel(elapsed);
     case "counter":
       return action.meters * smoothstep(elapsed, COUNTER.leavesAt, COUNTER.cutsAt);
-    case "leapShot":
-      return -LEAP_SHOT.meters * smoothstep(elapsed, LEAP_SHOT.leavesAt, LEAP_SHOT.landsAt);
     case "frostLeap":
       return -FROST_LEAP.meters * smoothstep(elapsed, FROST_LEAP.leavesAt, FROST_LEAP.landsAt);
     default:

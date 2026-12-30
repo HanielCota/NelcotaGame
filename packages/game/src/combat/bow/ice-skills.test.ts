@@ -14,7 +14,7 @@ import { placePlayer, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { type AimedSkill, reachOfSkill } from "../aiming/skill-reach";
 import { SKY_SWORD } from "../skills";
-import { RAINS } from "./arrow-rain";
+import { ICE_RAIN } from "./arrow-rain";
 import { ARROWS } from "./arrows";
 import { RAIN_SHOT, SHOTS, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
 import { FROST_LEAP, ICE_VOLLEY, SHATTER } from "./ice-skills";
@@ -83,7 +83,7 @@ function hitsOf(events: readonly MatchEvent[]): EventOf<"hit">[] {
 }
 
 /** From the gesture to when everything on the place is inside the ice. */
-const RAIN_LANDS = RAIN_SHOT.releasesAt + RAINS.iceRain.fallsAt + 0.05;
+const RAIN_LANDS = RAIN_SHOT.releasesAt + ICE_RAIN.fallsAt + 0.05;
 
 const ICE: EnemyAction = { kind: "frozen", steps: 0, seconds: 2 };
 
@@ -287,7 +287,7 @@ test.each([
     ...place,
     action: { kind: "attack", steps: 1, from: place, target: HERE, left: 0 },
   };
-  const blow = { strike: "iceRain", damage: RAINS.iceRain.damage, from: place } as const;
+  const blow = { strike: "iceRain", damage: ICE_RAIN.damage, from: place } as const;
 
   expect(hurtEnemy(leaping, blow).action.kind).toBe(kind);
 });

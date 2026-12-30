@@ -17,12 +17,10 @@ type MoveKind = Extract<MatchEvent, { kind: "started" }>["move"];
 const STEP_OF_MOVE: Partial<Record<MoveKind, StepName>> = {
   dodge: "dodge",
   parry: "parry",
-  quickShots: "parry",
   frostLeap: "parry",
   whirlwind: "special",
   arrowRain: "special",
   dash: "special",
-  leapShot: "special",
   iceVolley: "special",
 };
 

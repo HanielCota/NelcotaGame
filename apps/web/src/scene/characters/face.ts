@@ -19,7 +19,6 @@ const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "counter",
   "shot",
   "arrowRain",
-  "leapShot",
   "sunShot",
   "iceVolley",
   "frostLeap",

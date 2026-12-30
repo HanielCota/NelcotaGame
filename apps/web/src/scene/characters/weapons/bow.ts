@@ -4,7 +4,7 @@ import { createInstances } from "../../drawing/instances";
 import { loadModel } from "../../drawing/model";
 import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
 import { createToonPaint } from "../../drawing/paint/toon";
-import { type ArrowStyle, createArrowMaker } from "./arrow-shape";
+import { createArrowMaker } from "./arrow-shape";
 
 const STRING_RADIUS = 0.009;
 const STRING_COLOR = "#fff3d6";
@@ -17,7 +17,7 @@ function findMark(body: Object3D, name: string): Object3D {
   const mark = body.getObjectByName(name);
 
   if (mark === undefined) {
-    throw new Error(`The model of an archer or of a bow has no "${name}" mark.`);
+    throw new Error(`The model of the archer or of the bow has no "${name}" mark.`);
   }
 
   return mark;
@@ -39,14 +39,14 @@ export type HoldBow = (body: Object3D) => { show: () => void };
  * The animation of the body moves the mark of the arrow, which is also the middle of the string. It
  * has no size while there is no arrow.
  */
-export async function loadBow(url: string, style: ArrowStyle): Promise<HoldBow> {
+export async function loadBow(url: string): Promise<HoldBow> {
   const { geometry, map, root } = await loadModel(url);
   const material = createToonPaint({ map });
   const top = findMark(root, "stringTop").position;
   const bottom = findMark(root, "stringBottom").position;
   const threadShape = new CylinderGeometry(STRING_RADIUS, STRING_RADIUS, 1, 5);
   const threadPaint = new MeshBasicMaterial({ color: STRING_COLOR });
-  const createArrow = createArrowMaker(style);
+  const createArrow = createArrowMaker();
 
   return (body) => {
     const grip = findMark(body, "bowGrip");
