@@ -43,8 +43,8 @@
   }
 }
 
-/* In a narrow window the drink comes over the row of the skills. */
-@media (max-width: 760px) and (pointer: fine) {
+/* In a narrow window the drink comes over the row of the skills, also without any mouse. */
+@media (max-width: 760px) and (not (pointer: coarse)) {
   :root:has(#drink:not([hidden])) {
     --over-moves: calc(var(--from-bottom) + 158px);
   }

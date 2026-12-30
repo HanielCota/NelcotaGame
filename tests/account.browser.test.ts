@@ -163,6 +163,34 @@ test(
 );
 
 test(
+  "what is typed stays when the window opens again right after it closed, and the old password goes",
+  async () => {
+    await using view = await openLobby();
+
+    await view.evaluate(click("to-account"));
+    await type(view, "sign-in-password", "nothing1");
+
+    // In one go, because the browser only tells a moment later that the window closed.
+    const typed = await view.evaluate(`(async () => {
+      const username = document.getElementById("sign-in-username");
+      const hasClosed = new Promise((resolve) => {
+        document.getElementById("account").addEventListener("close", resolve, { once: true });
+      });
+
+      ${click("account-close")};
+      ${click("to-account")};
+      username.value = "bia";
+      await hasClosed;
+
+      return [username.value, document.getElementById("sign-in-password").value];
+    })()`);
+
+    expect(typed).toEqual(["bia", ""]);
+  },
+  TEST_MS,
+);
+
+test(
   "a new account is refused by the browser or by the server, both say why, and nobody plays",
   async () => {
     await signUp(game, "Caio");

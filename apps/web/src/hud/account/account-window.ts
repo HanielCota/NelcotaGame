@@ -101,6 +101,15 @@ function showAccount(account: ShownAccount | null): void {
   findInput("change-name-name").defaultValue = account?.name ?? "";
 }
 
+/** The browser tells it a moment later, when the person may already be typing in the window again. */
+function listenToClose(dialog: HTMLDialogElement, onClose: () => void): void {
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) {
+      onClose();
+    }
+  });
+}
+
 /** The window to sign in, to make an account, and to see and change everything in it. */
 export function createAccountWindow(
   limits: FieldLimits,
@@ -114,6 +123,7 @@ export function createAccountWindow(
 
   function open(page: AccountPage): void {
     openedAt = page;
+    resetAll();
     dialog.showModal();
     showPage(page);
   }
@@ -152,7 +162,7 @@ export function createAccountWindow(
   button.addEventListener("click", () => {
     open("signed-in");
   });
-  dialog.addEventListener("close", resetAll);
+  listenToClose(dialog, resetAll);
   findPart("account-close").addEventListener("click", () => {
     dialog.close();
   });
