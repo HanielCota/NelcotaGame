@@ -1,4 +1,4 @@
-import { findInput, findPart } from "../page";
+import { findInput, findPart, setText } from "../page";
 import { QUALITIES, type Quality, type Settings } from "./settings";
 
 const SWITCHES = {
@@ -36,6 +36,29 @@ function connectFullscreen(): void {
   });
 }
 
+/** The styles of the page draw everything over the match in this size. */
+function showHudSize(percent: number): void {
+  setText(findPart("setting-hud-size-value"), `${percent}%`);
+  document.documentElement.style.setProperty("--hud-size", String(percent / 100));
+}
+
+/** The size changes while the person drags, and is kept when they let go. */
+function connectHudSize(onChoose: (hudSize: number) => void): (percent: number) => void {
+  const slider = findInput("setting-hud-size");
+
+  slider.addEventListener("input", () => {
+    showHudSize(slider.valueAsNumber);
+  });
+  slider.addEventListener("change", () => {
+    onChoose(slider.valueAsNumber);
+  });
+
+  return (percent) => {
+    slider.valueAsNumber = percent;
+    showHudSize(percent);
+  };
+}
+
 const SWITCH_NAMES = ["hasShake", "hasNumbers", "hasBigCursor"] as const;
 
 /** Tells each new choice at once. Gives the way to show what is chosen. */
@@ -57,6 +80,10 @@ export function connectSettings(
     });
   }
 
+  const chooseHudSize = connectHudSize((hudSize) => {
+    onChoose({ hudSize });
+  });
+
   connectFullscreen();
 
   return (settings) => {
@@ -64,6 +91,7 @@ export function connectSettings(
       findInput(SWITCHES[name]).checked = settings[name];
     }
 
+    chooseHudSize(settings.hudSize);
     findInput(QUALITY_CHOICES[settings.quality]).checked = true;
   };
 }

@@ -36,6 +36,13 @@
       "when": 1798654592951,
       "tag": "0004_shop",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798658239045,
+      "tag": "0005_hud_size",
+      "breakpoints": true
     }
   ]
 }

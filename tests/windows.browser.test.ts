@@ -18,7 +18,7 @@ const SIZES = [
 
 /** The windows with a way out: the button that opens each one, and how many stops Tab makes in it. */
 const WINDOWS = {
-  menu: { opener: "menu-button", stops: 9 },
+  menu: { opener: "menu-button", stops: 10 },
   account: { opener: "account-button", stops: 8 },
   contacts: { opener: "contacts-button", stops: 4 },
   places: { opener: "open-places", stops: 7 },

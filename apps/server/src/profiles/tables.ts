@@ -23,6 +23,8 @@ export const preference = sqliteTable("preference", {
   hasShake: choice("has_shake"),
   hasNumbers: choice("has_numbers"),
   hasBigCursor: choice("has_big_cursor"),
+  /** In percent. Who reads it checks if it is still one of the sizes. */
+  hudSize: integer("hud_size"),
   quality: text("quality"),
 });
 

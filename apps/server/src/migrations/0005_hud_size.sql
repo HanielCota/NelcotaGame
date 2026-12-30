@@ -1,0 +1,1 @@
+ALTER TABLE `preference` ADD `hud_size` integer;
