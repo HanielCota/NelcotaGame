@@ -56,7 +56,7 @@ const ANGER_PULSE = 0.16;
 const ANGER_PULSES_PER_SECOND = 7; // in radians
 
 /** How much of the color of the ice each one takes: only cold, or inside it. */
-const CHILLED = 0.68;
+const CHILLED = 0.8;
 const FROZEN = 0.8;
 const COLD_PER_SECOND = 9;
 

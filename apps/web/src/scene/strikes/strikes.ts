@@ -1,6 +1,7 @@
 import { Group } from "three";
 
 import type { HeldSword } from "../characters/weapons/sword";
+import { createIceCircle } from "../ice/ice-circle";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
 import { createDashWind } from "./dash-wind";
@@ -16,6 +17,7 @@ export function createStrikes(swords: readonly HeldSword[]): StrikeEffect {
     createCounterLine(),
     createDashWind(),
     createQuickWind(),
+    createIceCircle(),
   ];
   const object = new Group();
 

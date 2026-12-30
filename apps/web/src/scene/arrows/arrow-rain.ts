@@ -28,14 +28,15 @@ import {
   type UniformNode,
 } from "three/webgpu";
 
-import { type ArrowStyle, createArrowShape } from "../characters/weapons/arrow-shape";
+import { createArrowShape } from "../characters/weapons/arrow-shape";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint, past, ring } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import { createFlatPaint } from "../drawing/paint/toon";
-import { createIceField } from "./ice-field";
 
+const RAIN = RAINS.arrowRain;
 const FULL_TURN = Math.PI * 2;
+const ARROWS_IN_RAIN = 54;
 const ARROW_SIZE = 1.9;
 const FALL_METERS_PER_SECOND = 26;
 
@@ -50,30 +51,6 @@ const SINK_SECONDS = 0.18;
 const GROUND_HEIGHT = 0.1;
 const OPEN_SECONDS = 0.25;
 const FADE_SECONDS = 0.25;
-
-interface RainLook {
-  style: ArrowStyle;
-  arrows: number;
-  /** When the first arrow and the last one touch the ground. */
-  lands: readonly [first: number, last: number];
-  color: string;
-}
-
-const LOOKS: Record<RainKind, RainLook> = {
-  arrowRain: {
-    style: "wood",
-    arrows: 54,
-    lands: [RAINS.arrowRain.fallsAt, RAINS.arrowRain.lastHitAt],
-    color: "#0f9c88",
-  },
-  // They fall together, and the ice comes with the last ones.
-  iceRain: {
-    style: "ice",
-    arrows: 72,
-    lands: [RAINS.iceRain.fallsAt - 0.24, RAINS.iceRain.fallsAt + 0.04],
-    color: "#2f8fe0",
-  },
-};
 
 /** A rain of the match, at the moment of the picture. */
 export interface ShownRain extends GroundPoint {
@@ -95,14 +72,13 @@ interface Life {
 }
 
 /** Each arrow has its own moment and its own place, always the same for the same number. */
-function createFallingArrows(kind: RainKind, { age }: Life): InstancedMesh {
-  const { style, arrows: count, lands } = LOOKS[kind];
+function createFallingArrows({ age }: Life): InstancedMesh {
   const chance = (key: number): ReturnType<typeof hash> => hash(float(instanceIndex).add(key));
-  const landsAt = mix(...lands, chance(11));
+  const landsAt = mix(RAIN.fallsAt, RAIN.lastHitAt, chance(11));
   const angle = chance(37).mul(FULL_TURN);
   const away = chance(71)
     .sqrt()
-    .mul(RAINS[kind].reach * 0.94);
+    .mul(RAIN.reach * 0.94);
   const height = landsAt.sub(age).max(0).mul(FALL_METERS_PER_SECOND);
   const stuck = age.sub(landsAt).sub(STUCK_SECONDS);
   const size = smoothstep(0, SINK_SECONDS, stuck)
@@ -117,14 +93,14 @@ function createFallingArrows(kind: RainKind, { age }: Life): InstancedMesh {
   );
 
   const arrows = new InstancedMesh(
-    createArrowShape(style),
+    createArrowShape("wood"),
     createFlatPaint({
       positionNode: turned
         .mul(size)
         .add(vec3(angle.sin().mul(away), height.sub(DEEP_METERS), angle.cos().mul(away))),
       colorNode: attribute<"vec3">("color", "vec3"),
     }),
-    count,
+    ARROWS_IN_RAIN,
   );
 
   arrows.frustumCulled = false; // the paint decides where they are
@@ -133,7 +109,7 @@ function createFallingArrows(kind: RainKind, { age }: Life): InstancedMesh {
 }
 
 /** The circle that shows where they fall. */
-function createTarget(kind: RainKind, { age, shown }: Life): Mesh {
+function createTarget({ age, shown }: Life): Mesh {
   const spot = positionGeometry.xy;
   const reach = spot.length();
   const angle = atan(spot.x, spot.y).add(age.mul(0.7));
@@ -145,40 +121,34 @@ function createTarget(kind: RainKind, { age, shown }: Life): Mesh {
   const target = new Mesh(
     new PlaneGeometry(2, 2),
     createGlowPaint({
-      colorNode: mix(paint(LOOKS[kind].color), paint("#fff3d6"), lines),
+      colorNode: mix(paint("#0f9c88"), paint("#fff3d6"), lines),
       opacityNode: lines.mul(0.92).max(fill).mul(shown),
     }),
   );
 
   target.rotation.x = -Math.PI / 2;
   target.position.y = GROUND_HEIGHT;
-  target.scale.setScalar(RAINS[kind].reach);
+  target.scale.setScalar(RAIN.reach);
   target.renderOrder = DRAW_ORDER.mark;
 
   return target;
 }
 
-/** Arrows that come down on one place and stay in the ground for a moment. The ones of ice freeze it. */
-export function createArrowRain(kind: RainKind): RainDrawing {
-  const { fallsAt, reach, seconds: lasts } = RAINS[kind];
-  const ice = kind === "iceRain" ? createIceField(reach) : null;
+/** Arrows that come down on one place and stay in the ground for a moment. */
+export function createArrowRain(): RainDrawing {
   const object = new Group();
   const life: Life = { age: uniform(0), shown: uniform(0) };
 
-  object.add(createFallingArrows(kind, life), createTarget(kind, life));
-
-  if (ice !== null) {
-    object.add(ice.object);
-  }
+  object.add(createFallingArrows(life), createTarget(life));
 
   return {
     object,
     show({ x, z, seconds }) {
       life.age.value = seconds;
       life.shown.value =
-        stepOf(seconds, 0, OPEN_SECONDS) * (1 - stepOf(seconds, lasts - FADE_SECONDS, lasts));
+        stepOf(seconds, 0, OPEN_SECONDS) *
+        (1 - stepOf(seconds, RAIN.seconds - FADE_SECONDS, RAIN.seconds));
       object.position.set(x, floorHeightAt({ x, z }), z);
-      ice?.show({ seconds: seconds - fallsAt, lasts: lasts - fallsAt });
     },
   };
 }
