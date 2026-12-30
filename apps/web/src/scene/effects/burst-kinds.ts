@@ -7,6 +7,7 @@ const SKY = ["#ffffff", "#d8f3ff", "#8fd0f5"] as const;
 const STEEL = ["#ffffff", "#ffe9a8", "#ffc535", "#f08a1c"] as const;
 const JUICE = ["#ffc42e", "#f58a1f", "#ea4a2a"] as const;
 const GREEN_JUICE = ["#d6e04a", "#a9cc3a", "#74a72c"] as const;
+const CURE = ["#ffffff", "#ff9db0", "#f0445a"] as const;
 const SHELL = ["#a08a7c", "#7d6a60", "#c2ad9d"] as const;
 const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 
@@ -21,6 +22,7 @@ export const BURSTS = {
     size: 0.13,
     seconds: 0.5,
   },
+  cure: { shape: "puff", tones: CURE, count: 16, speed: 5, rise: 0.9, size: 0.14, seconds: 0.8 },
   startLeaves: {
     shape: "petal",
     tones: LEAVES,

@@ -46,6 +46,8 @@ export type MatchEvent =
       readonly isPerfect: boolean;
     })
   | (GroundPoint & { readonly kind: "hurt"; readonly who: string; readonly damage: number })
+  /** Somebody took a heart from the ground, and has this much more health. */
+  | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
   /** The health of somebody is over. It comes right after the blow that ended it. */
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
   /** Who fell stands again, at the ranch. */

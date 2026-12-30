@@ -125,6 +125,7 @@ export function lookAround(
     fallingSwords: called.fallingSwords.filter((sword) => isNear(sword, player)),
     arrows: called.arrows.filter((arrow) => isNear(arrow, player)).map(describeArrow),
     arrowRains: called.arrowRains.filter((rain) => isNear(rain, player)),
+    hearts: called.hearts.filter((heart) => isNear(heart, player)),
     phase,
     defeatedBosses,
     events: events.filter((event) => isSeen(event, me, player)),

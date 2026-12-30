@@ -9,6 +9,7 @@ const TIPS = [
   "O Salto do Caçador foge do inimigo e atira nele ao mesmo tempo.",
   "Com o Caçador, use os Tiros Rápidos antes de atirar em um chefe.",
   "Com o Caçador, pare para atirar: a flecha vai reta e tira mais vida.",
+  "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
   "Cada golpe que acerta enche o golpe mais forte de todos.",
 ] as const;
 

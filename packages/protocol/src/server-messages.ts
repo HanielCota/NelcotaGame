@@ -5,6 +5,7 @@ import type {
   Dummy,
   Enemy,
   FallingSword,
+  Heart,
   HeroKind,
   MatchEvent,
   Phase,
@@ -87,6 +88,7 @@ export interface MatchState {
   readonly fallingSwords: readonly FallingSword[];
   readonly arrows: readonly Arrow[];
   readonly arrowRains: readonly ArrowRain[];
+  readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
   readonly defeatedBosses: readonly BossKind[];
@@ -158,6 +160,8 @@ const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
   isSteady: v.boolean(),
 });
 
+const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
+
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   step: steps,
   done: steps,
@@ -171,6 +175,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   fallingSwords: listOf(fallen, MAX_THINGS),
   arrows: listOf(arrow, MAX_THINGS),
   arrowRains: listOf(fallen, MAX_THINGS),
+  hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
   events: listOf(matchEvent, MAX_EVENTS),

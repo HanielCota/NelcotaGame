@@ -15,12 +15,12 @@ type Teller = GroundPoint & { readonly hero: HeroKind };
 
 /** The page tells only what happened to its own person, who may not want the numbers. */
 function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
-  const isNumber = event.kind === "hit" || event.kind === "hurt";
+  const isNumber = ["hit", "hurt", "healed"].includes(event.kind);
 
   return "who" in event && event.who === me && (hasNumbers || !isNumber);
 }
 
-/** Writes over the world what the person of this page did: the damage, the wounds and the guards. */
+/** Writes over the world what the person of this page did: the damage, the wounds, the cures and the guards. */
 export function createFightTexts(
   layer: HTMLElement,
   { lens }: GameCamera,
@@ -44,6 +44,10 @@ export function createFightTexts(
 
       if (event.kind === "hurt") {
         texts.add(`−${Math.round(event.damage)}`, "wound", () => overHead(event));
+      }
+
+      if (event.kind === "healed") {
+        texts.add(`+${Math.ceil(event.health)}`, "cure", () => overHead(here));
       }
 
       if (event.kind === "deflected") {
