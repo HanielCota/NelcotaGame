@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { BOSSES } from "@nelcota/game";
+import { BOSSES, ENEMIES } from "@nelcota/game";
 
 import { catchBreath, fallDefeated, guard, walkAsBoss } from "./boss-stance";
 import { type Stance, STANDING } from "./pose";
@@ -21,7 +21,7 @@ function biggestJump(show: (seconds: number) => Stance): number {
 }
 
 test.each(BOSSES)("the %s walks without a jump between two pictures", (kind) => {
-  expect(biggestJump((time) => walkAsBoss(kind, time))).toBeLessThan(0.2);
+  expect(biggestJump((time) => walkAsBoss(kind, time * ENEMIES[kind].speed))).toBeLessThan(0.2);
 });
 
 test("a boss at peace, tired or defeated moves without a jump", () => {

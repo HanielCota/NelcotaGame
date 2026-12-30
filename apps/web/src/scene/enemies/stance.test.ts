@@ -130,6 +130,25 @@ test("a mini boss that roars raises its fists and swells, and ends as it started
   expect(roarAt(1).fists).toBeCloseTo(0);
 });
 
+test("the legs follow the ground, and not the clock", () => {
+  const chase = shown({ kind: "chase", steps: 0 }, 1);
+  const calm = shown({ kind: "calm", steps: 0 }, 1);
+  const stepsAt = (enemy: ShownEnemy, meters: number, share: number, time = 3): number =>
+    stanceOf(enemy, time, { meters, share }).steps;
+
+  expect(stepsAt(chase, 0.4, 1, 3)).toBe(stepsAt(chase, 0.4, 1, 4));
+  expect(stepsAt(chase, 0.4, 1)).not.toBeCloseTo(stepsAt(chase, 0.8, 1), 1);
+  expect(stepsAt(chase, 0.4, 0)).toBe(0);
+  expect(stepsAt(calm, 0.4, 1)).toBe(stepsAt(chase, 0.4, 1)); // on its way home
+});
+
+test.each(["cashew", ...BOSSES] as const)("the %s that stops only breathes", (kind) => {
+  const chase = shown({ kind: "chase", steps: 0 }, 1, { kind });
+  const calm = shown({ kind: "calm", steps: 0 }, 1, { kind });
+
+  expect(stanceOf(chase, 2)).toEqual(stanceOf(calm, 2));
+});
+
 test("inside the ice nothing moves", () => {
   const frozenAt = (seconds: number): Stance =>
     stanceOf(shown({ kind: "frozen", steps: 0, seconds: 2 }, seconds), seconds);

@@ -4,7 +4,7 @@ import { MathUtils } from "three";
 import { hill, jelly, type Stance, STANDING } from "./pose";
 
 interface Walk {
-  /** In radians per second: the legs of who is big take longer. */
+  /** In radians per meter: the legs of who is big take longer steps. */
   readonly pace: number;
   readonly lift: number;
   readonly sway: number;
@@ -17,11 +17,11 @@ interface Walk {
 
 /** The stone one stomps, the frog hops, the golden one struts, the queen floats and the king marches. */
 const WALKS: Record<BossKind, Walk> = {
-  stoneCashew: { pace: 6.4, lift: 0.06, sway: 0.11, tilt: 0.1, stride: 0.9, bounce: 0.03 },
-  mudCashew: { pace: 5.6, lift: 0.4, sway: 0.03, tilt: 0.1, stride: 0.35, bounce: 0.2 },
-  goldCashew: { pace: 9, lift: 0.06, sway: 0.05, tilt: 0.2, stride: 1, bounce: 0.03 },
-  queenNut: { pace: 3, lift: 0.05, sway: 0.05, tilt: 0.12, stride: 0.3, bounce: 0.02 },
-  kingCashew: { pace: 6, lift: 0.05, sway: 0.08, tilt: 0.12, stride: 0.9, bounce: 0.03 },
+  stoneCashew: { pace: 2.6, lift: 0.06, sway: 0.11, tilt: 0.1, stride: 0.9, bounce: 0.03 },
+  mudCashew: { pace: 1.5, lift: 0.4, sway: 0.03, tilt: 0.1, stride: 0.35, bounce: 0.2 },
+  goldCashew: { pace: 2.7, lift: 0.06, sway: 0.05, tilt: 0.2, stride: 1, bounce: 0.03 },
+  queenNut: { pace: 1, lift: 0.05, sway: 0.05, tilt: 0.12, stride: 0.3, bounce: 0.02 },
+  kingCashew: { pace: 1.9, lift: 0.05, sway: 0.08, tilt: 0.12, stride: 0.9, bounce: 0.03 },
 };
 
 const FALLEN_TILT = -1.42;
@@ -35,9 +35,9 @@ const BACKS: Record<BossKind, number> = {
   kingCashew: 0.24,
 };
 
-export function walkAsBoss(kind: BossKind, time: number): Stance {
+export function walkAsBoss(kind: BossKind, meters: number): Stance {
   const { pace, lift, sway, tilt, stride, bounce } = WALKS[kind];
-  const beat = time * pace;
+  const beat = meters * pace;
   const high = Math.abs(Math.sin(beat));
 
   return {

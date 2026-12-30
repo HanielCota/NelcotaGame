@@ -1,4 +1,10 @@
-import { HEROES, type HeroKind, type OutfitName } from "@nelcota/game";
+import {
+  type GroundPoint,
+  HEROES,
+  type HeroKind,
+  metersBetween,
+  type OutfitName,
+} from "@nelcota/game";
 import { Group } from "three";
 
 import type { StrikeEffect } from "../strikes/strike-effect";
@@ -19,9 +25,31 @@ interface Figure {
 
 export interface People {
   object: Group;
-  show: (people: readonly ShownPerson[], seconds: number) => void;
+  /** Each one looks at the closest danger. */
+  show: (people: readonly ShownPerson[], dangers: readonly GroundPoint[], seconds: number) => void;
+  /** Everybody celebrates. */
+  cheer: () => void;
   /** The body of somebody who is on the screen. */
   find: (id: string) => Character | undefined;
+}
+
+/** Farther than this nothing is worth a look, in meters. */
+const SEEN_METERS = 9;
+
+function closestTo(person: GroundPoint, dangers: readonly GroundPoint[]): GroundPoint | null {
+  let closest: GroundPoint | null = null;
+  let closestMeters = SEEN_METERS;
+
+  for (const danger of dangers) {
+    const meters = metersBetween(person, danger);
+
+    if (meters < closestMeters) {
+      closest = danger;
+      closestMeters = meters;
+    }
+  }
+
+  return closest;
 }
 
 /** Everybody of the match. Who enters takes the body of who left, if there is one of the same hero. */
@@ -62,7 +90,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
 
   return {
     object,
-    show(people, seconds) {
+    show(people, dangers, seconds) {
       release(people);
 
       for (const { object: unused } of free) {
@@ -76,8 +104,13 @@ export function createPeople(createCharacter: CreateCharacter): People {
         figures.set(id, figure);
         figure.object.visible = true;
         figure.character.wear(outfit);
-        figure.character.show(person, seconds);
+        figure.character.show(person, seconds, closestTo(person, dangers));
         figure.strikes.show(person, seconds);
+      }
+    },
+    cheer() {
+      for (const { character } of figures.values()) {
+        character.cheer();
       }
     },
     find: (id) => figures.get(id)?.character,

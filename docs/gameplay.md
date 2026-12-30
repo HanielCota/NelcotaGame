@@ -26,6 +26,12 @@ No boss is a cashew that grew. The Caju de Pedra is a stone giant with moss on i
 
 Each body bends in its own way: the stone one stomps, the frog hops, the golden one struts. The eyes stay on who plays when the body leans, the cape arrives late, and after an attack the boss bends and breathes hard, which is the time to hit it. A defeated boss falls on its back for a second and a half.
 
+## How the bodies move
+
+The legs of every enemy follow the ground that passes, and not the clock: who is cold walks slowly, who retreats steps backwards, and who stops stands still. The ice holds a body in the middle of what it was doing. A blow makes a common enemy stagger, and the last one throws it over its back.
+
+Who plays looks at the closest enemy that is awake, up to 9 meters away, throws the chest ahead to start a run and leans back to stop. Who fell gets up at the ranch, and everybody cheers when the Cajuzão falls. Both are only seen: any order ends them at once.
+
 ## The attacks of the bosses
 
 Each boss has five attacks or more, and never does the same one twice in a row. It picks one that reaches as far as somebody is, so staying close or far changes the fight. The mark on the ground has the shape of the blow and fills up until it lands, and then it shines for an instant.

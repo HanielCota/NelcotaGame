@@ -1,6 +1,7 @@
 import {
   approach,
   floorHeightAt,
+  type GroundPoint,
   type HeroKind,
   type OutfitName,
   RUN_METERS_PER_SECOND,
@@ -11,6 +12,7 @@ import { type AnimationClip, type Group, MathUtils, type Object3D, SkinnedMesh }
 import { createClothes } from "./clothes";
 import { Face } from "./face";
 import { Gait } from "./motion/gait";
+import { Gaze } from "./motion/gaze";
 import { HERO_MOVES } from "./motion/moves";
 import { Sway } from "./motion/sway";
 import type { Pose } from "./pose";
@@ -24,6 +26,11 @@ const CLIMB_PER_SECOND = 18; // up a plank without a jump
 const FARTHEST_LEAN = 0.2;
 const LEAN_PER_TURN = -0.03; // for each radian per second
 const LEAN_CHANGE_PER_SECOND = 8;
+
+/** Who starts to run throws the chest ahead, and who stops leans back. In radians per meter per second. */
+const SURGE = 0.024;
+const FARTHEST_SURGE = 0.15;
+const SURGE_FADE_PER_SECOND = 6;
 
 /** How far a blow bends the body back, in radians, and how fast it goes and comes again. */
 const FLINCH_BEND = 0.34;
@@ -51,11 +58,14 @@ export interface Character {
   swords: HeldSword[];
   /** Null for the clothes that the hero always had. */
   wear: (outfit: OutfitName | null) => void;
-  show: (pose: Pose, seconds: number) => void;
+  /** The eyes follow the danger, if there is any. */
+  show: (pose: Pose, seconds: number, danger: GroundPoint | null) => void;
   /** The body stops for a moment, as if the blade met something hard. */
   bite: (seconds: number) => void;
   /** Something hurt: the body goes back a little and comes again. */
   flinch: () => void;
+  /** Celebrates as soon as it has nothing else to do. */
+  cheer: () => void;
 }
 
 function leanOf(turn: number, speed: number, seconds: number): number {
@@ -85,6 +95,24 @@ class Aim {
   }
 }
 
+/** The weight of a body arrives later than its feet. */
+class Surge {
+  private speed = 0;
+
+  /** The angle to draw, ahead. */
+  follow({ action, speed }: Pose, seconds: number): number {
+    if (action.kind !== "free") {
+      this.speed = speed;
+
+      return 0;
+    }
+
+    this.speed = MathUtils.damp(this.speed, speed, SURGE_FADE_PER_SECOND, seconds);
+
+    return MathUtils.clamp((speed - this.speed) * SURGE, -FARTHEST_SURGE, FARTHEST_SURGE);
+  }
+}
+
 /** How far the drawing is behind the match, because a blade is stuck in something. */
 class Bite {
   private stuck = 0;
@@ -101,6 +129,40 @@ class Bite {
     this.late = (this.late + still) * (1 - approach(CATCH_UP_PER_SECOND, seconds - still));
 
     return this.late;
+  }
+}
+
+/** Where a body is, where it looks and how it leans. */
+class Footing {
+  private readonly object: Object3D;
+  private readonly aim = new Aim();
+  private readonly surge = new Surge();
+  private flinched = 0;
+
+  constructor(object: Object3D) {
+    this.object = object;
+    object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
+  }
+
+  flinch(): void {
+    this.flinched = FLINCH_BEND;
+  }
+
+  stand(pose: Pose, seconds: number): void {
+    const { position, rotation } = this.object;
+    const climb = floorHeightAt(pose) - position.y;
+    const heading = this.aim.turn(pose.heading, seconds);
+    const turn = turnBetween(rotation.y, heading);
+    const lean = pose.action.kind === "free" ? leanOf(turn, pose.speed, seconds) : 0;
+    const bend = this.surge.follow(pose, seconds) - this.flinched;
+
+    this.flinched *= 1 - approach(FLINCH_FADE_PER_SECOND, seconds);
+    position.set(pose.x, position.y + climb * approach(CLIMB_PER_SECOND, seconds), pose.z);
+    rotation.set(
+      MathUtils.damp(rotation.x, bend, BEND_CHANGE_PER_SECOND, seconds),
+      heading,
+      MathUtils.damp(rotation.z, lean, LEAN_CHANGE_PER_SECOND, seconds),
+    );
   }
 }
 
@@ -134,13 +196,12 @@ export function createCharacter({ hero, object, animations, weapons }: Character
   }
 
   object.scale.setScalar(SCALE);
-  object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
 
   const gait = new Gait(object, animations, HERO_MOVES[hero]);
   const sway = new Sway(object, hero);
-  const aim = new Aim();
+  const gaze = new Gaze(object);
+  const footing = new Footing(object);
   const bite = new Bite();
-  let flinched = 0;
 
   return {
     object,
@@ -148,25 +209,12 @@ export function createCharacter({ hero, object, animations, weapons }: Character
     wear: createClothes(usual, (picture) => {
       face.repaint(picture);
     }),
-    show(pose, seconds) {
-      const climb = floorHeightAt(pose) - object.position.y;
+    show(pose, seconds, danger) {
       const late = bite.move(seconds);
-      const heading = aim.turn(pose.heading, seconds);
-      const turn = turnBetween(object.rotation.y, heading);
-      const lean = pose.action.kind === "free" ? leanOf(turn, pose.speed, seconds) : 0;
 
-      flinched *= 1 - approach(FLINCH_FADE_PER_SECOND, seconds);
-      object.position.set(
-        pose.x,
-        object.position.y + climb * approach(CLIMB_PER_SECOND, seconds),
-        pose.z,
-      );
-      object.rotation.set(
-        MathUtils.damp(object.rotation.x, -flinched, BEND_CHANGE_PER_SECOND, seconds),
-        heading,
-        MathUtils.damp(object.rotation.z, lean, LEAN_CHANGE_PER_SECOND, seconds),
-      );
+      footing.stand(pose, seconds);
       gait.update({ ...pose, actionSeconds: Math.max(pose.actionSeconds - late, 0) }, seconds);
+      gaze.update(pose, danger, seconds);
       weapons.show?.();
       sway.update(pose, seconds);
       face.update(pose, seconds);
@@ -175,8 +223,11 @@ export function createCharacter({ hero, object, animations, weapons }: Character
       bite.start(seconds);
     },
     flinch() {
-      flinched = FLINCH_BEND;
+      footing.flinch();
       face.flinch();
+    },
+    cheer() {
+      gait.cheer();
     },
   };
 }

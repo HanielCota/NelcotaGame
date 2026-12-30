@@ -8,6 +8,7 @@ import {
 } from "three";
 
 import type { Pose } from "../pose";
+import { Gestures } from "./gesture";
 import { type Move, moveOf, type PlayedMove } from "./moves";
 import { Settle } from "./settle";
 import { ShootingLegs } from "./shooting-legs";
@@ -50,6 +51,7 @@ export class Gait {
   private readonly mixer: AnimationMixer;
   private readonly settle: Settle;
   private readonly legs: ShootingLegs;
+  private readonly gestures: Gestures;
   private readonly actions: ReadonlyMap<string, AnimationAction>;
   private readonly moves: readonly Move[];
   private readonly shares: Record<Steady, number> = {
@@ -74,10 +76,21 @@ export class Gait {
     for (const move of moves) {
       this.actionOf(move).paused = true; // the match says at which moment each move is
     }
+
+    this.gestures = new Gestures({
+      rise: this.actionOf("rise").getClip().duration,
+      cheer: this.actionOf("cheer").getClip().duration,
+    });
+  }
+
+  /** As soon as the body has nothing else to do. */
+  cheer(): void {
+    this.gestures.cheer();
   }
 
   update(pose: Pose, seconds: number): void {
-    const played = moveOf(pose);
+    const gesture = this.gestures.follow(pose, seconds);
+    const played = moveOf(pose) ?? gesture;
     const isChange =
       played?.move !== this.last?.move ||
       (played?.seconds ?? 0) < (this.last?.seconds ?? 0) - SAME_MOMENT;
