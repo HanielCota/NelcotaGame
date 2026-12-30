@@ -25,7 +25,6 @@ const TAILS_AND_COAT: readonly Hanging[] = [
 const HANGING: Record<HeroKind, readonly Hanging[]> = {
   swordswoman: TAILS_AND_COAT,
   iceArcher: TAILS_AND_COAT,
-  hunter: [{ bones: ["scarf", "scarfMiddle", "scarfTip"], lift: 0.13, throw: 0.06, hold: 0.3 }],
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */

@@ -1,6 +1,6 @@
 import type { GroundPoint } from "../../geometry/shapes";
 import type { ComboStep } from "../skills";
-import { LEAP_SHOT, QUICK_SHOTS, RAIN_SHOT, shotTimingOf, SUN_SHOT } from "./bow-skills";
+import { RAIN_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
 import { FROST_LEAP, ICE_VOLLEY } from "./ice-skills";
 
 interface Underway {
@@ -8,22 +8,18 @@ interface Underway {
   readonly steps: number;
 }
 
-/** What only a bow does. The arrows that leave it depend on who holds it. */
+/** What only a bow does. */
 export type BowAction =
-  | (Underway & { readonly kind: "shot"; readonly combo: ComboStep; readonly isQuick: boolean })
+  | (Underway & { readonly kind: "shot"; readonly combo: ComboStep })
   | (Underway & { readonly kind: "arrowRain"; readonly target: GroundPoint })
-  | (Underway & { readonly kind: "leapShot" })
   | (Underway & { readonly kind: "sunShot" })
-  | (Underway & { readonly kind: "quickShots" })
   | (Underway & { readonly kind: "iceVolley" })
   | (Underway & { readonly kind: "frostLeap" });
 
 const BOW_ACTIONS: ReadonlySet<string> = new Set<BowAction["kind"]>([
   "shot",
   "arrowRain",
-  "leapShot",
   "sunShot",
-  "quickShots",
   "iceVolley",
   "frostLeap",
 ]);
@@ -46,7 +42,7 @@ interface BowTiming {
 export function bowTimingOf(action: BowAction): BowTiming {
   switch (action.kind) {
     case "shot": {
-      const { seconds, restsAt } = shotTimingOf(action.combo, action.isQuick);
+      const { seconds, restsAt } = SHOTS[action.combo];
 
       return { seconds, cutAt: 0, restsAt, shootsAt: Infinity };
     }
@@ -57,9 +53,8 @@ export function bowTimingOf(action: BowAction): BowTiming {
       return { seconds, cutAt: releasesAt, restsAt, shootsAt: restsAt };
     }
 
-    case "leapShot":
     case "frostLeap": {
-      const { seconds, landsAt, restsAt } = action.kind === "leapShot" ? LEAP_SHOT : FROST_LEAP;
+      const { seconds, landsAt, restsAt } = FROST_LEAP;
 
       return { seconds, cutAt: landsAt, restsAt, shootsAt: landsAt };
     }
@@ -68,12 +63,6 @@ export function bowTimingOf(action: BowAction): BowTiming {
       const { seconds, releasesAt, restsAt } = SUN_SHOT;
 
       return { seconds, cutAt: releasesAt, restsAt, shootsAt: restsAt };
-    }
-
-    case "quickShots": {
-      const { seconds, shootsAt } = QUICK_SHOTS;
-
-      return { seconds, cutAt: 0, restsAt: shootsAt, shootsAt };
     }
 
     case "iceVolley": {

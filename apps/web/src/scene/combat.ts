@@ -11,8 +11,6 @@ import {
 } from "@nelcota/game";
 import { Group } from "three";
 
-import { createArrowRain, type ShownRain } from "./arrows/arrow-rain";
-import { createFlyingArrowMaker, isWoodArrow, type ShownArrow } from "./arrows/flying-arrow";
 import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People, type ShownPerson } from "./characters/people";
 import type { Pose } from "./characters/pose";
@@ -24,8 +22,8 @@ import { createHeartMaker, type ShownHeart } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
 import { type Splash, splashesOf } from "./enemies/splashes";
 import type { ShownEnemy } from "./enemies/stance";
-import { createBlizzard } from "./ice/ground/blizzard";
-import { createIceArrowMaker, isIceArrow } from "./ice/ice-arrow";
+import { createBlizzard, type ShownRain } from "./ice/ground/blizzard";
+import { createIceArrowMaker, type ShownArrow } from "./ice/ice-arrow";
 import { IceEffects } from "./ice/ice-effects";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
 import { createReachView, type Standing } from "./skills/reach/reach-view";
@@ -80,16 +78,7 @@ interface Feeling {
 }
 
 const STARS = 4; // that may shine at the same time
-const DUSTY_MOVES = new Set([
-  "dodge",
-  "dash",
-  "whirlwind",
-  "skySword",
-  "leapShot",
-  "sunShot",
-  "quickShots",
-  "iceVolley",
-]);
+const DUSTY_MOVES = new Set(["dodge", "dash", "whirlwind", "skySword", "sunShot", "iceVolley"]);
 
 /** Seconds that the blade stays in what it hits. */
 const BITES: Partial<Record<StrikeKind, number>> = {
@@ -104,7 +93,6 @@ const BITES: Partial<Record<StrikeKind, number>> = {
 const QUIET_STRIKES: ReadonlySet<StrikeKind> = new Set([
   "whirlwind",
   "skySword",
-  "arrowRain",
   "volleyArrow",
   "iceRain",
   "frostNova",
@@ -113,7 +101,7 @@ const QUIET_STRIKES: ReadonlySet<StrikeKind> = new Set([
 /** The ones that the camera feels less, because they are the most common. */
 const LIGHT_SHAKE = 0.18;
 const SHAKE = 0.3;
-const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "arrow", "iceArrow"]);
+const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "iceArrow"]);
 
 /** What a blow that goes from one place to another leaves on its way. */
 interface Trail {
@@ -129,9 +117,6 @@ const TRAILS: Partial<Record<StrikeKind, Trail>> = {
   counter: { burst: BURSTS.petals, height: 1, shares: [0.35, 0.8] },
 };
 
-/** Also when a wall stops it. */
-const ARROW_SPARKS: readonly Splash[] = [{ burst: BURSTS.guardSparks, height: 1.4 }];
-
 /** What each blow raises where it arrives. The ones without a line raise nothing, or are of ice. */
 const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
   spin: [{ burst: BURSTS.spinDust, height: 0.12 }],
@@ -144,14 +129,6 @@ const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
     { burst: BURSTS.skyLight, height: 0.4 },
     { burst: BURSTS.manyPetals, height: 0.6 },
   ],
-  arrow: ARROW_SPARKS,
-  strongArrow: ARROW_SPARKS,
-  leapArrow: ARROW_SPARKS,
-  sunArrow: [
-    { burst: BURSTS.perfectSparks, height: 1.4 },
-    { burst: BURSTS.manyPetals, height: 0.9 },
-  ],
-  arrowRain: [{ burst: BURSTS.startDust, height: 0.15 }],
 };
 
 /** How strong the camera trembles when a blow arrives, even if it hits nobody. */
@@ -160,7 +137,6 @@ const LANDING_SHAKES: Partial<Record<StrikeKind, number>> = {
   counter: 0.45,
   finish: 0.8,
   skySword: 1,
-  sunArrow: 0.8,
   winterArrow: 0.8,
   iceRain: 0.5,
   frostNova: 0.45,
@@ -413,12 +389,8 @@ function createFightView(
   const winds = new Pool(object, createWindFunnel);
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
-  const arrows = new Pool(object, createFlyingArrowMaker());
-  const iceArrows = new Pool(object, createIceArrowMaker());
-  const rains = {
-    arrowRain: new Pool(object, createArrowRain),
-    iceRain: new Pool(object, createBlizzard),
-  };
+  const arrows = new Pool(object, createIceArrowMaker());
+  const rains = new Pool(object, createBlizzard);
   const hearts = new Pool(object, createHeartMaker());
 
   object.add(reactions.object, veil.object, reaches.object);
@@ -442,22 +414,12 @@ function createFightView(
       swords.show(fight.fallingSwords, (drawing, sword) => {
         drawing.show(sword);
       });
-      arrows.show(fight.arrows.filter(isWoodArrow), (drawing, arrow) => {
+      arrows.show(fight.arrows, (drawing, arrow) => {
         drawing.show(arrow);
       });
-      iceArrows.show(fight.arrows.filter(isIceArrow), (drawing, arrow) => {
-        drawing.show(arrow);
+      rains.show(fight.arrowRains, (drawing, rain) => {
+        drawing.show(rain);
       });
-
-      for (const [kind, pool] of Object.entries(rains)) {
-        pool.show(
-          fight.arrowRains.filter((rain) => rain.kind === kind),
-          (drawing, rain) => {
-            drawing.show(rain);
-          },
-        );
-      }
-
       hearts.show(fight.hearts, (drawing, heart) => {
         drawing.show(heart);
       });

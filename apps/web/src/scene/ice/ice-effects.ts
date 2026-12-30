@@ -1,7 +1,6 @@
 import type { GroundPoint, StrikeKind } from "@nelcota/game";
 import { Group } from "three";
 
-import type { ShownArrow } from "../arrows/flying-arrow";
 import { BURSTS } from "../effects/burst-kinds";
 import type { Burst } from "../effects/bursts";
 import type { Splash } from "../enemies/splashes";
@@ -9,6 +8,7 @@ import type { ShownEnemy } from "../enemies/stance";
 import { createFrostFlash } from "./frost-flash";
 import { createFrostNova } from "./ground/frost-nova";
 import { createIcePath } from "./ground/ice-path";
+import type { ShownArrow } from "./ice-arrow";
 
 const FLASHES = 8; // the volley hits many times in a moment
 const NOVAS = 4; // one for each person of a room

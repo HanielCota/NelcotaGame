@@ -2,7 +2,6 @@ import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
-import type { RainKind } from "./bow/arrow-rain";
 import type { ArrowKind } from "./bow/arrows";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
@@ -18,7 +17,7 @@ export type StrikeKind =
   | "whirlwind"
   | "skySword"
   | ArrowKind
-  | RainKind
+  | "iceRain"
   | "frostNova";
 
 /** A blade that reached its place in this step, with who was there. */

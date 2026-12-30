@@ -1,6 +1,6 @@
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
-import { shotTimingOf, WALKING_SHOT } from "../combat/bow/bow-skills";
+import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
@@ -58,7 +58,7 @@ function walkShooting(
     return { heading: player.heading, speed: 0 };
   }
 
-  const { releasesAt } = shotTimingOf(action.combo, action.isQuick);
+  const { releasesAt } = SHOTS[action.combo];
   const wanted = Math.hypot(command.walk.x, command.walk.z) * WALKING_SHOT.metersPerSecond;
 
   return {
@@ -101,7 +101,6 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "dash",
   "counter",
   "dodge",
-  "leapShot",
   "frostLeap",
 ]);
 
@@ -161,7 +160,6 @@ export function stepPlayer(player: Player, command: Command, foes: readonly Foe[
     action: nextAction(started.action),
     waits: countDown(started.waits),
     combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
-    quickSteps: Math.max(started.quickSteps - 1, 0),
     health: recoverHealth(started),
     safeSteps: Math.max(started.safeSteps - 1, 0),
     breathlessSteps: Math.max(started.breathlessSteps - 1, 0),

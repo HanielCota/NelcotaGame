@@ -1,4 +1,4 @@
-import { floorHeightAt, RAINS } from "@nelcota/game";
+import { floorHeightAt, type GroundPoint, ICE_RAIN } from "@nelcota/game";
 import { Matrix4, PlaneGeometry } from "three";
 import {
   atan,
@@ -16,7 +16,6 @@ import {
 } from "three/tsl";
 import { Group, InstancedMesh, Mesh, type Node, type UniformNode } from "three/webgpu";
 
-import type { RainDrawing } from "../../arrows/arrow-rain";
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { createGlowPaint, past, ring } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
@@ -26,7 +25,7 @@ import { drawSnowflake } from "../snowflake";
 import { createIceField } from "./ice-field";
 
 const FULL_TURN = Math.PI * 2;
-const { reach: REACH, fallsAt: FALLS_AT, seconds: LASTS } = RAINS.iceRain;
+const { reach: REACH, fallsAt: FALLS_AT, seconds: LASTS } = ICE_RAIN;
 
 const LANCES = 40;
 const LANCE_SIZE = 1.5;
@@ -49,6 +48,18 @@ const STREAK_FADE = 0.12;
 
 const RUNE_HEIGHT = 0.1;
 const OPEN_SECONDS = 0.3;
+
+/** A rain of the match, at the moment of the picture. */
+export interface ShownRain extends GroundPoint {
+  id: string;
+  /** Seconds since the arrows left the bow. */
+  seconds: number;
+}
+
+interface RainDrawing {
+  object: Group;
+  show: (rain: ShownRain) => void;
+}
 
 type Seconds = UniformNode<"float", number>;
 

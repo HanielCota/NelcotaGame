@@ -12,7 +12,7 @@ test("a page accepts the hearts that are near and what one of them gave", () => 
   const far: Heart = { id: "skill-2", x: here.x, z: here.z - 60, steps: 12 };
   const healed: MatchEvent = { kind: "healed", who: "ana", health: 12.5, ...here };
 
-  match.join("ana", "ranch", "hunter");
+  match.join("ana", "ranch", "iceArcher");
 
   const state = lookAround(
     {

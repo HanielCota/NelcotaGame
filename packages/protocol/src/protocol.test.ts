@@ -44,7 +44,7 @@ describe("the waiting room", () => {
   const ana = {
     id: "player-1",
     nickname: "Ana",
-    hero: "hunter",
+    hero: "iceArcher",
     isHost: true,
     isReady: false,
     isAway: false,
@@ -104,7 +104,7 @@ describe("what a page sends", () => {
   });
 
   test("is refused when it tells a name, which only the account does", () => {
-    const join = { kind: "join", room: null, ticket: null, place: "ranch", hero: "hunter" };
+    const join = { kind: "join", room: null, ticket: null, place: "ranch", hero: "iceArcher" };
 
     expect(readPageMessage(JSON.stringify(join))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ ...join, nickname: "Ana" }))).toBeNull();
@@ -115,9 +115,9 @@ describe("what a page sends", () => {
   test("is refused with a hero that does not exist", () => {
     const choose = (hero: unknown): string => JSON.stringify({ kind: "choose", hero });
 
-    expect(readPageMessage(choose("hunter"))).not.toBeNull();
     expect(readPageMessage(choose("iceArcher"))).not.toBeNull();
     expect(readPageMessage(choose("swordswoman"))).not.toBeNull();
+    expect(readPageMessage(choose("hunter"))).toBeNull(); // pages opened before he left the game
     expect(readPageMessage(choose("king"))).toBeNull();
     expect(readPageMessage(choose(null))).toBeNull();
     expect(
@@ -126,7 +126,7 @@ describe("what a page sends", () => {
   });
 
   test("is refused when the code of the room could not be one", () => {
-    const join = { kind: "join", ticket: null, place: "ranch", hero: "hunter" };
+    const join = { kind: "join", ticket: null, place: "ranch", hero: "iceArcher" };
 
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFGH" }))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG" }))).toBeNull();

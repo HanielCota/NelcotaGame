@@ -15,21 +15,15 @@ import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
 import { createToonPaint } from "../../drawing/paint/toon";
 
 const SHAFT_METERS = 0.78;
-const TIP_METERS = 0.12;
+const TIP_METERS = 0.18;
+const TIP_RADIUS = 0.063;
 const FEATHER_TURNS = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
-/** What the arrows of each bow are made of. The feathers go around the shaft in this order. */
-const STYLES = {
-  wood: { shaft: "#6a4638", tip: "#fcd494", feathers: ["#f4581c", "#ff8a3a", "#f4581c"], point: 1 },
-  ice: {
-    shaft: "#7c4630",
-    tip: "#8fdcff",
-    feathers: ["#dff6ff", "#f47a1c", "#8fdcff"],
-    point: 1.5,
-  },
-} as const;
+const SHAFT_COLOR = "#7c4630";
+const TIP_COLOR = "#8fdcff";
 
-export type ArrowStyle = keyof typeof STYLES;
+/** They go around the shaft in this order. */
+const FEATHER_COLORS = ["#dff6ff", "#f47a1c", "#8fdcff"];
 
 const HERE = [new Matrix4()];
 
@@ -46,8 +40,7 @@ function dye(shape: BufferGeometry, code: string): BufferGeometry {
 }
 
 /** An arrow that starts at the origin, where the string pushes it, and points to +Z. */
-export function createArrowShape(style: ArrowStyle): BufferGeometry {
-  const { shaft, tip, feathers, point } = STYLES[style];
+function createArrowShape(): BufferGeometry {
   const quarter = Math.PI / 2;
 
   return mergeGeometries([
@@ -55,15 +48,15 @@ export function createArrowShape(style: ArrowStyle): BufferGeometry {
       new CylinderGeometry(0.014, 0.014, SHAFT_METERS, 6)
         .rotateX(quarter)
         .translate(0, 0, SHAFT_METERS / 2),
-      shaft,
+      SHAFT_COLOR,
     ),
     dye(
-      new ConeGeometry(0.042 * point, TIP_METERS * point, 6)
+      new ConeGeometry(TIP_RADIUS, TIP_METERS, 6)
         .rotateX(quarter)
-        .translate(0, 0, SHAFT_METERS + (TIP_METERS * point) / 2),
-      tip,
+        .translate(0, 0, SHAFT_METERS + TIP_METERS / 2),
+      TIP_COLOR,
     ),
-    ...feathers.map((color, index) =>
+    ...FEATHER_COLORS.map((color, index) =>
       dye(
         new BoxGeometry(0.012, 0.075, 0.17)
           .translate(0, 0.045, 0.1)
@@ -74,9 +67,9 @@ export function createArrowShape(style: ArrowStyle): BufferGeometry {
   ]);
 }
 
-/** Prepares the shape and the paint once, for every arrow of one style. */
-export function createArrowMaker(style: ArrowStyle): () => Group {
-  const geometry = createArrowShape(style);
+/** Prepares the shape and the paint once, for every arrow. */
+export function createArrowMaker(): () => Group {
+  const geometry = createArrowShape();
   const material = createToonPaint({ vertexColors: true });
 
   return () =>

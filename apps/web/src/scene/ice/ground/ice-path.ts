@@ -1,8 +1,8 @@
 import { ARROWS, floorHeightAt, type GroundPoint, smoothstep } from "@nelcota/game";
 import { type BufferGeometry, Group, MathUtils, type Object3D } from "three";
 
-import type { ShownArrow } from "../../arrows/flying-arrow";
 import { createCrystals } from "../crystal";
+import type { ShownArrow } from "../ice-arrow";
 import { createHardIce } from "../ice-paint";
 
 const TUFTS = 40; // two arrows of the winter at the same time
