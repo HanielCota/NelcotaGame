@@ -5,6 +5,7 @@ import {
   type GroundPoint,
   type Match,
   type MatchEvent,
+  metersBetween,
   type Player,
 } from "@nelcota/game";
 import type { Friend, MatchState, SeenEnemy } from "@nelcota/protocol";
@@ -28,7 +29,7 @@ function round(value: number): number {
 }
 
 function isNear(one: GroundPoint, other: GroundPoint): boolean {
-  return Math.hypot(one.x - other.x, one.z - other.z) <= SIGHT_METERS;
+  return metersBetween(one, other) <= SIGHT_METERS;
 }
 
 function isSeen(event: MatchEvent, me: string, eyes: GroundPoint): boolean {

@@ -1,4 +1,4 @@
-import { type GroundPoint, type PlaceName, PLACES } from "@nelcota/game";
+import { type GroundPoint, metersBetween, type PlaceName, PLACES } from "@nelcota/game";
 
 const NAMES: Record<PlaceName, string> = {
   ranch: "Rancho",
@@ -27,12 +27,12 @@ export const PLACE_SPOTS: readonly { readonly name: string; readonly spot: Groun
 ];
 
 /** What the player calls the place where somebody is. */
-export function nameOfPlaceAt({ x, z }: GroundPoint): string {
+export function nameOfPlaceAt(point: GroundPoint): string {
   let here = OPEN_FIELD;
   let nearest = PLACE_METERS;
 
   for (const { name, spot } of PLACE_SPOTS) {
-    const meters = Math.hypot(spot.x - x, spot.z - z);
+    const meters = metersBetween(point, spot);
 
     if (meters < nearest) {
       here = name;

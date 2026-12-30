@@ -23,3 +23,8 @@ export function approach(perSecond: number, seconds: number): number {
 export function turnBetween(from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
+
+/** From one heading to another, by the shortest turn: 0 gives the first and 1 gives the second. */
+export function turnTowards(from: number, to: number, share: number): number {
+  return from + turnBetween(from, to) * share;
+}

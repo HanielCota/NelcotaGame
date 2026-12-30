@@ -42,6 +42,10 @@ export function headingTo(from: GroundPoint, to: GroundPoint): number {
   return Math.atan2(to.x - from.x, to.z - from.z);
 }
 
+export function metersBetween(one: GroundPoint, other: GroundPoint): number {
+  return Math.hypot(one.x - other.x, one.z - other.z);
+}
+
 /** 0 in the middle of the area, 1 on its edge and more outside. */
 export function reachIn(area: GroundArea, x: number, z: number): number {
   const acrossX = (x - area.x) / area.radiusX;

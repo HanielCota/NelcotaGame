@@ -4,6 +4,7 @@ import {
   floorHeightAt,
   type GroundPoint,
   landingsOf,
+  metersBetween,
   PARRY,
   warningSeconds,
 } from "@nelcota/game";
@@ -83,8 +84,7 @@ export async function createEnemies(): Promise<Enemies> {
     object,
     show(enemies, player, seconds) {
       const seen = enemies.filter(
-        ({ x, z, action }) =>
-          action.kind !== "gone" && Math.hypot(x - player.x, z - player.z) < SEEN_METERS,
+        (enemy) => enemy.action.kind !== "gone" && metersBetween(player, enemy) < SEEN_METERS,
       );
 
       time += seconds;

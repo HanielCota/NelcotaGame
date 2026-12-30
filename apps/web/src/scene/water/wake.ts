@@ -1,4 +1,4 @@
-import { floorHeightAt, type GroundPoint } from "@nelcota/game";
+import { floorHeightAt, type GroundPoint, metersBetween } from "@nelcota/game";
 import { Group, SphereGeometry, Vector3, Vector4 } from "three";
 import {
   cos,
@@ -136,7 +136,7 @@ export function createWake(): Wake {
     object,
     show({ x, z }, seconds) {
       const walker = { x, z };
-      const walked = before === null ? 0 : Math.hypot(x - before.x, z - before.z);
+      const walked = before === null ? 0 : metersBetween(before, walker);
       const meters = walked > FARTHEST_STEP_METERS ? 0 : walked;
       const isInWater = floorHeightAt(walker) < WATER_LEVEL_METERS;
       const isRushing = meters > RUSH_METERS_PER_SECOND * seconds;

@@ -1,4 +1,4 @@
-import { type GroundPoint, PLACES, STONE_CIRCLE } from "@nelcota/game";
+import { type GroundPoint, metersBetween, PLACES, STONE_CIRCLE } from "@nelcota/game";
 import { MathUtils, PerspectiveCamera, Quaternion, Vector3 } from "three";
 
 /** From who walks to the camera: high and a little to the south. */
@@ -78,7 +78,7 @@ export class GameCamera {
 
   /** Follows somebody, and jumps with who went to another place of the map in a moment. */
   goWith(place: GroundPoint): void {
-    const meters = Math.hypot(place.x - this.target.x, place.z - this.target.z);
+    const meters = metersBetween(this.target, place);
 
     if (meters > TRIP_METERS || this.portrait !== null) {
       this.jumpTo(place);
@@ -167,8 +167,7 @@ export class GameCamera {
   }
 
   private wantedDistance(): number {
-    const { x, z } = this.target;
-    const fromCircle = Math.hypot(x - STONE_CIRCLE.x, z - STONE_CIRCLE.z);
+    const fromCircle = metersBetween(STONE_CIRCLE, this.target);
     const inCircle = 1 - MathUtils.smoothstep(fromCircle, 8, 16);
     const extra = this.lens.aspect < UPRIGHT_ASPECT ? EXTRA_METERS_UPRIGHT : 0;
 

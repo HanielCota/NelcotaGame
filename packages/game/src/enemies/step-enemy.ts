@@ -1,6 +1,6 @@
 import { pushFromFoes } from "../combat/foe";
-import { approach, clamp, lerp, turnBetween } from "../geometry/blend";
-import { type GroundPoint, headingTo, pointAhead } from "../geometry/shapes";
+import { approach, clamp, lerp, turnTowards } from "../geometry/blend";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
 import {
@@ -79,14 +79,6 @@ const NO_BLASTS: readonly Blast[] = [];
 
 type ActionOf<Kind extends EnemyAction["kind"]> = Extract<EnemyAction, { kind: Kind }>;
 
-function metersBetween(one: GroundPoint, other: GroundPoint): number {
-  return Math.hypot(one.x - other.x, one.z - other.z);
-}
-
-function turnTo(from: number, to: number, perSecond: number): number {
-  return from + turnBetween(from, to) * approach(perSecond, STEP_SECONDS);
-}
-
 function start(enemy: Enemy, action: EnemyAction): Enemy {
   return { ...enemy, action };
 }
@@ -125,7 +117,11 @@ function walkTo(enemy: Enemy, target: GroundPoint, speed: number): Enemy {
   const meters = Math.min(speed * STEP_SECONDS, metersBetween(enemy, target));
   const ahead = moveEnemy(enemy, { x: Math.sin(heading) * meters, z: Math.cos(heading) * meters });
 
-  return { ...enemy, ...ahead, heading: turnTo(enemy.heading, heading, TURN_PER_SECOND) };
+  return {
+    ...enemy,
+    ...ahead,
+    heading: turnTowards(enemy.heading, heading, approach(TURN_PER_SECOND, STEP_SECONDS)),
+  };
 }
 
 function fallSeconds({ height }: Perch): number {
@@ -244,7 +240,11 @@ function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
   const heading =
     metersBetween(enemy, target) < SHORTEST_AIM
       ? enemy.heading
-      : turnTo(enemy.heading, headingTo(enemy, target), AIM_PER_SECOND);
+      : turnTowards(
+          enemy.heading,
+          headingTo(enemy, target),
+          approach(AIM_PER_SECOND, STEP_SECONDS),
+        );
 
   if (steps < stepsIn(warningSeconds(enemy))) {
     return { ...enemy, heading };

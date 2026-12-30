@@ -1,4 +1,4 @@
-import { type AimedSkill, headingTo, type SkillReach } from "@nelcota/game";
+import { type AimedSkill, headingTo, metersBetween, type SkillReach } from "@nelcota/game";
 import { Color, Mesh, type Object3D } from "three";
 import { uniform } from "three/tsl";
 
@@ -61,7 +61,7 @@ export function createReachArea(): ReachArea {
     object,
     show({ skill, shape, isReady, from, to, halfWidth: reached, core }, open, seconds) {
       const halfWidth = reached * DRAWN_WIDTHS[shape];
-      const length = Math.hypot(to.x - from.x, to.z - from.z);
+      const length = metersBetween(from, to);
       const heading = length === 0 ? 0 : headingTo(from, to);
       const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
       const edge = halfWidth + SHADE_METERS;

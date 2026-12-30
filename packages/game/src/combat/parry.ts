@@ -1,4 +1,4 @@
-import { headingTo, pointAhead } from "../geometry/shapes";
+import { headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import type { Player } from "../players/player";
 import { stepsIn } from "../time";
 import { isPast } from "./action";
@@ -28,7 +28,7 @@ export function deflect(player: Player, foe: Foe): Player | null {
       steps: 0,
       from: { x, z },
       foe: foe.id,
-      meters: Math.hypot(stop.x - x, stop.z - z),
+      meters: metersBetween(player, stop),
       isPerfect,
     },
     waits: { ...player.waits, parry: stepsIn(PARRY.waitAfterBlow) },

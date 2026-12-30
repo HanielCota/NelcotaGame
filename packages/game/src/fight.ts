@@ -25,7 +25,7 @@ import { findBoss, MINI_BOSSES } from "./enemies/bosses";
 import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
 import { createChance } from "./geometry/chance";
-import { distanceToArea, type GroundPoint } from "./geometry/shapes";
+import { distanceToArea, type GroundPoint, metersBetween } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import { nextPhase, type Phase, PHASE_REST_SECONDS } from "./phase";
@@ -468,12 +468,12 @@ export class Fight implements Surroundings {
     }
   }
 
-  private takeBlast({ foe, x, z, radius, damage }: Extract<EnemyDeed, { kind: "blast" }>): void {
-    const enemy = this.horde.find(foe);
+  private takeBlast(blast: Extract<EnemyDeed, { kind: "blast" }>): void {
+    const enemy = this.horde.find(blast.foe);
 
     for (const [id, player] of this.players) {
-      if (enemy !== undefined && Math.hypot(player.x - x, player.z - z) <= radius) {
-        this.takeBlow(id, enemy, damage);
+      if (enemy !== undefined && metersBetween(blast, player) <= blast.radius) {
+        this.takeBlow(id, enemy, blast.damage);
       }
     }
   }

@@ -4,6 +4,7 @@ import {
   distanceToDeck,
   type GroundPoint,
   LAGOON,
+  metersBetween,
   PIER,
   type Placement,
   scatter,
@@ -82,9 +83,7 @@ export function placeLilyPads(): LilyPad[] {
   for (const spot of spots.toSorted((one, other) => other.size - one.size)) {
     const { x, z, turn } = spot;
     const radius = radiusOf(spot);
-    const isFree = pads.every(
-      (pad) => Math.hypot(pad.x - x, pad.z - z) > pad.radius + radius + GAP_METERS,
-    );
+    const isFree = pads.every((pad) => metersBetween(spot, pad) > pad.radius + radius + GAP_METERS);
 
     if (isFree) {
       pads.push({ x, z, turn, radius, flower: flowerOf(spot, radius) });

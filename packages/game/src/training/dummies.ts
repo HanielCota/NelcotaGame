@@ -1,5 +1,5 @@
 import type { Foe } from "../combat/foe";
-import type { GroundPoint } from "../geometry/shapes";
+import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { DUMMY_SPOTS } from "../map/training-yard";
 import { stepsIn } from "../time";
 
@@ -39,9 +39,7 @@ export function stepDummy(dummy: Dummy, bodies: readonly GroundPoint[]): Dummy {
     return dummy;
   }
 
-  const isNoticing = bodies.some(
-    ({ x, z }) => Math.hypot(x - dummy.x, z - dummy.z) < DUMMY_STRIKE.notices,
-  );
+  const isNoticing = bodies.some((body) => metersBetween(dummy, body) < DUMMY_STRIKE.notices);
 
   if (dummy.strikeSteps === 0 && !isNoticing) {
     return dummy;
@@ -51,11 +49,11 @@ export function stepDummy(dummy: Dummy, bodies: readonly GroundPoint[]): Dummy {
 }
 
 /** Until the arm of the dummy hits who stands there. Infinity when it is not going to. */
-export function stepsUntilStrike({ x, z, strikeSteps }: Dummy, body: GroundPoint): number {
-  const steps = stepsIn(DUMMY_STRIKE.landsAt) - strikeSteps;
-  const isComing = strikeSteps > 0 && steps >= 0;
+export function stepsUntilStrike(dummy: Dummy, body: GroundPoint): number {
+  const steps = stepsIn(DUMMY_STRIKE.landsAt) - dummy.strikeSteps;
+  const isComing = dummy.strikeSteps > 0 && steps >= 0;
 
-  return isComing && Math.hypot(body.x - x, body.z - z) <= DUMMY_STRIKE.reach ? steps : Infinity;
+  return isComing && metersBetween(dummy, body) <= DUMMY_STRIKE.reach ? steps : Infinity;
 }
 
 /** If the arm of the dummy hits somebody who stands there in this step. */

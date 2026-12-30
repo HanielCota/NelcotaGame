@@ -1,6 +1,6 @@
 import type { Foe } from "../combat/foe";
 import { clamp } from "../geometry/blend";
-import { type GroundPoint, pointAhead } from "../geometry/shapes";
+import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import type { Phase } from "../phase";
 import { STEP_SECONDS, stepsIn } from "../time";
 
@@ -311,7 +311,7 @@ export function stepsUntilBlast(enemy: Enemy, body: GroundPoint): number {
 
   const { flightSeconds, blastRadius } = ENEMIES[kind];
   const isInside = landingsOf(kind, action.target).some(
-    ({ x, z }) => Math.hypot(body.x - x, body.z - z) <= blastRadius,
+    (landing) => metersBetween(landing, body) <= blastRadius,
   );
   const warning = action.kind === "windup" ? stepsIn(warningSeconds(enemy)) : 0;
 

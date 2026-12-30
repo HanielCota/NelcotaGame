@@ -1,5 +1,5 @@
 import { clamp } from "../geometry/blend";
-import type { GroundPoint, Placement } from "../geometry/shapes";
+import { type GroundPoint, metersBetween, type Placement } from "../geometry/shapes";
 import { FENCE_POSTS, type LandmarkKind, LANDMARKS } from "../map/landmarks";
 import { WALK_RADIUS } from "../map/places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, YELLOW_IPES } from "../map/plants";
@@ -102,7 +102,7 @@ function standSolid(place: Placement, footprint: Footprint, isLow = false): Soli
 
 /** The rails between two posts of a fence. */
 function railOf(start: GroundPoint, end: GroundPoint): Solid {
-  const along = Math.hypot(end.x - start.x, end.z - start.z);
+  const along = metersBetween(start, end);
 
   return standSolid(
     {

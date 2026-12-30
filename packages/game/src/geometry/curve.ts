@@ -1,4 +1,4 @@
-import type { GroundPoint } from "./shapes";
+import { type GroundPoint, metersBetween } from "./shapes";
 
 const PIECES_TO_MEASURE = 200;
 
@@ -39,7 +39,7 @@ function pointOnCurve(points: readonly GroundPoint[], share: number): GroundPoin
 }
 
 /** Points of a smooth curve through the given ones, with about the same space between them. */
-export function spacedPoints(points: readonly GroundPoint[], metersBetween: number): GroundPoint[] {
+export function spacedPoints(points: readonly GroundPoint[], gapMeters: number): GroundPoint[] {
   const pieces = Array.from({ length: PIECES_TO_MEASURE + 1 }, (_, piece) =>
     pointOnCurve(points, piece / PIECES_TO_MEASURE),
   );
@@ -49,11 +49,11 @@ export function spacedPoints(points: readonly GroundPoint[], metersBetween: numb
   pieces.slice(1).forEach((end, index) => {
     const start = pieces[index] ?? end;
 
-    length += Math.hypot(end.x - start.x, end.z - start.z);
+    length += metersBetween(start, end);
     lengths.push(length);
   });
 
-  const count = Math.max(Math.ceil(length / metersBetween), 1); // a curve may go nowhere
+  const count = Math.max(Math.ceil(length / gapMeters), 1); // a curve may go nowhere
 
   return Array.from({ length: count + 1 }, (_, index) => {
     const meters = (index / count) * length;

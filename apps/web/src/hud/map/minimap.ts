@@ -1,4 +1,4 @@
-import type { GroundPoint } from "@nelcota/game";
+import { type GroundPoint, metersBetween } from "@nelcota/game";
 
 import { createMapMarks } from "./map-marks";
 import { FOREST, openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
@@ -42,11 +42,11 @@ export function createMinimap(
   const marks = createMapMarks(brush, side / 100);
 
   /** Where something is on the map, or the way to it when it is outside. */
-  function placeOf(point: GroundPoint, { x, z }: GroundPoint): [x: number, y: number] {
-    const meters = Math.hypot(point.x - x, point.z - z);
+  function placeOf(point: GroundPoint, player: GroundPoint): [x: number, y: number] {
+    const meters = metersBetween(player, point);
     const near = scale * Math.min(1, BORDER_RADIUS / Math.max(meters, 0.01));
 
-    return [middle + (point.x - x) * near, middle + (point.z - z) * near];
+    return [middle + (point.x - player.x) * near, middle + (point.z - player.z) * near];
   }
 
   return (player, foes, friends, goal) => {
@@ -58,11 +58,15 @@ export function createMinimap(
     brush.drawImage(picture, left, top, span, span, 0, 0, side, side);
     brush.fillStyle = FOE_COLOR;
 
-    for (const { x, z, radius } of foes) {
-      if (Math.hypot(x - player.x, z - player.z) < VIEW_RADIUS) {
-        const dot = Math.max(radius * DOT_PER_METER, SMALLEST_DOT);
+    for (const foe of foes) {
+      if (metersBetween(player, foe) < VIEW_RADIUS) {
+        const dot = Math.max(foe.radius * DOT_PER_METER, SMALLEST_DOT);
 
-        marks.drawDot(middle + (x - player.x) * scale, middle + (z - player.z) * scale, dot);
+        marks.drawDot(
+          middle + (foe.x - player.x) * scale,
+          middle + (foe.z - player.z) * scale,
+          dot,
+        );
       }
     }
 

@@ -1,4 +1,4 @@
-import { type GroundPoint, pointAhead } from "../geometry/shapes";
+import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import { type PlaceName, PLACES } from "../map/places";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
@@ -14,7 +14,7 @@ const APART_METERS = 1.1;
 const HEADINGS = [2, 6, 0, 4, 1, 3, 5, 7].map((eighth) => (eighth * Math.PI) / 4);
 
 function isFree(spot: GroundPoint, others: readonly GroundPoint[]): boolean {
-  return others.every(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) >= APART_METERS);
+  return others.every((other) => metersBetween(spot, other) >= APART_METERS);
 }
 
 /** Where somebody appears in a place of the map: beside who is already there, and not inside them. */

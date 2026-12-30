@@ -1,5 +1,5 @@
 import { turnBetween } from "../geometry/blend";
-import { type GroundPoint, headingTo, pointAhead } from "../geometry/shapes";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
 
@@ -29,7 +29,7 @@ function isOpen(from: Walker, heading: number, metersLeft: number): boolean {
 /** Where to walk now to reach a place: straight, or around the thing that stands in the way. */
 export function headingAround(from: Walker, target: GroundPoint): number {
   const straight = headingTo(from, target);
-  const metersLeft = Math.hypot(target.x - from.x, target.z - from.z);
+  const metersLeft = metersBetween(from, target);
   const facing = turnBetween(straight, from.heading);
   let best = 0;
   let leastEffort = Infinity;
