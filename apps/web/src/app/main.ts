@@ -161,7 +161,7 @@ function createPlay(
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
-    hud.show(shown, locked);
+    hud.show(shown, locked, seconds);
     showTexts(events, player, hasNumbers);
   };
 }

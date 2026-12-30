@@ -33,6 +33,12 @@ A blow lands when its mark on the ground is full, on who is inside it on their o
 
 A roll is only a fast step. It takes somebody out of a mark, and protects from nothing on the way. After a blow, nothing else hurts for 0.35 seconds.
 
+## The combo counter
+
+From the second hit in a row on, a counter at the left of the screen shows how many there were, and a bar shows how much is left of the 3 seconds for the next one. Each foe that a blow reaches counts one, dummies too. The combo ends when the bar is empty or when the person takes a blow; a blow that the guard stops does not end it.
+
+The number goes from gray to green at 5 hits, blue at 15, purple at 30 and orange at 50. Each person sees only their own combo, and it changes neither the damage nor the coins. The page counts it from the hits that the server tells.
+
 ## The bodies of the bosses
 
 No boss is a cashew that grew. The Caju de Pedra is a stone giant with moss on its shoulders, 3 meters tall. The Caju do Brejo is a fat frog of mud under a leaf. The Caju Dourado is a gunman with a hat and a red scarf. The Rainha Maturi floats in a dress of leaves, and the Cajuzão is an old tree of 4.8 meters with a beard, antlers in flower and a red cape. In the second phase they burn and get horns, and in the third they are cold and get crystals.
