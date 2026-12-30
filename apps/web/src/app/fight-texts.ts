@@ -15,7 +15,7 @@ type Teller = GroundPoint & { readonly hero: HeroKind };
 
 /** The page tells only what is about its own person, who may not want the numbers. */
 function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
-  const isNumber = ["hit", "hurt", "healed"].includes(event.kind);
+  const isNumber = ["hit", "hurt", "healed", "drank"].includes(event.kind);
 
   // Everybody of the match receives the coins, whoever gave the last blow.
   if (event.kind === "defeated") {
@@ -37,6 +37,16 @@ export function createFightTexts(
     return placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z });
   }
 
+  function tellHealth(event: MatchEvent, here: GroundPoint): void {
+    if (event.kind === "hurt") {
+      texts.add(`−${Math.round(event.damage)}`, "wound", () => overHead(event));
+    }
+
+    if (event.kind === "healed" || event.kind === "drank") {
+      texts.add(`+${Math.ceil(event.health)}`, "cure", () => overHead(here));
+    }
+  }
+
   return (events, player, hasNumbers) => {
     const here = { x: player.x, z: player.z };
 
@@ -51,13 +61,7 @@ export function createFightTexts(
         texts.add(`+${event.coins}`, "coin", () => overHead(event));
       }
 
-      if (event.kind === "hurt") {
-        texts.add(`−${Math.round(event.damage)}`, "wound", () => overHead(event));
-      }
-
-      if (event.kind === "healed") {
-        texts.add(`+${Math.ceil(event.health)}`, "cure", () => overHead(here));
-      }
+      tellHealth(event, here);
 
       if (event.kind === "deflected") {
         texts.add(event.isPerfect ? PERFECT : DEFLECTED, "praise", () => overHead(here));

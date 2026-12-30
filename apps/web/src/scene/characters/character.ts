@@ -2,11 +2,13 @@ import {
   approach,
   floorHeightAt,
   type HeroKind,
+  type OutfitName,
   RUN_METERS_PER_SECOND,
   turnBetween,
 } from "@nelcota/game";
 import { type AnimationClip, type Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 
+import { createClothes } from "./clothes";
 import { Face } from "./face";
 import { Gait } from "./motion/gait";
 import { HERO_MOVES } from "./motion/moves";
@@ -47,6 +49,8 @@ export interface Weapons {
 export interface Character {
   object: Group;
   swords: HeldSword[];
+  /** Null for the clothes that the hero always had. */
+  wear: (outfit: OutfitName | null) => void;
   show: (pose: Pose, seconds: number) => void;
   /** The body stops for a moment, as if the blade met something hard. */
   bite: (seconds: number) => void;
@@ -123,8 +127,10 @@ export function createCharacter({ hero, object, animations, weapons }: Character
 
   const face = new Face();
 
-  for (const skin of skins) {
-    paintSkin(skin, face);
+  const [usual] = skins.map((skin) => paintSkin(skin, face)).filter((picture) => picture !== null);
+
+  if (usual === undefined) {
+    throw new Error(`The body of the hero "${hero}" has no picture.`);
   }
 
   object.scale.setScalar(SCALE);
@@ -139,6 +145,9 @@ export function createCharacter({ hero, object, animations, weapons }: Character
   return {
     object,
     swords: weapons.swords,
+    wear: createClothes(usual, (picture) => {
+      face.repaint(picture);
+    }),
     show(pose, seconds) {
       const climb = floorHeightAt(pose) - object.position.y;
       const late = bite.move(seconds);

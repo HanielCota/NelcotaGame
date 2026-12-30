@@ -11,6 +11,7 @@ const ACTION_BUTTONS = [
   [3, "whirlwind"], // the top one
   [1, "dash"], // the right one
   [5, "parry"], // over the right trigger
+  [4, "drink"], // over the left trigger
   [7, "skySword"], // the right trigger
 ] as const satisfies [number, Want][];
 const CROSS = { up: 12, down: 13, left: 14, right: 15 };

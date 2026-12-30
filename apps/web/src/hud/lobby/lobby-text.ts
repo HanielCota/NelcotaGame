@@ -1,4 +1,4 @@
-import type { HeroKind } from "@nelcota/game";
+import type { HeroKind, OutfitName } from "@nelcota/game";
 
 import type { Named } from "../friends/friend-names";
 import { RETURNING } from "../friends/friends-panel";
@@ -6,6 +6,7 @@ import { RETURNING } from "../friends/friends-panel";
 /** Somebody who waits for the match in the room. */
 export interface Waiter extends Named {
   readonly hero: HeroKind;
+  readonly outfit: OutfitName | null;
   readonly isHost: boolean;
   readonly isReady: boolean;
   readonly isAway: boolean;

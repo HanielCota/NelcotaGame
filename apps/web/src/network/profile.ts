@@ -3,6 +3,8 @@ import {
   type Profile,
   PROFILE_PATH,
   readProfile,
+  SHOP_PATH,
+  type ShopOrder,
   type UpgradeOrder,
   UPGRADES_PATH,
 } from "@nelcota/protocol";
@@ -16,6 +18,8 @@ export interface ProfileLine {
   save: (change: PreferenceChange) => Promise<boolean>;
   /** How everything is after it. Null when it was refused, or when the answer did not arrive. */
   improve: (order: UpgradeOrder) => Promise<Profile | null>;
+  /** The same, for the shop. */
+  order: (order: ShopOrder) => Promise<Profile | null>;
 }
 
 /** What the server of this address keeps about who is signed in, which it knows by the cookie of the session. */
@@ -47,6 +51,8 @@ export function connectToProfile(server: string): ProfileLine {
     read: async () => await askProfile(PROFILE_PATH, {}),
     improve: async (order) =>
       await askProfile(UPGRADES_PATH, { method: "POST", body: JSON.stringify(order) }),
+    order: async (order) =>
+      await askProfile(SHOP_PATH, { method: "POST", body: JSON.stringify(order) }),
     // The page may close right after a choice, and the request goes on without it.
     save: async (change) =>
       (await ask(PROFILE_PATH, {

@@ -1,8 +1,8 @@
 import { findPart } from "../page";
 
-export type LobbyPage = "home" | "ways" | "room" | "heroes" | "upgrades";
+export type LobbyPage = "home" | "ways" | "room" | "heroes" | "upgrades" | "shop";
 
-const PAGES: readonly LobbyPage[] = ["home", "ways", "room", "heroes", "upgrades"];
+const PAGES: readonly LobbyPage[] = ["home", "ways", "room", "heroes", "upgrades", "shop"];
 
 /** The button of the bar that is lit in each page. Who is in a room plays there, and not alone. */
 const TABS: Readonly<Record<LobbyPage, string>> = {
@@ -11,6 +11,7 @@ const TABS: Readonly<Record<LobbyPage, string>> = {
   room: "to-play",
   heroes: "to-heroes",
   upgrades: "to-upgrades",
+  shop: "to-shop",
 };
 
 export interface LobbyPages {

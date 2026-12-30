@@ -27,6 +27,16 @@ test("a gamepad without a stick still walks with its cross", () => {
   expect(listenToGamepad(new Presses(), () => {})()).toEqual({ right: -1, down: 0 });
 });
 
+test("the button over the left trigger opens a drink", () => {
+  const buttons = Array.from({ length: 16 }, (_, place) => ({ pressed: place === 4 }));
+  const presses = new Presses();
+
+  answerGamepads(() => [{ mapping: "standard", axes: [], buttons }]);
+  listenToGamepad(presses, () => {})();
+
+  expect(presses.take()).toEqual(["drink"]);
+});
+
 test.each([
   ["has no gamepads", undefined],
   [

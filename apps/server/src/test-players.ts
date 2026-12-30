@@ -2,6 +2,7 @@ import { NO_LEVELS } from "@nelcota/game";
 
 import type { Players } from "./accounts/account-players";
 import type { Friendships } from "./contacts/friendships";
+import type { Shop } from "./profiles/shop";
 import type { Upgrades } from "./profiles/upgrades";
 import type { Wallets } from "./profiles/wallets";
 
@@ -39,4 +40,11 @@ export const NO_UPGRADES: Upgrades = {
   read: () => ({ swordswoman: NO_LEVELS, iceArcher: NO_LEVELS }),
   readHero: () => NO_LEVELS,
   buy: () => "tooExpensive",
+};
+
+/** For the tests where nobody has coins to buy anything. */
+export const NO_SHOP: Shop = {
+  read: () => ({ drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } }),
+  serve: () => "tooExpensive",
+  drink: () => 0,
 };

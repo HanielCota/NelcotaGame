@@ -32,7 +32,7 @@
 }
 
 /* All of a page, under the bar. */
-:is(#home, #ways, #room, #heroes, #upgrades) {
+:is(#home, #ways, #room, #heroes, #upgrades, #shop) {
   position: absolute;
   inset: var(--bar) 0 0;
   overflow: hidden;
@@ -121,8 +121,8 @@
   display: none;
 }
 
-/* The forge has its own next step. */
-#lobby[data-page="upgrades"] #lobby-actions {
+/* The forge and the stall have their own next step. */
+#lobby:is([data-page="upgrades"], [data-page="shop"]) #lobby-actions {
   display: none;
 }
 

@@ -9,6 +9,7 @@ import type {
   Heart,
   HeroKind,
   MatchEvent,
+  OutfitName,
   Phase,
   Player,
   Tally,
@@ -22,7 +23,7 @@ import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
-import { amount, coins, id, levels, listOf, place, steps, total } from "./values";
+import { amount, coins, drinks, id, levels, listOf, outfit, place, steps, total } from "./values";
 
 /** Small groups play together. */
 export const MAX_PLAYERS = 4;
@@ -39,6 +40,7 @@ export interface Person {
   readonly id: string;
   readonly nickname: string;
   readonly hero: HeroKind;
+  readonly outfit: OutfitName | null;
   /** Starts the match. It is who entered first among the ones who are connected. */
   readonly isHost: boolean;
   readonly isReady: boolean;
@@ -57,7 +59,7 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<
   Player,
-  "hero" | "x" | "z" | "heading" | "speed" | "action" | "health"
+  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -99,16 +101,25 @@ export interface Result extends Tally {
   readonly id: string;
   readonly nickname: string;
   readonly hero: HeroKind;
+  readonly outfit: OutfitName | null;
 }
 
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
+  outfit,
+  drinks,
   ...place,
   heading: amount,
   speed: amount,
   action,
-  waits: v.strictObject({ dodge: steps, whirlwind: steps, dash: steps, parry: steps }),
+  waits: v.strictObject({
+    dodge: steps,
+    whirlwind: steps,
+    dash: steps,
+    parry: steps,
+    drink: steps,
+  }),
   power: amount,
   combo: v.strictObject({ next: v.picklist([0, 1, 2]), steps }),
   health: amount,
@@ -120,6 +131,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   id,
   nickname,
   hero,
+  outfit,
   ...place,
   heading: amount,
   speed: amount,
@@ -196,6 +208,7 @@ const person: v.GenericSchema<unknown, Person> = v.strictObject({
   id,
   nickname,
   hero,
+  outfit,
   isHost: v.boolean(),
   isReady: v.boolean(),
   isAway: v.boolean(),
@@ -210,6 +223,7 @@ const result: v.GenericSchema<unknown, Result> = v.strictObject({
   id,
   nickname,
   hero,
+  outfit,
   damage: total,
   defeats: total,
   falls: total,

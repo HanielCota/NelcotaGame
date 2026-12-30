@@ -1,4 +1,4 @@
-import { type HeroKind, TOP_LEVEL, type UpgradedMove } from "@nelcota/game";
+import { CAJUINA, type HeroKind, TOP_LEVEL, type UpgradedMove } from "@nelcota/game";
 import { MAX_COINS } from "@nelcota/protocol";
 import { sql } from "drizzle-orm";
 import { check, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -49,5 +49,31 @@ export const upgrade = sqliteTable(
   ({ userId, hero, move, level }) => [
     primaryKey({ columns: [userId, hero, move] }),
     check("upgrade_level", sql`${level} between 1 and ${sql.raw(String(TOP_LEVEL))}`),
+  ],
+);
+
+/** The clothes that somebody bought. */
+export const outfit = sqliteTable(
+  "outfit",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Clothes come and go with the game, so who reads it checks if these ones still exist. */
+    name: text("name").notNull(),
+    isWorn: integer("is_worn", { mode: "boolean" }).notNull(),
+  },
+  ({ userId, name }) => [primaryKey({ columns: [userId, name] })],
+);
+
+/** What is used up during the matches. */
+export const bag = sqliteTable(
+  "bag",
+  {
+    userId: owner(),
+    drinks: integer("drinks").notNull(),
+  },
+  ({ drinks }) => [
+    check("bag_drinks", sql`${drinks} between 0 and ${sql.raw(String(CAJUINA.most))}`),
   ],
 );

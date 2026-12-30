@@ -1,5 +1,7 @@
 import { type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
 
+import { findPart } from "./page";
+
 /** The button calls the eye once, when its skill is ready again. */
 const HOP = [{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }];
 const HOP_MS = 380;
@@ -18,9 +20,10 @@ export interface SkillButtons {
   dash: HTMLElement;
   parry: HTMLElement;
   skySword: HTMLElement;
+  drink: HTMLElement;
 }
 
-type Readiness = Pick<Player, "waits" | "power">;
+type Readiness = Pick<Player, "waits" | "power" | "drinks">;
 
 interface SkillState {
   /** How much of the skill is ready, from 0 to 1. */
@@ -101,6 +104,24 @@ function readPower(power: number): SkillState {
   return { share, text: share >= 1 ? "" : `${Math.floor(share * 100)}%`, isNews: true };
 }
 
+/** The drinks of the bag. Without any there is no button. */
+function createDrinkButton(button: HTMLElement): (steps: number, drinks: number) => void {
+  const face = new SkillButton(button);
+  const read = readWait();
+  const count = findPart("drink-count");
+  let shown = -1;
+
+  return (steps, drinks) => {
+    face.show(read(steps));
+
+    if (drinks !== shown) {
+      shown = drinks;
+      button.hidden = drinks === 0;
+      count.textContent = String(drinks);
+    }
+  };
+}
+
 /** Shows on each button how much its skill still asks for. */
 export function createSkillBar(buttons: SkillButtons): (player: Readiness) => void {
   const waiting = (["dodge", "whirlwind", "dash", "parry"] as const).map((skill) => ({
@@ -110,11 +131,14 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
   }));
   const skySword = new SkillButton(buttons.skySword);
 
-  return ({ waits, power }) => {
+  const showDrinks = createDrinkButton(buttons.drink);
+
+  return ({ waits, power, drinks }) => {
     for (const { skill, button, read } of waiting) {
       button.show(read(waits[skill]));
     }
 
     skySword.show(readPower(power));
+    showDrinks(waits.drink, drinks);
   };
 }

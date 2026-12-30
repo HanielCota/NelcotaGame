@@ -1,0 +1,80 @@
+import { expect, test } from "bun:test";
+
+import { createMatch, type Match, type MatchEvent, NO_KIT, type OutfitName } from "@nelcota/game";
+import type { ServerMessage } from "@nelcota/protocol";
+
+import { type Link, Room, type Seat } from "./room";
+
+class FakePage implements Link {
+  readonly messages: ServerMessage[] = [];
+
+  send(message: ServerMessage): void {
+    this.messages.push(message);
+  }
+
+  close(): void {
+    this.messages.length = 0;
+  }
+
+  /** What each person of the room wears, before the match. */
+  readOutfits(): (OutfitName | null | undefined)[] {
+    const waiting = this.messages.filter((message) => message.kind === "waiting").at(-1);
+
+    return waiting?.room.seats.map((seat) => seat?.outfit) ?? [];
+  }
+}
+
+function enter(room: Room, page: FakePage, player: string): Seat {
+  const seat = room.enter({ player, place: "ranch", hero: "swordswoman", nickname: player }, page);
+
+  if (seat === null) {
+    throw new Error("The room is full.");
+  }
+
+  return seat;
+}
+
+test("the others see the new clothes as soon as somebody chooses their hero again", () => {
+  let outfit: OutfitName | null = null;
+  const room = new Room("ABCDEFGH", { readKit: () => ({ ...NO_KIT, outfit }) });
+  const page = new FakePage();
+  const ana = enter(room, page, "ana");
+
+  room.advance();
+  expect(page.readOutfits()).toEqual([null, undefined, undefined, undefined]);
+
+  outfit = "saoJoao";
+  room.receive(ana, { kind: "choose", hero: "swordswoman" });
+  room.advance();
+  expect(page.readOutfits()).toEqual(["saoJoao", undefined, undefined, undefined]);
+});
+
+test("each drink is counted for its own person, and the match hears how many are left", () => {
+  const drunk: string[] = [];
+  const restocked: [string, number][] = [];
+  const events: MatchEvent[] = [{ kind: "drank", who: "player-2", health: 40, x: 0, z: 0 }];
+  const openMatch = (): Match => ({
+    ...createMatch(),
+    step: () => events.splice(0),
+    restock: (id, drinks) => {
+      restocked.push([id, drinks]);
+    },
+  });
+  const room = new Room("ABCDEFGH", {
+    createMatch: openMatch,
+    onDrink: (player) => {
+      drunk.push(player);
+      room.restock(player, 0);
+    },
+  });
+  const ana = enter(room, new FakePage(), "ana");
+  const bia = enter(room, new FakePage(), "bia");
+
+  room.receive(bia, { kind: "ready", isReady: true });
+  room.receive(ana, { kind: "start" });
+  room.advance();
+  room.advance();
+
+  expect(drunk).toEqual(["bia"]);
+  expect(restocked).toEqual([["player-2", 0]]);
+});

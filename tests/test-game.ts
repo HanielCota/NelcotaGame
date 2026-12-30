@@ -16,6 +16,19 @@ export async function cookieOf(game: TestServer, name: string): Promise<string> 
   return await cookie;
 }
 
+/** The account of who already has a cookie. */
+export function accountOf({ database }: TestServer, name: string): string {
+  const account = database.$client
+    .query<{ id: string }, [string]>("select id from user where name = ?")
+    .get(name);
+
+  if (account === null) {
+    throw new Error(`Nobody is called "${name}".`);
+  }
+
+  return account.id;
+}
+
 /**
  * For the start of the page, which always looks for the same port, which may be busy in the machine
  * of the tests. Without a graphics card each picture takes long, so who never chose a quality has the

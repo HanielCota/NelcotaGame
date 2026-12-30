@@ -115,6 +115,7 @@ function countDown(waits: Waits): Waits {
     whirlwind: Math.max(waits.whirlwind - 1, 0),
     dash: Math.max(waits.dash - 1, 0),
     parry: Math.max(waits.parry - 1, 0),
+    drink: Math.max(waits.drink - 1, 0),
   };
 }
 

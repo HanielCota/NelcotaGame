@@ -38,6 +38,22 @@ Who fell or lost the connection for a moment receives them too. The server decid
 
 The attack and the strongest move have no wait, so they only win damage. The strongest one still fills with the usual damage of the blows, so no level fills it sooner. A match uses the levels that the person had when they entered it. A match that is won gives around 1,500 coins.
 
+## The shop
+
+"Loja", in the screens before a match, sells clothes and a drink for coins.
+
+| For sale          | For             | Coins |
+| ----------------- | --------------- | ----- |
+| Noite de São João | The swordswoman | 900   |
+| Flor de Mandacaru | The swordswoman | 600   |
+| Asa-branca        | The ice archer  | 900   |
+| Pitanga           | The ice archer  | 600   |
+| Cajuína           | Any hero        | 60    |
+
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. In a match, everybody keeps the clothes that they came in.
+
+A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
+
 ## The heroes
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
@@ -86,6 +102,7 @@ To see how long each picture takes, open the page of development with `?painel` 
 | Dash that cuts                      | Q                        | "Investida"              | B                   |
 | Guard, or quick shots               | E                        | "Defesa"                 | RB                  |
 | Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                  |
+| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                  |
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |

@@ -61,6 +61,7 @@ function findButtons(): ControlParts["buttons"] {
     dash: findPart("dash"),
     skySword: findPart("sky-sword"),
     parry: findPart("parry"),
+    drink: findPart("drink"),
     rise: findPart("rise"),
   };
 }
@@ -304,7 +305,7 @@ async function start(): Promise<void> {
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
       ({ phase } = shown);
-      dress(shown.player.hero);
+      dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
       wake.show(shown.player, seconds);
     }
@@ -331,7 +332,7 @@ async function start(): Promise<void> {
         }
 
         controls.takeWants(); // what was pressed before the match does not count in it
-        dress(stage.hero);
+        dress(stage.hero, stage.outfit);
       },
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));

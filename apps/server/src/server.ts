@@ -10,6 +10,7 @@ import { createPace } from "./pace";
 import type { PageRoutes } from "./page";
 import { Payments } from "./profiles/payments";
 import type { ProfileRoutes } from "./profiles/profile-routes";
+import type { Shop } from "./profiles/shop";
 import type { Upgrades } from "./profiles/upgrades";
 import type { Wallets } from "./profiles/wallets";
 import { RoomVisitor } from "./rooms/room-visitor";
@@ -53,6 +54,7 @@ interface ServerOptions {
   friendships: Friendships;
   wallets: Wallets;
   upgrades: Upgrades;
+  shop: Shop;
   /** In milliseconds. A test may bring one that runs faster. */
   readClock?: () => number;
 }
@@ -116,9 +118,10 @@ export function startServer({
   friendships,
   wallets,
   upgrades,
+  shop,
   readClock = () => performance.now(),
 }: ServerOptions): GameServer {
-  const rooms = new Rooms(MOST_ROOMS, { payments: new Payments(wallets), upgrades });
+  const rooms = new Rooms(MOST_ROOMS, { payments: new Payments(wallets), upgrades, shop });
   const contacts = new Contacts({ friendships, findRooms: () => rooms.findByPlayer(), readClock });
   const readDue = createPace(readClock);
   const server = Bun.serve({

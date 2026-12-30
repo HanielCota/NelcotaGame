@@ -1,0 +1,72 @@
+import type { OutfitName } from "@nelcota/game";
+import { type Texture, TextureLoader } from "three";
+
+import asaBranca from "../../../assets/models/characters/outfits/asa-branca.webp";
+import mandacaru from "../../../assets/models/characters/outfits/mandacaru.webp";
+import pitanga from "../../../assets/models/characters/outfits/pitanga.webp";
+import saoJoao from "../../../assets/models/characters/outfits/sao-joao.webp";
+
+const PICTURES: Readonly<Record<OutfitName, string>> = { saoJoao, mandacaru, asaBranca, pitanga };
+
+/** Everybody in the same clothes shares one picture. */
+const loaded = new Map<OutfitName, Promise<Texture>>();
+
+/** The picture goes over the same shape of the usual one, so it is read in the same way. */
+async function loadLike(url: string, usual: Texture): Promise<Texture> {
+  const picture = await new TextureLoader().loadAsync(url);
+
+  picture.flipY = usual.flipY;
+  picture.colorSpace = usual.colorSpace;
+  picture.wrapS = usual.wrapS;
+  picture.wrapT = usual.wrapT;
+  picture.minFilter = usual.minFilter;
+  picture.magFilter = usual.magFilter;
+  picture.anisotropy = usual.anisotropy;
+
+  return picture;
+}
+
+async function findPicture(outfit: OutfitName, usual: Texture): Promise<Texture> {
+  const known = loaded.get(outfit) ?? loadLike(PICTURES[outfit], usual);
+
+  loaded.set(outfit, known);
+
+  try {
+    return await known;
+  } catch (error) {
+    loaded.delete(outfit); // the next one tries again
+
+    throw error;
+  }
+}
+
+/** What a body wears. The clothes that were bought are only loaded when somebody comes in them. */
+export function createClothes(
+  usual: Texture,
+  paint: (picture: Texture) => void,
+): (outfit: OutfitName | null) => void {
+  let worn: OutfitName | null = null;
+
+  return (outfit) => {
+    if (outfit === worn) {
+      return;
+    }
+
+    worn = outfit;
+
+    if (outfit === null) {
+      paint(usual);
+
+      return;
+    }
+
+    findPicture(outfit, usual)
+      .then((picture) => {
+        // Meanwhile this body may have changed again.
+        if (worn === outfit) {
+          paint(picture);
+        }
+      })
+      .catch(console.error);
+  };
+}

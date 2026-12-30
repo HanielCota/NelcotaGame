@@ -45,6 +45,7 @@ describe("the waiting room", () => {
     id: "player-1",
     nickname: "Ana",
     hero: "iceArcher",
+    outfit: null,
     isHost: true,
     isReady: false,
     isAway: false,

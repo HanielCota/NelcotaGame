@@ -1,4 +1,4 @@
-import { type GroundPoint, type Levels, TOP_LEVEL } from "@nelcota/game";
+import { CAJUINA, type GroundPoint, type Levels, OUTFITS, TOP_LEVEL } from "@nelcota/game";
 import * as v from "valibot";
 
 /** Far beyond any place, turn or speed of the game. It only keeps absurd numbers out. */
@@ -28,6 +28,14 @@ export const levels: v.GenericSchema<unknown, Levels> = v.strictObject({
   parry: level,
   skySword: level,
 });
+
+export const outfitName = v.picklist(OUTFITS);
+
+/** Null for the clothes that a hero always had. */
+export const outfit = v.nullable(outfitName);
+
+/** How many there are in a bag. */
+export const drinks = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(CAJUINA.most));
 
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 

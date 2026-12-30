@@ -1,4 +1,10 @@
-import { BufferGeometry, GreaterDepth, MeshStandardMaterial, SkinnedMesh } from "three";
+import {
+  BufferGeometry,
+  GreaterDepth,
+  MeshStandardMaterial,
+  SkinnedMesh,
+  type Texture,
+} from "three";
 import { cameraProjectionMatrix, positionView, vec4 } from "three/tsl";
 import { type Material, MeshBasicNodeMaterial } from "three/webgpu";
 
@@ -80,8 +86,8 @@ function createOutline(skin: SkinnedMesh): SkinnedMesh {
   return outline;
 }
 
-/** Gives a body that bends the same paint and the same outline of the scenery, and a face that changes. */
-export function paintSkin(skin: SkinnedMesh, face?: Face): void {
+/** Gives a body that bends the same paint and the same outline of the scenery, and a face that changes. Tells the picture of it. */
+export function paintSkin(skin: SkinnedMesh, face?: Face): Texture | null {
   const plain: unknown = skin.material;
 
   if (!(plain instanceof MeshStandardMaterial)) {
@@ -109,4 +115,6 @@ export function paintSkin(skin: SkinnedMesh, face?: Face): void {
 
   // The box around a body is measured only once, and an arm or a sword may leave it later.
   skin.frustumCulled = false;
+
+  return map;
 }

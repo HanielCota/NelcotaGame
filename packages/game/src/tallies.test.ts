@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 
-import { NO_LEVELS } from "./combat/upgrades";
 import { BOSSES } from "./enemies/bosses";
 import { type Enemy, fullHealthOf, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
@@ -11,7 +10,7 @@ import { PLACES } from "./map/places";
 import { DUMMY_SPOTS } from "./map/training-yard";
 import { VICTORY_REST_SECONDS } from "./phase";
 import { STANDING } from "./players/command";
-import { FULL_HEALTH, placePlayer } from "./players/player";
+import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import type { Tally } from "./tallies";
 import { stepsIn } from "./time";
 
@@ -53,8 +52,8 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
   const cashew = standCashew();
   const fight = new Fight(3, new Horde([cashew]));
 
-  fight.enter("ana", "ranch", { hero: "swordswoman", levels: NO_LEVELS });
-  fight.enter("bia", "ranch", { hero: "iceArcher", levels: NO_LEVELS });
+  fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
+  fight.enter("bia", "ranch", { hero: "iceArcher", ...NO_KIT });
   fight.place("ana", { ...placePlayer(HERE), safeSteps: stepsIn(60) });
 
   while (healthOfCashew(fight) > 0) {
@@ -79,7 +78,7 @@ test("the dummies of the ranch give no damage to the results", () => {
   const [straw] = DUMMY_SPOTS;
   const fight = new Fight(3, new Horde([]));
 
-  fight.enter("ana", "ranch", { hero: "swordswoman", levels: NO_LEVELS });
+  fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
   fight.place("ana", placePlayer(pointAhead(straw, Math.PI, 1.6)));
   fight.wish("ana", { ...STANDING, wants: ["swing"] });
   run(fight, stepsIn(0.5));
@@ -91,7 +90,7 @@ test("each fall counts, and going to another place does not forget it", () => {
   const [, , striker] = DUMMY_SPOTS;
   const fight = new Fight(3, new Horde([]));
 
-  fight.enter("ana", "ranch", { hero: "swordswoman", levels: NO_LEVELS });
+  fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
   fight.place("ana", { ...placePlayer(pointAhead(striker, 0, 1.4)), health: 1 });
 
   while (fight.players.get("ana")?.action.kind !== "fallen") {

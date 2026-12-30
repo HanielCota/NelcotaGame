@@ -3,6 +3,7 @@ import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import type { HeroKind } from "./hero";
+import type { OutfitName } from "./outfits";
 
 /** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
@@ -10,15 +11,27 @@ export interface Waits {
   readonly whirlwind: number;
   readonly dash: number;
   readonly parry: number;
+  readonly drink: number;
 }
 
 /** What everybody starts with, and never has more than. */
 export const FULL_HEALTH = 100;
 
-/** What somebody brings to a match, and keeps until its end. */
-export interface Build {
-  readonly hero: HeroKind;
+/** What somebody bought before a match. */
+export interface Kit {
   readonly levels: Levels;
+  /** Null for the clothes that the hero always had. */
+  readonly outfit: OutfitName | null;
+  /** How many drinks are left in the bag. */
+  readonly drinks: number;
+}
+
+/** Of who never bought anything. */
+export const NO_KIT: Kit = { levels: NO_LEVELS, outfit: null, drinks: 0 };
+
+/** What somebody brings to a match, and does not lose when they fall. */
+export interface Build extends Kit {
+  readonly hero: HeroKind;
 }
 
 export interface Player extends Build {
@@ -45,19 +58,20 @@ export interface Player extends Build {
   readonly breathlessSteps: number;
 }
 
-export function placePlayer(
-  { x, z }: GroundPoint,
-  { hero = "swordswoman", levels = NO_LEVELS }: Partial<Build> = {},
-): Player {
+export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
+  const { hero, levels, outfit, drinks } = { hero: "swordswoman" as const, ...NO_KIT, ...build };
+
   return {
     hero,
     levels,
+    outfit,
+    drinks,
     x,
     z,
     heading: 0,
     speed: 0,
     action: FREE,
-    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0 },
+    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
     health: FULL_HEALTH,

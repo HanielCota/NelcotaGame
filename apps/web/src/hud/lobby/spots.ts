@@ -1,4 +1,5 @@
 import { HERO_LOOKS } from "../heroes/hero-looks";
+import { artOf } from "../heroes/outfit-looks";
 import { findPart, setText } from "../page";
 import { describeWaiter, type Waiter } from "./lobby-text";
 
@@ -62,6 +63,7 @@ function createSpot({ onInvite, onRename }: SpotActions): Spot {
   const rename = createRename(onRename);
   const invite = createInviteButton(onInvite);
   const { box, picture } = createPicture();
+  let drawn = "";
 
   plate.className = "plate";
   name.className = "name";
@@ -85,9 +87,11 @@ function createSpot({ onInvite, onRename }: SpotActions): Spot {
         return;
       }
 
-      const { art, color, role } = HERO_LOOKS[waiter.hero];
+      const { color, role } = HERO_LOOKS[waiter.hero];
+      const art = artOf(waiter.hero, waiter.outfit);
 
-      if (object.dataset["wears"] !== waiter.hero) {
+      if (art !== drawn) {
+        drawn = art;
         object.dataset["wears"] = waiter.hero;
         object.style.setProperty("--hero", color);
         picture.src = art;

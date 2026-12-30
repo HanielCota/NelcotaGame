@@ -1,4 +1,4 @@
-import { HEROES, type HeroKind } from "@nelcota/game";
+import { HEROES, type HeroKind, type OutfitName } from "@nelcota/game";
 import { Group } from "three";
 
 import type { StrikeEffect } from "../strikes/strike-effect";
@@ -8,7 +8,7 @@ import type { Character } from "./character";
 import type { Pose } from "./pose";
 
 /** Somebody who plays, at the moment of the picture. */
-export type ShownPerson = Pose & { id: string };
+export type ShownPerson = Pose & { id: string; outfit: OutfitName | null };
 
 interface Figure {
   hero: HeroKind;
@@ -70,11 +70,12 @@ export function createPeople(createCharacter: CreateCharacter): People {
       }
 
       for (const person of people) {
-        const { id, hero } = person;
+        const { id, hero, outfit } = person;
         const figure = figures.get(id) ?? takeFree(hero) ?? createFigure(hero);
 
         figures.set(id, figure);
         figure.object.visible = true;
+        figure.character.wear(outfit);
         figure.character.show(person, seconds);
         figure.strikes.show(person, seconds);
       }

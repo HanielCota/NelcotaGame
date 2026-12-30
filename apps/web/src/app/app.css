@@ -26,6 +26,7 @@
 @import "../hud/fallen-window.css";
 @import "../hud/victory/victory.css";
 @import "../hud/upgrades/upgrades.css";
+@import "../hud/shop/shop.css";
 @import "../hud/menu/menu.css";
 
 body {

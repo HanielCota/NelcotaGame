@@ -1,4 +1,3 @@
-import { type Levels, NO_LEVELS } from "./combat/upgrades";
 import { Fight, type Surroundings } from "./fight";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
@@ -7,19 +6,21 @@ import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import { isFallen } from "./players/health";
 import type { HeroKind } from "./players/hero";
-import type { Player } from "./players/player";
+import { type Kit, NO_KIT, type Player } from "./players/player";
 import type { Tally } from "./tallies";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
 export interface Match {
-  /** Without levels, it is somebody who never paid for an upgrade. */
-  join: (id: string, place: PlaceName, hero: HeroKind, levels?: Levels) => void;
+  /** Without a kit, it is somebody who never bought anything. */
+  join: (id: string, place: PlaceName, hero: HeroKind, kit?: Kit) => void;
   leave: (id: string) => void;
   /**
    * Takes somebody to another place of the map, standing. The trip does not heal, and who fell has
    * to rise first.
    */
   travel: (id: string, place: PlaceName) => void;
+  /** How many drinks somebody still has, when they also spend them somewhere else. */
+  restock: (id: string, drinks: number) => void;
   /** What somebody wants from now on. The walk holds until the next command. */
   command: (id: string, command: Command) => void;
   /** Moves the whole match by 1/60 of a second, and tells what happened. */
@@ -50,12 +51,12 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
   }
 
   return {
-    join(id, place, hero, levels = NO_LEVELS) {
+    join(id, place, hero, kit = NO_KIT) {
       if (fight.players.has(id)) {
         throw new Error(`"${id}" is already in this match.`);
       }
 
-      fight.enter(id, place, { hero, levels });
+      fight.enter(id, place, { hero, ...kit });
     },
     leave(id) {
       fight.remove(id);
@@ -69,6 +70,9 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
       }
 
       fight.place(id, { ...fight.arrive(id, place, player), health, breathlessSteps });
+    },
+    restock(id, drinks) {
+      fight.restock(id, drinks);
     },
     command(id, command) {
       requirePlayer(id);
