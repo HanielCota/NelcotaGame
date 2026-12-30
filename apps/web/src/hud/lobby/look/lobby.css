@@ -32,7 +32,7 @@
 }
 
 /* All of a page, under the bar. */
-:is(#home, #ways, #room, #heroes) {
+:is(#home, #ways, #room, #heroes, #upgrades) {
   position: absolute;
   inset: var(--bar) 0 0;
   overflow: hidden;
@@ -118,6 +118,11 @@
 /* The page of the heroes has its words in it. */
 #lobby[data-page="heroes"] #lobby-news,
 #lobby[data-page="ways"] #play {
+  display: none;
+}
+
+/* The forge has its own next step. */
+#lobby[data-page="upgrades"] #lobby-actions {
   display: none;
 }
 

@@ -1,0 +1,35 @@
+import type { HeroKind } from "../players/hero";
+import { ARROWS } from "./bow/arrow-kinds";
+import { ICE_RAIN } from "./bow/arrow-rain";
+import { RAIN_SHOT } from "./bow/bow-skills";
+import { FROST_LEAP, ICE_VOLLEY } from "./bow/ice-skills";
+import { FALLING_SWORD } from "./called/falling-sword";
+import { WIND } from "./called/whirlwind";
+import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "./skills";
+import type { UpgradedMove } from "./upgrades";
+
+export interface MoveNumbers {
+  /** Of its strongest blow, without what a guard gives back and without a frozen enemy. */
+  readonly damage: number;
+  /** In seconds. Null for what has no wait. */
+  readonly wait: number | null;
+}
+
+/** What a move does before any upgrade, for who has to choose one. */
+export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMove, MoveNumbers>>>> =
+  {
+    swordswoman: {
+      swing: { damage: SWINGS[2].damage, wait: null },
+      whirlwind: { damage: WIND.damage, wait: WHIRLWIND.wait },
+      dash: { damage: DASH.damage, wait: DASH.wait },
+      parry: { damage: COUNTER.damage, wait: PARRY.wait },
+      skySword: { damage: FALLING_SWORD.coreDamage, wait: null },
+    },
+    iceArcher: {
+      swing: { damage: ARROWS.strongIceArrow.damage, wait: null },
+      whirlwind: { damage: ICE_RAIN.damage, wait: RAIN_SHOT.wait },
+      dash: { damage: ARROWS.volleyArrow.damage, wait: ICE_VOLLEY.wait },
+      parry: { damage: FROST_LEAP.damage, wait: FROST_LEAP.wait },
+      skySword: { damage: ARROWS.winterArrow.damage, wait: null },
+    },
+  };

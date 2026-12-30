@@ -4,3 +4,10 @@ const AMOUNTS = new Intl.NumberFormat("pt-BR");
 export function describeAmount(amount: number): string {
   return AMOUNTS.format(amount);
 }
+
+const MEASURES = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+/** A number that may have a part, such as 4,7. */
+export function describeMeasure(measure: number): string {
+  return MEASURES.format(measure);
+}

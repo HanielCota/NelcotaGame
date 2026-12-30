@@ -101,16 +101,21 @@ test(
 
     // The widest one has room for one more way to the heroes.
     expect(await checkSizes(view, "#spots .plate, #spots .invite")).toEqual(
-      perfect([15, 15, 15, 15, 16]),
+      perfect([16, 16, 16, 16, 17]),
     );
   },
   TEST_MS,
 );
 
 test.each([
-  ["to-home", "#mission, #nearby", [11, 11, 11, 11, 12]],
-  ["to-play", ".way .words, #phases li", [11, 11, 11, 11, 14]],
-  ["to-heroes", "#hero-title, #hero-choice label", [12, 12, 12, 12, 12]],
+  ["to-home", "#mission, #nearby", [12, 12, 12, 12, 13]],
+  ["to-play", ".way .words, #phases li", [12, 12, 12, 12, 15]],
+  ["to-heroes", "#hero-title, #hero-choice label", [13, 13, 13, 13, 13]],
+  [
+    "to-upgrades",
+    "#upgrades h2, #upgrade-moves label, #upgrade-hero label, #upgrade-offer",
+    [18, 18, 18, 18, 18],
+  ],
 ] as const)(
   "in every size, no part of the page that %s opens covers another one or leaves the window",
   async (tab, parts, counts) => {

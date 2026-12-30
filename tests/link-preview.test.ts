@@ -5,7 +5,12 @@ import { join } from "node:path";
 
 import { readPage } from "../apps/server/src/page";
 import { type GameServer, startServer } from "../apps/server/src/server";
-import { NO_FRIENDSHIPS, NO_WALLETS, TEST_PLAYERS } from "../apps/server/src/test-players";
+import {
+  NO_FRIENDSHIPS,
+  NO_UPGRADES,
+  NO_WALLETS,
+  TEST_PLAYERS,
+} from "../apps/server/src/test-players";
 
 /* The page as it is published: the build and the server have to agree on the name of the image. */
 
@@ -87,6 +92,7 @@ beforeAll(async () => {
     friendships: NO_FRIENDSHIPS,
     players: TEST_PLAYERS,
     wallets: NO_WALLETS,
+    upgrades: NO_UPGRADES,
     page: await readPage(folder),
   });
 }, TIMEOUT_MS);

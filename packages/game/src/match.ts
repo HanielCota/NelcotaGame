@@ -1,3 +1,4 @@
+import { type Levels, NO_LEVELS } from "./combat/upgrades";
 import { Fight, type Surroundings } from "./fight";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
@@ -11,7 +12,8 @@ import type { Tally } from "./tallies";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
 export interface Match {
-  join: (id: string, place: PlaceName, hero: HeroKind) => void;
+  /** Without levels, it is somebody who never paid for an upgrade. */
+  join: (id: string, place: PlaceName, hero: HeroKind, levels?: Levels) => void;
   leave: (id: string) => void;
   /**
    * Takes somebody to another place of the map, standing. The trip does not heal, and who fell has
@@ -48,25 +50,25 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
   }
 
   return {
-    join(id, place, hero) {
+    join(id, place, hero, levels = NO_LEVELS) {
       if (fight.players.has(id)) {
         throw new Error(`"${id}" is already in this match.`);
       }
 
-      fight.enter(id, place, hero);
+      fight.enter(id, place, { hero, levels });
     },
     leave(id) {
       fight.remove(id);
     },
     travel(id, place) {
       const player = requirePlayer(id);
-      const { hero, health, breathlessSteps } = player;
+      const { health, breathlessSteps } = player;
 
       if (isFallen(player)) {
         return;
       }
 
-      fight.place(id, { ...fight.arrive(id, place, hero), health, breathlessSteps });
+      fight.place(id, { ...fight.arrive(id, place, player), health, breathlessSteps });
     },
     command(id, command) {
       requirePlayer(id);

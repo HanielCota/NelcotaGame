@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
+import { NO_LEVELS } from "@nelcota/game";
 import { PROFILE_PATH, readPreferences, readProfile } from "@nelcota/protocol";
 
 import {
@@ -13,6 +14,7 @@ import { preference, wallet } from "./tables";
 import { createWallets } from "./wallets";
 
 const NOTHING_CHOSEN = readPreferences();
+const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
 
 let server: TestServer;
 
@@ -55,7 +57,11 @@ describe("the profile", () => {
   test("starts without coins and choices, and keeps each change", async () => {
     const ana = await signUp(server);
 
-    expect(await read(ana)).toEqual({ coins: 0, preferences: NOTHING_CHOSEN });
+    expect(await read(ana)).toEqual({
+      coins: 0,
+      preferences: NOTHING_CHOSEN,
+      levels: NO_HERO_LEVELS,
+    });
 
     const answers = [
       await ask({ cookie: ana.cookie, change: { hero: "iceArcher", hasShake: false } }),
@@ -143,7 +149,11 @@ describe("the server refuses", () => {
     const ana = await signUp(server);
 
     expect((await ask({ cookie: ana.cookie, change })).status).toBe(400);
-    expect(await read(ana)).toEqual({ coins: 0, preferences: NOTHING_CHOSEN });
+    expect(await read(ana)).toEqual({
+      coins: 0,
+      preferences: NOTHING_CHOSEN,
+      levels: NO_HERO_LEVELS,
+    });
   });
 
   test("a change from another site, which also cannot read the profile", async () => {

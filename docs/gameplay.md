@@ -22,7 +22,21 @@ Each enemy that is defeated gives coins to everybody who is in the match, whoeve
 | Caju Dourado  | 40      | 80      | 120     |
 | Cajuzão       | 100     | 200     | 300     |
 
-Who fell or lost the connection for a moment receives them too. The server decides how many, and writes them in the account four times per second, so closing the page loses none. For now there is nothing to buy with them.
+Who fell or lost the connection for a moment receives them too. The server decides how many, and writes them in the account four times per second, so closing the page loses none.
+
+## The upgrades
+
+"Melhorias", in the screens before a match, sells better moves for coins. Each hero has their own levels, and each of the five moves goes from level 0 to 5, one after the other. The roll has none.
+
+| Level | Coins | Coins of the strongest move | Damage | Wait |
+| ----- | ----- | --------------------------- | ------ | ---- |
+| 1     | 60    | 90                          | +10%   | -6%  |
+| 2     | 120   | 180                         | +20%   | -12% |
+| 3     | 240   | 360                         | +30%   | -18% |
+| 4     | 400   | 600                         | +40%   | -24% |
+| 5     | 600   | 900                         | +50%   | -30% |
+
+The attack and the strongest move have no wait, so they only win damage. The strongest one still fills with the usual damage of the blows, so no level fills it sooner. A match uses the levels that the person had when they entered it. A match that is won gives around 1,500 coins.
 
 ## The heroes
 

@@ -22,7 +22,7 @@ type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind
 /** The archer in front of a dummy, looking at it from the north. */
 function standBy(dummy: GroundPoint, meters: number, power = 0): Fight {
   const fight = new Fight();
-  const archer = placePlayer(pointAhead(dummy, Math.PI, meters), "iceArcher");
+  const archer = placePlayer(pointAhead(dummy, Math.PI, meters), { hero: "iceArcher" });
 
   fight.place("ana", { ...archer, power });
 
@@ -99,7 +99,7 @@ describe("the shots", () => {
     const foe = { id: "foe", radius: 0.4, ...pointAhead(HERE, 0.1, 6) };
     const shoot = (heading: number): Player =>
       stepPlayer(
-        placePlayer(HERE, "iceArcher"),
+        placePlayer(HERE, { hero: "iceArcher" }),
         { ...STANDING, target: pointAhead(HERE, heading, 5), wants: ["swing"] },
         [foe],
       );
@@ -116,7 +116,7 @@ describe("who walks while shooting", () => {
   function shootFor(seconds: number, walk: GroundPoint): { fight: Fight; arrows: FlyingArrow[] } {
     const fight = new Fight();
 
-    fight.place("ana", placePlayer(HERE, "iceArcher"));
+    fight.place("ana", placePlayer(HERE, { hero: "iceArcher" }));
 
     const arrows = Array.from({ length: stepsIn(seconds) }, () => {
       const target = pointAhead(archerOf(fight), 0, 10); // the pointer goes along with them
@@ -165,7 +165,7 @@ describe("who walks while shooting", () => {
     const foe = { id: "foe", radius: 0.4, ...pointAhead(HERE, Math.PI, 5) };
     const walk = { x: 0, z: 1 };
     const player = stepPlayer(
-      placePlayer(HERE, "iceArcher"),
+      placePlayer(HERE, { hero: "iceArcher" }),
       { ...STANDING, walk, wants: ["swing"] },
       [foe],
     );

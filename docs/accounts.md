@@ -8,9 +8,11 @@ The server keeps the accounts in a SQLite file, with [Better Auth](https://bette
 
 ## The profile
 
-Everything that belongs to a person is in the same database, in the profile of their account: the coins, the hero, the settings and if they already learned the first steps. It follows them to any browser. The browser keeps only the cookie of the session, and the page erases what the first versions of the game kept there.
+Everything that belongs to a person is in the same database, in the profile of their account: the coins, the upgrades, the hero, the settings and if they already learned the first steps. It follows them to any browser. The browser keeps only the cookie of the session, and the page erases what the first versions of the game kept there.
 
-The page reads the profile at `GET /api/profile` and changes the choices with `PATCH /api/profile`, which accepts nothing else: only the server writes the coins, from what happens in the matches. Each account can ask 150 times in five minutes. When the server does not answer, a choice counts until the page closes, the settings say so, and it goes again with the next choice.
+The page reads the profile at `GET /api/profile` and changes the choices with `PATCH /api/profile`, which accepts nothing else: only the server writes the coins, from what happens in the matches. Each account can ask 150 times in five minutes. `POST /api/profile/upgrades` buys one level of one move, and answers the whole profile. The order says which level it wants, so it is paid once even if it arrives twice, and the coins and the level change in one transaction.
+
+When the server does not answer, a choice counts until the page closes, the settings say so, and it goes again with the next choice.
 
 ## The database
 

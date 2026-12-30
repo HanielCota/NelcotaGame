@@ -2,6 +2,9 @@ import { HEROES, type HeroKind } from "@nelcota/game";
 
 import { findInput } from "../page";
 
+/** The faces of the page of the heroes, and the ones of the forge. Both choose with who the person plays. */
+const FACES = ["hero", "upgrade-hero"] as const;
+
 const FIRST_HERO: HeroKind = "swordswoman";
 
 export interface HeroChoice {
@@ -16,14 +19,19 @@ export function createHeroChoice(onChoose: (hero: HeroKind) => void): HeroChoice
 
   function show(hero: HeroKind | null): void {
     chosen = hero ?? FIRST_HERO;
-    findInput(`hero-${chosen}`).checked = true;
+
+    for (const faces of FACES) {
+      findInput(`${faces}-${chosen}`).checked = true;
+    }
   }
 
   for (const hero of HEROES) {
-    findInput(`hero-${hero}`).addEventListener("change", () => {
-      chosen = hero;
-      onChoose(hero);
-    });
+    for (const faces of FACES) {
+      findInput(`${faces}-${hero}`).addEventListener("change", () => {
+        show(hero);
+        onChoose(hero);
+      });
+    }
   }
 
   show(null);

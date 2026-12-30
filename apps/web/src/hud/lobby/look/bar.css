@@ -213,6 +213,16 @@
 }
 
 @media (max-width: 480px) {
+  #tabs button {
+    flex: auto;
+    padding: 0 4px;
+    font-size: 1.25rem;
+  }
+
+  #tabs button[aria-current]::before {
+    inset-inline: 4px;
+  }
+
   /* The cashew alone says it. */
   #bar .logo span {
     position: absolute;

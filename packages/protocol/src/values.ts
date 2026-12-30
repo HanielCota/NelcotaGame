@@ -1,4 +1,4 @@
-import type { GroundPoint } from "@nelcota/game";
+import { type GroundPoint, type Levels, TOP_LEVEL } from "@nelcota/game";
 import * as v from "valibot";
 
 /** Far beyond any place, turn or speed of the game. It only keeps absurd numbers out. */
@@ -18,6 +18,16 @@ export const coins = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxVal
 
 /** How many times something happened, or how much of it there was, in a whole match. */
 export const total = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(999_999_999));
+
+const level = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(TOP_LEVEL));
+
+export const levels: v.GenericSchema<unknown, Levels> = v.strictObject({
+  swing: level,
+  whirlwind: level,
+  dash: level,
+  parry: level,
+  skySword: level,
+});
 
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 

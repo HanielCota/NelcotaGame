@@ -2,6 +2,7 @@ import { ROOM_ALPHABET, ROOM_CODE_LENGTH } from "@nelcota/protocol";
 
 import { log } from "../log";
 import type { Payments } from "../profiles/payments";
+import type { Upgrades } from "../profiles/upgrades";
 import { Room } from "./room";
 
 /** The code is what opens a room, so it cannot be guessed. The alphabet has 32 signs: no bias. */
@@ -17,10 +18,15 @@ export class Rooms {
   private readonly rooms = new Map<string, Room>();
   private readonly mostRooms: number;
   private readonly payments: Payments;
+  private readonly upgrades: Pick<Upgrades, "readHero">;
 
-  constructor(mostRooms: number, payments: Payments) {
+  constructor(
+    mostRooms: number,
+    { payments, upgrades }: { payments: Payments; upgrades: Pick<Upgrades, "readHero"> },
+  ) {
     this.mostRooms = mostRooms;
     this.payments = payments;
+    this.upgrades = upgrades;
   }
 
   get count(): number {
@@ -38,6 +44,7 @@ export class Rooms {
       onPrize: (players, coins) => {
         this.payments.promise(players, coins);
       },
+      readLevels: this.upgrades.readHero,
     });
 
     this.rooms.set(room.code, room);

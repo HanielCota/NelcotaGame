@@ -22,7 +22,7 @@ import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
-import { amount, coins, id, listOf, place, steps, total } from "./values";
+import { amount, coins, id, levels, listOf, place, steps, total } from "./values";
 
 /** Small groups play together. */
 export const MAX_PLAYERS = 4;
@@ -103,6 +103,7 @@ export interface Result extends Tally {
 
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
+  levels,
   ...place,
   heading: amount,
   speed: amount,

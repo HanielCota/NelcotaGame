@@ -1,8 +1,10 @@
 import {
   createMatch,
   type HeroKind,
+  type Levels,
   type Match,
   type MatchEvent,
+  NO_LEVELS,
   type PlaceName,
   stepsIn,
 } from "@nelcota/game";
@@ -70,6 +72,8 @@ interface RoomOptions {
   isAlone?: boolean;
   /** Somebody was defeated, and each of these accounts receives this many coins. */
   onPrize?: (players: ReadonlySet<string>, coins: number) => void;
+  /** What this account made better in this hero. */
+  readLevels?: (player: string, hero: HeroKind) => Levels;
   /** A test may bring one that is almost won. */
   createMatch?: () => Match;
 }
@@ -91,6 +95,7 @@ export class Room {
   private readonly isAlone: boolean;
   private readonly onPrize: (players: ReadonlySet<string>, coins: number) => void;
   private readonly createMatch: () => Match;
+  private readonly readLevels: (player: string, hero: HeroKind) => Levels;
   /** What each one did, after the match is won. */
   private results: Result[] | null = null;
 
@@ -99,6 +104,7 @@ export class Room {
     {
       isAlone = false,
       onPrize = () => undefined,
+      readLevels = () => NO_LEVELS,
       createMatch: create = openMatch,
     }: RoomOptions = {},
   ) {
@@ -106,6 +112,7 @@ export class Room {
     this.isAlone = isAlone;
     this.onPrize = onPrize;
     this.createMatch = create;
+    this.readLevels = readLevels;
   }
 
   get isOver(): boolean {
@@ -150,7 +157,7 @@ export class Room {
       awaySteps: 0,
     };
 
-    this.match?.join(id, place, hero);
+    this.match?.join(id, place, hero, this.readLevels(player, hero));
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
@@ -379,8 +386,8 @@ export class Room {
 
     this.match = this.createMatch();
 
-    for (const { id, place, hero } of this.seats.values()) {
-      this.match.join(id, place, hero);
+    for (const { id, player, place, hero } of this.seats.values()) {
+      this.match.join(id, place, hero, this.readLevels(player, hero));
     }
   }
 

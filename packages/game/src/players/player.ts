@@ -1,5 +1,6 @@
 import { type Action, FREE } from "../combat/action";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
+import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import type { HeroKind } from "./hero";
 
@@ -14,8 +15,13 @@ export interface Waits {
 /** What everybody starts with, and never has more than. */
 export const FULL_HEALTH = 100;
 
-export interface Player {
+/** What somebody brings to a match, and keeps until its end. */
+export interface Build {
   readonly hero: HeroKind;
+  readonly levels: Levels;
+}
+
+export interface Player extends Build {
   readonly x: number;
   readonly z: number;
   /** 0 looks to the south and a quarter of a turn looks to the east. */
@@ -39,9 +45,13 @@ export interface Player {
   readonly breathlessSteps: number;
 }
 
-export function placePlayer({ x, z }: GroundPoint, hero: HeroKind = "swordswoman"): Player {
+export function placePlayer(
+  { x, z }: GroundPoint,
+  { hero = "swordswoman", levels = NO_LEVELS }: Partial<Build> = {},
+): Player {
   return {
     hero,
+    levels,
     x,
     z,
     heading: 0,

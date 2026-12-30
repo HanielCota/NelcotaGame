@@ -12,6 +12,7 @@ import { log } from "./log";
 import { readPage } from "./page";
 import { createPreferenceBook } from "./profiles/preferences";
 import { createProfileRoutes } from "./profiles/profile-routes";
+import { createUpgrades } from "./profiles/upgrades";
 import { createWallets } from "./profiles/wallets";
 import { startServer } from "./server";
 
@@ -29,18 +30,20 @@ const database = openDatabase(settings.file, `${import.meta.dir}/migrations`);
 const accounts = createAccounts(database, { ...settings, isPageElsewhere: !isPublished });
 const players = createAccountPlayers(accounts, database);
 const wallets = createWallets(database);
+const upgrades = createUpgrades(database);
 const server = startServer({
   hostname: values.host,
   port: SERVER_PORT,
   page,
   accounts: createAccountRoutes(accounts, !isPublished),
   profiles: createProfileRoutes(
-    { players, preferences: createPreferenceBook(database), wallets },
+    { players, preferences: createPreferenceBook(database), wallets, upgrades },
     !isPublished,
   ),
   players,
   friendships: createFriendships(database),
   wallets,
+  upgrades,
 });
 
 function stop(): void {

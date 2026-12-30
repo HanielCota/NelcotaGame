@@ -3,6 +3,7 @@ import { ACCOUNTS_PATH } from "@nelcota/protocol";
 import { createFriendships } from "../contacts/friendships";
 import { createPreferenceBook } from "../profiles/preferences";
 import { createProfileRoutes } from "../profiles/profile-routes";
+import { createUpgrades } from "../profiles/upgrades";
 import { createWallets } from "../profiles/wallets";
 import { type GameServer, startServer } from "../server";
 import { createAccountPlayers } from "./account-players";
@@ -46,17 +47,19 @@ export function startTestServer({
   });
   const players = createAccountPlayers(accounts, database);
   const wallets = createWallets(database);
+  const upgrades = createUpgrades(database);
   const server = startServer({
     hostname: "127.0.0.1",
     port: 0,
     accounts: createAccountRoutes(accounts, isPageElsewhere),
     profiles: createProfileRoutes(
-      { players, preferences: createPreferenceBook(database), wallets },
+      { players, preferences: createPreferenceBook(database), wallets, upgrades },
       isPageElsewhere,
     ),
     players,
     friendships: createFriendships(database),
     wallets,
+    upgrades,
     ...(readClock === undefined ? {} : { readClock }),
   });
 

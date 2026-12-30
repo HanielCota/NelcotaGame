@@ -5,6 +5,7 @@ import { aimPlace, aimShot, aimSkill, headingTowards } from "../aiming/aim";
 import type { Foe } from "../foe";
 import { NEXT_IN_COMBO } from "../moves";
 import { COMBO_SECONDS } from "../skills";
+import { waitSteps } from "../upgrades";
 import { RAIN_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
 
 export function startShot(player: Player, command: Command, foes: readonly Foe[]): Player {
@@ -26,7 +27,7 @@ export function startArrowRain(player: Player, command: Command, foes: readonly 
     ...player,
     heading: headingTowards(player, target) ?? player.heading,
     action: { kind: "arrowRain", steps: 0, target },
-    waits: { ...player.waits, whirlwind: stepsIn(RAIN_SHOT.wait) },
+    waits: { ...player.waits, whirlwind: waitSteps(player.levels, "whirlwind", RAIN_SHOT.wait) },
   };
 }
 

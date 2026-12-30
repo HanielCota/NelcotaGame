@@ -4,6 +4,7 @@ import type { Foe } from "./combat/foe";
 import { deflect } from "./combat/parry";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
+import { damageWith } from "./combat/upgrades";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
@@ -18,8 +19,7 @@ import { type Body, type Held, type Presses, rememberWants, stepBody } from "./p
 import { type Command, STANDING } from "./players/command";
 import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/hearts";
-import type { HeroKind } from "./players/hero";
-import { hasFullPower, placePlayer, type Player } from "./players/player";
+import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
 import { Tallies, type Tally } from "./tallies";
 import {
   type Dummy,
@@ -144,16 +144,16 @@ export class Fight {
   }
 
   /** Somebody who has just arrived in a place, beside who is already there. */
-  arrive(id: string, place: PlaceName, hero: HeroKind): Player {
+  arrive(id: string, place: PlaceName, { hero, levels }: Build): Player {
     const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
 
-    return placePlayer(arriveAt(place, others), hero);
+    return placePlayer(arriveAt(place, others), { hero, levels });
   }
 
   /** Somebody who was not in the match enters it. */
-  enter(id: string, place: PlaceName, hero: HeroKind): void {
+  enter(id: string, place: PlaceName, build: Build): void {
     this.tallies.start(id);
-    this.place(id, this.arrive(id, place, hero));
+    this.place(id, this.arrive(id, place, build));
   }
 
   /** Puts somebody in the match, or in another place of it, with no wish left. */
@@ -188,7 +188,7 @@ export class Fight {
     const { held, presses } = this.wishes.get(id) ?? NO_WISH;
 
     if (presses.has("rise") && canRise(before)) {
-      this.rise(id, before.hero);
+      this.rise(id, before);
 
       return;
     }
@@ -233,8 +233,8 @@ export class Fight {
   }
 
   /** Who fell starts again at the ranch, as if they had just arrived. */
-  private rise(id: string, hero: HeroKind): void {
-    const player = this.arrive(id, "ranch", hero);
+  private rise(id: string, build: Build): void {
+    const player = this.arrive(id, "ranch", build);
     const { x, z } = player;
 
     this.place(id, player);
@@ -255,10 +255,14 @@ export class Fight {
   private land(who: string, strike: Strike): void {
     const { kind, from, to, hits } = strike;
 
+    // Who left the match may still have an arrow flying in it.
+    const level = this.players.get(who)?.levels[STRIKE_EFFECTS[kind].move] ?? 0;
+
     this.events.push({ kind: "landed", who, strike: kind, from, to });
 
-    for (const { foe, damage } of hits) {
+    for (const { foe, damage: usual } of hits) {
       const { x, z } = foe;
+      const damage = damageWith(level, usual);
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
@@ -283,6 +287,7 @@ export class Fight {
       }
     }
 
+    // The usual damage, so that the power is always a whole number and no hero fills it sooner.
     this.gatherPower(who, powerFrom(strike));
   }
 
@@ -338,8 +343,8 @@ export class Fight {
     this.called = this.callNothing();
     this.hearts = [];
 
-    for (const [id, { hero, power }] of this.players) {
-      this.place(id, { ...this.arrive(id, "ranch", hero), power });
+    for (const [id, player] of this.players) {
+      this.place(id, { ...this.arrive(id, "ranch", player), power: player.power });
     }
   }
 

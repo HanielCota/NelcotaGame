@@ -31,10 +31,10 @@ export function findGame({ url: { port } }: TestServer, quality: Quality = "ligh
         return answer;
       }
 
-      const { coins, preferences } = await answer.json();
+      const { preferences, ...profile } = await answer.json();
 
       return Response.json({
-        coins,
+        ...profile,
         preferences: { ...preferences, quality: preferences.quality ?? "${quality}" },
       });
     };

@@ -1,9 +1,16 @@
-import { type Profile, PROFILE_PATH, readPreferenceChange } from "@nelcota/protocol";
+import {
+  type Profile,
+  PROFILE_PATH,
+  readPreferenceChange,
+  readUpgradeOrder,
+  UPGRADES_PATH,
+} from "@nelcota/protocol";
 
 import type { Players } from "../accounts/account-players";
 import { answerPage, findKnownPage } from "../known-page";
 import { createAttemptLimit } from "../pace";
 import type { PreferenceBook } from "./preferences";
+import type { UpgradeRefusal, Upgrades } from "./upgrades";
 import type { Wallets } from "./wallets";
 
 /** Far more than somebody changes by hand. */
@@ -13,6 +20,7 @@ interface Parts {
   players: Players;
   preferences: PreferenceBook;
   wallets: Wallets;
+  upgrades: Upgrades;
   readClock?: () => number;
 }
 
@@ -22,31 +30,25 @@ function refuse(status: number, code: string, message: string): Response {
   return Response.json({ code, message }, { status });
 }
 
+const UPGRADE_REFUSALS: Readonly<Record<UpgradeRefusal, readonly [code: string, message: string]>> =
+  {
+    tooFar: ["TOO_FAR", "A level before this one is missing."],
+    tooExpensive: ["TOO_EXPENSIVE", "There are not enough coins."],
+  };
+
 const SIGNED_OUT = { status: 401, code: "SIGNED_OUT", message: "Only for who is signed in." };
 
-/** What the server keeps about who is signed in: they read all of it, and change only what they choose. */
-export function createProfileRoutes(
-  { players, preferences, wallets, readClock = () => performance.now() }: Parts,
-  isPageElsewhere: boolean,
-): ProfileRoutes {
+/** What somebody sent, after the server knows who it is. */
+type Change = (player: string, text: string) => Response;
+
+/** Only who is signed in, in a page of the game and without hurry, changes something of theirs. */
+function createChangeDoor(
+  players: Players,
+  readClock: () => number,
+): (request: Request, apply: Change) => Promise<Response> {
   const mayChange = createAttemptLimit(CHANGES, readClock);
 
-  async function read(request: Request): Promise<Response> {
-    const player = await players.find(request);
-
-    if (player === null) {
-      return refuse(SIGNED_OUT.status, SIGNED_OUT.code, SIGNED_OUT.message);
-    }
-
-    const profile: Profile = {
-      coins: wallets.read(player),
-      preferences: preferences.read(player),
-    };
-
-    return Response.json(profile, { headers: { "cache-control": "no-store" } });
-  }
-
-  async function change(request: Request): Promise<Response> {
+  return async (request, apply) => {
     // The cookie goes with a request of any site, so the page has to be the one of the game.
     if (findKnownPage(request) === null) {
       return refuse(403, "UNKNOWN_PAGE", "This page may not change the profile.");
@@ -63,6 +65,38 @@ export function createProfileRoutes(
       return refuse(429, "TOO_MANY", "Too many changes. Wait some minutes.");
     }
 
+    return apply(player, text);
+  };
+}
+
+/** What the server keeps about who is signed in: they read all of it, and change only what they choose. */
+export function createProfileRoutes(
+  { players, preferences, wallets, upgrades, readClock = () => performance.now() }: Parts,
+  isPageElsewhere: boolean,
+): ProfileRoutes {
+  const change = createChangeDoor(players, readClock);
+
+  function tell(player: string): Response {
+    const profile: Profile = {
+      coins: wallets.read(player),
+      preferences: preferences.read(player),
+      levels: upgrades.read(player),
+    };
+
+    return Response.json(profile, { headers: { "cache-control": "no-store" } });
+  }
+
+  async function read(request: Request): Promise<Response> {
+    const player = await players.find(request);
+
+    if (player === null) {
+      return refuse(SIGNED_OUT.status, SIGNED_OUT.code, SIGNED_OUT.message);
+    }
+
+    return tell(player);
+  }
+
+  function choose(player: string, text: string): Response {
     const wanted = readPreferenceChange(text);
 
     if (wanted === null) {
@@ -74,12 +108,30 @@ export function createProfileRoutes(
     return new Response(null, { status: 204 });
   }
 
+  function improve(player: string, text: string): Response {
+    const order = readUpgradeOrder(text);
+
+    if (order === null) {
+      return refuse(400, "INVALID_ORDER", "This is not an order of an upgrade.");
+    }
+
+    const refusal = upgrades.buy(player, order);
+
+    return refusal === null ? tell(player) : refuse(409, ...UPGRADE_REFUSALS[refusal]);
+  }
+
+  async function answerOrder(request: Request): Promise<Response> {
+    return request.method === "POST"
+      ? await change(request, improve)
+      : new Response(null, { status: 405, headers: { allow: "POST" } });
+  }
+
   async function answer(request: Request): Promise<Response> {
     switch (request.method) {
       case "GET":
         return await read(request);
       case "PATCH":
-        return await change(request);
+        return await change(request, choose);
       default:
         return new Response(null, { status: 405, headers: { allow: "GET, PATCH" } });
     }
@@ -88,5 +140,7 @@ export function createProfileRoutes(
   return {
     [PROFILE_PATH]: async (request) =>
       await answerPage(request, isPageElsewhere, async () => await answer(request)),
+    [UPGRADES_PATH]: async (request) =>
+      await answerPage(request, isPageElsewhere, async () => await answerOrder(request)),
   };
 }

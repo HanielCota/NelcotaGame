@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { NO_LEVELS } from "@nelcota/game";
+
 import {
   MAX_COINS,
   readPreferenceChange,
@@ -16,6 +18,7 @@ const NOTHING_CHOSEN = {
   hasBigCursor: null,
   quality: null,
 };
+const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
 
 describe("what was kept about somebody", () => {
   test("is nothing in the beginning, and a wrong choice does not spoil the others", () => {
@@ -55,7 +58,9 @@ describe("the coins", () => {
     ["5", false],
     [null, false],
   ])("%p in a message is accepted: %p", (coins, isAccepted) => {
-    const profile = readProfile(JSON.stringify({ coins, preferences: NOTHING_CHOSEN }));
+    const profile = readProfile(
+      JSON.stringify({ coins, preferences: NOTHING_CHOSEN, levels: NO_HERO_LEVELS }),
+    );
     const message = readServerMessage(JSON.stringify({ kind: "coins", coins }));
 
     expect(profile !== null).toBe(isAccepted);

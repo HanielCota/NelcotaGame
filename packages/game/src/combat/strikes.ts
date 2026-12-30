@@ -6,6 +6,7 @@ import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
+import type { UpgradedMove } from "./upgrades";
 
 /** Everything that hurts, by the name of its effect on the screen. */
 export type StrikeKind =
@@ -22,6 +23,8 @@ export type StrikeKind =
 
 /** What a blow does besides its damage. */
 interface StrikeEffect {
+  /** The button behind it, whose level makes it stronger. */
+  readonly move: UpgradedMove;
   /** Meters per second that it gives to who takes it. The wind carries instead of pushing. */
   readonly push: number;
   /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
@@ -37,19 +40,19 @@ interface StrikeEffect {
 const STEEL = { isLight: false, chillSeconds: 0, freezeSeconds: 0, givesPower: true } as const;
 
 export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
-  swing: { ...STEEL, push: 4, isLight: true },
-  spin: { ...STEEL, push: 9 },
-  dash: { ...STEEL, push: 5 },
-  counter: { ...STEEL, push: 3 },
-  finish: { ...STEEL, push: 11, givesPower: false },
-  whirlwind: { ...STEEL, push: 0 },
-  skySword: { ...STEEL, push: 20, givesPower: false },
-  iceArrow: { ...STEEL, push: 2, isLight: true, chillSeconds: 2 },
-  strongIceArrow: { ...STEEL, push: 6, chillSeconds: 2.5 },
-  volleyArrow: { ...STEEL, push: 0.6, isLight: true, chillSeconds: 1.5 },
-  winterArrow: { ...STEEL, push: 14, chillSeconds: 3, givesPower: false },
-  iceRain: { ...STEEL, push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
-  frostNova: { ...STEEL, push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
+  swing: { ...STEEL, move: "swing", push: 4, isLight: true },
+  spin: { ...STEEL, move: "swing", push: 9 },
+  dash: { ...STEEL, move: "dash", push: 5 },
+  counter: { ...STEEL, move: "parry", push: 3 },
+  finish: { ...STEEL, move: "parry", push: 11, givesPower: false },
+  whirlwind: { ...STEEL, move: "whirlwind", push: 0 },
+  skySword: { ...STEEL, move: "skySword", push: 20, givesPower: false },
+  iceArrow: { ...STEEL, move: "swing", push: 2, isLight: true, chillSeconds: 2 },
+  strongIceArrow: { ...STEEL, move: "swing", push: 6, chillSeconds: 2.5 },
+  volleyArrow: { ...STEEL, move: "dash", push: 0.6, isLight: true, chillSeconds: 1.5 },
+  winterArrow: { ...STEEL, move: "skySword", push: 14, chillSeconds: 3, givesPower: false },
+  iceRain: { ...STEEL, move: "whirlwind", push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
+  frostNova: { ...STEEL, move: "parry", push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
 };
 
 /** A blade that reached its place in this step, with who was there. */
