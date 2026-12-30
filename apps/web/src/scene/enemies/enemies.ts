@@ -23,6 +23,8 @@ export interface Enemies {
   show: (enemies: readonly ShownEnemy[], player: GroundPoint, seconds: number) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
   hit: (id: string) => void;
+  /** Draws a light line around one enemy, or around nobody. */
+  aimAt: (id: string | null) => void;
 }
 
 /** One place that the attack of an enemy is about to touch. */
@@ -105,6 +107,11 @@ export async function createEnemies(): Promise<Enemies> {
     },
     hit(id) {
       drawn.get(id)?.hit();
+    },
+    aimAt(aimed) {
+      for (const [id, figure] of drawn) {
+        figure.showHalo(id === aimed);
+      }
     },
   };
 }

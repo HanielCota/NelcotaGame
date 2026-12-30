@@ -38,7 +38,7 @@ export interface GameView {
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
   const { objects, camera, onFrame, readQuality, readPhase, onProgress, onLost } = view;
-  const renderer = new WebGPURenderer({ antialias: true });
+  const renderer = new WebGPURenderer({ antialias: true, stencil: true }); // the halo asks for it
   const scene = new Scene();
   const daylight = new Daylight();
   const reportLoss = renderer.onDeviceLost.bind(renderer);
