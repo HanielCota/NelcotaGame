@@ -1,4 +1,4 @@
-/* The room: a paper flag for each place, with the hero of who took it in front. */
+/* The room: everybody side by side in the light, each one with their name under them. */
 
 #spots {
   position: absolute;
@@ -20,28 +20,28 @@
   min-width: 0;
 }
 
-/* The cloth, with the light of the afternoon on one half and the V cut under it. */
+/* The light of the color of the hero, which comes from the ground. */
 #spots li::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    122deg,
-    color-mix(in srgb, var(--hero), #000 24%) 46%,
-    var(--hero) 46.2%
-  );
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+  inset: 12% 0 14.5%;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--hero), #fff 15%));
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  opacity: 0.75;
 }
 
 #spots li[data-free]::before {
-  background: rgb(21 23 28 / 84%);
+  inset: 0 0 14.5%;
+  border: 3px dashed var(--rim);
+  background: rgb(9 15 66 / 55%);
+  clip-path: none;
+  opacity: 1;
 }
 
-/* The head comes out of the flag, over its upper edge. */
 #spots .picture {
   position: absolute;
   inset: calc(-58 * var(--u)) 0 23.7%;
-  overflow: hidden;
+  clip-path: inset(0 -100%); /* the feet go behind the name, and the hair and the bow stay whole */
 }
 
 #spots .picture img {
@@ -49,12 +49,12 @@
   top: 0;
   left: 50%;
   width: auto;
-  height: 175%;
-  translate: -54%;
+  height: 150%;
+  translate: -52%;
 }
 
 #spots [data-wears="iceArcher"] img {
-  top: -14%;
+  top: -8%;
   translate: -50%;
 }
 
@@ -66,14 +66,15 @@
   min-height: calc(98 * var(--u));
   box-sizing: border-box;
   padding: 6px calc(22 * var(--u));
-  background: var(--ink);
+  border-top: 5px solid var(--sky);
+  background: var(--navy);
   line-height: 1.2;
 }
 
 #spots .name {
   overflow: hidden;
   padding-right: calc(46 * var(--u));
-  font: 800 max(1.375rem, calc(42 * var(--u))) / 1 var(--display);
+  font: italic 900 max(1.375rem, calc(46 * var(--u))) / 1 var(--display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -91,9 +92,14 @@
   right: calc(24 * var(--u));
   width: max(20px, calc(36 * var(--u)));
   aspect-ratio: 1;
-  background: var(--sun);
+  background: var(--leaf);
   mask: url("../../../../assets/icons/check.svg") center / contain no-repeat;
   translate: 0 -50%;
+}
+
+#spots li:has([data-set="true"]) .plate,
+#spots [data-set="true"] .plate {
+  border-color: var(--leaf);
 }
 
 /* The pencil tells that the name can change. The whole plate is the button. */
@@ -113,12 +119,12 @@
   right: 0;
   width: 28px;
   height: 28px;
-  background: var(--ink) url("../../../../assets/icons/pencil.svg") center / 15px no-repeat;
+  background: var(--navy) url("../../../../assets/icons/pencil.svg") center / 15px no-repeat;
 }
 
 @media (hover: hover) {
   #spots .plate:has(.rename:hover) {
-    background: var(--ink-3);
+    background: var(--navy-3);
   }
 
   #spots .invite:hover {
@@ -136,8 +142,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--bone);
-  font: 800 max(1.375rem, calc(42 * var(--u))) / 1 var(--display);
+  color: var(--snow);
+  font: italic 900 max(1.375rem, calc(46 * var(--u))) / 1 var(--display);
   text-transform: uppercase;
 }
 
@@ -164,10 +170,11 @@
 
   #spots .picture {
     inset: -18px 0 24%;
+    clip-path: inset(0);
   }
 
   #spots .picture img {
-    height: 260%;
+    height: 200%;
   }
 
   #spots .plate {
@@ -201,10 +208,11 @@
 
   #spots .picture {
     inset: -14px 0 24%;
+    clip-path: inset(0);
   }
 
   #spots .picture img {
-    height: 300%;
+    height: 230%;
   }
 
   #spots .plate {

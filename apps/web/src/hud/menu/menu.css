@@ -11,18 +11,6 @@
   right: var(--beside-map);
 }
 
-#friends-button,
-#hud:not([hidden]) ~ #menu-button {
-  background: var(--ink);
-}
-
-@media (hover: hover) {
-  #friends-button:hover,
-  #hud:not([hidden]) ~ #menu-button:hover {
-    background: var(--ink-3);
-  }
-}
-
 /* Nothing to open while the game loads. */
 #lobby[hidden] ~ #hud[hidden] ~ #menu-button {
   display: none;
@@ -103,7 +91,8 @@
 #menu-close {
   min-height: 56px;
   margin-bottom: 8px;
-  font-size: 1.625rem;
+  padding-inline: 10px;
+  font-size: 1.5rem;
 }
 
 #menu .row {
@@ -114,7 +103,7 @@
   padding: 0 14px;
   border: 0;
   background: none;
-  color: var(--bone);
+  color: var(--snow);
   font: 600 1.125rem/1.2 var(--font);
   text-align: left;
 }
@@ -132,7 +121,7 @@
 
 @media (hover: hover) {
   #menu .row:not([aria-current]):hover {
-    background: var(--ink-3);
+    background: var(--navy-4);
   }
 }
 
@@ -194,7 +183,7 @@
   align-items: center;
   padding: 6px;
   border: 2px solid var(--line);
-  background: var(--ink-2);
+  background: var(--navy-2);
 }
 
 #menu .choices img {
@@ -226,7 +215,7 @@
   margin: 0;
   border: 2px solid var(--rim);
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--navy);
   appearance: none;
 }
 
@@ -240,7 +229,7 @@
 }
 
 #menu .choices label:has(:focus-visible) {
-  outline: 3px solid var(--bone);
+  outline: 3px solid var(--snow);
   outline-offset: 2px;
 }
 
@@ -250,7 +239,7 @@
 
 @media (hover: hover) {
   #menu .choices label:not(:has(:checked)):hover {
-    border-color: var(--bone);
+    border-color: var(--snow);
   }
 }
 
@@ -295,7 +284,7 @@
   box-sizing: border-box;
   margin: 0;
   border: 2px solid var(--rim);
-  background: #0d0e12;
+  background: #080f45;
   appearance: none;
   transition: background-color 120ms ease-out;
 }
@@ -317,7 +306,7 @@
 }
 
 #menu .option input:checked::before {
-  background: var(--ink);
+  background: var(--navy);
   translate: 22px;
 }
 
@@ -355,7 +344,7 @@
   height: 52px;
   padding-bottom: 6px;
   color: var(--sun);
-  font: 700 1.5rem/1 var(--display);
+  font: 900 1.5rem/1 var(--display);
   text-transform: uppercase;
   vertical-align: bottom;
 }
@@ -433,7 +422,7 @@
     width: min(920px, 100% - 32px);
     height: min(640px, 100dvh - 24px);
     padding: 28px 0 20px;
-    background: linear-gradient(90deg, var(--ink-2) var(--list), var(--ink) 0);
+    background: linear-gradient(90deg, #1c3bb8 var(--list), var(--navy) 0);
   }
 
   #menu header {
@@ -468,8 +457,8 @@
   }
 
   #menu .row[aria-current] {
-    background: var(--bone);
-    color: var(--ink);
+    background: var(--snow);
+    color: var(--navy);
   }
 
   #menu .row[aria-current]:focus-visible {
@@ -492,7 +481,7 @@
     display: block;
     margin: 0;
     padding: 2px 0 18px;
-    background: var(--ink);
+    background: var(--navy);
   }
 
   #menu th[scope="row"] {

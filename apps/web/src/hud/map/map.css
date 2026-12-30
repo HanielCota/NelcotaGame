@@ -23,7 +23,7 @@
 
 @media (hover: hover) {
   #open-map:hover {
-    background: var(--bone);
+    background: var(--sun);
   }
 }
 
@@ -36,22 +36,22 @@
   width: 100%;
   min-height: 44px;
   box-sizing: border-box;
-  margin-top: -4px; /* one line of ink, and not two */
-  padding: 0 12px;
-  border: 0;
-  background: var(--ink);
-  color: var(--bone);
+  margin-top: -3px; /* one line, and not two */
+  padding: 0 9px;
+  border: 3px solid var(--snow);
+  background: var(--navy);
+  color: var(--snow);
   font: 700 1rem/1 var(--font);
   white-space: nowrap;
 }
 
 #hud:has(#places:popover-open) #open-places {
-  background: var(--ink-3);
+  background: var(--navy-3);
 }
 
 @media (hover: hover) {
   #open-places:hover {
-    background: var(--ink-3);
+    background: var(--navy-3);
   }
 }
 
@@ -92,20 +92,20 @@
   justify-content: space-between;
   min-height: 44px;
   padding: 0 10px;
-  color: var(--bone);
+  color: var(--snow);
   font-size: 1.0625rem;
   font-weight: 600;
   text-decoration: none;
 }
 
 #places a:hover {
-  background: var(--ink-3);
+  background: var(--navy-3);
 }
 
 /* Said in words too, so nobody has to tell it by the color. */
 #places a[aria-current] {
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--snow);
+  color: var(--navy);
 }
 
 #places a[aria-current]::after {
@@ -119,7 +119,7 @@
 }
 
 #places a[aria-current]:focus-visible {
-  outline-color: var(--ink);
+  outline-color: var(--navy);
 }
 
 /* As big as the window lets a square be. */
@@ -188,7 +188,7 @@
   #open-places {
     justify-content: center;
     padding: 0 4px;
-    font: 700 1.125rem/1 var(--display);
+    font: 900 1.125rem/1 var(--display);
   }
 
   #open-places svg {

@@ -21,7 +21,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--bone);
+  color: var(--snow);
   font-size: 0.9375rem;
   touch-action: none;
 }
@@ -37,12 +37,44 @@
   height: 100%;
 }
 
+/* A slot with the color of how strong it is, and a light edge, so it shows on any ground. */
+.skill .face {
+  padding: 4px;
+  background: var(--rarity);
+  box-shadow: 0 0 0 2px var(--navy);
+}
+
+.skill .face img {
+  box-sizing: border-box;
+  border: 0;
+}
+
+:is(#swing, #drink) {
+  --rarity: var(--uncommon);
+}
+
+:is(#dash, #parry) {
+  --rarity: var(--rare);
+}
+
+#whirlwind {
+  --rarity: var(--epic);
+}
+
+#dodge {
+  --rarity: var(--common);
+}
+
+#sky-sword {
+  --rarity: var(--legendary);
+}
+
 /* What is still missing is a shadow that opens like the hands of a clock. */
 .face::after {
   content: "";
   position: absolute;
   inset: 4px;
-  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(21 23 28 / 82%) 0);
+  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(10 16 64 / 82%) 0);
 }
 
 /* The strongest one is filled by blows, and not by time: its frame is what fills up. */
@@ -53,7 +85,7 @@
 #sky-sword .face::after {
   inset: 2px;
   padding: 5px;
-  background: conic-gradient(var(--sun) calc(var(--share) * 1turn), var(--ink-3) 0);
+  background: conic-gradient(var(--sun) calc(var(--share) * 1turn), #7a3c05 0);
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
@@ -70,7 +102,7 @@
 .missing {
   position: absolute;
   z-index: 1;
-  font: 800 2rem/1 var(--display);
+  font: 900 2rem/1 var(--display);
 }
 
 :is(#moves, #open-map) kbd {
@@ -79,7 +111,7 @@
   min-width: 24px;
   height: 24px;
   border: 0;
-  background: var(--ink);
+  background: var(--navy);
 }
 
 #moves kbd {
@@ -113,9 +145,9 @@
   right: 0;
   z-index: 1;
   min-width: 22px;
-  background: var(--bone);
-  color: var(--ink);
-  font: 800 1.125rem/22px var(--display);
+  background: var(--snow);
+  color: var(--navy);
+  font: 900 1.125rem/22px var(--display);
   text-align: center;
 }
 
@@ -133,7 +165,7 @@
   left: 50%;
   z-index: 2;
   padding: 6px 12px;
-  background: var(--ink);
+  background: var(--navy);
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -153,7 +185,7 @@
   }
 
   .skill:hover .ring {
-    background: var(--bone);
+    background: var(--snow);
   }
 }
 

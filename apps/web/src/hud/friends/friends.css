@@ -7,7 +7,7 @@
 }
 
 #hud:has(#friends:popover-open) #friends-button {
-  background: var(--ink-3);
+  --paint: var(--navy-3);
 }
 
 #friends {
@@ -28,7 +28,7 @@
 }
 
 #friends h2 {
-  font-size: 2rem;
+  font-size: 1.75rem;
 }
 
 #friends > :not(header) {

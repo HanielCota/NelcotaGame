@@ -1,14 +1,14 @@
-/* The heroes: the one that is chosen over planes of its color, its moves, and the faces of all of them. */
+/* The heroes: the one that is chosen in front of a light of its color, its moves, and the faces of all of them. */
 
 #heroes {
   --rail: calc(176 * var(--u));
 
-  background: linear-gradient(
-    113deg,
-    color-mix(in srgb, var(--hero), #000 26%) 33%,
-    var(--hero) 33.1% 50%,
-    color-mix(in srgb, var(--hero), #fff 10%) 50.1% 67%,
-    color-mix(in srgb, var(--hero), #000 26%) 67.1%
+  background: radial-gradient(
+    46% 74% at 52% 46%,
+    color-mix(in srgb, var(--hero), #fff 34%),
+    var(--hero) 46%,
+    color-mix(in srgb, var(--hero), #190f66 62%) 78%,
+    #190f66
   );
 }
 
@@ -37,8 +37,9 @@
 }
 
 #hero-words h2 {
+  font-style: italic;
   margin: 0 0 calc(24 * var(--u)) calc(-5 * var(--u));
-  font-size: calc(166 * var(--u));
+  font-size: calc(150 * var(--u));
   line-height: 0.86;
 }
 
@@ -53,10 +54,11 @@
   width: max(330px, calc(480 * var(--u)));
   box-sizing: border-box;
   padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(16 * var(--u));
-  background: var(--ink);
+  background: var(--glass);
 }
 
 #hero-moves > h2 {
+  font-style: italic;
   margin-bottom: calc(6 * var(--u));
   font-size: max(1.5rem, calc(34 * var(--u)));
 }
@@ -77,6 +79,7 @@
 
 #hero-moves img {
   grid-row: 1 / 3;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
 }
@@ -111,7 +114,7 @@
   margin: 0;
   padding: 0 max(var(--side), env(safe-area-inset-left));
   border: 0;
-  background: var(--ink);
+  background: var(--glass);
 }
 
 #hero-choice legend,
@@ -130,6 +133,8 @@
 
 #hero-choice img {
   display: block;
+  box-sizing: border-box;
+  border: 4px solid var(--epic);
   width: 100%;
   height: auto;
 }
@@ -138,9 +143,9 @@
   position: absolute;
   inset: auto 0 0;
   padding: 4px 2px 2px;
-  background: var(--ink);
+  background: var(--navy);
   color: var(--soft);
-  font: 700 max(1rem, calc(22 * var(--u))) / 1 var(--display);
+  font: italic 900 max(1rem, calc(26 * var(--u))) / 1 var(--display);
   text-align: center;
   text-transform: uppercase;
 }
@@ -151,11 +156,11 @@
 
 #hero-choice :checked ~ span {
   background: var(--sun);
-  color: var(--ink);
+  color: var(--navy);
 }
 
 #hero-choice label:has(:focus-visible) {
-  outline: 4px solid var(--bone);
+  outline: 4px solid var(--snow);
   outline-offset: 2px;
 }
 
@@ -165,14 +170,14 @@
 
 @media (hover: hover) {
   #hero-choice label:not(:has(:checked)):hover span {
-    color: var(--bone);
+    color: var(--snow);
   }
 }
 
 /* Upright: the hero under its name, and then the words and the moves, which scroll. */
 @media (max-width: 900px) and (min-height: 481px) {
   #heroes {
-    --rail: 188px;
+    --rail: 206px;
   }
 
   #heroes .sheet {
@@ -208,7 +213,7 @@
     left: 0;
     max-width: none;
     padding: 14px var(--side) 0;
-    background: var(--ink);
+    background: var(--navy);
   }
 
   #hero-moves {
@@ -217,6 +222,7 @@
     right: 0;
     width: auto;
     padding: 16px var(--side) 8px;
+    background: var(--navy);
   }
 
   #hero-moves li {

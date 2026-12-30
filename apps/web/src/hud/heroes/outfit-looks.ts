@@ -10,15 +10,15 @@ interface OutfitLook {
   readonly name: string;
   /** The whole body in these clothes, without a background. */
   readonly art: string;
-  /** Behind it in the shop, far from the colors of the clothes. */
+  /** How rare it is, which is the light behind it in the shop. */
   readonly color: string;
 }
 
 export const OUTFIT_LOOKS: Readonly<Record<OutfitName, OutfitLook>> = {
-  saoJoao: { name: "Noite de São João", art: saoJoao, color: "#e0a11b" },
-  mandacaru: { name: "Flor de Mandacaru", art: mandacaru, color: "#b8477f" },
-  asaBranca: { name: "Asa-branca", art: asaBranca, color: "#2f6fae" },
-  pitanga: { name: "Pitanga", art: pitanga, color: "#4d7a35" },
+  saoJoao: { name: "Noite de São João", art: saoJoao, color: "var(--legendary)" },
+  mandacaru: { name: "Flor de Mandacaru", art: mandacaru, color: "var(--epic)" },
+  asaBranca: { name: "Asa-branca", art: asaBranca, color: "var(--legendary)" },
+  pitanga: { name: "Pitanga", art: pitanga, color: "var(--epic)" },
 };
 
 /** The whole body of a hero, in what they wear. */
