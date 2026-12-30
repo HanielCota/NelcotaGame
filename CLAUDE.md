@@ -71,10 +71,10 @@ Some of these files load on their own only after a matching file is opened. Read
 These decisions belong to this project and win over the general rules where they differ. The folders, the layers and the multiplayer rules are in `.claude/rules/architecture.md`.
 
 - **Multiplayer:** small groups play the missions together, and the server decides what happens. Even played alone, the rules never assume a single player.
-- **Stack:** Three.js with `WebGPURenderer` and TSL for the scene, React only for the HUD and menus, Koota inside `packages/game`. Bun serves and builds the page, and runs the game server with its own WebSocket.
+- **Stack:** Three.js with `WebGPURenderer` and TSL for the scene, and plain HTML, CSS and TypeScript for the HUD and menus, without a UI framework. `packages/game` has no library: its entities are plain objects. Bun serves and builds the page, and runs the game server with its own WebSocket.
 - **Fixed step of 60 Hz** in `packages/game`. The scene interpolates between two steps.
 - **No clock and no randomness inside the rules.** The step and a seeded generator come from outside, so a test can repeat a fight.
-- **React never renders on every frame.** It changes only when a value on the screen changes.
+- **The HUD writes a text or an attribute only when it changes**, as `setText` in `apps/web/src/hud/page.ts` does. Only what moves, such as the minimap, is drawn on every frame.
 - **Performance target:** 60 frames per second. Reuse vectors and arrays inside the loop, and use instances for grass and repeated plants.
 - **Look:** the game does not use the house style of `design.md`. The HUD has flat round pieces with a thick light border, like stickers, and light text with a dark outline. Who plays and the skills are together at the bottom center, and on a touch screen the skills are an arc around the right thumb. The organization, contrast and accessibility rules still apply.
 - **Language:** the player reads Brazilian Portuguese.
