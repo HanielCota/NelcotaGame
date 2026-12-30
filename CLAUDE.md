@@ -72,6 +72,7 @@ These decisions belong to this project and win over the general rules where they
 
 - **Multiplayer:** small groups play the missions together, and the server decides what happens. Even played alone, the rules never assume a single player.
 - **Stack:** Three.js with `WebGPURenderer` and TSL for the scene, and plain HTML, CSS and TypeScript for the HUD and menus, without a UI framework. `packages/game` has no library: its entities are plain objects. Bun serves and builds the page, and runs the game server with its own WebSocket.
+- **Nothing stays in the browser.** What a person has or chooses goes to the profile of their account, in SQLite, and only the server writes the coins. The linter blocks `localStorage` and the others in `apps/web`.
 - **Fixed step of 60 Hz** in `packages/game`. The scene interpolates between two steps.
 - **No clock and no randomness inside the rules.** The step and a seeded generator come from outside, so a test can repeat a fight.
 - **The HUD writes a text or an attribute only when it changes**, as `setText` in `apps/web/src/hud/page.ts` does. Only what moves, such as the minimap, is drawn on every frame.

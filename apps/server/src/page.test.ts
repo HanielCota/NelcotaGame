@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { readPage } from "./page";
 import { type GameServer, startServer } from "./server";
-import { NO_FRIENDSHIPS, TEST_PLAYERS } from "./test-players";
+import { NO_FRIENDSHIPS, NO_WALLETS, TEST_PLAYERS } from "./test-players";
 
 const SCRIPT = "play();".repeat(100);
 
@@ -27,6 +27,7 @@ beforeAll(async () => {
     port: 0,
     friendships: NO_FRIENDSHIPS,
     players: TEST_PLAYERS,
+    wallets: NO_WALLETS,
     page: await readPage(folder),
   });
 });

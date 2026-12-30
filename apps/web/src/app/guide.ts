@@ -9,7 +9,7 @@ import {
   RANCH,
 } from "@nelcota/game";
 
-import { createFirstSteps } from "../hud/guide/first-steps-panel";
+import { createFirstSteps, type Lessons } from "../hud/guide/first-steps-panel";
 import { createGoal } from "../hud/guide/goal";
 import { findNextBoss } from "../hud/guide/goal-text";
 import { findPart } from "../hud/page";
@@ -61,10 +61,10 @@ function createWay(camera: GameCamera): (player: GroundPoint, goal: GroundPoint 
 }
 
 /** What to do in the match, where to go and how to play. */
-export function createGuide(me: string, camera: GameCamera): Guide {
+export function createGuide(me: string, camera: GameCamera, lessons: Lessons): Guide {
   const goalPanel = createGoal();
   const showWay = createWay(camera);
-  const showSteps = createFirstSteps(me);
+  const showSteps = createFirstSteps(me, lessons);
 
   return {
     start: goalPanel.start,

@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { Room } from "../apps/server/src/rooms/room";
-import { playLocalMatch } from "../apps/web/src/app/match/local-match";
 import { OnlineMatch } from "../apps/web/src/app/match/online-match";
 import type { ShownMatch } from "../apps/web/src/app/match/shown-match";
 import {
   type Command,
+  createMatch,
   type HeroKind,
   ICE_VOLLEY,
   PLACES,
@@ -107,10 +107,13 @@ class RemotePage {
     };
   }
 
-  draw(command: Command): void {
+  /** Receives what is due in this step. */
+  listen(): void {
     this.wire.advance();
+  }
 
-    const picture = this.match?.advance(command, STEP_SECONDS);
+  draw(command: Command, seconds = STEP_SECONDS): void {
+    const picture = this.match?.advance(command, seconds);
 
     if (picture !== undefined) {
       this.pictures.push(picture);
@@ -129,7 +132,7 @@ class RemotePage {
     }
 
     if (this.match === null) {
-      this.match = new OnlineMatch(message.state, this.you, this.tell);
+      this.match = new OnlineMatch(message.state, { you: this.you, isShared: true }, this.tell);
 
       return;
     }
@@ -145,6 +148,7 @@ function play(
 ): void {
   for (let step = 0; step < stepsIn(seconds); step += 1) {
     for (const { page, commandAt } of pages) {
+      page.listen();
       page.draw(commandAt(step));
     }
 
@@ -215,7 +219,9 @@ describe.each(NETWORKS)("the own body, on %s", (_, delay, mostMeters) => {
     // At the ranch no enemy pushes anybody.
     const room = new Room("ABCDEFGH");
     const page = new RemotePage(room, delay, "ranch");
-    const alone = playLocalMatch("ranch", "swordswoman");
+    const alone = createMatch();
+
+    alone.join("ana", "ranch", "swordswoman");
 
     play(room, [{ page, commandAt: stand }], 1);
 
@@ -224,10 +230,14 @@ describe.each(NETWORKS)("the own body, on %s", (_, delay, mostMeters) => {
     play(room, [{ page, commandAt: pace }], 6);
 
     const gaps = page.pictures.slice(quiet).map(({ player }, step) => {
-      const { x, z } = alone.advance(pace(step), STEP_SECONDS).player;
+      const own = alone.findPlayer("ana"); // a picture shows where the step begins
 
-      return Math.hypot(player.x - x, player.z - z);
+      alone.command("ana", pace(step));
+      alone.step();
+
+      return Math.hypot(player.x - Number(own?.x), player.z - Number(own?.z));
     });
+
     expect(gaps).toHaveLength(stepsIn(6));
     expect(Math.max(...gaps)).toBeLessThan(mostMeters);
   });
@@ -368,6 +378,7 @@ test("without the server, the body stops after a while instead of walking alone"
   play(room, [{ page, commandAt: stand }], 1);
 
   for (let step = 0; step < stepsIn(5); step += 1) {
+    page.listen();
     page.draw({ ...STANDING, walk: { x: 0, z: 1 } });
   }
 
@@ -375,4 +386,113 @@ test("without the server, the body stops after a while instead of walking alone"
 
   expect(last?.player.z).toBeLessThan(PLACES.crossroads.z + RUN_METERS_PER_SECOND * 1.2);
   expect(last?.player.z).toBe(Number(before?.player.z));
+});
+
+/** Plays on a screen that draws this many times per second, whatever the pace of the match. */
+function runOn(framesPerSecond: number, seconds: number, start: Partial<Start> = {}): ShownMatch[] {
+  const { place = "ranch", first = STANDING, later = first } = start;
+  const room = new Room("ABCDEFGH", { isAlone: true });
+  const page = new RemotePage(room, FAST, place);
+  let waiting = 0;
+
+  play(room, [{ page, commandAt: stand }], 1);
+
+  const quiet = page.pictures.length;
+
+  for (let frame = 0; frame < framesPerSecond * seconds; frame += 1) {
+    page.draw(frame === 0 ? first : later, 1 / framesPerSecond);
+    waiting += 1 / framesPerSecond;
+
+    while (waiting >= STEP_SECONDS) {
+      page.listen();
+      room.advance();
+      waiting -= STEP_SECONDS;
+    }
+  }
+
+  return page.pictures.slice(quiet);
+}
+
+interface Start {
+  readonly place: keyof typeof PLACES;
+  readonly first: Command;
+  readonly later: Command;
+}
+
+const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
+
+describe("on any screen", () => {
+  test.each([30, 60, 144])("somebody goes as far with %d frames per second", (frames) => {
+    const lastOf = (rate: number): number =>
+      Number(runOn(rate, 1, { first: EAST }).at(-1)?.player.x);
+
+    // Two steps of the match, which may still be waiting for the next picture.
+    expect(Math.abs(lastOf(frames) - lastOf(60))).toBeLessThan(0.22);
+  });
+
+  test("a fast one shows the body a little ahead in every picture", () => {
+    const places = runOn(144, 1, { first: EAST }).map(({ player }) => player.x);
+    const advances = places.slice(73).map((x, index) => x - Number(places[index + 72]));
+    const usual = RUN_METERS_PER_SECOND / 144;
+
+    expect(Math.min(...advances)).toBeGreaterThan(usual * 0.9);
+    expect(Math.max(...advances)).toBeLessThan(usual * 1.1);
+  });
+
+  test("a slow one still shows every event of a dash, once", () => {
+    const pictures = runOn(10, 1, { first: { ...STANDING, wants: ["dash"] }, later: STANDING });
+
+    expect(pictures.flatMap(({ events }) => events).map(({ kind }) => kind)).toEqual([
+      "started",
+      "landed",
+      "hit",
+    ]);
+  });
+
+  test("an enemy moves a little in every picture, and never jumps", () => {
+    const pictures = runOn(144, 5, {
+      place: "bandstand",
+      first: { ...STANDING, walk: { x: -1, z: 0 } },
+    });
+    const moves = pictures.slice(1).flatMap(({ enemies }, index) =>
+      enemies.map(({ x, z, height }, place) => {
+        const before = pictures[index]?.enemies[place];
+
+        return Math.hypot(
+          x - Number(before?.x),
+          z - Number(before?.z),
+          height - Number(before?.height),
+        );
+      }),
+    );
+
+    expect(Math.max(...moves)).toBeGreaterThan(0);
+    expect(Math.max(...moves)).toBeLessThan(0.15);
+  });
+});
+
+test.each(NETWORKS)("a match alone, on %s, goes on from where the menu stopped it", (_, delay) => {
+  const room = new Room("ABCDEFGH", { isAlone: true });
+  const page = new RemotePage(room, delay, "crossroads");
+
+  play(room, [{ page, commandAt: pace }], 3);
+  play(room, [{ page, commandAt: stand }], 1);
+
+  const before = page.pictures.at(-1);
+
+  for (let step = 0; step < stepsIn(30); step += 1) {
+    page.listen(); // nothing is drawn, and nothing is asked
+    room.advance();
+  }
+
+  const stopped = page.pictures.length;
+
+  play(room, [{ page, commandAt: pace }], 3);
+
+  const places = page.pictures.slice(stopped).map(({ player }) => player);
+
+  expect(places[0]?.x).toBeCloseTo(Number(before?.player.x), 1);
+  expect(places[0]?.z).toBeCloseTo(Number(before?.player.z), 1);
+  expect(biggestStride(places)).toBeLessThan(RUN_STRIDE * 1.5);
+  expect(places.at(-1)).not.toMatchObject({ x: places[0]?.x });
 });

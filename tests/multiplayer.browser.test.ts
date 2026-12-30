@@ -67,7 +67,14 @@ async function sendFriend(invite: string, name = "Bia"): Promise<TestPage> {
   const friend = new TestPage(game.url, { cookie: await cookieOf(game, name) });
   const room = new URL(invite).searchParams.get("sala");
 
-  await friend.send({ kind: "join", room, ticket: null, place: "ranch", hero: "swordswoman" });
+  await friend.send({
+    kind: "join",
+    room,
+    ticket: null,
+    place: "ranch",
+    hero: "swordswoman",
+    isAlone: false,
+  });
   await friend.next("welcome");
 
   return friend;
@@ -170,8 +177,8 @@ test.each([
     expect(await view.evaluate("location.search")).toBe("");
 
     await view.evaluate(click("play"));
+    await waitUntil(view, IS_PLAYING);
 
-    expect(await view.evaluate(IS_PLAYING)).toBe(true);
     expect(await view.evaluate(FRIENDS)).toBe("Amigos");
   },
   TEST_MS,
@@ -203,8 +210,7 @@ test(
     expect(await view.evaluate(FOCUS)).toBe("play");
 
     await pressEnter(view, `document.getElementById("play")`);
-
-    expect(await view.evaluate(IS_PLAYING)).toBe(true);
+    await waitUntil(view, IS_PLAYING);
   },
   TEST_MS,
 );
@@ -215,6 +221,7 @@ test(
     await using view = await openGame();
 
     await view.evaluate(click("play"));
+    await waitUntil(view, IS_PLAYING);
     await view.evaluate(`void (
       document.getElementById("friends").showPopover(),
       document.getElementById("fallen").showModal(),
@@ -279,6 +286,9 @@ test(
     await using _third = await sendFriend(invite, "Caio");
 
     await waitUntil(view, `${PLATES}.split("; ").length === 3`);
+    await view.evaluate(
+      `void window.lastSocket.dispatchEvent(new MessageEvent("message", { data: '{"kind":"coins","coins":999999}' }))`,
+    );
 
     for (const [width, height] of SIZES) {
       // One size after the other, in the same window.
@@ -298,7 +308,7 @@ test(
 
         const parts = [
           ["text", textBox],
-          ...[...document.querySelectorAll("#lobby-title, #spots .plate, #spots .invite, #lobby-actions > :not(#hero-choice), #hero-choice label, #menu-button, #account-button, #contacts-button")]
+          ...[...document.querySelectorAll("#lobby-title, #lobby-coins, #spots .plate, #spots .invite, #lobby-actions > :not(#hero-choice), #hero-choice label, #menu-button, #account-button, #contacts-button")]
             .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
         ]
           .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
@@ -318,7 +328,7 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], parts: 14, over: [], outside: [] });
+      expect(problems).toEqual({ size: [width, height], parts: 15, over: [], outside: [] });
     }
   },
   TEST_MS,

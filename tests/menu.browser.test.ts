@@ -1,9 +1,10 @@
 import { afterAll, expect, test } from "bun:test";
 
+import { startTestServer } from "../apps/server/src/accounts/test-accounts";
 import page from "../apps/web/src/app/index.html";
-import { SIGNED_IN } from "../apps/web/src/app/room/test-account";
-import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { waitUntil } from "../apps/web/src/app/test-page";
 import type { Quality } from "../apps/web/src/hud/menu/settings";
+import { openAs } from "./test-game";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
@@ -11,15 +12,16 @@ const TEST_MS = 90_000; // more than a page may take to open, so the test says w
 const WIDTH = 480;
 const HEIGHT = 270;
 
-const server = Bun.serve({
+const pages = Bun.serve({
   port: 0,
   hostname: "127.0.0.1",
   development: false,
   routes: { "/": page },
 });
+const game = startTestServer({ address: "http://localhost:4181" });
 
 afterAll(async () => {
-  await server.stop(true);
+  await Promise.all([pages.stop(true), game.stop()]);
 });
 
 const ESCAPE = { code: "Escape", key: "Escape", windowsVirtualKeyCode: 27 };
@@ -65,18 +67,17 @@ async function drawPictures(view: Bun.WebView): Promise<void> {
   })`);
 }
 
-async function openLobby(
-  width: number,
-  height: number,
-  quality: Quality = "light",
-): Promise<Bun.WebView> {
-  const isReady = `!document.getElementById("lobby").hidden`;
+const IS_READY = `document.getElementById("play").ariaDisabled === "false" && !document.getElementById("lobby").hidden`;
 
-  return await openPage(server.url.href, { width, height, quality, script: SIGNED_IN, isReady });
+async function openLobby(width: number, height: number): Promise<Bun.WebView> {
+  return await openAs({ pages, game }, { name: "Ana", width, height, isReady: IS_READY });
 }
 
-async function openGame(quality: Quality = "light"): Promise<Bun.WebView> {
-  const view = await openLobby(WIDTH, HEIGHT, quality);
+async function openGame(name = "Ana", quality: Quality = "light"): Promise<Bun.WebView> {
+  const view = await openAs(
+    { pages, game },
+    { name, quality, width: WIDTH, height: HEIGHT, isReady: IS_READY },
+  );
 
   await view.evaluate(click("play"));
   await waitUntil(view, `document.getElementById("here").textContent !== ""`);
@@ -139,7 +140,7 @@ test(
 test(
   "the settings count at once, work with the keyboard and are still there after a reload",
   async () => {
-    await using view = await openGame("high");
+    await using view = await openGame("Bia", "high");
 
     expect(await view.evaluate(PIXELS_PER_PIXEL)).toBeCloseTo(1.5, 1);
 
@@ -158,8 +159,8 @@ test(
 
     await view.evaluate(click("quality-light"));
     await waitUntil(view, `${PIXELS_PER_PIXEL} === 1`);
-    await view.navigate(server.url.href);
-    await waitUntil(view, `!document.getElementById("lobby").hidden`);
+    await view.navigate(pages.url.href);
+    await waitUntil(view, IS_READY);
 
     expect(await view.evaluate(PIXELS_PER_PIXEL)).toBe(1);
     expect(await view.evaluate(`document.getElementById("quality-light").checked`)).toBe(true);
@@ -167,6 +168,7 @@ test(
     expect(await view.evaluate(`document.getElementById("setting-shake").checked`)).toBe(true);
     expect(await view.evaluate(`document.getElementById("setting-cursor").checked`)).toBe(true);
     expect(await view.evaluate(CURSOR_WIDTH)).toBe(48);
+    expect(await view.evaluate("localStorage.length + sessionStorage.length")).toBe(0);
   },
   TEST_MS,
 );

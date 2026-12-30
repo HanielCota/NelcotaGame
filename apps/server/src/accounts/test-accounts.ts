@@ -1,6 +1,9 @@
 import { ACCOUNTS_PATH } from "@nelcota/protocol";
 
 import { createFriendships } from "../contacts/friendships";
+import { createPreferenceBook } from "../profiles/preferences";
+import { createProfileRoutes } from "../profiles/profile-routes";
+import { createWallets } from "../profiles/wallets";
 import { type GameServer, startServer } from "../server";
 import { createAccountPlayers } from "./account-players";
 import { createAccountRoutes } from "./account-routes";
@@ -22,23 +25,39 @@ export interface TestServer extends GameServer {
   database: AccountsDatabase;
 }
 
+interface TestServerOptions {
+  isPageElsewhere?: boolean;
+  address?: string;
+  /** Of the matches, which may run faster than in the real life. */
+  readClock?: () => number;
+}
+
 /** A game server with accounts, in a database that ends with it. */
 export function startTestServer({
   isPageElsewhere = true,
   address = "https://game.example.com",
-} = {}): TestServer {
+  readClock,
+}: TestServerOptions = {}): TestServer {
   const database = openDatabase(MEMORY, MIGRATIONS);
   const accounts = createAccounts(database, {
     address,
     secret: "only-for-the-tests-of-the-accounts",
     isPageElsewhere,
   });
+  const players = createAccountPlayers(accounts, database);
+  const wallets = createWallets(database);
   const server = startServer({
     hostname: "127.0.0.1",
     port: 0,
     accounts: createAccountRoutes(accounts, isPageElsewhere),
-    players: createAccountPlayers(accounts, database),
+    profiles: createProfileRoutes(
+      { players, preferences: createPreferenceBook(database), wallets },
+      isPageElsewhere,
+    ),
+    players,
     friendships: createFriendships(database),
+    wallets,
+    ...(readClock === undefined ? {} : { readClock }),
   });
 
   return {

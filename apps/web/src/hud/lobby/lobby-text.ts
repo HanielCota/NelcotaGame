@@ -15,6 +15,8 @@ export type LobbyStatus =
   /** Without a room, sometimes because one closed or did not open. */
   | { kind: "alone"; problem: string | null; nickname: string }
   | { kind: "opening" }
+  /** A match alone is about to begin. */
+  | { kind: "starting" }
   /** The connection fell. */
   | { kind: "returning" }
   | {
@@ -43,6 +45,15 @@ function describeMissing(seats: readonly (Waiter | null)[]): string {
     : `Esperando ${missing.length} amigos.`;
 }
 
+/** What is always said in the same way. */
+const TEXTS = {
+  checking: "Procurando a sua conta…",
+  unreachable: "O servidor do jogo não respondeu, e sem ele não dá para entrar na conta.",
+  opening: "Entrando na sala…",
+  starting: "Começando a partida…",
+  returning: RETURNING,
+} as const;
+
 /** The line under the title: what happens now, and what everybody waits for. */
 export function describeLobby(status: LobbyStatus, hasCopied: boolean): string {
   switch (status.kind) {
@@ -50,18 +61,12 @@ export function describeLobby(status: LobbyStatus, hasCopied: boolean): string {
       return status.isInvited
         ? "Um amigo chamou você. Crie uma conta ou entre para jogar."
         : "Crie uma conta ou entre para jogar.";
-    case "checking":
-      return "Procurando a sua conta…";
-    case "unreachable":
-      return "O servidor do jogo não respondeu, e sem ele não dá para entrar na conta.";
     case "alone":
       return status.problem ?? "Convide até 3 amigos, ou jogue só.";
-    case "opening":
-      return "Entrando na sala…";
-    case "returning":
-      return RETURNING;
     case "waiting":
       return describeWaiting(status, hasCopied);
+    default:
+      return TEXTS[status.kind];
   }
 }
 

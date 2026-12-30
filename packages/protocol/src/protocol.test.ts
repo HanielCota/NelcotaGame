@@ -65,6 +65,15 @@ describe("the waiting room", () => {
   });
 });
 
+const JOIN = {
+  kind: "join",
+  room: null,
+  ticket: null,
+  place: "ranch",
+  hero: "iceArcher",
+  isAlone: false,
+};
+
 describe("what a page sends", () => {
   test("has from one to the maximum of commands", () => {
     expect(readPageMessage(play(0))).toBeNull();
@@ -102,12 +111,12 @@ describe("what a page sends", () => {
     expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE))).not.toBeNull();
     expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE + 1))).toBeNull();
   });
+});
 
+describe("what a page says about its person", () => {
   test("is refused when it tells a name, which only the account does", () => {
-    const join = { kind: "join", room: null, ticket: null, place: "ranch", hero: "iceArcher" };
-
-    expect(readPageMessage(JSON.stringify(join))).not.toBeNull();
-    expect(readPageMessage(JSON.stringify({ ...join, nickname: "Ana" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify(JOIN))).not.toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, nickname: "Ana" }))).toBeNull();
     expect(readPageMessage(JSON.stringify({ kind: "rename" }))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ kind: "rename", nickname: "Ana" }))).toBeNull();
   });
@@ -120,18 +129,19 @@ describe("what a page sends", () => {
     expect(readPageMessage(choose("hunter"))).toBeNull(); // pages opened before he left the game
     expect(readPageMessage(choose("king"))).toBeNull();
     expect(readPageMessage(choose(null))).toBeNull();
-    expect(
-      readPageMessage(JSON.stringify({ kind: "join", room: null, ticket: null, place: "ranch" })),
-    ).toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, hero: undefined }))).toBeNull();
+  });
+
+  test("is refused when it does not say if the person plays alone", () => {
+    expect(readPageMessage(JSON.stringify({ ...JOIN, isAlone: true }))).not.toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, isAlone: undefined }))).toBeNull();
   });
 
   test("is refused when the code of the room could not be one", () => {
-    const join = { kind: "join", ticket: null, place: "ranch", hero: "iceArcher" };
-
-    expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFGH" }))).not.toBeNull();
-    expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG" }))).toBeNull();
-    expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG1" }))).toBeNull();
-    expect(readPageMessage(JSON.stringify({ ...join, room: "" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, room: "ABCDEFGH" }))).not.toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, room: "ABCDEFG" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, room: "ABCDEFG1" }))).toBeNull();
+    expect(readPageMessage(JSON.stringify({ ...JOIN, room: "" }))).toBeNull();
   });
 });
 

@@ -1,5 +1,5 @@
 import { findPart, setText } from "../page";
-import { loadSettings, saveSettings, type Settings } from "./settings";
+import { type ChosenSettings, completeSettings, DEFAULT_SETTINGS, type Settings } from "./settings";
 import { connectSettings } from "./settings-page";
 
 /** Where the person is when the menu opens: before a match, in one that waits, or in one that does not. */
@@ -34,6 +34,14 @@ export interface Menu {
   isOpen: () => boolean;
   /** Read on every picture, so each choice counts at once. */
   readSettings: () => Settings;
+  /** What the person chose, and what happens to it. */
+  showSettings: (chosen: ChosenSettings, about: string) => void;
+}
+
+interface MenuActions {
+  onLeave: () => void;
+  /** The choice counts only when it comes back in `showSettings`. */
+  onChoose: (choice: Partial<Settings>) => void;
 }
 
 function findDialog(): HTMLDialogElement {
@@ -150,14 +158,16 @@ function showCursor({ hasBigCursor }: Settings): void {
 }
 
 /** The menu of the Esc key. It tells nothing about the match, only asks to leave it. */
-export function createMenu(onLeave: () => void): Menu {
+export function createMenu({ onLeave, onChoose }: MenuActions): Menu {
   const dialog = findDialog();
   const close = findPart("menu-close");
   const leave = findPart("menu-leave");
   const showHome = createPages(dialog);
-  let settings = loadSettings();
+  const about = findPart("settings-about");
+  const showChoices = connectSettings(onChoose);
+  const lessMovement = matchMedia("(prefers-reduced-motion: reduce)");
+  let settings = DEFAULT_SETTINGS;
 
-  showCursor(settings);
   closeFromOutside(dialog);
 
   for (const way of [close, findPart("menu-cross")]) {
@@ -169,12 +179,6 @@ export function createMenu(onLeave: () => void): Menu {
   leave.addEventListener("click", () => {
     dialog.close(); // first, because it gives the focus back to where it was
     onLeave();
-  });
-
-  connectSettings(settings, (chosen) => {
-    settings = chosen;
-    saveSettings(chosen);
-    showCursor(chosen);
   });
 
   return {
@@ -194,5 +198,11 @@ export function createMenu(onLeave: () => void): Menu {
     },
     isOpen: () => dialog.open,
     readSettings: () => settings,
+    showSettings(chosen, text) {
+      settings = completeSettings(chosen, lessMovement.matches);
+      showChoices(settings);
+      showCursor(settings);
+      setText(about, text);
+    },
   };
 }

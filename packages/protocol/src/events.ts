@@ -1,7 +1,7 @@
 import type { ArrowKind, BossKind, EnemyKind, MatchEvent, StrikeKind } from "@nelcota/game";
 import * as v from "valibot";
 
-import { amount, exactly, id, place, point } from "./values";
+import { amount, coins, exactly, id, place, point } from "./values";
 
 const MOVES = [
   "dodge",
@@ -61,6 +61,7 @@ export const matchEvent = exactly<MatchEvent>()(
       foe: id,
       enemy: enemyKind,
       height: amount,
+      coins,
       ...place,
     }),
     v.strictObject({ kind: v.literal("started"), who: id, move: v.picklist(MOVES), ...place }),

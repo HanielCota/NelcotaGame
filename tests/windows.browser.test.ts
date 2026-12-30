@@ -1,8 +1,9 @@
 import { afterAll, expect, test } from "bun:test";
 
+import { startTestServer } from "../apps/server/src/accounts/test-accounts";
 import page from "../apps/web/src/app/index.html";
-import { SIGNED_IN } from "../apps/web/src/app/room/test-account";
-import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { waitUntil } from "../apps/web/src/app/test-page";
+import { openAs } from "./test-game";
 
 /* What every window of the game owes to who has no mouse, small eyes or a small phone. */
 
@@ -46,23 +47,24 @@ const HOLD_SCENE = `(() => {
 
 type WindowName = keyof typeof WINDOWS;
 
-const server = Bun.serve({
+const pages = Bun.serve({
   port: 0,
   hostname: "127.0.0.1",
   development: false,
   routes: { "/": page },
 });
+const game = startTestServer({ address: "http://localhost:4181" });
 
 afterAll(async () => {
-  await server.stop(true);
+  await Promise.all([pages.stop(true), game.stop()]);
 });
 
 async function openLobby(width: number, height: number): Promise<Bun.WebView> {
-  const isReady = `!document.getElementById("lobby").hidden`;
-
-  const script = `${SIGNED_IN};\n${HOLD_SCENE}`;
-
-  const view = await openPage(server.url.href, { width, height, script, isReady });
+  const isReady = `document.getElementById("play").ariaDisabled === "false" && !document.getElementById("lobby").hidden`;
+  const view = await openAs(
+    { pages, game },
+    { name: "Ana", width, height, script: HOLD_SCENE, isReady },
+  );
 
   await view.evaluate("holdScene(true)");
 

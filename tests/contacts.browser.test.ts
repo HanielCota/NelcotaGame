@@ -17,7 +17,14 @@ const TEST_MS = 90_000;
 const LOST = 4000; // any code that is not of who chose to leave
 const LONG_NAME = "WWWWWWWWWWWWWW";
 
-const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch", hero: "swordswoman" };
+const NEW_ROOM = {
+  kind: "join",
+  room: null,
+  ticket: null,
+  place: "ranch",
+  hero: "swordswoman",
+  isAlone: false,
+};
 
 const pages = Bun.serve({
   port: 0,

@@ -27,6 +27,7 @@ interface VisitListener {
   onWaiting: (room: WaitingRoom, seat: Seat) => void;
   onMatch: (match: PlayedMatch) => void;
   onCompany: (company: Company) => void;
+  onCoins: (coins: number) => void;
   /** The connection fell, and it is already trying again. */
   onTrouble: (isPlaying: boolean) => void;
   /** Nothing else happens after this. */
@@ -41,22 +42,32 @@ interface Inside extends Seat {
   people: number;
 }
 
+/** Which room to enter, and with whom. */
+interface Destination {
+  /** Null opens a new one. */
+  readonly room: string | null;
+  /** Nobody else enters the new one, and its match starts at once. */
+  readonly isAlone: boolean;
+  readonly readHero: () => HeroKind;
+}
+
 /** One visit to a room, from when it starts to open until this person leaves it. */
 export class RoomVisit {
   private readonly listener: VisitListener;
-  private readonly readHero: () => HeroKind;
+  private readonly destination: Destination;
   private readonly connection: Connection;
   private readonly opening = Promise.withResolvers<boolean>();
   /** Null until the room opens. */
   private inside: Inside | null = null;
 
-  /** Without a room it opens a new one. */
-  constructor(room: string | null, readHero: () => HeroKind, listener: VisitListener) {
+  constructor(destination: Destination, listener: VisitListener) {
+    const { room, isAlone, readHero } = destination;
+
     this.listener = listener;
-    this.readHero = readHero;
+    this.destination = destination;
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch", hero: readHero() },
+      { room, place: readPlaceOfAddress() ?? "ranch", hero: readHero(), isAlone },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
@@ -68,6 +79,9 @@ export class RoomVisit {
         },
         onState: (state) => {
           this.receive(state);
+        },
+        onCoins: (coins) => {
+          this.listener.onCoins(coins);
         },
         onTrouble: () => {
           this.tellTrouble();
@@ -96,11 +110,17 @@ export class RoomVisit {
 
   private settle({ room, you }: Welcome): void {
     const match = this.inside?.match ?? null;
+    const { isAlone, readHero } = this.destination;
 
     match?.restart(you);
-    this.inside = { you, invite: writeRoomInAddress(room), match, people: 0 }; // the next state tells who is here
+    this.inside = {
+      you,
+      invite: writeRoomInAddress(isAlone ? null : room), // nobody else enters that one
+      match,
+      people: 0, // the next state tells who is here
+    };
     // It may have changed while the connection was opening or coming back.
-    this.send({ kind: "choose", hero: this.readHero() });
+    this.send({ kind: "choose", hero: readHero() });
     this.listener.onWelcome();
     this.opening.resolve(true);
   }
@@ -126,12 +146,7 @@ export class RoomVisit {
 
     if (people !== inside.people) {
       inside.people = people;
-      this.listener.onCompany({
-        kind: "together",
-        invite: inside.invite,
-        people,
-        most: MAX_PLAYERS,
-      });
+      this.listener.onCompany(this.describeCompany(inside.invite, people));
     }
 
     if (inside.match !== null) {
@@ -140,9 +155,19 @@ export class RoomVisit {
       return;
     }
 
-    inside.match = new OnlineMatch(state, inside.you, (message) => {
-      this.send(message);
-    });
+    inside.match = new OnlineMatch(
+      state,
+      { you: inside.you, isShared: !this.destination.isAlone },
+      (message) => {
+        this.send(message);
+      },
+    );
     this.listener.onMatch(inside.match);
+  }
+
+  private describeCompany(invite: string, people: number): Company {
+    return this.destination.isAlone
+      ? { kind: "alone" }
+      : { kind: "together", invite, people, most: MAX_PLAYERS };
   }
 }

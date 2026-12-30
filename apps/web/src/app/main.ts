@@ -10,11 +10,14 @@ import {
   STANDING,
 } from "@nelcota/game";
 
+import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
+import { connectToProfile } from "../network/profile";
+import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
 import { watchFiles } from "../scene/files";
@@ -28,11 +31,20 @@ import { findTarget } from "./find-target";
 import { createHud } from "./hud";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { followPlaceLinks } from "./place-links";
+import { forgetOldChoices } from "./profile/forget-old-choices";
+import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { createGatheringView } from "./room/gathering-view";
 import { Room, type Stage } from "./room/room";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
 const LOST_ERROR = "A placa de vídeo parou de responder. Recarregue a página para voltar.";
+
+/** What the settings say about where the choices stay. */
+const KEEPING: Readonly<Record<Keeping, string>> = {
+  kept: "Cada escolha vale na hora e fica guardada na sua conta.",
+  lost: "O servidor não respondeu. As escolhas valem até você fechar a página.",
+  signedOut: "Cada escolha vale na hora. Entre na conta para guardar.",
+};
 
 /** The share of the loading that is waiting for files. The rest prepares the scene. */
 const FILES_SHARE = 0.7;
@@ -98,15 +110,16 @@ interface PlayParts {
   camera: GameCamera;
   controls: Controls;
   menu: Menu;
+  lessons: Lessons;
 }
 
 /** What the person of this page does in the match, and what they see of it. */
 function createPlay(
-  { box, camera, controls, menu }: PlayParts,
+  { box, camera, controls, menu, lessons }: PlayParts,
   buttons: ControlParts["buttons"],
   drawMatch: (match: ShownMatch, seconds: number, aim: FightAim) => void,
 ): ShowMatch {
-  const hud = createHud(ME, camera, buttons);
+  const hud = createHud(ME, camera, buttons, lessons);
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
   let feet = 0;
@@ -166,15 +179,26 @@ function listenToMenuButton(openMenu: () => void, isPlaying: () => boolean): voi
   });
 }
 
-/** The controls and the menu, which know each other: Esc opens it, and it lets go of the controls. */
+/** Every way to ask for something. The menu and the controls know each other: Esc opens it, and it lets go of them. */
 function createInputs(
   box: HTMLElement,
   buttons: ControlParts["buttons"],
   room: Room,
+  preferences: PreferenceDesk,
 ): { menu: Menu; controls: Controls } {
-  const menu = createMenu(() => {
-    room.leaveMatch();
+  const menu = createMenu({
+    onLeave() {
+      room.leaveMatch();
+    },
+    onChoose(choice) {
+      preferences.change(choice);
+    },
   });
+
+  preferences.follow((chosen, keeping) => {
+    menu.showSettings(chosen, KEEPING[keeping]);
+  });
+
   const controls = listenToControls({
     box,
     stick: findPart("stick"),
@@ -193,6 +217,11 @@ function createInputs(
   }
 
   listenToMenuButton(openMenu, () => room.stage.kind === "playing");
+  followPlaceLinks(findPart("places"), (place) => {
+    if (room.stage.kind === "playing") {
+      room.stage.match.travel(place);
+    }
+  });
 
   return { menu, controls };
 }
@@ -212,6 +241,16 @@ async function loadScene(): Promise<{
   return { meadow, createCharacter, createFightView };
 }
 
+/** The first steps are shown until the account says that the person knows them. */
+function createLessons(preferences: PreferenceDesk): Lessons {
+  return {
+    wereLearned: () => preferences.now.hasLearnedSteps === true,
+    onLearned() {
+      preferences.change({ hasLearnedSteps: true });
+    },
+  };
+}
+
 async function start(): Promise<void> {
   const status = findPart("status");
   const loading = createLoadingScreen();
@@ -219,15 +258,11 @@ async function start(): Promise<void> {
   try {
     const box = findPart("game");
     const camera = new GameCamera();
-    const room = new Room();
+    const profiles = connectToProfile(findProfile(location));
+    const preferences = new PreferenceDesk(profiles);
+    const room = new Room(profiles, preferences);
     const buttons = findButtons();
-    const { menu, controls } = createInputs(box, buttons, room);
-
-    followPlaceLinks(findPart("places"), (place) => {
-      if (room.stage.kind === "playing") {
-        room.stage.match.travel(place);
-      }
-    });
+    const { menu, controls } = createInputs(box, buttons, room, preferences);
 
     watchFiles((share) => {
       loading.show(share * FILES_SHARE);
@@ -246,7 +281,8 @@ async function start(): Promise<void> {
       wake.show(shown.player, seconds);
     }
 
-    const play = createPlay({ box, camera, controls, menu }, buttons, drawMatch);
+    const lessons = createLessons(preferences);
+    const play = createPlay({ box, camera, controls, menu, lessons }, buttons, drawMatch);
     const gather = createGatheringView(camera, room.placeSpots);
 
     await openGameView(box, {
@@ -283,4 +319,5 @@ async function start(): Promise<void> {
   }
 }
 
+forgetOldChoices();
 await start();

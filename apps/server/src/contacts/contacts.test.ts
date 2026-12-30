@@ -8,7 +8,14 @@ import { TestPage } from "../test-page";
 import { friendship } from "./tables";
 import { befriend, idOf, TestContacts } from "./test-contacts";
 
-const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch", hero: "swordswoman" };
+const NEW_ROOM = {
+  kind: "join",
+  room: null,
+  ticket: null,
+  place: "ranch",
+  hero: "swordswoman",
+  isAlone: false,
+};
 
 let server: TestServer;
 

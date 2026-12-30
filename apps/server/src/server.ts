@@ -8,12 +8,18 @@ import type { Friendships } from "./contacts/friendships";
 import { findKnownPage } from "./known-page";
 import { createPace } from "./pace";
 import type { PageRoutes } from "./page";
+import { Payments } from "./profiles/payments";
+import type { ProfileRoutes } from "./profiles/profile-routes";
+import type { Wallets } from "./profiles/wallets";
 import { RoomVisitor } from "./rooms/room-visitor";
 import { Rooms } from "./rooms/rooms";
 import { createSocketState, SOCKETS, type SocketState, type Visitor } from "./sockets";
 
-/** Four people in a match cost 0.07 ms per step, so all the rooms together leave most of a core free. */
-const MOST_ROOMS = 50;
+/**
+ * Who plays alone also has a room. One person costs 0.02 ms per step and four cost 0.05 ms, so all
+ * the rooms together leave most of a core free.
+ */
+const MOST_ROOMS = 100;
 const MOST_IN_ROOMS = MOST_ROOMS * MAX_PLAYERS * 2; // a lost one stays for a while
 
 /** Everybody who has the game open hears about their friends, also outside of a room. */
@@ -23,6 +29,9 @@ const PACE_MILLISECONDS = 8;
 
 /** How long friends take to learn that somebody arrived or left. */
 const NEWS_MILLISECONDS = 500;
+
+/** How long a prize waits to be written, together with the others. */
+const PAY_MILLISECONDS = 250;
 
 /** The biggest request is the form of a new account. The messages of a match have their own limit. */
 const MOST_REQUEST_BYTES = 16 * 1024;
@@ -38,8 +47,12 @@ interface ServerOptions {
   /** While the game is developed, another server gives the page. */
   page?: PageRoutes;
   accounts?: AccountRoutes;
+  profiles?: ProfileRoutes;
   players: Players;
   friendships: Friendships;
+  wallets: Wallets;
+  /** In milliseconds. A test may bring one that runs faster. */
+  readClock?: () => number;
 }
 
 type Upgrader = Pick<Bun.Server<SocketState>, "upgrade" | "pendingWebSockets">;
@@ -81,17 +94,28 @@ function tellNews(contacts: Contacts): void {
   }
 }
 
+/** What fails stays owed for the next time, and the matches go on. */
+function payPrizes(rooms: Rooms): void {
+  try {
+    rooms.pay();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 /** Runs the rooms and talks to their pages, until it is stopped. */
 export function startServer({
   hostname,
   port,
   page = {},
   accounts = {},
+  profiles = {},
   players,
   friendships,
+  wallets,
+  readClock = () => performance.now(),
 }: ServerOptions): GameServer {
-  const rooms = new Rooms(MOST_ROOMS);
-  const readClock = (): number => performance.now();
+  const rooms = new Rooms(MOST_ROOMS, new Payments(wallets));
   const contacts = new Contacts({ friendships, findRooms: () => rooms.findByPlayer(), readClock });
   const readDue = createPace(readClock);
   const server = Bun.serve({
@@ -101,11 +125,12 @@ export function startServer({
     routes: {
       ...page,
       ...accounts,
+      ...profiles,
       "/health": () => Response.json({ rooms: rooms.count }),
       [MATCH_PATH]: createDoor(
         players,
         readClock,
-        (player) => new RoomVisitor({ rooms, players }, player),
+        (player) => new RoomVisitor({ rooms, players, wallets }, player),
       ),
       [CONTACTS_PATH]: createDoor(players, readClock, (player) =>
         createContactVisitor({ contacts, players }, player),
@@ -119,13 +144,16 @@ export function startServer({
     }
   }, PACE_MILLISECONDS);
   const news = setInterval(tellNews, NEWS_MILLISECONDS, contacts);
+  const payday = setInterval(payPrizes, PAY_MILLISECONDS, rooms);
 
   return {
     url: server.url,
     async stop() {
       clearInterval(loop);
       clearInterval(news);
+      clearInterval(payday);
       await server.stop(true);
+      payPrizes(rooms);
     },
   };
 }

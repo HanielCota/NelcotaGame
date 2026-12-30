@@ -71,6 +71,7 @@ test(
       ticket: null,
       place: "ranch",
       hero: "swordswoman",
+      isAlone: false,
     });
 
     const { room } = await friend.next("welcome");

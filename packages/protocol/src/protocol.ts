@@ -44,6 +44,15 @@ export {
   ROOM_PARAMETER,
 } from "./page-messages";
 export {
+  type PreferenceChange,
+  type Preferences,
+  type Profile,
+  PROFILE_PATH,
+  readPreferenceChange,
+  readPreferences,
+  readProfile,
+} from "./profile";
+export {
   type Friend,
   type MatchState,
   MAX_PLAYERS,
@@ -57,3 +66,4 @@ export {
   type WaitingRoom,
   type Welcome,
 } from "./server-messages";
+export { MAX_COINS } from "./values";

@@ -1,4 +1,10 @@
-import { ACCOUNTS_PATH, CONTACTS_PATH, MATCH_PATH, SERVER_PORT } from "@nelcota/protocol";
+import {
+  ACCOUNTS_PATH,
+  CONTACTS_PATH,
+  MATCH_PATH,
+  PROFILE_PATH,
+  SERVER_PORT,
+} from "@nelcota/protocol";
 
 type Address = Pick<Location, "protocol" | "host" | "hostname">;
 
@@ -29,7 +35,16 @@ export function findContacts(address: Address, isPublished = IS_PUBLISHED): stri
   return `${findSocket(address, isPublished)}${CONTACTS_PATH}`;
 }
 
+function findSite(address: Address, isPublished: boolean): string {
+  return `${address.protocol}//${findHost(address, isPublished)}`;
+}
+
 /** Where the accounts are. */
 export function findAccounts(address: Address, isPublished = IS_PUBLISHED): string {
-  return `${address.protocol}//${findHost(address, isPublished)}${ACCOUNTS_PATH}`;
+  return `${findSite(address, isPublished)}${ACCOUNTS_PATH}`;
+}
+
+/** Where the server keeps the coins and the choices of who is signed in. */
+export function findProfile(address: Address, isPublished = IS_PUBLISHED): string {
+  return `${findSite(address, isPublished)}${PROFILE_PATH}`;
 }

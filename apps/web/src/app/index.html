@@ -81,6 +81,10 @@
     <p id="status" role="status">Carregando a campina…</p>
     <section id="lobby" aria-labelledby="lobby-title" hidden>
       <h1 id="lobby-title" class="logo">Caju Bravo</h1>
+      <p id="lobby-coins" class="coins" hidden>
+        <span class="for-readers">Suas moedas:</span>
+        <span id="lobby-coins-count"></span>
+      </p>
       <p id="lobby-goal">Derrote os chefes e o Cajuzão.</p>
       <p id="lobby-text" role="status"></p>
       <button id="account-button" class="button" type="button" title="Sua conta" hidden>
@@ -535,8 +539,8 @@
       </form>
       <form id="delete-account-form" hidden>
         <p class="note">
-          O nome, o usuário, o email, a senha e a lista de amigos são apagados na hora. Não dá para
-          voltar atrás.
+          O nome, o usuário, o email, a senha, as moedas, as escolhas e a lista de amigos são
+          apagados na hora. Não dá para voltar atrás.
         </p>
         <label for="delete-account-password">Sua senha</label>
         <div class="field">
@@ -761,6 +765,10 @@
           <ul id="bosses"></ul>
           <p id="goal-count"></p>
         </div>
+        <p id="coins" class="coins" hidden>
+          <span class="for-readers">Suas moedas:</span>
+          <span id="coins-count"></span>
+        </p>
         <p id="goal-next"></p>
       </section>
       <div id="way" aria-hidden="true" hidden>
@@ -1130,7 +1138,7 @@
               />
             </label>
           </div>
-          <p class="about">Cada escolha vale na hora e fica guardada neste aparelho.</p>
+          <p id="settings-about" class="about" role="status"></p>
         </div>
         <div id="menu-controls" hidden>
           <h3 id="controls-title">Controles</h3>

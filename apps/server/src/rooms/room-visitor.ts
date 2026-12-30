@@ -1,6 +1,7 @@
 import { type JoinMessage, readPageMessage } from "@nelcota/protocol";
 
 import type { Players } from "../accounts/account-players";
+import type { Wallets } from "../profiles/wallets";
 import type { CloseReason, Goodbye, SocketLink, Visitor } from "../sockets";
 import type { Room, Seat } from "./room";
 import type { Rooms } from "./rooms";
@@ -15,21 +16,24 @@ interface Joined {
 interface Parts {
   rooms: Rooms;
   players: Players;
+  wallets: Wallets;
 }
 
 /** One page that plays in a room, or is about to enter one. */
 export class RoomVisitor implements Visitor {
   private readonly rooms: Rooms;
   private readonly players: Players;
+  private readonly wallets: Wallets;
   /** The id of the account. */
   private readonly player: string;
   private joinTimer: Timer | undefined;
   private link: SocketLink | null = null;
   private joined: Joined | null = null;
 
-  constructor({ rooms, players }: Parts, player: string) {
+  constructor({ rooms, players, wallets }: Parts, player: string) {
     this.rooms = rooms;
     this.players = players;
+    this.wallets = wallets;
     this.player = player;
   }
 
@@ -105,17 +109,23 @@ export class RoomVisitor implements Visitor {
     clearTimeout(this.joinTimer);
     this.joined = this.findPlace(message, nickname, link);
 
-    return this.joined === null ? "done" : null; // there was no room, and the page already knows
+    if (this.joined === null) {
+      return "done"; // there was no room, and the page already knows
+    }
+
+    link.send({ kind: "coins", coins: this.wallets.read(this.player) });
+
+    return null;
   }
 
   /** Finds the room and the place that somebody asked for, or tells why there is none. */
   private findPlace(
-    { room: code, ticket, place, hero }: JoinMessage,
+    { room: code, ticket, place, hero, isAlone }: JoinMessage,
     nickname: string,
     link: SocketLink,
   ): Joined | null {
     const { rooms, player } = this;
-    const room = code === null ? rooms.open() : rooms.find(code);
+    const room = code === null ? rooms.open(isAlone) : rooms.find(code);
 
     if (room === null || room === undefined) {
       link.send({ kind: "refused", reason: code === null ? "serverFull" : "noRoom" });

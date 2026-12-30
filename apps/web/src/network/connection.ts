@@ -35,6 +35,8 @@ export interface ConnectionListener {
   /** Who is in the room, while the match did not start. */
   onWaiting: (room: WaitingRoom) => void;
   onState: (state: MatchState) => void;
+  /** How many coins this person has now. */
+  onCoins: (coins: number) => void;
   /** The connection fell, and it is already trying again. */
   onTrouble: () => void;
   /** Nothing else happens after this. */
@@ -144,6 +146,9 @@ class RoomConnection implements Connection {
       case "state":
         this.listener.onState(message.state);
         break;
+      case "coins":
+        this.listener.onCoins(message.coins);
+        break;
       case "refused":
         this.end(this.lostAt === null ? message.reason : "lost");
         break;
@@ -179,7 +184,7 @@ class RoomConnection implements Connection {
 /** Enters a room, or opens a new one when the message has no room. */
 export function connectToRoom(
   address: string,
-  newcomer: Pick<JoinMessage, "room" | "place" | "hero">,
+  newcomer: Pick<JoinMessage, "room" | "place" | "hero" | "isAlone">,
   listener: ConnectionListener,
 ): Connection {
   return new RoomConnection(address, { kind: "join", ...newcomer, ticket: null }, listener);

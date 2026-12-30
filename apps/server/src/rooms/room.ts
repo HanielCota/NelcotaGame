@@ -59,6 +59,13 @@ export interface Seat {
   awaySteps: number;
 }
 
+interface RoomOptions {
+  /** For one person, whose match starts at once and waits while their page is stopped. */
+  isAlone?: boolean;
+  /** Somebody was defeated, and each of these accounts receives this many coins. */
+  onPrize?: (players: ReadonlySet<string>, coins: number) => void;
+}
+
 /** People who gather, and then the match that they play. It has no clock: who holds it decides when each step happens. */
 export class Room {
   readonly code: string;
@@ -71,9 +78,15 @@ export class Room {
   private news: MatchEvent[] = [];
   /** For how long the room waits without anybody. */
   private emptySteps = 0;
+  /** For how long the match of one person waits for their page. */
+  private stoppedSteps = 0;
+  private readonly isAlone: boolean;
+  private readonly onPrize: (players: ReadonlySet<string>, coins: number) => void;
 
-  constructor(code: string) {
+  constructor(code: string, { isAlone = false, onPrize = () => undefined }: RoomOptions = {}) {
     this.code = code;
+    this.isAlone = isAlone;
+    this.onPrize = onPrize;
   }
 
   get isOver(): boolean {
@@ -88,8 +101,12 @@ export class Room {
     return this.findFreeId() === null;
   }
 
-  /** The accounts of who is connected. */
+  /** The accounts of who is connected and may be met here. */
   get players(): string[] {
+    if (this.isAlone) {
+      return [];
+    }
+
     return [...this.seats.values()].filter(({ link }) => link !== null).map(({ player }) => player);
   }
 
@@ -117,6 +134,10 @@ export class Room {
     this.match?.join(id, place, hero);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
+
+    if (this.isAlone) {
+      this.startAlone(seat);
+    }
 
     return seat;
   }
@@ -146,7 +167,7 @@ export class Room {
   /** They leave, but the page may be opening again, so the invite has to work for a while. */
   closePage(seat: Seat): void {
     this.leave(seat);
-    this.emptySteps = AWAY_STEPS;
+    this.emptySteps = this.isAlone ? 0 : AWAY_STEPS;
   }
 
   /** What does not fit the moment is ignored: the page may not know yet that the match started. */
@@ -177,6 +198,14 @@ export class Room {
   advance(): void {
     this.dismissAbsent();
     this.emptySteps = this.seats.size === 0 ? Math.max(this.emptySteps - 1, 0) : 0;
+
+    if (this.match !== null && this.isStopped()) {
+      this.tellNowAndThen(this.match);
+
+      return;
+    }
+
+    this.stoppedSteps = 0;
     this.step += 1;
 
     if (this.match === null) {
@@ -198,16 +227,57 @@ export class Room {
     this.emptySteps = 0;
   }
 
+  /** Tells the coins to the pages of who received them, by the id of the account. */
+  tellCoins(balances: ReadonlyMap<string, number>): void {
+    for (const { player, link } of this.seats.values()) {
+      const coins = balances.get(player);
+
+      if (coins !== undefined) {
+        link?.send({ kind: "coins", coins });
+      }
+    }
+  }
+
   private advanceMatch(match: Match): void {
     for (const { id, inbox } of this.seats.values()) {
       match.command(id, inbox.take());
     }
 
-    this.news.push(...match.step());
+    const events = match.step();
+
+    this.news.push(...events);
+    this.givePrizes(events);
 
     if (this.step % STEPS_PER_STATE === 0) {
       this.tellEverybody(match);
       this.news = [];
+    }
+  }
+
+  /** Who plays alone opened the menu, looks at another window or lost the connection. */
+  private isStopped(): boolean {
+    return this.isAlone && [...this.seats.values()].every(({ inbox }) => inbox.isSilent);
+  }
+
+  /** Enough for the page to know that the server is there. */
+  private tellNowAndThen(match: Match): void {
+    this.stoppedSteps += 1;
+
+    if (this.stoppedSteps % STEPS_PER_SIGN === 0) {
+      this.tellEverybody(match);
+      this.news = [];
+    }
+  }
+
+  /** An account that plays in two windows of the same match still receives once. */
+  private givePrizes(events: readonly MatchEvent[]): void {
+    const coins = events.reduce(
+      (sum, event) => (event.kind === "defeated" ? sum + event.coins : sum),
+      0,
+    );
+
+    if (coins > 0) {
+      this.onPrize(new Set([...this.seats.values()].map(({ player }) => player)), coins);
     }
   }
 
@@ -243,12 +313,25 @@ export class Room {
     }
   }
 
+  /** The match waits for the page, and the page only plays after it sees the match. */
+  private startAlone(seat: Seat): void {
+    this.start(seat);
+
+    if (this.match !== null) {
+      this.tellEverybody(this.match);
+    }
+  }
+
   private welcome({ id, ticket }: Seat, link: Link): void {
     this.told = ""; // this page knows nothing yet
     link.send({ kind: "welcome", room: this.code, ticket, you: id });
   }
 
   private findFreeId(): string | null {
+    if (this.isAlone && this.seats.size > 0) {
+      return null;
+    }
+
     const taken = new Set([...this.seats.values()].map(({ id }) => id));
 
     return SEAT_IDS.find((id) => !taken.has(id)) ?? null;

@@ -1,20 +1,22 @@
 import { afterAll, expect, test } from "bun:test";
 
-import page from "./index.html";
-import { SIGNED_IN } from "./room/test-account";
-import { openPage, waitUntil } from "./test-page";
+import { startTestServer } from "../apps/server/src/accounts/test-accounts";
+import page from "../apps/web/src/app/index.html";
+import { waitUntil } from "../apps/web/src/app/test-page";
+import { openAs } from "./test-game";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
 
-const server = Bun.serve({
+const pages = Bun.serve({
   port: 0,
   hostname: "127.0.0.1",
   development: false,
   routes: { "/": page },
 });
+const game = startTestServer({ address: "http://localhost:4181" });
 
 afterAll(async () => {
-  await server.stop(true);
+  await Promise.all([pages.stop(true), game.stop()]);
 });
 
 const COUNT = `document.getElementById("step-count").textContent`;
@@ -23,20 +25,15 @@ const STEPS_HIDDEN = `document.getElementById("first-steps").hidden`;
 const NEWS = `document.getElementById("news").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
 
-const IS_READY = `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === ""`;
+const IS_READY = `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === "" && document.getElementById("play").ariaDisabled === "false"`;
 
 async function play(view: Bun.WebView): Promise<void> {
   await view.evaluate(`document.getElementById("play").click()`);
   await waitUntil(view, `${NEXT} !== ""`);
 }
 
-async function openGame(): Promise<Bun.WebView> {
-  return await openPage(server.url.href, {
-    width: 480,
-    height: 270,
-    script: SIGNED_IN,
-    isReady: IS_READY,
-  });
+async function openGame(name: string): Promise<Bun.WebView> {
+  return await openAs({ pages, game }, { name, width: 480, height: 270, isReady: IS_READY });
 }
 
 async function hold(view: Bun.WebView, key: { code: string; key: string }): Promise<void> {
@@ -50,7 +47,7 @@ async function release(view: Bun.WebView, key: { code: string; key: string }): P
 test(
   "a new player reads the goal, where to go and one step at a time",
   async () => {
-    await using view = await openGame();
+    await using view = await openGame("Ana");
     const walk = { code: "KeyD", key: "d" };
     const roll = { code: "Space", key: " " };
 
@@ -79,14 +76,14 @@ test(
 test(
   "who skips the first steps does not see them again, and still sees the goal",
   async () => {
-    await using view = await openGame();
+    await using view = await openGame("Bia");
 
     await play(view);
     await view.evaluate(`document.getElementById("skip-steps").click()`);
 
     expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
 
-    await view.navigate(server.url.href);
+    await view.navigate(pages.url.href);
     await waitUntil(view, IS_READY);
     await play(view);
 
@@ -108,7 +105,7 @@ const SIZES = [
 test(
   "in every size, no step covers another part of the screen or leaves the window",
   async () => {
-    await using view = await openGame();
+    await using view = await openGame("Caio");
 
     await play(view);
 
@@ -150,7 +147,7 @@ test(
 test(
   "in every size, each skill has room for a finger and covers no other",
   async () => {
-    await using view = await openGame();
+    await using view = await openGame("Duda");
 
     await play(view);
 

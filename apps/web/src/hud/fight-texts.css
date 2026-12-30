@@ -42,6 +42,15 @@
   animation-duration: 1100ms;
 }
 
+#fight-texts .coin {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--gold);
+  font-size: 1.625rem;
+  animation-duration: 1300ms;
+}
+
 #fight-texts .praise {
   color: #ffe08a;
   font-size: 1.625rem;

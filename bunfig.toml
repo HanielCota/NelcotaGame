@@ -204,3 +204,23 @@ files = ["packages/game/**"]
   "error",
   { object = "Math", property = "random", message = "Use the seeded generator of the game." },
 ]
+
+# frontend.md: what the person has and chooses stays in their account, and never in the browser
+[[lint.overrides]]
+files = ["apps/web/src/**"]
+
+[lint.overrides.rules]
+"no-restricted-globals" = [
+  "error",
+  { checkGlobalObject = true, globals = [
+    { name = "localStorage", message = "Keep it in the profile of the account." },
+    { name = "sessionStorage", message = "Keep it in the profile of the account." },
+    { name = "indexedDB", message = "Keep it in the profile of the account." },
+    { name = "caches", message = "Keep it in the profile of the account." },
+    { name = "cookieStore", message = "Keep it in the profile of the account." },
+  ] },
+]
+"no-restricted-properties" = [
+  "error",
+  { object = "document", property = "cookie", message = "Keep it in the profile of the account." },
+]
