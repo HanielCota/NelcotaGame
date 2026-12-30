@@ -6,7 +6,7 @@ import { type CaughtMark, createCaughtMark } from "./caught-mark";
 import { createReachArea } from "./reach-area";
 import { createReachLimit } from "./reach-limit";
 
-const OPEN_SECONDS = 0.1;
+const OPEN_SECONDS = 0.16;
 
 /** Around the body of who would be hit. */
 const MARK_MARGIN = 0.35;

@@ -27,6 +27,7 @@ import type { Node, UniformNode } from "three/webgpu";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, onCircle, past, ring } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
+import { drawSealStar } from "./seal-star";
 
 /** The cracks go a little past the reach of the blow. */
 const PAST_THE_REACH = 1.4;
@@ -72,18 +73,11 @@ const angle = atan(spot.x, spot.y).add(Math.PI);
 /** The circle that warns where it lands, with a star that turns while the sword falls. */
 function drawWarning({ open, fall }: Life): Node<"vec4"> {
   const spin = angle.add(fall.mul(1.6));
-  const points = fract(spin.mul(8 / FULL_TURN))
-    .sub(0.5)
-    .abs()
-    .mul(2)
-    .pow(3);
-  const star = smoothstep(0, 0.02, reach.sub(mix(0.42, 0.74, points))).oneMinus();
-  const hollow = smoothstep(0, 0.02, reach.sub(mix(0.36, 0.66, points))).oneMinus();
   const ticks = step(0.5, fract(spin.mul(16 / FULL_TURN)));
   const circles = ring(reach, float(0.97), float(0.02)).max(
     ring(reach, float(0.85), float(0.035)).mul(ticks),
   );
-  const lines = circles.max(star.sub(hollow)).mul(step(angle, open.mul(6.3)));
+  const lines = circles.max(drawSealStar(reach, spin)).mul(step(angle, open.mul(6.3)));
   const glow = smoothstep(0.9, 1, reach).oneMinus().mul(0.28).mul(open);
   const shade = smoothstep(fall.mul(0.32).sub(0.05), fall.mul(0.32).add(0.01), reach)
     .oneMinus()
