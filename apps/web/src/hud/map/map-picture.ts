@@ -3,7 +3,9 @@ import {
   BURITIS,
   type GroundPoint,
   HOUSE,
+  LANDMARKS,
   MAP_RADIUS,
+  MILL,
   ORCHARD_TREES,
   type Phase,
   PINK_IPES,
@@ -23,6 +25,7 @@ export const PICTURE_RADIUS = MAP_RADIUS + 16;
 const SIDE = PICTURE_RADIUS * 2 * PIXELS_PER_METER;
 const CHANNELS = 4;
 const CROWN_METERS = 1.7;
+const ROCK_METERS = 2.4;
 
 /** The dark line where two kinds of ground meet, in meters. */
 const LIP_METERS = 0.35;
@@ -127,14 +130,20 @@ function paintDisc(brush: CanvasRenderingContext2D, { x, z }: GroundPoint, meter
   brush.stroke();
 }
 
-function paintHouse(brush: CanvasRenderingContext2D): void {
+/** A roof with its ridge in the middle, half as wide and as deep as this, in pixels. */
+function paintRoof(
+  brush: CanvasRenderingContext2D,
+  { x, z }: GroundPoint,
+  halfWidth: number,
+  halfDepth: number,
+): void {
   brush.save();
-  brush.translate(toPixels(HOUSE.x), toPixels(HOUSE.z));
+  brush.translate(toPixels(x), toPixels(z));
   brush.fillStyle = "#c4502f";
   brush.beginPath();
-  brush.rect(-10, -8, 20, 16);
-  brush.moveTo(-10, 0);
-  brush.lineTo(10, 0);
+  brush.rect(-halfWidth, -halfDepth, halfWidth * 2, halfDepth * 2);
+  brush.moveTo(-halfWidth, 0);
+  brush.lineTo(halfWidth, 0);
   brush.fill();
   brush.stroke();
   brush.restore();
@@ -163,12 +172,19 @@ function paintMap(): HTMLCanvasElement {
     }
   }
 
+  brush.fillStyle = "#a3a294";
+
+  for (const rock of LANDMARKS.ledge.places) {
+    paintDisc(brush, rock, ROCK_METERS * rock.scale);
+  }
+
   brush.strokeStyle = INK;
   brush.fillStyle = "#f6e7c8";
   paintDisc(brush, BANDSTAND, 3);
   brush.fillStyle = "#c4502f";
   paintDisc(brush, BANDSTAND, 1.6);
-  paintHouse(brush);
+  paintRoof(brush, HOUSE, 10, 8);
+  paintRoof(brush, MILL, 7, 7);
 
   return canvas;
 }

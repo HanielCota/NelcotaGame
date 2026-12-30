@@ -1,5 +1,5 @@
 import { type InstancedMesh, Matrix4, PlaneGeometry } from "three";
-import { mix, positionWorld, smoothstep } from "three/tsl";
+import { mix, mx_noise_float, positionWorld, smoothstep } from "three/tsl";
 import { MeshLambertNodeMaterial } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
@@ -18,7 +18,9 @@ function createWaterMaterial(
   const place = positionWorld.xz;
   const here = waterOf(place);
   const point = { ...here, place, away: here.shore.negate().max(0) };
-  const isMarsh = smoothstep(0.3, 0.7, terrainOf(place).soil);
+  // The clean water of the brook turns green little by little, in clouds, and never at a line.
+  const clouds = mx_noise_float(place.mul(0.7)).mul(0.3);
+  const isMarsh = smoothstep(0.3, 1, terrainOf(place).soil.mul(1.3).add(clouds));
 
   return new MeshLambertNodeMaterial({
     colorNode: mix(paintClearWater(point, pattern), paintMarshWater(point, pattern), isMarsh),

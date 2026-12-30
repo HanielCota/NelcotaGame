@@ -5,6 +5,7 @@ import {
   metersBetween,
   type Placement,
   pointAhead,
+  pointsOf,
 } from "../geometry/shapes";
 import { KING_TREE, QUARRY } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
@@ -26,16 +27,17 @@ export const CAMPFIRE = { x: 2.4, z: 38 } as const satisfies Placement;
 const TO_THE_RIGHT = Math.PI / 2;
 const TO_THE_LEFT = -Math.PI / 2;
 
-/** The wall of the quarry, from the north to the east, higher where the cut went deeper. */
+/** The wall of the quarry, from the north to the east, higher where the cut went deeper. No gap. */
 const WALL = [
-  { heading: 3.12, scale: 0.6, side: 0 },
-  { heading: 2.84, scale: 0.78, side: TO_THE_LEFT },
-  { heading: 2.52, scale: 0.92, side: 0 },
-  { heading: 2.19, scale: 0.84, side: TO_THE_RIGHT },
-  { heading: 1.88, scale: 0.9, side: 0 },
-  { heading: 1.6, scale: 0.64, side: TO_THE_LEFT },
+  { heading: 3.06, scale: 0.74, side: 0 },
+  { heading: 2.8, scale: 0.8, side: TO_THE_LEFT },
+  { heading: 2.5, scale: 0.94, side: 0 },
+  { heading: 2.19, scale: 0.9, side: TO_THE_RIGHT },
+  { heading: 1.89, scale: 0.92, side: 0 },
+  { heading: 1.6, scale: 0.78, side: TO_THE_LEFT },
+  { heading: 1.34, scale: 0.72, side: 0 },
 ].map(({ heading, scale, side }) => ({
-  ...pointAhead(QUARRY, heading, 13),
+  ...pointAhead(QUARRY, heading, 12.6),
   // Every other rock shows another side, so nobody notices that it is the same one.
   turn: heading + Math.PI + side,
   scale,
@@ -54,13 +56,21 @@ export const LANDMARKS = {
   mill: { room: 3.8, places: [MILL] },
   bridge: { room: 2.6, places: [BRIDGE] },
   arch: { room: 2.8, places: [{ x: 0.25, z: -22.4 }] },
-  log: { room: 1.6, places: [{ x: -7.4, y: -0.4, z: -17.2, turn: -0.35, scale: 0.85 }] },
+  // It fell in the mud a long time ago, and is sinking.
+  log: { room: 1.6, places: [{ x: -32.4, y: -0.35, z: -20.6, turn: 0.5, scale: 0.75 }] },
   menhir: { room: 0.9, places: STANDING_STONES.filter((_, index) => index % 3 !== 1) },
   menhirBroken: { room: 1.1, places: STANDING_STONES.filter((_, index) => index % 3 === 1) },
   ledge: { room: 2.9, places: WALL },
-  blocks: { room: 1.5, places: [{ x: 26.8, z: -18, turn: 0.3 }] },
-  pickaxe: { room: 0.4, places: [{ x: 28.4, z: -17.2, turn: 0.9 }] },
-  hoist: { room: 1.5, places: [{ x: 34.6, z: -14.6, turn: 0.5 }] },
+  // Cut at the wall, lifted by the hoist and left where the cart comes for them.
+  blocks: {
+    room: 1.5,
+    places: [
+      { x: 30.6, z: -19.4, turn: 0.3 },
+      { x: 22.6, z: -14.8, turn: 1.3, scale: 0.9 },
+    ],
+  },
+  pickaxe: { room: 0.4, places: [{ x: 32.4, z: -18.9, turn: 0.9 }] },
+  hoist: { room: 1.5, places: [{ x: 36.6, z: -14.4, turn: 0.5 }] },
   // Its arrows point to the right, so it stands where a trail goes there.
   signpost: { room: 0.7, places: [{ x: 1.6, z: -2.9, turn: -0.1, scale: 1.2 }] },
   campfire: { room: 1.2, places: [CAMPFIRE] },
@@ -81,7 +91,7 @@ export const LANDMARKS = {
     room: 0.6,
     places: [
       { x: -4.4, z: 33.6, turn: TO_THE_RIGHT },
-      { x: 8.4, z: 24.4, turn: TO_THE_LEFT },
+      { x: 8.2, z: 25.6, turn: TO_THE_LEFT },
       { x: -5.8, z: 7.2, turn: TO_THE_RIGHT },
       { x: -17.2, z: 2.6, turn: TO_THE_LEFT },
       { x: 5.6, z: -11.4, turn: TO_THE_LEFT },
@@ -96,10 +106,10 @@ export const LANDMARKS = {
     room: 0.7,
     places: [
       { x: 5.2, z: 31.6, scale: 0.9 },
-      { x: -6.6, z: 34.8, turn: 1 },
+      { x: -6.1, z: 33.2, turn: 1 },
       { x: 11.6, z: 41.4, turn: 2.6, scale: 0.8 },
       { x: 8, z: 4.6, turn: 0.4 },
-      { x: -12, z: 21, turn: 2 },
+      { x: -12.6, z: 19.2, turn: 2 },
     ],
   },
   stump: {
@@ -115,12 +125,15 @@ export const LANDMARKS = {
   rocks: {
     room: 1.2,
     places: [
-      { x: 15.8, z: -26.8, turn: 0.4, scale: 1.3 },
-      { x: 13.2, z: -27.4, turn: 2.2, scale: 1 },
-      { x: 16.6, z: -24, turn: 4, scale: 0.8 },
-      { x: 23.6, z: -20.4, turn: 1, scale: 1.1 },
-      { x: 39.8, z: -7, turn: 3, scale: 1.2 },
-      { x: 38, z: -4.8, turn: 5, scale: 0.7 },
+      // Around the spring, where the brook is born.
+      { x: 14.9, z: -28.5, turn: 0.4, scale: 1.3 },
+      { x: 12.5, z: -27.6, turn: 2.2, scale: 0.9 },
+      { x: 17.1, z: -27.3, turn: 4, scale: 1.05 },
+      { x: 17.5, z: -25, turn: 1.2, scale: 0.7 },
+      // What rolled from the wall of the quarry.
+      { x: 23.2, z: -21, turn: 1, scale: 1.1 },
+      { x: 41, z: -4.4, turn: 3, scale: 1.1 },
+      { x: 39.2, z: -3.7, turn: 5, scale: 0.7 },
     ],
   },
 } satisfies Record<string, Landmark>;
@@ -129,17 +142,36 @@ export type LandmarkKind = keyof typeof LANDMARKS;
 
 const METERS_BETWEEN_POSTS = 1.9;
 
-/** The corners of each fence of the ranch. */
+/**
+ * The corners of each fence of the ranch. Together they close all of it, crop included, and leave
+ * two gates: one where the main trail leaves, and one to the shore of the lagoon.
+ */
 const FENCES: GroundPoint[][] = [
-  [
-    { x: -19, z: 40.4 },
-    { x: -10.4, z: 43 },
-    { x: -2.4, z: 44 },
-    { x: 2, z: 44.2 },
-    { x: 11, z: 43.4 },
-    { x: 17.6, z: 38.4 },
-    { x: 18.2, z: 32 },
-  ],
+  // From the main gate, around the crop and the yard, to the gate of the shore.
+  pointsOf([
+    [7.6, 24.1],
+    [9.2, 23.6],
+    [17.9, 23.6],
+    [18.8, 27.6],
+    [18.2, 32],
+    [17.6, 38.4],
+    [11, 43.4],
+    [2, 44.2],
+    [-2.4, 44],
+    [-10.4, 43],
+    [-15.4, 41.2],
+    [-17.4, 38.8],
+  ]),
+  // From the gate of the shore, behind the house, to the main gate.
+  pointsOf([
+    [-15.9, 33.8],
+    [-16.8, 31],
+    [-17.4, 26.6],
+    [-16.2, 23],
+    [-9, 21.5],
+    [-3, 21.9],
+    [1.5, 23.4],
+  ]),
 ];
 
 /** Each corner has one post, even when two sides of the fence meet there. */

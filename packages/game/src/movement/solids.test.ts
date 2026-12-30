@@ -1,0 +1,51 @@
+import { expect, test } from "bun:test";
+
+import { placeMiniBosses } from "../enemies/bosses";
+import type { GroundPoint } from "../geometry/shapes";
+import { PLACES } from "../map/places";
+import { BODY_RADIUS } from "./body";
+import { hasFloor } from "./floor";
+import { isInsideSolid } from "./solids";
+
+const STEP_METERS = 0.5;
+const SIDES = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+
+function keyOf({ x, z }: GroundPoint): string {
+  return `${Math.round(x / STEP_METERS)},${Math.round(z / STEP_METERS)}`;
+}
+
+/** Every step that somebody can reach on foot from one place, without a skill. */
+function walkFrom({ x, z }: GroundPoint): Set<string> {
+  const start = {
+    x: Math.round(x / STEP_METERS) * STEP_METERS,
+    z: Math.round(z / STEP_METERS) * STEP_METERS,
+  };
+  const reached = new Set([keyOf(start)]);
+  const waiting = [start];
+
+  for (const from of waiting) {
+    for (const [stepX, stepZ] of SIDES) {
+      const next = { x: from.x + stepX * STEP_METERS, z: from.z + stepZ * STEP_METERS };
+      const key = keyOf(next);
+
+      if (!reached.has(key) && hasFloor(next) && !isInsideSolid(next, BODY_RADIUS)) {
+        reached.add(key);
+        waiting.push(next);
+      }
+    }
+  }
+
+  return reached;
+}
+
+test("everybody walks from the ranch to every place and to every mini boss", () => {
+  const reached = walkFrom(PLACES.ranch);
+  const goals = [...Object.values(PLACES), ...placeMiniBosses(1)];
+
+  expect(goals.filter((goal) => !reached.has(keyOf(goal)))).toEqual([]);
+});

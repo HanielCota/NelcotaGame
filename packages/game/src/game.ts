@@ -78,6 +78,7 @@ export {
   HOUSE,
   type LandmarkKind,
   LANDMARKS,
+  MILL,
 } from "./map/landmarks";
 export {
   KING_TREE,

@@ -2,6 +2,7 @@ import { clamp, lerp, smoothstep } from "../geometry/blend";
 import { distanceToLines, traceLine } from "../geometry/line";
 import { noiseAt } from "../geometry/noise";
 import {
+  distanceToArea,
   distanceToAreas,
   FAR_METERS,
   type GroundArea,
@@ -10,7 +11,7 @@ import {
 } from "../geometry/shapes";
 import { KING_TREE, MARSH, QUARRY } from "./places";
 import { CLEARINGS, TRAILS } from "./trails";
-import { BROOKS, type Deck, FORDS, LAGOON, PUDDLES } from "./waters";
+import { BROOK_POOLS, BROOKS, type Deck, FORDS, LAGOON, PUDDLES } from "./waters";
 
 const BED_METERS = 0.75;
 const SHALLOW_BED_METERS = 0.36;
@@ -39,6 +40,7 @@ export interface TerrainPoint {
 
 const tracedTrails = TRAILS.map(traceLine);
 const tracedBrooks = BROOKS.map(traceLine);
+const NARROW_POOLS = [...PUDDLES, ...BROOK_POOLS];
 const tracedFords = FORDS.map(traceLine);
 
 /** Slow and quick waves together, from about -1 to 1. Each key gives another drawing. */
@@ -51,6 +53,24 @@ function joinSmoothly(first: number, second: number): number {
   const near = Math.max(JOIN_METERS - Math.abs(first - second), 0) / JOIN_METERS;
 
   return Math.min(first, second) - (near * near * JOIN_METERS) / 4;
+}
+
+/**
+ * Meters to round pools that became one. Water washes away the sharp points of ground between two
+ * of them, so the shore turns softly.
+ */
+function distanceToPools(pools: readonly GroundArea[], x: number, z: number): number {
+  let nearest = FAR_METERS;
+
+  for (const pool of pools) {
+    const distance = distanceToArea(pool, x, z);
+
+    if (distance < FAR_METERS) {
+      nearest = nearest < FAR_METERS ? joinSmoothly(nearest, distance) : distance;
+    }
+  }
+
+  return nearest;
 }
 
 /** The waves of one kind of border: which drawing, and how many meters it moves. */
@@ -78,12 +98,12 @@ function pathAt(x: number, z: number): number {
 }
 
 function waterAt(x: number, z: number): number {
-  const still = distanceToAreas(LAGOON, x, z);
+  const still = distanceToPools(LAGOON, x, z);
   const running = distanceToLines(tracedBrooks, x, z);
   const lagoon = roughen(still, LAGOON_EDGE, x, z);
 
   // The puddles and the brook are too narrow for waves as big as the ones of the lagoon.
-  const narrow = joinSmoothly(running, distanceToAreas(PUDDLES, x, z));
+  const narrow = joinSmoothly(running, distanceToPools(NARROW_POOLS, x, z));
 
   return joinSmoothly(lagoon, roughen(narrow, NARROW_EDGE, x, z));
 }

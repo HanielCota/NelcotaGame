@@ -12,11 +12,11 @@ export const ORCHARD_TREES: Required<Pick<Placement, "x" | "z" | "turn" | "scale
   { x: -7.4, z: -2.4, turn: 0.9, scale: 1 },
   { x: 14.4, z: -12.6, turn: 2.8, scale: 0.98 },
   { x: 25, z: -23.6, turn: 5.9, scale: 1.02 },
-  { x: 38.6, z: -2.6, turn: 4.6, scale: 1 },
+  { x: 40.6, z: 2, turn: 4.6, scale: 1 },
   { x: -13.8, z: -13, turn: 1.7, scale: 0.94 },
   { x: -34.6, z: -29.6, turn: 3.9, scale: 1.04 },
   { x: -7.2, z: 24.2, turn: 0.2, scale: 0.98 },
-  { x: 15.4, z: 31.8, turn: 5.5, scale: 0.96 },
+  { x: 15.4, z: 33.4, turn: 5.5, scale: 0.96 },
 ];
 
 /** Trees that show with one color, seen from far, where each place is. */
@@ -41,7 +41,7 @@ export const BURITIS: Required<Pick<Placement, "x" | "z" | "turn" | "scale">>[] 
   { x: -21.6, z: -27.4, turn: 0.3, scale: 1.1 },
   { x: -23.4, z: -29.6, turn: 1.7, scale: 0.88 },
   { x: -19, z: -26.2, turn: 2.9, scale: 0.96 },
-  { x: -34.2, z: -18.6, turn: 4, scale: 1 },
+  { x: -36, z: -17, turn: 4, scale: 1 },
   { x: -32.4, z: -9, turn: 5, scale: 0.9 },
 ];
 
@@ -54,7 +54,7 @@ export interface Sunflower extends Required<Pick<Placement, "x" | "z" | "turn" |
   kind: SunflowerKind;
 }
 
-const FIRST_SUNFLOWER: GroundPoint = { x: 10.2, z: 23.7 };
+const FIRST_SUNFLOWER: GroundPoint = { x: 10.2, z: 24.7 };
 const METERS_BETWEEN_SUNFLOWERS = 1.05;
 const METERS_BETWEEN_ROWS = 1.1;
 

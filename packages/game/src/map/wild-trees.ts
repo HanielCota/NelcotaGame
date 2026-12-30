@@ -1,12 +1,18 @@
 import { lerp } from "../geometry/blend";
 import { disc, distanceToArea, type GroundArea, type Placement } from "../geometry/shapes";
-import { MAP_RADIUS, STONE_CIRCLE } from "./places";
+import { MAP_RADIUS, RANCH, STONE_CIRCLE } from "./places";
 import { scatter, type Spot } from "./scatter";
 import { terrainAt, wavesAt } from "./terrain";
 
 const FOREST_METERS = 12; // how thick the forest around the map is
 const ROOM_METERS = 2.6;
 const CROWN_HIDES_METERS = 3.6;
+
+/** This far from every trail, nobody walks by. */
+const FORGOTTEN_METERS = 5.2;
+
+/** The people of the ranch keep the land around it open. */
+const RANCH_METERS = 5;
 
 /** The crown of the King Cashew Tree is as wide as this. */
 const KING_CROWN: GroundArea = { x: 0, z: -61, radiusX: 12, radiusZ: 10 };
@@ -36,8 +42,19 @@ function growsTree(spot: Spot): boolean {
     return outside < FOREST_METERS;
   }
 
-  // Trees keep company in the wild parts and leave open fields between them.
-  return chance < (wavesAt(x * 0.3, z * 0.3, 6) > 0.12 ? 0.22 : 0.025);
+  if (distanceToArea(RANCH, x, z) < RANCH_METERS) {
+    return false;
+  }
+
+  const isGrove = wavesAt(x * 0.3, z * 0.3, 6) > 0.12;
+
+  // Where no trail goes, the forest takes the land back, so no field is empty without a reason.
+  if (terrain.path > FORGOTTEN_METERS) {
+    return chance < (isGrove ? 0.6 : 0.34);
+  }
+
+  // Closer to the trails, trees keep company and leave open fields between them.
+  return chance < (isGrove ? 0.22 : 0.025);
 }
 
 /** The forest around the map, and the trees that grew alone inside it. */

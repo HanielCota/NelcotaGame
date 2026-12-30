@@ -16,13 +16,16 @@ const STEMS = [
 
 /** They drink from the shore, and leave some of it open for who walks there. */
 function drinks({ x, z, terrain, built, chance }: Spot): boolean {
-  if (built < 0.2 || terrain.path < 0.7 || Math.abs(terrain.water) > 0.45) {
+  const isMud = terrain.soil > 0.4;
+  const isOnTheWay = terrain.path < 0.7 && !isMud;
+
+  if (built < 0.2 || isOnTheWay || Math.abs(terrain.water) > 0.45) {
     return false;
   }
 
   const patch = Math.sin(x * 0.6 + 2) + Math.sin(z * 0.7);
 
-  return chance < (terrain.soil > 0.4 ? 0.5 : 0.16) + patch * 0.14;
+  return chance < (isMud ? 0.42 : 0.2) + patch * 0.14;
 }
 
 /** Long blades that open to every side and bend at the end. */

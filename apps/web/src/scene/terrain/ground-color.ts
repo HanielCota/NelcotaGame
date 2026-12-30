@@ -44,7 +44,7 @@ function paintSoil(
 function paintGrass({ mud }: Soil): Node<"vec3"> {
   const middle = mix(paint("#8db83c"), paint("#a2c646"), stroke(patches, 0.12, 0.03));
   const painted = mix(paint("#78a637"), middle, stroke(patches, -0.22, 0.03));
-  const lit = mix(painted, paint("#b3d052"), stroke(smallPatches, 0.42, 0.02).mul(0.6));
+  const lit = mix(painted, paint("#b3d052"), stroke(smallPatches, 0.42, 0.02).mul(0.35));
 
   return seasonMeadow(mix(lit, lit.mul(vec3(0.74, 0.86, 0.8)), mud));
 }
@@ -69,6 +69,19 @@ function paintTrail(edge: Node<"float">, soil: Soil): Node<"vec3"> {
   return mix(grain, lip, stroke(edge, -0.12, 0.03));
 }
 
+/** Mud is darker the closer it is to the water, with moss on it and rain in the marks of the feet. */
+function paintMud(water: Node<"float">): Node<"vec3"> {
+  const fromWater = water.add(smallPatches.mul(0.7));
+  const damp = mix(paint("#4d3a29"), paint("#66503a"), stroke(fromWater, 0.85, 0.06));
+  const dry = mix(damp, paint("#7b6249"), stroke(fromWater.add(patches.mul(1.6)), 2.5, 0.06));
+  const dragged = mix(dry, dry.mul(0.86), stroke(brush, 0.26, 0.05));
+  const moss = stroke(smallPatches.add(crumbs.mul(0.05)), 0.42, 0.03);
+  const mossy = mix(dragged, mix(paint("#64752f"), paint("#6f8335"), stroke(crumbs, 0.1)), moss);
+  const rain = stroke(brush.negate().add(crumbs.mul(0.12)), 0.44, 0.03);
+
+  return mix(mossy, paint("#6d8f86"), rain.mul(stroke(fromWater, 0.9)).mul(0.55));
+}
+
 function paintBank({ mud }: Soil, water: Node<"float">): Node<"vec3"> {
   const sand = mix(paint("#dcbb83"), paint("#b08350"), stroke(water, 0.24, 0.04));
   const wet = mix(paint("#5d4730"), paint("#463522"), stroke(water, 0.24, 0.04));
@@ -81,8 +94,9 @@ export function paintGround({ path, water, gold, soil }: TerrainHere): GroundPai
   const trailEdge = path.add(crumbled);
   const waterEdge = water.add(crumbled);
   const soils: Soil = {
-    dust: stroke(soil.negate().add(crumbled), 0.5, 0.05),
-    mud: stroke(soil.add(crumbled), 0.5, 0.05),
+    dust: smoothstep(0.35, 0.9, soil.mul(-1.2).add(smallPatches.mul(0.25))),
+    // Mud goes far on the feet, so it ends little by little, in spots.
+    mud: smoothstep(0.3, 0.85, soil.mul(1.2).add(smallPatches.mul(0.3))),
   };
 
   const meadow = mix(paintGrass(soils), paintLeaves(), stroke(gold.add(crumbled), 0.5, 0.05));
@@ -90,7 +104,9 @@ export function paintGround({ path, water, gold, soil }: TerrainHere): GroundPai
   // A darker line of grass, as if ink had touched the paper where the earth begins.
   const besideEarth = stroke(trailEdge.min(waterEdge.sub(0.42)).negate(), -0.16, 0.03);
   const inked = mix(meadow, meadow.mul(vec3(0.62, 0.72, 0.68)), besideEarth);
-  const withTrails = mix(inked, paintTrail(trailEdge, soils), stroke(trailEdge.negate(), 0, 0.03));
+  const isInside = stroke(trailEdge.negate(), 0.12, 0.03);
+  const bare = mix(paintTrail(trailEdge, soils), paintMud(waterEdge), soils.mud.mul(isInside));
+  const withTrails = mix(inked, bare, stroke(trailEdge.negate(), 0, 0.03));
 
   return {
     meadow,

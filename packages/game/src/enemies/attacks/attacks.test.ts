@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { type GroundPoint, metersBetween, pointAhead } from "../../geometry/shapes";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
 import { PLACES } from "../../map/places";
 import { hasFloor } from "../../movement/floor";
 import { isInsideSolid } from "../../movement/solids";
@@ -105,8 +105,11 @@ function attacksOf(kind: BossKind, seconds: number): AttackKind[] {
   return Array.from({ length: stepsIn(seconds) }, (_, step) => {
     const { attacksDone } = only(horde);
 
-    // Somebody who goes away and comes back.
-    horde.step([pointAhead(only(horde), 0.3, 4 + 3.6 * Math.sin(step / 210))]);
+    // Somebody who goes away and comes back, always on the side of the middle of the field, so the
+    // boss never walks out of the open ground.
+    const from = only(horde);
+
+    horde.step([pointAhead(from, headingTo(from, FIELD), 4 + 3.6 * Math.sin(step / 210))]);
 
     const { action, attacksDone: now } = only(horde);
     const isNew =

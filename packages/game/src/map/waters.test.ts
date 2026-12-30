@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import { spacedPoints } from "../geometry/curve";
 import { PLACES } from "./places";
+import { terrainAt } from "./terrain";
 import { BROOKS, currentAt } from "./waters";
 
 test("the water of a brook runs from where it is born to where it ends", () => {
@@ -16,6 +17,17 @@ test("the water of a brook runs from where it is born to where it ends", () => {
 
     expect(Math.min(...forward)).toBeGreaterThan(0.5);
   }
+});
+
+test("the water never stops on its way from the spring to the lagoon", () => {
+  const way = [
+    ...BROOKS.slice(0, 1).flatMap(({ points }) => points),
+    PLACES.marsh,
+    ...BROOKS.slice(1).flatMap(({ points }) => points),
+  ];
+  const dry = spacedPoints(way, 0.4).filter(({ x, z }) => terrainAt(x, z).water > 0);
+
+  expect(dry).toEqual([]);
 });
 
 test("the water does not run in the middle of the lagoon nor on dry land", () => {

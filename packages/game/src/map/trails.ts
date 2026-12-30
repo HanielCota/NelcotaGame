@@ -140,9 +140,15 @@ export const TRAILS: GroundLine[] = [
 
 /** Round pieces of bare ground, joined to the trails. */
 export const CLEARINGS: GroundArea[] = [
+  // The yard of the ranch, from the campfire to the steps of the house.
   { x: 0.6, z: 37.6, radiusX: 8, radiusZ: 4.8 },
+  { x: -8.8, z: 36.9, radiusX: 6.2, radiusZ: 3 },
+  // The quarry, up to the foot of its wall.
   { x: 28.6, z: -11, radiusX: 9.8, radiusZ: 8.2 },
-  { x: -25.6, z: -22.6, radiusX: 3.6, radiusZ: 3 },
+  disc(31.4, -13.2, 10.2),
+  disc(21.6, -17, 3),
+  // The mud of the marsh, where no grass grows.
+  { x: -24.6, z: -20.2, radiusX: 9.8, radiusZ: 6.9 },
   { x: 20.5, z: 13, radiusX: 6.8, radiusZ: 6.4 },
   disc(-46.6, 3, 2.6),
 ];

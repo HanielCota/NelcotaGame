@@ -12,11 +12,11 @@ export const STONE_CIRCLE: GroundArea = disc(0, -37, 13.2);
 /** The tree of the last fight, behind the stone circle. */
 export const KING_TREE: GroundPoint = { x: 0, z: -58.5 };
 
-/** Black mud and puddles. */
-export const MARSH: GroundArea = disc(-24.5, -20, 9.5);
+/** Black mud, all of it bare, around the pool that the brook fills. */
+export const MARSH: GroundArea = { x: -24.4, z: -20, radiusX: 11.6, radiusZ: 8.8 };
 
-/** Pale dust in front of the wall that people cut. */
-export const QUARRY: GroundArea = disc(29, -10, 10.5);
+/** Pale dust, up to the wall that people cut. */
+export const QUARRY: GroundArea = disc(29.5, -11, 12.4);
 
 /** Home: the house, the campfire, the stall and the training yard, up to the fences. */
 export const RANCH: GroundArea = disc(0, 37, 13);
