@@ -124,6 +124,36 @@ test(
 );
 
 test(
+  "asking for the invite again while the room opens does not open another one",
+  async () => {
+    await using view = await openGame(await signUp(game, "Lia"));
+
+    // Nothing arrives from the server between these presses, as in a slow network.
+    const opened = await view.evaluate(`(() => {
+      const Socket = window.WebSocket;
+      let opened = 0;
+
+      window.WebSocket = class extends Socket {
+        constructor(address) {
+          super(address);
+          opened += 1;
+        }
+      };
+      ${click("contacts-copy")};
+      ${click("contacts-button")};
+      ${click("contacts-copy")};
+      window.WebSocket = Socket;
+
+      return opened;
+    })()`);
+
+    expect(opened).toBe(1);
+    await waitUntil(view, `${PLATES} === "Lia"`);
+  },
+  TEST_MS,
+);
+
+test(
   "who is called in the middle of a match goes to the room of the friend, or stays where they are",
   async () => {
     const [caio, davi] = await Promise.all([signUp(game, "Caio"), signUp(game, "Davi")]);

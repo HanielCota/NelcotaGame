@@ -1,0 +1,148 @@
+import type { HeroKind } from "@nelcota/game";
+import {
+  type MatchState,
+  MAX_PLAYERS,
+  type PageMessage,
+  type WaitingRoom,
+  type Welcome,
+} from "@nelcota/protocol";
+
+import type { Company } from "../../hud/friends/friends-panel";
+import { type Connection, connectToRoom, type Ending } from "../../network/connection";
+import { findServer } from "../../network/server-address";
+import { OnlineMatch } from "../match/online-match";
+import type { PlayedMatch } from "../match/shown-match";
+import { readPlaceOfAddress } from "../place-links";
+import { writeRoomInAddress } from "./room-address";
+
+/** Who this person is in the room, and the address that brings friends to it. */
+export interface Seat {
+  readonly you: string;
+  readonly invite: string;
+}
+
+interface VisitListener {
+  /** The room is open, for the first time or after the connection came back. */
+  onWelcome: () => void;
+  onWaiting: (room: WaitingRoom, seat: Seat) => void;
+  onMatch: (match: PlayedMatch) => void;
+  onCompany: (company: Company) => void;
+  /** The connection fell, and it is already trying again. */
+  onTrouble: (isPlaying: boolean) => void;
+  /** Nothing else happens after this. */
+  onEnd: (ending: Ending) => void;
+}
+
+/** The place and the match of this person in a room. They exist only while they are in it. */
+interface Inside extends Seat {
+  /** Null while people gather. */
+  match: OnlineMatch | null;
+  /** How many were there in the last state. */
+  people: number;
+}
+
+/** One visit to a room, from when it starts to open until this person leaves it. */
+export class RoomVisit {
+  private readonly listener: VisitListener;
+  private readonly readHero: () => HeroKind;
+  private readonly connection: Connection;
+  private readonly opening = Promise.withResolvers<boolean>();
+  /** Null until the room opens. */
+  private inside: Inside | null = null;
+
+  /** Without a room it opens a new one. */
+  constructor(room: string | null, readHero: () => HeroKind, listener: VisitListener) {
+    this.listener = listener;
+    this.readHero = readHero;
+    this.connection = connectToRoom(
+      findServer(location),
+      { room, place: readPlaceOfAddress() ?? "ranch", hero: readHero() },
+      {
+        onWelcome: (welcome) => {
+          this.settle(welcome);
+        },
+        onWaiting: (waiting) => {
+          if (this.inside !== null) {
+            this.listener.onWaiting(waiting, this.inside);
+          }
+        },
+        onState: (state) => {
+          this.receive(state);
+        },
+        onTrouble: () => {
+          this.tellTrouble();
+        },
+        onEnd: (ending) => {
+          this.opening.resolve(false);
+          this.listener.onEnd(ending);
+        },
+      },
+    );
+  }
+
+  /** False when the room did not open. */
+  get hasOpened(): Promise<boolean> {
+    return this.opening.promise;
+  }
+
+  send(message: PageMessage): void {
+    this.connection.send(message);
+  }
+
+  leave(): void {
+    this.connection.leave();
+    this.opening.resolve(false);
+  }
+
+  private settle({ room, you }: Welcome): void {
+    const match = this.inside?.match ?? null;
+
+    match?.restart(you);
+    this.inside = { you, invite: writeRoomInAddress(room), match, people: 0 }; // the next state tells who is here
+    // It may have changed while the connection was opening or coming back.
+    this.send({ kind: "choose", hero: this.readHero() });
+    this.listener.onWelcome();
+    this.opening.resolve(true);
+  }
+
+  private tellTrouble(): void {
+    const isPlaying = this.inside !== null && this.inside.match !== null;
+
+    if (isPlaying) {
+      this.listener.onCompany({ kind: "returning" });
+    }
+
+    this.listener.onTrouble(isPlaying);
+  }
+
+  private receive(state: MatchState): void {
+    const { inside } = this;
+
+    if (inside === null) {
+      return;
+    }
+
+    const people = state.friends.length + 1;
+
+    if (people !== inside.people) {
+      inside.people = people;
+      this.listener.onCompany({
+        kind: "together",
+        invite: inside.invite,
+        people,
+        most: MAX_PLAYERS,
+      });
+    }
+
+    if (inside.match !== null) {
+      inside.match.receive(state);
+
+      return;
+    }
+
+    inside.match = new OnlineMatch(state, inside.you, (message) => {
+      this.send(message);
+    });
+    this.listener.onMatch(inside.match);
+  }
+}
