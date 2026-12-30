@@ -28,6 +28,7 @@ import rollUrl from "../../../assets/sounds/moves/roll.mp3";
 import swingSpinUrl from "../../../assets/sounds/moves/swing-spin.mp3";
 import swingUrl from "../../../assets/sounds/moves/swing.mp3";
 import whirlwindUrl from "../../../assets/sounds/moves/whirlwind.mp3";
+import blessedUrl from "../../../assets/sounds/news/blessed.mp3";
 import coinUrl from "../../../assets/sounds/news/coin.mp3";
 import pressUrl from "../../../assets/sounds/news/press.mp3";
 import questDoneUrl from "../../../assets/sounds/news/quest-done.mp3";
@@ -40,6 +41,7 @@ import powerFullUrl from "../../../assets/sounds/sky/power-full.mp3";
 import skyCallUrl from "../../../assets/sounds/sky/sky-call.mp3";
 import skyLandUrl from "../../../assets/sounds/sky/sky-land.mp3";
 import skyPartUrl from "../../../assets/sounds/sky/sky-part.mp3";
+import thunderUrl from "../../../assets/sounds/sky/thunder.mp3";
 
 interface EffectFile {
   readonly url: string;
@@ -69,6 +71,7 @@ export const EFFECT_FILES = {
   skyCall: { url: skyCallUrl, volume: 0.6, variation: 0 },
   skyLand: { url: skyLandUrl, volume: 1, variation: 0 },
   skyPart: { url: skyPartUrl, volume: 0.5, variation: 0 },
+  thunder: { url: thunderUrl, volume: 0.6, variation: 0.08 },
   powerFull: { url: powerFullUrl, volume: 0.55, variation: 0 },
   iceShot: { url: iceShotUrl, volume: 0.32, variation: 0.08 },
   iceVolley: { url: iceVolleyUrl, volume: 0.38, variation: 0.03 },
@@ -90,6 +93,7 @@ export const EFFECT_FILES = {
   step: { url: stepUrl, volume: 0.16, variation: 0.12 },
   coin: { url: coinUrl, volume: 0.45, variation: 0.05 },
   heal: { url: healUrl, volume: 0.5, variation: 0.05 },
+  blessed: { url: blessedUrl, volume: 0.6, variation: 0 },
   questDone: { url: questDoneUrl, volume: 0.7, variation: 0 },
   victory: { url: victoryUrl, volume: 0.8, variation: 0 },
   press: { url: pressUrl, volume: 0.4, variation: 0.03 },

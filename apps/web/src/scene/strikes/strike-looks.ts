@@ -127,4 +127,6 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   },
   iceRain: { ...PLAIN, landing: FREEZING, landingShake: 0.5 },
   frostNova: { ...PLAIN, landing: FREEZING, landingShake: 0.45 },
+  ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
+  thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

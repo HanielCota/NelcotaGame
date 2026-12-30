@@ -1,3 +1,4 @@
+import { shareOf } from "../blessings/blessings";
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
@@ -33,8 +34,9 @@ interface Intent extends Pick<Player, "heading" | "speed"> {
   readonly way?: number;
 }
 
-function walkOf({ heading, speed }: Player, command: Command): Intent {
-  const effort = Math.hypot(command.walk.x, command.walk.z);
+function walkOf(player: Player, command: Command): Intent {
+  const { heading, speed } = player;
+  const effort = Math.hypot(command.walk.x, command.walk.z) * (1 + shareOf(player, "breeze"));
   const wanted = effort * (command.isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
 
   return {

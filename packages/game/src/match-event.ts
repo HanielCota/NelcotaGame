@@ -1,3 +1,4 @@
+import type { Blessing } from "./blessings/blessings";
 import type { MoveKind } from "./combat/action";
 import type { StrikeKind } from "./combat/strikes";
 import type { EnemyKind } from "./enemies/enemy";
@@ -56,5 +57,7 @@ export type MatchEvent =
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
   /** Who fell stands again, at the ranch. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
+  /** Somebody chose what a defeated boss gives. */
+  | (GroundPoint & { readonly kind: "blessed"; readonly who: string; readonly blessing: Blessing })
   /** The strongest skill is ready. */
   | { readonly kind: "powerFull"; readonly who: string };

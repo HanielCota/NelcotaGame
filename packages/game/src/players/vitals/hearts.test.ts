@@ -35,8 +35,10 @@ describe("a heart", () => {
   });
 
   test("never heals more than the full health", () => {
-    expect(healPlayer(wounded()).health).toBe(40 + HEART.heals);
-    expect(healPlayer({ ...wounded(), health: FULL_HEALTH - 1 }).health).toBe(FULL_HEALTH);
+    expect(healPlayer(wounded(), HEART.heals).health).toBe(40 + HEART.heals);
+    expect(healPlayer({ ...wounded(), health: FULL_HEALTH - 1 }, HEART.heals).health).toBe(
+      FULL_HEALTH,
+    );
   });
 
   test("is gone after a while", () => {
@@ -75,7 +77,7 @@ test("only a few of the defeated enemies leave a heart, there where they were", 
 
     const defeat = run(fight, 0.3).find(({ kind }) => kind === "defeated");
 
-    return { defeat, hearts: fight.hearts };
+    return { defeat, hearts: fight.hearts.now };
   });
   const lucky = drops.filter(({ hearts }) => hearts.length > 0);
   const [first] = lucky;
@@ -91,11 +93,11 @@ test("the wounded one takes the heart, once, and the whole one beside them does 
 
   fight.place("ana", placePlayer(HERE));
   fight.place("bia", { ...wounded(), breathlessSteps: stepsIn(9) });
-  fight.hearts = [{ ...READY, steps: 0 }];
+  fight.hearts.now = [{ ...READY, steps: 0 }];
 
   expect(run(fight, HEART.hopSeconds + 0.5)).toEqual([
     { kind: "healed", who: "bia", health: HEART.heals, ...HERE },
   ]);
   expect(fight.players.get("bia")?.health).toBe(40 + HEART.heals);
-  expect(fight.hearts).toEqual([]);
+  expect(fight.hearts.now).toEqual([]);
 });
