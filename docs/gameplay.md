@@ -47,7 +47,7 @@ Who plays looks at the closest enemy that is awake, up to 9 meters away, throws 
 
 ## The attacks of the bosses
 
-Each boss has five attacks or more, and never does the same one twice in a row. It picks one that reaches as far as somebody is, so staying close or far changes the fight. The mark on the ground has the shape of the blow and fills up until it lands, and then it shines for an instant.
+Each boss has five attacks or more, and never does the same one twice in a row. It picks one that reaches as far as somebody is, so staying close or far changes the fight. The mark on the ground has the shape of the blow and fills up until it lands, and then it shines for an instant. A charge has one long mark: it is full when the body leaves, and fades behind it. If the ice or the last blow stops an enemy in the middle, what had not landed goes away.
 
 | Boss          | Attacks                                                                                                                                                                                                            |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

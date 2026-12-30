@@ -97,3 +97,43 @@ test("a mine has a mark only after somebody lights it", () => {
     { shape: { radius: MINE.radius }, moment: { fill: 0.5 } },
   ]);
 });
+
+const RUSH = { ...NUT_RAIN, attack: "royalRush", target: { x: 0, z: 10 } } as const;
+
+test("a charge is one long mark, however many pieces it hurts in", () => {
+  const { windupSeconds } = ATTACKS.royalRush;
+  const [mark, ...others] = blowsOf(doing({ kind: "windup", ...RUSH }, windupSeconds / 2));
+
+  expect(others).toEqual([]);
+  expect(mark?.shape).toMatchObject({ kind: "lane", ...FROM, meters: 10 });
+  expect(mark?.moment.fill).toBeCloseTo(0.5);
+});
+
+test("the mark of a charge is full when the body leaves, and fades behind it", () => {
+  const rushSeconds = 0.7;
+  const momentAt = (seconds: number) =>
+    blowsOf(doing({ kind: "attack", ...RUSH }, seconds))[0]?.moment;
+
+  expect(momentAt(0)?.fill).toBe(1);
+  expect(momentAt(0)?.sweep?.passed).toBe(0);
+  expect(momentAt(rushSeconds / 2)?.sweep?.passed).toBeCloseTo(0.5);
+  expect(momentAt(rushSeconds + 0.1)?.sweep?.passed).toBeGreaterThan(1);
+  expect(momentAt(rushSeconds + 0.5)).toBeUndefined();
+});
+
+test("a guard is called only over the pieces that are about to land", () => {
+  const calledAt = (seconds: number) =>
+    blowsOf(doing({ kind: "windup", ...RUSH }, seconds))[0]?.moment.sweep?.called;
+
+  expect(calledAt(0)).toBe(0);
+  expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeGreaterThan(0.4);
+  expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeLessThan(1);
+});
+
+test("a slide that comes back has one mark for each way", () => {
+  const slide = { ...NUT_RAIN, attack: "mudSlide", target: { x: 0, z: 8 } } as const;
+
+  expect(blowsOf(doing({ kind: "windup", ...slide }, 0.3))).toHaveLength(1);
+  expect(blowsOf(doing({ kind: "attack", ...slide }, 0.5))).toHaveLength(2);
+  expect(blowsOf(doing({ kind: "attack", ...slide }, 0.95))).toHaveLength(1);
+});
