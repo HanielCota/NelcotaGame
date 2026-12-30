@@ -154,9 +154,9 @@ test(
 
     await view.evaluate(`document.getElementById("sign-in-password").focus()`);
     await pressEnter(view);
-    await waitUntil(view, `${NAME} === "Bia"`);
+    // The browser tells that the window closed a moment after the name is there.
+    await waitUntil(view, `${NAME} === "Bia" && ${EYE}.join() === "password,false"`);
 
-    expect(await view.evaluate(EYE)).toEqual(["password", "false"]);
     expect(await view.evaluate(FOCUS)).toBe("play");
   },
   TEST_MS,

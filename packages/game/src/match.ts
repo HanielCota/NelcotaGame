@@ -7,6 +7,7 @@ import { cleanCommand, type Command } from "./players/command";
 import { isFallen } from "./players/health";
 import type { HeroKind } from "./players/hero";
 import type { Player } from "./players/player";
+import type { Tally } from "./tallies";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
 export interface Match {
@@ -25,6 +26,8 @@ export interface Match {
   /** The player and what they still wait for, which is all that a guess of their next steps needs. */
   findBody: (id: string) => Body | undefined;
   readSurroundings: () => Surroundings;
+  /** What each person did, by their id, once the match is won. Null until then. */
+  readResults: () => ReadonlyMap<string, Tally> | null;
 }
 
 /**
@@ -50,7 +53,7 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
         throw new Error(`"${id}" is already in this match.`);
       }
 
-      fight.place(id, fight.arrive(id, place, hero));
+      fight.enter(id, place, hero);
     },
     leave(id) {
       fight.remove(id);
@@ -73,5 +76,6 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
     findPlayer: (id) => fight.players.get(id),
     findBody: (id) => fight.readBody(id),
     readSurroundings: () => fight.readSurroundings(),
+    readResults: () => fight.results,
   };
 }

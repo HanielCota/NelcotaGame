@@ -16,6 +16,9 @@ export const MAX_COINS = 999_999_999;
 
 export const coins = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(MAX_COINS));
 
+/** How many times something happened, or how much of it there was, in a whole match. */
+export const total = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(999_999_999));
+
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 
 /** For the objects that also are somewhere. */

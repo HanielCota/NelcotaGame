@@ -6,6 +6,7 @@ import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/f
 import { createHeroChoice } from "../../hud/lobby/hero-choice";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
 import { findPart, setText } from "../../hud/page";
+import { createVictoryWindow } from "../../hud/victory/victory-window";
 import type { Account, Session } from "../../network/accounts";
 import type { Ending } from "../../network/connection";
 import type { ProfileLine } from "../../network/profile";
@@ -97,6 +98,14 @@ export class Room {
       this.screen.copyInvite();
     },
   });
+  private readonly victory = createVictoryWindow({
+    onAgain: () => {
+      this.playAgain();
+    },
+    onLeave: () => {
+      this.leaveMatch();
+    },
+  });
   /** Asked while the scene loads, so nobody waits for both. */
   private arrival: Promise<Arrival>;
 
@@ -141,8 +150,14 @@ export class Room {
     });
   }
 
+  /** The results cover the match, which goes on without this person. */
+  get isCelebrating(): boolean {
+    return this.victory.isOpen();
+  }
+
   /** Back to the screen before the match. */
   leaveMatch(): void {
+    closeWindow("victory");
     this.leave();
     findPart("play").focus();
   }
@@ -223,6 +238,7 @@ export class Room {
 
   /** Nobody plays yet. The invite stays in the address for when they can. */
   private wait(kind: "signedOut" | "checking" | "unreachable"): void {
+    closeWindow("victory");
     this.endVisit();
     this.where = { kind: "outside" };
     this.showStage(this.gather());
@@ -294,13 +310,22 @@ export class Room {
         setText(this.status, "");
       },
       onWaiting: ({ seats, canStart }, { you, invite }) => {
+        const wasPlaying = this.stage.kind === "playing";
+
         this.showStage(this.gather());
         this.screen.show({ kind: "waiting", invite, you, seats, canStart });
+
+        if (wasPlaying) {
+          findPart("play").focus();
+        }
       },
       onMatch: (match) => {
         this.play(match);
       },
       onCompany: this.showCompany,
+      onWon: (results, you) => {
+        this.victory.show(results, you, !isAlone);
+      },
       onCoins: showCoins,
       onTrouble: (isPlaying) => {
         this.tellTrouble(isPlaying);
@@ -344,6 +369,22 @@ export class Room {
     }
 
     this.enter(null, true);
+  }
+
+  /** Who won alone starts at once. Friends gather first, because somebody may want another hero. */
+  private playAgain(): void {
+    if (this.where.kind === "visiting" && this.where.isAlone) {
+      this.leave();
+      this.enter(null, true);
+
+      return;
+    }
+
+    if (this.where.kind === "visiting" && this.stage.kind === "playing") {
+      this.where.visit.send({ kind: "again" });
+    }
+
+    findPart("play").focus();
   }
 
   private leave(problem: string | null = null): void {

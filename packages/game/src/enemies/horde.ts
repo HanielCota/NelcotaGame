@@ -83,6 +83,11 @@ export class Horde {
     return enemy === undefined ? 0 : damageOf(enemy);
   }
 
+  /** The health of an enemy, or 0 when nobody has this name. */
+  healthOf(id: string): number {
+    return this.find(id)?.health ?? 0;
+  }
+
   /** Returns the enemy when this blow defeats it. Who is not an enemy, such as a dummy, is ignored. */
   hurt(id: string, blow: Blow): Enemy | null {
     const enemy = this.find(id);

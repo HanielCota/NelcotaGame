@@ -96,5 +96,6 @@ export { type Heart, HEART } from "./players/hearts";
 export { HEROES, type HeroKind } from "./players/hero";
 export { FULL_HEALTH, type Player, placePlayer } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
+export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";
 export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

@@ -82,6 +82,8 @@ const pageMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("ready"), isReady: v.boolean() }),
   /** Only the host starts the match, and only when nobody is missing. */
   v.strictObject({ kind: v.literal("start") }),
+  /** After the victory: the match ends, and everybody finds the others in the room again. */
+  v.strictObject({ kind: v.literal("again") }),
   /** One command for each step that the page guessed, in order. */
   v.strictObject({
     kind: v.literal("play"),

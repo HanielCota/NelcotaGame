@@ -160,9 +160,9 @@ test(
     await view.evaluate(click("quality-light"));
     await waitUntil(view, `${PIXELS_PER_PIXEL} === 1`);
     await view.navigate(pages.url.href);
-    await waitUntil(view, IS_READY);
+    // The profile arrives after the first picture, and the next one has its quality.
+    await waitUntil(view, `${IS_READY} && ${PIXELS_PER_PIXEL} === 1`);
 
-    expect(await view.evaluate(PIXELS_PER_PIXEL)).toBe(1);
     expect(await view.evaluate(`document.getElementById("quality-light").checked`)).toBe(true);
     expect(await view.evaluate(`document.getElementById("setting-numbers").checked`)).toBe(false);
     expect(await view.evaluate(`document.getElementById("setting-shake").checked`)).toBe(true);

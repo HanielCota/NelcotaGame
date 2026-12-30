@@ -24,6 +24,7 @@
 @import "../hud/coins/coins.css";
 @import "../hud/fight-texts.css";
 @import "../hud/fallen-window.css";
+@import "../hud/victory/victory.css";
 @import "../hud/menu/menu.css";
 
 body {

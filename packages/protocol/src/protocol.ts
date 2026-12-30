@@ -59,6 +59,7 @@ export {
   type Person,
   readServerMessage,
   type Refusal,
+  type Result,
   type SeenDummy,
   type SeenEnemy,
   type ServerMessage,

@@ -1,6 +1,6 @@
 import { findBoss, MINI_BOSSES } from "./enemies/bosses";
 import type { BossKind, EnemyKind } from "./enemies/enemy";
-import { nextPhase, type Phase, PHASE_REST_SECONDS } from "./phase";
+import { nextPhase, type Phase, PHASE_REST_SECONDS, VICTORY_REST_SECONDS } from "./phase";
 import { stepsIn } from "./time";
 
 /** How far a match is from the end of its phase. */
@@ -13,6 +13,11 @@ export class PhaseProgress {
 
   constructor(phase: Phase) {
     this.phase = phase;
+  }
+
+  /** The last king fell, and everybody already saw it. */
+  get isWon(): boolean {
+    return nextPhase(this.phase) === null && this.restedSteps >= stepsIn(VICTORY_REST_SECONDS);
   }
 
   /** True when this one was missing, and the king has nobody else to wait for. */
@@ -30,11 +35,11 @@ export class PhaseProgress {
 
   /** Lets one step pass. Gives the next phase when it is time for it, and null until then. */
   step(): Phase | null {
-    const next = nextPhase(this.phase);
-
-    if (next === null || !this.defeatedBosses.includes("kingCashew")) {
+    if (!this.defeatedBosses.includes("kingCashew")) {
       return null;
     }
+
+    const next = nextPhase(this.phase);
 
     this.restedSteps += 1;
 

@@ -3,6 +3,7 @@ import {
   type MatchState,
   MAX_PLAYERS,
   type PageMessage,
+  type Result,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
@@ -27,6 +28,8 @@ interface VisitListener {
   onWaiting: (room: WaitingRoom, seat: Seat) => void;
   onMatch: (match: PlayedMatch) => void;
   onCompany: (company: Company) => void;
+  /** Once for each match that is won. */
+  onWon: (results: readonly Result[], you: string) => void;
   onCoins: (coins: number) => void;
   /** The connection fell, and it is already trying again. */
   onTrouble: (isPlaying: boolean) => void;
@@ -40,6 +43,8 @@ interface Inside extends Seat {
   match: OnlineMatch | null;
   /** How many were there in the last state. */
   people: number;
+  /** The results of this match already arrived. A new connection brings them again. */
+  isWon: boolean;
 }
 
 /** Which room to enter, and with whom. */
@@ -73,12 +78,13 @@ export class RoomVisit {
           this.settle(welcome);
         },
         onWaiting: (waiting) => {
-          if (this.inside !== null) {
-            this.listener.onWaiting(waiting, this.inside);
-          }
+          this.gather(waiting);
         },
         onState: (state) => {
           this.receive(state);
+        },
+        onWon: (results) => {
+          this.celebrate(results);
         },
         onCoins: (coins) => {
           this.listener.onCoins(coins);
@@ -118,11 +124,37 @@ export class RoomVisit {
       invite: writeRoomInAddress(isAlone ? null : room), // nobody else enters that one
       match,
       people: 0, // the next state tells who is here
+      isWon: this.inside?.isWon ?? false,
     };
     // It may have changed while the connection was opening or coming back.
     this.send({ kind: "choose", hero: readHero() });
     this.listener.onWelcome();
     this.opening.resolve(true);
+  }
+
+  /** Before the match, and again after a match that was won. */
+  private gather(waiting: WaitingRoom): void {
+    const { inside } = this;
+
+    if (inside === null) {
+      return;
+    }
+
+    inside.match = null;
+    inside.people = 0;
+    inside.isWon = false;
+    this.listener.onWaiting(waiting, inside);
+  }
+
+  private celebrate(results: readonly Result[]): void {
+    const { inside } = this;
+
+    if (inside === null || inside.isWon) {
+      return;
+    }
+
+    inside.isWon = true;
+    this.listener.onWon(results, inside.you);
   }
 
   private tellTrouble(): void {
