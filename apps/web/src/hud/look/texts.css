@@ -32,7 +32,6 @@
 .title,
 .meter .number,
 .missing,
-.name,
 #goal-next,
 #status,
 #lobby-goal,
@@ -51,6 +50,12 @@
   font: 400 1.125rem/1.3 var(--display);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* In a match, only who is being fought has the letters of the logo. */
+:is(#hero, #party, #name-tags, #goal) .title {
+  font-family: var(--font);
+  font-weight: 700;
 }
 
 /* A key of the keyboard or of the gamepad, with its lower edge in sight. */

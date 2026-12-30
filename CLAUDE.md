@@ -76,5 +76,5 @@ These decisions belong to this project and win over the general rules where they
 - **No clock and no randomness inside the rules.** The step and a seeded generator come from outside, so a test can repeat a fight.
 - **React never renders on every frame.** It changes only when a value on the screen changes.
 - **Performance target:** 60 frames per second. Reuse vectors and arrays inside the loop, and use instances for grass and repeated plants.
-- **Look:** the game does not use the house style of `design.md`. The HUD has light text with a dark outline, cream and brown pieces and round skill buttons. The organization, contrast and accessibility rules still apply.
+- **Look:** the game does not use the house style of `design.md`. The HUD has flat round pieces with a thick light border, like stickers, and light text with a dark outline. Who plays and the skills are together at the bottom center, and on a touch screen the skills are an arc around the right thumb. The organization, contrast and accessibility rules still apply.
 - **Language:** the player reads Brazilian Portuguese.

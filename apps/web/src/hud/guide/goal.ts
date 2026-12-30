@@ -106,6 +106,7 @@ function createNews(): (text: string) => void {
 /** What everybody has to do in the match, who is missing and where the next one is. */
 export function createGoal(): Goal {
   const title = findPart("goal-title");
+  const count = findPart("goal-count");
   const next = findPart("goal-next");
   const showRow = createBossRow(findPart("bosses"));
   const tell = createNews();
@@ -121,6 +122,7 @@ export function createGoal(): Goal {
 
     showRow(progress);
     setText(title, titleOf(progress));
+    setText(count, `${progress.defeatedBosses.length}/${BOSSES.length}`);
     shown = progress;
 
     if (news !== null) {

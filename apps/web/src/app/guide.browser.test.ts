@@ -146,3 +146,44 @@ test(
   },
   TEST_MS,
 );
+
+test(
+  "in every size, each skill has room for a finger and covers no other",
+  async () => {
+    await using view = await openGame();
+
+    await play(view);
+
+    for (const [width, height, isTouch] of SIZES) {
+      // One size after the other, in the same window.
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.cdp("Emulation.setTouchEmulationEnabled", { enabled: isTouch, maxTouchPoints: 1 });
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      const problems = await view.evaluate(`(() => {
+        const skills = [...document.querySelectorAll("#moves > .skill")].map((skill) => {
+          const { left, top, width } = skill.getBoundingClientRect();
+
+          return { id: skill.id, x: left + width / 2, y: top + width / 2, radius: width / 2 };
+        });
+        const over = skills.flatMap((one, place) =>
+          skills
+            .slice(place + 1)
+            .filter((other) => Math.hypot(one.x - other.x, one.y - other.y) < one.radius + other.radius)
+            .map(({ id }) => one.id + " / " + id),
+        );
+
+        return {
+          size: [innerWidth, innerHeight],
+          count: skills.length,
+          over,
+          small: skills.filter(({ radius }) => radius < 22).map(({ id }) => id),
+        };
+      })()`);
+
+      expect(problems).toEqual({ size: [width, height], count: 6, over: [], small: [] });
+    }
+  },
+  TEST_MS,
+);

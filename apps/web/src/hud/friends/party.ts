@@ -4,7 +4,12 @@ import { HERO_LOOKS } from "../heroes/hero-looks";
 import { setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
 
-type Friend = Named & { readonly hero: HeroKind; readonly isAway: boolean };
+interface Friend extends Named {
+  readonly hero: HeroKind;
+  readonly isAway: boolean;
+  /** How much health is left, from 0 to 1. */
+  readonly share: number;
+}
 
 interface Line {
   object: HTMLElement;
@@ -32,16 +37,23 @@ function createLine(): Line {
   const name = document.createElement("span");
   const face = createPicture();
   const role = createPicture();
+  const bar = document.createElement("span");
+  const left = document.createElement("span");
   let shown: HeroKind | null = null;
 
   name.className = "title";
   role.frame.classList.add("role");
-  object.append(name, role.frame, face.frame);
+  bar.className = "bar";
+  left.className = "left";
+  bar.append(left);
+  face.frame.append(role.frame);
+  object.append(face.frame, name, bar);
 
   return {
     object,
     show(friend) {
       setText(name, nameOfFriend(friend));
+      object.style.setProperty("--share", friend.share.toFixed(3));
 
       if (friend.hero === shown) {
         return;
@@ -57,7 +69,7 @@ function createLine(): Line {
   };
 }
 
-/** The face, the class and the name of each friend, under the map. */
+/** The face, the class, the name and the health of each friend, in a corner of the screen. */
 export function createParty(list: HTMLElement): (friends: readonly Friend[]) => void {
   const lines: Line[] = [];
 

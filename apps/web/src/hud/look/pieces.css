@@ -5,77 +5,80 @@
   display: grid;
   box-sizing: border-box;
   padding: 4px;
-  border: 3px solid var(--ink);
+  border: 0;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--light);
+  box-shadow: var(--lift);
 }
 
 .ring :is(img, canvas) {
   display: block;
   width: 100%;
   height: 100%;
-  box-sizing: border-box;
-  border: 2px solid var(--ink);
   border-radius: 50%;
 }
 
-/* A dark case with a slanted end, and what is left in two tones. */
+/* A light case with round ends, and what is left in one flat color. */
 .meter {
   --share: 1;
-  --fill: #5b9a2c;
-  --glow: #8cc84b;
-  --slant: 9px;
-  --case: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  --fill: var(--life);
 
   position: relative;
-  height: 26px;
+  height: 20px;
   box-sizing: border-box;
-  border-radius: 6px 0 0 6px;
-  background: var(--ink);
-  clip-path: var(--case);
+  border: 3px solid var(--light);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--lift);
 }
 
-.meter::before,
-.meter .left,
-.meter .lost {
-  content: "";
+.meter .track {
   position: absolute;
-  inset: 3px;
-  border-radius: 3px 0 0 3px;
-  clip-path: var(--case);
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
 }
 
-.meter::before {
-  background: var(--wood);
-}
-
+/* It slides instead of shrinking, so its end stays round. */
 .meter .left,
 .meter .lost {
-  transform: scaleX(var(--share));
-  transform-origin: left;
-}
-
-.meter .left {
-  background: linear-gradient(var(--glow) 40%, var(--fill) 40%);
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  transform: translateX(calc((var(--share) - 1) * 100%));
 }
 
 /* What a blow took stays for a moment, and then it goes. */
 .meter .lost {
-  background: var(--paper);
+  background: var(--gold);
   transition: transform 320ms ease-in 260ms;
 }
 
-.meter .number {
+/* The small bar of a friend or of an enemy, which has only one color. */
+.bar {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2px solid var(--light);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+
+.bar :is(.left, .lost) {
   position: absolute;
   inset: 0;
-  font-size: 1rem;
-  line-height: 26px;
-  text-align: center;
+  border-radius: 999px;
+  background: var(--fill);
+  transform: translateX(calc((var(--share) - 1) * 100%));
 }
 
 /* With the colors of the system, a bar without its own ones would be empty. */
 @media (forced-colors: active) {
   .meter,
+  .bar,
   .ring {
     forced-color-adjust: none;
   }

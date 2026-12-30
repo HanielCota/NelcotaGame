@@ -1,21 +1,23 @@
 /* Who plays: the picture, the health and the strength of the sword of the sky. */
 
+/* Right over the skills and as wide as them, so one look reads everything. */
 #hero {
-  --picture: 92px;
-  --bars: 220px;
+  --picture: 60px;
 
   position: absolute;
-  top: max(var(--edge), env(safe-area-inset-top));
-  left: max(var(--edge), env(safe-area-inset-left));
+  bottom: calc(var(--from-bottom) + 100px);
+  left: 50%;
   display: grid;
-  grid-template-columns: var(--picture) var(--bars);
-  grid-template-rows: auto auto auto;
+  grid-template-columns: var(--picture) minmax(0, 1fr);
+  column-gap: 10px;
   align-content: center;
+  width: 460px;
+  translate: -50%;
 }
 
 #hero .ring {
-  z-index: 1;
-  grid-row: 1 / -1;
+  grid-row: 1 / span 3;
+  align-self: center;
   width: var(--picture);
   height: var(--picture);
 }
@@ -25,35 +27,28 @@
 }
 
 #hero .title {
-  align-self: end;
-  padding-left: 10px;
-  font-size: 1.25rem;
+  margin-right: 100px; /* the number is on the same line */
+  padding-left: 4px;
 }
 
-/* The bars come out from behind the picture. */
-#hero .meter {
-  margin-left: -14px;
-}
-
-/* What the picture covers does not count as part of the bar. */
-#hero .meter :is(.left, .lost, .number) {
-  left: 14px;
+#health .number {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 3px);
+  font-size: 1.125rem;
+  line-height: 1.3;
 }
 
 #health[data-weak="true"] {
   --fill: var(--red);
-  --glow: var(--red-light);
 }
 
 #power {
-  --fill: #8f2f5c;
-  --glow: #d9628f;
+  --fill: var(--power);
 
-  --slant: 6px;
-
-  width: 78%;
-  height: 16px;
-  margin-top: 1px;
+  height: 12px;
+  margin-top: 4px;
+  border-width: 2px;
 }
 
 #hud:has(#health[data-weak="true"]) #hero .ring {
@@ -81,15 +76,40 @@
   }
 }
 
-@media (max-width: 640px) {
+/* The skills are in the right corner, and the health takes the middle of what is left. */
+@media (pointer: coarse), (max-height: 480px) {
   #hero {
-    --picture: 72px;
-    --bars: clamp(100px, 100vw - 214px, 220px);
+    right: calc(var(--from-right) + 224px);
+    bottom: var(--from-bottom);
+    left: var(--from-left);
+    width: auto;
+    max-width: 360px;
+    margin-inline: auto;
+    translate: none;
+  }
+}
+
+/* Held upright, the thumbs would cover it. */
+@media (max-width: 760px) and (min-height: 481px) {
+  #hero {
+    --picture: 52px;
+
+    inset: var(--from-top) auto auto var(--from-left);
+    column-gap: 6px;
+    width: min(100% - var(--beside-map) - var(--from-left), 280px);
+    margin: 0;
+    translate: none;
   }
 
-  /* The number at the end tells the people of a room apart, so it may not be cut. */
   #hero .title {
-    margin-right: -8px;
+    margin-right: 0;
     font-size: 0.9375rem;
+  }
+
+  #health .number {
+    inset: 0;
+    font-size: 0.875rem;
+    line-height: 14px;
+    text-align: center;
   }
 }

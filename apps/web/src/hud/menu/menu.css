@@ -14,7 +14,22 @@
 
 /* Beside the map, in a match. */
 #hud:not([hidden]) ~ #menu-button {
-  right: calc(max(var(--edge), env(safe-area-inset-right)) + 158px);
+  right: var(--beside-map);
+}
+
+/* In a match they are stickers, as everything around them. */
+#friends-button,
+#hud:not([hidden]) ~ #menu-button {
+  border: 0;
+  background: var(--light);
+  box-shadow: var(--lift);
+}
+
+@media (hover: hover) {
+  #friends-button:hover,
+  #hud:not([hidden]) ~ #menu-button:hover {
+    background: var(--gold);
+  }
 }
 
 /* Nothing to open while the game loads. */
@@ -22,17 +37,11 @@
   display: none;
 }
 
-@media (max-width: 640px), (max-height: 480px) {
-  #hud:not([hidden]) ~ #menu-button {
-    right: calc(max(var(--edge), env(safe-area-inset-right)) + 114px);
-  }
-}
-
 /* A phone held upright has no room beside the map, only under it. */
-@media (max-width: 560px) {
+@media (max-width: 760px) and (min-height: 481px) {
   #hud:not([hidden]) ~ #menu-button {
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 170px);
-    right: calc(max(var(--edge), env(safe-area-inset-right)) + 28px);
+    top: calc(var(--from-top) + 128px);
+    right: calc(var(--from-right) + 56px);
   }
 }
 
