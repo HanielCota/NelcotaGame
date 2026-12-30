@@ -7,6 +7,19 @@ import { WOOD_PAINT } from "./wood";
 
 const RAIL_HEIGHTS = [0.38, 0.72];
 
+/** The posts of a gate are thicker and taller, so it is seen from far where to pass. */
+const GATE_POST = new Vector3(1.75, 1.45, 1.75);
+
+/** A fence always ends at a gate. */
+function placePosts(posts: Vector3[]): Matrix4[] {
+  return posts.map((place, number) => {
+    const post = new Matrix4().makeRotationY(number * 0.7).setPosition(place);
+    const isGate = number === 0 || number === posts.length - 1;
+
+    return isGate ? post.scale(GATE_POST) : post;
+  });
+}
+
 /** A rail goes from one post to the next, a little crooked, as if made by hand. */
 function railsBetween(posts: Vector3[], fence: number): Matrix4[] {
   return posts.slice(1).flatMap((end, index) => {
@@ -34,9 +47,7 @@ export function createFences(): Group {
 
   FENCE_POSTS.forEach((places, index) => {
     const posts = places.map(({ x, z }) => new Vector3(x, 0, z));
-    const postPlaces = posts.map((place, number) =>
-      new Matrix4().makeRotationY(number * 0.7).setPosition(place),
-    );
+    const postPlaces = placePosts(posts);
 
     fences.add(
       createOutlines(post, postPlaces),

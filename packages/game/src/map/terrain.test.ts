@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { spacedPoints } from "../geometry/curve";
-import type { GroundPoint } from "../geometry/shapes";
+import { type GroundPoint, pointAhead } from "../geometry/shapes";
 import { seenFrom } from "../movement/floor";
 import { BANDSTAND, BRIDGE, LANDMARKS } from "./landmarks";
 import { MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
@@ -70,8 +70,8 @@ describe("terrain", () => {
   });
 
   test("gives every place at least two ways out", () => {
-    expect(waysOutOf(PLACES.marsh, 7)).toBeGreaterThanOrEqual(2);
-    expect(waysOutOf(PLACES.quarry, 11)).toBeGreaterThanOrEqual(2);
+    expect(waysOutOf(PLACES.marsh, 12)).toBeGreaterThanOrEqual(2);
+    expect(waysOutOf(PLACES.quarry, 13.5)).toBeGreaterThanOrEqual(2);
     expect(waysOutOf(BANDSTAND, 8.5)).toBeGreaterThanOrEqual(2);
     expect(waysOutOf(STONE_CIRCLE, STONE_CIRCLE.radiusX + 1.5)).toBe(3);
   });
@@ -105,4 +105,13 @@ describe("terrain", () => {
       expect(Math.hypot(x, z)).toBeLessThan(MAP_RADIUS);
     }
   });
+});
+
+test("the ground is bare in the middle of the marsh and in all of the quarry, up to its wall", () => {
+  const turns = Array.from({ length: 36 }, (_, index) => (index / 36) * Math.PI * 2);
+  const covered = turns
+    .flatMap((turn) => [pointAhead(MARSH, turn, 5), pointAhead(QUARRY, turn, 7)])
+    .filter(({ x, z }) => terrainAt(x, z).path >= 0);
+
+  expect(covered).toEqual([]);
 });

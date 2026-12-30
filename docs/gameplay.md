@@ -2,6 +2,19 @@
 
 For now, the game has the first map, Campina do Orvalho: a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight. Who plays is a swordswoman or an archer of the ice, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
 
+## The map
+
+Every place has a reason to be there, and the trails join them, so nobody has to walk through the woods.
+
+- **The water** is born in a spring between rocks, south of the stone circle. The brook passes under the bridge, fills the pool of the marsh, leaves it on the other side and ends in the lagoon, where it turns the wheel of the mill. It never stops on the way, and turns from blue to green little by little. Blue water is too deep to walk in. The green pool is shallow, so everybody can cross it, with or without the planks.
+- **The marsh** is one field of black mud, wetter near the pool, with moss, reeds, palms and a fallen trunk that is sinking. No grass grows in it.
+- **The quarry** is open dust up to the foot of a wall without gaps. The blocks go from the wall to the hoist and then to the side of the trail.
+- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence.
+- **The stone circle** keeps all the slabs of the four ways to its middle. The others were lost in groups, near the border.
+- **The woods** close where no trail goes. Close to the trails the fields stay open, so no crown hides a fight.
+
+The feet, the paint of the ground, the plants and the small map read the same description of the ground, in `packages/game/src/map`. The three phases use the same map.
+
 ## The cashews of the trees
 
 Each wild tree holds two or three of them, in turns, so about as many fight from far as come close.

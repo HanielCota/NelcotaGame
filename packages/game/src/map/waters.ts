@@ -22,13 +22,22 @@ export const LAGOON: GroundArea[] = [
 
 /** Shallow water on the mud. Everybody can walk through it. */
 export const PUDDLES: GroundArea[] = [
-  disc(-19.2, -21, 2.7),
-  disc(-21.6, -23.8, 2),
-  disc(-28.8, -17.8, 2.9),
-  disc(-26.2, -14.9, 1.7),
-  disc(-30.8, -21.4, 1.8),
-  disc(-24.2, -19.4, 2.5),
-  disc(-17, -18, 1.3),
+  // One long pool, from where the brook enters the marsh to where it leaves.
+  disc(-18.4, -20.7, 2.1),
+  disc(-21.3, -20.6, 1.9),
+  disc(-24.1, -19.3, 2.3),
+  disc(-27.1, -18.6, 1.9),
+  disc(-29.4, -17.3, 2),
+  // What the rain left around it.
+  disc(-30.6, -22.8, 1.6),
+  disc(-20.4, -24.6, 1.4),
+];
+
+/** Where the brook is wider: the spring between the rocks, and two bends where the water rests. */
+export const BROOK_POOLS: GroundArea[] = [
+  disc(14.7, -25.6, 2),
+  disc(8.4, -17.2, 1.75),
+  disc(-8.2, -17.4, 1.8),
 ];
 
 /** It is born in the rocks, passes under the bridge, feeds the marsh and then the lagoon. */
