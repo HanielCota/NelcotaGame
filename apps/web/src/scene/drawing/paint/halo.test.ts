@@ -1,10 +1,11 @@
 import { expect, test } from "bun:test";
 
-import { BoxGeometry, Group, Matrix4, type Object3D, Vector3 } from "three";
+import { BoxGeometry, Group, Matrix4, Mesh, type Object3D, Vector3 } from "three";
+import { MeshBasicNodeMaterial } from "three/webgpu";
 
 import { DRAW_ORDER } from "../draw-order";
 import { createInstances } from "../instances";
-import { createHalo } from "./halo";
+import { colorHalos, createHalo } from "./halo";
 import { createOutlines } from "./outline";
 import { createToonPaint } from "./toon";
 
@@ -50,6 +51,25 @@ test("goes around the body and what it wears, and comes and goes", () => {
 
   showHalo(true);
   expect(lines.map(({ visible }) => visible)).toEqual([true, true]);
+});
+
+function brightnessOf(line: Object3D | undefined): number {
+  if (!(line instanceof Mesh) || !(line.material instanceof MeshBasicNodeMaterial)) {
+    throw new Error("The light line has no paint.");
+  }
+
+  return line.material.color.getHSL({ h: 0, s: 0, l: 0 }).l;
+}
+
+test("is bright around who an attack reaches, and darker around who it does not", () => {
+  const { lines } = createBody();
+
+  colorHalos(false);
+
+  const far = brightnessOf(lines[0]);
+
+  colorHalos(true);
+  expect(brightnessOf(lines[0])).toBeGreaterThan(far * 2);
 });
 
 test("follows a part that moves", () => {

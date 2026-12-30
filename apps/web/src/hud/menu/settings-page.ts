@@ -1,7 +1,11 @@
 import { findInput, findPart } from "../page";
 import { QUALITIES, type Quality, type Settings } from "./settings";
 
-const SWITCHES = { hasShake: "setting-shake", hasNumbers: "setting-numbers" } as const;
+const SWITCHES = {
+  hasShake: "setting-shake",
+  hasNumbers: "setting-numbers",
+  hasBigCursor: "setting-cursor",
+} as const;
 
 const QUALITY_CHOICES: Readonly<Record<Quality, string>> = {
   light: "quality-light",
@@ -41,7 +45,7 @@ export function connectSettings(first: Settings, onChange: (settings: Settings) 
     onChange(settings);
   }
 
-  for (const name of ["hasShake", "hasNumbers"] as const) {
+  for (const name of ["hasShake", "hasNumbers", "hasBigCursor"] as const) {
     const choice = findInput(SWITCHES[name]);
 
     choice.checked = settings[name];

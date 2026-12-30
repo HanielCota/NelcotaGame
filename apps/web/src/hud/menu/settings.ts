@@ -11,10 +11,17 @@ export interface Settings {
   readonly hasShake: boolean;
   /** Numbers jump out of who was hit. */
   readonly hasNumbers: boolean;
+  /** The cursor of the mouse is easier to find. */
+  readonly hasBigCursor: boolean;
   readonly quality: Quality;
 }
 
-export const DEFAULT_SETTINGS: Settings = { hasShake: true, hasNumbers: true, quality: "high" };
+export const DEFAULT_SETTINGS: Settings = {
+  hasShake: true,
+  hasNumbers: true,
+  hasBigCursor: false,
+  quality: "high",
+};
 
 export const STORAGE_KEY = "nelcota-settings";
 
@@ -34,6 +41,7 @@ export function readSettings(text: string | null, usual: Settings): Settings {
     v.object({
       hasShake: v.fallback(v.boolean(), usual.hasShake),
       hasNumbers: v.fallback(v.boolean(), usual.hasNumbers),
+      hasBigCursor: v.fallback(v.boolean(), usual.hasBigCursor),
       quality: v.fallback(v.picklist(QUALITIES), usual.quality),
     }),
   );
