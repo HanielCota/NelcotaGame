@@ -92,3 +92,16 @@ test("inside the ice nothing moves", () => {
   expect(frozenAt(0.3)).toEqual(frozenAt(1.7));
   expect(frozenAt(0).lift).toBe(0);
 });
+
+test("a bomb swells until the blast, and nothing is left of it a moment later", () => {
+  const place = { x: 1, z: 2 };
+  const sizeAt = (action: EnemyAction, seconds: number): number =>
+    stanceOf(shown(action, seconds, { kind: "bombCashew" }), 0).size;
+  const windup = { kind: "windup", steps: 0, target: place, left: 0 } as const;
+  const dying = { kind: "dying", steps: 0 } as const;
+
+  expect(sizeAt(windup, 0)).toBe(1);
+  expect(sizeAt(windup, ENEMIES.bombCashew.windupSeconds)).toBeGreaterThan(1.3);
+  expect(sizeAt(dying, 0)).toBeGreaterThan(1.3);
+  expect(sizeAt(dying, 0.2)).toBe(0);
+});

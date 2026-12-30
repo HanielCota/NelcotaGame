@@ -1,13 +1,15 @@
 import { expect, test } from "bun:test";
 
 import { callWhirlwind, stepWhirlwind } from "../combat/called/whirlwind";
-import { distanceToArea, type GroundPoint, pointAhead } from "../geometry/shapes";
+import { distanceToArea, type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import { PLACES, RANCH } from "../map/places";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
+import { PHASES } from "../phase";
 import { placePlayer } from "../players/player";
+import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "../players/step-player";
 import { stepsIn } from "../time";
-import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyKind, hangEnemy } from "./enemy";
+import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyKind, hangEnemy, speedOf } from "./enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./horde";
 import { placeEnemies } from "./perches";
 
@@ -252,4 +254,62 @@ test("it goes around what stands in the way", () => {
   const horde = new Horde([standing("cashew", { ...home, home })]);
 
   expect(run(horde, 5, [prey]).map(({ kind }) => kind)).toContain("blast");
+});
+
+test("the bomb runs to somebody, warns around itself and goes away with the blast", () => {
+  const { windupSeconds, blastRadius, damage } = ENEMIES.bombCashew;
+  const horde = new Horde([standing("bombCashew")]);
+  const prey = pointAhead(FIELD, 0, 5);
+  const deeds = run(horde, 1.2, [prey]);
+  const warned = firstOf(horde);
+
+  expect(deeds).toEqual([]);
+  expect(warned.action).toMatchObject({ kind: "windup", target: { x: warned.x, z: warned.z } });
+  expect(metersBetween(warned, prey)).toBeLessThan(blastRadius);
+
+  const [blast, ...others] = run(horde, windupSeconds + 0.2, [prey]);
+
+  expect(others).toEqual([]);
+  expect(blast).toMatchObject({ kind: "blast", radius: blastRadius, damage, x: warned.x });
+  expect(horde.readTargets()).toEqual([]);
+  expect(run(horde, 5, [prey])).toEqual([]);
+});
+
+test("a bomb that falls to a blow before the end of its fuse does not blow up", () => {
+  const horde = new Horde([standing("bombCashew")]);
+  const prey = pointAhead(FIELD, 0, 1);
+
+  run(horde, 0.3, [prey]);
+
+  expect(firstOf(horde).action.kind).toBe("windup");
+  expect(horde.hurt("enemy-0-0", { strike: "swing", damage: 45, from: prey })).not.toBeNull();
+  expect(run(horde, 3, [prey])).toEqual([]);
+});
+
+test("a strong blow puts out the fuse, which has to burn again from the start", () => {
+  const horde = new Horde([standing("bombCashew")]);
+  const prey = pointAhead(FIELD, 0, 1);
+
+  run(horde, ENEMIES.bombCashew.windupSeconds - 0.1, [prey]);
+  horde.hurt("enemy-0-0", { strike: "spin", damage: 22, from: prey });
+
+  expect(run(horde, 0.5, [prey])).toEqual([]);
+  expect(firstOf(horde).health).toBe(ENEMIES.bombCashew.health - 22);
+});
+
+test("who sprints leaves a bomb behind in every phase, and who only walks does not in the last one", () => {
+  const speeds = PHASES.map((phase) => speedOf({ kind: "bombCashew", phase, chillSteps: 0 }));
+
+  expect(Math.max(...speeds)).toBeLessThan(SPRINT_METERS_PER_SECOND);
+  expect(speeds[0]).toBeLessThan(RUN_METERS_PER_SECOND);
+  expect(speeds[2]).toBeGreaterThan(RUN_METERS_PER_SECOND);
+});
+
+test("the trees hold almost as many who fight from far as who comes close, and a few bombs", () => {
+  const kinds = placeEnemies(1).map(({ kind }) => kind);
+  const count = (wanted: EnemyKind): number => kinds.filter((kind) => kind === wanted).length;
+
+  expect(count("greenNut")).toBeGreaterThanOrEqual(count("cashew"));
+  expect(count("bombCashew")).toBeGreaterThanOrEqual(4);
+  expect(count("bombCashew")).toBeLessThan(count("cashew"));
 });

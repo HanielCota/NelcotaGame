@@ -39,7 +39,9 @@ const strike = exactly<StrikeKind>()(
 
 const BOSS_KINDS = ["stoneCashew", "mudCashew", "goldCashew", "queenNut", "kingCashew"] as const;
 
-const enemyKind = exactly<EnemyKind>()(v.picklist(["cashew", "greenNut", ...BOSS_KINDS]));
+const enemyKind = exactly<EnemyKind>()(
+  v.picklist(["cashew", "greenNut", "bombCashew", ...BOSS_KINDS]),
+);
 
 export const bossKind = exactly<BossKind>()(v.picklist(BOSS_KINDS));
 

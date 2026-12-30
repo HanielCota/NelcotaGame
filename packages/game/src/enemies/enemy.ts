@@ -4,8 +4,11 @@ import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes"
 import type { Phase } from "../phase";
 import { STEP_SECONDS, stepsIn, type Underway } from "../time";
 
-/** The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. */
-type FruitKind = "cashew" | "greenNut";
+/**
+ * The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. The bomb runs
+ * to somebody and blows up with them.
+ */
+type FruitKind = "cashew" | "greenNut" | "bombCashew";
 
 /**
  * Each mini boss guards one place, awake, and has its own way to fight: the stone one falls like a
@@ -44,14 +47,22 @@ export interface EnemyTraits {
   readonly nutsAround: number;
   /** After it is defeated, another one takes this long to come. */
   readonly returnSeconds: number;
+  /** Its attack is its own end: it lands where it stands, and nobody gets coins for it. */
+  readonly explodes: boolean;
   /** Stands still under the blows and the wind, and gets angry with half of its health. */
   readonly isBoss: boolean;
 }
 
 /** What the fruits of the trees have in common. */
-const FRUIT = { attacks: 1, nutsAround: 0, returnSeconds: 45, isBoss: false } as const;
+const FRUIT = {
+  attacks: 1,
+  nutsAround: 0,
+  explodes: false,
+  returnSeconds: 45,
+  isBoss: false,
+} as const;
 
-const BOSS = { comfort: 0, nutsAround: 0, isBoss: true } as const;
+const BOSS = { comfort: 0, nutsAround: 0, explodes: false, isBoss: true } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
 const MINI_BOSS = { ...BOSS, sight: 8, attacks: 1, returnSeconds: 180 } as const;
@@ -61,7 +72,7 @@ export const ENEMIES = {
     ...FRUIT,
     health: 75,
     radius: 0.5,
-    speed: 3,
+    speed: 3.4,
     sight: 9,
     range: 4.2,
     comfort: 0,
@@ -69,29 +80,46 @@ export const ENEMIES = {
     flightSeconds: 0.45,
     blastRadius: 1.25,
     damage: 18,
-    restSeconds: 1.1,
+    restSeconds: 1,
     leapMeters: 1.9,
   },
   greenNut: {
     ...FRUIT,
     health: 50,
     radius: 0.42,
-    speed: 2.6,
+    speed: 2.9,
     sight: 12,
     range: 8.5,
     comfort: 4,
     windupSeconds: 0.6,
-    flightSeconds: 0.75,
+    flightSeconds: 0.65,
     blastRadius: 1.1,
     damage: 15,
-    restSeconds: 1.5,
+    restSeconds: 1.35,
+    leapMeters: 0,
+  },
+  /** Almost as fast as a run, so who does not sprint, roll or cut it down in time gets the blast. */
+  bombCashew: {
+    ...FRUIT,
+    explodes: true,
+    health: 45,
+    radius: 0.46,
+    speed: 5,
+    sight: 11,
+    range: 1.7,
+    comfort: 0,
+    windupSeconds: 0.6,
+    flightSeconds: 0.1,
+    blastRadius: 2.3,
+    damage: 30,
+    restSeconds: 1,
     leapMeters: 0,
   },
   stoneCashew: {
     ...MINI_BOSS,
     health: 420,
     radius: 1.15,
-    speed: 2.2,
+    speed: 2.4,
     range: 6,
     windupSeconds: 0.95,
     flightSeconds: 0.6,
@@ -104,7 +132,7 @@ export const ENEMIES = {
     ...MINI_BOSS,
     health: 340,
     radius: 0.95,
-    speed: 3.4,
+    speed: 3.7,
     range: 5,
     windupSeconds: 0.55,
     flightSeconds: 0.42,
@@ -118,7 +146,7 @@ export const ENEMIES = {
     ...MINI_BOSS,
     health: 380,
     radius: 1,
-    speed: 3,
+    speed: 3.3,
     range: 10,
     windupSeconds: 0.75,
     flightSeconds: 0.7,
@@ -131,7 +159,7 @@ export const ENEMIES = {
     ...MINI_BOSS,
     health: 300,
     radius: 0.95,
-    speed: 2.6,
+    speed: 2.9,
     range: 10,
     windupSeconds: 0.8,
     flightSeconds: 0.85,
@@ -145,7 +173,7 @@ export const ENEMIES = {
     ...BOSS,
     health: 900,
     radius: 1.7,
-    speed: 2.9,
+    speed: 3.2,
     sight: 14,
     range: 9,
     windupSeconds: 0.85,
@@ -161,10 +189,10 @@ export const ENEMIES = {
 
 /** How many times the numbers above an enemy has in each phase. */
 const STRENGTH = {
-  1: { health: 1, damage: 1 },
-  2: { health: 1.35, damage: 1.15 },
-  3: { health: 1.75, damage: 1.3 },
-} as const satisfies Record<Phase, { health: number; damage: number }>;
+  1: { health: 1, damage: 1, speed: 1 },
+  2: { health: 1.35, damage: 1.15, speed: 1.08 },
+  3: { health: 1.75, damage: 1.3, speed: 1.15 },
+} as const satisfies Record<Phase, { health: number; damage: number; speed: number }>;
 
 /** The other moments of the life of an enemy, in seconds. */
 export const ENEMY_LIFE = {
@@ -280,8 +308,12 @@ export function restSeconds({
 }
 
 /** Meters per second that it walks now. */
-export function speedOf({ kind, chillSteps }: Pick<Enemy, "kind" | "chillSteps">): number {
-  return ENEMIES[kind].speed * (chillSteps > 0 ? CHILLED_PACE : 1);
+export function speedOf({
+  kind,
+  phase,
+  chillSteps,
+}: Pick<Enemy, "kind" | "phase" | "chillSteps">): number {
+  return ENEMIES[kind].speed * STRENGTH[phase].speed * (chillSteps > 0 ? CHILLED_PACE : 1);
 }
 
 /** Every place that one attack of this kind touches: the target first, and then around it. */

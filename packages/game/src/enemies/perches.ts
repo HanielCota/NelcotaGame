@@ -20,9 +20,10 @@ import { ENEMIES, type Enemy, type EnemyKind, hangEnemy, type Perch } from "./en
 
 /** Who grows together in one tree. The trees take these groups in turns. */
 const GROUPS: readonly (readonly EnemyKind[])[] = [
-  ["cashew", "cashew"],
+  ["cashew", "greenNut", "bombCashew"],
   ["cashew", "cashew", "greenNut"],
-  ["cashew", "greenNut"],
+  ["cashew", "greenNut", "greenNut"],
+  ["greenNut", "bombCashew"],
 ];
 
 /** The branches of a cashew tree, measured in its model. The fruits hang below their ends. */

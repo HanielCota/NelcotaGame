@@ -198,10 +198,11 @@ const NETWORKS = [
   ["a slow and uneven network", UNEVEN, 0.6],
 ] as const;
 
+/** At the ranch no enemy pushes anybody. */
 describe.each(NETWORKS)("the own body, on %s", (_, delay, mostMeters) => {
   test("answers in the next picture and never jumps", () => {
     const room = new Room("ABCDEFGH");
-    const page = new RemotePage(room, delay, "crossroads");
+    const page = new RemotePage(room, delay, "ranch");
 
     play(room, [{ page, commandAt: stand }], 1);
 
@@ -216,7 +217,6 @@ describe.each(NETWORKS)("the own body, on %s", (_, delay, mostMeters) => {
   });
 
   test("is always where it would be without a network", () => {
-    // At the ranch no enemy pushes anybody.
     const room = new Room("ABCDEFGH");
     const page = new RemotePage(room, delay, "ranch");
     const alone = createMatch();
