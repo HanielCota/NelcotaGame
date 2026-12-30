@@ -110,6 +110,7 @@ function createPlay(
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
   let feet = 0;
+  let foes: readonly (Dummy | Enemy)[] = [];
   let played: PlayedMatch | null = null;
 
   return (match, seconds) => {
@@ -123,13 +124,16 @@ function createPlay(
       return;
     }
 
-    const target = findTarget(controls.readAim(), box, camera, feet);
+    const target = findTarget(controls.readAim(), box.getBoundingClientRect(), camera, {
+      feet,
+      bodies: foes,
+    });
     const command = readCommand(controls, target, menu.isOpen());
     const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
     const { player, dummies, enemies, events } = shown;
-    const foes = [...dummies, ...enemies.filter(isInReach)];
 
+    foes = [...dummies, ...enemies.filter(isInReach)];
     feet = floorHeightAt(player);
     drawMatch(shown, seconds, { reach: findReach(controls, player, command, foes), foes });
     camera.isStill = !hasShake;
