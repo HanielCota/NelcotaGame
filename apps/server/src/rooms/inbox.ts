@@ -29,7 +29,7 @@ export class Inbox {
   seen: number | null = null;
   private waiting: SeenCommand[] = [];
   private held: Command = STANDING;
-  private wants: Want[] = [];
+  private readonly wants = new Set<Want>();
   private silentSteps = SILENT_STEPS;
   private watchedSteps = 0;
   private leastEarly = 0;
@@ -65,11 +65,11 @@ export class Inbox {
 
     this.forgive();
 
-    const { held, wants } = this;
+    const wants = [...this.wants];
 
-    this.wants = [];
+    this.wants.clear();
 
-    return { ...held, wants };
+    return { ...this.held, wants };
   }
 
   private finishNext(): boolean {
@@ -87,7 +87,11 @@ export class Inbox {
   private finish({ command, seen }: SeenCommand): void {
     this.held = command;
     this.seen = seen;
-    this.wants.push(...command.wants);
+
+    for (const want of command.wants) {
+      this.wants.add(want);
+    }
+
     this.done += 1;
   }
 

@@ -112,6 +112,7 @@ export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
 export { WILD_TREES } from "./map/wild-trees";
 export type { Surroundings } from "./fight";
 export { createMatch, type Match } from "./match";
+export type { TakeDrink } from "./fight";
 export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
 export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";

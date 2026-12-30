@@ -75,6 +75,39 @@ test("what waits for its turn goes at once when the page closes", async () => {
   expect(server.asked.at(-1)).toEqual({ quality: "light", hasNumbers: false });
 });
 
+test("hiding the page cannot send a newer value ahead of the same choice", async () => {
+  const { server, desk } = openDesk();
+
+  desk.signIn(readPreferences());
+  desk.change({ quality: "medium" });
+  desk.change({ quality: "light" });
+  const hidden = desk.leave();
+
+  expect(server.asked).toEqual([{ quality: "medium" }]);
+  await server.answer(false);
+  expect(server.asked).toEqual([{ quality: "medium" }, { quality: "light" }]);
+  await server.answer(true);
+  await hidden;
+});
+
+test("a save started on hide keeps its place ahead of newer choices", async () => {
+  const { server, desk, heard } = openDesk();
+
+  desk.signIn(readPreferences());
+  desk.change({ hasShake: false });
+  desk.change({ quality: "medium" });
+  const hidden = desk.leave();
+
+  await server.answer(true);
+  desk.change({ quality: "light" });
+  expect(server.asked).toHaveLength(2);
+  await server.answer(false);
+  expect(server.asked.at(-1)).toEqual({ quality: "light" });
+  await server.answer(true);
+  await hidden;
+  expect(heard.at(-1)).toBe("kept");
+});
+
 test("what the server did not keep is told, and goes again with the next choice", async () => {
   const { server, desk, heard } = openDesk();
 
@@ -121,4 +154,29 @@ test("the late answer about one account says nothing to the next one", async () 
   desk.change({ hasShake: true });
 
   expect(server.asked.at(-1)).toEqual({ hasShake: true });
+});
+
+test("queued choices never follow a change of account", async () => {
+  const { server, desk } = openDesk();
+
+  desk.signIn(readPreferences());
+  desk.change({ hasShake: false });
+  desk.change({ quality: "medium" });
+  desk.signOut();
+  desk.signIn(readPreferences());
+  await server.answer(true);
+
+  expect(server.asked).toEqual([{ hasShake: false }]);
+});
+
+test("a newer choice sends the pending changes even if the first write fails", async () => {
+  const { server, desk } = openDesk();
+
+  desk.signIn(readPreferences());
+  desk.change({ hasNumbers: false });
+  desk.change({ quality: "medium" });
+  await server.answer(false);
+
+  expect(server.asked.at(-1)).toEqual({ hasNumbers: false, quality: "medium" });
+  await server.answer(true);
 });

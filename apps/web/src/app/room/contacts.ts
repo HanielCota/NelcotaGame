@@ -30,6 +30,7 @@ const PROBLEMS: Readonly<Record<AskProblem, string>> = {
 const BAD_USERNAME = `O usuário tem de ${MIN_USERNAME} a ${MAX_USERNAME} letras sem acento, números, pontos ou sublinhados.`;
 
 interface ContactsActions {
+  onRevoked: () => void;
   /** Opens a room, if there is none. False when it did not open. */
   openRoom: () => Promise<boolean>;
   enterRoom: (room: string) => void;
@@ -110,9 +111,13 @@ class FriendsOfAccount implements ContactsDesk {
         this.calls = new Map(calls.map(({ from, room }) => [from, room]));
         this.show();
       },
-      onTrouble: () => {
+      onTrouble: (revoked) => {
         this.isLost = true;
         this.show();
+
+        if (revoked) {
+          this.actions.onRevoked();
+        }
       },
     });
     this.show();
@@ -193,9 +198,12 @@ class FriendsOfAccount implements ContactsDesk {
   }
 
   private async invite(who: string): Promise<string | null> {
+    const { line } = this;
     const hasRoom = await this.actions.openRoom();
 
-    return hasRoom ? await this.ask({ kind: "invite", who }) : PROBLEMS.unreachable;
+    return hasRoom && line === this.line
+      ? await this.ask({ kind: "invite", who })
+      : PROBLEMS.unreachable;
   }
 }
 

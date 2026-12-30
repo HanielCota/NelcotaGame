@@ -129,6 +129,28 @@ export class Belongings {
     });
   }
 
+  private async confirm(payment: Payment, before: Owned): Promise<Owned | null> {
+    const bought = await payment.ask();
+
+    if (this.owned === null || this.payment !== payment) {
+      return null;
+    }
+
+    // The server may have done it and only the answer was lost, or another window spent the coins.
+    const received = this.owned;
+    if (bought !== null && received === before) {
+      return bought;
+    }
+
+    const now = await this.line.read();
+
+    if (this.owned === null || now === null) {
+      return bought === null || this.owned === null ? null : { ...bought, coins: this.owned.coins };
+    }
+
+    return received === this.owned ? now : { ...now, coins: this.owned.coins };
+  }
+
   private async pay(payment: Payment): Promise<void> {
     const before = this.owned;
 
@@ -140,9 +162,7 @@ export class Belongings {
     payment.tell("");
     this.draw();
 
-    const bought = await payment.ask();
-    // The server may have done it and only the answer was lost, or another window spent the coins.
-    const now = bought ?? (await this.line.read());
+    const now = await this.confirm(payment, before);
 
     // Meanwhile somebody else may have signed in.
     if (this.owned === null || this.payment !== payment) {

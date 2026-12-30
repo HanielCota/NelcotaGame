@@ -20,7 +20,7 @@ export interface ContactsListener {
   /** Every friend who calls to a room now, from the first to the last. */
   onCalls: (calls: readonly Call[]) => void;
   /** The connection fell, or did not open. It is already trying again. */
-  onTrouble: () => void;
+  onTrouble: (revoked: boolean) => void;
 }
 
 export interface ContactsLine {
@@ -83,8 +83,9 @@ class ContactsConnection implements ContactsLine {
     );
     this.socket.addEventListener(
       "close",
-      () => {
-        this.lose();
+      ({ code }) => {
+        this.forget();
+        this.listener.onTrouble(code === 1008);
       },
       { signal },
     );
@@ -110,11 +111,6 @@ class ContactsConnection implements ContactsLine {
         this.asked.shift()?.(news.problem);
         break;
     }
-  }
-
-  private lose(): void {
-    this.forget();
-    this.listener.onTrouble();
   }
 
   /** Nobody answers what was asked to a connection that is gone. */

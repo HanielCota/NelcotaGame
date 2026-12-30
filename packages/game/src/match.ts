@@ -1,4 +1,4 @@
-import { Fight, type Surroundings } from "./fight";
+import { Fight, type Surroundings, type TakeDrink } from "./fight";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
@@ -40,7 +40,7 @@ export interface Match {
  * It starts in the first phase, unless who holds it wants to begin farther. The same seed and the same
  * commands always give the same match.
  */
-export function createMatch(phase: Phase = 1, seed = 1): Match {
+export function createMatch(phase: Phase = 1, seed = 1, takeDrink?: TakeDrink): Match {
   const fight = new Fight(phase, undefined, seed);
 
   function requirePlayer(id: string): Player {
@@ -87,7 +87,7 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
       requirePlayer(id);
       fight.wish(id, cleanCommand(command), delay);
     },
-    step: () => fight.step(),
+    step: () => fight.step(takeDrink),
     findPlayer: (id) => fight.players.get(id),
     findBody: (id) => fight.readBody(id),
     readSurroundings: () => fight.readSurroundings(),

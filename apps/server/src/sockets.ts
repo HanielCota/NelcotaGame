@@ -7,6 +7,7 @@ import { createMessageLimit } from "./pace";
 const MESSAGE_LIMIT = { perSecond: 90, atOnce: 240 };
 
 const SILENCE_SECONDS = 16; // without an answer, not even to a ping
+const SESSION_CHECK_MS = 1000;
 const MOST_WAITING_BYTES = 512 * 1024; // who receives so slowly has to connect again
 
 /** The codes of the WebSocket protocol for each reason to close. */
@@ -35,18 +36,53 @@ export interface Visitor {
 export interface SocketState {
   readonly visitor: Visitor;
   readonly isAllowed: () => boolean;
+  readonly isActive: () => boolean;
+  sessionCheck?: Timer;
+  revoked: boolean;
 }
 
 type Socket = Bun.ServerWebSocket<SocketState>;
 
-export function createSocketState(visitor: Visitor, readClock: () => number): SocketState {
-  return { visitor, isAllowed: createMessageLimit(MESSAGE_LIMIT, readClock) };
+export function createSocketState(
+  visitor: Visitor,
+  readClock: () => number,
+  isActive: () => boolean,
+): SocketState {
+  return {
+    visitor,
+    isAllowed: createMessageLimit(MESSAGE_LIMIT, readClock),
+    isActive,
+    revoked: false,
+  };
+}
+
+function checkSession(socket: Socket): boolean {
+  const state = socket.data;
+
+  if (state.revoked) {
+    return false;
+  }
+
+  try {
+    if (state.isActive()) {
+      return true;
+    }
+  } catch {
+    log("session check failed");
+  }
+
+  state.revoked = true;
+  socket.close(CLOSE.notAllowed);
+
+  return false;
 }
 
 function createLink(socket: Socket): SocketLink {
   return {
     send(message) {
-      socket.send(JSON.stringify(message), true);
+      if (checkSession(socket)) {
+        socket.send(JSON.stringify(message));
+      }
     },
     close(reason = "error") {
       socket.close(CLOSE[reason]);
@@ -60,6 +96,10 @@ function receive(socket: Socket, text: string | Buffer): void {
   if (!isAllowed()) {
     socket.close(CLOSE.tooMany);
 
+    return;
+  }
+
+  if (!checkSession(socket)) {
     return;
   }
 
@@ -93,13 +133,15 @@ export const SOCKETS: Bun.WebSocketHandler<SocketState> = {
   idleTimeout: SILENCE_SECONDS,
   backpressureLimit: MOST_WAITING_BYTES,
   closeOnBackpressureLimit: true,
-  perMessageDeflate: true,
+  perMessageDeflate: false,
   open(socket) {
+    socket.data.sessionCheck = setInterval(checkSession, SESSION_CHECK_MS, socket);
     socket.data.visitor.open(createLink(socket));
   },
   message: receive,
   close(socket, code) {
-    socket.data.visitor.leave(readGoodbye(code));
+    clearInterval(socket.data.sessionCheck);
+    socket.data.visitor.leave(socket.data.revoked ? "done" : readGoodbye(code));
   },
   error(error, socket) {
     console.error(error);

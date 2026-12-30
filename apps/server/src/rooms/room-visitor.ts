@@ -61,6 +61,10 @@ export class RoomVisitor implements Visitor {
       return "notAllowed";
     }
 
+    if (joined.seat.link !== link) {
+      return "done";
+    }
+
     // The page says only that the name changed. What it is now comes from the account.
     if (message.kind === "rename") {
       joined.seat.nickname = this.players.readName(this.player) ?? joined.seat.nickname;
@@ -68,10 +72,7 @@ export class RoomVisitor implements Visitor {
       return null;
     }
 
-    // Who came back by another connection already left this one.
-    if (joined.seat.link === link) {
-      joined.room.receive(joined.seat, message);
-    }
+    joined.room.receive(joined.seat, message);
 
     return null;
   }
@@ -125,7 +126,7 @@ export class RoomVisitor implements Visitor {
     link: SocketLink,
   ): Joined | null {
     const { rooms, player } = this;
-    const room = code === null ? rooms.open(isAlone) : rooms.find(code);
+    const room = code === null ? rooms.open(isAlone, player) : rooms.find(code);
 
     if (room === null || room === undefined) {
       link.send({ kind: "refused", reason: code === null ? "serverFull" : "noRoom" });

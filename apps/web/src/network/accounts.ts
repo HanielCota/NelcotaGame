@@ -1,4 +1,10 @@
-import { readNickname, readUsername } from "@nelcota/protocol";
+import {
+  EXPECTED_ACCOUNT,
+  MAX_EMAIL,
+  readAccountId,
+  readNickname,
+  readUsername,
+} from "@nelcota/protocol";
 import { createAuthClient } from "better-auth/client";
 
 const TIMEOUT_MS = 10_000;
@@ -35,6 +41,7 @@ const PROBLEMS: Readonly<Record<string, AccountProblem>> = {
 };
 
 export interface Account {
+  readonly id: string;
   /** What the friends see. */
   readonly name: string;
   /** What the person types to sign in. */
@@ -73,7 +80,7 @@ function readProblem({ code, status }: Failure): AccountProblem {
     return "tooMany";
   }
 
-  const known = PROBLEMS[code ?? ""];
+  const known = code !== undefined && Object.hasOwn(PROBLEMS, code) ? PROBLEMS[code] : undefined;
 
   if (known !== undefined) {
     return known;
@@ -82,22 +89,33 @@ function readProblem({ code, status }: Failure): AccountProblem {
   return status === SIGNED_OUT ? "signedOut" : "unreachable";
 }
 
-/** Null when the server says something that is not an account. */
-function readAccount(user: object): Account | null {
-  const name = "name" in user ? readNickname(user.name) : null;
-  const username = "username" in user ? readUsername(user.username) : null;
+function readEmail(user: object): string | null {
   const email = "email" in user && typeof user.email === "string" ? user.email : null;
 
-  return name === null || username === null || email === null ? null : { name, username, email };
+  return email === null || email.trim() === "" || email.length > MAX_EMAIL ? null : email;
+}
+
+/** Null when the server says something that is not an account. */
+function readAccount(user: object): Account | null {
+  const id = "id" in user ? readAccountId(user.id) : null;
+  const name = "name" in user ? readNickname(user.name) : null;
+  const username = "username" in user ? readUsername(user.username) : null;
+  const email = readEmail(user);
+
+  return id === null || name === null || username === null || email === null
+    ? null
+    : { id, name, username, email };
 }
 
 /** The accounts of the server. The browser keeps the session in a cookie that this page never sees. */
-export function connectToAccounts(address: string): Accounts {
+export function connectToAccounts(address: string, readOwner: () => string | null): Accounts {
   const client = createAuthClient({ baseURL: address, fetchOptions: { timeout: TIMEOUT_MS } });
 
   async function post(path: string, body: object = {}): Promise<Outcome> {
     try {
-      const { error } = await client.$fetch(path, { method: "POST", body });
+      const expected = readOwner();
+      const headers = expected === null ? {} : { [EXPECTED_ACCOUNT]: expected };
+      const { error } = await client.$fetch(path, { method: "POST", body, headers });
 
       return error === null ? null : readProblem(error);
     } catch (error) {
