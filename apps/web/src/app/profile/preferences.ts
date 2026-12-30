@@ -62,6 +62,24 @@ export class PreferenceDesk {
     }
   }
 
+  /** The page is closing, so what waits for its turn goes now. */
+  async leave(): Promise<void> {
+    const { unsaved } = this;
+
+    if (unsaved === null || Object.keys(unsaved.change).length === 0) {
+      return;
+    }
+
+    const { change } = unsaved;
+
+    unsaved.change = {};
+
+    // Only a page that did not close hears the answer.
+    if (!(await this.save(change))) {
+      unsaved.change = { ...change, ...unsaved.change };
+    }
+  }
+
   /** One change after the other, or an old choice could arrive last. What fails goes with the next one. */
   private async keep(unsaved: Unsaved): Promise<void> {
     const { change } = unsaved;

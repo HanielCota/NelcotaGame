@@ -16,7 +16,7 @@ import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
-import { connectToProfile } from "../network/profile";
+import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
@@ -280,6 +280,19 @@ function createLessons(preferences: PreferenceDesk): Lessons {
   };
 }
 
+function openPreferences(profiles: ProfileLine): PreferenceDesk {
+  const preferences = new PreferenceDesk(profiles);
+
+  // The last thing that a page always hears, also on a phone that closes it later.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      preferences.leave().catch(console.error);
+    }
+  });
+
+  return preferences;
+}
+
 async function start(): Promise<void> {
   const status = findPart("status");
   const loading = createLoadingScreen();
@@ -288,7 +301,7 @@ async function start(): Promise<void> {
     const box = findPart("game");
     const camera = new GameCamera();
     const profiles = connectToProfile(findProfile(location));
-    const preferences = new PreferenceDesk(profiles);
+    const preferences = openPreferences(profiles);
     const room = new Room(profiles, preferences);
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room, preferences);

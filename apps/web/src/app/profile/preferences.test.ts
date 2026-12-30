@@ -54,6 +54,27 @@ test("a choice counts at once, and what comes meanwhile goes together after it",
   expect(heard.at(-1)).toBe("kept");
 });
 
+test("what waits for its turn goes at once when the page closes", async () => {
+  const { server, desk } = openDesk();
+
+  desk.leave().catch(console.error); // nobody is signed in
+  desk.signIn(readPreferences());
+  desk.leave().catch(console.error); // nothing changed
+  desk.change({ hasShake: false });
+  desk.change({ quality: "light" });
+  desk.leave().catch(console.error);
+  desk.leave().catch(console.error);
+
+  expect(server.asked).toEqual([{ hasShake: false }, { quality: "light" }]);
+
+  // The page did not close after all, and the server had not kept it.
+  await server.answer(true);
+  await server.answer(false);
+  desk.change({ hasNumbers: false });
+
+  expect(server.asked.at(-1)).toEqual({ quality: "light", hasNumbers: false });
+});
+
 test("what the server did not keep is told, and goes again with the next choice", async () => {
   const { server, desk, heard } = openDesk();
 
