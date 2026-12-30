@@ -17,9 +17,9 @@ import { createToonPaint } from "../../drawing/paint/toon";
 const SHAFT_METERS = 0.78;
 const TIP_METERS = 0.12;
 const FEATHERS = [
-  { turn: 0, color: "#ffbc1c" },
-  { turn: (Math.PI * 2) / 3, color: "#2f6fd6" },
-  { turn: (Math.PI * 4) / 3, color: "#ffbc1c" },
+  { turn: 0, color: "#f4581c" },
+  { turn: (Math.PI * 2) / 3, color: "#ff8a3a" },
+  { turn: (Math.PI * 4) / 3, color: "#f4581c" },
 ] as const;
 
 const HERE = [new Matrix4()];
