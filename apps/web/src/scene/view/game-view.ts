@@ -1,9 +1,9 @@
 import type { Phase } from "@nelcota/game";
 import { type Object3D, Scene } from "three";
-import { WebGPURenderer } from "three/webgpu";
 
 import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
+import { createRenderer } from "./renderer";
 
 interface Drawing {
   /** The browser shrinks the extra pixels, which smooths what MSAA alone cannot: very thin lines. */
@@ -35,13 +35,30 @@ export interface GameView {
   onLost: () => void;
 }
 
+/** Everything, also what the lens does not see from where it starts. Gives how to undo it. */
+function showToAnyLens(scene: Scene): () => void {
+  const culled: Object3D[] = [];
+
+  scene.traverse((part) => {
+    if (part.frustumCulled) {
+      part.frustumCulled = false;
+      culled.push(part);
+    }
+  });
+
+  return () => {
+    for (const part of culled) {
+      part.frustumCulled = true;
+    }
+  };
+}
+
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
   const { objects, camera, onFrame, readQuality, readPhase, onProgress, onLost } = view;
-  const renderer = new WebGPURenderer({ antialias: true, stencil: true }); // the halo asks for it
+  const renderer = await createRenderer(onLost);
   const scene = new Scene();
   const daylight = new Daylight();
-  const reportLoss = renderer.onDeviceLost.bind(renderer);
   let lastFrame = 0;
   let pixelRatio = 0;
   let quality = readQuality();
@@ -55,8 +72,7 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
       return;
     }
 
-    camera.lens.aspect = width / height;
-    camera.lens.updateProjectionMatrix();
+    camera.fitTo(width, height);
     pixelRatio = globalThis.devicePixelRatio;
     renderer.setPixelRatio(Math.min(pixelRatio * extraResolution, maxPixelRatio));
     renderer.setSize(width, height);
@@ -90,20 +106,17 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
 
   scene.background = daylight.horizon;
   scene.add(...daylight.objects, ...objects);
-  renderer.shadowMap.enabled = true;
-  renderer.onDeviceLost = (loss) => {
-    reportLoss(loss);
-    onLost();
-  };
-
-  await renderer.init();
   applyQuality();
   daylight.show(readPhase());
   new ResizeObserver(fitToBox).observe(box);
+
   // Everything is still visible here, so no skill makes the game stop on its first use.
+  const hideAgain = showToAnyLens(scene);
+
   await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
     onProgress(loaded / total);
   });
+  hideAgain();
   drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
   box.append(renderer.domElement);
   await renderer.setAnimationLoop(drawFrame);

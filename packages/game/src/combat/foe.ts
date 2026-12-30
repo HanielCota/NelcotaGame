@@ -28,30 +28,30 @@ export function gapToWay(from: GroundPoint, to: GroundPoint, foe: Foe): number {
 /** Meters that a body moves away in one step, so nobody jumps out of a foe. */
 const MOST_PUSH = 0.12;
 
-/** The way out for a body that is over a foe. */
+/** The way out for a body that is over a foe. A body with a name does not push itself. */
 export function pushFromFoes(
-  body: GroundPoint,
+  body: GroundPoint & { readonly id?: string },
   bodyRadius: number,
   foes: readonly Foe[],
 ): GroundPoint {
-  let { x, z } = body;
+  const spot = { x: body.x, z: body.z };
 
   for (const foe of foes) {
     // Who is in the air is in nobody's way.
-    if (foe.height !== undefined && foe.height > 0) {
+    if (foe.id === body.id || (foe.height !== undefined && foe.height > 0)) {
       continue;
     }
 
-    const depth = bodyRadius - gapTo({ x, z }, foe);
+    const depth = bodyRadius - gapTo(spot, foe);
 
     if (depth > 0) {
-      const heading = headingTo(foe, { x, z });
+      const heading = headingTo(foe, spot);
       const push = Math.min(depth, MOST_PUSH);
 
-      x += Math.sin(heading) * push;
-      z += Math.cos(heading) * push;
+      spot.x += Math.sin(heading) * push;
+      spot.z += Math.cos(heading) * push;
     }
   }
 
-  return { x: x - body.x, z: z - body.z };
+  return { x: spot.x - body.x, z: spot.z - body.z };
 }

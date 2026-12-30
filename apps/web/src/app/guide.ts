@@ -37,9 +37,8 @@ export function findGoal(match: ShownMatch): Enemy | null {
 }
 
 /** An arrow on the ground, around who plays, that points to the goal. */
-function createWay({ lens }: GameCamera): (player: GroundPoint, goal: GroundPoint | null) => void {
+function createWay(camera: GameCamera): (player: GroundPoint, goal: GroundPoint | null) => void {
   const arrow = findPart("way");
-  const layer = findPart("hud");
 
   return (player, goal) => {
     const isFar = goal !== null && metersBetween(player, goal) > NEAR_METERS;
@@ -52,8 +51,8 @@ function createWay({ lens }: GameCamera): (player: GroundPoint, goal: GroundPoin
 
     const y = floorHeightAt(player);
     const ahead = pointAhead(player, headingTo(player, goal), ARROW_METERS);
-    const from = placeOnScreen(lens, { x: player.x, y, z: player.z }, layer);
-    const to = placeOnScreen(lens, { ...ahead, y }, layer);
+    const from = placeOnScreen(camera, { x: player.x, y, z: player.z });
+    const to = placeOnScreen(camera, { ...ahead, y });
     const angle = Math.atan2(to.y - from.y, to.x - from.x);
 
     arrow.style.translate = `${to.x.toFixed(1)}px ${to.y.toFixed(1)}px`;

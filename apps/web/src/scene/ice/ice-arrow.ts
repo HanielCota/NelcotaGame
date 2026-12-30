@@ -123,14 +123,14 @@ function createWind(age: UniformNode<"float", number>): InstancedMesh {
 
 /** Prepares what every arrow of ice shares. */
 export function createIceArrowMaker(): () => FlyingArrow {
-  const lanceShape = createLyingLance();
+  const lances = createHardIce(createLyingLance(), { isOverNight: true });
   // Its end is at the origin, and it goes back from there, lying down.
   const tailShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
 
   return () => {
     const age = uniform(0);
     const object = new Group();
-    const lance = createHardIce(lanceShape, { isOverNight: true });
+    const lance = lances.clone(); // with the same paint, which is slow to prepare
     const tail = createTail(tailShape, age);
     const wind = createWind(age);
 

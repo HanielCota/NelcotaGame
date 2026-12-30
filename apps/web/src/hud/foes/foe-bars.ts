@@ -1,4 +1,5 @@
 import type { ScreenPoint } from "../floating-texts";
+import { setShare } from "../page";
 
 export interface FoeBar {
   id: string;
@@ -40,7 +41,7 @@ export function createFoeBars(layer: HTMLElement): (foes: readonly FoeBar[]) => 
         layer.append(bar);
       }
 
-      bar.style.setProperty("--share", share.toFixed(3));
+      setShare(bar, share);
       bar.style.translate = `${place.x.toFixed(1)}px ${place.y.toFixed(1)}px`;
     }
   };

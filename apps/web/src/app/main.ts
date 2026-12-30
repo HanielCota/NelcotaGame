@@ -283,7 +283,7 @@ async function start(): Promise<void> {
 
     const lessons = createLessons(preferences);
     const play = createPlay({ box, camera, controls, menu, lessons }, buttons, drawMatch);
-    const gather = createGatheringView(camera, findPart("lobby"), room.placeSpots);
+    const gather = createGatheringView(camera, room.placeSpots);
 
     await openGameView(box, {
       objects: [meadow, fight.object, wake.object],

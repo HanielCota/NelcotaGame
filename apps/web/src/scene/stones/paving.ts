@@ -58,10 +58,7 @@ function moved(border: Border, middle: Vector3, inset: number, height: number): 
   return border.map((point) => {
     const inward = middle.clone().sub(point).setLength(inset);
 
-    return point
-      .clone()
-      .add(inset < 0 ? inward.negate() : inward)
-      .setY(height);
+    return point.clone().add(inward).setY(height);
   });
 }
 

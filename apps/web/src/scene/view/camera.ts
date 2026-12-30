@@ -49,6 +49,8 @@ export interface Portrait {
  */
 export class GameCamera {
   readonly lens = new PerspectiveCamera(VIEW_DEGREES, 1, 1, FAR_METERS);
+  /** Its size in pixels. Asking the page for it after a change in the styles is slow. */
+  readonly picture = { width: 1, height: 1 };
   /** For who asks the system for less movement. */
   isStill = false;
   private readonly target = new Vector3(PLACES.ranch.x, EYE_HEIGHT_METERS, PLACES.ranch.z);
@@ -64,6 +66,14 @@ export class GameCamera {
   /** Meters from the camera to what it looks at. */
   get distance(): number {
     return this.away;
+  }
+
+  /** Draws for a box of the page with this size, which is never 0. */
+  fitTo(width: number, height: number): void {
+    this.picture.width = width;
+    this.picture.height = height;
+    this.lens.aspect = width / height;
+    this.lens.updateProjectionMatrix();
   }
 
   /** Stands still in front of people, until it follows somebody. */

@@ -22,6 +22,9 @@ import { FROST_LEAP, ICE_VOLLEY, SHATTER } from "./ice-skills";
 const HERE: GroundPoint = PLACES.stoneCircle;
 const [STRAW] = DUMMY_SPOTS;
 
+/** Nobody can stand here, and only a leap passes over it. */
+const OVER_WATER: GroundPoint = { x: -31, z: 6 };
+
 type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
 
 /** The archer in the open field, with one enemy on its feet to the south. */
@@ -279,17 +282,18 @@ test("the leap freezes who came close, and goes away from them", () => {
 });
 
 test.each([
-  ["over the water", { x: -31, z: 6 }, "attack"],
-  ["over the field", HERE, "frozen"],
-] as const)("the ice does not hold in the air who leaps %s", (_, place, kind) => {
+  ["the ice holds who leaps over the field", "iceRain", HERE, "frozen"],
+  ["the ice does not hold who leaps over the water", "iceRain", OVER_WATER, "attack"],
+  ["the sword of the sky throws up who leaps over the field", "skySword", HERE, "lifted"],
+  ["the sword of the sky leaves who leaps over the water", "skySword", OVER_WATER, "attack"],
+] as const)("%s", (_, strike, place, kind) => {
   const leaping: Enemy = {
     ...enemyOf(meet("cashew", 0)),
     ...place,
     action: { kind: "attack", steps: 1, from: place, target: HERE, left: 0 },
   };
-  const blow = { strike: "iceRain", damage: ICE_RAIN.damage, from: place } as const;
 
-  expect(hurtEnemy(leaping, blow).action.kind).toBe(kind);
+  expect(hurtEnemy(leaping, { strike, damage: 1, from: place }).action.kind).toBe(kind);
 });
 
 test.each<[AimedSkill, number]>([

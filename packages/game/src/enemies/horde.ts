@@ -121,7 +121,9 @@ export class Horde {
         deeds.push(deed);
       }
 
-      deeds.push(...blasts.map((blast) => ({ kind: "blast", foe: enemy.id, ...blast }) as const));
+      for (const blast of blasts) {
+        deeds.push({ kind: "blast", foe: enemy.id, ...blast });
+      }
 
       return enemy;
     });

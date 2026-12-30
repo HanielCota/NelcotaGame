@@ -209,6 +209,8 @@ test("the wind lifts them, and they come down when it ends", () => {
     horde.step([]);
     highest = Math.max(highest, firstOf(horde).height);
     wind = next;
+
+    expect(Math.abs(firstOf(horde).heading)).toBeLessThanOrEqual(Math.PI);
   }
 
   horde.blow(wind, null);
@@ -216,6 +218,17 @@ test("the wind lifts them, and they come down when it ends", () => {
   expect(highest).toBeGreaterThan(1.2);
   expect(run(horde, 2, []).map(({ kind }) => kind)).toEqual(["enemyLanded"]);
   expect(firstOf(horde).height).toBe(0);
+});
+
+test("the wind does not take who leaps over the water, or they would fall in it", () => {
+  const overWater = { x: -31, z: 6 };
+  const leap = { kind: "attack", steps: 1, from: overWater, target: FIELD, left: 0 } as const;
+  const horde = new Horde([standing("cashew", { ...overWater, action: leap })]);
+  const wind = { ...callWhirlwind("skill-1", "ana", placePlayer(FIELD)), ...overWater };
+
+  horde.blow(wind, wind);
+
+  expect(firstOf(horde).action.kind).toBe("attack");
 });
 
 test("two of them never stand in the same place", () => {

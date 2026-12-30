@@ -17,15 +17,14 @@ export function findPixel(
 ): { x: number; y: number } {
   const camera = new GameCamera();
 
-  camera.lens.aspect = width / height;
-  camera.lens.updateProjectionMatrix();
+  camera.fitTo(width, height);
   camera.jumpTo(from);
   camera.update(0);
   camera.lens.updateMatrixWorld();
 
-  return placeOnScreen(
-    camera.lens,
-    { x: point.x, y: floorHeightAt(point) + meters, z: point.z },
-    { clientWidth: width, clientHeight: height },
-  );
+  return placeOnScreen(camera, {
+    x: point.x,
+    y: floorHeightAt(point) + meters,
+    z: point.z,
+  });
 }

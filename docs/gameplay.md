@@ -58,6 +58,8 @@ The game server decides everything, also for who plays alone: the page sends onl
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
 
+To see how long each picture takes, open the page of development with `?painel` at the end of the address, also on a phone: `http://192.168.0.10:4180/?painel`. The published page does not have this panel.
+
 ## Controls
 
 | To                                  | Keyboard and mouse       | Phone                    | Gamepad             |

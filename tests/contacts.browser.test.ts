@@ -136,26 +136,21 @@ test(
     await using view = await openGame(await signUp(game, "Lia"));
 
     // Nothing arrives from the server between these presses, as in a slow network.
-    const opened = await view.evaluate(`(() => {
-      const Socket = window.WebSocket;
-      let opened = 0;
-
-      window.WebSocket = class extends Socket {
+    await view.evaluate(`(() => {
+      window.opened = 0;
+      window.WebSocket = class extends window.WebSocket {
         constructor(address) {
           super(address);
-          opened += 1;
+          window.opened += 1;
         }
       };
       ${click("contacts-copy")};
       ${click("contacts-button")};
       ${click("contacts-copy")};
-      window.WebSocket = Socket;
-
-      return opened;
     })()`);
-
-    expect(opened).toBe(1);
     await waitUntil(view, `${PLATES} === "Lia"`);
+
+    expect(await view.evaluate(`window.opened`)).toBe(1);
   },
   TEST_MS,
 );
