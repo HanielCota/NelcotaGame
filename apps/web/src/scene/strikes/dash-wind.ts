@@ -121,7 +121,9 @@ export function createDashWind(): StrikeEffect {
       return;
     }
 
-    gust = gust === null ? null : { ...gust, elapsed: gust.elapsed + seconds };
+    const elapsed = (gust?.elapsed ?? WIND_SECONDS) + seconds;
+
+    gust = gust === null || elapsed >= WIND_SECONDS ? null : { ...gust, elapsed };
   }
 
   return {

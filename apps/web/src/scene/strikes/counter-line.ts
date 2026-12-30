@@ -30,7 +30,7 @@ const LINES = [
   [0.85, 0.03],
 ] as const;
 
-interface Cut {
+export interface Cut {
   from: GroundPoint;
   to: GroundPoint;
   heading: number;
@@ -56,6 +56,24 @@ function createLines(): BufferGeometry {
     .setAttribute("position", new BufferAttribute(new Float32Array((corners.length / 4) * 3), 3))
     .setAttribute("line", new BufferAttribute(new Float32Array(corners), 4))
     .setIndex(index);
+}
+
+/** The stroke outlives the answer, even when a roll cuts it. */
+export function cutAfter(
+  cut: Cut | null,
+  { action, actionSeconds, x, z, heading }: Pose,
+  seconds: number,
+): Cut | null {
+  if (action.kind !== "counter") {
+    const elapsed = (cut?.elapsed ?? LINE_SECONDS) + seconds;
+
+    return cut === null || elapsed >= LINE_SECONDS ? null : { ...cut, elapsed };
+  }
+
+  // After the cut the body may turn, and the stroke stays where it was.
+  return actionSeconds > COUNTER.cutsAt && cut !== null
+    ? { ...cut, elapsed: actionSeconds }
+    : { from: action.from, to: { x, z }, heading, elapsed: actionSeconds };
 }
 
 /** One golden stroke along the way that the body went through who gave the blow. */
@@ -94,25 +112,10 @@ export function createCounterLine(): StrikeEffect {
   object.frustumCulled = false; // the paint decides where it is
   object.renderOrder = DRAW_ORDER.effect;
 
-  /** The stroke outlives the answer, even when a roll cuts it. */
-  function follow({ action, actionSeconds, x, z, heading }: Pose, seconds: number): void {
-    if (action.kind !== "counter") {
-      cut = cut === null ? null : { ...cut, elapsed: cut.elapsed + seconds };
-
-      return;
-    }
-
-    // After the cut the body may turn, and the stroke stays where it was.
-    cut =
-      actionSeconds > COUNTER.cutsAt && cut !== null
-        ? { ...cut, elapsed: actionSeconds }
-        : { from: action.from, to: { x, z }, heading, elapsed: actionSeconds };
-  }
-
   return {
     object,
     show(pose, seconds) {
-      follow(pose, seconds);
+      cut = cutAfter(cut, pose, seconds);
       object.visible =
         cut !== null && cut.elapsed > COUNTER.leavesAt + 0.02 && cut.elapsed < LINE_SECONDS;
 
