@@ -1,7 +1,7 @@
-import { type GroundPoint, metersBetween } from "../geometry/shapes";
-import { stepsIn } from "../time";
+import { type GroundPoint, metersBetween } from "../../geometry/shapes";
+import { stepsIn } from "../../time";
+import { FULL_HEALTH, type Player } from "../player";
 import { isFallen } from "./health";
-import { FULL_HEALTH, type Player } from "./player";
 
 /** What some enemies leave on the ground when they are defeated. */
 export const HEART = {

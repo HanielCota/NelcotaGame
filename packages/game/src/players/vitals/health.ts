@@ -1,8 +1,8 @@
-import { isPast } from "../combat/action";
-import { distanceToArea } from "../geometry/shapes";
-import { RANCH } from "../map/places";
-import { STEP_SECONDS, stepsIn } from "../time";
-import { FULL_HEALTH, type Player } from "./player";
+import { isPast } from "../../combat/action";
+import { distanceToArea } from "../../geometry/shapes";
+import { RANCH } from "../../map/places";
+import { STEP_SECONDS, stepsIn } from "../../time";
+import { FULL_HEALTH, type Player } from "../player";
 
 /** After a blow, nothing hurts for a while. */
 export const SAFE_SECONDS_AFTER_BLOW = 0.8;

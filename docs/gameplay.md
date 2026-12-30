@@ -6,7 +6,11 @@ For now, the game has the first map, Campina do Orvalho: a ranch, a bandstand, a
 
 A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and they have more health and hit harder. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
 
-Who opens the game for the first time also learns six steps at the ranch, one at a time: run, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. "Pular dicas" skips the rest, and the account remembers it.
+Who opens the game for the first time also learns seven steps at the ranch, one at a time: walk, sprint, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. Who plays with the fingers has only one speed, and no step about the sprint. With keys, a small plate over the skills always shows the Shift, and lights up while it works. "Pular dicas" skips the rest, and the account remembers it.
+
+## The stamina
+
+The yellow bar under the health is the stamina. It holds 100: a roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 26 per second, also in the middle of a fight. So three rolls in a row are possible, and after them one every two seconds. A button without enough stamina gets dark, and does nothing until there is enough. A trip on the map does not fill the bar.
 
 ## The coins
 
@@ -94,10 +98,10 @@ To see how long each picture takes, open the page of development with `?painel` 
 
 | To                                  | Keyboard and mouse       | Phone                    | Gamepad             |
 | ----------------------------------- | ------------------------ | ------------------------ | ------------------- |
-| Run                                 | WASD or the arrows       | Hold the ground and drag | Left stick or cross |
+| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross |
 | Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                   |
 | Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet   |
-| Run faster                          | Hold Shift               | Not available yet        | Not available yet   |
+| Sprint                              | Hold Shift               | Not available yet        | Hold LT             |
 | Roll                                | Space or K               | "Rolar"                  | A                   |
 | Whirlwind                           | Right button or L        | "Furacão"                | Y                   |
 | Dash that cuts                      | Q                        | "Investida"              | B                   |

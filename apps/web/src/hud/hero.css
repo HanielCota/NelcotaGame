@@ -14,7 +14,7 @@
 }
 
 #hero .ring {
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 4;
   align-self: end;
   width: var(--picture);
   height: var(--picture);
@@ -60,6 +60,18 @@
 
   height: 14px;
   margin-top: -4px; /* one dark line between the two, and not two */
+}
+
+/* The roll and the skills spend it. */
+#stamina {
+  --fill: var(--sun);
+
+  height: 14px;
+  margin-top: -4px;
+}
+
+#stamina[data-weak="true"] {
+  --fill: var(--legendary);
 }
 
 #hud:has(#health[data-weak="true"]) #hero .ring {
@@ -138,7 +150,7 @@
     line-height: 16px;
   }
 
-  #power {
+  :is(#power, #stamina) {
     height: 11px;
   }
 }

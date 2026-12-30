@@ -66,7 +66,8 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
   listenToButtons(buttons, presses, dropAim);
 
   const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu, onMap, onLock: askLock });
-  const readers = [keys.readWalk, listenToStick(box, stick), listenToGamepad(presses, dropAim)];
+  const gamepad = listenToGamepad(presses, dropAim);
+  const readers = [keys.readWalk, listenToStick(box, stick), gamepad.readWalk];
 
   return {
     readWalk() {
@@ -75,7 +76,7 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
       // Who holds two things at once walks with the strongest one.
       return walks.reduce((best, walk) => (lengthOf(walk) > lengthOf(best) ? walk : best), STOPPED);
     },
-    isSprinting: keys.isSprinting,
+    isSprinting: () => keys.isSprinting() || gamepad.isSprinting(),
     takeWants: () => presses.take(),
     readAimedSkill: () => presses.readAimedSkill(),
     readAim: () => (isMouseAiming ? readMouse() : null),

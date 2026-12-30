@@ -1,4 +1,4 @@
-import { type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
+import { hasStaminaFor, type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
 
 import { findPart } from "./page";
 
@@ -23,7 +23,7 @@ export interface SkillButtons {
   drink: HTMLElement;
 }
 
-type Readiness = Pick<Player, "waits" | "power" | "drinks">;
+type Readiness = Pick<Player, "waits" | "power" | "drinks" | "stamina">;
 
 interface SkillState {
   /** How much of the skill is ready, from 0 to 1. */
@@ -39,6 +39,7 @@ class SkillButton {
   private readonly button: HTMLElement;
   private readonly missing: HTMLElement;
   private isReady = true;
+  private isTired = false;
   private text = "";
 
   constructor(button: HTMLElement) {
@@ -50,6 +51,17 @@ class SkillButton {
 
     this.button = button;
     this.missing = missing;
+  }
+
+  /** The wait may be over, but the skill costs more stamina than what is left. */
+  tire(isTired: boolean): void {
+    if (isTired === this.isTired) {
+      return;
+    }
+
+    this.isTired = isTired;
+    this.button.dataset["tired"] = String(isTired);
+    this.tellReadiness();
   }
 
   show({ share, text, isNews }: SkillState): void {
@@ -71,11 +83,15 @@ class SkillButton {
     this.isReady = isReady;
     this.button.style.setProperty("--share", share.toFixed(3));
     this.button.dataset["ready"] = String(isReady);
-    this.button.setAttribute("aria-disabled", String(!isReady));
+    this.tellReadiness();
 
     if (isReady && isNews && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.button.animate(HOP, { duration: HOP_MS, easing: "ease-out" });
     }
+  }
+
+  private tellReadiness(): void {
+    this.button.setAttribute("aria-disabled", String(!this.isReady || this.isTired));
   }
 }
 
@@ -133,9 +149,10 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
 
   const showDrinks = createDrinkButton(buttons.drink);
 
-  return ({ waits, power, drinks }) => {
+  return ({ waits, power, drinks, stamina }) => {
     for (const { skill, button, read } of waiting) {
       button.show(read(waits[skill]));
+      button.tire(!hasStaminaFor({ stamina }, skill));
     }
 
     skySword.show(readPower(power));

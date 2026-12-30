@@ -16,7 +16,7 @@ afterEach(() => {
 test("a gamepad without a cross still walks with its stick", () => {
   answerGamepads(() => [null, { mapping: "standard", axes: [1, 0], buttons: [] }]);
 
-  expect(listenToGamepad(new Presses(), () => {})()).toEqual({ right: 1, down: 0 });
+  expect(listenToGamepad(new Presses(), () => {}).readWalk()).toEqual({ right: 1, down: 0 });
 });
 
 test("a gamepad without a stick still walks with its cross", () => {
@@ -24,7 +24,22 @@ test("a gamepad without a stick still walks with its cross", () => {
 
   answerGamepads(() => [{ mapping: "standard", axes: [], buttons }]);
 
-  expect(listenToGamepad(new Presses(), () => {})()).toEqual({ right: -1, down: 0 });
+  expect(listenToGamepad(new Presses(), () => {}).readWalk()).toEqual({ right: -1, down: 0 });
+});
+
+test("who holds the left trigger sprints until they let it go", () => {
+  const buttons = Array.from({ length: 16 }, (_, place) => ({ pressed: place === 6 }));
+
+  answerGamepads(() => [{ mapping: "standard", axes: [1, 0], buttons }]);
+
+  const gamepad = listenToGamepad(new Presses(), () => {});
+
+  gamepad.readWalk();
+  expect(gamepad.isSprinting()).toBe(true);
+
+  answerGamepads(() => [{ mapping: "standard", axes: [1, 0], buttons: [] }]);
+  gamepad.readWalk();
+  expect(gamepad.isSprinting()).toBe(false);
 });
 
 test("the button over the left trigger opens a drink", () => {
@@ -32,7 +47,7 @@ test("the button over the left trigger opens a drink", () => {
   const presses = new Presses();
 
   answerGamepads(() => [{ mapping: "standard", axes: [], buttons }]);
-  listenToGamepad(presses, () => {})();
+  listenToGamepad(presses, () => {}).readWalk();
 
   expect(presses.take()).toEqual(["drink"]);
 });
@@ -50,7 +65,7 @@ test.each([
 
   answerGamepads(getGamepads);
 
-  expect(listenToGamepad(new Presses(), () => {})()).toEqual(STOPPED);
+  expect(listenToGamepad(new Presses(), () => {}).readWalk()).toEqual(STOPPED);
 
   warn.mockRestore();
 });

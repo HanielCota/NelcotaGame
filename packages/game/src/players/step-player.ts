@@ -11,8 +11,9 @@ import { headingTo, metersBetween } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
-import { recoverHealth } from "./health";
 import type { Player, Waits } from "./player";
+import { recoverHealth } from "./vitals/health";
+import { recoverStamina } from "./vitals/stamina";
 
 export const RUN_METERS_PER_SECOND = 5.6;
 
@@ -171,5 +172,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     health: recoverHealth(started),
     safeSteps: Math.max(started.safeSteps - 1, 0),
     breathlessSteps: Math.max(started.breathlessSteps - 1, 0),
+    stamina: recoverStamina(started),
+    windedSteps: Math.max(started.windedSteps - 1, 0),
   };
 }

@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { Fight } from "../fight";
-import type { MatchEvent } from "../match-event";
-import { stepsIn } from "../time";
+import { Fight } from "../../fight";
+import type { MatchEvent } from "../../match-event";
+import { stepsIn } from "../../time";
+import { STANDING } from "../command";
+import { FULL_HEALTH, placePlayer, type Player } from "../player";
 import { CAJUINA, drinkCajuina } from "./cajuina";
-import { STANDING } from "./command";
-import { FULL_HEALTH, placePlayer, type Player } from "./player";
 
 const HERE = { x: 0, z: -38 };
 
