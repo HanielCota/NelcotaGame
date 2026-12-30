@@ -2,8 +2,8 @@ import type { HeroKind } from "@nelcota/game";
 
 import hunterIcon from "../../../assets/icons/hunter.svg";
 import arrowRain from "../../../assets/icons/hunter/arrow-rain.webp";
-import block from "../../../assets/icons/hunter/block.webp";
 import leapShot from "../../../assets/icons/hunter/leap-shot.webp";
+import quickShots from "../../../assets/icons/hunter/quick-shots.webp";
 import shot from "../../../assets/icons/hunter/shot.webp";
 import sunShot from "../../../assets/icons/hunter/sun-shot.webp";
 import swordswomanIcon from "../../../assets/icons/swordswoman.svg";
@@ -52,7 +52,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       swing: { name: "Atirar", icon: shot },
       whirlwind: { name: "Chuva de Flechas", icon: arrowRain },
       dash: { name: "Salto", icon: leapShot },
-      parry: { name: "Defesa", icon: block },
+      parry: { name: "Tiros Rápidos", icon: quickShots },
       skySword: { name: "Flecha do Sol", icon: sunShot },
     },
   },

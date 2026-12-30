@@ -1,3 +1,4 @@
+import type { ComboStep } from "../skills";
 import type { ArrowKind } from "./arrows";
 
 /** The numbers of every move of the bow, in seconds and meters. */
@@ -43,18 +44,23 @@ export const LEAP_SHOT = {
 /** One arrow with all the gathered power. Like the sword of the sky, it has no wait. */
 export const SUN_SHOT = { seconds: 0.7, releasesAt: 0.34, restsAt: 0.56 } as const;
 
-/** Holds a blow with the bow, and then pushes away who gave it. */
-export const BLOCK = {
-  perfectSeconds: 0.2,
-  windowSeconds: 0.4,
-  pushesAt: 0.42,
-  seconds: 0.6,
-  wait: 4,
-  /** A guard that worked is ready almost at once. */
-  waitAfterBlow: 0.8,
-  reach: 2.4,
-  damage: 22,
-  perfectDamage: 48,
-  returnedShare: 1,
-  perfectReturnedShare: 1.5,
+/** For some seconds every shot is faster. It counts from the start of the gesture, so it is never lost. */
+export const QUICK_SHOTS = {
+  seconds: 0.45,
+  shootsAt: 0.25,
+  lasts: 5,
+  /** How many times faster each shot is. */
+  rate: 1.7,
+  wait: 12,
 } as const;
+
+/** The moments of one shot, which are all closer together while the shots are quick. */
+export function shotTimingOf(
+  combo: ComboStep,
+  isQuick: boolean,
+): Pick<Shot, "seconds" | "releasesAt" | "restsAt"> {
+  const { seconds, releasesAt, restsAt } = SHOTS[combo];
+  const rate = isQuick ? QUICK_SHOTS.rate : 1;
+
+  return { seconds: seconds / rate, releasesAt: releasesAt / rate, restsAt: restsAt / rate };
+}

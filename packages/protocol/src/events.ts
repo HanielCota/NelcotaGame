@@ -15,7 +15,7 @@ const MOVES = [
   "arrowRain",
   "leapShot",
   "sunShot",
-  "block",
+  "quickShots",
 ] as const;
 
 const ARROW_KINDS = ["arrow", "strongArrow", "leapArrow", "sunArrow"] as const;
@@ -33,7 +33,6 @@ const strike = exactly<StrikeKind>()(
     "finish",
     ...ARROW_KINDS,
     "arrowRain",
-    "shove",
   ]),
 );
 

@@ -66,16 +66,23 @@ interface Feeling {
 }
 
 const STARS = 4; // that may shine at the same time
-const DUSTY_MOVES = new Set(["dodge", "dash", "whirlwind", "skySword", "leapShot", "sunShot"]);
+const DUSTY_MOVES = new Set([
+  "dodge",
+  "dash",
+  "whirlwind",
+  "skySword",
+  "leapShot",
+  "sunShot",
+  "quickShots",
+]);
 
-/** Seconds that the blade, or the bow that pushes, stays in what it hits. */
+/** Seconds that the blade stays in what it hits. */
 const BITES: Partial<Record<StrikeKind, number>> = {
   swing: 0.045,
   spin: 0.06,
   dash: 0.05,
   counter: 0.045,
   finish: 0.08,
-  shove: 0.05,
 };
 
 /** They hurt again and again, or everybody at once, and so many lights would hide the fight. */
@@ -115,10 +122,6 @@ const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
     { burst: BURSTS.skyLight, height: 0.4 },
     { burst: BURSTS.manyPetals, height: 0.6 },
   ],
-  shove: [
-    { burst: BURSTS.spinDust, height: 0.12 },
-    { burst: BURSTS.petals, height: 1 },
-  ],
   arrow: ARROW_SPARKS,
   strongArrow: ARROW_SPARKS,
   leapArrow: ARROW_SPARKS,
@@ -135,7 +138,6 @@ const LANDING_SHAKES: Partial<Record<StrikeKind, number>> = {
   counter: 0.45,
   finish: 0.8,
   skySword: 1,
-  shove: 0.45,
   sunArrow: 0.8,
 };
 

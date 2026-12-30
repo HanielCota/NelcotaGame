@@ -12,4 +12,6 @@ export interface Pose {
   action: Action;
   /** Seconds since the action started. */
   actionSeconds: number;
+  /** Steps in which every shot is still faster. */
+  quickSteps: number;
 }

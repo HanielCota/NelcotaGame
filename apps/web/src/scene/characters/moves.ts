@@ -1,4 +1,4 @@
-import { type Action, FINISH, type HeroKind } from "@nelcota/game";
+import { type Action, FINISH, type HeroKind, QUICK_SHOTS } from "@nelcota/game";
 
 import type { Pose } from "./pose";
 
@@ -24,7 +24,7 @@ const BOW_MOVES = [
   "shotStrong",
   "arrowRain",
   "leapShot",
-  "block",
+  "quickShots",
 ] as const;
 
 export type Move = (typeof SWORD_MOVES)[number] | (typeof BOW_MOVES)[number];
@@ -62,7 +62,10 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
     case "swing":
       return { move: COMBO_MOVES[action.combo], seconds };
     case "shot":
-      return { move: COMBO_SHOTS[action.combo], seconds };
+      return {
+        move: COMBO_SHOTS[action.combo],
+        seconds: action.isQuick ? seconds * QUICK_SHOTS.rate : seconds,
+      };
     case "sunShot":
       return { move: "shotStrong", seconds };
     case "fallen":

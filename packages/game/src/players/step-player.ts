@@ -121,6 +121,7 @@ export function stepPlayer(player: Player, command: Command, foes: readonly Foe[
     action: nextAction(started.action),
     waits: countDown(started.waits),
     combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
+    quickSteps: Math.max(started.quickSteps - 1, 0),
     health: recoverHealth(started),
     safeSteps: Math.max(started.safeSteps - 1, 0),
     breathlessSteps: Math.max(started.breathlessSteps - 1, 0),

@@ -744,13 +744,22 @@
             >
           </p>
           <p id="step-parry" hidden>
-            <span class="for-keys"
-              >Ou devolva o golpe: aperte <kbd>E</kbd> bem na hora em que ele chegar.</span
-            >
-            <span class="for-fingers"
-              >Ou devolva o golpe: toque em <span data-move-name="parry">Defesa</span> bem na hora
-              em que ele chegar.</span
-            >
+            <span data-hero="swordswoman">
+              <span class="for-keys"
+                >Ou devolva o golpe: aperte <kbd>E</kbd> bem na hora em que ele chegar.</span
+              >
+              <span class="for-fingers"
+                >Ou devolva o golpe: toque em Defesa bem na hora em que ele chegar.</span
+              >
+            </span>
+            <span data-hero="hunter" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para atirar bem mais rápido por cinco segundos.</span
+              >
+              <span class="for-fingers"
+                >Toque em Tiros Rápidos para atirar bem mais rápido por cinco segundos.</span
+              >
+            </span>
           </p>
           <p id="step-special" hidden>
             <span class="for-keys"
@@ -1093,7 +1102,7 @@
                     alt=""
                   /><span data-move-name="parry">Defesa</span>
                 </th>
-                <td><kbd>E</kbd> na hora do golpe</td>
+                <td><kbd>E</kbd><span data-hero="swordswoman"> na hora do golpe</span></td>
                 <td><kbd>RB</kbd></td>
               </tr>
               <tr>

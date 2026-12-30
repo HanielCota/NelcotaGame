@@ -5,7 +5,7 @@ import { STEP_SECONDS } from "../../time";
 import { type Action, isNow } from "../action";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
-import { LEAP_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
+import { LEAP_SHOT, SHOTS, shotTimingOf, SUN_SHOT } from "./bow-skills";
 
 export type ArrowKind = "arrow" | "strongArrow" | "leapArrow" | "sunArrow";
 
@@ -54,9 +54,9 @@ export interface FlyingArrow extends Arrow {
 export function releasedArrow(action: Action): ArrowKind | null {
   switch (action.kind) {
     case "shot": {
-      const { releasesAt, arrow } = SHOTS[action.combo];
+      const { releasesAt } = shotTimingOf(action.combo, action.isQuick);
 
-      return isNow(action, releasesAt) ? arrow : null;
+      return isNow(action, releasesAt) ? SHOTS[action.combo].arrow : null;
     }
 
     case "leapShot":

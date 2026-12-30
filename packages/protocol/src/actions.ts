@@ -7,7 +7,15 @@ export const action = exactly<Action>()(
   v.variant("kind", [
     v.strictObject({ kind: v.literal("free") }),
     v.strictObject({
-      kind: v.picklist(["dodge", "whirlwind", "parry", "leapShot", "sunShot", "fallen"]),
+      kind: v.picklist([
+        "dodge",
+        "whirlwind",
+        "parry",
+        "leapShot",
+        "sunShot",
+        "quickShots",
+        "fallen",
+      ]),
       steps,
     }),
     v.strictObject({
@@ -18,12 +26,11 @@ export const action = exactly<Action>()(
     }),
     v.strictObject({ kind: v.literal("dash"), steps, from: point }),
     v.strictObject({ kind: v.picklist(["skySword", "arrowRain"]), steps, target: point }),
-    v.strictObject({ kind: v.literal("shot"), steps, combo: v.picklist([0, 1, 2]) }),
     v.strictObject({
-      kind: v.literal("block"),
+      kind: v.literal("shot"),
       steps,
-      foe: v.nullable(id),
-      isPerfect: v.boolean(),
+      combo: v.picklist([0, 1, 2]),
+      isQuick: v.boolean(),
     }),
     v.strictObject({
       kind: v.literal("counter"),
