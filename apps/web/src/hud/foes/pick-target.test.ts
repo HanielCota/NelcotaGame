@@ -15,7 +15,7 @@ function hit(name: string, who = "me"): MatchEvent {
 }
 
 test("the target is the last enemy that this person hit, and stays without new blows", () => {
-  const pick = createTargetPicker("me");
+  const { pick } = createTargetPicker("me");
   const foes = [foe("a"), foe("b")];
 
   expect(pick([], foes, HERE)).toBeNull();
@@ -24,7 +24,7 @@ test("the target is the last enemy that this person hit, and stays without new b
 });
 
 test("the blows of other people and the ones on a dummy change nothing", () => {
-  const pick = createTargetPicker("me");
+  const { pick } = createTargetPicker("me");
   const foes = [foe("a"), foe("b")];
 
   pick([hit("a")], foes, HERE);
@@ -33,7 +33,7 @@ test("the blows of other people and the ones on a dummy change nothing", () => {
 });
 
 test("who died or stayed behind is not a target anymore, even when it comes back", () => {
-  const pick = createTargetPicker("me");
+  const { pick } = createTargetPicker("me");
 
   pick([hit("a")], [foe("a")], HERE);
 
@@ -43,4 +43,13 @@ test("who died or stayed behind is not a target anymore, even when it comes back
   pick([hit("a")], [foe("a")], HERE);
 
   expect(pick([], [foe("a", 30)], HERE)).toBeNull();
+});
+
+test("the target of a match does not go on to the next one, where the names are the same", () => {
+  const { start, pick } = createTargetPicker("me");
+
+  pick([hit("a")], [foe("a")], HERE);
+  start();
+
+  expect(pick([], [foe("a")], HERE)).toBeNull();
 });
