@@ -1,15 +1,17 @@
-import { disc, MAP_RADIUS, MARSH, STONE_CIRCLE } from "@nelcota/game";
+import { disc, MAP_RADIUS, MARSH, STONE_CIRCLE, SUNFLOWERS } from "@nelcota/game";
 import { Group } from "three";
 import { float, positionWorld } from "three/tsl";
 
 import { fallingLeaves, fireflies } from "./drawing/season";
+import { createButterflies } from "./effects/butterflies";
+import { choosePerches } from "./effects/butterfly-perches";
 import { createDriftingLeaves, createFireflies } from "./effects/drifting";
 import { createFire } from "./effects/fire";
 import { createSmoke } from "./effects/smoke";
 import { createBushes } from "./plants/bushes";
 import { createCattails } from "./plants/cattails";
 import { createFallenLeaves } from "./plants/fallen-leaves";
-import { createFlowers } from "./plants/flowers";
+import { createFlowers, growFlowers } from "./plants/flowers";
 import { createGrass } from "./plants/grass";
 import { createLilies } from "./plants/lilies";
 import { createSunflowers } from "./plants/sunflowers";
@@ -60,13 +62,15 @@ export async function createMeadow(): Promise<Group> {
   ]);
 
   const paint = paintGround(terrain.terrainOf(positionWorld.xz));
+  const beds = growFlowers();
   const meadow = new Group();
 
   meadow.add(createGround(tiles, paint.ground), createPaving(), createPebbles());
-  meadow.add(createGrass(paint.meadow), createFlowers(), createFallenLeaves());
+  meadow.add(createGrass(paint.meadow), createFlowers(beds), createFallenLeaves());
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
   meadow.add(createDecks(), createFences(), createPartyFlags(), ...models);
   meadow.add(createFire(), ...createSmoke(), createAir());
+  meadow.add(createButterflies(choosePerches(SUNFLOWERS, beds)));
 
   return meadow;
 }

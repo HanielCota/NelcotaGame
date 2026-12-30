@@ -20,6 +20,7 @@ interface Season {
   /** From 0 to 1, all over the map. */
   readonly fallingLeaves: number;
   readonly fireflies: number;
+  readonly butterflies: number;
 }
 
 export const SEASONS: Readonly<Record<Phase, Season>> = {
@@ -36,6 +37,7 @@ export const SEASONS: Readonly<Record<Phase, Season>> = {
     change: 0,
     fallingLeaves: 0,
     fireflies: 0,
+    butterflies: 1,
   },
   /** The dry season at the end of the afternoon. */
   2: {
@@ -50,6 +52,7 @@ export const SEASONS: Readonly<Record<Phase, Season>> = {
     change: 0.9,
     fallingLeaves: 1,
     fireflies: 0,
+    butterflies: 1,
   },
   /** A night with a full moon. */
   3: {
@@ -64,6 +67,7 @@ export const SEASONS: Readonly<Record<Phase, Season>> = {
     change: 0.75,
     fallingLeaves: 0,
     fireflies: 1,
+    butterflies: 0, // asleep
   },
 };
 
@@ -77,6 +81,7 @@ const leaves = uniform(new Color());
 /** What moves in the air reads these, and disappears with 0. */
 export const fallingLeaves = uniform(0);
 export const fireflies = uniform(0);
+export const butterflies = uniform(0);
 
 /** Every paint of the scene that depends on the phase takes its new color at once. */
 export function changeSeason(phase: Phase): void {
@@ -87,6 +92,7 @@ export function changeSeason(phase: Phase): void {
   leaves.value.set(season.leaves);
   fallingLeaves.value = season.fallingLeaves;
   fireflies.value = season.fireflies;
+  butterflies.value = season.butterflies;
 }
 
 /** Only what is green changes: the gold of the stone circle and the ipes in flower stay. */
