@@ -1,8 +1,9 @@
+import { gapTo } from "../combat/foe";
 import type { StrikeKind } from "../combat/strikes";
 import type { Whirlwind } from "../combat/whirlwind";
 import { WIND } from "../combat/whirlwind";
 import { approach, lerp } from "../geometry/blend";
-import { type GroundPoint, headingTo, pointAhead } from "../geometry/shapes";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
 import { ENEMIES, type Enemy, type EnemyAction } from "./enemy";
@@ -139,13 +140,13 @@ export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
     return false;
   }
 
-  return Math.hypot(enemy.x - wind.x, enemy.z - wind.z) - enemy.radius <= WIND.reach;
+  return gapTo(wind, enemy) <= WIND.reach;
 }
 
 /** Turns an enemy around the eye of the wind, which went from one place to another. */
 export function carryEnemy(enemy: Enemy, from: GroundPoint, to: Whirlwind): Enemy {
   const angle = headingTo(from, enemy) + ORBIT_RADIANS_PER_SECOND * STEP_SECONDS;
-  const gap = Math.hypot(enemy.x - from.x, enemy.z - from.z);
+  const gap = metersBetween(from, enemy);
   const closer = lerp(gap, ORBIT_METERS, approach(ORBIT_CLOSER_PER_SECOND, STEP_SECONDS));
   const place = pointAhead(to, angle, closer);
   const hold = HOLD_METERS[Number(enemy.id.at(-1)) % HOLD_METERS.length] ?? HOLD_METERS[0];

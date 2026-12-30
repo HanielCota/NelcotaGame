@@ -1,4 +1,4 @@
-import { BOARDWALK, type Deck, PIER, terrainAt } from "@nelcota/game";
+import { BOARDWALK, type Deck, metersBetween, PIER, terrainAt } from "@nelcota/game";
 import { BoxGeometry, CylinderGeometry, Group, MathUtils, Matrix4, Vector3 } from "three";
 
 import { createInstances } from "../drawing/instances";
@@ -24,7 +24,7 @@ function deckSpace({ from, to }: Deck): { place: Matrix4; length: number } {
 
   return {
     place: new Matrix4().makeRotationY(heading).setPosition(from.x, 0, from.z),
-    length: Math.hypot(to.x - from.x, to.z - from.z),
+    length: metersBetween(from, to),
   };
 }
 

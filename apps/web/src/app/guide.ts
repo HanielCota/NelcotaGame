@@ -4,6 +4,7 @@ import {
   floorHeightAt,
   type GroundPoint,
   headingTo,
+  metersBetween,
   pointAhead,
   RANCH,
 } from "@nelcota/game";
@@ -41,7 +42,7 @@ function createWay({ lens }: GameCamera): (player: GroundPoint, goal: GroundPoin
   const layer = findPart("hud");
 
   return (player, goal) => {
-    const isFar = goal !== null && Math.hypot(goal.x - player.x, goal.z - player.z) > NEAR_METERS;
+    const isFar = goal !== null && metersBetween(player, goal) > NEAR_METERS;
 
     arrow.hidden = !isFar;
 
@@ -69,7 +70,7 @@ export function createGuide(me: string, camera: GameCamera): Guide {
   return {
     start: goalPanel.start,
     show({ player, events, phase, defeatedBosses }, goal) {
-      const meters = goal === null ? 0 : Math.hypot(goal.x - player.x, goal.z - player.z);
+      const meters = goal === null ? 0 : metersBetween(player, goal);
 
       goalPanel.show({ phase, defeatedBosses }, meters);
       showWay(player, goal);

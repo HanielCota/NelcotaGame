@@ -3,6 +3,7 @@ import {
   dashTravel,
   floorHeightAt,
   type GroundPoint,
+  metersBetween,
   smoothstep as stepOf,
 } from "@nelcota/game";
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, Vector3 } from "three";
@@ -109,9 +110,11 @@ export function createDashWind(): StrikeEffect {
   object.renderOrder = DRAW_ORDER.effect;
 
   /** The air outlives the dash, even when a roll cuts it. */
-  function follow({ action, actionSeconds, x, z, heading }: Pose, seconds: number): void {
+  function follow(pose: Pose, seconds: number): void {
+    const { action, actionSeconds, heading } = pose;
+
     if (action.kind === "dash") {
-      const reach = Math.hypot(x - action.from.x, z - action.from.z);
+      const reach = metersBetween(action.from, pose);
 
       gust = { from: action.from, heading, elapsed: actionSeconds, reach };
 

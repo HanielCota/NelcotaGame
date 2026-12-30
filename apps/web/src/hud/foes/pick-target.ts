@@ -1,15 +1,15 @@
-import type { Enemy, GroundPoint, MatchEvent } from "@nelcota/game";
+import { type Enemy, type GroundPoint, type MatchEvent, metersBetween } from "@nelcota/game";
 
 /** Farther than this, the fight with somebody is over. */
 const FIGHT_METERS = 14;
 
 type Foe = Pick<Enemy, "id" | "x" | "z" | "action">;
 
-function isInFight({ x, z, action }: Foe, player: GroundPoint): boolean {
+function isInFight(foe: Foe, player: GroundPoint): boolean {
   return (
-    action.kind !== "gone" &&
-    action.kind !== "hanging" &&
-    Math.hypot(x - player.x, z - player.z) < FIGHT_METERS
+    foe.action.kind !== "gone" &&
+    foe.action.kind !== "hanging" &&
+    metersBetween(player, foe) < FIGHT_METERS
   );
 }
 

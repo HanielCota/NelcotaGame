@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { callWhirlwind, stepWhirlwind } from "../combat/whirlwind";
-import { distanceToArea, type GroundPoint, pointAhead } from "../geometry/shapes";
+import { distanceToArea, type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import { PLACES, RANCH } from "../map/places";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
@@ -52,10 +52,6 @@ function only(horde: Horde): Enemy {
   }
 
   return enemy;
-}
-
-function metersBetween(one: GroundPoint, other: GroundPoint): number {
-  return Math.hypot(one.x - other.x, one.z - other.z);
 }
 
 /** How many steps passed until each blast. */

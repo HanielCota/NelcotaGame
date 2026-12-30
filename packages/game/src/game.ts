@@ -32,7 +32,7 @@ export {
   warningSeconds,
 } from "./enemies/enemy";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
-export { approach, clamp, lerp, smoothstep, turnBetween } from "./geometry/blend";
+export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";
 export {
   disc,
   distanceToArea,
@@ -40,6 +40,7 @@ export {
   type GroundArea,
   type GroundPoint,
   headingTo,
+  metersBetween,
   type Placement,
   pointAhead,
 } from "./geometry/shapes";

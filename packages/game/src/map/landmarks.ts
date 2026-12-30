@@ -2,6 +2,7 @@ import {
   disc,
   type GroundArea,
   type GroundPoint,
+  metersBetween,
   type Placement,
   pointAhead,
 } from "../geometry/shapes";
@@ -150,7 +151,7 @@ function postsOf(corners: GroundPoint[]): GroundPoint[] {
       return [end];
     }
 
-    const length = Math.hypot(end.x - start.x, end.z - start.z);
+    const length = metersBetween(start, end);
     const count = Math.max(Math.round(length / METERS_BETWEEN_POSTS), 1);
 
     return Array.from({ length: count }, (_, post) => ({

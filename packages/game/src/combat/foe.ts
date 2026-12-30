@@ -1,5 +1,5 @@
 import { clamp } from "../geometry/blend";
-import { type GroundPoint, headingTo } from "../geometry/shapes";
+import { type GroundPoint, headingTo, metersBetween } from "../geometry/shapes";
 
 /** Somebody or something that a blade can reach. */
 export interface Foe extends GroundPoint {
@@ -11,7 +11,7 @@ export interface Foe extends GroundPoint {
 
 /** From a point to the skin of the foe. */
 export function gapTo(from: GroundPoint, foe: Foe): number {
-  return Math.hypot(foe.x - from.x, foe.z - from.z) - foe.radius;
+  return metersBetween(from, foe) - foe.radius;
 }
 
 /** From a straight way to the skin of the foe. */

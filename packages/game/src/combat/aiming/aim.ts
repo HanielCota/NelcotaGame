@@ -1,5 +1,5 @@
 import { turnBetween } from "../../geometry/blend";
-import { type GroundPoint, headingTo, pointAhead } from "../../geometry/shapes";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
 import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
@@ -49,7 +49,7 @@ export function walkHeading({ walk }: Command): number | null {
 
 /** Where a place is, or null when it is under the feet, which is no direction. */
 export function headingTowards(from: GroundPoint, place: GroundPoint): number | null {
-  const isUnderTheFeet = Math.hypot(place.x - from.x, place.z - from.z) < SHORTEST_POINT;
+  const isUnderTheFeet = metersBetween(from, place) < SHORTEST_POINT;
 
   return isUnderTheFeet ? null : headingTo(from, place);
 }
@@ -186,7 +186,7 @@ export function aimPlace(
     command.target ??
     foeWithoutPointer(player, foes, command, SKILL_HELP) ??
     pointAhead(player, walkHeading(command) ?? player.heading, PLACE_AHEAD);
-  const meters = Math.hypot(place.x - player.x, place.z - player.z);
+  const meters = metersBetween(player, place);
 
   return pointAhead(player, headingTo(player, place), Math.min(meters, farthest));
 }

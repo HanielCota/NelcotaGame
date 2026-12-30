@@ -5,8 +5,8 @@ import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
-import { approach, turnBetween } from "../geometry/blend";
-import { headingTo } from "../geometry/shapes";
+import { approach, turnTowards } from "../geometry/blend";
+import { headingTo, metersBetween } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
@@ -31,16 +31,16 @@ interface Intent extends Pick<Player, "heading" | "speed"> {
   readonly way?: number;
 }
 
-function turnTo(from: number, to: number, perSecond: number): number {
-  return from + turnBetween(from, to) * approach(perSecond, STEP_SECONDS);
-}
-
 function walkOf({ heading, speed }: Player, command: Command): Intent {
   const effort = Math.hypot(command.walk.x, command.walk.z);
   const wanted = effort * (command.isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
 
   return {
-    heading: turnTo(heading, walkHeading(command) ?? heading, TURN_CHANGE),
+    heading: turnTowards(
+      heading,
+      walkHeading(command) ?? heading,
+      approach(TURN_CHANGE, STEP_SECONDS),
+    ),
     speed: speed + (wanted - speed) * approach(SPEED_CHANGE, STEP_SECONDS),
   };
 }
@@ -82,7 +82,12 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
   const speed = speedOf(action);
 
   if (action.kind === "iceVolley") {
-    return { heading: turnTo(heading, aimShot(player, command, foes), VOLLEY_TURN_CHANGE), speed };
+    const aimed = aimShot(player, command, foes);
+
+    return {
+      heading: turnTowards(heading, aimed, approach(VOLLEY_TURN_CHANGE, STEP_SECONDS)),
+      speed,
+    };
   }
 
   if (action.kind !== "counter" || !isPast(action, FINISH.turnsAt)) {
@@ -93,7 +98,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
   const foe = foes.find(({ id }) => id === action.foe);
   const back = foe === undefined ? heading : headingTo(player, foe);
 
-  return { heading: turnTo(heading, back, FINISH_TURN_CHANGE), speed };
+  return { heading: turnTowards(heading, back, approach(FINISH_TURN_CHANGE, STEP_SECONDS)), speed };
 }
 
 /** Who runs or jumps through a foe is not stopped by it. Everybody else goes around. */
@@ -144,17 +149,17 @@ export function stepPlayer(player: Player, command: Command, foes: readonly Foe[
   const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = speed * STEP_SECONDS;
   const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
-  const { x, z } = THROUGH_FOES.has(started.action.kind)
+  const place = THROUGH_FOES.has(started.action.kind)
     ? ahead
     : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
 
   // A wall takes the speed away. Being pushed out of a corner is not running, and gives none.
-  const moved = Math.min(Math.hypot(x - player.x, z - player.z) * STEPS_PER_SECOND, speed);
+  const moved = Math.min(metersBetween(player, place) * STEPS_PER_SECOND, speed);
 
   return {
     ...started,
-    x,
-    z,
+    x: place.x,
+    z: place.z,
     heading,
     speed: moved < STILL_METERS_PER_SECOND ? 0 : moved,
     action: nextAction(started.action),

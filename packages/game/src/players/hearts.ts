@@ -1,4 +1,4 @@
-import type { GroundPoint } from "../geometry/shapes";
+import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { stepsIn } from "../time";
 import { isFallen } from "./health";
 import { FULL_HEALTH, type Player } from "./player";
@@ -33,7 +33,7 @@ export function canTakeHeart(heart: Heart, player: Player): boolean {
     heart.steps >= stepsIn(HEART.hopSeconds) &&
     player.health < FULL_HEALTH &&
     !isFallen(player) &&
-    Math.hypot(player.x - heart.x, player.z - heart.z) <= HEART.reach
+    metersBetween(heart, player) <= HEART.reach
   );
 }
 

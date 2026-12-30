@@ -9,11 +9,12 @@ import {
   type Heart,
   lerp,
   type MatchEvent,
+  metersBetween,
   type PlaceName,
   type Player,
   STEP_SECONDS,
   type Surroundings,
-  turnBetween,
+  turnTowards,
   type Whirlwind,
 } from "@nelcota/game";
 
@@ -94,8 +95,7 @@ function placeBetween(
   share: number,
 ): GroundPoint {
   // What was just born has no place before this one, and nobody walks this far between two states.
-  const isJump =
-    before === undefined || Math.hypot(after.x - before.x, after.z - before.z) > JUMP_METERS;
+  const isJump = before === undefined || metersBetween(before, after) > JUMP_METERS;
   const from = isJump ? after : before;
 
   return { x: lerp(from.x, after.x, share), z: lerp(from.z, after.z, share) };
@@ -112,7 +112,7 @@ function lookBetween<Any extends Look>({
   return {
     ...after,
     ...placeBetween(before, after, share),
-    heading: before.heading + turnBetween(before.heading, after.heading) * share,
+    heading: turnTowards(before.heading, after.heading, share),
     speed: lerp(before.speed, after.speed, share),
     actionSeconds: action.kind === "free" ? 0 : secondsAt(action.steps, lag),
   };
@@ -134,7 +134,7 @@ function enemyBetween(
     ...after,
     ...placeBetween(from, after, share),
     height: lerp(from.height, after.height, share),
-    heading: from.heading + turnBetween(from.heading, after.heading) * share,
+    heading: turnTowards(from.heading, after.heading, share),
     actionSeconds: secondsAt(after.action.steps, lag),
   };
 }

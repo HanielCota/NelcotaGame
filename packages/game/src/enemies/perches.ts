@@ -5,6 +5,7 @@ import {
   FAR_METERS,
   type GroundPoint,
   headingTo,
+  metersBetween,
   type Placement,
   pointAhead,
 } from "../geometry/shapes";
@@ -57,10 +58,7 @@ function isFree(home: GroundPoint, radius: number, others: readonly Landing[]): 
     terrainAt(home.x, home.z).water > DRY_METERS &&
     hasFloor(home) &&
     !isInsideSolid(home, Math.max(radius, BODY_RADIUS)) &&
-    others.every(
-      (other) =>
-        Math.hypot(other.home.x - home.x, other.home.z - home.z) > radius * 2 + LANDING_GAP,
-    )
+    others.every((other) => metersBetween(home, other.home) > radius * 2 + LANDING_GAP)
   );
 }
 
