@@ -39,6 +39,7 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
   1: {
     cashew: OWN_COLORS,
     greenNut: OWN_COLORS,
+    bombCashew: { saturation: 0.55, tint: "#b03040", light: 2.4 },
     stoneCashew: { saturation: 0.1, tint: "#c9d3e2", light: 2.6 },
     mudCashew: { saturation: 0.4, tint: "#a58a5e", light: 1.9 },
     goldCashew: { saturation: 0.4, tint: "#ffcf3d", light: 2.8 },
@@ -48,6 +49,7 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
   2: {
     cashew: { saturation: 0.5, tint: "#c4703f", light: 1.8 },
     greenNut: { saturation: 0.3, tint: "#e8b45c", light: 1.2 },
+    bombCashew: { saturation: 0.3, tint: "#93352b", light: 2.6 },
     stoneCashew: { saturation: 0.1, tint: "#d9705a", light: 2.4 },
     mudCashew: { saturation: 0.25, tint: "#ffc493", light: 2.4 },
     goldCashew: { saturation: 0.35, tint: "#c26a3a", light: 2 },
@@ -57,6 +59,7 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
   3: {
     cashew: { saturation: 0.2, tint: "#9db2ff", light: 3.6 },
     greenNut: { saturation: 0.2, tint: "#9fe6f2", light: 2.1 },
+    bombCashew: { saturation: 0.3, tint: "#7a4cc8", light: 2.8 },
     stoneCashew: { saturation: 0, tint: "#6fdcff", light: 3.2 },
     mudCashew: { saturation: 0, tint: "#b9b4d9", light: 2.4 },
     goldCashew: { saturation: 0, tint: "#eef4ff", light: 3.8 },

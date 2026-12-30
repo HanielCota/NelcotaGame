@@ -23,7 +23,9 @@ export interface ThrownNut {
 
 /** If a nut of this enemy is in the air now. */
 export function isThrowing({ kind, action }: ShownEnemy): boolean {
-  return action.kind === "attack" && ENEMIES[kind].leapMeters === 0;
+  const { leapMeters, explodes } = ENEMIES[kind];
+
+  return action.kind === "attack" && leapMeters === 0 && !explodes;
 }
 
 /** Prepares the shape and the paint once, for every nut that somebody throws. */

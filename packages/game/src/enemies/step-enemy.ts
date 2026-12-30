@@ -194,13 +194,12 @@ function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   };
 }
 
-/** The leap ends where a body fits. What is thrown flies over everything. */
+/** The leap ends where a body fits. What is thrown flies over everything, and a bomb goes nowhere. */
 function aimAt(enemy: Enemy, prey: GroundPoint): GroundPoint {
-  const { x, z } = prey;
+  const { explodes, leapMeters } = ENEMIES[enemy.kind];
+  const { x, z } = explodes ? enemy : prey;
 
-  return ENEMIES[enemy.kind].leapMeters > 0
-    ? moveEnemy(enemy, { x: x - enemy.x, z: z - enemy.z })
-    : { x, z };
+  return leapMeters > 0 ? moveEnemy(enemy, { x: x - enemy.x, z: z - enemy.z }) : { x, z };
 }
 
 function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
@@ -237,7 +236,9 @@ function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 
 function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
   const { x, z } = enemy;
-  const { target, steps, left } = action;
+  const { steps, left } = action;
+  // A light blow may still push who is about to blow up, and the mark goes along.
+  const target = ENEMIES[enemy.kind].explodes ? { x, z } : action.target;
   // Right over its target it has no side to turn to.
   const heading =
     metersBetween(enemy, target) < SHORTEST_AIM
@@ -249,7 +250,7 @@ function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
         );
 
   if (steps < stepsIn(warningSeconds(enemy))) {
-    return { ...enemy, heading };
+    return { ...enemy, heading, action: { ...action, target } };
   }
 
   return { ...enemy, heading, action: { kind: "attack", steps: 0, from: { x, z }, target, left } };
@@ -257,6 +258,10 @@ function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
 
 /** The attack is over: another one starts at once if there is somebody to take it, or it rests. */
 function finishAttack(enemy: Enemy, left: number, preys: readonly GroundPoint[]): Enemy {
+  if (ENEMIES[enemy.kind].explodes) {
+    return { ...enemy, health: 0, action: { kind: "dying", steps: 0 } };
+  }
+
   const prey = left > 0 ? findPrey(enemy, preys, ENEMIES[enemy.kind].range) : null;
 
   return start(

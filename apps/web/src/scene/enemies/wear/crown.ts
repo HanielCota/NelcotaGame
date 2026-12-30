@@ -1,10 +1,10 @@
 import { ConeGeometry, CylinderGeometry, DoubleSide, Group, Matrix4 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-import { createInstances } from "../drawing/instances";
-import { createOutlines } from "../drawing/paint/outline";
-import { createToonPaint } from "../drawing/paint/toon";
-import type { CrownFit } from "./enemy-looks";
+import { createInstances } from "../../drawing/instances";
+import { createOutlines } from "../../drawing/paint/outline";
+import { createToonPaint } from "../../drawing/paint/toon";
+import type { CrownFit } from "../enemy-looks";
 
 /** Measures of a crown, compared with its radius. */
 const BAND = 0.42;

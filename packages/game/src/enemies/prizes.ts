@@ -5,6 +5,7 @@ import type { EnemyKind } from "./enemy";
 const PRIZES: Readonly<Record<EnemyKind, number>> = {
   cashew: 2,
   greenNut: 3,
+  bombCashew: 4,
   mudCashew: 25,
   stoneCashew: 30,
   queenNut: 30,

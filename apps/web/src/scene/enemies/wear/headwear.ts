@@ -2,11 +2,12 @@ import { type Phase, PHASES } from "@nelcota/game";
 import { type BufferGeometry, ConeGeometry, Group, Matrix4, OctahedronGeometry } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-import { createInstances } from "../drawing/instances";
-import { createOutlines } from "../drawing/paint/outline";
-import { createToonPaint } from "../drawing/paint/toon";
+import { createInstances } from "../../drawing/instances";
+import { createOutlines } from "../../drawing/paint/outline";
+import { createToonPaint } from "../../drawing/paint/toon";
+import type { CrownFit } from "../enemy-looks";
 import { createCrown } from "./crown";
-import type { CrownFit } from "./enemy-looks";
+import { createFuse, type Fuse } from "./fuse";
 
 const CROWN_COLORS: Readonly<Record<Phase, string>> = { 1: "#ffc933", 2: "#ff7a2b", 3: "#dff3ff" };
 
@@ -81,26 +82,30 @@ function createSign({ radius, x, y }: CrownFit, phase: Phase): Group {
 export interface Headwear {
   readonly object: Group;
   readonly wear: (phase: Phase) => void;
+  /** Only who has a fuse shows it. */
+  readonly burn: Fuse["burn"];
 }
 
 interface HeadwearLook {
   fit: CrownFit;
   isCrowned: boolean;
+  hasFuse: boolean;
 }
 
 /** Prepares once the horns and the crystals of a model, which everybody of its kind wears. */
-export function createHeadwearMaker(fit: CrownFit): (isCrowned: boolean) => Headwear {
+export function createHeadwearMaker(fit: CrownFit): (look: Omit<HeadwearLook, "fit">) => Headwear {
   const signs = new Map(PHASES.map((phase) => [phase, createSign(fit, phase)]));
 
-  return (isCrowned) => createHeadwear({ fit, isCrowned }, signs);
+  return (look) => createHeadwear({ fit, ...look }, signs);
 }
 
 /** What tells the phase of an enemy, horns or crystals, and the crown of the bosses. */
 function createHeadwear(
-  { fit, isCrowned }: HeadwearLook,
+  { fit, isCrowned, hasFuse }: HeadwearLook,
   signs: ReadonlyMap<Phase, Group>,
 ): Headwear {
   const object = new Group();
+  const fuse = hasFuse ? createFuse(fit) : null;
   const sets = PHASES.map((phase) => {
     const set = new Group();
     const sign = signs.get(phase);
@@ -118,8 +123,15 @@ function createHeadwear(
     return { phase, set };
   });
 
+  if (fuse !== null) {
+    object.add(fuse.object);
+  }
+
   return {
     object,
+    burn(share, time) {
+      fuse?.burn(share, time);
+    },
     wear(now) {
       for (const { phase, set } of sets) {
         set.visible = phase === now;

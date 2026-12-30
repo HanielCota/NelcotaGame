@@ -7,6 +7,7 @@ const SKY = ["#ffffff", "#d8f3ff", "#8fd0f5"] as const;
 const ICE = ["#e6faff", "#a9e4ff", "#58b8f8"] as const;
 const SNOW = ["#ffffff", "#e6faff", "#cdf0ff"] as const;
 const STEEL = ["#ffffff", "#ffe9a8", "#ffc535", "#f08a1c"] as const;
+const FIRE = ["#fff2a8", "#ffb52e", "#ff5a1f"] as const;
 const JUICE = ["#ffc42e", "#f58a1f", "#ea4a2a"] as const;
 const GREEN_JUICE = ["#d6e04a", "#a9cc3a", "#74a72c"] as const;
 const CURE = ["#ffffff", "#ff9db0", "#f0445a"] as const;
@@ -114,6 +115,16 @@ export const BURSTS = {
     speed: 4.4,
     rise: 1,
     size: 0.17,
+    seconds: 0.7,
+  },
+  flames: { shape: "puff", tones: FIRE, count: 30, speed: 7, rise: 0.6, size: 0.3, seconds: 0.55 },
+  embers: {
+    shape: "spark",
+    tones: FIRE,
+    count: 26,
+    speed: 10,
+    rise: 0.9,
+    size: 0.06,
     seconds: 0.7,
   },
   guardSparks: {

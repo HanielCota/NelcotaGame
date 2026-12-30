@@ -13,6 +13,7 @@ test("every boss is worth more than any fruit, and the king more than any other 
   const kinds = [
     "cashew",
     "greenNut",
+    "bombCashew",
     "mudCashew",
     "stoneCashew",
     "queenNut",

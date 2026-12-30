@@ -51,6 +51,14 @@ const SQUASH_END = 0.16;
 const HOP_END = 0.46;
 
 const STRIDES_PER_SECOND = 10; // in radians of the walk
+
+/** A bomb runs with both fists up. */
+const HURRY = 1.7;
+
+/** It swells while its fuse burns, and is gone in an instant. */
+const SWOLLEN = 0.35;
+const BLOWN_SECONDS = 0.12;
+
 const STANDING: Stance = {
   lift: 0,
   size: 1,
@@ -140,22 +148,41 @@ function wake({ actionSeconds }: ShownEnemy): Stance {
 }
 
 function walk(enemy: ShownEnemy, time: number): Stance {
-  const beat = time * STRIDES_PER_SECOND + rhythmOf(enemy);
+  const { explodes } = ENEMIES[enemy.kind];
+  const beat = time * STRIDES_PER_SECOND * (explodes ? HURRY : 1) + rhythmOf(enemy);
 
   return {
     ...STANDING,
     lift: Math.abs(Math.sin(beat)) * 0.14,
     stretch: 1 + Math.sin(beat * 2) * 0.05,
-    tilt: 0.12,
+    tilt: explodes ? 0.3 : 0.12,
     sway: Math.sin(beat) * 0.07,
     steps: Math.sin(beat),
-    fists: 0.12,
+    fists: explodes ? 0.9 : 0.12,
+  };
+}
+
+/** Swells and shakes harder and harder. */
+function swell(enemy: ShownEnemy, time: number): Stance {
+  const share = MathUtils.clamp(enemy.actionSeconds / warningSeconds(enemy), 0, 1);
+
+  return {
+    ...STANDING,
+    size: 1 + share * SWOLLEN,
+    stretch: 1 + Math.sin(time * 34) * 0.05 * share,
+    sway: Math.sin(time * 62) * 0.09 * share,
+    fists: 1,
   };
 }
 
 /** Gathers strength: who leaps goes down, and who throws takes the arms back. */
 function warn(enemy: ShownEnemy, time: number): Stance {
-  const { leapMeters } = ENEMIES[enemy.kind];
+  const { leapMeters, explodes } = ENEMIES[enemy.kind];
+
+  if (explodes) {
+    return swell(enemy, time);
+  }
+
   const share = MathUtils.clamp(enemy.actionSeconds / warningSeconds(enemy), 0, 1);
   const isLeaping = leapMeters > 0;
 
@@ -170,8 +197,12 @@ function warn(enemy: ShownEnemy, time: number): Stance {
 }
 
 function attack({ kind, actionSeconds }: ShownEnemy): Stance {
-  const { flightSeconds, leapMeters } = ENEMIES[kind];
+  const { flightSeconds, leapMeters, explodes } = ENEMIES[kind];
   const share = MathUtils.clamp(actionSeconds / flightSeconds, 0, 1);
+
+  if (explodes) {
+    return { ...STANDING, size: 1 + SWOLLEN, fists: 1 };
+  }
 
   if (leapMeters > 0) {
     return {
@@ -205,7 +236,13 @@ function rest({ kind, actionSeconds }: ShownEnemy, time: number): Stance {
   };
 }
 
-function die({ actionSeconds }: ShownEnemy): Stance {
+function die({ kind, actionSeconds }: ShownEnemy): Stance {
+  if (ENEMIES[kind].explodes) {
+    const left = 1 - MathUtils.clamp(actionSeconds / BLOWN_SECONDS, 0, 1);
+
+    return { ...STANDING, size: (1 + SWOLLEN) * left, fists: 1 };
+  }
+
   const share = MathUtils.clamp(actionSeconds / ENEMY_LIFE.dying, 0, 1);
 
   return {

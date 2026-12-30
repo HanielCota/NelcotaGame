@@ -1,4 +1,4 @@
-import type { MatchEvent } from "@nelcota/game";
+import { ENEMIES, type MatchEvent } from "@nelcota/game";
 
 import { BURSTS } from "../effects/burst-kinds";
 import type { Burst, Splash } from "../effects/bursts";
@@ -25,9 +25,21 @@ const QUAKE: Splash[] = [
   { burst: BURSTS.manyLeaves, height: 0.3 },
 ];
 
+/** The whole body of a bomb goes away in fire. */
+const EXPLOSION: Splash[] = [
+  { burst: BURSTS.flames, height: 0.7 },
+  { burst: BURSTS.embers, height: 0.6 },
+  { burst: BURSTS.skyDust, height: 0.2 },
+  { burst: BURSTS.shell, height: 0.8 },
+];
+
 const BODY_HEIGHT = 0.8;
 
 function splashesOfBlast({ kind }: ShownEnemy): Splash[] {
+  if (ENEMIES[kind].explodes) {
+    return EXPLOSION;
+  }
+
   const model = modelOf(kind);
 
   // Many nuts of the queen fall at once, and so much dust would hide the next marks.

@@ -1,4 +1,4 @@
-import { type EnemyKind, floorHeightAt, type Phase } from "@nelcota/game";
+import { ENEMIES, type EnemyKind, floorHeightAt, type Phase, warningSeconds } from "@nelcota/game";
 import { Bone, Color, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -16,9 +16,9 @@ import {
   MODELS,
   sizeOf,
 } from "./enemy-looks";
-import { createHeadwearMaker, type Headwear } from "./headwear";
 import { createIceBlockMaker, type IceBlock } from "./ice-block";
 import { type ShownEnemy, type Stance, stanceOf } from "./stance";
+import { createHeadwearMaker, type Headwear } from "./wear/headwear";
 
 /** Bones that the models bring. The left one is on the side of positive x. */
 const ARMS = [
@@ -56,6 +56,10 @@ const ANGER_STRENGTH = 0.34;
 const ANGER_PULSE = 0.16;
 const ANGER_PULSES_PER_SECOND = 7; // in radians
 
+/** A lit bomb blinks faster and faster. */
+const FUSE_GLOW = 0.9;
+const FUSE_BLINKS = 34; // in radians, until the blast
+
 /** How much of the color of the ice each one takes: only cold, or inside it. */
 const CHILLED = 0.8;
 const FROZEN = 0.8;
@@ -66,6 +70,19 @@ const JELLY_PULL = 420;
 const JELLY_BRAKE = 13;
 const JELLY_PUSH = 5.5;
 const LONGEST_STEP = 1 / 120;
+
+/** From 0 to 1, how much of the fuse of a bomb is burnt. */
+function fuseOf(enemy: ShownEnemy): number {
+  const { action, actionSeconds, kind } = enemy;
+
+  if (!ENEMIES[kind].explodes) {
+    return 0;
+  }
+
+  return action.kind === "windup"
+    ? MathUtils.clamp(actionSeconds / warningSeconds(enemy), 0, 1)
+    : Number(action.kind === "attack");
+}
 
 export interface EnemyFigure {
   object: Group;
@@ -201,6 +218,7 @@ class Figure implements EnemyFigure {
     this.moveLimbs(stance);
     this.flash *= Math.exp(-FLASH_FADE_PER_SECOND * seconds);
     this.glow(enemy, time);
+    this.headwear.burn(fuseOf(enemy), time);
     this.chill(enemy, seconds);
     this.ice.show(enemy);
   }
@@ -219,9 +237,12 @@ class Figure implements EnemyFigure {
     this.tint.chill(this.cold);
   }
 
-  private glow({ isAngry, action }: ShownEnemy, time: number): void {
+  private glow(enemy: ShownEnemy, time: number): void {
+    const { isAngry, action } = enemy;
+    const fuse = fuseOf(enemy);
+    const blink = fuse * (0.5 + 0.5 * Math.sin(fuse ** 2 * FUSE_BLINKS)) * FUSE_GLOW;
     const pulse = ANGER_STRENGTH + Math.sin(time * ANGER_PULSES_PER_SECOND) * ANGER_PULSE;
-    const anger = isAngry && action.kind !== "dying" ? pulse : 0;
+    const anger = isAngry && action.kind !== "dying" ? pulse : blink;
     const flash = this.flash * FLASH_STRENGTH;
 
     for (const material of this.paints) {
@@ -300,7 +321,10 @@ export async function loadEnemyFigures(): Promise<(kind: EnemyKind) => EnemyFigu
 
     return new Figure(clone(scenes[model]), kind, {
       ice: createIceBlock(),
-      headwear: createHeadwear[model](isBoss(kind)),
+      headwear: createHeadwear[model]({
+        isCrowned: isBoss(kind),
+        hasFuse: ENEMIES[kind].explodes,
+      }),
     });
   };
 }
