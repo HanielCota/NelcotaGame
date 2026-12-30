@@ -16,7 +16,7 @@ export interface Move {
 /** Every weapon strikes in the same rhythm: two light blows and a strong one. */
 export const NEXT_IN_COMBO: Record<ComboStep, ComboStep> = { 0: 1, 1: 2, 2: 0 };
 
-/** Everybody rolls in the same way, whatever they hold. */
+/** Everybody rolls in the same way, whatever they hold. It is only a fast step: it protects from nothing. */
 export const ROLL: Move = {
   want: "dodge",
   isReady: ({ action, waits }) => waits.dodge === 0 && canCut(action),
@@ -25,6 +25,5 @@ export const ROLL: Move = {
     heading: walkHeading(command) ?? player.heading,
     action: { kind: "dodge", steps: 0 },
     waits: { ...player.waits, dodge: stepsIn(DODGE.wait) },
-    safeSteps: Math.max(player.safeSteps, stepsIn(DODGE.seconds)),
   }),
 };

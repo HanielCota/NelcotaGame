@@ -2,7 +2,7 @@ import { type Command, HEROES, type PlaceName, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { createReader } from "./read-message";
-import { exactly, id, listOf, point } from "./values";
+import { exactly, id, listOf, point, steps } from "./values";
 
 /** The letters and numbers of the code of a room. None of them looks like another one. */
 export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -85,9 +85,13 @@ const pageMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("start") }),
   /** After the victory: the match ends, and everybody finds the others in the room again. */
   v.strictObject({ kind: v.literal("again") }),
-  /** One command for each step that the page guessed, in order. */
+  /**
+   * One command for each step that the page guessed, in order, and the step of the match that it was
+   * drawing: the server judges the blows by what the person was seeing.
+   */
   v.strictObject({
     kind: v.literal("play"),
+    seen: steps,
     commands: v.pipe(listOf(command, MAX_COMMANDS), v.minLength(1)),
   }),
   v.strictObject({ kind: v.literal("travel"), place: placeName }),

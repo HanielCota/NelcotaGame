@@ -21,6 +21,7 @@ import {
 } from "@nelcota/protocol";
 
 import { type Link, Room, type Seat } from "./room";
+import { NOW } from "./test-fighter";
 
 interface FakePage extends Link {
   readonly messages: ServerMessage[];
@@ -151,7 +152,7 @@ describe("the heroes of a room", () => {
 
     play(room, ana, bia);
     room.receive(ana, { kind: "choose", hero: "swordswoman" });
-    room.receive(ana, { kind: "play", commands: [{ ...STANDING, wants: ["swing"] }] });
+    room.receive(ana, { kind: "play", seen: NOW, commands: [{ ...STANDING, wants: ["swing"] }] });
     advance(room, stepsIn(0.3));
 
     const { friends } = lastStateOf(biaPage);
@@ -171,7 +172,7 @@ describe("the heroes of a room", () => {
     play(room, ana);
 
     for (const want of WANTS) {
-      room.receive(ana, { kind: "play", commands: [{ ...STANDING, wants: [want] }] });
+      room.receive(ana, { kind: "play", seen: NOW, commands: [{ ...STANDING, wants: [want] }] });
       advance(room, 60);
     }
 
@@ -191,7 +192,7 @@ describe("a room", () => {
 
     play(room, ana, enter(room, biaPage));
     advance(room, 60, () => {
-      room.receive(ana, { kind: "play", commands: [EAST] });
+      room.receive(ana, { kind: "play", seen: NOW, commands: [EAST] });
     });
 
     const [friend] = lastStateOf(biaPage).friends;
@@ -208,7 +209,11 @@ describe("a room", () => {
     const ana = enter(room, anaPage);
 
     play(room, ana, enter(room, biaPage));
-    room.receive(ana, { kind: "play", commands: [{ ...STANDING, wants: ["whirlwind"] }] });
+    room.receive(ana, {
+      kind: "play",
+      seen: NOW,
+      commands: [{ ...STANDING, wants: ["whirlwind"] }],
+    });
     advance(room, 60);
 
     const starts = statesOf(biaPage)
@@ -345,7 +350,7 @@ describe("the start of the match", () => {
     const page = openPage();
     const ana = enter(room, page);
 
-    room.receive(ana, { kind: "play", commands: [EAST] });
+    room.receive(ana, { kind: "play", seen: NOW, commands: [EAST] });
     room.receive(ana, { kind: "travel", place: "lagoon" });
     play(room, ana);
     advance(room, STEPS_PER_STATE);
@@ -456,9 +461,9 @@ describe("what each one sees", () => {
     const dash: Command = { ...STANDING, target: { x: striker.x, z: striker.z }, wants: ["dash"] };
 
     play(room, ana, enter(room, biaPage));
-    room.receive(ana, { kind: "play", commands: [dash] });
+    room.receive(ana, { kind: "play", seen: NOW, commands: [dash] });
     advance(room, stepsIn(6), () => {
-      room.receive(ana, { kind: "play", commands: [guardAgainst(striker, anaPage)] });
+      room.receive(ana, { kind: "play", seen: NOW, commands: [guardAgainst(striker, anaPage)] });
     });
 
     expect(strikesSeenBy(anaPage)).toContain("finish");
@@ -487,7 +492,7 @@ describe("what each one sees", () => {
       };
 
       for (const seat of seats) {
-        room.receive(seat, { kind: "play", commands: [command] });
+        room.receive(seat, { kind: "play", seen: NOW, commands: [command] });
       }
     });
 

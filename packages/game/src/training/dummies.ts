@@ -56,6 +56,11 @@ export function stepsUntilStrike(dummy: Dummy, body: GroundPoint): number {
   return isComing && metersBetween(dummy, body) <= DUMMY_STRIKE.reach ? steps : Infinity;
 }
 
+/** If the arm of the dummy comes down in this step. */
+export function isStriking({ strikeSteps }: Dummy): boolean {
+  return strikeSteps === stepsIn(DUMMY_STRIKE.landsAt);
+}
+
 /** If the arm of the dummy hits somebody who stands there in this step. */
 export function isHitByDummy(dummy: Dummy, body: GroundPoint): boolean {
   return stepsUntilStrike(dummy, body) === 0;

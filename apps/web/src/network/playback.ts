@@ -37,6 +37,11 @@ export class Playback<State extends Recorded> {
     this.head = first.step;
   }
 
+  /** The step of the match that is drawn now. */
+  get step(): number {
+    return Math.max(Math.floor(this.head), 0);
+  }
+
   add(state: State): void {
     this.states.push(state);
 

@@ -21,8 +21,11 @@ export interface Match {
   travel: (id: string, place: PlaceName) => void;
   /** How many drinks somebody still has, when they also spend them somewhere else. */
   restock: (id: string, drinks: number) => void;
-  /** What somebody wants from now on. The walk holds until the next command. */
-  command: (id: string, command: Command) => void;
+  /**
+   * What somebody wants from now on. The walk holds until the next command. Who sees the match some
+   * steps in the past says how many, so a blow lands on them when they see it.
+   */
+  command: (id: string, command: Command, delay?: number) => void;
   /** Moves the whole match by 1/60 of a second, and tells what happened. */
   step: () => MatchEvent[];
   findPlayer: (id: string) => Player | undefined;
@@ -80,9 +83,9 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
     restock(id, drinks) {
       fight.restock(id, drinks);
     },
-    command(id, command) {
+    command(id, command, delay) {
       requirePlayer(id);
-      fight.wish(id, cleanCommand(command));
+      fight.wish(id, cleanCommand(command), delay);
     },
     step: () => fight.step(),
     findPlayer: (id) => fight.players.get(id),

@@ -1,9 +1,9 @@
-import { headingTo, metersBetween, pointAhead } from "../geometry/shapes";
-import type { Player } from "../players/player";
-import { stepsIn } from "../time";
-import { isPast } from "./action";
-import type { Foe } from "./foe";
-import { COMBO_SECONDS, COUNTER, FINISH, PARRY } from "./skills";
+import { headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
+import type { Player } from "../../players/player";
+import { stepsIn } from "../../time";
+import { isPast } from "../action";
+import type { Foe } from "../foe";
+import { COMBO_SECONDS, COUNTER, FINISH, PARRY } from "../skills";
 
 /** Nothing hurts until the body stands again after the answer. */
 const SAFE_SECONDS_AFTER = 0.2;

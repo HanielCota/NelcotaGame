@@ -9,6 +9,12 @@ const SILENT_STEPS = stepsIn(0.25);
 /** How long a page has to be late before its next commands are taken as new ones. */
 const PATIENCE_STEPS = stepsIn(0.5);
 
+/** What a page asked, and the step of the match that it was drawing. */
+interface SeenCommand {
+  readonly command: Command;
+  readonly seen: number;
+}
+
 /**
  * The commands of one person, one for each step. The network brings them unevenly: when one is late
  * the match does not wait, and guesses that it repeats the walk of the last one. When it arrives, its
@@ -19,7 +25,9 @@ export class Inbox {
   done = 0;
   /** How many commands were guessed and did not arrive yet. */
   early = 0;
-  private waiting: Command[] = [];
+  /** The step of the match that the page was drawing in the last command. Null before the first one. */
+  seen: number | null = null;
+  private waiting: SeenCommand[] = [];
   private held: Command = STANDING;
   private wants: Want[] = [];
   private silentSteps = SILENT_STEPS;
@@ -31,17 +39,17 @@ export class Inbox {
     return this.silentSteps > SILENT_STEPS;
   }
 
-  add(commands: readonly Command[]): void {
+  add(commands: readonly Command[], seen: number): void {
     this.silentSteps = 0;
 
     for (const command of commands) {
       if (this.early === 0) {
-        this.waiting.push(command);
+        this.waiting.push({ command, seen });
         continue;
       }
 
       this.early -= 1;
-      this.finish(command);
+      this.finish({ command, seen });
     }
 
     while (this.waiting.length > MAX_WAITING) {
@@ -65,19 +73,20 @@ export class Inbox {
   }
 
   private finishNext(): boolean {
-    const command = this.waiting.shift();
+    const next = this.waiting.shift();
 
-    if (command === undefined) {
+    if (next === undefined) {
       return false;
     }
 
-    this.finish(command);
+    this.finish(next);
 
     return true;
   }
 
-  private finish(command: Command): void {
+  private finish({ command, seen }: SeenCommand): void {
     this.held = command;
+    this.seen = seen;
     this.wants.push(...command.wants);
     this.done += 1;
   }

@@ -4,8 +4,8 @@ import { RANCH } from "../../map/places";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import { FULL_HEALTH, type Player } from "../player";
 
-/** After a blow, nothing hurts for a while. */
-export const SAFE_SECONDS_AFTER_BLOW = 0.8;
+/** After a blow, nothing hurts for a moment. Any longer, and a group of enemies would miss most of its blows. */
+export const SAFE_SECONDS_AFTER_BLOW = 0.35;
 
 /**
  * Without a blow for a while, people catch their breath. In the field only up to half, so the ranch

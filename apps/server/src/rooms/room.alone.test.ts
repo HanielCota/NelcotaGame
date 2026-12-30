@@ -9,7 +9,7 @@ import {
 } from "@nelcota/protocol";
 
 import { type Link, Room, type Seat } from "./room";
-import { fight } from "./test-fighter";
+import { fight, NOW } from "./test-fighter";
 
 const ANA = { player: "ana", place: "crossroads", hero: "swordswoman", nickname: "Ana" } as const;
 
@@ -57,7 +57,7 @@ function enter(room: Room, page: FakePage, player = "ana"): Seat {
 
 function play(room: Room, seat: Seat, steps: number, choose: () => Command = () => STANDING): void {
   for (let step = 0; step < steps; step += 1) {
-    room.receive(seat, { kind: "play", commands: [choose()] });
+    room.receive(seat, { kind: "play", seen: NOW, commands: [choose()] });
     room.advance();
   }
 }

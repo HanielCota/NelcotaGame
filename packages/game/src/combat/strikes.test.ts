@@ -7,7 +7,7 @@ import { stepPlayer } from "../players/step-player";
 import { stepsIn } from "../time";
 import { DUMMY_STRIKE } from "../training/dummies";
 import type { Foe } from "./foe";
-import { deflect } from "./parry";
+import { deflect } from "./received/parry";
 import { COUNTER, DASH, FINISH, PARRY, SWINGS } from "./skills";
 import { landStrike, type Strike } from "./strikes";
 

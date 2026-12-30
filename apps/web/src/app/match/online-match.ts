@@ -102,7 +102,7 @@ export class OnlineMatch implements PlayedMatch {
     this.waiting = Math.min(this.waiting, STEP_SECONDS); // the rest is not worth running later
 
     if (commands.length > 0) {
-      this.send({ kind: "play", commands });
+      this.send({ kind: "play", seen: this.playback.step, commands });
     }
   }
 }
