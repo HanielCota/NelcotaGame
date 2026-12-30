@@ -5,7 +5,7 @@ import {
   readContactsNews,
 } from "@nelcota/protocol";
 
-import { waitBefore } from "./wait-before";
+import { openSteadySocket, type SteadySocket } from "./steady-socket";
 
 const ANSWER_MS = 10_000;
 const LONGEST_WAIT_MS = 30_000; // the game works without it, so it may knock slowly
@@ -30,31 +30,28 @@ export interface ContactsLine {
 
 /** What the server tells about the friends of who is signed in, for as long as the page is open. */
 class ContactsConnection implements ContactsLine {
-  private readonly address: string;
   private readonly listener: ContactsListener;
-  private socket: WebSocket | null = null;
-  /** Takes away everything that listens to the socket of now. */
-  private hold = new AbortController();
-  private retry: Timer | undefined;
-  private attempt = 0;
+  private readonly socket: SteadySocket;
+  /** Takes away everything that listens to the socket. */
+  private readonly hold = new AbortController();
   /** The server answers in the order of the requests. */
   private asked: ((problem: AskProblem | null) => void)[] = [];
 
   constructor(address: string, listener: ContactsListener) {
-    this.address = address;
     this.listener = listener;
-    this.open();
+    this.socket = openSteadySocket(address, LONGEST_WAIT_MS);
+    this.listen();
   }
 
   async ask(request: ContactsRequest): Promise<AskProblem | null> {
-    if (this.socket?.readyState !== WebSocket.OPEN) {
+    if (this.socket.readyState !== WebSocket.OPEN) {
       return "unreachable";
     }
 
     const { promise, resolve } = Promise.withResolvers<AskProblem | null>();
     // Without an answer the connection is gone, even if nobody said so.
     const timer = setTimeout(() => {
-      this.lose();
+      this.socket.reconnect();
     }, ANSWER_MS);
 
     this.asked.push(resolve);
@@ -68,23 +65,22 @@ class ContactsConnection implements ContactsLine {
   }
 
   leave(): void {
-    clearTimeout(this.retry);
-    this.drop();
+    this.hold.abort();
+    this.socket.close();
+    this.forget();
   }
 
-  private open(): void {
-    const socket = new WebSocket(this.address);
+  private listen(): void {
     const { signal } = this.hold;
 
-    this.socket = socket;
-    socket.addEventListener(
+    this.socket.addEventListener(
       "message",
       ({ data: text }) => {
         this.hear(text);
       },
       { signal },
     );
-    socket.addEventListener(
+    this.socket.addEventListener(
       "close",
       () => {
         this.lose();
@@ -104,7 +100,6 @@ class ContactsConnection implements ContactsLine {
 
     switch (news.kind) {
       case "contacts":
-        this.attempt = 0;
         this.listener.onContacts(news.contacts);
         break;
       case "invited":
@@ -117,23 +112,12 @@ class ContactsConnection implements ContactsLine {
   }
 
   private lose(): void {
-    this.drop();
+    this.forget();
     this.listener.onTrouble();
-    this.retry = setTimeout(
-      () => {
-        this.open();
-      },
-      waitBefore(this.attempt, LONGEST_WAIT_MS),
-    );
-    this.attempt += 1;
   }
 
-  private drop(): void {
-    this.hold.abort();
-    this.hold = new AbortController();
-    this.socket?.close();
-    this.socket = null;
-
+  /** Nobody answers what was asked to a connection that is gone. */
+  private forget(): void {
     for (const resolve of this.asked.splice(0)) {
       resolve("unreachable");
     }

@@ -8,6 +8,7 @@
     "@nelcota/game": "workspace:*",
     "@nelcota/protocol": "workspace:*",
     "better-auth": "1.7.32",
+    "partysocket": "1.3.0",
     "three": "0.188.0",
     "valibot": "1.6.0"
   },
