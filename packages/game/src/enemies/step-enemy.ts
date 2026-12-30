@@ -79,6 +79,15 @@ const NO_BLASTS: readonly Blast[] = [];
 
 type ActionOf<Kind extends EnemyAction["kind"]> = Extract<EnemyAction, { kind: Kind }>;
 
+/** Everything but the attack, which is the only one that lands on somebody. */
+type QuietAction = Exclude<EnemyAction, { kind: "attack" }>;
+
+/** The moments in which it only waits for something to pass. */
+type WaitingAction = Exclude<
+  QuietAction,
+  { kind: "hanging" | "falling" | "waking" | "calm" | "chase" | "windup" }
+>;
+
 function start(enemy: Enemy, action: EnemyAction): Enemy {
   return { ...enemy, action };
 }
@@ -335,9 +344,7 @@ function regrow(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 }
 
 /** What it does by itself, without an attack that lands. */
-function live(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
-  const { action } = enemy;
-
+function live(enemy: Enemy, action: QuietAction, preys: readonly GroundPoint[]): Enemy {
   switch (action.kind) {
     case "hanging":
       return hang(enemy, preys);
@@ -352,14 +359,12 @@ function live(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
     case "windup":
       return warn(enemy, action);
     default:
-      return endure(enemy, preys);
+      return endure(enemy, action, preys);
   }
 }
 
-/** The moments in which it only waits for something to pass. */
-function endure(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
-  const { action } = enemy;
-
+/** Without a default, so a new action that nobody handles is a type error. */
+function endure(enemy: Enemy, action: WaitingAction, preys: readonly GroundPoint[]): Enemy {
   switch (action.kind) {
     case "rest":
       return pause(enemy, restSeconds(enemy));
@@ -375,8 +380,6 @@ function endure(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
       return die(enemy);
     case "gone":
       return regrow(enemy, preys);
-    default:
-      return enemy;
   }
 }
 
@@ -399,7 +402,7 @@ function act(enemy: Enemy, { preys }: Around): Outcome {
 
   return enemy.action.kind === "attack"
     ? attack(enemy, enemy.action, preys)
-    : { enemy: live(enemy, preys), blasts: NO_BLASTS };
+    : { enemy: live(enemy, enemy.action, preys), blasts: NO_BLASTS };
 }
 
 /** Slides from the last blow, and out of the bodies of the others. */

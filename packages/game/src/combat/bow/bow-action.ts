@@ -1,12 +1,8 @@
 import type { GroundPoint } from "../../geometry/shapes";
-import type { ComboStep } from "../skills";
+import type { Underway } from "../../time";
+import type { ComboStep, MoveTiming } from "../skills";
 import { RAIN_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
 import { FROST_LEAP, ICE_VOLLEY } from "./ice-skills";
-
-interface Underway {
-  /** Steps since it started. */
-  readonly steps: number;
-}
 
 /** What only a bow does. */
 export type BowAction =
@@ -28,47 +24,36 @@ export function isBowAction(action: { readonly kind: string }): action is BowAct
   return BOW_ACTIONS.has(action.kind);
 }
 
-/** The moments of one move, in seconds from its start. */
-interface BowTiming {
-  readonly seconds: number;
-  /** From here on, a skill or a roll may take its place. */
-  readonly cutAt: number;
-  /** From here on, walking ends it. */
-  readonly restsAt: number;
-  /** From here on, the next shot may start. */
-  readonly shootsAt: number;
-}
-
-export function bowTimingOf(action: BowAction): BowTiming {
+export function bowTimingOf(action: BowAction): MoveTiming {
   switch (action.kind) {
     case "shot": {
       const { seconds, restsAt } = SHOTS[action.combo];
 
-      return { seconds, cutAt: 0, restsAt, shootsAt: Infinity };
+      return { seconds, cutAt: 0, restsAt, swingsAt: Infinity };
     }
 
     case "arrowRain": {
       const { seconds, releasesAt, restsAt } = RAIN_SHOT;
 
-      return { seconds, cutAt: releasesAt, restsAt, shootsAt: restsAt };
+      return { seconds, cutAt: releasesAt, restsAt, swingsAt: restsAt };
     }
 
     case "frostLeap": {
       const { seconds, landsAt, restsAt } = FROST_LEAP;
 
-      return { seconds, cutAt: landsAt, restsAt, shootsAt: landsAt };
+      return { seconds, cutAt: landsAt, restsAt, swingsAt: landsAt };
     }
 
     case "sunShot": {
       const { seconds, releasesAt, restsAt } = SUN_SHOT;
 
-      return { seconds, cutAt: releasesAt, restsAt, shootsAt: restsAt };
+      return { seconds, cutAt: releasesAt, restsAt, swingsAt: restsAt };
     }
 
     case "iceVolley": {
       const { seconds, cutAt, restsAt } = ICE_VOLLEY;
 
-      return { seconds, cutAt, restsAt, shootsAt: restsAt };
+      return { seconds, cutAt, restsAt, swingsAt: restsAt };
     }
   }
 }

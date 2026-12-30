@@ -2,7 +2,7 @@ import type { Foe } from "../combat/foe";
 import { clamp } from "../geometry/blend";
 import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import type { Phase } from "../phase";
-import { STEP_SECONDS, stepsIn } from "../time";
+import { STEP_SECONDS, stepsIn, type Underway } from "../time";
 
 /** The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. */
 type FruitKind = "cashew" | "greenNut";
@@ -188,11 +188,6 @@ const CHILLED_REST = 1.5;
 /** From the target to each nut that falls around it: it leaves room to stand between them. */
 const NUTS_AROUND_METERS = 3.6;
 
-interface Underway {
-  /** Steps since it started. */
-  readonly steps: number;
-}
-
 /** What an enemy is doing. Only one thing at a time. */
 export type EnemyAction =
   /** Still a fruit on its branch. */
@@ -318,17 +313,26 @@ export function stepsUntilBlast(enemy: Enemy, body: GroundPoint): number {
   return isInside ? warning + stepsIn(flightSeconds) - action.steps : Infinity;
 }
 
-/** Out of the tree and not defeated, so a blade can reach it. */
+/** If a blade can reach an enemy that is doing this: out of the tree and not defeated. */
+const WITHIN_REACH: Record<EnemyAction["kind"], boolean> = {
+  hanging: false,
+  falling: false,
+  waking: true,
+  calm: true,
+  chase: true,
+  windup: true,
+  attack: true,
+  rest: true,
+  hurt: true,
+  roar: true,
+  lifted: true,
+  frozen: true,
+  dying: false,
+  gone: false,
+};
+
 export function isInReach({ action }: Pick<Enemy, "action">): boolean {
-  switch (action.kind) {
-    case "hanging":
-    case "falling":
-    case "dying":
-    case "gone":
-      return false;
-    default:
-      return true;
-  }
+  return WITHIN_REACH[action.kind];
 }
 
 /** A dummy does nothing by itself, and an enemy always does something. */

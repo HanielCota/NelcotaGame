@@ -5,3 +5,9 @@ export const STEP_SECONDS = 1 / STEPS_PER_SECOND;
 export function stepsIn(seconds: number): number {
   return Math.round(seconds * STEPS_PER_SECOND);
 }
+
+/** Something that is happening. */
+export interface Underway {
+  /** Steps since it started. */
+  readonly steps: number;
+}
