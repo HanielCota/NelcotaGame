@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 
-import { readPreferences } from "@nelcota/protocol";
+import { NO_LEVELS } from "@nelcota/game";
+import { readPreferences, type UpgradeOrder } from "@nelcota/protocol";
 
 import { connectToProfile } from "./profile";
 
@@ -10,18 +11,24 @@ afterEach(async () => {
   await server?.stop(true);
 });
 
+const ORDER: UpgradeOrder = { hero: "iceArcher", move: "dash", level: 1 };
+
 function answerWith(answer: (request: Request) => Response | Promise<Response>): string {
   server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: answer });
 
   return server.url.href;
 }
 
-test("reads the coins and the choices, and sends only what changed", async () => {
-  const profile = { coins: 12, preferences: readPreferences({ quality: "light" }) };
+test("reads the profile, and sends only what changed and what was ordered", async () => {
+  const profile = {
+    coins: 12,
+    preferences: readPreferences({ quality: "light" }),
+    levels: { swordswoman: NO_LEVELS, iceArcher: { ...NO_LEVELS, dash: 1 } },
+  };
   const heard: string[] = [];
   const line = connectToProfile(
     answerWith(async (request) => {
-      heard.push(`${request.method} ${await request.text()}`);
+      heard.push(`${request.method} ${new URL(request.url).pathname} ${await request.text()}`);
 
       return Response.json(profile);
     }),
@@ -29,7 +36,12 @@ test("reads the coins and the choices, and sends only what changed", async () =>
 
   expect(await line.read()).toEqual(profile);
   expect(await line.save({ hasShake: false })).toBe(true);
-  expect(heard).toEqual(["GET ", 'PATCH {"hasShake":false}']);
+  expect(await line.improve(ORDER)).toEqual(profile);
+  expect(heard).toEqual([
+    "GET /api/profile ",
+    'PATCH /api/profile {"hasShake":false}',
+    'POST /api/profile/upgrades {"hero":"iceArcher","move":"dash","level":1}',
+  ]);
 });
 
 test.each([
@@ -38,7 +50,11 @@ test.each([
 ])("a server that %s kept nothing and told nothing", async (_, answer) => {
   const line = connectToProfile(answerWith(answer));
 
-  expect([await line.read(), await line.save({ hasShake: false })]).toEqual([null, false]);
+  expect([
+    await line.read(),
+    await line.save({ hasShake: false }),
+    await line.improve(ORDER),
+  ]).toEqual([null, false, null]);
 });
 
 test("an answer that is not a profile is the same as none", async () => {
@@ -50,5 +66,9 @@ test("an answer that is not a profile is the same as none", async () => {
 test("without a server, nothing is told or kept", async () => {
   const line = connectToProfile("http://127.0.0.1:1/api/profile");
 
-  expect([await line.read(), await line.save({ hasShake: false })]).toEqual([null, false]);
+  expect([
+    await line.read(),
+    await line.save({ hasShake: false }),
+    await line.improve(ORDER),
+  ]).toEqual([null, false, null]);
 });

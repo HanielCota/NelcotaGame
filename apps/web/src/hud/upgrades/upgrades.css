@@ -1,0 +1,389 @@
+/* The forge: the moves of the hero at the left, and the next level of the chosen one under them. */
+
+#upgrades .mine {
+  position: absolute;
+  top: calc(40 * var(--u));
+  left: 50%;
+  width: auto;
+  height: calc(1240 * var(--u));
+}
+
+#upgrades .words {
+  position: absolute;
+  top: calc(52 * var(--u));
+  bottom: max(calc(40 * var(--u)), env(safe-area-inset-bottom));
+  left: max(var(--side), env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: calc(14 * var(--u));
+  width: calc(880 * var(--u));
+}
+
+#upgrades h2 {
+  margin: 0 0 calc(12 * var(--u)) calc(-4 * var(--u));
+  font-size: calc(132 * var(--u));
+  line-height: 0.86;
+}
+
+#upgrades fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#upgrades :is(legend, input) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#upgrade-moves {
+  background: var(--ink);
+}
+
+#upgrade-moves label {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.05fr) minmax(0, 1.3fr) max(76px, calc(130 * var(--u)));
+  gap: max(12px, calc(24 * var(--u)));
+  align-items: center;
+  height: max(48px, calc(100 * var(--u)));
+  padding: 0 max(12px, calc(28 * var(--u)));
+}
+
+#upgrade-moves img {
+  width: max(38px, calc(72 * var(--u)));
+  height: auto;
+}
+
+#upgrade-moves .name {
+  font: 700 max(1.25rem, calc(34 * var(--u))) / 1 var(--display);
+  text-transform: uppercase;
+}
+
+.flags {
+  display: flex;
+  gap: max(3px, calc(6 * var(--u)));
+}
+
+/* The V cut of the paper flags of a party. */
+.flags i {
+  flex: 1;
+  height: max(12px, calc(22 * var(--u)));
+  background: var(--ink-3);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 66%, 0 100%);
+}
+
+.flags [data-on] {
+  background: var(--bone);
+}
+
+#upgrade-moves .price {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  font: 700 max(1.25rem, calc(32 * var(--u))) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#upgrade-moves .price[data-coins], #improve-price)::before {
+  content: "";
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  background: url("../../../assets/icons/coin.svg") center / contain no-repeat;
+}
+
+#upgrade-moves label:has(:checked) {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+#upgrade-moves :checked ~ .flags i {
+  background: #cfc9b9;
+}
+
+#upgrade-moves :checked ~ .flags [data-on] {
+  background: var(--ink);
+}
+
+#upgrade-moves :checked ~ .flags [data-next] {
+  background: var(--sun-dark);
+}
+
+#upgrades label:has(:focus-visible) {
+  z-index: 1;
+  outline: 4px solid var(--sun);
+}
+
+#upgrades input:focus-visible {
+  outline: none !important; /* the whole line, or the whole face, shows it */
+}
+
+@media (hover: hover) {
+  #upgrade-moves label:not(:has(:checked)):hover {
+    background: var(--ink-2);
+  }
+}
+
+#upgrade-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px calc(24 * var(--u));
+  align-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: calc(20 * var(--u)) calc(28 * var(--u));
+  background: var(--ink);
+}
+
+#upgrade-offer dl {
+  display: flex;
+  gap: max(18px, calc(40 * var(--u)));
+  margin: 0;
+}
+
+#upgrade-offer dt {
+  color: var(--soft);
+  font-size: max(0.9375rem, calc(20 * var(--u)));
+}
+
+#upgrade-offer dd {
+  margin: 0;
+  font: 700 max(1.625rem, calc(56 * var(--u))) / 1.05 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#upgrade-offer dd .icon {
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 0.12em;
+  color: var(--soft);
+}
+
+#upgrade-offer dd strong {
+  color: var(--sun);
+  font-weight: inherit;
+}
+
+#improve {
+  gap: calc(28 * var(--u));
+  min-width: calc(330 * var(--u));
+  min-height: max(52px, calc(96 * var(--u)));
+  font-size: max(1.625rem, calc(48 * var(--u)));
+}
+
+#improve-price {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8em;
+}
+
+#upgrade-offer .said {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 6px;
+  font-size: max(1rem, calc(20 * var(--u)));
+}
+
+#upgrade-offer .said:not(:has(:not(:empty))) {
+  display: none;
+}
+
+#upgrade-hero {
+  position: absolute;
+  right: max(var(--side), env(safe-area-inset-right));
+  bottom: max(calc(40 * var(--u)), env(safe-area-inset-bottom));
+}
+
+#upgrade-hero > div {
+  display: flex;
+  gap: calc(12 * var(--u));
+}
+
+#upgrade-hero label {
+  position: relative;
+  width: max(56px, calc(100 * var(--u)));
+}
+
+#upgrade-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#upgrade-hero label:has(:checked) {
+  outline: 4px solid var(--sun);
+}
+
+#upgrade-hero label:has(:focus-visible) {
+  outline: 4px solid var(--bone);
+  outline-offset: 2px;
+}
+
+/* Upright: the hero looks over the list, and the next level is close to the thumb. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #upgrades .mine {
+    top: 8px;
+    left: 46%;
+    height: max(420px, 74vh);
+    translate: -34%;
+  }
+
+  #upgrades .words {
+    top: 16px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    grid-template-rows: auto auto;
+    gap: 0;
+    align-content: space-between;
+    width: auto;
+  }
+
+  #upgrades h2 {
+    margin: 0 var(--side);
+    font-size: 3rem;
+  }
+
+  #upgrades .bench {
+    display: grid;
+  }
+
+  #upgrade-moves label {
+    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) 72px;
+    gap: 10px;
+    height: clamp(46px, 8vh - 5px, 68px);
+    padding: 0 var(--side);
+  }
+
+  #upgrade-moves .name {
+    font-size: 1.25rem;
+    line-height: 0.95;
+  }
+
+  #upgrade-offer {
+    gap: 6px 14px;
+    padding: 12px var(--side) max(14px, env(safe-area-inset-bottom));
+    background: var(--ink-2);
+  }
+
+  #improve {
+    min-width: 0;
+    padding-inline: 14px;
+  }
+
+  #upgrade-hero {
+    top: 72px;
+    right: auto;
+    bottom: auto;
+    left: var(--side);
+  }
+
+  #upgrade-hero > div {
+    gap: 8px;
+  }
+
+  #upgrade-hero label {
+    width: 48px;
+  }
+}
+
+/* The list leaves little of the hero to see. */
+@media (max-width: 900px) and (min-height: 481px) and (max-height: 720px) {
+  #upgrades .words {
+    top: 10px;
+  }
+
+  #upgrades h2 {
+    font-size: 2.25rem;
+  }
+
+  #upgrade-hero {
+    top: 48px;
+  }
+
+  #upgrade-hero label {
+    width: 44px;
+  }
+}
+
+/* Too narrow for the numbers beside the button. */
+@media (max-width: 480px) and (min-height: 481px) {
+  #upgrade-offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #upgrade-offer dl {
+    justify-content: space-between;
+  }
+}
+
+/* Sideways: the list at the left, and the next level at the right, over the hero. */
+@media (max-height: 480px) {
+  #upgrades .mine {
+    top: 4px;
+    left: 58%;
+    height: 420px;
+  }
+
+  #upgrades .words {
+    position: static;
+    display: block;
+  }
+
+  #upgrades h2 {
+    position: absolute;
+    top: 14px;
+    right: max(var(--side), env(safe-area-inset-right));
+    margin: 0;
+    font-size: 2.25rem;
+  }
+
+  #upgrade-moves {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(52vw, 480px);
+    box-sizing: border-box;
+    padding: 6px 0 6px env(safe-area-inset-left);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  #upgrade-moves label {
+    gap: 10px;
+    height: calc((100vh - var(--bar) - 12px) / 5);
+    min-height: 48px;
+  }
+
+  #upgrade-offer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(100% - min(52vw, 480px));
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 14px;
+  }
+
+  #improve {
+    min-height: 48px;
+  }
+
+  #upgrade-hero {
+    top: 58px;
+    bottom: auto;
+  }
+
+  #upgrade-hero label {
+    width: 48px;
+  }
+}

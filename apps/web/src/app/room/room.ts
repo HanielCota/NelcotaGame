@@ -1,7 +1,6 @@
 import type { HeroKind } from "@nelcota/game";
 import { MAX_PLAYERS, type Profile, readRoomCode } from "@nelcota/protocol";
 
-import { showCoins } from "../../hud/coins/coin-counter";
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
 import { createHeroChoice } from "../../hud/lobby/hero-choice";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
@@ -11,6 +10,7 @@ import type { Account, Session } from "../../network/accounts";
 import type { Ending } from "../../network/connection";
 import type { ProfileLine } from "../../network/profile";
 import type { PlayedMatch } from "../match/shown-match";
+import { Belongings } from "../profile/belongings";
 import type { PreferenceDesk } from "../profile/preferences";
 import { openAccount } from "./account";
 import { openContacts } from "./contacts";
@@ -74,8 +74,10 @@ export class Room {
   private readonly screen: LobbyScreen;
   private readonly profiles: ProfileLine;
   private readonly preferences: PreferenceDesk;
+  private readonly belongings: Belongings;
   private readonly choice = createHeroChoice((hero) => {
     this.preferences.change({ hero });
+    this.belongings.showHero(hero);
     this.choose(hero);
   });
   private readonly lobby = findPart("lobby");
@@ -112,6 +114,7 @@ export class Room {
   constructor(profiles: ProfileLine, preferences: PreferenceDesk) {
     this.profiles = profiles;
     this.preferences = preferences;
+    this.belongings = new Belongings(profiles, this.choice.read());
     this.arrival = this.arrive();
     this.stage = this.gather();
     this.screen = createLobbyScreen(MAX_PLAYERS, {
@@ -225,7 +228,8 @@ export class Room {
 
     this.preferences.signIn(profile.preferences);
     this.choice.show(profile.preferences.hero);
-    showCoins(profile.coins);
+    this.belongings.showHero(this.choice.read());
+    this.belongings.show(profile);
     this.enterAddress(account.name);
   }
 
@@ -233,7 +237,7 @@ export class Room {
   private forgetProfile(): void {
     this.preferences.signOut();
     this.choice.show(null);
-    showCoins(null);
+    this.belongings.show(null);
   }
 
   /** Nobody plays yet. The invite stays in the address for when they can. */
@@ -326,7 +330,9 @@ export class Room {
       onWon: (results, you) => {
         this.victory.show(results, you, !isAlone);
       },
-      onCoins: showCoins,
+      onCoins: (coins) => {
+        this.belongings.showCoins(coins);
+      },
       onTrouble: (isPlaying) => {
         this.tellTrouble(isPlaying);
       },

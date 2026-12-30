@@ -78,6 +78,7 @@
           <button id="to-home" type="button">Início</button>
           <button id="to-play" type="button">Jogar</button>
           <button id="to-heroes" type="button">Heróis</button>
+          <button id="to-upgrades" type="button">Melhorias</button>
         </nav>
         <p id="lobby-coins" class="coins" hidden>
           <span class="for-readers">Suas moedas:</span>
@@ -360,6 +361,91 @@
           </label>
         </fieldset>
       </div>
+      <div id="upgrades" hidden>
+        <img
+          class="place"
+          src="../../assets/places/forge.webp"
+          width="1920"
+          height="1080"
+          alt=""
+          loading="lazy"
+        />
+        <img
+          class="mine"
+          data-hero-art
+          src="../../assets/heroes/swordswoman.webp"
+          width="1000"
+          height="1506"
+          alt=""
+          loading="lazy"
+        />
+        <fieldset id="upgrade-hero">
+          <legend>Melhorar os golpes de</legend>
+          <div>
+            <label>
+              <input id="upgrade-hero-swordswoman" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroine.webp"
+                width="192"
+                height="192"
+                alt="Espadachim"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-iceArcher" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/ice-archer.webp"
+                width="192"
+                height="192"
+                alt="Arqueira"
+              />
+            </label>
+          </div>
+        </fieldset>
+        <div class="words">
+          <h2 data-hero-role></h2>
+          <div class="bench">
+            <fieldset id="upgrade-moves"><legend>Golpe</legend></fieldset>
+            <section id="upgrade-offer" aria-label="Próximo nível">
+              <dl>
+                <div id="upgrade-damage">
+                  <dt id="upgrade-damage-name"></dt>
+                  <dd>
+                    <span id="upgrade-damage-now"></span
+                    ><span id="upgrade-damage-after"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#icon-forward" /></svg
+                      ><span class="for-readers"> passa para </span
+                      ><strong id="upgrade-damage-next"></strong
+                    ></span>
+                  </dd>
+                </div>
+                <div id="upgrade-wait">
+                  <dt>Espera</dt>
+                  <dd>
+                    <span id="upgrade-wait-now"></span
+                    ><span id="upgrade-wait-after"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#icon-forward" /></svg
+                      ><span class="for-readers"> passa para </span
+                      ><strong id="upgrade-wait-next"></strong
+                    ></span>
+                  </dd>
+                </div>
+              </dl>
+              <button id="improve" class="button main" type="button">
+                Melhorar
+                <span id="improve-price"></span>
+                <span class="for-readers">moedas</span>
+              </button>
+              <div class="said">
+                <p id="upgrade-news" role="status"></p>
+                <p id="upgrade-need"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
       <div id="lobby-actions">
         <div id="lobby-news">
           <p id="lobby-text" role="status"></p>
@@ -426,6 +512,9 @@
       </symbol>
       <symbol id="icon-back" viewBox="0 0 24 24">
         <path d="M20 12H4.5M11 5l-7 7 7 7" />
+      </symbol>
+      <symbol id="icon-forward" viewBox="0 0 24 24">
+        <path d="M4 12h15.5M13 5l7 7-7 7" />
       </symbol>
       <symbol id="icon-next" viewBox="0 0 24 24">
         <path d="m9 5 7 7-7 7" />

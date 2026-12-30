@@ -41,7 +41,7 @@ function meet(kind: EnemyKind, meters: number, more: Partial<Enemy> = {}, power 
   const enemy: Enemy = { ...fruit, height: 0, action: { kind: "chase", steps: 0 }, ...more };
   const fight = new Fight(1, new Horde([enemy]));
 
-  fight.place("ana", { ...placePlayer(HERE, "iceArcher"), power });
+  fight.place("ana", { ...placePlayer(HERE, { hero: "iceArcher" }), power });
 
   return fight;
 }
@@ -154,7 +154,7 @@ describe("the volley", () => {
   test("follows the pointer while the arrows leave", () => {
     const fight = new Fight(1, new Horde([]));
 
-    fight.place("ana", placePlayer(HERE, "iceArcher"));
+    fight.place("ana", placePlayer(HERE, { hero: "iceArcher" }));
     press(fight, "dash", 0.3, { target: pointAhead(HERE, 0, 6) });
 
     expect(archerOf(fight).heading).toBeCloseTo(0);
@@ -304,7 +304,7 @@ test.each<[AimedSkill, number]>([
   const fight = new Fight();
 
   fight.place("ana", {
-    ...placePlayer(pointAhead(STRAW, Math.PI, 6), "iceArcher"),
+    ...placePlayer(pointAhead(STRAW, Math.PI, 6), { hero: "iceArcher" }),
     power,
   });
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { Action } from "./combat/action";
+import { NO_LEVELS } from "./combat/upgrades";
 import { BOSSES } from "./enemies/bosses";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
@@ -70,7 +71,7 @@ describe("the results of a match", () => {
   test("come a little after the last king falls, and stay as they were", () => {
     const fight = new Fight(3, new Horde([]));
 
-    fight.enter("ana", "ranch", "swordswoman");
+    fight.enter("ana", "ranch", { hero: "swordswoman", levels: NO_LEVELS });
     fight.progress.defeatedBosses = BOSSES;
 
     run(fight, VICTORY_REST_SECONDS - 0.5);

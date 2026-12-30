@@ -1,5 +1,5 @@
 import { MAX_COINS } from "@nelcota/protocol";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 
 import type { AccountsDatabase } from "../accounts/database";
 import { user } from "../accounts/tables";
@@ -31,6 +31,25 @@ function payOne(database: Queries, player: string, coins: number): number | unde
     })
     .returning({ coins: wallet.coins })
     .get()?.coins;
+}
+
+/**
+ * Takes the price of something, for who gives it in the same transaction. False when there are not
+ * enough coins, and then none is taken.
+ */
+export function spend(
+  database: Pick<AccountsDatabase, "update">,
+  player: string,
+  price: number,
+): boolean {
+  const left = database
+    .update(wallet)
+    .set({ coins: sql`${wallet.coins} - ${price}` })
+    .where(and(eq(wallet.userId, player), gte(wallet.coins, price)))
+    .returning({ coins: wallet.coins })
+    .get();
+
+  return left !== undefined;
 }
 
 export function createWallets(database: AccountsDatabase): Wallets {

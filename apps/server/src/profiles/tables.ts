@@ -1,6 +1,7 @@
+import { type HeroKind, TOP_LEVEL, type UpgradedMove } from "@nelcota/game";
 import { MAX_COINS } from "@nelcota/protocol";
 import { sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import { user } from "../accounts/tables";
 
@@ -32,4 +33,21 @@ export const wallet = sqliteTable(
     coins: integer("coins").notNull(),
   },
   ({ coins }) => [check("wallet_coins", sql`${coins} between 0 and ${sql.raw(String(MAX_COINS))}`)],
+);
+
+/** The level of each move that somebody paid for. A move without a line was never better. */
+export const upgrade = sqliteTable(
+  "upgrade",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    hero: text("hero").$type<HeroKind>().notNull(),
+    move: text("move").$type<UpgradedMove>().notNull(),
+    level: integer("level").notNull(),
+  },
+  ({ userId, hero, move, level }) => [
+    primaryKey({ columns: [userId, hero, move] }),
+    check("upgrade_level", sql`${level} between 1 and ${sql.raw(String(TOP_LEVEL))}`),
+  ],
 );
