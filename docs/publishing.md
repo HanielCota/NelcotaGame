@@ -1,0 +1,21 @@
+# Publishing
+
+The `Dockerfile` puts the page and the game server in one container, on port 4181. It needs two variables and a volume. In Dokploy:
+
+1. Create an application from this repository, with the branch `main` and the build path `/`.
+2. In the build, choose `Dockerfile`, with the file `Dockerfile` and the context `.`.
+3. Add a domain with the container port `4181`, HTTPS and the certificate of Let's Encrypt. Its DNS needs an A record with the address of the server.
+4. In the environment, set `BETTER_AUTH_URL` to that address, such as `https://jogo.example.com`, and `BETTER_AUTH_SECRET` to the answer of `openssl rand -base64 32`. Without them the server does not start, and says which one is missing. Changing the secret signs everybody out.
+5. Add a volume mounted in `/data`. Without it, each new version deletes every account.
+
+Make a backup of the volume: the accounts are nowhere else. The limit of attempts to sign in counts the address that the proxy writes in `X-Forwarded-For`, so do not open the port of the container to the internet.
+
+HTTPS is not optional: without it the browser neither uses WebGPU nor copies the invite.
+
+An app that shows shared links, such as WhatsApp or Discord, finds the name, a text and an image of the game in the page, and an invite to a room has its own words. The texts are in `apps/web/src/app/index.html` and the image in `apps/web/assets/preview/`, so take it again when the name, the heroine or the mini bosses change. The server completes the addresses with the domain that was asked for, so the proxy must send `Host` and `X-Forwarded-Proto`, as the one of Dokploy does. These apps keep what they saw for days: to test a change, use another address, such as `/?v=2`.
+
+Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress.
+
+To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 --env-file .env nelcota-game`, and open http://localhost:4181.
+
+Without Docker, `bun run build` and then `bun run start` run the same thing at that address, with the variables of `.env`.
