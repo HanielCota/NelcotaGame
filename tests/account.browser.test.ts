@@ -30,9 +30,9 @@ afterAll(async () => {
 const NAME = textOf("account-button-name");
 const TEXT = textOf("lobby-text");
 const PLAY = textOf("play");
-const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden]) .title")].map((name) => name.textContent).join()`;
+const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden]) .name")].map((name) => name.textContent).join()`;
 const IS_OPEN = `document.getElementById("account").open`;
-const IS_ASKED = `!document.getElementById("to-account").hidden && document.getElementById("spots").hidden && document.getElementById("account-button").hidden`;
+const IS_ASKED = `!document.getElementById("to-account").hidden && document.getElementById("tabs").hidden && document.getElementById("account-button").hidden`;
 const EYE = `[
   document.getElementById("sign-in-password").type,
   document.querySelector("#sign-in-form .reveal").ariaPressed,
@@ -106,7 +106,7 @@ test(
   async () => {
     await using view = await openLobby(pages.url.href, await cookieOf(game, "Lia"));
 
-    expect(await view.evaluate(PLATES)).toBe("Lia");
+    expect(await view.evaluate(NAME)).toBe("Lia");
     expect(await view.evaluate(PLAY)).toBe("Jogar");
 
     await view.navigate(pages.url.href);
@@ -225,11 +225,11 @@ test(
     await waitUntil(view, `${PLAY} === "Tentar de novo"`);
 
     expect(await view.evaluate(TEXT)).toStartWith("O servidor do jogo não respondeu");
-    expect(await view.evaluate(`document.getElementById("spots").hidden`)).toBe(true);
+    expect(await view.evaluate(`document.getElementById("tabs").hidden`)).toBe(true);
 
     await view.evaluate(`sessionStorage.removeItem("isServerDown")`);
     await view.evaluate(click("play"));
-    await waitUntil(view, `${PLAY} === "Jogar" && ${PLATES} === "Lara"`);
+    await waitUntil(view, `${PLAY} === "Jogar" && ${NAME} === "Lara"`);
   },
   TEST_MS,
 );
@@ -245,8 +245,8 @@ test(
 
     phone.cookie = cookie;
     await phone.ask("/sign-out", {});
-    await view.evaluate(`document.querySelector("#spots .invite:not([hidden])").click()`);
-    await view.evaluate(click("contacts-copy"));
+    await view.evaluate(click("play"));
+    await view.evaluate(click("play-together"));
     await waitUntil(view, IS_ASKED);
 
     expect(await view.evaluate(PLAY)).toBe("Criar conta");

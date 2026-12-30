@@ -1,10 +1,10 @@
-/* The moves. Each button is a round picture with its key, and its name for who asks. */
+/* The moves. Each button is a picture with its key in the corner, and its name for who asks. */
 
 #moves {
   --face: 64px;
 
   position: absolute;
-  inset: auto 0 calc(var(--from-bottom) + 10px);
+  inset: auto 0 var(--from-bottom);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,8 +20,8 @@
   height: var(--face);
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: none;
+  color: var(--bone);
   font-size: 0.9375rem;
   touch-action: none;
 }
@@ -42,8 +42,7 @@
   content: "";
   position: absolute;
   inset: 4px;
-  border-radius: 50%;
-  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(51 32 26 / 78%) 0);
+  background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(21 23 28 / 82%) 0);
 }
 
 /* The strongest one is filled by blows, and not by time: its frame is what fills up. */
@@ -52,9 +51,12 @@
 }
 
 #sky-sword .face::after {
-  inset: 3px;
-  background: conic-gradient(var(--gold) calc(var(--share) * 1turn), var(--wood) 0);
-  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  inset: 2px;
+  padding: 5px;
+  background: conic-gradient(var(--sun) calc(var(--share) * 1turn), var(--ink-3) 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 #sky-sword[data-ready="false"] img {
@@ -68,28 +70,27 @@
 .missing {
   position: absolute;
   z-index: 1;
-  font-size: 1.375rem;
-  line-height: 1;
+  font: 800 2rem/1 var(--display);
 }
 
 :is(#moves, #open-map) kbd {
   position: absolute;
   z-index: 1;
-  min-width: 28px;
-  height: 22px;
+  min-width: 24px;
+  height: 24px;
   border: 0;
-  border-radius: 999px;
-  box-shadow: var(--lift);
+  background: var(--ink);
 }
 
 #moves kbd {
-  bottom: -10px;
-  left: 50%;
-  translate: -50%;
+  bottom: 0;
+  left: 0;
 }
 
-#moves .mouse {
-  height: 24px;
+#sky-sword kbd {
+  min-width: 34px;
+  height: 36px;
+  font-size: 1.625rem;
 }
 
 .mouse svg {
@@ -97,12 +98,12 @@
   height: 20px;
   overflow: visible;
   fill: none;
-  stroke: var(--ink);
+  stroke: currentColor;
   stroke-width: 2.5;
 }
 
 .mouse .side {
-  fill: var(--red-light);
+  fill: var(--guava);
 }
 
 /* A finger has no key to press. */
@@ -119,10 +120,7 @@
   left: 50%;
   z-index: 2;
   padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--light);
-  box-shadow: var(--lift);
-  color: var(--ink);
+  background: var(--ink);
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -142,7 +140,7 @@
   }
 
   .skill:hover .ring {
-    background: var(--paper-shade);
+    background: var(--bone);
   }
 }
 
@@ -160,17 +158,29 @@
   #moves {
     gap: 6px;
   }
+
+  #moves kbd {
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 4px;
+    font-size: 0.875rem;
+  }
+
+  #moves .mouse svg {
+    width: 12px;
+    height: 16px;
+  }
 }
 
 /* In the right corner: the strongest one against the edge, the mouse over the keys beside it. */
 @media (width > 760px) {
   #moves {
-    inset: auto var(--from-right) calc(var(--from-bottom) + 10px) auto;
+    inset: auto var(--from-right) var(--from-bottom) auto;
     display: grid;
     grid-template-areas:
       ". swing whirlwind sky-sword"
       "dash parry dodge sky-sword";
-    gap: 16px 12px;
+    gap: 8px;
   }
 
   #whirlwind {
@@ -194,7 +204,7 @@
   }
 
   #sky-sword {
-    --face: 120px;
+    --face: 136px;
 
     grid-area: sky-sword;
     align-self: end;
@@ -253,6 +263,18 @@
 
     right: 0;
     bottom: 0;
+  }
+
+  /* Round under a thumb, which has no corner to rest on. */
+  .face,
+  .face img,
+  .face::after {
+    border-radius: 50%;
+  }
+
+  #sky-sword .face::after {
+    padding: 0;
+    mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
   }
 
   .skill .name {

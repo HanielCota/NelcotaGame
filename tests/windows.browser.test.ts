@@ -146,9 +146,9 @@ function checkFocus(name: WindowName): string {
 
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
-    const paper = brightness(getComputedStyle(box).getPropertyValue("--paper"));
-    // The place of now is dark, so its ring is a light one, inside of it.
-    const around = part.matches("#places [aria-current]") ? brightness(getComputedStyle(part).backgroundColor) : paper;
+    const ink = brightness(getComputedStyle(box).getPropertyValue("--ink"));
+    // The place of now is light, so its ring is a dark one, inside of it.
+    const around = part.matches("#places [aria-current]") ? brightness(getComputedStyle(part).backgroundColor) : ink;
     const [light, dark] = [brightness(outlineColor), around].toSorted((one, other) => other - one);
     const name = part.id || part.ariaLabel || part.dataset.page || part.textContent.trim();
 
@@ -215,7 +215,7 @@ test.each(SIZES)(
     expect(await visit(view, "contacts")).toEqual(perfect("contacts"));
 
     await view.evaluate("holdScene(false)");
-    await view.evaluate(`document.getElementById("play").click()`);
+    await view.evaluate(`document.getElementById("play-alone").click()`);
     await waitUntil(view, `document.getElementById("here").textContent !== ""`);
     await view.evaluate("holdScene(true)");
 

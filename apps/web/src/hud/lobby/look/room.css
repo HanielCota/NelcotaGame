@@ -1,0 +1,231 @@
+/* The room: a paper flag for each place, with the hero of who took it in front. */
+
+#spots {
+  position: absolute;
+  top: calc(100 * var(--u));
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(4, calc(348 * var(--u)));
+  gap: calc(20 * var(--u));
+  justify-content: center;
+  height: calc(690 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#spots li {
+  position: relative;
+  min-width: 0;
+}
+
+/* The cloth, with the light of the afternoon on one half and the V cut under it. */
+#spots li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    122deg,
+    color-mix(in srgb, var(--hero), #000 24%) 46%,
+    var(--hero) 46.2%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+}
+
+#spots li[data-free]::before {
+  background: rgb(21 23 28 / 84%);
+}
+
+/* The head comes out of the flag, over its upper edge. */
+#spots .picture {
+  position: absolute;
+  inset: calc(-58 * var(--u)) 0 23.7%;
+  overflow: hidden;
+}
+
+#spots .picture img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  height: 175%;
+  translate: -54%;
+}
+
+#spots [data-wears="iceArcher"] img {
+  top: -14%;
+  translate: -50%;
+}
+
+#spots .plate {
+  position: absolute;
+  inset: auto 0 14.5%;
+  display: grid;
+  align-content: center;
+  min-height: calc(98 * var(--u));
+  box-sizing: border-box;
+  padding: 6px calc(22 * var(--u));
+  background: var(--ink);
+  line-height: 1.2;
+}
+
+#spots .name {
+  overflow: hidden;
+  padding-right: calc(46 * var(--u));
+  font: 800 max(1.375rem, calc(42 * var(--u))) / 1 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#spots .state {
+  color: var(--soft);
+  font-size: max(0.9375rem, calc(18 * var(--u)));
+}
+
+/* Who is not waited for anymore. The words say it too. */
+#spots [data-set="true"] .plate::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(24 * var(--u));
+  width: max(20px, calc(36 * var(--u)));
+  aspect-ratio: 1;
+  background: var(--sun);
+  mask: url("../../../../assets/icons/check.svg") center / contain no-repeat;
+  translate: 0 -50%;
+}
+
+/* The pencil tells that the name can change. The whole plate is the button. */
+#spots .rename {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#spots .rename::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--ink) url("../../../../assets/icons/pencil.svg") center / 15px no-repeat;
+}
+
+@media (hover: hover) {
+  #spots .plate:has(.rename:hover) {
+    background: var(--ink-3);
+  }
+
+  #spots .invite:hover {
+    background: rgb(255 255 255 / 8%);
+  }
+}
+
+#spots .invite {
+  position: absolute;
+  inset: 0 0 14.5%;
+  display: grid;
+  gap: calc(22 * var(--u));
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  font: 800 max(1.375rem, calc(42 * var(--u))) / 1 var(--display);
+  text-transform: uppercase;
+}
+
+/* A plus of two bars. */
+#spots .sign {
+  width: max(28px, calc(64 * var(--u)));
+  aspect-ratio: 1;
+  background:
+    linear-gradient(var(--sun) 0 0) center / 100% 20% no-repeat,
+    linear-gradient(var(--sun) 0 0) center / 20% 100% no-repeat;
+}
+
+/* Two and two, between the bar and the buttons. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #spots {
+    top: 30px;
+    right: var(--side);
+    bottom: 212px;
+    left: var(--side);
+    grid-template: 1fr 1fr / minmax(0, 280px) minmax(0, 280px);
+    gap: 26px 10px;
+    height: auto;
+  }
+
+  #spots .picture {
+    inset: -18px 0 24%;
+  }
+
+  #spots .picture img {
+    height: 260%;
+  }
+
+  #spots .plate {
+    min-height: 48px;
+    padding: 4px 10px;
+  }
+
+  #spots .name {
+    padding-right: 24px;
+  }
+
+  #spots [data-set="true"] .plate::after {
+    right: 8px;
+  }
+
+  #spots .invite {
+    gap: 10px;
+  }
+}
+
+/* Sideways. */
+@media (max-height: 480px) {
+  #spots {
+    top: 20px;
+    bottom: 116px;
+    grid-template-columns: repeat(4, minmax(0, 170px));
+    gap: 10px;
+    height: auto;
+    padding: 0 14px;
+  }
+
+  #spots .picture {
+    inset: -14px 0 24%;
+  }
+
+  #spots .picture img {
+    height: 300%;
+  }
+
+  #spots .plate {
+    min-height: 44px;
+    padding: 2px 10px;
+  }
+
+  #spots .name {
+    padding-right: 22px;
+    font-size: 1.25rem;
+  }
+
+  #spots .state {
+    font-size: 0.875rem;
+  }
+
+  #spots [data-set="true"] .plate::after {
+    right: 8px;
+  }
+
+  #spots .invite {
+    gap: 8px;
+  }
+}

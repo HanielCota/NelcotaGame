@@ -30,10 +30,10 @@ import { createFightTexts } from "./fight-texts";
 import { findTarget } from "./find-target";
 import { createHud } from "./hud";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
+import { createStillMatch } from "./match/still-match";
 import { followPlaceLinks } from "./place-links";
 import { forgetOldChoices } from "./profile/forget-old-choices";
 import { type Keeping, PreferenceDesk } from "./profile/preferences";
-import { createGatheringView } from "./room/gathering-view";
 import { Room, type Stage } from "./room/room";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
@@ -117,7 +117,7 @@ interface PlayParts {
 function createPlay(
   { box, camera, controls, menu, lessons }: PlayParts,
   buttons: ControlParts["buttons"],
-  drawMatch: (match: ShownMatch, seconds: number, aim: FightAim) => void,
+  drawMatch: DrawMatch,
 ): ShowMatch {
   const hud = createHud(ME, camera, buttons, lessons);
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
@@ -226,6 +226,30 @@ function createInputs(
   return { menu, controls };
 }
 
+type DrawMatch = (shown: ShownMatch, seconds: number, aim: FightAim) => void;
+
+/**
+ * Takes away what is left of the last match, once, and puts the camera where the next one begins.
+ * The screens before a match cover all of it.
+ */
+function createClearing(camera: GameCamera, drawMatch: DrawMatch): (isPlaying: boolean) => void {
+  let isClear = false;
+
+  return (isPlaying) => {
+    if (isPlaying || isClear) {
+      isClear = !isPlaying;
+
+      return;
+    }
+
+    const still = createStillMatch();
+
+    isClear = true;
+    camera.jumpTo(still.player);
+    drawMatch(still, 0, NO_AIM);
+  };
+}
+
 /** Everything that comes from files, at the same time. */
 async function loadScene(): Promise<{
   meadow: Awaited<ReturnType<typeof createMeadow>>;
@@ -282,16 +306,19 @@ async function start(): Promise<void> {
     }
 
     const lessons = createLessons(preferences);
+    const clear = createClearing(camera, drawMatch);
     const play = createPlay({ box, camera, controls, menu, lessons }, buttons, drawMatch);
-    const gather = createGatheringView(camera, room.placeSpots);
 
     await openGameView(box, {
       objects: [meadow, fight.object, wake.object],
       camera,
+      isCovered: () => room.stage.kind === "gathering",
       readQuality: () => menu.readSettings().quality,
       readPhase: () => phase,
       onFrame(seconds) {
         const { stage } = room;
+
+        clear(stage.kind === "playing");
 
         if (stage.kind === "playing") {
           play(stage.match, seconds);
@@ -300,7 +327,7 @@ async function start(): Promise<void> {
         }
 
         controls.takeWants(); // what was pressed before the match does not count in it
-        drawMatch(gather(stage.seats, stage.you), seconds, NO_AIM);
+        dress(stage.hero);
       },
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));

@@ -1,5 +1,7 @@
 import type { HeroKind } from "@nelcota/game";
 
+import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
+import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
 import iceArcherIcon from "../../../assets/icons/ice-archer.svg";
 import frostLeap from "../../../assets/icons/ice-archer/frost-leap.webp";
 import iceRain from "../../../assets/icons/ice-archer/ice-rain.webp";
@@ -20,6 +22,7 @@ export type HeroMove = "swing" | "whirlwind" | "dash" | "parry" | "skySword";
 
 interface MoveLook {
   readonly name: string;
+  readonly about: string;
   readonly icon: string;
 }
 
@@ -28,6 +31,12 @@ interface HeroLook {
   /** The picture of the class. */
   readonly icon: string;
   readonly portrait: string;
+  /** The whole body, without a background. */
+  readonly art: string;
+  /** Behind the hero, dark enough for light words. */
+  readonly color: string;
+  /** How it is to play with this one. */
+  readonly about: string;
   readonly moves: Readonly<Record<HeroMove, MoveLook>>;
 }
 
@@ -36,24 +45,67 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     role: "Espadachim",
     icon: swordswomanIcon,
     portrait: swordswomanPortrait,
+    art: swordswomanArt,
+    color: "#c5406b",
+    about:
+      "Luta de perto, com duas espadas. Atravessa a fila, gira no meio dela e devolve o golpe de quem chega.",
     moves: {
-      swing: { name: "Atacar", icon: swing },
-      whirlwind: { name: "Furacão", icon: whirlwind },
-      dash: { name: "Investida", icon: dash },
-      parry: { name: "Defesa", icon: parry },
-      skySword: { name: "Espada do Céu", icon: skySword },
+      swing: { name: "Atacar", about: "Três cortes seguidos. Segure para não parar.", icon: swing },
+      whirlwind: {
+        name: "Furacão",
+        about: "Gira com as duas espadas e corta quem está em volta.",
+        icon: whirlwind,
+      },
+      dash: {
+        name: "Investida",
+        about: "Avança em linha reta e corta tudo no caminho.",
+        icon: dash,
+      },
+      parry: {
+        name: "Defesa",
+        about: "Na hora certa, para o golpe do inimigo e responde com outro.",
+        icon: parry,
+      },
+      skySword: {
+        name: "Espada do Céu",
+        about: "Uma espada enorme cai do céu. Cada golpe que acerta enche o botão.",
+        icon: skySword,
+      },
     },
   },
   iceArcher: {
     role: "Arqueira",
     icon: iceArcherIcon,
     portrait: iceArcherPortrait,
+    art: iceArcherArt,
+    color: "#5b46ab",
+    about: "Luta de longe. O gelo dela deixa os inimigos lentos e prende todo mundo no lugar.",
     moves: {
-      swing: { name: "Atirar", icon: iceShot },
-      whirlwind: { name: "Nevasca", icon: iceRain },
-      dash: { name: "Rajada", icon: volley },
-      parry: { name: "Salto Glacial", icon: frostLeap },
-      skySword: { name: "Flecha Polar", icon: winterArrow },
+      swing: {
+        name: "Atirar",
+        about: "Três flechas de gelo, que deixam lento quem elas acertam.",
+        icon: iceShot,
+      },
+      whirlwind: {
+        name: "Nevasca",
+        about: "As flechas caem juntas e congelam todos naquele lugar.",
+        icon: iceRain,
+      },
+      dash: {
+        name: "Rajada",
+        about: "Vinte flechas em um segundo, que seguem a mira.",
+        icon: volley,
+      },
+      parry: {
+        name: "Salto Glacial",
+        about: "Salta para trás e deixa gelo, que congela quem está perto.",
+        icon: frostLeap,
+      },
+      skySword: {
+        name: "Flecha Polar",
+        about: "Uma flecha larga, que dói mais em quem está congelado.",
+        icon: winterArrow,
+      },
     },
   },
 };

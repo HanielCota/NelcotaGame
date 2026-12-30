@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
 
-import { describeAsking, describeContact, type ShownContact, sortContacts } from "./contact-text";
+import {
+  countPresent,
+  describeAsking,
+  describeContact,
+  type ShownContact,
+  sortContacts,
+} from "./contact-text";
 
 function createContact(name: string, changes: Partial<ShownContact> = {}): ShownContact {
   const username = name.toLowerCase();
@@ -43,4 +49,17 @@ test.each([
   [2, "2 pedidos de amizade"],
 ])("%d people who ask are told as %j", (count, text) => {
   expect(describeAsking(count)).toBe(text);
+});
+
+test("only who has the game open now counts as present", () => {
+  expect(countPresent([])).toBe(0);
+  expect(
+    countPresent([
+      createContact("Ana", { state: "asking" }),
+      createContact("Bia", { state: "online" }),
+      createContact("Caio", { state: "gathering" }),
+      createContact("Davi", { state: "playing" }),
+      createContact("Edu", { state: "offline" }),
+    ]),
+  ).toBe(3);
 });

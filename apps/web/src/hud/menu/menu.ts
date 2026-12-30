@@ -13,8 +13,8 @@ interface Words {
 }
 
 const WORDS: Readonly<Record<Situation, Words>> = {
-  gathering: { title: "Menu", close: "Voltar para a sala", leave: "" },
-  alone: { title: "Pausa", close: "Continuar", leave: "Voltar para a sala" },
+  gathering: { title: "Menu", close: "Fechar o menu", leave: "" },
+  alone: { title: "Pausa", close: "Continuar", leave: "Sair da partida" },
   together: { title: "Menu", close: "Continuar", leave: "Sair da partida" },
 };
 

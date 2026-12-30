@@ -1,4 +1,4 @@
-/* What can be pressed and written in, in every window. The main one is red, and there is one of it. */
+/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. */
 
 .button {
   display: inline-flex;
@@ -8,80 +8,78 @@
   min-height: 48px;
   box-sizing: border-box;
   margin: 0;
-  padding: 0 20px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-piece);
-  background: var(--light);
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink);
-  font: 600 1.0625rem/1.15 var(--font);
+  padding: 0 20px 2px;
+  border: 0;
+  background: var(--ink-3);
+  color: var(--bone);
+  font: 700 1.375rem/1 var(--display);
+  text-transform: uppercase;
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .button:active {
-  box-shadow: none;
-  translate: 0 3px;
+  background: var(--ink-2);
 }
 
+/* The dark line under it is its thickness, which goes away when it is pressed. */
 .button.main {
-  background: var(--red);
-  box-shadow:
-    inset 0 2px 0 var(--red-light),
-    0 4px 0 var(--ink);
-  color: var(--light);
+  background: var(--sun);
+  box-shadow: inset 0 -5px 0 var(--sun-dark);
+  color: var(--ink);
+  font-weight: 800;
 }
 
 .button.main:active {
-  background: var(--red-dark);
+  background: var(--sun-dark);
   box-shadow: none;
 }
 
 .button.main[aria-disabled="true"] {
-  background: var(--wood);
+  background: var(--ink-3);
   box-shadow: none;
+  color: var(--soft);
 }
 
-.button.round {
+.button.square {
   width: 48px;
   padding: 0;
-  border-radius: 50%;
 }
 
 /* Without a case, for what is seldom needed. */
 .button.quiet {
-  border-color: transparent;
   background: none;
-  box-shadow: none;
-}
-
-.button.quiet:active {
-  translate: none;
+  font: 600 1.0625rem/1.15 var(--font);
+  text-transform: none;
 }
 
 /* What does not come back never looks like the next step. */
 .button.delete {
-  color: var(--red-dark);
+  color: var(--guava-light);
 }
 
 .button.main.delete {
-  background: var(--ink);
-  box-shadow: 0 4px 0 var(--ink-soft);
-  color: var(--light);
+  background: var(--guava);
+  box-shadow: inset 0 -5px 0 #a02620;
+  color: #fff;
 }
 
 @media (hover: hover) {
   .button:hover {
-    background: var(--paper-shade);
+    background: #424753;
+  }
+
+  .button.quiet:hover {
+    background: var(--ink-3);
   }
 
   .button.main:not([aria-disabled="true"]):hover {
-    background: var(--red-dark);
+    background: var(--sun-light);
   }
 
   .button.main.delete:hover {
-    background: var(--wood);
+    background: #c7332b;
   }
 }
 
@@ -95,10 +93,9 @@
   box-sizing: border-box;
   margin: 0 0 0 auto;
   padding: 0;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--light);
-  color: var(--ink);
+  border: 0;
+  background: var(--ink-3);
+  color: var(--bone);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -106,18 +103,18 @@
 .close .icon {
   width: 20px;
   height: 20px;
-  stroke-width: 3.2;
+  stroke-width: 3.6;
 }
 
 .close:active {
-  background: var(--ink);
-  color: var(--light);
+  background: var(--bone);
+  color: var(--ink);
 }
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--ink);
-    color: var(--light);
+    background: var(--bone);
+    color: var(--ink);
   }
 }
 
@@ -126,22 +123,20 @@
   min-height: 48px;
   box-sizing: border-box;
   padding: 0 14px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-piece);
-  background: var(--light);
-  color: var(--ink);
+  border: 2px solid var(--rim);
+  border-radius: 0;
+  background: #0d0e12;
+  color: var(--bone);
   font: 500 1.0625rem var(--font);
   text-overflow: ellipsis;
 }
 
 :is(.button, .close, .written):focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--sun);
   outline-offset: 3px;
 }
 
-/* Straight over the world, only a light ring is seen. */
-:is(#lobby, #loading) > .button:focus-visible,
-#lobby-actions > .button:focus-visible,
-#menu-button:focus-visible {
-  outline-color: var(--light);
+/* A yellow ring would melt into the yellow button. */
+.button.main:focus-visible {
+  outline-color: var(--bone);
 }

@@ -71,7 +71,7 @@ test(
 
     expect(inRoom).toBeGreaterThan(0);
 
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
 
     expect(Number(await view.evaluate(textOf("coins-count")))).toBe(inRoom);
@@ -102,7 +102,7 @@ test(
     await view.evaluate(click("setting-shake"));
     await view.evaluate(click("setting-numbers"));
     await view.evaluate(click("quality-medium"));
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
     await view.evaluate(click("skip-steps"));
     await waitUntil(view, IS_KEPT);
@@ -114,7 +114,7 @@ test(
 
     expect(await view.evaluate(CHOICES)).toEqual([true, false, false, true]);
 
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
 
     expect(await view.evaluate(`document.getElementById("first-steps").hidden`)).toBe(true);

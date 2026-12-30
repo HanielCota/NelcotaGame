@@ -50,7 +50,7 @@ async function openMatch(hero: HeroKind): Promise<Bun.WebView> {
   );
 
   await view.evaluate(`document.getElementById("hero-${hero}").click()`);
-  await view.evaluate(`document.getElementById("play").click()`);
+  await view.evaluate(`document.getElementById("play-alone").click()`);
   await waitUntil(view, `document.getElementById("here").textContent !== ""`);
 
   return view;

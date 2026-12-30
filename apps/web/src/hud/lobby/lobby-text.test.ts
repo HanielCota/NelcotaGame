@@ -5,6 +5,7 @@ import { describeLobby, describeWaiter, type LobbyStatus, type Waiter } from "./
 const HOST: Waiter = {
   id: "player-1",
   nickname: "Ana",
+  hero: "swordswoman",
   isHost: true,
   isReady: false,
   isAway: false,
@@ -12,6 +13,7 @@ const HOST: Waiter = {
 const FRIEND: Waiter = {
   id: "player-2",
   nickname: "Bia",
+  hero: "iceArcher",
   isHost: false,
   isReady: false,
   isAway: false,

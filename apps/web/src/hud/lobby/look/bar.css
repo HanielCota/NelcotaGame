@@ -1,0 +1,254 @@
+/* The bar on top: the name of the game, the pages, and what is of the person. */
+
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  gap: max(12px, calc(30 * var(--u)));
+  align-items: center;
+  height: var(--bar);
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) calc(max(var(--side), env(safe-area-inset-right)) + 56px) 0
+    max(var(--side), env(safe-area-inset-left));
+  background: var(--ink);
+}
+
+#bar .logo {
+  margin-right: calc(34 * var(--u));
+}
+
+#tabs {
+  display: flex;
+  gap: max(6px, calc(14 * var(--u)));
+  align-self: stretch;
+  margin-right: auto;
+}
+
+/* Nobody signed in, and nowhere to go. */
+#tabs[hidden] ~ #lobby-coins {
+  margin-left: auto;
+}
+
+#tabs button {
+  position: relative;
+  min-width: 48px;
+  padding: 0 max(10px, calc(16 * var(--u)));
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: 700 max(1.375rem, calc(28 * var(--u))) / 1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+#tabs button[aria-current] {
+  color: var(--bone);
+}
+
+/* The tip of a paper flag, which hangs from the bar. */
+#tabs button[aria-current]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max(26px, calc(44 * var(--u)));
+  aspect-ratio: 44 / 20;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  translate: -50%;
+}
+
+#tabs button[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: auto max(10px, calc(16 * var(--u))) 0;
+  height: 5px;
+  background: var(--sun);
+}
+
+#lobby #tabs button:focus-visible {
+  outline-offset: -5px;
+}
+
+@media (hover: hover) {
+  #tabs button:hover {
+    color: var(--bone);
+  }
+}
+
+#lobby-coins {
+  padding: 0;
+  background: none;
+  font-size: max(1.375rem, calc(30 * var(--u)));
+}
+
+.in-bar,
+#menu-button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  font: 600 1.0625rem/1.2 var(--font);
+}
+
+@media (hover: hover) {
+  .in-bar:hover,
+  #lobby:not([hidden]) ~ #menu-button:hover {
+    background: var(--ink-3);
+  }
+}
+
+.in-bar .icon,
+#menu-button .icon {
+  width: 26px;
+  height: 26px;
+}
+
+#contacts-button {
+  position: relative;
+}
+
+/* How many people wait for an answer. */
+#contacts-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 20px;
+  box-sizing: border-box;
+  padding: 2px 5px 1px;
+  background: var(--guava);
+  color: #fff;
+  font: 700 0.9375rem/1.125rem var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#contacts-count:empty {
+  display: none;
+}
+
+#account-button {
+  max-width: calc(300px);
+}
+
+#account-button img {
+  flex: none;
+  width: max(40px, calc(48 * var(--u)));
+  height: auto;
+}
+
+#account-button-name {
+  overflow: hidden;
+  padding-right: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The gear is over the bar, because it is also over the match. */
+#lobby:not([hidden]) ~ #menu-button {
+  --bar: max(60px, min(100vw * 84 / 1920, 100vh * 84 / 1080));
+
+  top: calc((var(--bar) - 48px) / 2);
+  right: max(min(100vw * 56 / 1920, 100vh * 56 / 1080), env(safe-area-inset-right));
+}
+
+@media (max-width: 900px) {
+  #account-button-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+/* Upright, the pages have a line of their own. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #bar {
+    flex-wrap: wrap;
+    gap: 0 6px;
+    align-content: start;
+    padding-right: calc(max(var(--side), env(safe-area-inset-right)) + 50px);
+  }
+
+  #bar .logo {
+    height: 56px;
+    margin-right: auto;
+  }
+
+  #tabs {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    gap: 0;
+    height: 48px;
+    margin: 0;
+    background: var(--ink-2);
+  }
+
+  #tabs button {
+    flex: 1;
+  }
+
+  #lobby:has(#tabs[hidden]) {
+    --bar: calc(56px + env(safe-area-inset-top));
+  }
+
+  #lobby-coins,
+  #tabs[hidden] ~ #lobby-coins {
+    margin: 0 4px 0 0;
+  }
+
+  #lobby:not([hidden]) ~ #menu-button {
+    top: calc(4px + env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+  }
+}
+
+@media (max-width: 480px) {
+  /* The cashew alone says it. */
+  #bar .logo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  #bar .in-bar {
+    min-width: 44px;
+  }
+}
+
+@media (max-height: 480px) {
+  #bar {
+    gap: 8px;
+  }
+
+  #bar .logo {
+    margin-right: 4px;
+    font-size: 1.625rem;
+  }
+
+  #lobby:not([hidden]) ~ #menu-button {
+    top: 2px;
+    right: max(8px, env(safe-area-inset-right));
+  }
+}
+
+@media (max-height: 480px) and (max-width: 760px) {
+  #bar .logo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

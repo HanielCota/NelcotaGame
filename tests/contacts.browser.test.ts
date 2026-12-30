@@ -44,7 +44,7 @@ const STATE = `document.getElementById("contacts-state").textContent`;
 const COUNT = `document.getElementById("contacts-count").textContent`;
 const CALL = `document.getElementById("call-text").textContent`;
 const FOCUS = `document.activeElement.id`;
-const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden]) .title")].map((name) => name.textContent).join()`;
+const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden]) .name")].map((name) => name.textContent).join()`;
 const IS_PLAYING = `document.getElementById("lobby").hidden && !document.getElementById("hud").hidden`;
 const IS_OPEN = `document.getElementById("contacts").open`;
 
@@ -176,7 +176,7 @@ test(
 
     await using view = await openGame(caio);
 
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
 
     expect(await caller.ask({ kind: "invite", who })).toBeNull();
@@ -335,7 +335,7 @@ test(
     }
 
     await view.evaluate(click("contacts-close"));
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
 
     const who = idOf(await asking.see({ Hugo: "online" }), "Hugo");

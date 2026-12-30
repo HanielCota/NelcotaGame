@@ -1,0 +1,224 @@
+/* The screens before the match. The big ones are drawn for 1920 by 1080, and --u is one pixel of that. */
+
+#lobby {
+  --u: min(100vw / 1920, 100vh / 1080);
+  --side: calc(56 * var(--u));
+  --bar: max(60px, calc(84 * var(--u)));
+
+  position: absolute;
+  inset: 0;
+  isolation: isolate; /* the gear, which is outside, stays over the bar */
+  overflow: hidden;
+  background: var(--ink);
+  line-height: 1.35;
+  user-select: none;
+}
+
+#lobby p {
+  margin: 0;
+}
+
+#lobby .soft {
+  color: var(--soft);
+}
+
+:is(#lobby, #loading) .place {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* All of a page, under the bar. */
+:is(#home, #ways, #room, #heroes) {
+  position: absolute;
+  inset: var(--bar) 0 0;
+  overflow: hidden;
+}
+
+#lobby :is(button, input):focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+#lobby .button.main:focus-visible {
+  outline-color: var(--bone);
+}
+
+/* The words of now, and the buttons to go on. In the home, one over the other. */
+#lobby-actions {
+  position: absolute;
+  right: max(var(--side), env(safe-area-inset-right));
+  bottom: max(var(--side), env(safe-area-inset-bottom));
+  display: grid;
+  gap: calc(14 * var(--u));
+  width: max(280px, calc(400 * var(--u)));
+}
+
+#lobby-news {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  padding: max(10px, calc(16 * var(--u))) max(16px, calc(26 * var(--u)));
+  background: var(--ink);
+}
+
+#lobby-text {
+  font-size: max(1rem, calc(20 * var(--u)));
+  font-weight: 600;
+}
+
+#lobby-actions > .button {
+  min-height: max(52px, calc(92 * var(--u)));
+  padding-inline: calc(28 * var(--u));
+  background: var(--ink);
+  font-size: max(1.375rem, calc(38 * var(--u)));
+}
+
+#lobby-actions > #play {
+  background: var(--sun);
+  font-size: max(1.75rem, calc(52 * var(--u)));
+}
+
+#lobby-actions > #play[aria-disabled="true"] {
+  background: var(--ink-3);
+}
+
+@media (hover: hover) {
+  #lobby-actions > .button:hover {
+    background: var(--ink-3);
+  }
+
+  #lobby-actions > #play:not([aria-disabled="true"]):hover {
+    background: var(--sun-light);
+  }
+}
+
+/* In the room, side by side, under the flags. */
+#lobby[data-page="room"] #lobby-actions {
+  bottom: max(calc(40 * var(--u)), env(safe-area-inset-bottom));
+  left: max(var(--side), env(safe-area-inset-left));
+  grid-template-columns: minmax(0, 1fr) auto auto max(230px, calc(400 * var(--u)));
+  align-items: end;
+  width: auto;
+}
+
+#lobby[data-page="room"] #lobby-news {
+  justify-self: start;
+  width: min(100%, max(360px, 620 * var(--u)));
+  box-sizing: border-box;
+}
+
+#lobby-invite {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* The page of the heroes has its words in it. */
+#lobby[data-page="heroes"] #lobby-news,
+#lobby[data-page="ways"] #play {
+  display: none;
+}
+
+#lobby[data-page="heroes"] #lobby-actions {
+  bottom: max(calc(36 * var(--u)), env(safe-area-inset-bottom));
+}
+
+/* Beside the pictures of the phases. */
+#lobby[data-page="ways"] #lobby-actions {
+  bottom: 0;
+  align-content: center;
+  height: calc(236 * var(--u));
+}
+
+#lobby[data-page="ways"] #lobby-news {
+  padding: 0;
+}
+
+/* A phone held upright: everything takes the whole width, one under the other. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #lobby {
+    --side: 14px;
+    --bar: calc(104px + env(safe-area-inset-top));
+  }
+
+  #lobby[data-page] #lobby-actions {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(var(--side), env(safe-area-inset-left));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: auto;
+    height: auto;
+  }
+
+  #lobby-actions > .button {
+    padding-inline: 12px;
+  }
+
+  #lobby-actions > #play {
+    min-height: 60px;
+  }
+
+  #lobby[data-page="room"] #lobby-actions {
+    grid-template: "news news" "leave play" / auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  #lobby[data-page="room"] #lobby-news {
+    grid-area: news;
+    width: auto;
+    justify-self: stretch;
+  }
+
+  /* The bar has the same way to the heroes. */
+  #lobby[data-page="room"] #change-hero {
+    display: none;
+  }
+
+  #lobby[data-page="ways"] #lobby-news {
+    padding: 12px 16px;
+  }
+}
+
+/* A phone held sideways. */
+@media (max-height: 480px) {
+  #lobby {
+    --side: 14px;
+    --bar: 52px;
+  }
+
+  #lobby[data-page] #lobby-actions {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  #lobby-actions > .button {
+    min-height: 48px;
+    padding-inline: 14px;
+  }
+
+  #lobby-news {
+    padding: 8px 14px;
+  }
+
+  #lobby[data-page="room"] #lobby-news {
+    width: 100%;
+  }
+
+  #lobby[data-page="room"] #lobby-actions {
+    grid-template-columns: minmax(0, 1fr) auto 200px;
+  }
+
+  #lobby[data-page="room"] #change-hero {
+    display: none;
+  }
+
+  #lobby[data-page="ways"] #lobby-actions {
+    height: auto;
+  }
+
+  #lobby[data-page="ways"] #lobby-news {
+    padding: 8px 14px;
+  }
+}

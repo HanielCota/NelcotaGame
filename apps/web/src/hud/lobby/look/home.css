@@ -1,0 +1,223 @@
+/* The home: who plays in the square of the ranch, what comes next and who is there. */
+
+/* The hero stands in the middle, cut by the lower edge. */
+#home .mine {
+  position: absolute;
+  top: calc(20 * var(--u));
+  left: 50%;
+  width: auto;
+  height: calc(1200 * var(--u));
+  translate: -52%;
+}
+
+#mission {
+  position: absolute;
+  bottom: var(--side);
+  left: max(var(--side), env(safe-area-inset-left));
+  width: max(300px, calc(560 * var(--u)));
+  box-sizing: border-box;
+  padding: calc(32 * var(--u)) calc(36 * var(--u)) calc(34 * var(--u));
+  background: var(--ink);
+  font-size: max(1rem, calc(20 * var(--u)));
+}
+
+#mission h2 {
+  margin: calc(6 * var(--u)) 0 calc(22 * var(--u));
+  font-size: calc(92 * var(--u));
+  line-height: 0.86;
+}
+
+#mission ul {
+  display: flex;
+  gap: calc(12 * var(--u));
+  margin: calc(16 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#mission li {
+  flex: 0 1 calc(84 * var(--u));
+  background: var(--ink-3);
+}
+
+#mission img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#nearby {
+  position: absolute;
+  top: calc(48 * var(--u));
+  right: max(var(--side), env(safe-area-inset-right));
+  display: grid;
+  gap: calc(10 * var(--u));
+  width: max(320px, calc(400 * var(--u)));
+  box-sizing: border-box;
+  padding: calc(24 * var(--u)) calc(28 * var(--u)) calc(28 * var(--u));
+  background: var(--ink);
+}
+
+#nearby header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: calc(6 * var(--u));
+}
+
+#nearby h2 {
+  font-size: max(1.75rem, calc(34 * var(--u)));
+}
+
+#nearby ul {
+  display: grid;
+  gap: calc(16 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#nearby ul:not(:has(li:not([hidden]))) {
+  display: none;
+}
+
+#nearby li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: center;
+  line-height: 1.2;
+}
+
+#nearby .letter {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: max(44px, calc(56 * var(--u)));
+  aspect-ratio: 1;
+  background: var(--hero);
+  font: 800 max(1.625rem, calc(34 * var(--u))) / 1 var(--display);
+  text-transform: uppercase;
+}
+
+#nearby .who {
+  align-self: end;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#nearby .about {
+  grid-column: 2;
+  align-self: start;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+#nearby [data-away] .letter {
+  background: var(--ink-3);
+}
+
+#nearby [data-away] .who {
+  color: var(--soft);
+}
+
+#nearby li .button {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 1.1875rem;
+}
+
+#nearby-open {
+  margin-top: calc(8 * var(--u));
+}
+
+/* The bar has the same friends. */
+@media (max-width: 1000px), (max-height: 480px) {
+  #nearby {
+    display: none;
+  }
+}
+
+/* Upright: the hero over the words, which are over the button. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #home .mine {
+    top: 8px;
+    height: max(78%, 420px);
+    translate: -50%;
+  }
+
+  #home .place {
+    object-position: 40% 50%;
+  }
+
+  #mission {
+    right: var(--side);
+    bottom: 156px;
+    width: auto;
+    padding: 12px 16px 14px;
+  }
+
+  #mission h2 {
+    margin: 0 0 8px;
+    font-size: 2.25rem;
+  }
+
+  #mission .soft {
+    display: none;
+  }
+
+  #mission ul {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  #mission li {
+    flex: 0 0 44px;
+  }
+
+  /* There is another button under the big one. */
+  #lobby:has(#to-account:not([hidden])) #mission {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) and (min-height: 481px) and (max-height: 700px) {
+  #mission ul {
+    display: none;
+  }
+}
+
+/* Sideways: the words at the left and the buttons at the right. */
+@media (max-height: 480px) {
+  #home .mine {
+    top: 6px;
+    height: 150%;
+  }
+
+  #mission {
+    width: 250px;
+    padding: 10px 14px 12px;
+  }
+
+  #mission h2 {
+    margin: 0 0 8px;
+    font-size: 2rem;
+  }
+
+  #mission :is(.soft, #lobby-goal) {
+    display: none;
+  }
+
+  #mission ul {
+    gap: 6px;
+    margin: 0;
+  }
+
+  #mission li {
+    flex: 0 0 38px;
+  }
+}

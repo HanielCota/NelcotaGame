@@ -25,8 +25,8 @@
     "apps/web": {
       "name": "@nelcota/web",
       "dependencies": {
-        "@fontsource-variable/cabin": "6.0.0",
-        "@fontsource/caprasimo": "6.0.0",
+        "@fontsource-variable/sofia-sans": "6.0.0",
+        "@fontsource-variable/sofia-sans-extra-condensed": "6.0.0",
         "@nelcota/game": "workspace:*",
         "@nelcota/protocol": "workspace:*",
         "better-auth": "1.7.32",
@@ -127,9 +127,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fontsource-variable/cabin": ["@fontsource-variable/cabin@6.0.0", "", {}, "sha512-2HzHjwZaxgkKlnnIkml4JoJoPZT1DqqmSFcPlowz9XUNDEvAKjrsaLJuzmTjMYf8wRy7gfGAHdM32PDKHafxZQ=="],
+    "@fontsource-variable/sofia-sans": ["@fontsource-variable/sofia-sans@6.0.0", "", {}, "sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw=="],
 
-    "@fontsource/caprasimo": ["@fontsource/caprasimo@6.0.0", "", {}, "sha512-X6FgMVaQ2fHDEt0vV9VE3F3Oj5uXiePZISujB9lja93C+hukLo2iZX6/IPCyQaOSiPwtsmkfpiS8CvP2raKC5w=="],
+    "@fontsource-variable/sofia-sans-extra-condensed": ["@fontsource-variable/sofia-sans-extra-condensed@6.0.0", "", {}, "sha512-y7pVt2T6WY1rlInl36y84j6AJqLE3q5SBMgb4PfnHIqnYDcvt7HNd7Z0qTFOV9CZSkIbejv10cBqhgcZC0B+DQ=="],
 
     "@nelcota/game": ["@nelcota/game@workspace:packages/game"],
 

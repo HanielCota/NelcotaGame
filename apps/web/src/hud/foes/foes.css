@@ -6,7 +6,7 @@
 }
 
 #foe-bars > div {
-  --fill: var(--red);
+  --fill: var(--guava);
 
   position: absolute;
   top: 0;
@@ -17,7 +17,7 @@
 }
 
 #foe-bars .lost {
-  background: var(--gold);
+  background: var(--sun);
   transition: transform 260ms ease-in 200ms;
 }
 
@@ -27,9 +27,8 @@
   top: var(--from-top);
   left: 50%;
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-columns: 64px minmax(0, 1fr);
   grid-template-rows: auto auto;
-  column-gap: 8px;
   align-content: center;
   width: min(460px, var(--between-corners));
   translate: -50%;
@@ -37,19 +36,17 @@
 
 #target .ring {
   grid-row: 1 / -1;
-  align-self: center;
-  width: 60px;
-  height: 60px;
+  align-self: end;
+  width: 64px;
+  height: 64px;
 }
 
 #target .title {
-  font-size: 1.5rem;
-  line-height: 1.25;
-  text-align: center;
+  font-size: 2rem;
 }
 
 #target .meter {
-  --fill: var(--red);
+  --fill: var(--guava);
 }
 
 /* Sideways, between the goal and the buttons beside the map. */
@@ -70,7 +67,8 @@
   }
 
   #target .title {
-    font-size: 1.125rem;
+    padding-top: 3px;
+    font-size: 1.25rem;
   }
 }
 
@@ -80,7 +78,6 @@
     top: calc(var(--from-top) + 66px);
     left: var(--from-left);
     grid-template-columns: 52px minmax(0, 1fr);
-    column-gap: 6px;
     width: min(100% - var(--beside-map) - var(--from-left), 280px);
     translate: none;
   }
@@ -91,8 +88,8 @@
   }
 
   #target .title {
-    font-size: 1rem;
-    text-align: left;
+    padding-top: 3px;
+    font-size: 1.25rem;
   }
 }
 

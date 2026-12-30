@@ -60,7 +60,7 @@ const IS_FALLEN = `document.getElementById("fallen").open`;
 const IS_READY = `document.getElementById("status").textContent === "" && document.getElementById("play").ariaDisabled === "false"`;
 
 async function play(view: Bun.WebView): Promise<Bun.WebView> {
-  await view.evaluate(`document.getElementById("play").click()`);
+  await view.evaluate(`document.getElementById("play-alone").click()`);
   await waitUntil(view, `document.getElementById("here").textContent !== ""`);
 
   return view;
@@ -193,7 +193,6 @@ test(
         const boxOf = (id) => document.getElementById(id).getBoundingClientRect();
         const hero = boxOf("hero");
         const moves = boxOf("moves");
-        const middleOf = ({ top, bottom }) => (top + bottom) / 2;
 
         return {
           size: [innerWidth, innerHeight],
@@ -201,7 +200,7 @@ test(
           isHeroWide: hero.width >= 280,
           areSkillsAtRight: moves.right <= innerWidth && moves.right >= innerWidth - 20,
           isApart: hero.right + 20 <= moves.left,
-          isLevel: Math.abs(middleOf(hero) - middleOf(boxOf("dash"))) <= 1,
+          isLevel: Math.abs(hero.bottom - boxOf("dash").bottom) <= 1,
         };
       })()`);
 

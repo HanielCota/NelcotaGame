@@ -9,11 +9,10 @@ import { findPart, setText } from "../../hud/page";
 import type { Account, Session } from "../../network/accounts";
 import type { Ending } from "../../network/connection";
 import type { ProfileLine } from "../../network/profile";
-import { ME, type PlayedMatch } from "../match/shown-match";
+import type { PlayedMatch } from "../match/shown-match";
 import type { PreferenceDesk } from "../profile/preferences";
 import { openAccount } from "./account";
 import { openContacts } from "./contacts";
-import { seatOnly, type Seats } from "./lineup";
 import { readInvite, writeRoomInAddress } from "./room-address";
 import { RoomVisit } from "./room-visit";
 
@@ -27,9 +26,8 @@ const PROBLEMS: Record<Ending, string> = {
   lost: "A sala fechou ou a conexão não voltou. Jogue ou convide de novo para abrir outra.",
 };
 
-/** What the page shows now: people who wait, or a match. */
-export type Stage =
-  { kind: "gathering"; seats: Seats; you: string } | { kind: "playing"; match: PlayedMatch };
+/** What the page shows now: the screens before the match, or a match. */
+export type Stage = { kind: "gathering"; hero: HeroKind } | { kind: "playing"; match: PlayedMatch };
 
 /** Where this person is. Each one holds only what exists while they are there. */
 type Where =
@@ -72,7 +70,6 @@ function closeMatchWindows(): void {
 export class Room {
   /** Read on every picture. */
   stage: Stage;
-  readonly placeSpots: LobbyScreen["placeSpots"];
   private readonly screen: LobbyScreen;
   private readonly profiles: ProfileLine;
   private readonly preferences: PreferenceDesk;
@@ -107,7 +104,7 @@ export class Room {
     this.profiles = profiles;
     this.preferences = preferences;
     this.arrival = this.arrive();
-    this.stage = this.standAlone();
+    this.stage = this.gather();
     this.screen = createLobbyScreen(MAX_PLAYERS, {
       onCall: () => {
         this.contacts.open();
@@ -139,7 +136,6 @@ export class Room {
         this.askAgain().catch(console.error);
       },
     });
-    this.placeSpots = this.screen.placeSpots;
     this.showCompany = createFriendsPanel(() => {
       this.leaveMatch();
     });
@@ -229,7 +225,7 @@ export class Room {
   private wait(kind: "signedOut" | "checking" | "unreachable"): void {
     this.endVisit();
     this.where = { kind: "outside" };
-    this.showStage(this.standAlone());
+    this.showStage(this.gather());
     this.screen.show({ kind, isInvited: readInvite() !== null });
   }
 
@@ -298,7 +294,7 @@ export class Room {
         setText(this.status, "");
       },
       onWaiting: ({ seats, canStart }, { you, invite }) => {
-        this.showStage({ kind: "gathering", seats, you });
+        this.showStage(this.gather());
         this.screen.show({ kind: "waiting", invite, you, seats, canStart });
       },
       onMatch: (match) => {
@@ -325,8 +321,8 @@ export class Room {
     }
   }
 
-  private standAlone(): Stage {
-    return { kind: "gathering", seats: seatOnly(this.choice.read()), you: ME };
+  private gather(): Stage {
+    return { kind: "gathering", hero: this.choice.read() };
   }
 
   /** In a room the server tells everybody, and this page too. */
@@ -337,7 +333,7 @@ export class Room {
       return;
     }
 
-    this.showStage(this.standAlone());
+    this.showStage(this.gather());
   }
 
   private start(): void {
@@ -381,7 +377,7 @@ export class Room {
     this.where = { kind: "alone", name, problem };
     writeRoomInAddress(null);
     setText(this.title, name);
-    this.showStage(this.standAlone());
+    this.showStage(this.gather());
     this.screen.show({ kind: "alone", problem, nickname: name });
   }
 

@@ -10,7 +10,7 @@ Who opens the game for the first time also learns six steps at the ranch, one at
 
 ## The coins
 
-Each enemy that is defeated gives coins to everybody who is in the match, whoever gave the last blow. They do not have to be picked up. The number rises from the enemy, and the total is under the goal of the match and in the waiting room.
+Each enemy that is defeated gives coins to everybody who is in the match, whoever gave the last blow. They do not have to be picked up. The number rises from the enemy, and the total is under the goal of the match and at the top of the screens before it.
 
 | Defeated      | Phase 1 | Phase 2 | Phase 3 |
 | ------------- | ------- | ------- | ------- |
@@ -26,7 +26,7 @@ Who fell or lost the connection for a moment receives them too. The server decid
 
 ## The heroes
 
-The waiting room has two faces over "Jogar", and each person chooses one until the match starts. The account remembers it. The buttons are the same for all, and each hero has other moves behind them:
+The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
 | Button     | Espadachim    | Arqueira                                                           |
 | ---------- | ------------- | ------------------------------------------------------------------ |
@@ -44,15 +44,15 @@ The archer controls the place instead of hurting more. Who is cold walks at half
 
 ## Playing with friends
 
-While the files arrive, a bar shows how much is ready, over a picture of the bandstand. The picture is the view of the waiting room without anybody, in `apps/web/assets/loading/`, so take it again when that place changes.
+While the files arrive, a bar shows how much is ready, over the square of the ranch. It is the same picture that is behind the home, in `apps/web/assets/places/`, so nothing jumps when the game opens.
 
-The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, in a match of their own that nobody else can enter.
+The game opens in the home, with the first phase, the friends and the hero of the person. "Jogar" asks how to play: "Sozinho" starts at once, in a match of their own that nobody else can enter, and "Em grupo" opens a room for up to four people. A room is seen as four flags, one for each person, with the color of the hero.
 
-"Convidar", in an empty place, opens the window "Amigos". There "Convidar" calls a friend who is online, and "Copiar convite" copies the address that brings who is not in the list. Both open a room for up to four people. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
+"Convidar", in an empty place, opens the window "Amigos". There "Convidar" calls a friend who is online, and "Copiar convite" copies the address that brings who is not in the list. Both open a room, if there is none. The address is also under the flags. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
 
-The window "Amigos" also opens by its own button in the waiting room. A friend is added by their username, and the friendship begins when the other person accepts. Only then each one sees if the other is out of the game, online, in a room or playing. Who plays alone is only "online" for them, because nobody can go there. Who is called sees a note over the game, also in the middle of a match, and "Entrar" takes them to the room. The call ends when who called leaves the room. A list holds up to 100 people, and each account can ask and call 40 times in five minutes.
+The window "Amigos" also opens by its button at the top, and the first friends are in the home. A friend is added by their username, and the friendship begins when the other person accepts. Only then each one sees if the other is out of the game, online, in a room or playing. Who plays alone is only "online" for them, because nobody can go there. Who is called sees a note over the game, also in the middle of a match, and "Entrar" takes them to the room. The call ends when who called leaves the room. A list holds up to 100 people, and each account can ask and call 40 times in five minutes.
 
-The plate with the pencil, over each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
+The plate with the pencil, in the flag of each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
 The game server decides everything, also for who plays alone: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place. A match alone waits for them, and also stops while the page is hidden.
 
