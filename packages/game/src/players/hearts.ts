@@ -1,0 +1,42 @@
+import type { GroundPoint } from "../geometry/shapes";
+import { stepsIn } from "../time";
+import { isFallen } from "./health";
+import { FULL_HEALTH, type Player } from "./player";
+
+/** What some enemies leave on the ground when they are defeated. */
+export const HEART = {
+  /** From 0, never, to 1, always. */
+  chance: 0.1,
+  heals: 25,
+  /** It hops out of the enemy, and only then somebody can take it. */
+  hopSeconds: 0.45,
+  seconds: 20,
+  reach: 1.2,
+} as const;
+
+/** It belongs to nobody: the first one who needs it takes it. */
+export interface Heart extends GroundPoint {
+  readonly id: string;
+  readonly steps: number;
+}
+
+/** Null when it is gone. */
+export function stepHeart(heart: Heart): Heart | null {
+  const steps = heart.steps + 1;
+
+  return steps >= stepsIn(HEART.seconds) ? null : { ...heart, steps };
+}
+
+/** Who is whole leaves it for the others, and who fell needs more than a heart. */
+export function canTakeHeart(heart: Heart, player: Player): boolean {
+  return (
+    heart.steps >= stepsIn(HEART.hopSeconds) &&
+    player.health < FULL_HEALTH &&
+    !isFallen(player) &&
+    Math.hypot(player.x - heart.x, player.z - heart.z) <= HEART.reach
+  );
+}
+
+export function healPlayer(player: Player): Player {
+  return { ...player, health: Math.min(player.health + HEART.heals, FULL_HEALTH) };
+}

@@ -37,6 +37,7 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
   "started",
   "deflected",
   "hurt",
+  "healed",
   "fell",
   "rose",
 ]);
@@ -100,6 +101,7 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     fallingSwords: state.fallingSwords.map(claim),
     arrows: state.arrows.map(claim),
     arrowRains: state.arrowRains.map(claim),
+    hearts: state.hearts,
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,
   };
