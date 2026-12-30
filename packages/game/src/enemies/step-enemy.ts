@@ -9,6 +9,7 @@ import { middleOf } from "./attacks/shape";
 import {
   type Blast,
   damageOf,
+  dyingSecondsOf,
   ENEMIES,
   type Enemy,
   ENEMY_LIFE,
@@ -342,7 +343,7 @@ function pause(enemy: Enemy, seconds: number): Enemy {
 }
 
 function die(enemy: Enemy): Enemy {
-  return enemy.action.steps >= stepsIn(ENEMY_LIFE.dying)
+  return enemy.action.steps >= stepsIn(dyingSecondsOf(enemy.kind))
     ? start(enemy, { kind: "gone", steps: 0 })
     : enemy;
 }

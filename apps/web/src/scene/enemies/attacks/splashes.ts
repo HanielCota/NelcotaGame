@@ -18,7 +18,16 @@ type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind
 /** Pieces that fly from one place because of an enemy. */
 export type PlacedSplash = Splash & GroundPoint;
 
-const JUICES: Record<ModelName, Burst> = { cashew: BURSTS.juice, greenNut: BURSTS.greenJuice };
+/** What leaves the body with a blow. */
+const JUICES: Record<ModelName, Burst> = {
+  cashew: BURSTS.juice,
+  greenNut: BURSTS.greenJuice,
+  stoneCashew: BURSTS.chips,
+  mudCashew: BURSTS.mud,
+  goldCashew: BURSTS.juice,
+  queenNut: BURSTS.greenJuice,
+  kingCashew: BURSTS.juice,
+};
 
 /** What jumps out of the ground where an attack of each one lands. */
 const PIECES: Record<EnemyKind, Splash[]> = {

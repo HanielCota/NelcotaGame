@@ -1,9 +1,9 @@
 import { attribute, float, positionLocal, smoothstep } from "three/tsl";
 import type { MeshToonNodeMaterial } from "three/webgpu";
 
+import { windPush } from "../drawing/motion/wind";
 import { createToonPaint } from "../drawing/paint/toon";
 import { seasonLeaves } from "../drawing/season";
-import { windPush } from "../drawing/wind";
 import type { LeafPaint } from "./leaf-ball";
 
 export const GREEN_LEAVES: LeafPaint = { top: "#94bb3a", bottom: "#477a2c", core: "#365f24" };

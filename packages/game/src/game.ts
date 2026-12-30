@@ -32,6 +32,7 @@ export {
 export { type Whirlwind, WIND } from "./combat/called/whirlwind";
 export {
   type BossKind,
+  dyingSecondsOf,
   ENEMIES,
   type Enemy,
   type EnemyAction,

@@ -5,13 +5,10 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createInstances } from "../../drawing/instances";
 import { createOutlines } from "../../drawing/paint/outline";
 import { createToonPaint } from "../../drawing/paint/toon";
-import type { CrownFit } from "../enemy-looks";
-import { createCrown } from "./crown";
+import type { HornFit } from "../enemy-looks";
 import { createFuse, type Fuse } from "./fuse";
 
-const CROWN_COLORS: Readonly<Record<Phase, string>> = { 1: "#ffc933", 2: "#ff7a2b", 3: "#dff3ff" };
-
-/** Measures of the horns and of the crystals, compared with the radius of the crown. */
+/** Measures of the horns and of the crystals, compared with the radius of the head. */
 const HORN = { width: 0.36, length: 1.7, bend: 0.75, lean: 0.95 } as const;
 const HORN_PIECES = 8;
 
@@ -62,7 +59,7 @@ function createCrystals(radius: number): BufferGeometry {
   );
 }
 
-function createSign({ radius, x, y }: CrownFit, phase: Phase): Group {
+function createSign({ radius, x, y, z }: HornFit, phase: Phase): Group {
   const sign = new Group();
 
   if (phase === 1) {
@@ -74,7 +71,7 @@ function createSign({ radius, x, y }: CrownFit, phase: Phase): Group {
   const material = createToonPaint({ color: isNight ? "#9fe8ff" : "#4a2a22" });
 
   sign.add(createOutlines(geometry, HERE), createInstances({ geometry, material }, HERE));
-  sign.position.set(x, y, 0);
+  sign.position.set(x, y, z);
 
   return sign;
 }
@@ -86,36 +83,22 @@ export interface Headwear {
   readonly burn: Fuse["burn"];
 }
 
-interface HeadwearLook {
-  fit: CrownFit;
-  isCrowned: boolean;
-  hasFuse: boolean;
-}
-
 /** Prepares once the horns and the crystals of a model, which everybody of its kind wears. */
-export function createHeadwearMaker(fit: CrownFit): (look: Omit<HeadwearLook, "fit">) => Headwear {
+export function createHeadwearMaker(fit: HornFit): (hasFuse: boolean) => Headwear {
   const signs = new Map(PHASES.map((phase) => [phase, createSign(fit, phase)]));
 
-  return (look) => createHeadwear({ fit, ...look }, signs);
+  return (hasFuse) => createHeadwear(hasFuse ? createFuse(fit) : null, signs);
 }
 
-/** What tells the phase of an enemy, horns or crystals, and the crown of the bosses. */
-function createHeadwear(
-  { fit, isCrowned, hasFuse }: HeadwearLook,
-  signs: ReadonlyMap<Phase, Group>,
-): Headwear {
+/** What tells the phase of an enemy, horns or crystals, and the fuse of a bomb. */
+function createHeadwear(fuse: Fuse | null, signs: ReadonlyMap<Phase, Group>): Headwear {
   const object = new Group();
-  const fuse = hasFuse ? createFuse(fit) : null;
   const sets = PHASES.map((phase) => {
     const set = new Group();
     const sign = signs.get(phase);
 
     if (sign !== undefined) {
       set.add(sign.clone());
-    }
-
-    if (isCrowned) {
-      set.add(createCrown(fit, CROWN_COLORS[phase]));
     }
 
     object.add(set);

@@ -24,6 +24,14 @@ export interface Stance {
   fists: number;
   /** The arms, from -1, behind the body, to 1, in front of it. */
   fling: number;
+  /** Which arm throws: 1 the left one, -1 the right one, 0 both. */
+  lead: number;
+  /** How far the mouth is open, or the head thrown back, from 0 to 1. */
+  voice: number;
+  /** The chest over the legs, forward, in radians. Only who has a waist does it. */
+  bow: number;
+  /** The head to a side, in radians. */
+  look: number;
 }
 
 export const STANDING: Stance = {
@@ -38,6 +46,10 @@ export const STANDING: Stance = {
   steps: 0,
   fists: 0,
   fling: 0,
+  lead: 0,
+  voice: 0,
+  bow: 0,
+  look: 0,
 };
 
 /** A hill from 0 to 1 and back, between two moments. */

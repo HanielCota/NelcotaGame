@@ -4,8 +4,8 @@ import { attribute, mix, positionLocal, vec3 } from "three/tsl";
 import type { MeshLambertNodeMaterial, Node } from "three/webgpu";
 
 import { createSpread, placeMatrix } from "../drawing/instances";
+import { windPush } from "../drawing/motion/wind";
 import { createFlatPaint } from "../drawing/paint/toon";
-import { windPush } from "../drawing/wind";
 
 const SQUARE_METERS = 0.4;
 const BLADES = 6;

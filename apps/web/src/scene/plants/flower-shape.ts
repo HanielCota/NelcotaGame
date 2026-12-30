@@ -2,9 +2,9 @@ import { type BufferGeometry, Color, MathUtils, Vector3 } from "three";
 import { float, positionLocal } from "three/tsl";
 import type { MeshLambertNodeMaterial } from "three/webgpu";
 
+import { windPush } from "../drawing/motion/wind";
 import { createFlatPaint } from "../drawing/paint/toon";
 import { PaintedShape } from "../drawing/painted-shape";
-import { windPush } from "../drawing/wind";
 
 export interface FlowerKind {
   petal: string;

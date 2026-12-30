@@ -12,9 +12,9 @@ import { attribute, positionLocal } from "three/tsl";
 import type { MeshToonNodeMaterial } from "three/webgpu";
 
 import { createInstances } from "../drawing/instances";
+import { windPush } from "../drawing/motion/wind";
 import { createOutlines, OUTLINE_COLOR } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
-import { windPush } from "../drawing/wind";
 import { pointsOfRope, ROPE_PIECE, ropePieces } from "./rope";
 import { WOOD_PAINT } from "./wood";
 

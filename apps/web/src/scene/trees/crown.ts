@@ -3,10 +3,10 @@ import { attribute, positionGeometry, positionLocal } from "three/tsl";
 import type { MeshToonNodeMaterial } from "three/webgpu";
 
 import { createInstances } from "../drawing/instances";
+import { windPush } from "../drawing/motion/wind";
 import { createOutlines } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
 import { seasonLeaves } from "../drawing/season";
-import { windPush } from "../drawing/wind";
 import { APPLE_COLORS, createApple, createNut, NUT_COLOR } from "./cashew-fruit";
 import { createLeafRosette } from "./leaf-rosette";
 

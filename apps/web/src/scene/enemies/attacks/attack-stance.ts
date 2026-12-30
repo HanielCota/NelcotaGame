@@ -2,6 +2,7 @@ import {
   type AttackKind,
   ATTACKS,
   ENEMIES,
+  type EnemyKind,
   type Motion,
   smoothstep,
   warningSeconds,
@@ -31,6 +32,24 @@ const SPINS: Partial<Record<AttackKind, number>> = {
   royalFists: 0.5,
 };
 
+/** The arm of each blow of an attack, in order: 1 is the left one and -1 the right one. The others use both. */
+const LEADS: Partial<Record<AttackKind, readonly number[]>> = {
+  royalShot: [-1],
+  thornFan: [-1],
+  coinFan: [1, -1],
+  coinBoard: [-1, 1],
+  goldenCross: [1, -1],
+};
+
+/** The frog throws the mud with its mouth, and its arms only help. */
+const SPITS = new Set<AttackKind>(["mudSpit", "geysers"]);
+
+function leadOf(attack: AttackKind, blow: number): number {
+  const leads = LEADS[attack];
+
+  return leads?.[blow % leads.length] ?? 0;
+}
+
 /** Swells and shakes harder and harder. */
 function swell(share: number, time: number): Stance {
   return {
@@ -40,6 +59,15 @@ function swell(share: number, time: number): Stance {
     sway: Math.sin(time * 62) * 0.09 * share,
     fists: 1,
   };
+}
+
+/** How much shorter the body gets before an attack. A boss has a waist to bend instead. */
+function crouchOf(kind: EnemyKind, motion: Motion): number {
+  if (motion.kind === "still") {
+    return 0.14;
+  }
+
+  return ENEMIES[kind].isBoss ? 0.2 : 0.34;
 }
 
 /** Gathers strength: who leaps goes down, who runs leans back, and the others take the arms back. */
@@ -61,13 +89,16 @@ export function warnStance({ kind, action, actionSeconds, isAngry }: ShownEnemy,
 
   return {
     ...STANDING,
-    stretch: 1 - smoothstep(share, 0, 0.8) * (isStill ? 0.14 : 0.34),
+    stretch: 1 - smoothstep(share, 0, 0.8) * crouchOf(kind, motion),
     tilt: (isRunning ? -0.4 : -0.22) * smoothstep(share, 0, 0.7),
     sway: Math.sin(time * 50) * 0.025 * share,
     // It scratches the ground with one foot before it runs.
     steps: isRunning ? Math.sin(share * Math.PI * 5) * 0.5 : 0,
     fists: smoothstep(share, 0, 0.6) * (isStill ? 0.75 : 1),
-    fling: isStill ? -smoothstep(share, 0, 0.7) : 0,
+    fling: isStill ? -smoothstep(share, 0, 0.7) * (SPITS.has(attack) ? 0.3 : 1) : 0,
+    lead: leadOf(attack, 0),
+    bow: isStill ? -0.18 * smoothstep(share, 0, 0.7) : 0.2 * share,
+    voice: smoothstep(share, 0.5, 1) * 0.5,
   };
 }
 
@@ -106,6 +137,8 @@ function jump(seconds: number, landings: readonly number[]): Stance {
     fists: 1,
     // Both fists go down together with the body.
     fling: smoothstep(share, 0.7, 1),
+    voice: 0.6,
+    bow: MathUtils.lerp(-0.2, 0.3, share),
   };
 }
 
@@ -114,7 +147,7 @@ function charge(attack: AttackKind, seconds: number, motion: Motion): Stance {
   const share = MathUtils.clamp(seconds / all, 0, 1);
 
   if (attack === "boulder") {
-    return { ...STANDING, flip: smoothstep(share, 0, 1) * ROLL_TURNS * Math.PI * 2, limbs: 0.35 };
+    return { ...STANDING, flip: smoothstep(share, 0, 1) * ROLL_TURNS * Math.PI * 2, limbs: 0.6 };
   }
 
   if (attack === "mudSlide") {
@@ -131,23 +164,37 @@ function charge(attack: AttackKind, seconds: number, motion: Motion): Stance {
   };
 }
 
-/** The arms go down with each blow, and up again before the next one. */
-function strike(attack: AttackKind, seconds: number, landings: readonly number[]): Stance {
+/** Between two blows of an attack: how close the next one is, and how fresh the last one. */
+function beatOf(seconds: number, landings: readonly number[]) {
   const next = landings.find((landsAt) => landsAt > seconds);
   const last = landings.findLast((landsAt) => landsAt <= seconds);
-  const after = last === undefined ? 0 : Math.exp(-(seconds - last) * 6);
-  const coming =
-    next === undefined ? 0 : 1 - MathUtils.clamp((next - seconds) / SWING_SECONDS, 0, 1);
-  const isRaised = next !== undefined;
-  const all = landings.at(-1) ?? 1;
+
+  return {
+    isRaised: next !== undefined,
+    after: last === undefined ? 0 : Math.exp(-(seconds - last) * 6),
+    coming: 1 - MathUtils.clamp(((next ?? Infinity) - seconds) / SWING_SECONDS, 0, 1),
+    blow: landings.indexOf(next ?? last ?? 0),
+  };
+}
+
+/** The arms go down with each blow, and up again before the next one. */
+function strike(attack: AttackKind, seconds: number, landings: readonly number[]): Stance {
+  const { isRaised, after, coming, blow } = beatOf(seconds, landings);
+  const force = Math.max(coming, after);
+  const raised = isRaised ? MathUtils.lerp(-1, 1, after) : after;
+  const isSpitting = SPITS.has(attack);
+  const turned = smoothstep(seconds / (landings.at(-1) ?? 1), 0, 1);
 
   return {
     ...STANDING,
     stretch: 1 + coming * 0.12 - after * 0.12,
-    turn: smoothstep(seconds / all, 0, 1) * (SPINS[attack] ?? 0) * Math.PI * 2,
-    tilt: 0.3 * Math.max(coming, after),
+    turn: turned * (SPINS[attack] ?? 0) * Math.PI * 2,
+    tilt: 0.3 * force,
     fists: isRaised ? 0.75 : 0.75 * after,
-    fling: MathUtils.lerp(isRaised ? MathUtils.lerp(-1, 1, after) : after, 1, coming),
+    fling: MathUtils.lerp(raised, 1, coming) * (isSpitting ? 0.3 : 1),
+    lead: leadOf(attack, blow),
+    bow: force * 0.3 - Number(isRaised) * 0.18 * (1 - force),
+    voice: isSpitting ? force : 0.5 * force,
   };
 }
 

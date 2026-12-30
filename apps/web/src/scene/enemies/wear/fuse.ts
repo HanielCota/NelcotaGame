@@ -13,7 +13,7 @@ import { createGlowPaint } from "../../drawing/paint/brush";
 import { createOutlines } from "../../drawing/paint/outline";
 import { paint } from "../../drawing/paint/paint";
 import { createToonPaint } from "../../drawing/paint/toon";
-import type { CrownFit } from "../enemy-looks";
+import type { HornFit } from "../enemy-looks";
 
 /** Compared with the radius of the head. */
 const FUSE_WIDTH = 0.16;
@@ -30,7 +30,7 @@ export interface Fuse {
 }
 
 /** What tells from far that this one blows up: a fuse over its head, always lit. */
-export function createFuse({ radius, x, y }: CrownFit): Fuse {
+export function createFuse({ radius, x, y }: HornFit): Fuse {
   const rope = new CatmullRomCurve3(
     [
       [0, 0],

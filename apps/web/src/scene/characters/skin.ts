@@ -5,7 +5,7 @@ import {
   SkinnedMesh,
   type Texture,
 } from "three";
-import { cameraProjectionMatrix, positionView, vec4 } from "three/tsl";
+import { cameraProjectionMatrix, modelScale, positionView, vec4 } from "three/tsl";
 import { type Material, MeshBasicNodeMaterial } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
@@ -18,7 +18,7 @@ const SIDEWAYS_SAMPLES = 8;
 
 /**
  * What hides a body only for less than this hides nothing: the grass, a training dummy, or the arm
- * and the cape of the body itself, which stretches a lot in a strike.
+ * and the cape of the body itself, which stretches a lot in a strike. A boss is as deep as it is tall.
  */
 const DEEP_METERS = 2.2;
 
@@ -29,7 +29,8 @@ function createHiddenPaint(): MeshBasicNodeMaterial {
     depthFunc: GreaterDepth,
     depthWrite: false,
   });
-  const closer = positionView.length().sub(DEEP_METERS).div(positionView.length());
+  const deep = modelScale.x.max(1).mul(DEEP_METERS);
+  const closer = positionView.length().sub(deep).div(positionView.length());
 
   // Closer to the camera along the same line of sight, so it stays in the same pixel.
   hidden.vertexNode = cameraProjectionMatrix.mul(vec4(positionView.mul(closer), 1));

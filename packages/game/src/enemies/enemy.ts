@@ -164,6 +164,8 @@ export const ENEMY_LIFE = {
   waking: 1.35,
   hurt: 0.3,
   dying: 0.5,
+  /** A boss falls slowly, so everybody sees that it is over. */
+  bossDying: 1.5,
   /** A mini boss gets angry, and leaves itself open while it roars. */
   roaring: 1.1,
 } as const;
@@ -262,6 +264,10 @@ export function restSeconds({
   const cold = chillSteps > 0 ? CHILLED_REST : 1;
 
   return ENEMIES[kind].restSeconds * anger * cold;
+}
+
+export function dyingSecondsOf(kind: EnemyKind): number {
+  return ENEMIES[kind].isBoss ? ENEMY_LIFE.bossDying : ENEMY_LIFE.dying;
 }
 
 /** Meters per second that it walks now. */
