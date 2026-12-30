@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/web/assets/preview/card.jpg" alt="Caju Bravo: the swordswoman with two swords, in front of four angry cashews, three of them with crowns" width="840">
+<img src="apps/web/assets/preview/card.jpg" alt="Caju Bravo: the swordswoman with a sword on her shoulder and the archer aiming her bow, beside the name of the game" width="840">
 
 <h1>Caju Bravo</h1>
 
