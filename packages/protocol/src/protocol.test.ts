@@ -88,6 +88,7 @@ describe("what a page sends", () => {
       walk: { x: -0.123_456_789_012_345_67, z: -0.123_456_789_012_345_67 },
       isSprinting: false,
       target: { x: -99.123_456_789_012_34, z: -99.123_456_789_012_34 },
+      lockedOn: "x".repeat(40),
       wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"],
     };
 
@@ -100,6 +101,9 @@ describe("what a page sends", () => {
     ["a walk without a side", { ...STANDING, walk: { x: 1 } }],
     ["a sprint that is not a yes or a no", { ...STANDING, isSprinting: 1 }],
     ["an absurd target", { ...STANDING, target: { x: 1e300, z: 0 } }],
+    ["a lock on nobody", { ...STANDING, lockedOn: "" }],
+    ["a lock on a giant name", { ...STANDING, lockedOn: "x".repeat(41) }],
+    ["a lock that is not a name", { ...STANDING, lockedOn: 3 }],
     ["a want that does not exist", { ...STANDING, wants: ["win"] }],
     ["more than the page may say", { ...STANDING, health: 100 }],
   ])("is refused with %s", (_, command) => {

@@ -2,7 +2,6 @@ import {
   type Command,
   type Dummy,
   type Enemy,
-  floorHeightAt,
   isInReach,
   type Phase,
   reachOfSkill,
@@ -25,9 +24,9 @@ import { createMeadow } from "../scene/meadow";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
 import { createWake } from "../scene/water/wake";
-import { createBattleCursor } from "./battle-cursor";
+import { createAiming } from "./aim/aiming";
+import { createBattleCursor } from "./aim/battle-cursor";
 import { createFightTexts } from "./fight-texts";
-import { findTarget } from "./find-target";
 import { createHud } from "./hud";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
@@ -93,7 +92,11 @@ function situationOf(stage: Stage): Situation {
 }
 
 /** Asks for nothing while a window covers the game. Only who fell may still rise, over it. */
-function readCommand(controls: Controls, target: Command["target"], isCovered: boolean): Command {
+function readCommand(
+  controls: Controls,
+  aim: Pick<Command, "target" | "lockedOn">,
+  isCovered: boolean,
+): Command {
   const wants = controls.takeWants();
 
   if (isCovered) {
@@ -103,7 +106,7 @@ function readCommand(controls: Controls, target: Command["target"], isCovered: b
   // The camera never turns, so the right of the screen is always the east.
   const { right, down } = controls.readWalk();
 
-  return { walk: { x: right, z: down }, isSprinting: controls.isSprinting(), target, wants };
+  return { walk: { x: right, z: down }, isSprinting: controls.isSprinting(), ...aim, wants };
 }
 
 interface PlayParts {
@@ -125,14 +128,14 @@ function createPlay(
   const hud = createHud(ME, camera, buttons, lessons);
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
-  let feet = 0;
-  let foes: readonly (Dummy | Enemy)[] = [];
+  const aiming = createAiming(box, camera, controls);
   let played: PlayedMatch | null = null;
 
   return (match, seconds) => {
     if (match !== played) {
       played = match;
       hud.start();
+      aiming.start();
     }
 
     const isCovered = menu.isOpen() || room.isCelebrating;
@@ -142,19 +145,15 @@ function createPlay(
       return;
     }
 
-    const target = findTarget(controls.readAim(), box.getBoundingClientRect(), camera, {
-      feet,
-      bodies: foes,
-    });
-    const command = readCommand(controls, target, isCovered);
+    const command = readCommand(controls, aiming.read(isCovered), isCovered);
     const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
     const { player, dummies, enemies, events } = shown;
+    const foes = [...dummies, ...enemies.filter(isInReach)];
+    const locked = aiming.follow(player, foes);
 
-    foes = [...dummies, ...enemies.filter(isInReach)];
-    feet = floorHeightAt(player);
     drawMatch(shown, seconds, {
-      aimed: showAim(player, foes, seconds),
+      aimed: showAim(player, foes, locked, seconds),
       reach: findReach(controls, player, command, foes),
       foes,
     });
@@ -162,7 +161,7 @@ function createPlay(
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
-    hud.show(shown);
+    hud.show(shown, locked);
     showTexts(events, player, hasNumbers);
   };
 }

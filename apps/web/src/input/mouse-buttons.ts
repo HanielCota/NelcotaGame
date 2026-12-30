@@ -14,8 +14,19 @@ const BUTTONS: readonly MouseButton[] = [
   { place: 2, want: "whirlwind", holder: "mouse right" },
 ];
 
-/** The left button attacks while it is held, and the right one aims the whirlwind. */
-export function listenToMouseButtons(box: HTMLElement, presses: Presses): void {
+/** The place of the middle button in `event.buttons`, and its number in `event.button`. */
+const MIDDLE_PLACE = 4;
+const MIDDLE_NUMBER = 1;
+
+/**
+ * The left button attacks while it is held, the right one aims the whirlwind and the middle one
+ * locks the aim.
+ */
+export function listenToMouseButtons(
+  box: HTMLElement,
+  presses: Presses,
+  onMiddle: () => void,
+): void {
   let held = 0;
 
   function read({ buttons }: { buttons: number }): void {
@@ -23,6 +34,10 @@ export function listenToMouseButtons(box: HTMLElement, presses: Presses): void {
     const ended = held & ~buttons;
 
     held = buttons;
+
+    if ((started & MIDDLE_PLACE) !== 0) {
+      onMiddle();
+    }
 
     for (const { place, want, holder } of BUTTONS) {
       if ((started & place) !== 0) {
@@ -65,6 +80,12 @@ export function listenToMouseButtons(box: HTMLElement, presses: Presses): void {
 
   box.addEventListener("pointercancel", drop);
   window.addEventListener("blur", drop);
+  // Or the browser would start to scroll the page, and in some systems paste what was copied.
+  box.addEventListener("mousedown", (event) => {
+    if (event.button === MIDDLE_NUMBER) {
+      event.preventDefault();
+    }
+  });
   box.addEventListener("contextmenu", (event) => {
     event.preventDefault();
   });

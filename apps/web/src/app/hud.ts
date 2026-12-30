@@ -1,8 +1,10 @@
 import {
+  type Dummy,
   type Enemy,
   floorHeightAt,
   FULL_HEALTH,
   fullHealthOf,
+  isEnemy,
   isInReach,
   type Phase,
   SKY_SWORD,
@@ -10,6 +12,7 @@ import {
 
 import { createFallenWindow } from "../hud/fallen-window";
 import { createFoeBars } from "../hud/foes/foe-bars";
+import { createLockMark, type LockPlace } from "../hud/foes/lock-mark";
 import { createTargetPicker } from "../hud/foes/pick-target";
 import { createTargetFrame } from "../hud/foes/target-frame";
 import { createNameTags } from "../hud/friends/name-tags";
@@ -33,6 +36,9 @@ import type { ShownMatch, ShownPlayer } from "./match/shown-match";
 const BODY_METERS = 1.3;
 const AIR_METERS = 0.8;
 
+/** From the feet to the head of a dummy. */
+const DUMMY_METERS = 1.7;
+
 /** From the feet of a friend to their name. */
 const FRIEND_METERS = 2.7;
 
@@ -41,7 +47,8 @@ type ShowPart = (match: ShownMatch) => void;
 export interface Hud {
   /** Somebody has just entered a match. */
   start: () => void;
-  show: ShowPart;
+  /** The aim may be locked on a foe. */
+  show: (match: ShownMatch, locked: Dummy | Enemy | null) => void;
 }
 
 /** The health, the strength of the sword of the sky, the skills and the window of who fell. */
@@ -65,20 +72,40 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
   };
 }
 
+/** Around the body of who the aim is locked on. */
+function placeLock(camera: GameCamera, foe: Dummy | Enemy): LockPlace {
+  const { x, z } = foe;
+  const meters = isEnemy(foe) ? BODY_METERS * sizeOf(foe.kind) : DUMMY_METERS;
+  const feet = floorHeightAt(foe) + (isEnemy(foe) ? foe.height : 0);
+  const low = placeOnScreen(camera, { x, y: feet, z });
+  const high = placeOnScreen(camera, { x, y: feet + meters, z });
+  const side = placeOnScreen(camera, { x: x + meters, y: feet, z });
+
+  return {
+    middle: { x: (low.x + high.x) / 2, y: (low.y + high.y) / 2 },
+    wide: side.x - low.x, // a body is about as wide as it is tall, and the camera sees it from above
+  };
+}
+
 /** Who is being fought, and a bar over each wounded enemy. */
 function createFoeParts(me: string, camera: GameCamera): Hud {
   const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
   const showBars = createFoeBars(findPart("foe-bars"));
+  const showLock = createLockMark(findPart("lock-mark"));
 
   return {
     start: targets.start,
-    show({ events, enemies, player }) {
+    show({ events, enemies, player }, locked) {
       const wounded = enemies.filter(
         (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
       );
 
-      showTarget(targets.pick(events, enemies, player));
+      const fought = targets.pick(events, enemies, player);
+      const lockedEnemy = locked !== null && isEnemy(locked) ? locked : null;
+
+      showTarget(lockedEnemy ?? fought, lockedEnemy !== null);
+      showLock(locked === null ? null : placeLock(camera, locked));
       showBars(
         wounded.map(({ id, kind, phase, health, x, z, height }) => ({
           id,
@@ -200,11 +227,11 @@ export function createHud(
       map.start();
       guide.start();
     },
-    show(match) {
+    show(match, locked) {
       const goal = findGoal(match);
 
       showPlayer(match.player);
-      foes.show(match);
+      foes.show(match, locked);
       showFriends(match);
       map.show(match, goal);
       guide.show(match, goal);

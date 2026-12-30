@@ -3,8 +3,8 @@ import { expect, test } from "bun:test";
 import { floorHeightAt, type GroundPoint, PLACES } from "@nelcota/game";
 import { Vector3 } from "three";
 
-import type { Body } from "../scene/view/aim";
-import { GameCamera } from "../scene/view/camera";
+import type { Body } from "../../scene/view/aim";
+import { GameCamera } from "../../scene/view/camera";
 import { findTarget } from "./find-target";
 
 const PICTURE = { left: 40, top: 60, width: 1600, height: 900 };

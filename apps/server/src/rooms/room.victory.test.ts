@@ -66,7 +66,9 @@ function win(isAlone = false): { room: Room; ana: FakePage; seat: Seat; match: W
   match.isWon = true;
   room.receive(seat, {
     kind: "play",
-    commands: [{ walk: { x: 0, z: 0 }, isSprinting: false, target: null, wants: [] }],
+    commands: [
+      { walk: { x: 0, z: 0 }, isSprinting: false, target: null, lockedOn: null, wants: [] },
+    ],
   });
   room.advance();
 

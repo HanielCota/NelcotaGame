@@ -1,0 +1,63 @@
+import { type Command, type Dummy, type Enemy, floorHeightAt } from "@nelcota/game";
+
+import type { Controls } from "../../input/controls";
+import type { GameCamera } from "../../scene/view/camera";
+import type { ShownPlayer } from "../match/shown-match";
+import { findTarget } from "./find-target";
+import { createTargetLock, findLockable } from "./target-lock";
+
+type Foe = Dummy | Enemy;
+
+/** Where the person of this page aims, from what they saw in the last picture. */
+export interface Aiming {
+  /** Somebody has just entered a match. */
+  start: () => void;
+  /** A window that covers the game takes the presses of the lock away. */
+  read: (isCovered: boolean) => Pick<Command, "target" | "lockedOn">;
+  /** What the person sees now. Gives who the aim is locked on, or null. */
+  follow: (player: ShownPlayer, foes: readonly Foe[]) => Foe | null;
+}
+
+export function createAiming(
+  box: HTMLElement,
+  camera: GameCamera,
+  controls: Pick<Controls, "readAim" | "takeLock">,
+): Aiming {
+  const lock = createTargetLock();
+  let seen: { player: ShownPlayer; foes: readonly Foe[] } | null = null;
+
+  return {
+    start() {
+      controls.takeLock(); // what was pressed before the match is not for it
+      lock.start();
+      seen = null;
+    },
+    read(isCovered) {
+      const isAsked = controls.takeLock() && !isCovered;
+
+      if (seen === null) {
+        return { target: null, lockedOn: null };
+      }
+
+      const { player, foes } = seen;
+      const spot = controls.readAim();
+      const picture = box.getBoundingClientRect();
+      const feet = floorHeightAt(player);
+
+      if (isAsked) {
+        lock.toggle(findLockable({ spot, picture, camera, feet }, player, foes));
+      }
+
+      const locked = lock.follow(player, foes);
+
+      return locked === null
+        ? { target: findTarget(spot, picture, camera, { feet, bodies: foes }), lockedOn: null }
+        : { target: { x: locked.x, z: locked.z }, lockedOn: locked.id };
+    },
+    follow(player, foes) {
+      seen = { player, foes };
+
+      return lock.follow(player, foes);
+    },
+  };
+}

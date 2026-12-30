@@ -273,3 +273,68 @@ test(
   },
   TEST_MS,
 );
+
+/** The pixel of the middle of a dummy that does nothing, for who has just arrived at the ranch. */
+function findStraw(width: number, height: number): { x: number; y: number } {
+  const straw = createMatch()
+    .readSurroundings()
+    .dummies.find(({ kind }) => kind === "straw");
+
+  if (straw === undefined) {
+    throw new Error("The ranch has no dummy of straw.");
+  }
+
+  return findPixel({ width, height, from: PLACES.ranch }, straw, 0.85);
+}
+
+/** The middle of the mark around who the aim is locked on, or null without one. */
+const LOCK_MARK = `(() => {
+  const mark = document.getElementById("lock-mark");
+  const { left, top, width, height } = mark.getBoundingClientRect();
+
+  return mark.hidden ? null : { x: left + width / 2, y: top + height / 2 };
+})()`;
+
+test(
+  "the middle button locks the aim on a foe while the mouse goes away, and pressed again lets go",
+  async () => {
+    await using view = await openGame(1280, 720);
+    const { x, y } = findStraw(1280, 720);
+    const middle = { button: "middle", clickCount: 1 };
+    const pressMiddle = async (): Promise<void> => {
+      await view.cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await view.cdp("Input.dispatchMouseEvent", {
+        type: "mousePressed",
+        x,
+        y,
+        buttons: 4,
+        ...middle,
+      });
+      await view.cdp("Input.dispatchMouseEvent", {
+        type: "mouseReleased",
+        x,
+        y,
+        buttons: 0,
+        ...middle,
+      });
+    };
+
+    // A smaller HUD does not take the mark away from the body.
+    await view.evaluate(`document.documentElement.style.setProperty("--hud-size", "0.6")`);
+
+    expect(await view.evaluate(LOCK_MARK)).toBeNull();
+
+    await pressMiddle();
+    await waitUntil(view, `${LOCK_MARK} !== null`);
+    await view.cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 640, y: 200 });
+
+    expect(await view.evaluate(`document.getElementById("game").dataset.aim`)).not.toBe("free");
+    expect(
+      await view.evaluate(`Math.hypot(${LOCK_MARK}.x - ${x}, ${LOCK_MARK}.y - ${y}) < 12`),
+    ).toBe(true);
+
+    await pressMiddle();
+    await waitUntil(view, `${LOCK_MARK} === null`);
+  },
+  TEST_MS,
+);

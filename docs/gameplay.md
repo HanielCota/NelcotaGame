@@ -96,6 +96,7 @@ To see how long each picture takes, open the page of development with `?painel` 
 | ----------------------------------- | ------------------------ | ------------------------ | ------------------- |
 | Run                                 | WASD or the arrows       | Hold the ground and drag | Left stick or cross |
 | Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                   |
+| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet   |
 | Run faster                          | Hold Shift               | Not available yet        | Not available yet   |
 | Roll                                | Space or K               | "Rolar"                  | A                   |
 | Whirlwind                           | Right button or L        | "Furacão"                | Y                   |
@@ -112,6 +113,14 @@ To see how long each picture takes, open the page of development with `?painel` 
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
 The mouse aims. Without it, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
+
+The middle button locks the aim on the foe under the mouse, or up to 2.5 meters from it, and T without a mouse locks it on the closest one. Until the lock ends, every attack and skill goes only to that foe, wherever the mouse is, even when somebody else is closer. Who is on the way of a blade or an arrow is still hit. Four yellow corners show who is locked, and their health is at the top.
+
+- The same button on another foe changes the lock. On the same foe, or where there is nobody, it ends it.
+- The lock also ends when the foe dies or stays more than 22 meters behind, and when who plays falls. It never jumps to another foe by itself.
+- A dash goes to the locked foe only when the person stands still or walks to them. Who walks away with it leaves the fight.
+- The guard still turns first to the blow that is about to land, whoever gives it.
+- The page says to the server only the name of the foe, and the server finds where they are, so the delay of the connection sends no blow to the wrong place.
 
 The whirlwind, the dash and the sky sword are used when their button is released. Holding it shows on the ground how far the skill goes and marks who it would hit; the attack, Esc, a roll or sliding out of the button gives up. Using the whirlwind again while it blows ends it early, and its wait goes on. The mouse over the button of a skill also shows it.
 

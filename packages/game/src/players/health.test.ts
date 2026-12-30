@@ -99,6 +99,7 @@ describe("who fell", () => {
       walk: { x: 1, z: 0 },
       isSprinting: true,
       target: PLACES.ranch,
+      lockedOn: null,
       wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry"],
     });
 
