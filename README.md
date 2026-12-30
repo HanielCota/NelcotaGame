@@ -19,10 +19,10 @@ The waiting room has two faces over "Jogar", and each person chooses one until t
 | Left mouse | Three cuts    | Three shots. The third arrow goes through everybody          |
 | Right      | Furacão       | Chuva de Flechas: arrows fall for two seconds on a place     |
 | Q          | Investida     | Salto: leaps away from the pointer and shoots an arrow at it |
-| E          | Defesa        | Defesa: the bow holds the blow and pushes everybody around   |
+| E          | Defesa        | Tiros Rápidos: for five seconds he shoots 1.7 times faster   |
 | R          | Espada do Céu | Flecha do Sol: a wide arrow that goes through everything     |
 
-The hunter fights from far, so his arrows take less health in each second than the swords do.
+The hunter fights from far, so his arrows take less health in each second than the swords do. He has no guard: he leaves with a leap or a roll.
 
 ## Playing with friends
 
@@ -80,7 +80,7 @@ To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker 
 | Roll                                | Space or K               | "Rolar"                  | A                   |
 | Whirlwind                           | Right button or L        | "Furacão"                | Y                   |
 | Dash that cuts                      | Q                        | "Investida"              | B                   |
-| Guard, which answers a blow         | E                        | "Defesa"                 | RB                  |
+| Guard, or quick shots               | E                        | "Defesa"                 | RB                  |
 | Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                  |
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |

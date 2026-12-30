@@ -280,6 +280,7 @@ test.each(NETWORKS)("a hunter, on %s, shoots each arrow once for everybody", (_,
 
   play(room, together(pressAt("swing", 0)), 1);
   play(room, together(pressAt("dash", 0)), 2);
+  play(room, together(pressAt("parry", 0)), 1);
 
   const own = ana.pictures.slice(quiet).map(({ player }) => player);
   const seen = bia.pictures.flatMap(({ friends }) => friends);
@@ -290,6 +291,8 @@ test.each(NETWORKS)("a hunter, on %s, shoots each arrow once for everybody", (_,
   expect(biggestStride(own)).toBeLessThan(RUN_STRIDE * 3); // the leap itself is faster than a run
   expect(seen.map(({ action }) => action.kind)).toContain("shot");
   expect(seen.every(({ hero }) => hero === "hunter")).toBe(true);
+  expect(own.at(-1)?.quickSteps).toBeGreaterThan(0);
+  expect(seen.at(-1)?.quickSteps).toBeGreaterThan(0);
   expect(arrowsOf(ana).size).toBe(2);
   expect(arrowsOf(bia).size).toBe(2);
   expect(hitsOf(ana)).not.toBeEmpty();

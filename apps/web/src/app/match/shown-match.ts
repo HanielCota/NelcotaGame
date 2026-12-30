@@ -22,7 +22,10 @@ export const ME = "me";
 const JUMP_METERS = 4;
 
 /** What everybody sees of somebody. */
-type Look = Pick<Player, "hero" | "x" | "z" | "heading" | "speed" | "action" | "health">;
+type Look = Pick<
+  Player,
+  "hero" | "x" | "z" | "heading" | "speed" | "action" | "health" | "quickSteps"
+>;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &

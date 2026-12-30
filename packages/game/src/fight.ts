@@ -7,7 +7,6 @@ import {
   shootArrow,
   stepArrow,
 } from "./combat/bow/arrows";
-import { landShove } from "./combat/bow/block";
 import { RAIN_SHOT } from "./combat/bow/bow-skills";
 import { type FallingSword, landFallingSword, stepFallingSword } from "./combat/falling-sword";
 import type { Foe } from "./combat/foe";
@@ -74,7 +73,7 @@ function startedMove(action: Action): MoveKind | null {
 }
 
 /** What spends the power, and the answers of a guard, do not fill it. */
-const WITHOUT_POWER: ReadonlySet<StrikeKind> = new Set(["skySword", "sunArrow", "finish", "shove"]);
+const WITHOUT_POWER: ReadonlySet<StrikeKind> = new Set(["skySword", "sunArrow", "finish"]);
 
 function powerFrom(strike: Strike): number {
   if (WITHOUT_POWER.has(strike.kind)) {
@@ -197,9 +196,7 @@ export class Fight implements Surroundings {
 
     this.callSkills(id, player);
 
-    const blowDamage = this.blowAnsweredBy(player);
-
-    this.land(id, landStrike(player, foes, blowDamage) ?? landShove(player, foes, blowDamage));
+    this.land(id, landStrike(player, foes, this.blowAnsweredBy(player)));
   }
 
   /** Everybody that a blade can reach now. */
@@ -209,7 +206,7 @@ export class Fight implements Surroundings {
 
   /** The damage of the blow that somebody is giving back, or 0. */
   private blowAnsweredBy({ action }: Player): number {
-    const giver = action.kind === "counter" || action.kind === "block" ? action.foe : null;
+    const giver = action.kind === "counter" ? action.foe : null;
 
     if (giver === null) {
       return 0;
@@ -448,10 +445,10 @@ export class Fight implements Surroundings {
     const { x, z } = player;
     const answer = deflect(player, foe);
 
-    if (answer !== null) {
-      const { isPerfect } = answer;
+    if (answer !== null && answer.action.kind === "counter") {
+      const { isPerfect } = answer.action;
 
-      this.players.set(id, answer.player);
+      this.players.set(id, answer);
       this.events.push({ kind: "deflected", who: id, foe: foe.id, isPerfect, x, z });
 
       return;

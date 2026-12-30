@@ -8,13 +8,12 @@ import type { MatchEvent } from "../../match-event";
 import { type Command, STANDING, type Want } from "../../players/command";
 import { FULL_HEALTH, placePlayer, type Player } from "../../players/player";
 import { stepPlayer } from "../../players/step-player";
-import { stepsIn } from "../../time";
-import { DUMMY_STRIKE } from "../../training/dummies";
+import { STEP_SECONDS, stepsIn } from "../../time";
 import { type AimedSkill, reachOfSkill } from "../aiming/skill-reach";
 import { SKY_SWORD } from "../skills";
 import { RAIN } from "./arrow-rain";
 import { ARROWS } from "./arrows";
-import { BLOCK, LEAP_SHOT, SHOTS } from "./bow-skills";
+import { LEAP_SHOT, QUICK_SHOTS, SHOTS } from "./bow-skills";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
 const [STRAW, , STRIKER] = DUMMY_SPOTS;
@@ -150,56 +149,59 @@ test("the arrow of the sun asks for the whole power and spends it", () => {
   expect(hunterOf(strong).power).toBe(0);
 });
 
-describe("the guard with the bow", () => {
-  /** Waits for the blow of the dummy with the guard raised this long before it, and tells what came of it. */
-  function guard(early: number): { fight: Fight; events: MatchEvent[] } {
-    const fight = standBy(STRIKER, 1.6);
-    const probe = standBy(STRIKER, 1.6);
-    let steps = 0;
+describe("the quick shots", () => {
+  /** Shoots all the time, and tells how many arrows arrived. */
+  function shoot(fight: Fight, seconds: number): number {
+    return Array.from({ length: stepsIn(seconds) }, () => {
+      fight.wish("ana", { ...STANDING, wants: ["swing"] });
 
-    while (!probe.step().some(({ kind }) => kind === "hurt")) {
-      steps += 1;
-    }
-
-    for (let step = 0; step < steps - stepsIn(early); step += 1) {
-      fight.step();
-    }
-
-    const events = press(fight, "parry", early + 0.8);
-    const giver = events.find(({ kind }) => kind === "deflected");
-
-    // The push also takes the dummies beside the one that gave the blow.
-    return {
-      fight,
-      events: events.filter(
-        (event) => !isHit(event) || (giver?.kind === "deflected" && event.foe === giver.foe),
-      ),
-    };
+      return fight.step();
+    })
+      .flat()
+      .filter(isHit).length;
   }
 
-  test("holds the blow and gives it back to who gave it", () => {
-    const { fight, events } = guard(BLOCK.windowSeconds - 0.05);
+  test("shoot more arrows in the same time, for some seconds", () => {
+    const { lasts, rate, shootsAt } = QUICK_SHOTS;
+    const usual = shoot(standBy(STRAW, 5), lasts);
+    const fight = standBy(STRAW, 5);
 
-    expect(events.some(({ kind }) => kind === "deflected")).toBe(true);
-    expect(events.filter(isHit).map(({ strike, damage }) => [strike, damage])).toEqual([
-      ["shove", BLOCK.damage + DUMMY_STRIKE.damage * BLOCK.returnedShare],
-    ]);
-    expect(hunterOf(fight).health).toBe(FULL_HEALTH);
+    press(fight, "parry", shootsAt);
+
+    const quick = shoot(fight, lasts - shootsAt);
+
+    expect(quick / usual).toBeGreaterThan(rate - 0.3);
+    expect(quick / usual).toBeLessThan(rate + 0.1);
+    expect(hunterOf(fight).quickSteps).toBe(0);
+
+    run(fight, 1);
+
+    expect(shoot(fight, lasts)).toBe(usual);
   });
 
-  test("gives back more when it is raised at the last moment", () => {
-    const { events } = guard(BLOCK.perfectSeconds - 0.05);
+  test("go on when a roll cuts the gesture, and ask for a wait", () => {
+    const fight = standBy(STRAW, 5);
 
-    expect(events.filter(isHit).map(({ damage }) => damage)).toEqual([
-      BLOCK.perfectDamage + DUMMY_STRIKE.damage * BLOCK.perfectReturnedShare,
-    ]);
+    press(fight, "parry", 0.05);
+    press(fight, "dodge", 0.05);
+
+    expect(hunterOf(fight).action.kind).toBe("dodge");
+    expect(hunterOf(fight).quickSteps).toBe(stepsIn(QUICK_SHOTS.lasts - 0.1));
+
+    press(fight, "parry", 1);
+
+    expect(hunterOf(fight).quickSteps).toBe(stepsIn(QUICK_SHOTS.lasts - 1.1));
+    expect(hunterOf(fight).waits.parry).toBeGreaterThan(0);
   });
 
-  test("leaves the body open when it is raised too early", () => {
-    const { fight, events } = guard(BLOCK.windowSeconds + 0.05);
+  test("do not hold any blow", () => {
+    const fight = standBy(STRIKER, 1.6);
+    const events = Array.from({ length: stepsIn(8) }, () =>
+      press(fight, "parry", STEP_SECONDS),
+    ).flat();
 
+    expect(events.some(({ kind }) => kind === "hurt")).toBe(true);
     expect(events.some(({ kind }) => kind === "deflected")).toBe(false);
-    expect(hunterOf(fight).health).toBe(FULL_HEALTH - DUMMY_STRIKE.damage);
   });
 });
 

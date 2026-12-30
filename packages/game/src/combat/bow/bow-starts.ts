@@ -2,20 +2,22 @@ import type { Command } from "../../players/command";
 import { hasFullPower, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { canCut, canSwing } from "../action";
-import { aimGuard, aimPlace, aimShot, aimSkill, headingTowards } from "../aiming/aim";
+import { aimPlace, aimShot, aimSkill, headingTowards } from "../aiming/aim";
 import type { Foe } from "../foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "../moves";
 import { COMBO_SECONDS } from "../skills";
-import { BLOCK, LEAP_SHOT, RAIN_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
+import { LEAP_SHOT, QUICK_SHOTS, RAIN_SHOT, shotTimingOf, SUN_SHOT } from "./bow-skills";
 
 function startShot(player: Player, command: Command, foes: readonly Foe[]): Player {
   const combo = player.combo.steps > 0 ? player.combo.next : 0;
+  const isQuick = player.quickSteps > 0;
+  const { seconds } = shotTimingOf(combo, isQuick);
 
   return {
     ...player,
     heading: aimShot(player, command, foes),
-    action: { kind: "shot", steps: 0, combo },
-    combo: { next: NEXT_IN_COMBO[combo], steps: stepsIn(SHOTS[combo].seconds + COMBO_SECONDS) },
+    action: { kind: "shot", steps: 0, combo, isQuick },
+    combo: { next: NEXT_IN_COMBO[combo], steps: stepsIn(seconds + COMBO_SECONDS) },
   };
 }
 
@@ -50,12 +52,12 @@ function startSunShot(player: Player, command: Command, foes: readonly Foe[]): P
   };
 }
 
-function startBlock(player: Player, command: Command, foes: readonly Foe[]): Player {
+function startQuickShots(player: Player): Player {
   return {
     ...player,
-    heading: aimGuard(player, command, foes),
-    action: { kind: "block", steps: 0, foe: null, isPerfect: false },
-    waits: { ...player.waits, parry: stepsIn(BLOCK.wait) },
+    action: { kind: "quickShots", steps: 0 },
+    waits: { ...player.waits, parry: stepsIn(QUICK_SHOTS.wait) },
+    quickSteps: stepsIn(QUICK_SHOTS.lasts),
   };
 }
 
@@ -65,7 +67,7 @@ export const BOW_MOVES: readonly Move[] = [
   {
     want: "parry",
     isReady: ({ action, waits }) => waits.parry === 0 && canCut(action),
-    start: startBlock,
+    start: startQuickShots,
   },
   {
     want: "skySword",

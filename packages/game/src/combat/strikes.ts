@@ -16,8 +16,7 @@ export type StrikeKind =
   | "whirlwind"
   | "skySword"
   | ArrowKind
-  | "arrowRain"
-  | "shove";
+  | "arrowRain";
 
 /** A blade that reached its place in this step, with who was there. */
 export interface Strike {

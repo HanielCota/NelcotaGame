@@ -5,6 +5,7 @@ import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
 import { createDashWind } from "./dash-wind";
 import { createGuardArc } from "./guard-arc";
+import { createQuickWind } from "./quick-wind";
 import type { StrikeEffect } from "./strike-effect";
 
 /** Every light and wind that goes with the moves of one body, which holds these swords. */
@@ -14,6 +15,7 @@ export function createStrikes(swords: readonly HeldSword[]): StrikeEffect {
     createGuardArc(),
     createCounterLine(),
     createDashWind(),
+    createQuickWind(),
   ];
   const object = new Group();
 

@@ -1,6 +1,6 @@
 import type { MatchEvent } from "@nelcota/game";
 
-/** What a new player learns, in this order. The page has one text for each. */
+/** What a new player learns, in this order, named after the buttons. The page has one text for each. */
 export const STEPS = ["walk", "hit", "dodge", "parry", "special", "leave"] as const;
 
 export type StepName = (typeof STEPS)[number];
@@ -17,7 +17,7 @@ type MoveKind = Extract<MatchEvent, { kind: "started" }>["move"];
 const STEP_OF_MOVE: Partial<Record<MoveKind, StepName>> = {
   dodge: "dodge",
   parry: "parry",
-  block: "parry",
+  quickShots: "parry",
   whirlwind: "special",
   arrowRain: "special",
   dash: "special",

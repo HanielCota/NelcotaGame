@@ -417,6 +417,14 @@ test(
 
     expect(await view.evaluate(PARTY)).toBe("Bia/Caçador");
     expect(await view.evaluate(shot)).toBe("Atirar");
+    expect(await view.evaluate(`document.querySelector("#parry .name").textContent`)).toBe(
+      "Tiros Rápidos",
+    );
+    expect(
+      await view.evaluate(
+        `[...document.querySelectorAll("#step-parry > :not([hidden])")].map((part) => part.dataset.hero).join()`,
+      ),
+    ).toBe("hunter");
 
     await view.evaluate(click("leave-match"));
     await view.navigate(pages.url.href);

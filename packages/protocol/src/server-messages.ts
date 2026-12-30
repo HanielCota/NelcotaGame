@@ -54,7 +54,7 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<
   Player,
-  "hero" | "x" | "z" | "heading" | "speed" | "action" | "health"
+  "hero" | "x" | "z" | "heading" | "speed" | "action" | "quickSteps" | "health"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -103,6 +103,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   waits: v.strictObject({ dodge: steps, whirlwind: steps, dash: steps, parry: steps }),
   power: amount,
   combo: v.strictObject({ next: v.picklist([0, 1, 2]), steps }),
+  quickSteps: steps,
   health: amount,
   safeSteps: steps,
   breathlessSteps: steps,
@@ -116,6 +117,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   heading: amount,
   speed: amount,
   action,
+  quickSteps: steps,
   health: amount,
   isAway: v.boolean(),
 });

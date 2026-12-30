@@ -21,7 +21,6 @@ const PUSHES: Record<StrikeKind, number> = {
   leapArrow: 9,
   sunArrow: 16,
   arrowRain: 1,
-  shove: 13,
 };
 
 /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
