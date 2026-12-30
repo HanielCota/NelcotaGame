@@ -14,11 +14,11 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 10
     steps:
       # A tag can be moved to other code; a commit cannot.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: useblacksmith/checkout@v1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -31,7 +31,7 @@ jobs:
 
   # Drawing 3D without a graphics card is slow, so four machines share the files of these tests.
   browser:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 10
     strategy:
       fail-fast: false # a failure in one part does not hide the ones of the others
@@ -39,7 +39,7 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       # A tag can be moved to other code; a commit cannot.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: useblacksmith/checkout@v1 # v7.0.1
         with:
           persist-credentials: false
 
