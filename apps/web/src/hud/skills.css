@@ -162,6 +162,52 @@
   }
 }
 
+/* In the right corner: the strongest one against the edge, the mouse over the keys beside it. */
+@media (width > 760px) {
+  #moves {
+    inset: auto var(--from-right) calc(var(--from-bottom) + 10px) auto;
+    display: grid;
+    grid-template-areas:
+      ". swing whirlwind sky-sword"
+      "dash parry dodge sky-sword";
+    gap: 16px 12px;
+  }
+
+  #whirlwind {
+    grid-area: whirlwind;
+  }
+
+  #dash {
+    grid-area: dash;
+  }
+
+  #parry {
+    grid-area: parry;
+  }
+
+  #dodge {
+    grid-area: dodge;
+  }
+
+  #swing {
+    grid-area: swing;
+  }
+
+  #sky-sword {
+    --face: 120px;
+
+    grid-area: sky-sword;
+    align-self: end;
+  }
+
+  /* A long name would leave the window. */
+  #sky-sword .name {
+    right: 0;
+    left: auto;
+    translate: none;
+  }
+}
+
 /* The right thumb rests on the attack, and the others are at the same distance around it. */
 @media (pointer: coarse), (max-height: 480px) {
   #moves {
