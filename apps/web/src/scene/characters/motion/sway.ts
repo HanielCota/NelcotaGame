@@ -31,7 +31,7 @@ const HANGING: Record<HeroKind, readonly Hanging[]> = {
     },
     { bones: ["coatTail", "coatTip"], lift: 0.06, throw: 0.03, hold: 0.5 },
   ],
-  hunter: [{ bones: ["hair", "hairMiddle", "hairTip"], lift: 0.08, throw: 0.05, hold: 0.4 }],
+  hunter: [{ bones: ["scarf", "scarfMiddle", "scarfTip"], lift: 0.13, throw: 0.06, hold: 0.3 }],
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */
