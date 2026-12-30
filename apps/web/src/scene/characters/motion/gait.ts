@@ -7,9 +7,10 @@ import {
   type Object3D,
 } from "three";
 
+import type { Pose } from "../pose";
 import { type Move, moveOf, type PlayedMove } from "./moves";
-import type { Pose } from "./pose";
 import { Settle } from "./settle";
+import { ShootingLegs } from "./shooting-legs";
 
 const STEADY = ["idle", "guard", "run", "sprint"] as const;
 
@@ -48,6 +49,7 @@ function sharesOf(speed: number, stillSeconds: number): Record<Steady, number> {
 export class Gait {
   private readonly mixer: AnimationMixer;
   private readonly settle: Settle;
+  private readonly legs: ShootingLegs;
   private readonly actions: ReadonlyMap<string, AnimationAction>;
   private readonly moves: readonly Move[];
   private readonly shares: Record<Steady, number> = {
@@ -67,6 +69,8 @@ export class Gait {
       clips.map((clip) => [clip.name, this.mixer.clipAction(clip).setEffectiveWeight(0).play()]),
     );
 
+    this.legs = new ShootingLegs(body, this.actionOf("run").getClip());
+
     for (const move of moves) {
       this.actionOf(move).paused = true; // the match says at which moment each move is
     }
@@ -81,7 +85,9 @@ export class Gait {
     this.settle.animate(() => {
       this.steady(pose, played === null, seconds);
       this.play(played);
+      this.pace(this.legs.follow(pose, isChange, seconds), pose);
       this.mixer.update(seconds);
+      this.legs.walkAt(this.actionOf("run").time);
     }, isChange);
     this.settle.settle(played === null ? SETTLE_OUT_OF_MOVE : SETTLE_INTO_MOVE, seconds);
     this.last = played;
@@ -126,9 +132,13 @@ export class Gait {
       this.shares[name] += (wanted[name] - this.shares[name]) * change;
       this.actionOf(name).weight = isFree ? this.shares[name] : 0;
     }
+  }
 
+  /** The feet of who shoots take shorter steps, and may go backwards. */
+  private pace(shooting: number, { action, speed }: Pose): void {
     const stride = this.shares.sprint / Math.max(this.shares.run + this.shares.sprint, 0.001);
-    const pace = speed / MathUtils.lerp(RUN_ANIMATION_SPEED, SPRINT_ANIMATION_SPEED, stride);
+    const steps = speed / MathUtils.lerp(RUN_ANIMATION_SPEED, SPRINT_ANIMATION_SPEED, stride);
+    const pace = action.kind === "shot" ? steps * shooting : steps;
 
     this.actionOf("run").timeScale = pace;
     this.actionOf("sprint").timeScale = pace; // the same feet on the ground, or mixing them would limp

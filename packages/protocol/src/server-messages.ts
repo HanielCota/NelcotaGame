@@ -155,6 +155,7 @@ const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
   ...place,
   heading: amount,
   steps,
+  isSteady: v.boolean(),
 });
 
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({

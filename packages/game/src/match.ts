@@ -27,9 +27,12 @@ export interface Match {
   readSurroundings: () => Surroundings;
 }
 
-/** It starts in the first phase, unless who holds it wants to begin farther. */
-export function createMatch(phase: Phase = 1): Match {
-  const fight = new Fight(phase);
+/**
+ * It starts in the first phase, unless who holds it wants to begin farther. The same seed and the same
+ * commands always give the same match.
+ */
+export function createMatch(phase: Phase = 1, seed = 1): Match {
+  const fight = new Fight(phase, undefined, seed);
 
   function requirePlayer(id: string): Player {
     const player = fight.players.get(id);

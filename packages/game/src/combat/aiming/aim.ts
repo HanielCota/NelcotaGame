@@ -92,12 +92,17 @@ export function canAttackReach(from: Pick<Player, "x" | "z" | "hero">, foe: Foe)
   return gapTo(from, foe) < ATTACK_METERS[from.hero];
 }
 
-/** A shot goes to who is in the way of the pointer, or exactly to where it points. */
+/**
+ * A shot goes to who is in the way of the pointer, or exactly to where it points. Without a pointer,
+ * who walks away from a foe still shoots at them.
+ */
 export function aimShot(player: Body, command: Command, foes: readonly Foe[]): number {
   const pointed = pointedHeading(player, command);
   const wanted = pointed ?? walkHeading(command);
   const help = pointed === null ? SHOT_HELP : POINTED_SHOT_HELP;
-  const foe = closestFoe(player, foes, wanted, help);
+  const foe =
+    closestFoe(player, foes, wanted, help) ??
+    (pointed === null ? closestFoe(player, foes, null, help) : undefined);
 
   return foe === undefined ? (wanted ?? player.heading) : headingTo(player, foe);
 }

@@ -16,7 +16,7 @@ interface Moment {
 
 /** A match with one person, inside the page. */
 export function playLocalMatch(place: PlaceName, hero: HeroKind): PlayedMatch {
-  const match = createMatch();
+  const match = createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0]);
   let waiting = 0;
 
   function readMoment(): Moment {

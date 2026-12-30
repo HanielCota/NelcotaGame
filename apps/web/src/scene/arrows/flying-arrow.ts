@@ -12,6 +12,9 @@ const FLIGHT_HEIGHT = 1.55;
 /** The light is born round, like the head of a comet. Higher is shorter. */
 const ROUND_HEAD = 5;
 
+/** The light of a shot of who stood still is this many times wider, so people see that it is stronger. */
+const STEADY_WIDTH = 1.8;
+
 interface ArrowLook {
   /** How many times bigger than the one in the hand. The camera is far. */
   size: number;
@@ -31,6 +34,7 @@ export interface ShownArrow extends GroundPoint {
   id: string;
   kind: ArrowKind;
   heading: number;
+  isSteady: boolean;
   /** Seconds since it left the bow. */
   seconds: number;
 }
@@ -67,12 +71,13 @@ export function createFlyingArrowMaker(): () => FlyingArrow {
 
     return {
       object,
-      show({ kind, x, z, heading, seconds }) {
+      show({ kind, x, z, heading, isSteady, seconds }) {
         const { size, trail: tail } = LOOKS[kind];
+        const wide = isSteady ? STEADY_WIDTH : 1;
         const flown = seconds * ARROWS[kind].metersPerSecond;
 
         arrow.scale.setScalar(size);
-        trail.scale.set(tail.width, 1, Math.min(tail.meters, Math.max(flown, 0.01)));
+        trail.scale.set(tail.width * wide, 1, Math.min(tail.meters, Math.max(flown, 0.01)));
         trail.position.z = size * 0.8;
         color.value.copy(tail.color);
         object.position.set(x, floorHeightAt({ x, z }) + FLIGHT_HEIGHT, z);

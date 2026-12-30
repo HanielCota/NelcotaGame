@@ -8,11 +8,11 @@ import {
 import { type AnimationClip, type Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 
 import { Face } from "./face";
-import { Gait } from "./gait";
-import { HERO_MOVES } from "./moves";
+import { Gait } from "./motion/gait";
+import { HERO_MOVES } from "./motion/moves";
+import { Sway } from "./motion/sway";
 import type { Pose } from "./pose";
 import { paintSkin } from "./skin";
-import { Sway } from "./sway";
 import type { HeldSword } from "./weapons/sword";
 
 const SCALE = 1.4; // taller than the doors would ask, because the camera is far

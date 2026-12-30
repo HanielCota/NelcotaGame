@@ -1,7 +1,7 @@
 import { type HeroKind, turnBetween } from "@nelcota/game";
 import { Euler, MathUtils, type Object3D, Quaternion, Vector3 } from "three";
 
-import type { Pose } from "./pose";
+import type { Pose } from "../pose";
 
 /** How a piece of cloth or hair hangs from the body. The angles are in radians. */
 interface Hanging {

@@ -20,7 +20,7 @@ export interface Player {
   readonly z: number;
   /** 0 looks to the south and a quarter of a turn looks to the east. */
   readonly heading: number;
-  /** Meters per second, always to where the body looks. */
+  /** Meters per second, to where the body looks. Only who shoots while walking goes to another side. */
   readonly speed: number;
   readonly action: Action;
   readonly waits: Waits;
