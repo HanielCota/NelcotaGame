@@ -82,6 +82,12 @@ const hiddenSunflowers = SUNFLOWERS.filter((flower) =>
   }),
 );
 
+/** The widest one has 1.15 meters from leaf to leaf, and one grows up to 1.12 times its size. */
+const WIDEST_SUNFLOWER = 1.3;
+const crowdedSunflowers = SUNFLOWERS.filter((flower, index) =>
+  SUNFLOWERS.slice(index + 1).some((other) => metersBetween(flower, other) < WIDEST_SUNFLOWER),
+);
+
 test("nothing that people left blocks a trail", () => {
   expect(blocking).toEqual([]);
 });
@@ -107,6 +113,10 @@ test("no tree grows on a trail, in the water or outside the map", () => {
 
 test("no sunflower grows on a trail, in the water or inside something", () => {
   expect(lostSunflowers).toEqual([]);
+});
+
+test("no sunflower grows into the leaves of another", () => {
+  expect(crowdedSunflowers).toEqual([]);
 });
 
 test("no crown hides a sunflower from the camera, which looks from the south", () => {
