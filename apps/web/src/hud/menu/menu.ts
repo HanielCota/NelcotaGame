@@ -165,9 +165,14 @@ export function createMenu({ onLeave, onChoose }: MenuActions): Menu {
   const leave = findPart("menu-leave");
   const showHome = createPages(dialog);
   const about = findPart("settings-about");
-  const showChoices = connectSettings(onChoose);
   const lessMovement = matchMedia("(prefers-reduced-motion: reduce)");
   let settings = DEFAULT_SETTINGS;
+  const showChoices = connectSettings({
+    onTry(choice) {
+      settings = { ...settings, ...choice };
+    },
+    onChoose,
+  });
 
   closeFromOutside(dialog);
 

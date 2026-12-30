@@ -1,0 +1,70 @@
+import { type Action, ICE_VOLLEY, RAIN_SHOT, SHOTS, SUN_SHOT, WHIRLWIND } from "@nelcota/game";
+
+import type { Cue, HeardBody } from "./cue";
+
+/** A correction of the server moves the start of an action less than this. More is another start. */
+const RESTART_SECONDS = 0.12;
+
+/** The last combo is the strongest one. */
+const LAST_COMBO = 2;
+
+type SteadyKind = Exclude<Action["kind"], "swing" | "shot">;
+
+/** What each move sounds like, from its start. Null for what makes no sound of its own. */
+const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
+  free: null,
+  fallen: null,
+  dodge: { name: "roll" },
+  whirlwind: { name: "whirlwind", waitSeconds: WHIRLWIND.releasesAt },
+  dash: { name: "dash" },
+  frostLeap: { name: "dash" },
+  skySword: { name: "skyCall" },
+  parry: { name: "guard" },
+  counter: { name: "counterCut" },
+  arrowRain: { name: "iceShot", waitSeconds: RAIN_SHOT.releasesAt },
+  iceVolley: { name: "iceVolley", waitSeconds: ICE_VOLLEY.startsAt },
+  sunShot: { name: "polarShot", waitSeconds: SUN_SHOT.releasesAt },
+};
+
+function cueOf(action: Action): Cue | null {
+  if (action.kind === "swing") {
+    return { name: action.combo === LAST_COMBO ? "swingSpin" : "swing" };
+  }
+
+  if (action.kind === "shot") {
+    return { name: "iceShot", waitSeconds: SHOTS[action.combo].releasesAt };
+  }
+
+  return MOVE_CUES[action.kind];
+}
+
+function nameOf(action: Action): string {
+  return "combo" in action ? `${action.kind} ${action.combo}` : action.kind;
+}
+
+/**
+ * Hears when a body starts a move. It looks at the body and not at the events, because the page
+ * moves its own person at once, and the events only come back from the server later.
+ */
+export class MoveEar {
+  private name = "free";
+  private seconds = 0;
+
+  hear({ action, actionSeconds }: Pick<HeardBody, "action" | "actionSeconds">): Cue | null {
+    const name = nameOf(action);
+    const isNew = name !== this.name || actionSeconds < this.seconds - RESTART_SECONDS;
+
+    this.name = name;
+    this.seconds = actionSeconds;
+
+    if (!isNew) {
+      return null;
+    }
+
+    const cue = cueOf(action);
+
+    return cue?.waitSeconds === undefined
+      ? cue
+      : { ...cue, waitSeconds: Math.max(cue.waitSeconds - actionSeconds, 0) };
+  }
+}

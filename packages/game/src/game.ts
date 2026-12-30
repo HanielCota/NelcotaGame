@@ -59,6 +59,7 @@ export type { Motion, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
+export { createChance } from "./geometry/chance";
 export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";
 export {
   disc,

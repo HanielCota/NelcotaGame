@@ -194,6 +194,14 @@ The whirlwind, the dash and the sky sword are used when their button is released
 
 The whole map starts dark in each match, and clears around where the person of the page walks. It keeps what they saw until the match ends.
 
+## The sound
+
+One theme plays in the screens before a match and in the field, and another one takes its place inside the circle of a boss that is fighting. When the last Cajuzão falls, the music stops for the tune of the victory. Behind the menu it goes on, lower. Under it are the birds of the farm, the water near the lagoon and the marsh, and the wind of the stone circle.
+
+Each blow sounds in the hand of who gives it and in the body of who takes it: cashews are light, bosses are heavy, and the ice cracks. What is far is lower, and what is on the left comes from the left. The own moves are heard at once, without waiting for the server, and the ones of the friends are lower. The rules are in `apps/web/src/audio`, and the files in `apps/web/assets/sounds`.
+
+The browser only lets a page make noise after a touch or a key, so the first screen may start in silence. A browser without sound plays the game in silence, and a file that does not arrive only misses its own sound. The volumes stay in the account: 60% for the music and 80% for the rest, until somebody changes them.
+
 ## Menu and settings
 
 Esc opens the menu, before and during a match. Alone, the match stops while it is open; with friends it goes on, and the menu says so. When a skill is being aimed or a window is open, Esc only closes that. In full screen the browser keeps the Esc to leave it, and leaving it also opens the menu.
@@ -202,4 +210,4 @@ In a window at least 700 pixels wide, the settings, the controls and the updates
 
 "Atualizações", the last page of the list and the quietest, tells what changed in the game, by day and with the newest first. Nothing calls attention to it: no window opens and no number shows up. Its lines are in `apps/web/src/app/index.html`, and a change that players notice adds one there, in the words of who plays.
 
-The settings are the full screen, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.
+The settings are the full screen, the volume of the music and of the other sounds, from 0% to 100%, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.

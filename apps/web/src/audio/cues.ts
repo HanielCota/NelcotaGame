@@ -1,0 +1,169 @@
+import {
+  clamp,
+  ENEMIES,
+  type EnemyKind,
+  FALLING_SWORD,
+  type GroundPoint,
+  type MatchEvent,
+  metersBetween,
+  nextPhase,
+  type StrikeKind,
+} from "@nelcota/game";
+
+import type { Cue, HeardMatch } from "./cue";
+import type { EffectName } from "./mixer/sound-files";
+
+type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
+
+/** Somebody else is hurt, which matters less than the own wounds. */
+const FRIEND_SHARE = 0.5;
+
+/** The boss falls first, and only then the band plays. */
+const NEWS_WAIT_SECONDS = 0.9;
+const COIN_WAIT_SECONDS = 0.12;
+
+/** From here on, a sound comes from the side as much as it can. */
+const FULL_SIDE_METERS = 12;
+const WIDEST_SIDE = 0.7;
+const HALF_VOLUME_METERS = 14;
+
+/** What each blow does when it takes somebody. Null when the landing already says it. */
+const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null> = {
+  swing: { name: "hit", share: 1 },
+  spin: { name: "hit", share: 1 },
+  dash: { name: "hit", share: 1 },
+  counter: { name: "hit", share: 1 },
+  finish: { name: "hit", share: 1 },
+  whirlwind: { name: "hit", share: 0.45 }, // it hits many, many times
+  skySword: null,
+  iceArrow: { name: "iceHit", share: 0.8 },
+  strongIceArrow: { name: "iceHit", share: 1 },
+  volleyArrow: { name: "iceHit", share: 0.5 },
+  winterArrow: { name: "iceBreak", share: 1 },
+  iceRain: null,
+  frostNova: null,
+};
+
+/** The sounds that are always the same, and come from where the thing happened. */
+const PLACED_SOUNDS = {
+  branchShaken: "branchShake",
+  enemyLanded: "enemyLand",
+  enraged: "bossAngry",
+  healed: "heal",
+  drank: "heal",
+  fell: "heroFall",
+} as const satisfies Partial<Record<MatchEvent["kind"], EffectName>>;
+
+function isPlaced(event: MatchEvent): event is EventOf<keyof typeof PLACED_SOUNDS> {
+  return Object.hasOwn(PLACED_SOUNDS, event.kind);
+}
+
+function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {
+  switch (strike) {
+    case "skySword":
+      return [
+        { name: "skyLand", spot },
+        {
+          name: "skyPart",
+          spot,
+          waitSeconds: FALLING_SWORD.partsAt - FALLING_SWORD.landsAt,
+        },
+      ];
+    case "finish":
+      return [{ name: "counterFinish", spot }];
+    case "iceRain":
+    case "frostNova":
+      return [{ name: "iceFreeze", spot }];
+    default:
+      return []; // the move that opened the blade already sounds
+  }
+}
+
+function cuesOfHit({ strike, x, z }: EventOf<"hit">, enemy: EnemyKind | null): Cue[] {
+  const sound = HIT_SOUNDS[strike];
+
+  if (sound === null) {
+    return [];
+  }
+
+  const isHeavy = sound.name === "hit" && enemy !== null && ENEMIES[enemy].isBoss;
+
+  return [{ ...sound, name: isHeavy ? "bossHit" : sound.name, spot: { x, z } }];
+}
+
+function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">, { phase }: HeardMatch): Cue[] {
+  const coin: Cue = { name: "coin", waitSeconds: COIN_WAIT_SECONDS };
+
+  if (!ENEMIES[enemy].isBoss) {
+    return [{ name: "cashewDefeated", spot: { x, z } }, coin];
+  }
+
+  const isWon = enemy === "kingCashew" && nextPhase(phase) === null;
+
+  return [
+    { name: "bossDefeated", spot: { x, z } },
+    { name: isWon ? "victory" : "questDone", waitSeconds: NEWS_WAIT_SECONDS },
+    coin,
+  ];
+}
+
+function isLoud(enemy: EnemyKind | null): boolean {
+  return enemy !== null && (ENEMIES[enemy].isBoss || enemy === "bombCashew");
+}
+
+function cuesOfWho(event: MatchEvent, me: string): Cue[] {
+  switch (event.kind) {
+    case "deflected":
+      return [{ name: event.isPerfect ? "deflectPerfect" : "deflect", spot: event }];
+    case "hurt":
+      return [{ name: "heroHurt", spot: event, share: event.who === me ? 1 : FRIEND_SHARE }];
+    case "powerFull":
+      return event.who === me ? [{ name: "powerFull" }] : [];
+    default:
+      return [];
+  }
+}
+
+/** Null for a dummy, and for what is not about an enemy. */
+function kindOf(event: MatchEvent, { enemies }: HeardMatch): EnemyKind | null {
+  return "foe" in event ? (enemies.find(({ id }) => id === event.foe)?.kind ?? null) : null;
+}
+
+function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
+  if (isPlaced(event)) {
+    return [{ name: PLACED_SOUNDS[event.kind], spot: event }];
+  }
+
+  const enemy = kindOf(event, match);
+
+  switch (event.kind) {
+    case "landed":
+      return cuesOfLanding(event);
+    case "hit":
+      return cuesOfHit(event, enemy);
+    case "defeated":
+      return cuesOfDefeat(event, match);
+    case "blast":
+      return [{ name: isLoud(enemy) ? "bossBlast" : "blast", spot: event }];
+    default:
+      return cuesOfWho(event, me);
+  }
+}
+
+/** What the events of a match sound like. The moves of the bodies are in `moves.ts`. */
+export function chooseCues(match: HeardMatch, me: string): Cue[] {
+  return match.events.flatMap((event) => cuesFor(event, match, me));
+}
+
+/** How a spot of the world is heard from where somebody is. The camera never turns, so the east is on the right. */
+export function hearFrom(
+  ear: GroundPoint,
+  spot: GroundPoint,
+): { readonly side: number; readonly share: number } {
+  const meters = metersBetween(ear, spot);
+
+  return {
+    side: clamp((spot.x - ear.x) / FULL_SIDE_METERS, -1, 1) * WIDEST_SIDE,
+    share: 1 / (1 + (meters / HALF_VOLUME_METERS) ** 2),
+  };
+}

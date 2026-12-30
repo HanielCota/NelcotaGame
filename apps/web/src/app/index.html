@@ -1522,6 +1522,48 @@
             </label>
             <label class="option">
               <span
+                ><span id="setting-music-name">Música</span
+                ><span id="setting-music-text" class="about"
+                  >O tema da campina e o da luta com os chefes.</span
+                ></span
+              >
+              <span class="slider">
+                <input
+                  id="setting-music"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="60"
+                  aria-labelledby="setting-music-name"
+                  aria-describedby="setting-music-text"
+                />
+                <span id="setting-music-value" aria-hidden="true">60%</span>
+              </span>
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-sound-name">Sons</span
+                ><span id="setting-sound-text" class="about"
+                  >Os golpes, os passos, os inimigos e os lugares.</span
+                ></span
+              >
+              <span class="slider">
+                <input
+                  id="setting-sound"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="80"
+                  aria-labelledby="setting-sound-name"
+                  aria-describedby="setting-sound-text"
+                />
+                <span id="setting-sound-value" aria-hidden="true">80%</span>
+              </span>
+            </label>
+            <label class="option">
+              <span
                 ><span id="setting-hud-size-name">Tamanho da HUD</span
                 ><span id="setting-hud-size-text" class="about"
                   >Quanto da tela a vida, os golpes e o mapa ocupam.</span
@@ -1765,6 +1807,10 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Som:</strong> música, golpes, passos e lugares. O volume fica nas
+              Configurações.
+            </li>
             <li>
               <strong>Loja:</strong> roupas para cada herói e a cajuína, que devolve vida no meio da
               luta.

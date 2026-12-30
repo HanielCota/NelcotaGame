@@ -14,6 +14,10 @@ export interface Settings {
   /** How big what is over the match is, in percent. */
   readonly hudSize: number;
   readonly quality: Quality;
+  /** In percent. Zero is silence. */
+  readonly musicVolume: number;
+  /** Of everything that is not music, in percent. */
+  readonly soundVolume: number;
 }
 
 /** Null for each setting that the person never chose. */
@@ -25,6 +29,8 @@ export const DEFAULT_SETTINGS: Settings = {
   hasBigCursor: false,
   hudSize: 100,
   quality: "high",
+  musicVolume: 60,
+  soundVolume: 80,
 };
 
 /** The usual settings, where nothing was chosen. Who asks the system for less movement starts without the shaking. */
@@ -35,5 +41,7 @@ export function completeSettings(chosen: ChosenSettings, wantsLessMovement: bool
     hasBigCursor: chosen.hasBigCursor ?? DEFAULT_SETTINGS.hasBigCursor,
     hudSize: chosen.hudSize ?? DEFAULT_SETTINGS.hudSize,
     quality: chosen.quality ?? DEFAULT_SETTINGS.quality,
+    musicVolume: chosen.musicVolume ?? DEFAULT_SETTINGS.musicVolume,
+    soundVolume: chosen.soundVolume ?? DEFAULT_SETTINGS.soundVolume,
   };
 }
