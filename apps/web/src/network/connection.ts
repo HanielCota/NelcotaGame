@@ -9,7 +9,7 @@ import {
   type Welcome,
 } from "@nelcota/protocol";
 
-import { waitBefore } from "./wait-before";
+import { openSteadySocket, type SteadySocket } from "./steady-socket";
 
 /**
  * After this many looks in a row without a word of the server, the connection is gone, even if nobody
@@ -50,65 +50,68 @@ export interface Connection {
 
 /** The place of one person in a room, which survives a network that comes and goes. */
 class RoomConnection implements Connection {
-  private readonly address: string;
   private readonly listener: ConnectionListener;
+  private readonly socket: SteadySocket;
+  /** Takes away everything that listens to the socket. */
+  private readonly hold = new AbortController();
+  private readonly watch: Timer;
   private join: JoinMessage;
-  private socket: WebSocket | null = null;
-  /** Takes away everything that listens to the socket of now. */
-  private hold = new AbortController();
-  private retry: Timer | undefined;
-  private watch: Timer | undefined;
   private silentLooks = 0;
   private lostAt: number | null = null;
-  private attempt = 0;
 
   constructor(address: string, join: JoinMessage, listener: ConnectionListener) {
-    this.address = address;
     this.join = join;
     this.listener = listener;
-    this.open();
+    this.socket = openSteadySocket(address, LONGEST_WAIT_MS);
+    this.watch = setInterval(() => {
+      this.look();
+    }, LOOK_MS);
+    this.listen();
   }
 
   send(message: PageMessage): void {
-    if (this.socket?.readyState === WebSocket.OPEN) {
+    if (this.socket.readyState === WebSocket.OPEN) {
       this.socket.send(JSON.stringify(message));
     }
   }
 
   leave(): void {
-    clearTimeout(this.retry);
-    this.drop(GOODBYE);
+    clearInterval(this.watch);
+    this.hold.abort();
+    this.socket.close(GOODBYE);
   }
 
-  private open(): void {
-    const socket = new WebSocket(this.address);
+  private look(): void {
+    // Between two attempts there is nobody to listen to.
+    if (this.socket.readyState > WebSocket.OPEN) {
+      return;
+    }
+
+    this.silentLooks += 1;
+
+    if (this.silentLooks >= SILENT_LOOKS) {
+      this.socket.reconnect(LOST);
+    }
+  }
+
+  private listen(): void {
     const { signal } = this.hold;
 
-    this.socket = socket;
-    this.silentLooks = 0;
-    this.watch = setInterval(() => {
-      this.silentLooks += 1;
-
-      if (this.silentLooks >= SILENT_LOOKS) {
-        this.lose();
-      }
-    }, LOOK_MS);
-
-    socket.addEventListener(
+    this.socket.addEventListener(
       "open",
       () => {
         this.send(this.join);
       },
       { signal },
     );
-    socket.addEventListener(
+    this.socket.addEventListener(
       "message",
       ({ data: text }) => {
         this.hear(text);
       },
       { signal },
     );
-    socket.addEventListener(
+    this.socket.addEventListener(
       "close",
       () => {
         this.lose();
@@ -133,7 +136,6 @@ class RoomConnection implements Connection {
       case "welcome":
         this.join = { ...this.join, room: message.room, ticket: message.ticket };
         this.lostAt = null;
-        this.attempt = 0;
         this.listener.onWelcome(message);
         break;
       case "waiting":
@@ -148,9 +150,9 @@ class RoomConnection implements Connection {
     }
   }
 
-  /** Tries again for as long as the server keeps the place. Who never entered has none. */
+  /** The socket tries again, for as long as the server keeps the place. Who never entered has none. */
   private lose(): void {
-    this.drop(LOST);
+    this.silentLooks = 0;
 
     if (this.join.ticket === null) {
       this.end("unreachable");
@@ -165,30 +167,12 @@ class RoomConnection implements Connection {
 
     if (Date.now() - this.lostAt > AWAY_SECONDS * 1000) {
       this.end("lost");
-
-      return;
     }
-
-    this.retry = setTimeout(
-      () => {
-        this.open();
-      },
-      waitBefore(this.attempt, LONGEST_WAIT_MS),
-    );
-    this.attempt += 1;
   }
 
   private end(ending: Ending): void {
     this.leave();
     this.listener.onEnd(ending);
-  }
-
-  private drop(code: typeof GOODBYE | typeof LOST): void {
-    clearInterval(this.watch);
-    this.hold.abort();
-    this.hold = new AbortController();
-    this.socket?.close(code);
-    this.socket = null;
   }
 }
 

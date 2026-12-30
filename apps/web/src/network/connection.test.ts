@@ -76,8 +76,17 @@ const welcomeAndFall: Answer = (socket) => {
   socket.terminate();
 };
 
+async function waitFor(isDone: () => boolean): Promise<void> {
+  if (isDone()) {
+    return;
+  }
+
+  await Bun.sleep(10);
+  await waitFor(isDone);
+}
+
 /** Enters a room and writes down everything that the connection tells, until it says this. */
-async function listenUntil(address: string, last: string): Promise<string[]> {
+async function listenUntil(address: string, last: string, onLast?: () => void): Promise<string[]> {
   const told: string[] = [];
 
   await new Promise<void>((resolve) => {
@@ -85,6 +94,7 @@ async function listenUntil(address: string, last: string): Promise<string[]> {
       told.push(what);
 
       if (what === last) {
+        onLast?.();
         resolve();
       }
     }
@@ -129,6 +139,20 @@ test("the page comes back by itself, with the room and the ticket that it receiv
     { kind: "join", room: null, ticket: null, place: "ranch", hero: "iceArcher" },
     { kind: "join", room: "ABCDEFGH", ticket: TICKET, place: "ranch", hero: "iceArcher" },
   ]);
+});
+
+test("what is said while the connection is down is lost, because it is already old", async () => {
+  const address = answerWith(welcomeAndFall, (socket) => {
+    say(socket, WELCOME);
+  });
+
+  await listenUntil(address, "trouble", () => {
+    connection?.send({ kind: "ready", isReady: true });
+  });
+  await waitFor(() => heard.length === 2);
+  await Bun.sleep(50);
+
+  expect(heard.map((message) => message?.kind)).toEqual(["join", "join"]);
 });
 
 test("a silent connection is left without a goodbye, so the server keeps the place", async () => {
