@@ -121,6 +121,39 @@ test(
 );
 
 test(
+  "an invite stays in the address when the page is opened again before the room opens",
+  async () => {
+    await using view = await openGame();
+    const invite = await openRoom(view);
+
+    await using friend = await openGame(pages.url.href, "Bia");
+
+    // The page of the friend never hears from the room, as in a slow network.
+    await friend.cdp("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(() => {
+        const send = WebSocket.prototype.send;
+
+        WebSocket.prototype.send = function (message) {
+          if (sessionStorage.isSlow === undefined || !this.url.endsWith("/match")) {
+            send.call(this, message);
+          }
+        };
+      })()`,
+    });
+    await friend.evaluate(`sessionStorage.isSlow = "yes"`);
+    await friend.navigate(invite);
+    await waitUntil(friend, `window.lastSocket?.readyState === WebSocket.OPEN`);
+
+    expect(await friend.evaluate("location.href")).toBe(invite);
+
+    await friend.evaluate(`sessionStorage.removeItem("isSlow")`);
+    await friend.reload();
+    await waitUntil(friend, `${PLATES}.includes("Bia Você")`);
+  },
+  TEST_MS,
+);
+
+test(
   "who loses the connection is told so, and comes back to the same place of the room and of the match",
   async () => {
     await using view = await openGame();

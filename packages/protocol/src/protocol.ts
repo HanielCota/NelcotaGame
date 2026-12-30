@@ -21,6 +21,7 @@ export {
   readUsername,
 } from "./accounts";
 export {
+  type Call,
   type Contact,
   CONTACTS_PATH,
   type ContactsNews,

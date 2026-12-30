@@ -2,6 +2,7 @@ import type { Contact, ContactsNews, ContactsProblem, ContactsRequest } from "@n
 
 import { createAttemptLimit } from "../pace";
 import type { Room } from "../rooms/room";
+import { Calls } from "./calls";
 import type { Friendship, Friendships } from "./friendships";
 
 /** Somebody may have the game open in more than one place, but nobody needs this many. */
@@ -25,7 +26,7 @@ interface Present {
 type Place = Extract<Contact["state"], "online" | "gathering" | "playing">;
 
 /** What the friends of somebody may know about the room where they are. */
-type MeetingPlace = Pick<Room, "code" | "isFull" | "isPlaying">;
+type MeetingPlace = Pick<Room, "code" | "expects" | "isFull" | "isPlaying">;
 
 interface Parts {
   friendships: Friendships;
@@ -48,6 +49,7 @@ export class Contacts {
   private readonly findRooms: Parts["findRooms"];
   private readonly mayDisturb: (who: string) => boolean;
   private readonly present = new Map<string, Present>();
+  private readonly calls = new Calls();
   /** Where everybody was when their friends were last told. */
   private places: ReadonlyMap<string, Place> = new Map();
 
@@ -68,6 +70,7 @@ export class Contacts {
     person.links.add(link);
     this.present.set(who, person);
     this.tell(who);
+    this.tellCalls(who);
 
     return true;
   }
@@ -98,10 +101,16 @@ export class Contacts {
       case "remove":
         this.friendships.remove(me, request.who);
         this.tellBoth(me, request.who);
+        this.endCall(me, request.who);
+        this.endCall(request.who, me);
 
         return null;
       case "invite":
         return this.invite(me, request.who);
+      case "dismiss":
+        this.endCall(request.who, me);
+
+        return null;
       case "rename":
         this.tellWhoKnows(new Set([me]));
 
@@ -109,7 +118,10 @@ export class Contacts {
     }
   }
 
-  /** Tells the friends of everybody who arrived, left, or went to another place since the last time. */
+  /**
+   * Tells the friends of everybody who arrived, left, or went to another place since the last time,
+   * and ends the calls that are not worth anything anymore.
+   */
   advance(): void {
     const rooms = this.findRooms();
     const places = new Map([...this.present.keys()].map((id) => [id, placeOf(rooms.get(id))]));
@@ -123,6 +135,10 @@ export class Contacts {
 
     if (moved.size > 0) {
       this.tellWhoKnows(moved);
+    }
+
+    for (const who of this.calls.endOld(rooms)) {
+      this.tellCalls(who);
     }
   }
 
@@ -147,11 +163,10 @@ export class Contacts {
       return "gone";
     }
 
-    const guest = this.present.get(who);
     const rooms = this.findRooms();
     const room = rooms.get(me);
 
-    if (guest === undefined) {
+    if (!this.present.has(who)) {
       return "offline";
     }
 
@@ -171,13 +186,24 @@ export class Contacts {
       return "tooMany";
     }
 
-    this.advance(); // the friend first learns that there is a room, or the page would not trust the call
-
-    for (const link of guest.links) {
-      link.send({ kind: "invited", from: me, room: room.code });
-    }
+    this.calls.add(me, who, room);
+    this.tellCalls(who);
 
     return null;
+  }
+
+  private endCall(from: string, who: string): void {
+    if (this.calls.end(from, who)) {
+      this.tellCalls(who);
+    }
+  }
+
+  private tellCalls(who: string): void {
+    const calls = this.calls.list(who);
+
+    for (const link of this.present.get(who)?.links ?? []) {
+      link.send({ kind: "calls", calls });
+    }
   }
 
   private tellBoth(one: string, other: string): void {

@@ -11,7 +11,6 @@ import {
 } from "@nelcota/game";
 import {
   AWAY_SECONDS,
-  MAX_PLAYERS,
   type PageMessage,
   type Result,
   type ServerMessage,
@@ -21,11 +20,9 @@ import {
 
 import { Inbox } from "./inbox";
 import { lookAround } from "./sight";
+import { describeSeats, SEAT_IDS } from "./waiting-room";
 
 const AWAY_STEPS = stepsIn(AWAY_SECONDS);
-
-/** The number of each one is also where they stand while people gather. */
-const SEAT_IDS = Array.from({ length: MAX_PLAYERS }, (_, index) => `player-${index + 1}`);
 
 /** While nothing changes in the waiting room, this is enough to tell that the server is there. */
 const STEPS_PER_SIGN = stepsIn(1);
@@ -95,6 +92,8 @@ export class Room {
   private news: MatchEvent[] = [];
   /** For how long the room waits without anybody. */
   private emptySteps = 0;
+  /** For how many steps each account that closed the page may still open it again. */
+  private readonly returning = new Map<string, number>();
   /** For how long the match of one person waits for their page. */
   private stoppedSteps = 0;
   private readonly isAlone: boolean;
@@ -142,6 +141,15 @@ export class Room {
     }
 
     return [...this.seats.values()].filter(({ link }) => link !== null).map(({ player }) => player);
+  }
+
+  /** If this account has a place here, or may be opening its page again. */
+  expects(player: string): boolean {
+    return (
+      !this.isOver &&
+      (this.returning.has(player) ||
+        [...this.seats.values()].some((seat) => seat.player === player))
+    );
   }
 
   /** Null when the room is full. */
@@ -196,14 +204,16 @@ export class Room {
     return seat;
   }
 
-  leave({ id, ticket }: Seat): void {
+  leave({ id, ticket, player }: Seat): void {
     this.seats.delete(ticket);
+    this.returning.delete(player);
     this.match?.leave(id);
   }
 
   /** They leave, but the page may be opening again, so the invite has to work for a while. */
   closePage(seat: Seat): void {
     this.leave(seat);
+    this.returning.set(seat.player, AWAY_STEPS);
     this.emptySteps = this.isAlone ? 0 : AWAY_STEPS;
   }
 
@@ -237,6 +247,7 @@ export class Room {
   /** Lets 1/60 of a second pass, and now and then tells everybody how it is. */
   advance(): void {
     this.dismissAbsent();
+    this.forgetReturning();
     this.emptySteps = this.seats.size === 0 ? Math.max(this.emptySteps - 1, 0) : 0;
 
     if (this.match !== null && this.isStopped()) {
@@ -468,30 +479,19 @@ export class Room {
     }
   }
 
+  private forgetReturning(): void {
+    for (const [player, steps] of this.returning) {
+      this.returning.set(player, steps - 1);
+
+      if (steps <= 1) {
+        this.returning.delete(player);
+      }
+    }
+  }
+
   private describeWaiting(): WaitingRoom {
-    const host = this.findHost();
-    const seats = [...this.seats.values()];
-
     return {
-      seats: SEAT_IDS.map((id) => {
-        const seat = seats.find((one) => one.id === id);
-
-        if (seat === undefined) {
-          return null;
-        }
-
-        const { nickname, hero, outfit, isReady, link } = seat;
-
-        return {
-          id,
-          nickname,
-          hero,
-          outfit,
-          isHost: seat === host,
-          isReady,
-          isAway: link === null,
-        };
-      }),
+      seats: describeSeats([...this.seats.values()], this.findHost()),
       canStart: this.canStart(),
     };
   }

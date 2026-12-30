@@ -56,7 +56,7 @@ function visit(answer: (socket: Socket) => void): Visit {
       known += 1;
       waiting.filter(({ times }) => known >= times).forEach(({ resolve }) => resolve());
     },
-    onInvited() {
+    onCalls() {
       throw new Error("Nobody called in this test.");
     },
     onTrouble() {

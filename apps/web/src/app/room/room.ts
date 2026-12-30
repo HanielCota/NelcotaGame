@@ -306,6 +306,7 @@ export class Room {
 
     const { name } = this.where;
 
+    writeRoomInAddress(room); // who opens the page again before the room answers is still invited
     this.screen.show({ kind: isAlone ? "starting" : "opening" });
     this.where = { kind: "visiting", name, visit: this.visit(room, isAlone), isAlone };
   }

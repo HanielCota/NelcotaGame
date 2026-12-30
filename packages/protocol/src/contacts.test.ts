@@ -20,6 +20,7 @@ describe("what a page asks about friends", () => {
     { kind: "accept", who: "b1" },
     { kind: "remove", who: "b1" },
     { kind: "invite", who: "b1" },
+    { kind: "dismiss", who: "b1" },
     { kind: "rename" },
   ])("%j is accepted", (request) => {
     expect(readContactsRequest(JSON.stringify(request))).toHaveProperty("kind", request.kind);
@@ -63,10 +64,11 @@ describe("what the server tells about friends", () => {
   });
 
   test("has a room that exists as a code, and a known problem", () => {
-    const invite = { kind: "invited", from: "b1", room: "ABCDEFGH" };
+    const tellCall = (room: string): string =>
+      JSON.stringify({ kind: "calls", calls: [{ from: "b1", room }] });
 
-    expect(readContactsNews(JSON.stringify(invite))).not.toBeNull();
-    expect(readContactsNews(JSON.stringify({ ...invite, room: "../x" }))).toBeNull();
+    expect(readContactsNews(tellCall("ABCDEFGH"))).not.toBeNull();
+    expect(readContactsNews(tellCall("../x"))).toBeNull();
     expect(readContactsNews(JSON.stringify({ kind: "answered", problem: null }))).not.toBeNull();
     expect(readContactsNews(JSON.stringify({ kind: "answered", problem: "no" }))).toBeNull();
     expect(readContactsNews(tell(1, { state: "sleeping" }))).toBeNull();
