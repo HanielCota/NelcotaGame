@@ -1,8 +1,10 @@
 import type { Foe } from "../combat/foe";
-import { clamp } from "../geometry/blend";
-import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
+import type { GroundPoint } from "../geometry/shapes";
 import type { Phase } from "../phase";
-import { STEP_SECONDS, stepsIn, type Underway } from "../time";
+import { stepsIn, type Underway } from "../time";
+import type { Aim } from "./attacks/attack";
+import { type AttackKind, ATTACKS } from "./attacks/attacks";
+import { isInShape, type Shape } from "./attacks/shape";
 
 /**
  * The ripe one leaps over people. The green one, a maturi, stays far and throws nuts. The bomb runs
@@ -11,9 +13,9 @@ import { STEP_SECONDS, stepsIn, type Underway } from "../time";
 type FruitKind = "cashew" | "greenNut" | "bombCashew";
 
 /**
- * Each mini boss guards one place, awake, and has its own way to fight: the stone one falls like a
- * rock, the muddy one leaps three times in a row, the golden one leaps from very far, and the queen
- * makes nuts rain.
+ * Each mini boss guards one place, awake, and has its own way to fight: the stone one breaks the
+ * ground, the muddy one spreads mud, the golden one crosses the field in straight lines, and the
+ * queen fights from far and leaves traps.
  */
 export type MiniBossKind = "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut";
 
@@ -29,22 +31,12 @@ export interface EnemyTraits {
   readonly speed: number;
   /** Notices people from here, in meters. */
   readonly sight: number;
-  /** Attacks from here. */
-  readonly range: number;
   /** Backs away from who is closer than this. */
   readonly comfort: number;
-  /** The mark on the ground warns for this long before the attack leaves. */
-  readonly windupSeconds: number;
-  readonly flightSeconds: number;
-  readonly blastRadius: number;
   readonly damage: number;
   readonly restSeconds: number;
-  /** Goes with its own attack, this high. Who throws something stays on the ground. */
-  readonly leapMeters: number;
-  /** Attacks in a row, each with its own warning, before it rests. */
-  readonly attacks: number;
-  /** Nuts that fall around the target together with the one that falls on it. */
-  readonly nutsAround: number;
+  /** Everything it knows how to do. The next one is chosen by how far somebody is. */
+  readonly attacks: readonly AttackKind[];
   /** After it is defeated, another one takes this long to come. */
   readonly returnSeconds: number;
   /** Its attack is its own end: it lands where it stands, and nobody gets coins for it. */
@@ -55,17 +47,15 @@ export interface EnemyTraits {
 
 /** What the fruits of the trees have in common. */
 const FRUIT = {
-  attacks: 1,
-  nutsAround: 0,
   explodes: false,
   returnSeconds: 45,
   isBoss: false,
 } as const;
 
-const BOSS = { comfort: 0, nutsAround: 0, explodes: false, isBoss: true } as const;
+const BOSS = { comfort: 0, explodes: false, isBoss: true } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
-const MINI_BOSS = { ...BOSS, sight: 8, attacks: 1, returnSeconds: 180 } as const;
+const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: 180 } as const;
 
 export const ENEMIES = {
   cashew: {
@@ -74,14 +64,10 @@ export const ENEMIES = {
     radius: 0.5,
     speed: 3.4,
     sight: 9,
-    range: 4.2,
     comfort: 0,
-    windupSeconds: 0.55,
-    flightSeconds: 0.45,
-    blastRadius: 1.25,
     damage: 18,
     restSeconds: 1,
-    leapMeters: 1.9,
+    attacks: ["pounce"],
   },
   greenNut: {
     ...FRUIT,
@@ -89,14 +75,10 @@ export const ENEMIES = {
     radius: 0.42,
     speed: 2.9,
     sight: 12,
-    range: 8.5,
     comfort: 4,
-    windupSeconds: 0.6,
-    flightSeconds: 0.65,
-    blastRadius: 1.1,
     damage: 15,
     restSeconds: 1.35,
-    leapMeters: 0,
+    attacks: ["toss"],
   },
   /** Almost as fast as a run, so who does not sprint, roll or cut it down in time gets the blast. */
   bombCashew: {
@@ -106,68 +88,46 @@ export const ENEMIES = {
     radius: 0.46,
     speed: 5,
     sight: 11,
-    range: 1.7,
     comfort: 0,
-    windupSeconds: 0.6,
-    flightSeconds: 0.1,
-    blastRadius: 2.3,
     damage: 30,
     restSeconds: 1,
-    leapMeters: 0,
+    attacks: ["explosion"],
   },
   stoneCashew: {
     ...MINI_BOSS,
     health: 420,
     radius: 1.15,
     speed: 2.4,
-    range: 6,
-    windupSeconds: 0.95,
-    flightSeconds: 0.6,
-    blastRadius: 2.9,
     damage: 32,
     restSeconds: 1.5,
-    leapMeters: 3,
+    attacks: ["quake", "boulder", "doubleFist", "cracks", "rockfall"],
   },
   mudCashew: {
     ...MINI_BOSS,
     health: 340,
     radius: 0.95,
     speed: 3.7,
-    range: 5,
-    windupSeconds: 0.55,
-    flightSeconds: 0.42,
-    blastRadius: 1.8,
     damage: 22,
     restSeconds: 1.8,
-    leapMeters: 1.8,
-    attacks: 3,
+    attacks: ["bellyHops", "mudSlide", "mudSpit", "geysers", "mudSpin"],
   },
   goldCashew: {
     ...MINI_BOSS,
     health: 380,
     radius: 1,
     speed: 3.3,
-    range: 10,
-    windupSeconds: 0.75,
-    flightSeconds: 0.7,
-    blastRadius: 2.3,
     damage: 28,
     restSeconds: 1,
-    leapMeters: 4.2,
+    attacks: ["meteor", "tripleDash", "coinFan", "goldenCross", "coinBoard"],
   },
   queenNut: {
     ...MINI_BOSS,
     health: 300,
     radius: 0.95,
     speed: 2.9,
-    range: 10,
-    windupSeconds: 0.8,
-    flightSeconds: 0.85,
-    blastRadius: 1.35,
     damage: 22,
     restSeconds: 1.4,
-    leapMeters: 0,
-    nutsAround: 5,
+    attacks: ["royalShot", "landMines", "thornCage", "thornFan", "nutRain", "petalBurst"],
   },
   kingCashew: {
     ...BOSS,
@@ -175,15 +135,18 @@ export const ENEMIES = {
     radius: 1.7,
     speed: 3.2,
     sight: 14,
-    range: 9,
-    windupSeconds: 0.85,
-    flightSeconds: 0.6,
-    blastRadius: 3.2,
     damage: 36,
     restSeconds: 1.6,
-    leapMeters: 3.6,
-    attacks: 2,
     returnSeconds: Infinity,
+    attacks: [
+      "royalQuake",
+      "royalLeap",
+      "royalRush",
+      "crownRays",
+      "royalMines",
+      "royalFists",
+      "cashewHail",
+    ],
   },
 } as const satisfies Record<EnemyKind, EnemyTraits>;
 
@@ -213,9 +176,6 @@ const ANGRY_REST = 0.6;
 const CHILLED_PACE = 0.5;
 const CHILLED_REST = 1.5;
 
-/** From the target to each nut that falls around it: it leaves room to stand between them. */
-const NUTS_AROUND_METERS = 3.6;
-
 /** What an enemy is doing. Only one thing at a time. */
 export type EnemyAction =
   /** Still a fruit on its branch. */
@@ -226,14 +186,11 @@ export type EnemyAction =
   | (Underway & { readonly kind: "waking" })
   | (Underway & { readonly kind: "calm" })
   | (Underway & { readonly kind: "chase" })
-  /** `left` counts the attacks that come after this one, without a rest. */
-  | (Underway & { readonly kind: "windup"; readonly target: GroundPoint; readonly left: number })
-  | (Underway & {
-      readonly kind: "attack";
-      readonly from: GroundPoint;
-      readonly target: GroundPoint;
-      readonly left: number;
-    })
+  /** Gathers strength. `left` counts the times that the same attack comes again, without a rest. */
+  | (Underway &
+      Aim & { readonly kind: "windup"; readonly attack: AttackKind; readonly left: number })
+  | (Underway &
+      Aim & { readonly kind: "attack"; readonly attack: AttackKind; readonly left: number })
   | (Underway & { readonly kind: "rest" })
   | (Underway & { readonly kind: "hurt" })
   | (Underway & { readonly kind: "roar" })
@@ -267,18 +224,18 @@ export interface Enemy extends Foe {
   readonly isAngry: boolean;
   /** Steps in which the cold still makes it slow. */
   readonly chillSteps: number;
+  /** What it did before, so a boss does not repeat itself. */
+  readonly lastAttack: AttackKind | null;
+  readonly attacksDone: number;
   readonly action: EnemyAction;
 }
 
-/** Where the attack of an enemy touches the ground, in the step when it does. */
-export interface Blast extends GroundPoint {
-  readonly radius: number;
+/** A blow that touches the ground, in the step when it does. */
+export interface Blast {
+  /** Null for a mine, which blows up by itself. */
+  readonly attack: AttackKind | null;
+  readonly shape: Shape;
   readonly damage: number;
-}
-
-/** How much of this time is behind, from 0 to 1. */
-export function shareOf({ steps }: Underway, seconds: number): number {
-  return clamp((steps * STEP_SECONDS) / seconds, 0, 1);
 }
 
 type Born = Pick<Enemy, "kind" | "phase">;
@@ -291,9 +248,9 @@ export function damageOf({ kind, phase }: Born): number {
   return Math.round(ENEMIES[kind].damage * STRENGTH[phase].damage);
 }
 
-/** How long the mark on the ground warns before the attack of this one leaves. */
-export function warningSeconds({ kind, isAngry }: Pick<Enemy, "kind" | "isAngry">): number {
-  return ENEMIES[kind].windupSeconds * (isAngry ? ANGRY_WARNING : 1);
+/** How long the first marks of an attack warn before it leaves. */
+export function warningSeconds(attack: AttackKind, isAngry: boolean): number {
+  return ATTACKS[attack].windupSeconds * (isAngry ? ANGRY_WARNING : 1);
 }
 
 export function restSeconds({
@@ -316,33 +273,28 @@ export function speedOf({
   return ENEMIES[kind].speed * STRENGTH[phase].speed * (chillSteps > 0 ? CHILLED_PACE : 1);
 }
 
-/** Every place that one attack of this kind touches: the target first, and then around it. */
-export function landingsOf(kind: EnemyKind, target: GroundPoint): GroundPoint[] {
-  const { nutsAround } = ENEMIES[kind];
+/** What an enemy does from the first mark on the ground to the last blow. */
+type AttackAction = Extract<EnemyAction, { kind: "windup" | "attack" }>;
 
-  return [
-    target,
-    ...Array.from({ length: nutsAround }, (_, index) =>
-      pointAhead(target, (index / nutsAround) * Math.PI * 2, NUTS_AROUND_METERS),
-    ),
-  ];
+export function isMarked(action: EnemyAction): action is AttackAction {
+  return action.kind === "windup" || action.kind === "attack";
 }
 
 /** Until the attack of an enemy hits who stands there. Infinity when it is not going to. */
-export function stepsUntilBlast(enemy: Enemy, body: GroundPoint): number {
-  const { action, kind } = enemy;
-
-  if (action.kind !== "windup" && action.kind !== "attack") {
+export function stepsUntilBlast({ action, isAngry }: Enemy, body: GroundPoint): number {
+  if (!isMarked(action)) {
     return Infinity;
   }
 
-  const { flightSeconds, blastRadius } = ENEMIES[kind];
-  const isInside = landingsOf(kind, action.target).some(
-    (landing) => metersBetween(landing, body) <= blastRadius,
-  );
-  const warning = action.kind === "windup" ? stepsIn(warningSeconds(enemy)) : 0;
+  const { kind, attack, steps } = action;
+  const before = kind === "windup" ? stepsIn(warningSeconds(attack, isAngry)) : 0;
+  const waits = ATTACKS[attack]
+    .zones(action)
+    .filter(({ shape }) => isInShape(shape, body))
+    .map(({ landsAt }) => before + stepsIn(landsAt) - steps)
+    .filter((left) => left >= 0);
 
-  return isInside ? warning + stepsIn(flightSeconds) - action.steps : Infinity;
+  return Math.min(...waits);
 }
 
 /** If a blade can reach an enemy that is doing this: out of the tree and not defeated. */
@@ -380,7 +332,17 @@ export function isFrozen(foe: Foe): boolean {
 export function hangEnemy(
   enemy: Omit<
     Enemy,
-    "x" | "z" | "height" | "health" | "push" | "isAngry" | "chillSteps" | "action" | "radius"
+    | "x"
+    | "z"
+    | "height"
+    | "health"
+    | "push"
+    | "isAngry"
+    | "chillSteps"
+    | "lastAttack"
+    | "attacksDone"
+    | "action"
+    | "radius"
   >,
 ): Enemy {
   const { x, z, height } = enemy.perch;
@@ -395,6 +357,8 @@ export function hangEnemy(
     push: { x: 0, z: 0 },
     isAngry: false,
     chillSteps: 0,
+    lastAttack: null,
+    attacksDone: 0,
     action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },
   };
 }

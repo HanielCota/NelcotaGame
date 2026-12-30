@@ -42,9 +42,20 @@ export {
   isFrozen,
   isEnemy,
   isInReach,
-  landingsOf,
+  isMarked,
   warningSeconds,
 } from "./enemies/enemy";
+export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
+export {
+  type Arc,
+  circle,
+  isInShape,
+  type Lane,
+  middleOf,
+  type Shape,
+} from "./enemies/attacks/shape";
+export type { Motion, Zone } from "./enemies/attacks/attack";
+export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
 export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";

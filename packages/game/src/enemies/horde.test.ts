@@ -9,6 +9,7 @@ import { PHASES } from "../phase";
 import { placePlayer } from "../players/player";
 import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "../players/step-player";
 import { stepsIn } from "../time";
+import { ATTACKS } from "./attacks/attacks";
 import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyKind, hangEnemy, speedOf } from "./enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./horde";
 import { placeEnemies } from "./perches";
@@ -74,17 +75,18 @@ test("the fruits fall when somebody passes, wake up on the ground and attack", (
 });
 
 test("the ripe cashew leaps to where the person was when it warned", () => {
-  const { windupSeconds, flightSeconds, blastRadius, damage } = ENEMIES.cashew;
+  const { damage } = ENEMIES.cashew;
+  const { windupSeconds, seconds } = ATTACKS.pounce;
   const horde = new Horde([standing("cashew")]);
   const prey = pointAhead(FIELD, 0, 3);
 
   horde.step([prey]);
 
   const escaped = pointAhead(FIELD, 1.5, 9);
-  const deeds = run(horde, windupSeconds + flightSeconds + 0.1, [escaped]);
+  const deeds = run(horde, windupSeconds + seconds + 0.1, [escaped]);
 
   expect(deeds).toHaveLength(1);
-  expect(deeds[0]).toMatchObject({ kind: "blast", radius: blastRadius, damage });
+  expect(deeds[0]).toMatchObject({ kind: "blast", attack: "pounce", damage });
   expect(deeds[0]?.x).toBeCloseTo(prey.x, 3);
   expect(deeds[0]?.z).toBeCloseTo(prey.z, 3);
   expect(firstOf(horde).height).toBe(0);
@@ -224,7 +226,14 @@ test("the wind lifts them, and they come down when it ends", () => {
 
 test("the wind does not take who leaps over the water, or they would fall in it", () => {
   const overWater = { x: -31, z: 6 };
-  const leap = { kind: "attack", steps: 1, from: overWater, target: FIELD, left: 0 } as const;
+  const leap = {
+    kind: "attack",
+    steps: 1,
+    attack: "pounce",
+    from: overWater,
+    target: FIELD,
+    left: 0,
+  } as const;
   const horde = new Horde([standing("cashew", { ...overWater, action: leap })]);
   const wind = { ...callWhirlwind("skill-1", "ana", placePlayer(FIELD)), ...overWater };
 
@@ -257,7 +266,8 @@ test("it goes around what stands in the way", () => {
 });
 
 test("the bomb runs to somebody, warns around itself and goes away with the blast", () => {
-  const { windupSeconds, blastRadius, damage } = ENEMIES.bombCashew;
+  const { damage } = ENEMIES.bombCashew;
+  const { windupSeconds, farthest } = ATTACKS.explosion;
   const horde = new Horde([standing("bombCashew")]);
   const prey = pointAhead(FIELD, 0, 5);
   const deeds = run(horde, 1.2, [prey]);
@@ -265,12 +275,12 @@ test("the bomb runs to somebody, warns around itself and goes away with the blas
 
   expect(deeds).toEqual([]);
   expect(warned.action).toMatchObject({ kind: "windup", target: { x: warned.x, z: warned.z } });
-  expect(metersBetween(warned, prey)).toBeLessThan(blastRadius);
+  expect(metersBetween(warned, prey)).toBeLessThan(farthest);
 
   const [blast, ...others] = run(horde, windupSeconds + 0.2, [prey]);
 
   expect(others).toEqual([]);
-  expect(blast).toMatchObject({ kind: "blast", radius: blastRadius, damage, x: warned.x });
+  expect(blast).toMatchObject({ kind: "blast", attack: "explosion", damage, x: warned.x });
   expect(horde.readTargets()).toEqual([]);
   expect(run(horde, 5, [prey])).toEqual([]);
 });
@@ -290,7 +300,7 @@ test("a strong blow puts out the fuse, which has to burn again from the start", 
   const horde = new Horde([standing("bombCashew")]);
   const prey = pointAhead(FIELD, 0, 1);
 
-  run(horde, ENEMIES.bombCashew.windupSeconds - 0.1, [prey]);
+  run(horde, ATTACKS.explosion.windupSeconds - 0.1, [prey]);
   horde.hurt("enemy-0-0", { strike: "spin", damage: 22, from: prey });
 
   expect(run(horde, 0.5, [prey])).toEqual([]);

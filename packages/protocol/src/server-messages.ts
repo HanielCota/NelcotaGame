@@ -9,6 +9,7 @@ import type {
   Heart,
   HeroKind,
   MatchEvent,
+  Mine,
   OutfitName,
   Phase,
   Player,
@@ -88,6 +89,7 @@ export interface MatchState extends Called {
   readonly dummies: readonly SeenDummy[];
   /** Only who is near. Everybody else is at home, as in the start of the phase. */
   readonly enemies: readonly SeenEnemy[];
+  readonly mines: readonly Mine[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
@@ -187,6 +189,14 @@ const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
 
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
 
+const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
+  id,
+  foe: id,
+  ...place,
+  steps,
+  fuseSteps: v.nullable(steps),
+});
+
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   step: steps,
   done: steps,
@@ -200,6 +210,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   fallingSwords: listOf(fallingSword, MAX_THINGS),
   arrows: listOf(arrow, MAX_THINGS),
   arrowRains: listOf(arrowRain, MAX_THINGS),
+  mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),

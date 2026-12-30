@@ -17,7 +17,8 @@ import {
   sizeOf,
 } from "./enemy-looks";
 import { createIceBlockMaker, type IceBlock } from "./ice-block";
-import { type ShownEnemy, type Stance, stanceOf } from "./stance";
+import type { Stance } from "./pose";
+import { type ShownEnemy, stanceOf } from "./stance";
 import { createHeadwearMaker, type Headwear } from "./wear/headwear";
 
 /** Bones that the models bring. The left one is on the side of positive x. */
@@ -80,7 +81,7 @@ function fuseOf(enemy: ShownEnemy): number {
   }
 
   return action.kind === "windup"
-    ? MathUtils.clamp(actionSeconds / warningSeconds(enemy), 0, 1)
+    ? MathUtils.clamp(actionSeconds / warningSeconds(action.attack, enemy.isAngry), 0, 1)
     : Number(action.kind === "attack");
 }
 
@@ -274,12 +275,12 @@ class Figure implements EnemyFigure {
   }
 
   private place({ x, z, height, heading }: ShownEnemy, stance: Stance): void {
-    const { lift, size, flip, sway } = stance;
+    const { lift, size, flip, turn, sway } = stance;
     const tall = Math.max(this.shown.stretch + this.jelly.size, 0.3);
     const wide = 1 / Math.sqrt(tall); // the same amount of fruit in another shape
 
     this.object.position.set(x, floorHeightAt({ x, z }) + height + lift * this.scale, z);
-    this.object.rotation.set(this.shown.tilt, heading, sway);
+    this.object.rotation.set(this.shown.tilt, heading + turn, sway);
     this.object.scale.setScalar(Math.max(size, SMALLEST) * this.scale);
     this.spin.rotation.x = flip;
     this.body.scale.set(wide, tall, wide);

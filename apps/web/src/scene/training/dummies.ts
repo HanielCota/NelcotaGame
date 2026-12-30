@@ -1,4 +1,5 @@
 import {
+  circle,
   DUMMY_STRIKE,
   type DummyKind,
   floorHeightAt,
@@ -7,7 +8,7 @@ import {
   PARRY,
   smoothstep,
 } from "@nelcota/game";
-import { type BufferGeometry, Group, MathUtils, Matrix4 } from "three";
+import { type BufferGeometry, Group, MathUtils, Matrix4, type Object3D } from "three";
 
 import { createInstances } from "../drawing/instances";
 import { createHalo } from "../drawing/paint/halo";
@@ -81,15 +82,11 @@ class DummyDrawing {
     const isStriker = kind === "striker";
 
     this.arms = createPart(isStriker ? createLongArms(DUMMY_STRIKE.reach) : createShortArms());
-    this.mark = isStriker ? createDangerMark(DUMMY_STRIKE.reach) : null;
+    this.mark = isStriker ? createDangerMark() : null;
     this.body.add(createPart(createBody(kind)), this.arms);
     this.object.add(createPart(createPost()), this.body);
     this.showHalo = createHalo(this.object);
     this.object.position.set(x, floorHeightAt({ x, z }), z);
-
-    if (this.mark !== null) {
-      this.object.add(this.mark.object);
-    }
   }
 
   hit(heading: number, damage: number): void {
@@ -99,7 +96,12 @@ class DummyDrawing {
     this.speed.z += Math.cos(heading) * push;
   }
 
-  show({ strikeSeconds }: ShownDummy, seconds: number): void {
+  /** What lies on the ground around it, and does not bend. */
+  get around(): Object3D[] {
+    return this.mark === null ? [] : [this.mark.object];
+  }
+
+  show({ x, z, strikeSeconds }: ShownDummy, seconds: number): void {
     const { landsAt } = DUMMY_STRIKE;
 
     this.swing(seconds);
@@ -108,7 +110,11 @@ class DummyDrawing {
 
     if (this.mark !== null) {
       this.mark.object.visible = strikeSeconds > 0 && strikeSeconds < landsAt;
-      this.mark.show(strikeSeconds / landsAt, landsAt - strikeSeconds < PARRY.windowSeconds);
+      this.mark.show(circle({ x, z }, DUMMY_STRIKE.reach), {
+        fill: strikeSeconds / landsAt,
+        isCalling: landsAt - strikeSeconds < PARRY.windowSeconds,
+        flash: 0,
+      });
     }
   }
 
@@ -140,7 +146,7 @@ export function createDummies(): Dummies {
     const drawing = new DummyDrawing(dummy);
 
     drawings.set(dummy.id, drawing);
-    object.add(drawing.object);
+    object.add(drawing.object, ...drawing.around);
 
     return drawing;
   }

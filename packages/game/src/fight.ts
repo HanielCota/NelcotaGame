@@ -6,11 +6,13 @@ import { deflect } from "./combat/received/parry";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
+import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
+import type { Mine } from "./enemies/mines";
 import { prizeOf } from "./enemies/prizes";
 import { createChance } from "./geometry/chance";
-import { distanceToArea, type GroundPoint, metersBetween } from "./geometry/shapes";
+import { distanceToArea, type GroundPoint } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
@@ -36,6 +38,8 @@ import {
 export interface Surroundings extends Called {
   readonly dummies: readonly Dummy[];
   readonly enemies: readonly Enemy[];
+  /** What the bosses left on the ground, and blows up under who comes close. */
+  readonly mines: readonly Mine[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** The goal of the phase: each boss counts once for everybody, even after it comes back. */
@@ -119,6 +123,7 @@ export class Fight {
       fallingSwords,
       arrows,
       arrowRains,
+      mines: this.horde.mines,
       hearts,
       phase,
       defeatedBosses,
@@ -437,7 +442,7 @@ export class Fight {
       this.strikeAll({
         foe: enemy,
         damage: blast.damage,
-        reaches: (body) => metersBetween(blast, body) <= blast.radius,
+        reaches: (body) => isInShape(blast.shape, body),
       });
     }
   }

@@ -1,42 +1,14 @@
-import {
-  ENEMIES,
-  type Enemy,
-  ENEMY_LIFE,
-  type EnemyAction,
-  smoothstep,
-  warningSeconds,
-} from "@nelcota/game";
+import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyAction, smoothstep } from "@nelcota/game";
 import { MathUtils } from "three";
+
+import { attackStance, SWOLLEN, warnStance } from "./attacks/attack-stance";
+import { hill, jelly, type Stance, STANDING } from "./pose";
 
 /** An enemy of the match, at the moment of the picture. */
 export type ShownEnemy = Enemy & {
   /** Seconds since its action started. */
   actionSeconds: number;
 };
-
-/** How the body of an enemy is in this instant. */
-export interface Stance {
-  /** Meters above the place that the match gives. */
-  lift: number;
-  /** Compared with the grown enemy. */
-  size: number;
-  /** More than 1 is tall and thin, and less is short and fat. */
-  stretch: number;
-  /** An angle: half a turn is upside down, as fruit hangs. */
-  flip: number;
-  /** Forward, in radians. */
-  tilt: number;
-  /** To the sides, in radians. */
-  sway: number;
-  /** From 0, hidden inside the fruit, to 1. */
-  limbs: number;
-  /** The legs, from -1 to 1: which one is ahead, and how much. */
-  steps: number;
-  /** From 0, with the arms down, to 1, with both fists up. */
-  fists: number;
-  /** The arms, from -1, behind the body, to 1, in front of it. */
-  fling: number;
-}
 
 const FRUIT_SIZE = 0.42;
 const SWOLLEN_SIZE = 0.6;
@@ -55,22 +27,9 @@ const STRIDES_PER_SECOND = 10; // in radians of the walk
 /** A bomb runs with both fists up. */
 const HURRY = 1.7;
 
-/** It swells while its fuse burns, and is gone in an instant. */
-const SWOLLEN = 0.35;
+/** A bomb is gone in an instant. */
 const BLOWN_SECONDS = 0.12;
 
-const STANDING: Stance = {
-  lift: 0,
-  size: 1,
-  stretch: 1,
-  flip: 0,
-  tilt: 0,
-  sway: 0,
-  limbs: 1,
-  steps: 0,
-  fists: 0,
-  fling: 0,
-};
 const FRUIT: Stance = { ...STANDING, size: FRUIT_SIZE, flip: HANGING_FLIP, limbs: 0 };
 
 /** Goes past the end and comes back, like something that pops out. */
@@ -78,11 +37,6 @@ function pop(share: number, start: number, end: number): number {
   const amount = MathUtils.clamp((share - start) / (end - start), 0, 1);
 
   return amount === 0 ? 0 : 1 - Math.cos(amount * Math.PI * 2.5) * (1 - amount) ** 2.3;
-}
-
-/** A hill from 0 to 1 and back, between two moments. */
-function hill(share: number, start: number, end: number): number {
-  return Math.sin(MathUtils.clamp((share - start) / (end - start), 0, 1) * Math.PI);
 }
 
 /** A number of its own, so two of them never move together. */
@@ -162,76 +116,13 @@ function walk(enemy: ShownEnemy, time: number): Stance {
   };
 }
 
-/** Swells and shakes harder and harder. */
-function swell(enemy: ShownEnemy, time: number): Stance {
-  const share = MathUtils.clamp(enemy.actionSeconds / warningSeconds(enemy), 0, 1);
-
-  return {
-    ...STANDING,
-    size: 1 + share * SWOLLEN,
-    stretch: 1 + Math.sin(time * 34) * 0.05 * share,
-    sway: Math.sin(time * 62) * 0.09 * share,
-    fists: 1,
-  };
-}
-
-/** Gathers strength: who leaps goes down, and who throws takes the arms back. */
-function warn(enemy: ShownEnemy, time: number): Stance {
-  const { leapMeters, explodes } = ENEMIES[enemy.kind];
-
-  if (explodes) {
-    return swell(enemy, time);
-  }
-
-  const share = MathUtils.clamp(enemy.actionSeconds / warningSeconds(enemy), 0, 1);
-  const isLeaping = leapMeters > 0;
-
-  return {
-    ...STANDING,
-    stretch: 1 - smoothstep(share, 0, 0.8) * (isLeaping ? 0.34 : 0.14),
-    tilt: -0.22 * share,
-    sway: Math.sin(time * 50) * 0.025 * share,
-    fists: smoothstep(share, 0, 0.6) * (isLeaping ? 1 : 0.75),
-    fling: isLeaping ? 0 : -smoothstep(share, 0, 0.7),
-  };
-}
-
-function attack({ kind, actionSeconds }: ShownEnemy): Stance {
-  const { flightSeconds, leapMeters, explodes } = ENEMIES[kind];
-  const share = MathUtils.clamp(actionSeconds / flightSeconds, 0, 1);
-
-  if (explodes) {
-    return { ...STANDING, size: 1 + SWOLLEN, fists: 1 };
-  }
-
-  if (leapMeters > 0) {
-    return {
-      ...STANDING,
-      stretch: MathUtils.lerp(1.2, 1.08, share),
-      tilt: MathUtils.lerp(-0.25, 0.45, share),
-      steps: 0.6,
-      fists: 1,
-    };
-  }
-
-  return {
-    ...STANDING,
-    stretch: MathUtils.lerp(1.16, 1, share),
-    tilt: 0.3 * (1 - share),
-    steps: 0.5 * (1 - share),
-    fists: 0.75 * (1 - share),
-    fling: 1 - share,
-  };
-}
-
 /** The landing goes through the whole body, like a jelly. */
 function rest({ kind, actionSeconds }: ShownEnemy, time: number): Stance {
-  const share = MathUtils.clamp(actionSeconds / ENEMIES[kind].restSeconds, 0, 1);
-  const force = ENEMIES[kind].leapMeters > 0 ? 0.38 : 0.12;
+  const isHeavy = kind !== "greenNut"; // it only threw something, and never left the ground
 
   return {
     ...STANDING,
-    stretch: 1 - Math.exp(-share * 7) * Math.cos(share * 24) * force + Math.sin(time * 5) * 0.02,
+    stretch: jelly(actionSeconds, isHeavy ? 0.3 : 0.12) + Math.sin(time * 5) * 0.02,
     fists: 0.1,
   };
 }
@@ -291,8 +182,8 @@ const STANCES: Record<EnemyAction["kind"], (enemy: ShownEnemy, time: number) => 
     stretch: 1 + Math.sin(time * 3 + rhythmOf(enemy)) * 0.03,
   }),
   chase: walk,
-  windup: warn,
-  attack,
+  windup: warnStance,
+  attack: attackStance,
   rest,
   hurt: () => ({ ...STANDING, lift: 0.08, stretch: 0.9, tilt: -0.4, steps: 0.8, fists: 0.7 }),
   lifted: struggle,

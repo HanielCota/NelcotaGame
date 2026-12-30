@@ -1,0 +1,163 @@
+import {
+  type AttackKind,
+  ENEMIES,
+  type EnemyKind,
+  type GroundPoint,
+  type MatchEvent,
+  pointAhead,
+  type Shape,
+} from "@nelcota/game";
+
+import { BURSTS } from "../../effects/burst-kinds";
+import type { Burst, Splash } from "../../effects/bursts";
+import { isBoss, type ModelName, modelOf, sizeOf } from "../enemy-looks";
+import type { ShownEnemy } from "../stance";
+
+type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
+
+/** Pieces that fly from one place because of an enemy. */
+export type PlacedSplash = Splash & GroundPoint;
+
+const JUICES: Record<ModelName, Burst> = { cashew: BURSTS.juice, greenNut: BURSTS.greenJuice };
+
+/** What jumps out of the ground where an attack of each one lands. */
+const PIECES: Record<EnemyKind, Splash[]> = {
+  cashew: [
+    { burst: BURSTS.spinDust, height: 0.15 },
+    { burst: BURSTS.startLeaves, height: 0.2 },
+  ],
+  greenNut: [
+    { burst: BURSTS.shell, height: 0.2 },
+    { burst: BURSTS.startDust, height: 0.12 },
+  ],
+  bombCashew: [],
+  stoneCashew: [
+    { burst: BURSTS.rocks, height: 0.2 },
+    { burst: BURSTS.fewDust, height: 0.15 },
+  ],
+  mudCashew: [{ burst: BURSTS.mud, height: 0.2 }],
+  goldCashew: [{ burst: BURSTS.coins, height: 0.3 }],
+  queenNut: [{ burst: BURSTS.thorns, height: 0.25 }],
+  kingCashew: [
+    { burst: BURSTS.redLeaves, height: 0.25 },
+    { burst: BURSTS.fewDust, height: 0.15 },
+  ],
+};
+
+/** What is added when a whole boss falls or roars. */
+const QUAKE: Splash[] = [
+  { burst: BURSTS.skyDust, height: 0.25 },
+  { burst: BURSTS.manyLeaves, height: 0.3 },
+];
+
+const FALLS: ReadonlySet<AttackKind> = new Set([
+  "quake",
+  "bellyHops",
+  "meteor",
+  "royalQuake",
+  "royalLeap",
+]);
+
+const EXPLOSION: Splash[] = [
+  { burst: BURSTS.flames, height: 0.7 },
+  { burst: BURSTS.embers, height: 0.6 },
+  { burst: BURSTS.skyDust, height: 0.2 },
+  { burst: BURSTS.shell, height: 0.8 },
+];
+
+const MINE_BLAST: Splash[] = [
+  { burst: BURSTS.flames, height: 0.4 },
+  { burst: BURSTS.shell, height: 0.4 },
+];
+
+const BODY_HEIGHT = 0.8;
+
+/** From one splash to the next inside a big shape, in meters, and the most that one shape has. */
+const SPREAD_METERS = 2.2;
+const MOST_PLACES = 7;
+
+/** Some places that cover a shape, so what flies tells how big the blow was. */
+function placesIn(shape: Shape): GroundPoint[] {
+  if (shape.kind === "lane") {
+    const count = Math.min(Math.ceil(shape.meters / SPREAD_METERS), MOST_PLACES);
+
+    return Array.from({ length: count }, (_, index) =>
+      pointAhead(shape, shape.heading, ((index + 0.5) / count) * shape.meters),
+    );
+  }
+
+  const middle = (shape.inner + shape.radius) / 2;
+
+  if (shape.inner === 0 && shape.radius < SPREAD_METERS) {
+    return [{ x: shape.x, z: shape.z }];
+  }
+
+  const around = middle * shape.halfAngle * 2;
+  const count = Math.min(Math.max(Math.ceil(around / SPREAD_METERS), 1), MOST_PLACES);
+
+  return Array.from({ length: count }, (_, index) =>
+    pointAhead(
+      shape,
+      shape.heading + ((index + 0.5) / count) * shape.halfAngle * 2 - shape.halfAngle,
+      middle,
+    ),
+  );
+}
+
+function put(splashes: readonly Splash[], { x, z }: GroundPoint): PlacedSplash[] {
+  return splashes.map((splash) => ({ ...splash, x, z }));
+}
+
+function splashesOfBlast({ attack, shape, x, z }: EventOf<"blast">, kind: EnemyKind) {
+  if (attack === null) {
+    return put(MINE_BLAST, { x, z });
+  }
+
+  if (ENEMIES[kind].explodes) {
+    return put(EXPLOSION, { x, z });
+  }
+
+  return [
+    ...placesIn(shape).flatMap((place) => put(PIECES[kind], place)),
+    ...(FALLS.has(attack) ? put(QUAKE, { x, z }) : []),
+  ];
+}
+
+/** If the ground shakes under everybody around. */
+export function isGroundShaking(event: MatchEvent): boolean {
+  return (
+    event.kind === "enraged" ||
+    (event.kind === "blast" && event.attack !== null && FALLS.has(event.attack))
+  );
+}
+
+/** What flies when something happens to an enemy, or because of it. */
+export function splashesOf(event: MatchEvent, enemy: ShownEnemy): PlacedSplash[] {
+  const middle = enemy.height + BODY_HEIGHT * sizeOf(enemy.kind);
+  const juice = JUICES[modelOf(enemy.kind)];
+
+  switch (event.kind) {
+    case "branchShaken":
+      return put([{ burst: BURSTS.manyLeaves, height: event.height }], event);
+    case "enemyLanded":
+      return put([{ burst: BURSTS.startDust, height: 0.15 }], event);
+    case "blast":
+      return splashesOfBlast(event, enemy.kind);
+    case "enraged":
+      return put(QUAKE, event);
+    case "hit":
+      return put([{ burst: juice, height: middle }], event);
+    case "defeated":
+      return put(
+        [
+          { burst: juice, height: middle },
+          { burst: BURSTS.shell, height: middle },
+          { burst: BURSTS.manyLeaves, height: middle },
+          ...(isBoss(enemy.kind) ? QUAKE : []),
+        ],
+        event,
+      );
+    default:
+      return [];
+  }
+}

@@ -1,10 +1,24 @@
 import { expect, test } from "bun:test";
 
-import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyAction, type EnemyKind } from "@nelcota/game";
+import {
+  type AttackKind,
+  ATTACKS,
+  BOSSES,
+  ENEMIES,
+  type Enemy,
+  ENEMY_LIFE,
+  type EnemyAction,
+  type EnemyKind,
+} from "@nelcota/game";
 
-import { type ShownEnemy, type Stance, stanceOf } from "./stance";
+import type { Stance } from "./pose";
+import { type ShownEnemy, stanceOf } from "./stance";
 
 const PERCH = { x: 1, z: 2, height: 2 };
+
+const BOSS_ATTACKS = BOSSES.flatMap((kind) =>
+  ENEMIES[kind].attacks.map((attack): [EnemyKind, AttackKind] => [kind, attack]),
+);
 
 function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> = {}): ShownEnemy {
   return {
@@ -20,6 +34,8 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     push: { x: 0, z: 0 },
     isAngry: false,
     chillSteps: 0,
+    lastAttack: null,
+    attacksDone: 0,
     perch: PERCH,
     home: PERCH,
     ...more,
@@ -28,12 +44,15 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
   };
 }
 
-function attackOf(kind: EnemyKind, seconds: number): ShownEnemy {
-  const place = { x: 1, z: 2 };
+function attackOf(
+  kind: EnemyKind,
+  seconds: number,
+  attack: AttackKind = ENEMIES[kind].attacks[0],
+): ShownEnemy {
+  const from = { x: 1, z: 2 };
+  const target = { x: 1, z: 7 };
 
-  return shown({ kind: "attack", steps: 0, from: place, target: place, left: 0 }, seconds, {
-    kind,
-  });
+  return shown({ kind: "attack", steps: 0, attack, from, target, left: 0 }, seconds, { kind });
 }
 
 test("in the tree it is a small fruit, upside down and without limbs", () => {
@@ -65,9 +84,35 @@ test("the fall ends in the pose in which the awakening starts", () => {
   expect(fallen.size).toBeCloseTo(awake.size, 5);
 });
 
+/** The first picture of an attack is the last one of its warning, or the body would jump. */
+test.each(BOSS_ATTACKS)("the %s starts the %s from the pose of its warning", (kind, attack) => {
+  const place = { x: 1, z: 2 };
+  const windup = { kind: "windup", steps: 0, attack, from: place, target: place, left: 0 } as const;
+  const warned = stanceOf(shown(windup, ATTACKS[attack].windupSeconds, { kind }), 0);
+  const left = stanceOf(attackOf(kind, 0, attack), 0);
+
+  expect(Math.abs(left.flip - warned.flip)).toBeLessThan(0.01);
+  expect(Math.abs(left.turn - warned.turn)).toBeLessThan(0.01);
+  expect(Math.abs(left.fling - warned.fling)).toBeLessThan(0.75);
+  expect(Math.abs(left.stretch - warned.stretch)).toBeLessThan(0.6);
+});
+
+test.each(BOSS_ATTACKS)("the %s never has an impossible body in the %s", (kind, attack) => {
+  const { seconds } = ATTACKS[attack];
+  const stances = Array.from({ length: 60 }, (_, index) =>
+    stanceOf(attackOf(kind, (index / 59) * seconds, attack), index / 60),
+  );
+
+  expect(
+    stances.every((stance) => Object.values<number>({ ...stance }).every(Number.isFinite)),
+  ).toBe(true);
+  expect(Math.min(...stances.map(({ stretch }) => stretch))).toBeGreaterThan(0.5);
+  expect(Math.max(...stances.map(({ stretch }) => stretch))).toBeLessThan(1.5);
+});
+
 test("only who throws moves the arms to the front in the attack", () => {
-  expect(stanceOf(attackOf("greenNut", 0), 0).fling).toBe(1);
-  expect(stanceOf(attackOf("greenNut", ENEMIES.greenNut.flightSeconds), 0).fling).toBe(0);
+  expect(stanceOf(attackOf("greenNut", 0), 0).fling).toBeLessThan(0);
+  expect(stanceOf(attackOf("greenNut", 0.65), 0).fling).toBeCloseTo(1);
   expect(stanceOf(attackOf("cashew", 0), 0).fling).toBe(0);
 });
 
@@ -97,11 +142,18 @@ test("a bomb swells until the blast, and nothing is left of it a moment later", 
   const place = { x: 1, z: 2 };
   const sizeAt = (action: EnemyAction, seconds: number): number =>
     stanceOf(shown(action, seconds, { kind: "bombCashew" }), 0).size;
-  const windup = { kind: "windup", steps: 0, target: place, left: 0 } as const;
+  const windup = {
+    kind: "windup",
+    steps: 0,
+    attack: "explosion",
+    from: place,
+    target: place,
+    left: 0,
+  } as const;
   const dying = { kind: "dying", steps: 0 } as const;
 
   expect(sizeAt(windup, 0)).toBe(1);
-  expect(sizeAt(windup, ENEMIES.bombCashew.windupSeconds)).toBeGreaterThan(1.3);
+  expect(sizeAt(windup, ATTACKS.explosion.windupSeconds)).toBeGreaterThan(1.3);
   expect(sizeAt(dying, 0)).toBeGreaterThan(1.3);
   expect(sizeAt(dying, 0.2)).toBe(0);
 });

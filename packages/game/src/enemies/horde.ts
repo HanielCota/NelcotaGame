@@ -1,19 +1,26 @@
 import type { Whirlwind } from "../combat/called/whirlwind";
 import type { GroundPoint } from "../geometry/shapes";
+import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
 import { stepsIn } from "../time";
+import { circle, middleOf } from "./attacks/shape";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
 import { hangKing, hideKing, placeMiniBosses } from "./bosses";
 import { type Blast, damageOf, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
+import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
 import { stepEnemy } from "./step-enemy";
+
+/** A mine needs this much free ground around it. */
+const MINE_FEET = 0.3;
 
 /** Something that an enemy did in one step, for who draws it, plays its sound or gets hurt by it. */
 export type EnemyDeed =
   /** A branch shakes, and a cashew is about to fall from it. */
   | (GroundPoint & { readonly kind: "branchShaken"; readonly foe: string; readonly height: number })
   | (GroundPoint & { readonly kind: "enemyLanded"; readonly foe: string })
-  | (Blast & { readonly kind: "blast"; readonly foe: string })
+  /** The place is the middle of the shape. */
+  | (Blast & GroundPoint & { readonly kind: "blast"; readonly foe: string })
   /** A boss lost half of its health, and roars. */
   | (GroundPoint & { readonly kind: "enraged"; readonly foe: string });
 
@@ -48,6 +55,9 @@ export function growEnemies(phase: Phase): Enemy[] {
 /** Every enemy of a phase, in the trees and on the ground. */
 export class Horde {
   enemies: readonly Enemy[];
+  /** What the bosses left on the ground. */
+  mines: readonly Mine[] = [];
+  private minesLeft = 0;
 
   constructor(enemies: readonly Enemy[]) {
     this.enemies = enemies;
@@ -119,7 +129,7 @@ export class Horde {
     const deeds: EnemyDeed[] = [];
 
     this.replace((before) => {
-      const { enemy, blasts } = stepEnemy(before, { preys, others });
+      const { enemy, blasts, mines } = stepEnemy(before, { preys, others });
       const deed = deedBetween(before, enemy);
 
       if (deed !== null) {
@@ -127,13 +137,46 @@ export class Horde {
       }
 
       for (const blast of blasts) {
-        deeds.push({ kind: "blast", foe: enemy.id, ...blast });
+        deeds.push({ kind: "blast", foe: enemy.id, ...middleOf(blast.shape), ...blast });
       }
+
+      this.leaveMines(enemy, mines);
 
       return enemy;
     });
 
-    return deeds;
+    return [...deeds, ...this.stepMines(preys)];
+  }
+
+  private leaveMines({ id: foe }: Enemy, places: readonly GroundPoint[]): void {
+    const free = places.filter((place) => fitsBody(place, MINE_FEET));
+
+    this.mines = [
+      ...this.mines,
+      ...free.map(({ x, z }) => {
+        this.minesLeft += 1;
+
+        return { id: `mine-${this.minesLeft}`, foe, x, z, steps: 0, fuseSteps: null };
+      }),
+    ];
+  }
+
+  /** The mines of who was defeated go away with them. */
+  private stepMines(preys: readonly GroundPoint[]): EnemyDeed[] {
+    const alive = this.mines.filter(({ foe }) => this.healthOf(foe) > 0);
+    const stepped = alive.map((mine) => stepMine(mine, preys));
+
+    this.mines = stepped.filter((mine) => !isBlowing(mine));
+
+    return stepped.filter(isBlowing).map(({ foe, x, z }) => ({
+      kind: "blast",
+      foe,
+      attack: null,
+      x,
+      z,
+      shape: circle({ x, z }, MINE.radius),
+      damage: Math.round(this.damageOf(foe) * MINE.share),
+    }));
   }
 
   private replace(change: (enemy: Enemy) => Enemy): void {

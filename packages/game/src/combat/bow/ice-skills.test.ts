@@ -290,7 +290,7 @@ test.each([
   const leaping: Enemy = {
     ...enemyOf(meet("cashew", 0)),
     ...place,
-    action: { kind: "attack", steps: 1, from: place, target: HERE, left: 0 },
+    action: { kind: "attack", steps: 1, attack: "pounce", from: place, target: HERE, left: 0 },
   };
 
   expect(hurtEnemy(leaping, { strike, damage: 1, from: place }).action.kind).toBe(kind);

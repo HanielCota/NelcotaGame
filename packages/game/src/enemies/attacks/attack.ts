@@ -1,0 +1,108 @@
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
+import { lane, type Shape } from "./shape";
+
+/** From where to where an attack goes. */
+export interface Aim {
+  readonly from: GroundPoint;
+  readonly target: GroundPoint;
+}
+
+/** One blow of an attack. The times are in seconds since the attack left. */
+export interface Zone {
+  readonly shape: Shape;
+  readonly landsAt: number;
+  /** The mark is on the ground for this long. Infinity is since the attack was announced. */
+  readonly warns: number;
+  /** Compared with the damage of the enemy. */
+  readonly share: number;
+  /** Something flies from the hands of the enemy to its middle. */
+  readonly isThrown: boolean;
+  /** What was thrown stays on the ground, and blows up under who comes close. */
+  readonly isMine: boolean;
+}
+
+/** What the body does while its attack happens. */
+export type Motion =
+  | { readonly kind: "still" }
+  /** Over everything, to the target. */
+  | { readonly kind: "leap"; readonly meters: number; readonly seconds: number }
+  /** Along the ground and past the target, until something stops it. It may come back. */
+  | {
+      readonly kind: "charge";
+      readonly seconds: number;
+      readonly beyond: number;
+      readonly farthest: number;
+      readonly backAt: number | null;
+    }
+  /** Up and down in the same place, once for each landing. Each jump is higher. */
+  | { readonly kind: "jumps"; readonly meters: number; readonly landings: readonly number[] };
+
+export interface AttackTraits {
+  /** From how far it starts. */
+  readonly nearest: number;
+  readonly farthest: number;
+  /** The first marks warn for this long before the attack leaves. */
+  readonly windupSeconds: number;
+  /** From when it leaves until the enemy rests. */
+  readonly seconds: number;
+  /** How many times in a row, each one with its own warning and aim. */
+  readonly repeats: number;
+  readonly motion: Motion;
+  readonly zones: (aim: Aim) => Zone[];
+}
+
+export const STILL: Motion = { kind: "still" };
+
+const BLOW = { warns: Infinity, share: 1, isThrown: false, isMine: false } as const;
+
+/** A blow that lands at this moment. */
+export function land(landsAt: number, shape: Shape, more: Partial<Zone> = {}): Zone {
+  return { ...BLOW, landsAt, shape, ...more };
+}
+
+export function headingOf({ from, target }: Aim): number {
+  return headingTo(from, target);
+}
+
+/** As many points as asked, one beside the other in a circle around another one. */
+export function pointsAround(
+  middle: GroundPoint,
+  { count, meters, heading }: { count: number; meters: number; heading: number },
+): GroundPoint[] {
+  return Array.from({ length: count }, (_, index) =>
+    pointAhead(middle, heading + (index / count) * Math.PI * 2, meters),
+  );
+}
+
+/** A charge hurts each piece of its way when the body passes there. */
+const PIECE_METERS = 2.2;
+
+export function runOver(
+  { from, target }: Aim,
+  {
+    halfWidth,
+    startsAt,
+    seconds,
+    share = 1,
+  }: {
+    halfWidth: number;
+    startsAt: number;
+    seconds: number;
+    share?: number;
+  },
+): Zone[] {
+  const heading = headingTo(from, target);
+  const meters = Math.max(metersBetween(from, target), PIECE_METERS);
+  const pieces = Math.ceil(meters / PIECE_METERS);
+
+  return Array.from({ length: pieces }, (_, index) =>
+    land(
+      startsAt + (seconds * (index + 1)) / pieces,
+      lane(pointAhead(from, heading, (meters / pieces) * index), heading, {
+        meters: meters / pieces,
+        halfWidth,
+      }),
+      { share },
+    ),
+  );
+}
