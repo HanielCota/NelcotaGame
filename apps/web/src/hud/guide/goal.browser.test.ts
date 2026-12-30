@@ -4,11 +4,13 @@ const TEST_MS = 20_000;
 const PAGE = `<!doctype html>
   <h2 id="goal-title"></h2>
   <ul id="bosses"></ul>
+  <p id="goal-count"></p>
   <p id="goal-next"></p>
   <p id="news"></p>`;
 
 const NEWS = `document.getElementById("news").textContent`;
 const TITLE = `document.getElementById("goal-title").textContent`;
+const COUNT = `document.getElementById("goal-count").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
 const PICTURES = `[...document.querySelectorAll("#bosses img")].map(({ alt }) => alt)`;
 
@@ -53,11 +55,13 @@ test(
 
     await view.evaluate(`void (goal.start(), goal.show({ phase: 1, defeatedBosses: [] }, 24.4))`);
 
+    expect(await view.evaluate(COUNT)).toBe("0/5");
     expect(await view.evaluate(NEXT)).toBe("Rainha Maturi, perto da Lagoa: 24 m");
 
     await view.evaluate(`void goal.show({ phase: 1, defeatedBosses: ["queenNut"] }, 40)`);
 
     expect(await view.evaluate(NEWS)).toBe("Rainha Maturi fora de combate! Faltam 3 chefes");
+    expect(await view.evaluate(COUNT)).toBe("1/5");
     expect(await view.evaluate(NEXT)).toBe("Caju do Brejo, perto do Brejo: 40 m");
     expect(await view.evaluate(PICTURES)).toEqual([
       "Rainha Maturi, fora de combate",

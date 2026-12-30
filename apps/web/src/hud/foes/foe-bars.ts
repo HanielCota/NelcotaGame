@@ -12,6 +12,7 @@ function createBar(): HTMLElement {
   const lost = document.createElement("div");
   const left = document.createElement("div");
 
+  bar.className = "bar";
   lost.className = "lost";
   left.className = "left";
   bar.append(lost, left);

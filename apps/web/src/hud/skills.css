@@ -1,12 +1,12 @@
-/* The moves. Each button is a round picture with its key and its name. */
+/* The moves. Each button is a round picture with its key, and its name for who asks. */
 
 #moves {
-  --face: 72px;
+  --face: 64px;
 
   position: absolute;
-  inset: auto 0 max(var(--edge), env(safe-area-inset-bottom));
+  inset: auto 0 calc(var(--from-bottom) + 10px);
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: center;
   gap: 12px;
 }
@@ -15,12 +15,12 @@
   --share: 1;
 
   position: relative;
-  display: grid;
-  grid-template-columns: 100%; /* a long name does not push the picture aside */
-  justify-items: center;
-  width: 92px;
+  flex: none;
+  width: var(--face);
+  height: var(--face);
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   font-size: 0.9375rem;
   touch-action: none;
@@ -28,13 +28,13 @@
 
 /* The strongest one is also the biggest one. */
 #sky-sword {
-  --face: 88px;
+  --face: 80px;
 }
 
 .face {
   place-items: center;
-  width: var(--face);
-  height: var(--face);
+  width: 100%;
+  height: 100%;
 }
 
 /* What is still missing is a shadow that opens like the hands of a clock. */
@@ -42,13 +42,27 @@
   content: "";
   position: absolute;
   inset: 4px;
-  border: 2px solid var(--ink);
   border-radius: 50%;
   background: conic-gradient(transparent calc(var(--share) * 1turn), rgb(51 32 26 / 78%) 0);
 }
 
-.skill[data-ready="false"] .ring {
-  background: #a58a6d;
+/* The strongest one is filled by blows, and not by time: its frame is what fills up. */
+#sky-sword .face {
+  padding: 8px;
+}
+
+#sky-sword .face::after {
+  inset: 3px;
+  background: conic-gradient(var(--gold) calc(var(--share) * 1turn), var(--wood) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+}
+
+#sky-sword[data-ready="false"] img {
+  filter: brightness(0.6) saturate(0.7);
+}
+
+#sky-sword .missing {
+  display: none;
 }
 
 .missing {
@@ -58,48 +72,77 @@
   line-height: 1;
 }
 
-.skill kbd {
-  position: relative;
+:is(#moves, #open-map) kbd {
+  position: absolute;
   z-index: 1;
   min-width: 28px;
-  margin-top: -12px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--lift);
 }
 
-.skill .mouse {
-  height: 30px;
-  margin-top: -13px;
-  padding: 0;
-  border: 0;
-  background: none;
+#moves kbd {
+  bottom: -10px;
+  left: 50%;
+  translate: -50%;
+}
+
+#moves .mouse {
+  height: 24px;
 }
 
 .mouse svg {
-  width: 22px;
-  height: 30px;
+  width: 15px;
+  height: 20px;
   overflow: visible;
   fill: none;
   stroke: var(--ink);
   stroke-width: 2.5;
 }
 
-.mouse rect {
-  fill: var(--paper);
-}
-
 .mouse .side {
   fill: var(--red-light);
 }
 
-.name {
-  position: relative; /* over the shadow of the picture */
+/* A finger has no key to press. */
+@media (pointer: coarse) {
+  #moves kbd {
+    display: none;
+  }
+}
+
+/* The name comes over the button that the mouse or the keyboard is at. */
+.skill .name {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--light);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50%;
+}
+
+.skill:focus-visible .name {
+  opacity: 1;
 }
 
 /* A finger leaves the hover behind it. */
 @media (hover: hover) {
+  .skill:hover .name {
+    opacity: 1;
+  }
+
   .skill:hover .ring {
-    background: var(--light);
+    background: var(--paper-shade);
   }
 }
 
@@ -107,64 +150,68 @@
   translate: 0 3px;
 }
 
-#hud .skill:focus-visible {
-  border-radius: 16px;
-}
-
 /* All of them still fit side by side in a narrow window. */
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   #moves,
   #sky-sword {
-    --face: clamp(44px, (100vw - 48px) / 6, 72px);
+    --face: clamp(44px, (100vw - 54px) / 6, 64px);
   }
 
   #moves {
-    gap: 4px;
-  }
-
-  .skill {
-    width: var(--face);
-  }
-
-  .skill .name {
-    display: none;
+    gap: 6px;
   }
 }
 
-/* The right thumb rests on the attack, with everything else around it. */
-@media (pointer: coarse) {
-  #moves,
-  #sky-sword {
-    --face: 72px;
-  }
-
+/* The right thumb rests on the attack, and the others are at the same distance around it. */
+@media (pointer: coarse), (max-height: 480px) {
   #moves {
-    inset: auto max(var(--edge), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
-      auto;
-    display: grid;
-    grid-template-columns: repeat(3, 80px);
-    gap: 10px;
-  }
+    --face: 54px;
+    --arc: 135px;
+    --hub: 46px; /* from the corner to the middle of the attack */
 
-  .skill {
-    width: 80px;
-  }
-
-  .skill kbd {
-    display: none;
-  }
-
-  .skill .name {
+    inset: auto var(--from-right) var(--from-bottom) auto;
     display: block;
-    margin-top: -6px;
-    font-size: 0.875rem;
+    width: 208px;
+    height: 213px;
   }
-}
 
-/* A phone held sideways has no height for two rows. */
-@media (pointer: coarse) and (max-height: 480px) {
-  #moves {
-    grid-template-columns: repeat(6, 80px);
-    gap: 2px;
+  .skill {
+    position: absolute;
+    right: calc(var(--hub) + cos(var(--turn)) * var(--arc) - var(--face) / 2);
+    bottom: calc(var(--hub) + sin(var(--turn)) * var(--arc) - var(--face) / 2);
+  }
+
+  #whirlwind {
+    --turn: -7deg;
+  }
+
+  #dash {
+    --turn: 18deg;
+  }
+
+  #parry {
+    --turn: 43deg;
+  }
+
+  #dodge {
+    --turn: 68deg;
+  }
+
+  #sky-sword {
+    --face: 64px;
+    --turn: 96deg;
+  }
+
+  #swing {
+    --face: 92px;
+
+    right: 0;
+    bottom: 0;
+  }
+
+  .skill .name {
+    right: 0;
+    left: auto;
+    translate: none;
   }
 }

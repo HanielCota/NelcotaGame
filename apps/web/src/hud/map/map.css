@@ -1,29 +1,22 @@
 /* The surroundings, the name of the place, where to travel and the whole map. */
 
 #map {
-  --size: 148px;
-
   position: absolute;
-  top: max(var(--edge), env(safe-area-inset-top));
-  right: max(var(--edge), env(safe-area-inset-right));
+  top: var(--from-top);
+  right: var(--from-right);
   display: grid;
   grid-template-columns: 100%; /* a long name under the map does not push it */
   justify-items: center;
-  width: var(--size);
-}
-
-#map .ring {
-  width: var(--size);
-  height: var(--size);
+  width: var(--map);
 }
 
 #open-map {
-  background: var(--paper);
+  width: var(--map);
+  height: var(--map);
   color: inherit;
 }
 
 #open-map kbd {
-  position: absolute;
   top: 4px;
   left: 4px;
 }
@@ -34,44 +27,45 @@
   }
 }
 
-/* The plates hang from the frame of the map. They are smaller than what the finger can touch. */
-#map .plate {
+/* It hangs from the frame of the map, and is smaller than what the finger can touch. */
+#open-places {
   position: relative;
   z-index: 1;
   display: flex;
   gap: 8px;
   align-items: center;
   min-height: 44px;
-  margin-top: -20px;
+  margin-top: -26px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--light);
-  font: 400 1rem/1 var(--display);
+  color: var(--ink);
+  font: 700 1rem/1 var(--font);
   white-space: nowrap;
 }
 
-#map .plate::before {
+#open-places::before {
   content: "";
   position: absolute;
-  inset: 5px -12px;
+  inset: 7px -12px;
   z-index: -1;
-  border-radius: 10px;
-  background: var(--ink);
+  border-radius: 999px;
+  background: var(--light);
+  box-shadow: var(--lift);
 }
 
-#map .plate:hover::before,
+#open-places:hover::before,
 #hud:has(#places:popover-open) #open-places::before {
-  background: var(--red-dark);
+  background: var(--gold);
 }
 
-#map .plate:focus-visible {
+#hud #open-places:focus-visible {
   outline: none; /* the ring goes around the plate that is seen, and not over the neighbor */
 }
 
-#map .plate:focus-visible::before {
-  outline: 3px solid var(--light);
-  outline-offset: 1px;
+#open-places:focus-visible::before {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
 }
 
 #open-places svg {
@@ -82,13 +76,12 @@
   stroke-width: 3;
 }
 
-/* Beside the map, so its plates stay in sight. */
+/* Beside the map and its buttons, so they stay in sight. */
 #places {
   position: fixed;
-  inset: calc(max(var(--edge), env(safe-area-inset-top)) + 60px)
-    calc(max(var(--edge), env(safe-area-inset-right)) + 164px) auto auto;
+  inset: var(--from-top) calc(var(--beside-map) + 58px) auto auto;
   width: 232px;
-  max-height: calc(100dvh - 84px);
+  max-height: calc(100dvh - 2 * var(--edge));
   margin: 0;
   padding: 20px 18px 18px;
   overflow: auto;
@@ -204,21 +197,19 @@
   translate: -50% 8px;
 }
 
-@media (max-width: 640px), (max-height: 480px) {
-  #map {
-    --size: 104px;
+/* The longest name fits between the edges, and the whole list in two columns, without scrolling. */
+@media (max-width: 760px), (max-height: 480px) {
+  #open-places {
+    font-size: 0.875rem;
   }
 
-  #places {
-    right: calc(max(var(--edge), env(safe-area-inset-right)) + 120px);
-    max-width: calc(100% - 2 * var(--edge) - 120px);
+  #open-places svg {
+    display: none;
   }
-}
 
-/* A phone has room for the whole list in two columns, without scrolling. */
-@media (max-width: 560px), (max-height: 480px) {
   #places {
     width: 340px;
+    max-width: calc(100% - 2 * var(--edge));
   }
 
   #places:popover-open {
@@ -231,19 +222,11 @@
   }
 }
 
-/* Held upright, the list goes under the plates of the map. */
-@media (max-width: 560px) {
+/* Held upright, the list goes under the buttons of the map. */
+@media (max-width: 760px) and (min-height: 481px) {
   #places {
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 178px);
-    right: max(var(--edge), env(safe-area-inset-right));
-    max-width: calc(100% - 2 * var(--edge));
-    max-height: calc(100dvh - 200px);
-  }
-}
-
-@media (max-height: 480px) {
-  #places {
-    top: max(var(--edge), env(safe-area-inset-top));
-    max-height: calc(100dvh - 24px);
+    top: calc(var(--from-top) + 188px);
+    right: var(--from-right);
+    max-height: calc(100dvh - 212px);
   }
 }

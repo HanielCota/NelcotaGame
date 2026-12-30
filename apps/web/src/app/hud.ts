@@ -85,23 +85,24 @@ function createFoeParts(me: string, { lens }: GameCamera): ShowPart {
   };
 }
 
-/** The name and the health over each friend, and who they are under the map. */
+/** The name and the health over each friend, and all of them in a corner of the screen. */
 function createFriendParts({ lens }: GameCamera): ShowPart {
   const layer = findPart("name-tags");
   const showTags = createNameTags(layer);
   const showParty = createParty(findPart("party"));
 
   return ({ friends }) => {
-    showParty(friends);
-    showTags(
-      friends.map(({ id, nickname, isAway, health, x, z }) => ({
-        id,
-        nickname,
-        isAway,
-        share: health / FULL_HEALTH,
-        place: placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }, layer),
-      })),
-    );
+    const shown = friends.map(({ id, nickname, isAway, hero, health, x, z }) => ({
+      id,
+      nickname,
+      isAway,
+      hero,
+      share: health / FULL_HEALTH,
+      place: placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }, layer),
+    }));
+
+    showParty(shown);
+    showTags(shown);
   };
 }
 

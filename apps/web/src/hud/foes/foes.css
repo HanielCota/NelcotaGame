@@ -6,92 +6,93 @@
 }
 
 #foe-bars > div {
+  --fill: var(--red);
+
   position: absolute;
   top: 0;
   left: 0;
   width: 64px;
-  height: 14px;
-  box-sizing: border-box;
-  margin: -14px 0 0 -32px;
-  overflow: hidden;
-  border: 3px solid var(--ink);
-  border-radius: 7px;
-  background: var(--wood);
-}
-
-#foe-bars .left,
-#foe-bars .lost {
-  position: absolute;
-  inset: 0;
-  transform: scaleX(var(--share));
-  transform-origin: left;
-}
-
-#foe-bars .left {
-  background: linear-gradient(var(--red-light) 40%, var(--red) 40%);
+  height: 12px;
+  margin: -12px 0 0 -32px;
 }
 
 #foe-bars .lost {
-  background: var(--paper);
+  background: var(--gold);
   transition: transform 260ms ease-in 200ms;
 }
 
-/* The same shape of the frame of who plays, looking to the other side. */
+/* As wide as the health of who plays, or as what is free between the corners. */
 #target {
   position: absolute;
-  top: max(var(--edge), env(safe-area-inset-top));
+  top: var(--from-top);
   left: 50%;
   display: grid;
-  grid-template-columns: 220px 72px;
-  grid-template-rows: 1fr auto;
+  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-content: center;
+  width: min(460px, var(--between-corners));
   translate: -50%;
 }
 
 #target .ring {
-  z-index: 1;
   grid-row: 1 / -1;
-  grid-column: 2;
-  width: 72px;
-  height: 72px;
+  align-self: center;
+  width: 60px;
+  height: 60px;
 }
 
 #target .title {
-  align-self: end;
-  grid-row: 1;
-  padding-right: 10px;
-  font-size: 1.25rem;
-  text-align: right;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  text-align: center;
 }
 
 #target .meter {
   --fill: var(--red);
-  --glow: var(--red-light);
-  --case: polygon(0 0, 100% 0, 100% 100%, var(--slant) 100%);
-
-  grid-row: 2;
-  margin: 0 -14px 12px 0;
 }
 
-#target .meter :is(.left, .lost, .number) {
-  right: 14px;
-}
-
-/* Without room in the middle, it goes under who plays. */
-@media (max-width: 960px) {
+/* Sideways, between the goal and the buttons beside the map. */
+@media (max-height: 480px) {
   #target {
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 100px);
-    left: max(var(--edge), env(safe-area-inset-left));
-    grid-template-columns: 132px 56px;
+    right: calc(var(--beside-map) + 58px);
+    left: calc(var(--from-left) + 214px);
+    grid-template-columns: 44px minmax(0, 1fr);
+    width: auto;
+    max-width: 360px;
+    margin-inline: auto;
     translate: none;
   }
 
   #target .ring {
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
   }
 
-  #target .meter {
-    margin-bottom: 6px;
+  #target .title {
+    font-size: 1.125rem;
+  }
+}
+
+/* Upright, it goes under who plays. */
+@media (max-width: 760px) and (min-height: 481px) {
+  #target {
+    top: calc(var(--from-top) + 66px);
+    left: var(--from-left);
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 6px;
+    width: min(100% - var(--beside-map) - var(--from-left), 280px);
+    translate: none;
+  }
+
+  #target .ring {
+    width: 52px;
+    height: 52px;
+  }
+
+  #target .title {
+    font-size: 1rem;
+    text-align: left;
   }
 }
 

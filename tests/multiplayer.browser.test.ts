@@ -437,7 +437,7 @@ test(
 );
 
 test.each(["void 0", click("skip-steps")])(
-  "in every size, the friends under the map cover nothing and stay in the window, after: %s",
+  "in every size, the friends of the party cover nothing and stay in the window, after: %s",
   async (prepare) => {
     await using view = await openGame();
     const invite = await openRoom(view);

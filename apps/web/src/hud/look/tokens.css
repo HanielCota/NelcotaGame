@@ -11,14 +11,52 @@
   --red-dark: #a3291a;
   --green: #3f7a1c;
   --gold: #ffc23d;
-  --wood: #57392d; /* the empty part of a bar */
+  --wood: #57392d;
+  --life: #5a9a24;
+  --power: #9a5be0;
+  --lift: 0 2px 6px rgb(51 32 26 / 40%); /* the pieces of the HUD are stickers over the world */
   --edge: 12px; /* from the window to the HUD */
+  --from-top: max(var(--edge), env(safe-area-inset-top));
+  --from-right: max(var(--edge), env(safe-area-inset-right));
+  --from-bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --from-left: max(var(--edge), env(safe-area-inset-left));
+  --map: 148px;
+  --beside-map: calc(var(--from-right) + var(--map) + 10px);
+  --between-corners: calc(100% - 2 * (var(--beside-map) + 54px)); /* free, at the top */
+  --over-moves: calc(var(--from-bottom) + 84px);
   --radius: 20px;
   --radius-piece: 12px;
   --display: "Caprasimo", Georgia, serif;
   --font: "Cabin Variable", system-ui, sans-serif;
 
   color-scheme: light;
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+  :root {
+    --edge: 20px;
+  }
+}
+
+/* A window held upright: the health goes up, and only the skills stay under. */
+@media (max-width: 760px) {
+  :root {
+    --map: 104px;
+  }
+}
+
+/* The skills around the thumb are taller than in a row. */
+@media (pointer: coarse) {
+  :root {
+    --over-moves: calc(var(--from-bottom) + 226px);
+  }
+}
+
+/* A phone held sideways. */
+@media (max-height: 480px) {
+  :root {
+    --map: 92px;
+  }
 }
 
 /* Who asks the system for more contrast gets no soft tones. */

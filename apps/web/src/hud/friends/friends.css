@@ -1,34 +1,21 @@
-/* The window of the room, its plate under the map, and the names over the friends. */
+/* The window of the room, its button beside the map, and who plays together. */
 
-#map #friends-button {
-  margin-top: -6px;
-  color: var(--ink);
-  font: 700 1rem/1 var(--font);
-  font-variant-numeric: tabular-nums;
+#friends-button {
+  position: absolute;
+  top: 58px;
+  right: calc(100% + 10px);
 }
 
-#map #friends-button::before {
-  border: 2px solid var(--ink);
-  background: var(--paper);
-}
-
-#map #friends-button:hover::before,
-#hud:has(#friends:popover-open) #friends-button::before {
+#hud:has(#friends:popover-open) #friends-button {
   background: var(--gold);
-}
-
-#friends-button .icon {
-  width: 20px;
-  height: 20px;
 }
 
 #friends {
   position: fixed;
-  inset: calc(max(var(--edge), env(safe-area-inset-top)) + 60px)
-    calc(max(var(--edge), env(safe-area-inset-right)) + 164px) auto auto;
+  inset: var(--from-top) calc(var(--beside-map) + 58px) auto auto;
   width: 330px;
   max-width: calc(100% - 2 * var(--edge));
-  max-height: calc(100dvh - 84px);
+  max-height: calc(100dvh - 2 * var(--edge));
   margin: 0;
   padding: 22px 20px 28px 26px;
   overflow: auto;
@@ -64,51 +51,59 @@
   font-weight: 600;
 }
 
-/* Who plays together, under the button of the friends. A long name grows to the left. */
+/* Who plays together, in the corner that the goal and the health leave free. */
 #party {
+  --fill: var(--life);
   --face: 44px;
 
+  position: absolute;
+  top: var(--from-top);
+  left: var(--from-left);
   display: grid;
-  gap: 4px;
-  justify-self: end;
-  width: max-content;
-  justify-items: end;
-  margin: 2px 0 0;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Alone, it takes no room. */
-#party:empty {
-  display: none;
-}
-
 #party li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: var(--face) auto;
+  column-gap: 8px;
+  align-content: center;
+  justify-items: start;
 }
 
-#party .title {
-  font-size: 1rem;
-}
-
-#map #party .ring {
-  flex: none;
+#party .ring {
+  grid-row: 1 / span 2;
   width: var(--face);
   height: var(--face);
-  padding: 2px;
-  border-width: 2px;
+  padding: 3px;
 }
 
 #party .ring img {
-  border: 0;
   background: #17897f;
 }
 
-#map #party .role {
-  width: 30px;
-  height: 30px;
+/* The class, over the corner of the face. */
+#party .role {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  padding: 1px;
+}
+
+#party .title {
+  max-width: 150px;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+#party .bar {
+  width: 96px;
+  height: 11px;
 }
 
 #name-tags {
@@ -133,74 +128,71 @@
 }
 
 #name-tags .bar {
-  position: relative;
+  --fill: #3a93c4; /* near the blue of their dots in the map, and seen over the paper */
+
   width: 64px;
-  height: 12px;
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 3px solid var(--ink);
-  border-radius: 6px;
-  background: var(--wood);
+  height: 11px;
 }
 
-#name-tags .left {
-  position: absolute;
-  inset: 0;
-  background: #7fd0f5; /* the same of their dots in the map */
-  transform: scaleX(var(--share));
-  transform-origin: left;
-}
-
-@media (max-width: 640px), (max-height: 480px) {
-  #friends {
-    right: calc(max(var(--edge), env(safe-area-inset-right)) + 120px);
+/* Under the buttons, which are under the map. */
+@media (max-width: 760px) and (min-height: 481px) {
+  #friends-button {
+    top: 128px;
+    right: 0;
   }
-}
 
-/* Under the button of the menu, which is under the map. */
-@media (max-width: 560px) {
   #friends {
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 178px);
-    right: max(var(--edge), env(safe-area-inset-right));
-    max-height: calc(100dvh - 200px);
+    top: calc(var(--from-top) + 188px);
+    right: var(--from-right);
+    max-height: calc(100dvh - 212px);
   }
 
   #party {
-    --face: 36px;
+    --face: 34px;
 
-    gap: 2px;
-    margin-top: 52px;
+    top: calc(var(--from-top) + 184px);
+    right: var(--from-right);
+    left: auto;
+    gap: 4px;
+    justify-items: end;
   }
 
-  #party .title {
-    max-width: 106px; /* the number at the end of the usual name is not cut */
+  #party li {
+    grid-template-columns: auto var(--face);
+    column-gap: 6px;
+    justify-items: end;
   }
-}
 
-/* A phone held sideways has no room under the map, so the window goes beside it. */
-@media (max-height: 480px) {
-  #party {
-    --face: 36px;
+  #party .ring {
+    grid-column: 2;
+  }
 
-    position: absolute;
-    top: 52px;
-    right: calc(100% + 12px);
-    gap: 1px;
-    margin: 0;
+  #party .title,
+  #party .bar {
+    grid-column: 1;
   }
 
   #party .title {
     max-width: 106px;
+    font-size: 0.875rem;
   }
 
-  /* The guide of who is new takes that place, and the names are also over the heads. */
-  #hud:has(#first-steps:not([hidden])) #party {
-    display: none;
+  #party .bar {
+    width: 64px;
+  }
+}
+
+/* Under the goal. */
+@media (max-height: 480px) {
+  #party {
+    --face: 34px;
+
+    top: calc(var(--from-top) + 108px);
+    gap: 4px;
   }
 
-  #friends {
-    top: max(var(--edge), env(safe-area-inset-top));
-    right: calc(max(var(--edge), env(safe-area-inset-right)) + 116px);
-    max-height: calc(100dvh - 24px);
+  #party .title {
+    max-width: 140px;
+    font-size: 0.875rem;
   }
 }
