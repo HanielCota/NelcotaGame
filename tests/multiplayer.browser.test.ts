@@ -1,10 +1,10 @@
 import { afterAll, expect, test } from "bun:test";
 
 import { startTestServer } from "../apps/server/src/accounts/test-accounts";
-import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
 import { cookieOf, findGame, setCookie } from "./test-game";
+import { openRoom, sendFriend } from "./test-room";
 
 const TEST_MS = 90_000;
 
@@ -35,6 +35,7 @@ const STATUS = `document.getElementById("status").textContent`;
 const HERE = `document.getElementById("here").textContent`;
 const FOCUS = `document.activeElement.id`;
 const INVITE = `document.querySelector("#spots .invite:not([hidden])")`;
+const OWN_NAME = `document.getElementById("account-button-name").textContent`;
 
 async function openGame(address = pages.url.href, name = "Ana"): Promise<Bun.WebView> {
   const cookie = await cookieOf(game, name);
@@ -52,32 +53,6 @@ async function openGame(address = pages.url.href, name = "Ana"): Promise<Bun.Web
 
 function click(id: string): string {
   return `document.getElementById("${id}").click()`;
-}
-
-async function openRoom(view: Bun.WebView): Promise<string> {
-  await view.evaluate(`${INVITE}.click()`);
-  await view.evaluate(click("contacts-copy"));
-  await waitUntil(view, `!document.getElementById("lobby-invite").hidden`);
-
-  return String(await view.evaluate(`document.getElementById("lobby-address").value`));
-}
-
-/** A friend without the picture of the game, because each picture takes long here. */
-async function sendFriend(invite: string, name = "Bia"): Promise<TestPage> {
-  const friend = new TestPage(game.url, { cookie: await cookieOf(game, name) });
-  const room = new URL(invite).searchParams.get("sala");
-
-  await friend.send({
-    kind: "join",
-    room,
-    ticket: null,
-    place: "ranch",
-    hero: "swordswoman",
-    isAlone: false,
-  });
-  await friend.next("welcome");
-
-  return friend;
 }
 
 async function pressEnter(view: Bun.WebView, target: string): Promise<void> {
@@ -103,7 +78,7 @@ async function loseConnection(view: Bun.WebView, part: string): Promise<unknown>
 }
 
 test(
-  "friends gather by the invite, get ready, play together, and who leaves goes back to the room alone",
+  "friends gather by the invite, get ready, play together, and who leaves goes back to the home alone",
   async () => {
     await using host = await openGame();
     const invite = await openRoom(host);
@@ -138,7 +113,8 @@ test(
     await waitUntil(host, `${FRIENDS} === "Amigos 1/4" && ${TAGS} === ""`);
 
     expect(await friend.evaluate(IS_GATHERING)).toBe(true);
-    expect(await friend.evaluate(PLATES)).toBe("Bia Você, pronto");
+    expect(await friend.evaluate(OWN_NAME)).toBe("Bia");
+    expect(await friend.evaluate(`document.getElementById("home").hidden`)).toBe(false);
     expect(await friend.evaluate("location.search")).toBe("");
   },
   TEST_MS,
@@ -176,7 +152,7 @@ test.each([
 
     expect(await view.evaluate("location.search")).toBe("");
 
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
 
     expect(await view.evaluate(FRIENDS)).toBe("Amigos");
@@ -189,16 +165,23 @@ test(
   async () => {
     await using view = await openGame();
 
-    await pressEnter(view, INVITE);
-    await waitUntil(view, `document.getElementById("contacts").open`);
-    await pressEnter(view, `document.getElementById("contacts-copy")`);
+    await pressEnter(view, `document.getElementById("play")`);
+
+    expect(await view.evaluate(FOCUS)).toBe("play-alone");
+
+    await pressEnter(view, `document.getElementById("play-together")`);
     await waitUntil(view, `!document.getElementById("lobby-invite").hidden`);
+
+    expect(await view.evaluate(FOCUS)).toBe("play");
 
     const invite = String(await view.evaluate(`document.getElementById("lobby-address").value`));
 
+    await pressEnter(view, INVITE);
+    await waitUntil(view, `document.getElementById("contacts").open`);
+    await view.evaluate(click("contacts-close"));
     await view.evaluate(`${INVITE}.focus()`);
 
-    await using friend = await sendFriend(invite);
+    await using friend = await sendFriend(game, invite);
 
     await waitUntil(view, `${PLATES}.includes("Bia")`);
 
@@ -210,6 +193,7 @@ test(
     expect(await view.evaluate(FOCUS)).toBe("play");
 
     await pressEnter(view, `document.getElementById("play")`);
+    await pressEnter(view, `document.activeElement`);
     await waitUntil(view, IS_PLAYING);
   },
   TEST_MS,
@@ -220,7 +204,7 @@ test(
   async () => {
     await using view = await openGame();
 
-    await view.evaluate(click("play"));
+    await view.evaluate(click("play-alone"));
     await waitUntil(view, IS_PLAYING);
     await view.evaluate(`void (
       document.getElementById("friends").showPopover(),
@@ -277,64 +261,6 @@ const SIZES = [
 ] as const;
 
 test(
-  "in every size, no part of a room with friends covers another one or leaves the window",
-  async () => {
-    await using view = await openGame();
-    const invite = await openRoom(view);
-
-    await using _second = await sendFriend(invite, "WWWWWWWWWWWWWW");
-    await using _third = await sendFriend(invite, "Caio");
-
-    await waitUntil(view, `${PLATES}.split("; ").length === 3`);
-    await view.evaluate(
-      `void window.lastSocket.dispatchEvent(new MessageEvent("message", { data: '{"kind":"coins","coins":999999}' }))`,
-    );
-
-    for (const [width, height] of SIZES) {
-      // One size after the other, in the same window.
-      // eslint-disable-next-line no-await-in-loop -- the reason above
-      await view.resize(width, height);
-      // eslint-disable-next-line no-await-in-loop -- the reason above
-      const problems = await view.evaluate(`(async () => {
-        const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-        await frame();
-        await frame();
-
-        const textBox = document.createRange();
-
-        textBox.setStart(document.getElementById("lobby-goal"), 0);
-        textBox.setEnd(document.getElementById("lobby-text"), 1);
-
-        const parts = [
-          ["text", textBox],
-          ...[...document.querySelectorAll("#lobby-title, #lobby-coins, #spots .plate, #spots .invite, #lobby-actions > :not(#hero-choice), #hero-choice label, #menu-button, #account-button, #contacts-button")]
-            .map((part) => [part.id || part.innerText.replace(/\\s+/g, " "), part]),
-        ]
-          .map(([id, part]) => ({ id, box: part.getBoundingClientRect() }))
-          .filter(({ box }) => box.width > 0);
-        const isOver = ({ box: one }, { box: other }) =>
-          one.left < other.right && one.right > other.left && one.top < other.bottom && one.bottom > other.top;
-
-        return {
-          size: [innerWidth, innerHeight],
-          parts: parts.length,
-          over: parts.flatMap((one, place) =>
-            parts.slice(place + 1).filter((other) => isOver(one, other)).map(({ id }) => one.id + " / " + id),
-          ),
-          outside: parts
-            .filter(({ box }) => box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight)
-            .map(({ id }) => id),
-        };
-      })()`);
-
-      expect(problems).toEqual({ size: [width, height], parts: 15, over: [], outside: [] });
-    }
-  },
-  TEST_MS,
-);
-
-test(
   "in every size, the window of the match fits and does not cover its own button",
   async () => {
     await using view = await openGame();
@@ -376,7 +302,7 @@ test(
     await using view = await openGame(pages.url.href, "Rita");
     const invite = await openRoom(view);
 
-    await using bia = await sendFriend(invite, "Bia");
+    await using bia = await sendFriend(game, invite, "Bia");
 
     await waitUntil(view, `${PLATES}.includes("Bia Não pronto")`);
     await view.evaluate(`document.querySelector("#spots .rename:not([hidden])").click()`);
@@ -402,7 +328,7 @@ test(
 
     await view.evaluate(click("leave-match"));
     await view.navigate(pages.url.href);
-    await waitUntil(view, `${PLATES} === "Rita Clara Você, pronto"`);
+    await waitUntil(view, `${OWN_NAME} === "Rita Clara"`);
   },
   TEST_MS,
 );
@@ -415,8 +341,9 @@ test(
     const shot = `document.querySelector("#swing .name").textContent`;
     const arrow = { code: "ArrowRight", key: "ArrowRight", windowsVirtualKeyCode: 39 };
 
-    await using bia = await sendFriend(invite, "Bia");
+    await using bia = await sendFriend(game, invite, "Bia");
 
+    await view.evaluate(click("change-hero"));
     await view.evaluate(`document.getElementById("hero-swordswoman").focus()`);
     await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...arrow });
     await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...arrow });
@@ -424,6 +351,10 @@ test(
     await waitUntil(view, `${shot} === "Atirar"`);
     await bia.send({ kind: "choose", hero: "iceArcher" });
     await bia.send({ kind: "ready", isReady: true });
+
+    expect(await view.evaluate(PLAY)).toBe("Voltar para a sala");
+
+    await view.evaluate(click("play"));
     await waitUntil(view, CAN_PLAY);
     await view.evaluate(click("play"));
     await waitUntil(view, `${IS_PLAYING} && ${TAGS} === "Bia"`);
@@ -455,7 +386,7 @@ test.each(["void 0", click("skip-steps")])(
     await using view = await openGame();
     const invite = await openRoom(view);
     const friends = await Promise.all(
-      ["WWWWWWWWWWWWWW", "Bia", "Caio"].map((name) => sendFriend(invite, name)),
+      ["WWWWWWWWWWWWWW", "Bia", "Caio"].map((name) => sendFriend(game, invite, name)),
     );
 
     await Promise.all(friends.map((friend) => friend.send({ kind: "ready", isReady: true })));

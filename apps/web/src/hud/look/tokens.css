@@ -1,35 +1,33 @@
-/* The look of a cordel booklet, from the first Caju Bravo: cream paper, dark ink and one red. */
+/* Flat ink, bone and one yellow. The colors come from the places and from the heroes. */
 :root {
-  --ink: #33201a;
-  --ink-soft: #6a4a3c;
-  --line: rgb(51 32 26 / 20%); /* between things of the same window */
-  --paper: #fdf0d3;
-  --paper-shade: #f2dfb6;
-  --light: #fffaf0;
-  --red: #bf3220;
-  --red-light: #dd5c43;
-  --red-dark: #a3291a;
-  --green: #3f7a1c;
-  --gold: #ffc23d;
-  --wood: #57392d;
-  --life: #5a9a24;
-  --power: #9a5be0;
-  --lift: 0 2px 6px rgb(51 32 26 / 40%); /* the pieces of the HUD are stickers over the world */
+  --ink: #15171c;
+  --ink-2: #20232a;
+  --ink-3: #31353f;
+  --bone: #f3eee2;
+  --soft: #b9b6ac;
+  --line: rgb(243 238 226 / 16%); /* between things of the same window */
+  --rim: #868a95; /* around what is written in or chosen */
+  --sun: #f6b61c;
+  --sun-light: #ffc940;
+  --sun-dark: #c98d08;
+  --guava: #dd4038;
+  --guava-light: #ff978d; /* for words over the ink */
+  --leaf: #7dbb3c;
+  --leaf-light: #a5dc68;
+  --hero: #c5406b; /* each hero brings another one */
   --edge: 12px; /* from the window to the HUD */
   --from-top: max(var(--edge), env(safe-area-inset-top));
   --from-right: max(var(--edge), env(safe-area-inset-right));
   --from-bottom: max(var(--edge), env(safe-area-inset-bottom));
   --from-left: max(var(--edge), env(safe-area-inset-left));
-  --map: 148px;
+  --map: 156px;
   --beside-map: calc(var(--from-right) + var(--map) + 10px);
   --between-corners: calc(100% - 2 * (var(--beside-map) + 54px)); /* free, at the top */
   --over-moves: calc(var(--from-bottom) + 84px);
-  --radius: 20px;
-  --radius-piece: 12px;
-  --display: "Caprasimo", Georgia, serif;
-  --font: "Cabin Variable", system-ui, sans-serif;
+  --display: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+  --font: "Sofia Sans Variable", system-ui, sans-serif;
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @media (min-width: 1100px) and (min-height: 600px) {
@@ -55,15 +53,15 @@
 /* A phone held sideways. */
 @media (max-height: 480px) {
   :root {
-    --map: 92px;
+    --map: 80px; /* the skills around the thumb start right under it */
   }
 }
 
 /* Who asks the system for more contrast gets no soft tones. */
 @media (prefers-contrast: more) {
   :root {
-    --ink-soft: var(--ink);
-    --line: var(--ink);
-    --red: var(--red-dark);
+    --soft: var(--bone);
+    --line: var(--bone);
+    --rim: var(--bone);
   }
 }

@@ -7,7 +7,7 @@
 }
 
 #hud:has(#friends:popover-open) #friends-button {
-  background: var(--gold);
+  background: var(--ink-3);
 }
 
 #friends {
@@ -28,7 +28,7 @@
 }
 
 #friends h2 {
-  font-size: 1.5rem;
+  font-size: 2rem;
 }
 
 #friends > :not(header) {
@@ -53,7 +53,6 @@
 
 /* Who plays together, in the corner that the goal and the health leave free. */
 #party {
-  --fill: var(--life);
   --face: 44px;
 
   position: absolute;
@@ -82,7 +81,7 @@
 }
 
 #party .ring img {
-  background: #17897f;
+  background: var(--hero);
 }
 
 /* The class, over the corner of the face. */
@@ -128,7 +127,7 @@
 }
 
 #name-tags .bar {
-  --fill: #3a93c4; /* near the blue of their dots in the map, and seen over the paper */
+  --fill: #56b4e6; /* the blue of their dots in the map */
 
   width: 64px;
   height: 11px;
@@ -137,20 +136,20 @@
 /* Under the buttons, which are under the map. */
 @media (max-width: 760px) and (min-height: 481px) {
   #friends-button {
-    top: 128px;
+    top: 152px;
     right: 0;
   }
 
   #friends {
-    top: calc(var(--from-top) + 188px);
+    top: calc(var(--from-top) + 208px);
     right: var(--from-right);
-    max-height: calc(100dvh - 212px);
+    max-height: calc(100dvh - 232px);
   }
 
   #party {
     --face: 34px;
 
-    top: calc(var(--from-top) + 184px);
+    top: calc(var(--from-top) + 208px);
     right: var(--from-right);
     left: auto;
     gap: 4px;

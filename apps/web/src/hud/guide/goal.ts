@@ -5,7 +5,7 @@ import { findPart, setText } from "../page";
 import { describeNews, describePhase, findNextBoss, type Progress } from "./goal-text";
 
 const DONE_TITLE = "A campina está livre";
-const DONE_TEXT = "Para jogar de novo, abra Amigos e volte para a sala.";
+const DONE_TEXT = "Para jogar de novo, abra o menu e saia da partida.";
 const REST_TEXT = "A próxima fase já vai começar.";
 
 /** Where each one stands guard, in the names of the list of places. */

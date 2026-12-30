@@ -1,0 +1,233 @@
+/* How to play: two halves of the screen, each one a button, and the phases of a match under them. */
+
+.way {
+  position: absolute;
+  top: 0;
+  bottom: calc(236 * var(--u));
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  text-align: left;
+}
+
+#play-alone {
+  left: 0;
+  z-index: 1;
+  width: 52.6%;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+
+#play-together {
+  right: 0;
+  left: 46.3%;
+}
+
+.way .words {
+  position: absolute;
+  bottom: calc(44 * var(--u));
+  left: var(--side);
+  width: max(250px, calc(430 * var(--u)));
+  box-sizing: border-box;
+  padding: calc(26 * var(--u)) calc(32 * var(--u)) calc(24 * var(--u));
+  background: var(--ink);
+  font: 500 max(1rem, calc(21 * var(--u))) / 1.35 var(--font);
+}
+
+#play-together .words {
+  left: calc(110 * var(--u));
+}
+
+.way .big {
+  display: block;
+  margin-bottom: calc(12 * var(--u));
+  font-size: calc(104 * var(--u));
+}
+
+.way > :is(.mine, .behind, .front) {
+  position: absolute;
+  width: auto;
+}
+
+.way > .mine {
+  top: calc(40 * var(--u));
+  left: calc(330 * var(--u));
+  height: calc(1120 * var(--u));
+}
+
+.way > .behind {
+  top: calc(110 * var(--u));
+  left: calc(440 * var(--u));
+  height: calc(960 * var(--u));
+}
+
+.way > .front {
+  top: calc(60 * var(--u));
+  left: calc(60 * var(--u));
+  height: calc(1060 * var(--u));
+}
+
+/* The words light up, because the whole half is the button. */
+.way:focus-visible .words {
+  outline: 4px solid var(--sun);
+}
+
+#lobby .way:focus-visible {
+  outline: none; /* the ring is around the words, or the slanted edge would cut it */
+}
+
+.way[aria-disabled="true"] .words {
+  color: var(--soft);
+}
+
+@media (hover: hover) {
+  .way:not([aria-disabled="true"]):hover .words {
+    background: var(--sun);
+    color: var(--ink);
+  }
+}
+
+#phases {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(28 * var(--u));
+  align-items: center;
+  width: calc(100% - 2 * var(--side) - max(280px, 400 * var(--u)) - 40 * var(--u));
+  height: calc(236 * var(--u));
+  margin: 0;
+  padding: 0 0 0 var(--side);
+  list-style: none;
+}
+
+#phases li {
+  position: relative;
+  height: calc(148 * var(--u));
+  overflow: hidden;
+}
+
+#phases img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#phases span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u));
+  background: var(--ink-2);
+  font: 700 max(1.0625rem, calc(28 * var(--u))) / 1 var(--display);
+  text-transform: uppercase;
+}
+
+/* Upright, one half over the other. */
+@media (max-width: 900px) and (min-height: 481px) {
+  .way,
+  #play-alone,
+  #play-together {
+    right: 0;
+    left: 0;
+    width: 100%;
+    height: calc(50% - 38px);
+    clip-path: none;
+  }
+
+  .way {
+    bottom: auto;
+  }
+
+  #play-together {
+    top: calc(50% - 32px);
+  }
+
+  #phases {
+    display: none;
+  }
+
+  .way .words,
+  #play-together .words {
+    bottom: 14px;
+    left: var(--side);
+    width: 220px;
+    padding: 12px 16px;
+  }
+
+  .way .big {
+    margin-bottom: 4px;
+    font-size: 2.75rem;
+  }
+
+  .way > .mine {
+    top: 6px;
+    left: auto;
+    right: -8%;
+    height: 170%;
+  }
+
+  .way > .behind {
+    top: 6px;
+    right: -12%;
+    left: auto;
+    height: 150%;
+  }
+
+  .way > .front {
+    top: 10px;
+    right: 26%;
+    left: auto;
+    height: 160%;
+  }
+}
+
+/* Sideways, without the phases. */
+@media (max-height: 480px) {
+  .way {
+    bottom: 0;
+  }
+
+  #phases {
+    display: none;
+  }
+
+  .way .words,
+  #play-together .words {
+    top: 14px;
+    bottom: auto;
+    left: 14px;
+    width: 172px;
+    padding: 10px 14px;
+    line-height: 1.25;
+  }
+
+  #play-together .words {
+    left: 60px;
+  }
+
+  .way .big {
+    margin-bottom: 4px;
+    font-size: 2.25rem;
+  }
+
+  .way > .mine {
+    top: 6px;
+    left: 38%;
+    height: 150%;
+  }
+
+  .way > .behind {
+    top: 26px;
+    left: 58%;
+    height: 120%;
+  }
+
+  .way > .front {
+    top: 14px;
+    left: 28%;
+    height: 128%;
+  }
+}

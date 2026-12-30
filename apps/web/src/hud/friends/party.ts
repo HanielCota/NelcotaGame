@@ -62,6 +62,7 @@ function createLine(): Line {
       const look = HERO_LOOKS[friend.hero];
 
       shown = friend.hero;
+      object.style.setProperty("--hero", look.color);
       face.picture.src = look.portrait;
       role.picture.src = look.icon;
       role.picture.alt = look.role;

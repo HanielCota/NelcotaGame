@@ -1,4 +1,4 @@
-import type { ScreenPoint } from "../floating-texts";
+import { HERO_LOOKS } from "../heroes/hero-looks";
 import { findPart, setText } from "../page";
 import { describeWaiter, type Waiter } from "./lobby-text";
 
@@ -9,8 +9,6 @@ interface Spot {
 
 export interface Spots {
   show: (seats: readonly (Waiter | null)[], you: string) => void;
-  /** Where the head of each one is in the window, in pixels. */
-  place: (points: readonly ScreenPoint[]) => void;
 }
 
 interface SpotActions {
@@ -31,26 +29,45 @@ function createRename(onRename: () => void): HTMLElement {
   return rename;
 }
 
-function createSpot({ onInvite, onRename }: SpotActions): Spot {
-  const object = document.createElement("li");
-  const plate = document.createElement("div");
-  const name = document.createElement("p");
-  const state = document.createElement("p");
-  const rename = createRename(onRename);
+function createInviteButton(onInvite: () => void): HTMLElement {
   const invite = document.createElement("button");
   const sign = document.createElement("span");
 
-  plate.className = "plate";
-  name.className = "title";
-  state.className = "state";
-  plate.append(name, state, rename);
   invite.className = "invite";
   invite.type = "button";
   sign.className = "sign";
   sign.ariaHidden = "true";
   invite.append(sign, "Convidar");
   invite.addEventListener("click", onInvite);
-  object.append(plate, invite);
+
+  return invite;
+}
+
+/** The hero of somebody, in front of a flag of its color. */
+function createPicture(): { box: HTMLElement; picture: HTMLImageElement } {
+  const box = document.createElement("div");
+  const picture = document.createElement("img");
+
+  box.className = "picture";
+  box.append(picture);
+
+  return { box, picture };
+}
+
+function createSpot({ onInvite, onRename }: SpotActions): Spot {
+  const object = document.createElement("li");
+  const plate = document.createElement("div");
+  const name = document.createElement("p");
+  const state = document.createElement("p");
+  const rename = createRename(onRename);
+  const invite = createInviteButton(onInvite);
+  const { box, picture } = createPicture();
+
+  plate.className = "plate";
+  name.className = "name";
+  state.className = "state";
+  plate.append(name, state, rename);
+  object.append(box, plate, invite);
 
   return {
     object,
@@ -60,10 +77,21 @@ function createSpot({ onInvite, onRename }: SpotActions): Spot {
       }
 
       plate.hidden = waiter === null;
+      box.hidden = waiter === null;
       invite.hidden = waiter !== null;
+      object.toggleAttribute("data-free", waiter === null);
 
       if (waiter === null) {
         return;
+      }
+
+      const { art, color, role } = HERO_LOOKS[waiter.hero];
+
+      if (object.dataset["wears"] !== waiter.hero) {
+        object.dataset["wears"] = waiter.hero;
+        object.style.setProperty("--hero", color);
+        picture.src = art;
+        picture.alt = role;
       }
 
       rename.hidden = waiter.id !== you;
@@ -74,7 +102,7 @@ function createSpot({ onInvite, onRename }: SpotActions): Spot {
   };
 }
 
-/** The plate over each person of the room, and a button in each empty place. */
+/** A flag for each person of the room, and a button in each empty place. */
 export function createSpots(list: HTMLElement, actions: SpotActions): Spots {
   const spots: Spot[] = [];
 
@@ -89,15 +117,6 @@ export function createSpots(list: HTMLElement, actions: SpotActions): Spots {
         }
 
         spot.show(waiter, you);
-      }
-    },
-    place(points) {
-      for (const [index, { x, y }] of points.entries()) {
-        const spot = spots[index];
-
-        if (spot !== undefined) {
-          spot.object.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-        }
       }
     },
   };

@@ -25,6 +25,8 @@ export interface GameView {
   camera: GameCamera;
   /** Called before each frame is drawn. */
   onFrame: (seconds: number) => void;
+  /** Nothing is drawn under a screen that covers all of it. */
+  isCovered: () => boolean;
   /** How much to draw. Read before each frame, because the person may change it. */
   readQuality: () => keyof typeof DRAWINGS;
   /** The scenery to draw. Read before each frame too. */
@@ -55,10 +57,11 @@ function showToAnyLens(scene: Scene): () => void {
 
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
-  const { objects, camera, onFrame, readQuality, readPhase, onProgress, onLost } = view;
+  const { objects, camera, onFrame, isCovered, readQuality, readPhase, onProgress, onLost } = view;
   const renderer = await createRenderer(onLost);
   const scene = new Scene();
   const daylight = new Daylight();
+  let isReady = false;
   let lastFrame = 0;
   let pixelRatio = 0;
   let quality = readQuality();
@@ -99,6 +102,11 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
     }
 
     onFrame(seconds);
+
+    if (isReady && isCovered()) {
+      return;
+    }
+
     daylight.show(readPhase());
     daylight.sun.follow(camera.update(seconds), camera.distance);
     renderer.render(scene, camera.lens);
@@ -118,6 +126,7 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
   });
   hideAgain();
   drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
+  isReady = true;
   box.append(renderer.domElement);
   await renderer.setAnimationLoop(drawFrame);
 }

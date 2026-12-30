@@ -46,7 +46,6 @@ export function createFriendsPanel(onLeave: () => void): (company: Company) => v
   return (company) => {
     setText(text, describe(company));
     setText(count, describeButton(company));
-    setText(leave, company.kind === "alone" ? "Voltar para a sala" : "Sair da partida");
     invite.show(company.kind === "together" ? company.invite : null);
   };
 }

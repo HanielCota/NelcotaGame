@@ -1,6 +1,8 @@
 import { findInput, findPart, setText } from "../page";
-import { type ContactDeed, createContactList } from "./contact-list";
+import { createContactList } from "./contact-list";
 import { describeAsking, type ShownContact } from "./contact-text";
+import type { ContactDeed } from "./main-deed";
+import { createNearby } from "./nearby";
 
 /** What the window knows about the friends. */
 export type ContactsStatus =
@@ -140,6 +142,36 @@ function createBadge(): (asking: number) => void {
   };
 }
 
+/** What each button about somebody does. */
+function createPress(
+  actions: ContactsActions,
+  run: ReturnType<typeof createTeller>["run"],
+): (deed: ContactDeed, contact: ShownContact, pressed: HTMLElement) => void {
+  const asks: Record<Exclude<ContactDeed, "enter">, (id: string) => Outcome> = {
+    accept: actions.onAccept,
+    remove: actions.onRemove,
+    invite: actions.onInvite,
+  };
+
+  return (deed, contact, pressed) => {
+    if (deed === "enter") {
+      actions.onEnter(contact.id);
+
+      return;
+    }
+
+    run(pressed, () => asks[deed](contact.id), DONE[deed](contact)).catch(console.error);
+  };
+}
+
+/** What was asked, and how it ended, is only for who saw it. */
+function closeWith(dialog: HTMLDialogElement, close: HTMLElement, onClosed: () => void): void {
+  close.addEventListener("click", () => {
+    dialog.close();
+  });
+  dialog.addEventListener("close", onClosed);
+}
+
 /** The window where people find friends, see who is playing and call them. */
 export function createContactsWindow(actions: ContactsActions): ContactsWindow {
   const dialog = findDialog();
@@ -148,38 +180,27 @@ export function createContactsWindow(actions: ContactsActions): ContactsWindow {
   const close = findPart("contacts-close");
   const showBadge = createBadge();
   const { tell, run } = createTeller();
-  const asks: Record<Exclude<ContactDeed, "enter">, (id: string) => Outcome> = {
-    accept: actions.onAccept,
-    remove: actions.onRemove,
-    invite: actions.onInvite,
-  };
-
-  const showList = createContactList(
-    findPart("contacts-list"),
-    (deed, contact, pressed) => {
-      if (deed === "enter") {
-        actions.onEnter(contact.id);
-
-        return;
-      }
-
-      run(pressed, () => asks[deed](contact.id), DONE[deed](contact)).catch(console.error);
-    },
-    () => {
-      close.focus();
-    },
-  );
+  const press = createPress(actions, run);
 
   function open(): void {
     dialog.showModal();
   }
 
+  const showList = createContactList(findPart("contacts-list"), press, () => {
+    close.focus();
+  });
+  // The window tells how it ended, and has the other friends to call too.
+  const nearby = createNearby((deed, contact) => {
+    if (deed !== "enter") {
+      open();
+    }
+
+    press(deed, contact, close);
+  }, open);
+
   connectAddForm(actions.onAdd, run);
   button.addEventListener("click", open);
-  close.addEventListener("click", () => {
-    dialog.close();
-  });
-  dialog.addEventListener("close", () => {
+  closeWith(dialog, close, () => {
     tell("", false);
   });
   findPart("contacts-copy").addEventListener("click", () => {
@@ -196,11 +217,13 @@ export function createContactsWindow(actions: ContactsActions): ContactsWindow {
       const contacts = status.kind === "ready" ? status.contacts : [];
 
       showList(contacts);
+      nearby.show(contacts, status.kind === "ready" ? "" : describeStatus(status));
       showBadge(contacts.filter((contact) => contact.state === "asking").length);
       setText(state, describeStatus(status));
     },
     showOwner(username) {
       button.hidden = username === null;
+      nearby.showOwner(username !== null);
       setText(findPart("contacts-own"), username ?? "");
 
       if (username === null) {

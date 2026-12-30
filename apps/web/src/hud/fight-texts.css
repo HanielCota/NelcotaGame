@@ -15,8 +15,8 @@
 
 #fight-texts span {
   position: absolute;
-  color: var(--light);
-  font: 400 1.5rem/1 var(--display);
+  color: var(--bone);
+  font: 800 1.875rem/1 var(--display);
   paint-order: stroke;
   -webkit-text-stroke: 5px var(--ink);
   font-variant-numeric: tabular-nums;
@@ -25,20 +25,20 @@
 }
 
 #fight-texts .strong-damage {
-  color: #ffd66b;
-  font-size: 1.875rem;
+  color: var(--sun-light);
+  font-size: 2.5rem;
   animation-duration: 900ms;
 }
 
 #fight-texts .wound {
-  color: #ff9c86;
-  font-size: 1.625rem;
+  color: var(--guava-light);
+  font-size: 2rem;
   animation-duration: 900ms;
 }
 
 #fight-texts .cure {
-  color: #b9f08a;
-  font-size: 1.75rem;
+  color: var(--leaf-light);
+  font-size: 2.125rem;
   animation-duration: 1100ms;
 }
 
@@ -48,14 +48,15 @@
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--gold);
-  font-size: 1.625rem;
+  color: var(--sun);
+  font-size: 2rem;
   animation-duration: 1300ms;
 }
 
 #fight-texts .praise {
-  color: #ffe08a;
-  font-size: 1.625rem;
+  text-transform: uppercase;
+  color: var(--sun-light);
+  font-size: 2rem;
   animation-duration: 1100ms;
 }
 

@@ -28,7 +28,7 @@ const NEXT = `document.getElementById("goal-next").textContent`;
 const IS_READY = `document.querySelector("#game canvas") !== null && document.getElementById("status").textContent === "" && document.getElementById("play").ariaDisabled === "false"`;
 
 async function play(view: Bun.WebView): Promise<void> {
-  await view.evaluate(`document.getElementById("play").click()`);
+  await view.evaluate(`document.getElementById("play-alone").click()`);
   await waitUntil(view, `${NEXT} !== ""`);
 }
 

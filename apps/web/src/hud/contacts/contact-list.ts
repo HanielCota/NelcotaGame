@@ -1,38 +1,12 @@
 import { setText } from "../page";
 import { describeContact, type ShownContact, sortContacts } from "./contact-text";
-
-/** What can be done with somebody of the list. */
-export type ContactDeed = "accept" | "remove" | "invite" | "enter";
+import { type ContactDeed, mainDeedOf } from "./main-deed";
 
 type Press = (deed: ContactDeed, contact: ShownContact, button: HTMLElement) => void;
 
 interface Row {
   readonly object: HTMLElement;
   show: (contact: ShownContact) => void;
-}
-
-interface MainDeed {
-  deed: ContactDeed;
-  text: string;
-}
-
-/** What people most want to do with this person now. Null when there is nothing. */
-function mainDeedOf({ state, isCalling }: ShownContact): MainDeed | null {
-  if (isCalling) {
-    return { deed: "enter", text: "Entrar" };
-  }
-
-  switch (state) {
-    case "asking":
-      return { deed: "accept", text: "Aceitar" };
-    case "online":
-    case "gathering":
-    case "playing":
-      return { deed: "invite", text: "Convidar" };
-    case "asked":
-    case "offline":
-      return null;
-  }
 }
 
 function removeTextOf({ state }: ShownContact): string {

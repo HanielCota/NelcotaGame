@@ -27,6 +27,8 @@ const ORDER: readonly ShownContact["state"][] = [
   "offline",
 ];
 
+const PRESENT: ReadonlySet<ShownContact["state"]> = new Set(["online", "gathering", "playing"]);
+
 export function describeContact({ state, isCalling }: ShownContact): string {
   return isCalling ? "chamou você para jogar" : STATES[state];
 }
@@ -41,6 +43,11 @@ export function sortContacts(contacts: readonly ShownContact[]): ShownContact[] 
 
     return distance === 0 ? one.name.localeCompare(other.name, "pt-BR") : distance;
   });
+}
+
+/** How many friends have the game open now. */
+export function countPresent(contacts: readonly ShownContact[]): number {
+  return contacts.filter(({ state }) => PRESENT.has(state)).length;
 }
 
 /** How many people wait for an answer. Empty when nobody does. */

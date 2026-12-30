@@ -63,9 +63,7 @@ test(
     await waitUntil(view, `${DONE} === "Nome mudado."`);
 
     expect(await view.evaluate(textOf("account-name"))).toBe("João Zé");
-    expect(await view.evaluate(`document.querySelector("#spots .title").textContent`)).toBe(
-      "João Zé",
-    );
+    expect(await view.evaluate(textOf("account-button-name"))).toBe("João Zé");
     expect(await view.evaluate("document.activeElement.dataset.page")).toBe("change-name");
 
     await goTo(view, "change-username");

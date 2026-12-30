@@ -2,56 +2,73 @@
 
 /* In the left corner, across from the skills, so the middle of the world stays free. */
 #hero {
-  --picture: 60px;
+  --picture: 84px;
 
   position: absolute;
-  bottom: calc(var(--from-bottom) + 12px); /* level with the lower row of the skills */
+  bottom: var(--from-bottom); /* on the same line as the skills */
   left: var(--from-left);
   display: grid;
   grid-template-columns: var(--picture) minmax(0, 1fr);
-  column-gap: 10px;
   align-content: center;
   width: min(460px, 100% - var(--from-left) - var(--from-right) - 380px); /* beside the skills */
 }
 
 #hero .ring {
   grid-row: 1 / span 3;
-  align-self: center;
+  align-self: end;
   width: var(--picture);
   height: var(--picture);
 }
 
 #hero .ring img {
-  background: #17897f;
+  background: var(--hero);
 }
 
-#hero .title {
-  margin-right: 100px; /* the number is on the same line */
-  padding-left: 4px;
+/* The name is in a plate of its own, which stands on the bar. */
+#hero .title,
+#target .title {
+  justify-self: start;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 14px 0 10px;
+  background: var(--ink);
+  font: 800 1.625rem/1.1 var(--display);
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
 }
 
+#health {
+  height: 32px;
+}
+
+/* Dark over the green, and with a light line around it over what is missing. */
 #health .number {
   position: absolute;
-  right: 4px;
-  bottom: calc(100% + 3px);
-  font-size: 1.125rem;
-  line-height: 1.3;
+  inset: 0 auto 0 8px;
+  color: var(--ink);
+  font: 800 1.375rem/26px var(--display);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  -webkit-text-stroke: 3px var(--leaf-light);
+}
+
+#health[data-weak="true"] .number {
+  -webkit-text-stroke-color: #ffc2bb;
 }
 
 #health[data-weak="true"] {
-  --fill: var(--red);
+  --fill: var(--guava);
 }
 
 #power {
-  --fill: var(--power);
+  --fill: var(--sun);
 
-  height: 12px;
-  margin-top: 4px;
-  border-width: 2px;
+  height: 14px;
+  margin-top: -4px; /* one line of ink between the two, and not two */
 }
 
 #hud:has(#health[data-weak="true"]) #hero .ring {
-  background: var(--red-light);
+  background: var(--guava);
 }
 
 /* The borders of the screen warn who looks only at the fight. */
@@ -78,12 +95,27 @@
 /* The skills are in the right corner, and the health takes the middle of what is left. */
 @media (pointer: coarse), (max-height: 480px) {
   #hero {
+    --picture: 60px;
+
     right: calc(var(--from-right) + 224px);
     bottom: var(--from-bottom);
     left: var(--from-left);
     width: auto;
     max-width: 360px;
     margin-inline: auto;
+  }
+
+  #hero .title {
+    font-size: 1.25rem;
+  }
+
+  #health {
+    height: 24px;
+  }
+
+  #health .number {
+    font-size: 1.125rem;
+    line-height: 18px;
   }
 }
 
@@ -93,20 +125,25 @@
     --picture: 52px;
 
     inset: var(--from-top) auto auto var(--from-left);
-    column-gap: 6px;
     width: min(100% - var(--beside-map) - var(--from-left), 280px);
     margin: 0;
   }
 
   #hero .title {
-    margin-right: 0;
-    font-size: 0.9375rem;
+    padding-top: 3px;
+    font-size: 1.125rem;
+  }
+
+  #health {
+    height: 22px;
   }
 
   #health .number {
-    inset: 0;
-    font-size: 0.875rem;
-    line-height: 14px;
-    text-align: center;
+    font-size: 1rem;
+    line-height: 16px;
+  }
+
+  #power {
+    height: 11px;
   }
 }

@@ -8,7 +8,7 @@
       name="description"
       content="Um RPG de ação que abre no navegador, sem instalar nada. Jogue só ou com até três amigos e derrote os quatro chefes."
     />
-    <meta name="theme-color" content="#33561f" />
+    <meta name="theme-color" content="#15171c" />
     <link rel="icon" type="image/png" sizes="180x180" href="../../assets/preview/icon.png" />
     <link rel="apple-touch-icon" href="../../assets/preview/icon.png" />
     <!-- What an app shows when somebody shares the link. The server completes the addresses and, in an invite to a room, uses the text of data-invite. -->
@@ -28,7 +28,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="A espadachim de cabelo rosa, com uma espada em cada mão, na frente dos quatro chefes, cajus e castanhas de coroa e cara brava."
+      content="A espadachim de cabelo rosa, com uma espada no ombro, e a arqueira de cabelo azul, na praça do rancho."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./app.css" />
@@ -37,23 +37,15 @@
   <body>
     <main id="game" aria-label="Caju Bravo"></main>
     <section id="loading" aria-labelledby="loading-title">
-      <picture>
-        <source
-          media="(max-aspect-ratio: 11/10)"
-          srcset="../../assets/loading/meadow-tall.webp"
-          width="720"
-          height="1280"
-        />
-        <img
-          class="picture"
-          src="../../assets/loading/meadow-wide.webp"
-          width="1600"
-          height="900"
-          alt=""
-          fetchpriority="high"
-        />
-      </picture>
-      <h1 id="loading-title" class="logo">Caju Bravo</h1>
+      <img
+        class="place"
+        src="../../assets/places/ranch.webp"
+        width="1920"
+        height="1080"
+        alt=""
+        fetchpriority="high"
+      />
+      <h1 id="loading-title" class="logo"><span>Caju Bravo</span></h1>
       <div id="loading-track">
         <div
           id="loading-bar"
@@ -79,26 +71,281 @@
       <button id="loading-retry" class="button main" type="button" hidden>Recarregar</button>
     </section>
     <p id="status" role="status">Carregando a campina…</p>
-    <section id="lobby" aria-labelledby="lobby-title" hidden>
-      <h1 id="lobby-title" class="logo">Caju Bravo</h1>
-      <p id="lobby-coins" class="coins" hidden>
-        <span class="for-readers">Suas moedas:</span>
-        <span id="lobby-coins-count"></span>
-      </p>
-      <p id="lobby-goal">Derrote os chefes e o Cajuzão.</p>
-      <p id="lobby-text" role="status"></p>
-      <button id="account-button" class="button" type="button" title="Sua conta" hidden>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg>
-        <span id="account-button-name"></span>
-      </button>
-      <button id="contacts-button" class="button" type="button" hidden>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-friends" /></svg>
-        <span class="text">Amigos</span>
-        <span id="contacts-count" aria-hidden="true"></span>
-        <span id="contacts-count-text" class="for-readers"></span>
-      </button>
-      <ul id="spots" aria-label="Quem está na sala"></ul>
-      <div id="lobby-actions">
+    <section id="lobby" data-page="home" aria-labelledby="lobby-title" hidden>
+      <header id="bar">
+        <h1 id="lobby-title" class="logo"><span>Caju Bravo</span></h1>
+        <nav id="tabs" aria-label="Telas">
+          <button id="to-home" type="button">Início</button>
+          <button id="to-play" type="button">Jogar</button>
+          <button id="to-heroes" type="button">Heróis</button>
+        </nav>
+        <p id="lobby-coins" class="coins" hidden>
+          <span class="for-readers">Suas moedas:</span>
+          <span id="lobby-coins-count"></span>
+        </p>
+        <button id="contacts-button" class="in-bar" type="button" title="Amigos" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-friends" />
+          </svg>
+          <span class="for-readers">Amigos</span>
+          <span id="contacts-count" aria-hidden="true"></span>
+          <span id="contacts-count-text" class="for-readers"></span>
+        </button>
+        <button id="account-button" class="in-bar" type="button" title="Sua conta" hidden>
+          <img
+            data-hero-face
+            src="../../assets/portraits/heroine.webp"
+            width="192"
+            height="192"
+            alt=""
+          />
+          <span id="account-button-name"></span>
+        </button>
+      </header>
+      <div id="home">
+        <img class="place" src="../../assets/places/ranch.webp" width="1920" height="1080" alt="" />
+        <img
+          class="mine"
+          data-hero-art
+          src="../../assets/heroes/swordswoman.webp"
+          width="1000"
+          height="1506"
+          alt=""
+        />
+        <section id="mission" aria-labelledby="mission-title">
+          <p class="soft">Fase 1 de 3</p>
+          <h2 id="mission-title">Campina do Orvalho</h2>
+          <p id="lobby-goal">Derrote os quatro chefes para o Cajuzão acordar.</p>
+          <ul>
+            <li>
+              <img
+                src="../../assets/portraits/mud-cashew.webp"
+                width="192"
+                height="192"
+                alt="Caju do Brejo"
+              />
+            </li>
+            <li>
+              <img
+                src="../../assets/portraits/stone-cashew.webp"
+                width="192"
+                height="192"
+                alt="Caju de Pedra"
+              />
+            </li>
+            <li>
+              <img
+                src="../../assets/portraits/queen-nut.webp"
+                width="192"
+                height="192"
+                alt="Rainha Maturi"
+              />
+            </li>
+            <li>
+              <img
+                src="../../assets/portraits/gold-cashew.webp"
+                width="192"
+                height="192"
+                alt="Caju Dourado"
+              />
+            </li>
+            <li>
+              <img
+                src="../../assets/portraits/king-cashew.webp"
+                width="192"
+                height="192"
+                alt="Cajuzão"
+              />
+            </li>
+          </ul>
+        </section>
+        <section id="nearby" aria-labelledby="nearby-title" hidden>
+          <header>
+            <h2 id="nearby-title">Amigos</h2>
+            <p id="nearby-count" class="soft"></p>
+          </header>
+          <p id="nearby-state"></p>
+          <ul id="nearby-list"></ul>
+          <button id="nearby-open" class="button" type="button">Ver e adicionar amigos</button>
+        </section>
+      </div>
+      <div id="ways" hidden>
+        <button id="play-alone" class="way" type="button">
+          <img
+            class="place"
+            src="../../assets/places/ranch.webp"
+            width="1920"
+            height="1080"
+            alt=""
+            loading="lazy"
+          />
+          <img
+            class="mine"
+            data-hero-art
+            src="../../assets/heroes/swordswoman.webp"
+            width="1000"
+            height="1506"
+            alt=""
+            loading="lazy"
+          />
+          <span class="words"
+            ><span class="big">Sozinho</span><span>No seu ritmo, sem esperar ninguém</span></span
+          >
+        </button>
+        <button id="play-together" class="way" type="button">
+          <img
+            class="place"
+            src="../../assets/places/lagoon.webp"
+            width="1920"
+            height="1080"
+            alt=""
+            loading="lazy"
+          />
+          <img
+            class="behind"
+            src="../../assets/heroes/ice-archer.webp"
+            width="1000"
+            height="1506"
+            alt=""
+            loading="lazy"
+          />
+          <img
+            class="front"
+            src="../../assets/heroes/swordswoman.webp"
+            width="1000"
+            height="1506"
+            alt=""
+            loading="lazy"
+          />
+          <span class="words"
+            ><span class="big">Em grupo</span><span>De 2 a 4 pessoas, na mesma sala</span></span
+          >
+        </button>
+        <ol id="phases" aria-label="As fases de uma partida, uma depois da outra">
+          <li>
+            <img
+              src="../../assets/places/dew.webp"
+              width="640"
+              height="360"
+              alt=""
+              loading="lazy"
+            />
+            <span>1. Campina do Orvalho</span>
+          </li>
+          <li>
+            <img
+              src="../../assets/places/sunset.webp"
+              width="640"
+              height="360"
+              alt=""
+              loading="lazy"
+            />
+            <span>2. Campina do Poente</span>
+          </li>
+          <li>
+            <img
+              src="../../assets/places/moon.webp"
+              width="640"
+              height="360"
+              alt=""
+              loading="lazy"
+            />
+            <span>3. Campina do Luar</span>
+          </li>
+        </ol>
+      </div>
+      <div id="room" hidden>
+        <img
+          class="place"
+          src="../../assets/places/lagoon.webp"
+          width="1920"
+          height="1080"
+          alt=""
+          loading="lazy"
+        />
+        <ul id="spots" aria-label="Quem está na sala"></ul>
+      </div>
+      <div id="heroes" hidden>
+        <div class="sheet">
+          <img
+            class="mine"
+            data-hero-art
+            src="../../assets/heroes/swordswoman.webp"
+            width="1000"
+            height="1506"
+            alt=""
+            loading="lazy"
+          />
+          <section id="hero-words" aria-labelledby="hero-title">
+            <h2 id="hero-title" data-hero-role></h2>
+            <p data-hero-about></p>
+          </section>
+          <section id="hero-moves" aria-labelledby="hero-moves-title">
+            <h2 id="hero-moves-title">Golpes</h2>
+            <ul>
+              <li>
+                <img
+                  data-move-icon="swing"
+                  src="../../assets/icons/swordswoman/swing.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="swing"></h3>
+                <kbd class="for-keys">Botão esquerdo</kbd>
+                <p data-move-about="swing"></p>
+              </li>
+              <li>
+                <img
+                  data-move-icon="whirlwind"
+                  src="../../assets/icons/swordswoman/whirlwind.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="whirlwind"></h3>
+                <kbd class="for-keys">Botão direito</kbd>
+                <p data-move-about="whirlwind"></p>
+              </li>
+              <li>
+                <img
+                  data-move-icon="dash"
+                  src="../../assets/icons/swordswoman/dash.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="dash"></h3>
+                <kbd class="for-keys">Q</kbd>
+                <p data-move-about="dash"></p>
+              </li>
+              <li>
+                <img
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="parry"></h3>
+                <kbd class="for-keys">E</kbd>
+                <p data-move-about="parry"></p>
+              </li>
+              <li>
+                <img
+                  data-move-icon="skySword"
+                  src="../../assets/icons/swordswoman/sky-sword.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="skySword"></h3>
+                <kbd class="for-keys">R</kbd>
+                <p data-move-about="skySword"></p>
+              </li>
+            </ul>
+          </section>
+        </div>
         <fieldset id="hero-choice">
           <legend>Jogar com</legend>
           <label>
@@ -112,13 +359,19 @@
             <span>Arqueira</span>
           </label>
         </fieldset>
-        <button id="play" class="button main" type="button">Jogar</button>
-        <div id="lobby-invite" class="invite-box" hidden>
-          <label for="lobby-address">Convite</label>
-          <input id="lobby-address" class="written" type="text" readonly />
-          <button id="lobby-copy" class="button" type="button">Copiar convite</button>
+      </div>
+      <div id="lobby-actions">
+        <div id="lobby-news">
+          <p id="lobby-text" role="status"></p>
+          <div id="lobby-invite" class="invite-box" hidden>
+            <label class="for-readers" for="lobby-address">Convite</label>
+            <input id="lobby-address" class="written" type="text" readonly />
+            <button id="lobby-copy" class="button" type="button">Copiar convite</button>
+          </div>
         </div>
         <button id="leave-room" class="button" type="button" hidden>Sair da sala</button>
+        <button id="change-hero" class="button" type="button" hidden>Trocar herói</button>
+        <button id="play" class="button main" type="button">Jogar</button>
         <button id="to-account" class="button" type="button" hidden>Já tenho conta</button>
       </div>
     </section>
@@ -613,7 +866,13 @@
       <section id="hero" aria-label="Você">
         <h1 class="for-readers">Caju Bravo</h1>
         <span class="ring">
-          <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+          <img
+            data-hero-face
+            src="../../assets/portraits/heroine.webp"
+            width="192"
+            height="192"
+            alt=""
+          />
         </span>
         <p id="hero-name" class="title">Espadachim</p>
         <div
@@ -706,7 +965,7 @@
         </nav>
         <button
           id="friends-button"
-          class="button round"
+          class="button square"
           type="button"
           popovertarget="friends"
           title="Amigos"
@@ -757,7 +1016,7 @@
           <input id="invite-address" class="written" type="text" readonly />
           <button id="copy-invite" class="button main" type="button">Copiar convite</button>
         </div>
-        <button id="leave-match" class="button" type="button">Voltar para a sala</button>
+        <button id="leave-match" class="button" type="button">Sair da partida</button>
       </section>
       <section id="goal" aria-labelledby="goal-title">
         <h2 id="goal-title" class="title"></h2>
@@ -982,14 +1241,14 @@
         <button id="call-dismiss" class="button" type="button">Agora não</button>
       </div>
     </section>
-    <button id="menu-button" class="button round" type="button" aria-label="Menu">
+    <button id="menu-button" class="button square" type="button" aria-label="Menu">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear" /></svg>
     </button>
     <dialog id="menu" class="window" closedby="any" aria-labelledby="menu-title">
       <header>
         <button
           id="menu-back"
-          class="button round"
+          class="button square"
           type="button"
           aria-label="Voltar"
           aria-describedby="menu-title"
@@ -1020,7 +1279,7 @@
         <button id="menu-leave" class="row" type="button">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-door-out" /></svg
-          ><span id="menu-leave-text">Voltar para a sala</span>
+          ><span id="menu-leave-text">Sair da partida</span>
         </button>
       </div>
       <div id="menu-pages" class="sheet" role="region">

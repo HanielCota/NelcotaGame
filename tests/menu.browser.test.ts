@@ -79,7 +79,7 @@ async function openGame(name = "Ana", quality: Quality = "light"): Promise<Bun.W
     { name, quality, width: WIDTH, height: HEIGHT, isReady: IS_READY },
   );
 
-  await view.evaluate(click("play"));
+  await view.evaluate(click("play-alone"));
   await waitUntil(view, `document.getElementById("here").textContent !== ""`);
 
   return view;
