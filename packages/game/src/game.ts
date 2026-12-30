@@ -7,7 +7,8 @@ export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";
 export type { Arrow } from "./combat/bow/arrows";
 export { RAIN_SHOT, SHOTS, SUN_SHOT, WALKING_SHOT } from "./combat/bow/bow-skills";
 export { FROST_LEAP, ICE_VOLLEY } from "./combat/bow/ice-skills";
-export { FALLING_SWORD, type FallingSword } from "./combat/falling-sword";
+export { type Called, changeCalled } from "./combat/called/called-skills";
+export { FALLING_SWORD, type FallingSword } from "./combat/called/falling-sword";
 export { dashTravel } from "./combat/pace";
 export {
   AIMED_SKILLS,
@@ -17,7 +18,7 @@ export {
 } from "./combat/aiming/skill-reach";
 export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 export type { StrikeKind } from "./combat/strikes";
-export { type Whirlwind, WIND } from "./combat/whirlwind";
+export { type Whirlwind, WIND } from "./combat/called/whirlwind";
 export {
   type BossKind,
   ENEMIES,

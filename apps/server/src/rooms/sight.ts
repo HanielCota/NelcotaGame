@@ -1,6 +1,7 @@
 import {
   type Action,
   type Arrow,
+  changeCalled,
   type Enemy,
   type GroundPoint,
   type Match,
@@ -105,7 +106,8 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { phase, dummies, enemies, defeatedBosses, ...called } = match.readSurroundings();
+  const { phase, dummies, enemies, hearts, defeatedBosses, ...called } = match.readSurroundings();
+  const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, player)));
 
   return {
     step,
@@ -122,11 +124,9 @@ export function lookAround(
       .filter((dummy) => isNear(dummy, player))
       .map(({ id, strikeSteps }) => ({ id, strikeSteps })),
     enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
-    whirlwinds: called.whirlwinds.filter((wind) => isNear(wind, player)),
-    fallingSwords: called.fallingSwords.filter((sword) => isNear(sword, player)),
-    arrows: called.arrows.filter((arrow) => isNear(arrow, player)).map(describeArrow),
-    arrowRains: called.arrowRains.filter((rain) => isNear(rain, player)),
-    hearts: called.hearts.filter((heart) => isNear(heart, player)),
+    ...seen,
+    arrows: seen.arrows.map(describeArrow),
+    hearts: hearts.filter((heart) => isNear(heart, player)),
     phase,
     defeatedBosses,
     events: events.filter((event) => isSeen(event, me, player)),

@@ -1,8 +1,8 @@
-import { clamp, lerp } from "../geometry/blend";
-import type { GroundPoint } from "../geometry/shapes";
-import { stepsIn } from "../time";
-import { type Foe, gapTo } from "./foe";
-import type { Strike } from "./strikes";
+import { clamp, lerp } from "../../geometry/blend";
+import type { GroundPoint } from "../../geometry/shapes";
+import { stepsIn } from "../../time";
+import { type Foe, gapTo } from "../foe";
+import type { Strike } from "../strikes";
 
 /** The giant sword that answers the call, counted from the call. */
 export const FALLING_SWORD = {

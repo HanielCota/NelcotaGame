@@ -6,11 +6,11 @@ import { STANDING } from "../../players/command";
 import { placePlayer, type Player } from "../../players/player";
 import { stepPlayer } from "../../players/step-player";
 import { stepsIn } from "../../time";
-import { FALLING_SWORD, landFallingSword } from "../falling-sword";
+import { FALLING_SWORD, landFallingSword } from "../called/falling-sword";
+import { callWhirlwind, stepWhirlwind, type Whirlwind } from "../called/whirlwind";
 import type { Foe } from "../foe";
 import { DASH, SKY_SWORD } from "../skills";
 import { landStrike } from "../strikes";
-import { callWhirlwind, stepWhirlwind, type Whirlwind } from "../whirlwind";
 import { reachOfSkill } from "./skill-reach";
 
 const HERE: GroundPoint = { x: 0, z: -38 };

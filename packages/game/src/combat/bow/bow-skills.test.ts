@@ -124,7 +124,7 @@ describe("who walks while shooting", () => {
       fight.wish("ana", { ...STANDING, walk, target, wants: ["swing"] });
       fight.step();
 
-      return fight.arrows.filter(({ steps }) => steps === 1);
+      return fight.called.arrows.filter(({ steps }) => steps === 1);
     }).flat();
 
     return { fight, arrows };

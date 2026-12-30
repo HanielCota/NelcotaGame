@@ -9,11 +9,11 @@ import { ICE_RAIN } from "../bow/arrow-rain";
 import { arrowWay } from "../bow/arrows";
 import { RAIN_SHOT } from "../bow/bow-skills";
 import { ICE_VOLLEY } from "../bow/ice-skills";
-import { FALLING_SWORD } from "../falling-sword";
+import { FALLING_SWORD } from "../called/falling-sword";
+import { WIND, windWay } from "../called/whirlwind";
 import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
-import { WIND, windWay } from "../whirlwind";
 import { aimDash, aimPlace, aimShot, aimSkill } from "./aim";
 
 /** The skills that go to a place, which a person may want to see before using them. */

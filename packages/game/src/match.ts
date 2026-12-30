@@ -72,21 +72,6 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
     step: () => fight.step(),
     findPlayer: (id) => fight.players.get(id),
     findBody: (id) => fight.readBody(id),
-    readSurroundings() {
-      const { phase: now, dummies, enemies, defeatedBosses } = fight;
-      const { whirlwinds, fallingSwords, arrows, arrowRains, hearts } = fight;
-
-      return {
-        phase: now,
-        dummies,
-        enemies,
-        whirlwinds,
-        fallingSwords,
-        arrows,
-        arrowRains,
-        hearts,
-        defeatedBosses,
-      };
-    },
+    readSurroundings: () => fight.readSurroundings(),
   };
 }

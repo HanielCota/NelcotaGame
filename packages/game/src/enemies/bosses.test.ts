@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { callWhirlwind, stepWhirlwind } from "../combat/whirlwind";
+import { callWhirlwind, stepWhirlwind } from "../combat/called/whirlwind";
 import { distanceToArea, type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import { PLACES, RANCH } from "../map/places";
 import { BODY_RADIUS } from "../movement/body";

@@ -1,4 +1,4 @@
-import type { Whirlwind } from "../combat/whirlwind";
+import type { Whirlwind } from "../combat/called/whirlwind";
 import type { GroundPoint } from "../geometry/shapes";
 import type { Phase } from "../phase";
 import { stepsIn } from "../time";

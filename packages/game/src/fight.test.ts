@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
-import { FALLING_SWORD } from "./combat/falling-sword";
+import { FALLING_SWORD } from "./combat/called/falling-sword";
+import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
-import { WIND } from "./combat/whirlwind";
 import { hideKing, MINI_BOSSES } from "./enemies/bosses";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
@@ -91,7 +91,7 @@ test("the wind stays with who it caught and hurts many times", () => {
   const events = run(fight, WHIRLWIND.releasesAt + WIND.seconds + 0.1);
 
   expect(hitsOf(events, "whirlwind").length).toBeGreaterThanOrEqual(5);
-  expect(fight.whirlwinds).toEqual([]);
+  expect(fight.called.whirlwinds).toEqual([]);
 });
 
 test("asking for the whirlwind again ends the one that is blowing, and not the wait", () => {
@@ -100,12 +100,12 @@ test("asking for the whirlwind again ends the one that is blowing, and not the w
   fight.wish("ana", ask("whirlwind", { target: STRAW }));
   run(fight, WHIRLWIND.seconds);
 
-  expect(fight.whirlwinds).toHaveLength(1);
+  expect(fight.called.whirlwinds).toHaveLength(1);
 
   fight.wish("ana", ask("whirlwind", { target: STRAW }));
 
   expect(hitsOf(run(fight, WIND.seconds - WIND.lastHitAt), "whirlwind")).toEqual([]);
-  expect(fight.whirlwinds).toEqual([]);
+  expect(fight.called.whirlwinds).toEqual([]);
   expect(fight.players.get("ana")?.waits.whirlwind).toBeGreaterThan(0);
 });
 
@@ -128,7 +128,7 @@ test("nobody ends the wind of somebody else", () => {
   fight.wish("bia", ask("whirlwind"));
   run(fight, WIND.seconds - WIND.lastHitAt + 0.1);
 
-  expect(fight.whirlwinds.map(({ owner }) => owner)).toEqual(["ana", "bia"]);
+  expect(fight.called.whirlwinds.map(({ owner }) => owner)).toEqual(["ana", "bia"]);
 });
 
 test("a wind that ends early lets go of who it was carrying", () => {
@@ -477,26 +477,26 @@ test("the match keeps which mini boss was defeated, even after who did it leaves
   fight.remove("ana");
   run(fight, 1);
 
-  expect(fight.defeatedBosses).toEqual(["queenNut"]);
+  expect(fight.progress.defeatedBosses).toEqual(["queenNut"]);
 });
 
 test("the same mini boss defeated twice counts once", () => {
-  expect(defeat("queenNut", 2).defeatedBosses).toEqual(["queenNut"]);
+  expect(defeat("queenNut", 2).progress.defeatedBosses).toEqual(["queenNut"]);
 });
 
 test("the cashews of the trees are not a goal of the match", () => {
-  expect(defeat("cashew").defeatedBosses).toEqual([]);
+  expect(defeat("cashew").progress.defeatedBosses).toEqual([]);
 });
 
 test("the defeat of the king counts too", () => {
-  expect(defeat("kingCashew").defeatedBosses).toEqual(["kingCashew"]);
+  expect(defeat("kingCashew").progress.defeatedBosses).toEqual(["kingCashew"]);
 });
 
 test("the king comes only after the last of the four mini bosses", () => {
   const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
   const fight = new Fight(1, new Horde([enemy, hideKing(1)]));
 
-  fight.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
+  fight.progress.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
 
   expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
@@ -504,6 +504,6 @@ test("the king comes only after the last of the four mini bosses", () => {
   fight.wish("ana", ask("swing", { target: enemy }));
   run(fight, 1);
 
-  expect(fight.defeatedBosses).toHaveLength(MINI_BOSSES.length);
+  expect(fight.progress.defeatedBosses).toHaveLength(MINI_BOSSES.length);
   expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });

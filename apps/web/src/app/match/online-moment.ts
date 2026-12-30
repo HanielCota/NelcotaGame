@@ -1,4 +1,5 @@
 import {
+  changeCalled,
   createMatch,
   type Dummy,
   type Enemy,
@@ -103,10 +104,7 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     friends: state.friends,
     dummies: complete(start.dummies, state.dummies),
     enemies: complete(start.enemies, state.enemies),
-    whirlwinds: state.whirlwinds.map(claim),
-    fallingSwords: state.fallingSwords.map(claim),
-    arrows: state.arrows.map(claim),
-    arrowRains: state.arrowRains.map(claim),
+    ...changeCalled(state, (skills) => skills.map(claim)),
     hearts: state.hearts,
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,
