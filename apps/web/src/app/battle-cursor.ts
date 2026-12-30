@@ -1,7 +1,7 @@
 import { canAttackReach } from "@nelcota/game";
 
 import type { MouseSpot } from "../input/mouse";
-import type { Aimed } from "../scene/combat";
+import type { Aimed } from "../scene/shown-fight";
 import { type Body, findBodyAt, rememberAim } from "../scene/view/aim";
 import type { GameCamera } from "../scene/view/camera";
 

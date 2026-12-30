@@ -13,7 +13,7 @@ import { type FallingSword, landFallingSword, stepFallingSword } from "./combat/
 import type { Foe } from "./combat/foe";
 import { deflect } from "./combat/parry";
 import { SKY_SWORD, WHIRLWIND } from "./combat/skills";
-import { landStrike, type Strike, type StrikeKind } from "./combat/strikes";
+import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import {
   callWhirlwind,
   calmWhirlwind,
@@ -76,11 +76,8 @@ function startedMove(action: Action): MoveKind | null {
   return action.steps === 1 ? action.kind : null;
 }
 
-/** What spends the power, and the answers of a guard, do not fill it. */
-const WITHOUT_POWER: ReadonlySet<StrikeKind> = new Set(["skySword", "winterArrow", "finish"]);
-
 function powerFrom(strike: Strike): number {
-  if (WITHOUT_POWER.has(strike.kind)) {
+  if (!STRIKE_EFFECTS[strike.kind].givesPower) {
     return 0;
   }
 

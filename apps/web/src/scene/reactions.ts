@@ -1,0 +1,264 @@
+import {
+  FALLING_SWORD,
+  floorHeightAt,
+  type GroundPoint,
+  headingTo,
+  type MatchEvent,
+  pointAhead,
+} from "@nelcota/game";
+import { Group } from "three";
+
+import type { CreateCharacter } from "./characters/cast";
+import { createPeople, type People } from "./characters/people";
+import { colorHalos } from "./drawing/paint/halo";
+import { BURSTS } from "./effects/burst-kinds";
+import { type Burst, createBursts } from "./effects/bursts";
+import type { Enemies } from "./enemies/enemies";
+import { splashesOf } from "./enemies/splashes";
+import type { ShownEnemy } from "./enemies/stance";
+import { IceEffects } from "./ice/ice-effects";
+import type { Aimed, ShownFight } from "./shown-fight";
+import type { ShownSword } from "./skills/sky-sword";
+import { createClashStar } from "./strikes/clash-star";
+import { STRIKE_LOOKS } from "./strikes/strike-looks";
+import { createDummies, type ShownDummy } from "./training/dummies";
+import type { GameCamera } from "./view/camera";
+
+type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
+
+/** Who draws the fight of one person: their camera feels the blows. */
+export interface Feeling {
+  me: string;
+  createCharacter: CreateCharacter;
+  camera: GameCamera;
+}
+
+const STARS = 4; // that may shine at the same time
+const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
+  "dodge",
+  "dash",
+  "whirlwind",
+  "skySword",
+  "sunShot",
+  "iceVolley",
+]);
+
+const PARTING_HEIGHTS = [0.5, 1.2, 2, 2.8, 3.6];
+
+/** Where the steel meets a blow: before the body, on the side that it comes from. */
+const CLASH_METERS = 0.75;
+const CLASH_HEIGHT = 1.35;
+
+function between(from: GroundPoint, to: GroundPoint, share: number): GroundPoint {
+  return { x: from.x + (to.x - from.x) * share, z: from.z + (to.z - from.z) * share };
+}
+
+/** The sparks, petals, lights and shakes that answer what happens in the match. */
+export class Reactions {
+  readonly object = new Group();
+  private readonly feeling: Feeling;
+  private readonly people: People;
+  private readonly dummies = createDummies();
+  private readonly enemies: Enemies;
+  private readonly bursts = createBursts();
+  private readonly stars = Array.from({ length: STARS }, createClashStar);
+  private nextStar = 0;
+  private readonly ice = new IceEffects((burst, place, height) => {
+    this.throw(burst, place, height);
+  });
+  /** The winds that already raised dust and the swords that already came apart. */
+  private readonly known = new Set<string>();
+
+  constructor(feeling: Feeling, enemies: Enemies) {
+    this.feeling = feeling;
+    this.people = createPeople(feeling.createCharacter);
+    this.enemies = enemies;
+    this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.people.object);
+    this.object.add(this.ice.object, ...this.stars.map((star) => star.object));
+  }
+
+  show(fight: ShownFight, seconds: number): void {
+    const { player, friends, events, dummies, enemies } = fight;
+
+    this.people.show([{ ...player, id: this.feeling.me }, ...friends], seconds);
+    this.dummies.show(dummies, seconds);
+    this.enemies.show(enemies, player, seconds);
+    this.bursts.show(seconds);
+
+    for (const star of this.stars) {
+      star.show(seconds);
+    }
+
+    for (const event of events) {
+      this.react(event, [...dummies, ...enemies]);
+      this.splash(event, enemies);
+    }
+
+    this.watch(fight.whirlwinds, fight.fallingSwords);
+    this.ice.show(fight.arrows, enemies, seconds);
+  }
+
+  aimAt(aimed: Aimed | null): void {
+    const id = aimed?.id ?? null;
+
+    this.dummies.aimAt(id);
+    this.enemies.aimAt(id);
+
+    if (aimed !== null) {
+      colorHalos(aimed.isInReach);
+    }
+  }
+
+  private react(event: MatchEvent, foes: readonly (ShownDummy | ShownEnemy)[]): void {
+    switch (event.kind) {
+      case "started":
+        this.start(event);
+        break;
+      case "landed":
+        this.land(event);
+        break;
+      case "hit":
+        this.hit(event);
+        break;
+      case "deflected":
+        this.deflect(event, foes);
+        break;
+      case "hurt":
+        this.throw(BURSTS.hitSparks, event, 1.1);
+        this.feel(event.who, 0.6);
+        this.people.find(event.who)?.flinch();
+        break;
+      case "healed":
+        this.throw(BURSTS.cure, event, 0.9);
+        break;
+      case "fell":
+        this.feel(event.who, 1);
+        break;
+      default:
+        break; // splash() shows the enemies, the camera follows who rises, and a button tells the power
+    }
+  }
+
+  private splash(event: MatchEvent, enemies: readonly ShownEnemy[]): void {
+    const enemy = "foe" in event ? enemies.find(({ id }) => id === event.foe) : undefined;
+
+    if (enemy === undefined || !("x" in event)) {
+      return;
+    }
+
+    for (const { burst, height } of splashesOf(event, enemy)) {
+      this.throw(burst, event, height);
+    }
+  }
+
+  private start(event: EventOf<"started">): void {
+    if (DUSTY_MOVES.has(event.move)) {
+      this.throw(BURSTS.startDust, event, 0.15);
+      this.throw(BURSTS.startLeaves, event, 0.2);
+    }
+  }
+
+  private land({ who, strike, from, to }: EventOf<"landed">): void {
+    const { trail, landing, landingFlash, landingShake } = STRIKE_LOOKS[strike];
+
+    if (trail !== null) {
+      for (const share of trail.shares) {
+        this.throw(trail.burst, between(from, to, share), trail.height);
+      }
+    }
+
+    for (const { burst, height } of landing) {
+      this.throw(burst, to, height);
+    }
+
+    if (landingFlash !== null) {
+      this.flash(to, landingFlash);
+    }
+
+    if (strike === "frostNova") {
+      this.ice.freeze(to);
+    }
+
+    this.feel(who, landingShake);
+  }
+
+  private hit({ who, strike, foe, damage, from, x, z }: EventOf<"hit">): void {
+    const { impact, snowflake } = STRIKE_LOOKS[strike];
+
+    this.enemies.hit(foe);
+
+    if (this.dummies.hit(foe, from, damage)) {
+      this.throw(BURSTS.straw, { x, z }, 1.1);
+    }
+
+    if (snowflake !== null) {
+      this.ice.flash({ x, z }, snowflake, damage);
+    }
+
+    if (impact === null) {
+      return;
+    }
+
+    if (snowflake === null) {
+      this.throw(BURSTS.hitSparks, { x, z }, 1.1);
+      this.flash({ x, z }, { height: 1.15, size: 0.95, turn: damage });
+    }
+
+    this.feel(who, impact.shake);
+    this.people.find(who)?.bite(impact.biteSeconds);
+  }
+
+  private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {
+    const { who, foe, isPerfect } = event;
+    const striker = foes.find(({ id }) => id === foe) ?? event;
+    const place = pointAhead(event, headingTo(event, striker), CLASH_METERS);
+
+    this.throw(isPerfect ? BURSTS.perfectSparks : BURSTS.guardSparks, place, 1.25);
+    this.flash(place, { height: CLASH_HEIGHT, size: isPerfect ? 2.7 : 1.7, turn: 0.12 });
+    this.feel(who, isPerfect ? 0.7 : 0.4);
+  }
+
+  /** Things that begin or end between two events. */
+  private watch(winds: ShownFight["whirlwinds"], swords: readonly ShownSword[]): void {
+    const now = new Set([...winds, ...swords].map(({ id }) => id));
+
+    for (const wind of winds.filter(({ id }) => !this.known.has(id))) {
+      this.known.add(wind.id);
+      this.throw(BURSTS.windDust, wind, 0.2);
+    }
+
+    for (const sword of swords.filter(({ id }) => !this.known.has(id))) {
+      if (sword.seconds < FALLING_SWORD.partsAt) {
+        continue;
+      }
+
+      this.known.add(sword.id);
+
+      for (const height of PARTING_HEIGHTS) {
+        this.throw(BURSTS.partingPetals, sword, height);
+      }
+    }
+
+    for (const id of this.known) {
+      if (!now.has(id)) {
+        this.known.delete(id);
+      }
+    }
+  }
+
+  private throw(burst: Burst, { x, z }: GroundPoint, height: number): void {
+    this.bursts.throw(burst, { x, y: floorHeightAt({ x, z }) + height, z });
+  }
+
+  private flash(place: GroundPoint, look: { height: number; size: number; turn: number }): void {
+    this.stars[this.nextStar]?.flash(place, look);
+    this.nextStar = (this.nextStar + 1) % STARS;
+  }
+
+  /** The camera shakes only with what its own person does or takes. */
+  private feel(who: string, strength: number): void {
+    if (who === this.feeling.me) {
+      this.feeling.camera.shake(strength);
+    }
+  }
+}

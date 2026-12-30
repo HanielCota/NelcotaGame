@@ -1,16 +1,9 @@
 import type { MatchEvent } from "@nelcota/game";
 
 import { BURSTS } from "../effects/burst-kinds";
-import type { Burst } from "../effects/bursts";
+import type { Burst, Splash } from "../effects/bursts";
 import { isBoss, type ModelName, modelOf, sizeOf } from "./enemy-looks";
 import type { ShownEnemy } from "./stance";
-
-/** Pieces that fly from the place of an event. */
-export interface Splash {
-  burst: Burst;
-  /** Meters above the ground. */
-  height: number;
-}
 
 const JUICES: Record<ModelName, Burst> = { cashew: BURSTS.juice, greenNut: BURSTS.greenJuice };
 

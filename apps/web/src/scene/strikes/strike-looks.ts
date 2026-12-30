@@ -1,0 +1,130 @@
+import type { StrikeKind } from "@nelcota/game";
+
+import { BURSTS } from "../effects/burst-kinds";
+import type { Burst, Splash } from "../effects/bursts";
+import type { ClashStar } from "./clash-star";
+
+/** What a blow that goes from one place to another leaves on its way. */
+interface Trail {
+  burst: Burst;
+  height: number;
+  /** From 0, where it started, to 1. */
+  shares: readonly number[];
+}
+
+/** What who gives a blow feels when it hits somebody. */
+interface Impact {
+  /** How much the camera trembles. */
+  shake: number;
+  /** For how long the blade stays in what it hits. */
+  biteSeconds: number;
+}
+
+/** How a blow is drawn, apart from the drawing of its own skill. */
+interface StrikeLook {
+  trail: Trail | null;
+  /** What it raises where it arrives. */
+  landing: readonly Splash[];
+  /** How strong the camera trembles when it arrives, even if it hits nobody. */
+  landingShake: number;
+  landingFlash: Parameters<ClashStar["flash"]>[1] | null;
+  /**
+   * Null for the ones that hurt again and again, or everybody at once: so many lights would hide the
+   * fight.
+   */
+  impact: Impact | null;
+  /** The snowflake that opens where a blow of ice hits, in meters. Null when it is not one. */
+  snowflake: number | null;
+}
+
+const SHAKE = 0.3;
+
+/** The camera feels these ones less, because they are the most common. */
+const LIGHT_SHAKE = 0.18;
+
+/** What most blows have in common. */
+const PLAIN: StrikeLook = {
+  trail: null,
+  landing: [],
+  landingShake: 0,
+  landingFlash: null,
+  impact: null,
+  snowflake: null,
+};
+
+const CHIPS: readonly Splash[] = [
+  { burst: BURSTS.iceShards, height: 1.3 },
+  { burst: BURSTS.glints, height: 1.3 },
+];
+
+const FREEZING: readonly Splash[] = [
+  { burst: BURSTS.manyIceShards, height: 0.5 },
+  { burst: BURSTS.manyGlints, height: 0.6 },
+];
+
+/** Everything about the look of each blow, so a new one is a new line here and nothing is forgotten. */
+export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
+  swing: { ...PLAIN, impact: { shake: LIGHT_SHAKE, biteSeconds: 0.045 } },
+  spin: {
+    ...PLAIN,
+    landing: [{ burst: BURSTS.spinDust, height: 0.12 }],
+    impact: { shake: SHAKE, biteSeconds: 0.06 },
+  },
+  dash: {
+    ...PLAIN,
+    trail: { burst: BURSTS.petals, height: 0.9, shares: [0.15, 0.5, 0.85] },
+    landingShake: 0.35,
+    impact: { shake: SHAKE, biteSeconds: 0.05 },
+  },
+  counter: {
+    ...PLAIN,
+    trail: { burst: BURSTS.petals, height: 1, shares: [0.35, 0.8] },
+    landingShake: 0.45,
+    impact: { shake: SHAKE, biteSeconds: 0.045 },
+  },
+  finish: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.perfectSparks, height: 1 },
+      { burst: BURSTS.manyPetals, height: 0.9 },
+    ],
+    landingShake: 0.8,
+    landingFlash: { height: 0.9, size: 3, turn: 0.5 },
+    impact: { shake: SHAKE, biteSeconds: 0.08 },
+  },
+  whirlwind: PLAIN,
+  skySword: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.skyDust, height: 0.25 },
+      { burst: BURSTS.skyLight, height: 0.4 },
+      { burst: BURSTS.manyPetals, height: 0.6 },
+    ],
+    landingShake: 1,
+  },
+  iceArrow: {
+    ...PLAIN,
+    landing: CHIPS,
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
+    snowflake: 0.8,
+  },
+  strongIceArrow: {
+    ...PLAIN,
+    landing: CHIPS,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+    snowflake: 1.3,
+  },
+  volleyArrow: { ...PLAIN, landing: CHIPS, snowflake: 0.6 },
+  winterArrow: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.manyIceShards, height: 1 },
+      { burst: BURSTS.manyGlints, height: 1.2 },
+    ],
+    landingShake: 0.8,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+    snowflake: 1.7,
+  },
+  iceRain: { ...PLAIN, landing: FREEZING, landingShake: 0.5 },
+  frostNova: { ...PLAIN, landing: FREEZING, landingShake: 0.45 },
+};

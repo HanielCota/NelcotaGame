@@ -43,15 +43,21 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
 ]);
 
 /** What leaves the body is drawn with the others, in the past. */
-const CALLED: ReadonlySet<StrikeKind> = new Set([
-  "whirlwind",
-  "skySword",
-  "iceArrow",
-  "strongIceArrow",
-  "volleyArrow",
-  "winterArrow",
-  "iceRain",
-]);
+const LEAVES_BODY: Record<StrikeKind, boolean> = {
+  swing: false,
+  spin: false,
+  dash: false,
+  counter: false,
+  finish: false,
+  whirlwind: true,
+  skySword: true,
+  iceArrow: true,
+  strongIceArrow: true,
+  volleyArrow: true,
+  winterArrow: true,
+  iceRain: true,
+  frostNova: false, // the ice stays, but it opens under the feet
+};
 
 function complete<Any extends { readonly id: string }>(
   known: readonly Any[],
@@ -82,7 +88,7 @@ export function openState(state: MatchState, you: string): OnlineMoment {
 
     // What a blow causes, such as a defeat, comes right after it.
     isFromSkill =
-      "strike" in event ? CALLED.has(event.strike) : isFromSkill && !BODY.has(event.kind);
+      "strike" in event ? LEAVES_BODY[event.strike] : isFromSkill && !BODY.has(event.kind);
     (isFromSkill ? events : ownEvents).push({ ...event, who: ME });
   }
 
