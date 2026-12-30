@@ -25,10 +25,11 @@ export function createTargetFrame(): (
   let shown: string | null = null;
 
   return (target) => {
-    frame.hidden = target === null;
-
     if (target === null) {
-      shown = null;
+      if (shown !== null) {
+        frame.hidden = true;
+        shown = null;
+      }
 
       return;
     }
@@ -44,6 +45,7 @@ export function createTargetFrame(): (
     const look = FOE_LOOKS[target.phase][target.kind];
 
     shown = key;
+    frame.hidden = false;
     picture.src = look.picture;
     setText(name, look.name);
     health.settle();

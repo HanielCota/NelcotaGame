@@ -23,13 +23,13 @@ function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
 /** Writes over the world what the person of this page did: the damage, the wounds, the cures and the guards. */
 export function createFightTexts(
   layer: HTMLElement,
-  { lens }: GameCamera,
+  camera: GameCamera,
   me: string,
 ): (events: readonly MatchEvent[], player: Teller, hasNumbers: boolean) => void {
   const texts = createFloatingTexts(layer);
 
   function overHead({ x, z }: GroundPoint): ScreenPoint {
-    return placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z }, layer);
+    return placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z });
   }
 
   return (events, player, hasNumbers) => {

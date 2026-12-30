@@ -1,5 +1,5 @@
 import type { ScreenPoint } from "../floating-texts";
-import { setText } from "../page";
+import { setShare, setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
 
 export interface NameTag extends Named {
@@ -51,7 +51,7 @@ export function createNameTags(layer: HTMLElement): (friends: readonly NameTag[]
       }
 
       setText(tag.name, nameOfFriend(friend));
-      tag.object.style.setProperty("--share", share.toFixed(3));
+      setShare(tag.object, share);
       tag.object.style.translate = `${place.x.toFixed(1)}px ${place.y.toFixed(1)}px`;
     }
   };

@@ -14,7 +14,6 @@ type Point = ReturnType<typeof placeOnScreen>;
 /** Puts everybody in front of the camera, and their plates over them. */
 export function createGatheringView(
   camera: GameCamera,
-  layer: HTMLElement,
   placeSpots: (points: readonly Point[]) => void,
 ): (seats: Seats, you: string) => ShownMatch {
   const lineUp = createLineup();
@@ -27,7 +26,7 @@ export function createGatheringView(
     camera.lens.updateMatrixWorld();
     placeSpots(
       spots.map(({ x, z }) =>
-        placeOnScreen(camera.lens, { x, y: floorHeightAt({ x, z }) + PLATE_METERS, z }, layer),
+        placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + PLATE_METERS, z }),
       ),
     );
 

@@ -9,6 +9,7 @@ import { PLACE_SPOTS } from "./place-names";
 /** What nobody saw yet: dark, but the shapes under it promise that there is something. */
 const FOG = [30, 20, 13, 236] as const;
 const CHANNELS = 4;
+const ALPHA = 3;
 
 /** From a square to itself and to the ones around it. */
 const AROUND = [-CELLS, 0, CELLS].flatMap((row) => [row - 1, row, row + 1]);
@@ -42,9 +43,13 @@ export interface WorldMap {
 
 /** How dark a square is, from 0 to 1. Its neighbors count too, so the fog has no steps. */
 function darknessOf(cell: number, exploration: Exploration): number {
-  const around = AROUND.filter((step) => !exploration.isKnownCell(cell + step));
+  let dark = 0;
 
-  return around.length / AROUND.length;
+  for (const step of AROUND) {
+    dark += Number(!exploration.isKnownCell(cell + step));
+  }
+
+  return dark / AROUND.length;
 }
 
 /** One pixel for each square, so the browser makes the borders soft when it grows. */
@@ -58,14 +63,15 @@ function createFog(): { picture: HTMLCanvasElement; paint: (exploration: Explora
   const pixels = brush.createImageData(CELLS, CELLS);
   const [red, green, blue, dark] = FOG;
 
+  for (let place = 0; place < pixels.data.length; place += CHANNELS) {
+    pixels.data.set([red, green, blue], place);
+  }
+
   return {
     picture,
     paint(exploration) {
       for (let cell = 0; cell < CELLS * CELLS; cell += 1) {
-        pixels.data.set(
-          [red, green, blue, Math.round(dark * darknessOf(cell, exploration))],
-          cell * CHANNELS,
-        );
+        pixels.data[cell * CHANNELS + ALPHA] = Math.round(dark * darknessOf(cell, exploration));
       }
 
       brush.putImageData(pixels, 0, 0);
@@ -109,6 +115,7 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
   const side = canvas.width;
   const marks = createMapMarks(brush, side / MARKS_PER_SIDE);
   let exploration = new Exploration();
+  let isFogOld = true;
 
   function placeOf({ x, z }: GroundPoint): [x: number, y: number] {
     return [shareOf(x) * side, shareOf(z) * side];
@@ -142,14 +149,21 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
     },
     show(view) {
       if (exploration.visit(view.player)) {
-        fog.paint(exploration);
+        isFogOld = true; // painted only when somebody opens the map
         showNames(exploration);
         setText(explored, `${Math.floor(exploration.share * 100)}% explorado`);
       }
 
-      if (panel.matches(":popover-open")) {
-        draw(view);
+      if (!panel.matches(":popover-open")) {
+        return;
       }
+
+      if (isFogOld) {
+        isFogOld = false;
+        fog.paint(exploration);
+      }
+
+      draw(view);
     },
   };
 }

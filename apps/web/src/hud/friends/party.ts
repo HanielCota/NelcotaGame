@@ -1,7 +1,7 @@
 import type { HeroKind } from "@nelcota/game";
 
 import { HERO_LOOKS } from "../heroes/hero-looks";
-import { setText } from "../page";
+import { setShare, setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
 
 interface Friend extends Named {
@@ -53,7 +53,7 @@ function createLine(): Line {
     object,
     show(friend) {
       setText(name, nameOfFriend(friend));
-      object.style.setProperty("--share", friend.share.toFixed(3));
+      setShare(object, friend.share);
 
       if (friend.hero === shown) {
         return;
