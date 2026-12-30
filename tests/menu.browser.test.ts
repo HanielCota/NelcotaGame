@@ -214,13 +214,20 @@ test(
     );
     const isChecked = (id: string): string => `document.getElementById("${id}").checked`;
 
-    // The reload goes right behind the clicks, without waiting for their answer.
-    await Promise.all([
-      view.evaluate(
-        `void (${click("setting-numbers")}, ${click("setting-shake")}, ${click("setting-cursor")})`,
-      ),
-      view.reload(),
-    ]);
+    const { promise: reopened, resolve } = Promise.withResolvers<void>();
+
+    view.onNavigated = () => {
+      resolve();
+    };
+
+    // The page reloads in the same moment as the clicks. Asking it anything in between would fail.
+    await view.evaluate(`void setTimeout(() => {
+      ${click("setting-numbers")};
+      ${click("setting-shake")};
+      ${click("setting-cursor")};
+      location.reload();
+    }, 100)`);
+    await reopened;
     await waitUntil(view, IS_READY);
 
     expect(await view.evaluate(isChecked("setting-numbers"))).toBe(false);
