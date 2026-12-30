@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { Horde } from "../../enemies/horde";
 import { Fight } from "../../fight";
 import { turnBetween } from "../../geometry/blend";
 import { type GroundPoint, pointAhead } from "../../geometry/shapes";
@@ -112,9 +113,12 @@ describe("the shots", () => {
 describe("who walks while shooting", () => {
   const EAST = { x: 1, z: 0 };
 
-  /** Every arrow of somebody who shoots for this long, at the moment when it leaves the bow. */
+  /**
+   * Every arrow of somebody who shoots for this long, at the moment when it leaves the bow. Nobody
+   * is on the way, because who comes close is aimed at instead of the pointer.
+   */
   function shootFor(seconds: number, walk: GroundPoint): { fight: Fight; arrows: FlyingArrow[] } {
-    const fight = new Fight();
+    const fight = new Fight(1, new Horde([]));
 
     fight.place("ana", placePlayer(HERE, { hero: "iceArcher" }));
 

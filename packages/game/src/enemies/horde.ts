@@ -3,6 +3,7 @@ import type { GroundPoint } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
 import { stepsIn } from "../time";
+import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
 import { hangKing, hideKing, placeMiniBosses } from "./bosses";
@@ -42,7 +43,7 @@ function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
   return isLanding ? { kind: "enemyLanded", foe, x, z } : null;
 }
 
-/** Who lives in the map when a phase starts. The order and the names are the same in all of them. */
+/** Who lives in the map when a phase starts. It is always the same for the same phase. */
 export function growEnemies(phase: Phase): Enemy[] {
   const fruits = placeEnemies(phase).map((enemy) => ({
     ...enemy,
@@ -124,7 +125,7 @@ export class Horde {
     });
   }
 
-  step(preys: readonly GroundPoint[]): EnemyDeed[] {
+  step(preys: readonly Prey[]): EnemyDeed[] {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
 

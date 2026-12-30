@@ -17,13 +17,13 @@ The feet, the paint of the ground, the plants and the small map read the same de
 
 ## The cashews of the trees
 
-Each wild tree holds two or three of them, in turns, so about as many fight from far as come close.
+Each wild tree holds four of them in the first phase, five in the second and six in the third, or one or two fewer where the ground has no room. The groups take turns, so about as many fight from far as come close. From the second phase on, they also aim ahead of who runs, as the bosses do.
 
 | Cashew | Health | Damage | Speed   | What it does                                                       |
 | ------ | ------ | ------ | ------- | ------------------------------------------------------------------ |
-| Ripe   | 75     | 18     | 3.4 m/s | Leaps on who is up to 4.2 meters away                              |
-| Green  | 50     | 15     | 2.9 m/s | Throws nuts from up to 8.5 meters, and backs off from who is close |
-| Bomb   | 45     | 30     | 5 m/s   | Lights its fuse at 1.7 meters, and blows up 0.7 seconds later      |
+| Ripe   | 85     | 21     | 3.7 m/s | Leaps on who is up to 4.2 meters away                              |
+| Green  | 55     | 18     | 3.1 m/s | Throws nuts from up to 8.5 meters, and backs off from who is close |
+| Bomb   | 45     | 34     | 5 m/s   | Lights its fuse at 1.7 meters, and blows up 0.7 seconds later      |
 
 The blast of a bomb reaches 2.3 meters around it. A roll or a sprint leaves it in time. Who cuts it down before the end gets coins and no blast, and a strong blow puts out the fuse, which has to burn again. A bomb that blows up is gone, gives no coins and does not hurt the other cashews. In the third phase it is faster than a common walk, and only the sprint leaves it behind.
 
@@ -57,6 +57,22 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 | Rainha Maturi | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                             |
 | Cajuzão       | Jumps that shake the middle, the outside and the middle again; two leaps with rings; two runs; four rays that turn around him; two circles of mines; fists in front and then behind; a hail of cashews in a spiral |
 
+| Boss          | Health | Damage | Speed   |
+| ------------- | ------ | ------ | ------- |
+| Caju de Pedra | 560    | 36     | 2.8 m/s |
+| Caju do Brejo | 460    | 26     | 3.9 m/s |
+| Caju Dourado  | 500    | 32     | 3.6 m/s |
+| Rainha Maturi | 420    | 26     | 3.1 m/s |
+| Cajuzão       | 1150   | 40     | 3.4 m/s |
+
+How a boss thinks:
+
+- **It attacks in a row.** Two attacks come one after the other before it rests, and three in the third phase. When it is angry, there is one more. Each one still has its own mark. The rest, when it bends and breathes hard, is the time to hit it.
+- **It aims ahead.** The mark goes to where somebody is running to, up to 4 meters ahead of them. Who goes on in the same way gets hit, and who stops or turns when the mark shows up leaves it.
+- **It closes the distance.** It runs one and a half times faster after who is more than 6 meters away. Only the sprint always leaves it behind.
+- **It chooses.** The more people an attack would catch, the more often it comes. None is ever left out, so nobody knows the next one.
+- **It does not forget who is far.** One in three attacks goes to the person who is farthest, among the ones that it can reach, and the others go to who is closest.
+
 A mine waits on the ground for 9 seconds. It gets ready in 0.9 seconds, and after that who comes within 1.6 meters lights it: its mark fills in 0.6 seconds, and it blows up over 2.1 meters. One that nobody touched blows up by itself. All of them go away when their owner is defeated.
 
 ## The circle of a boss
@@ -67,7 +83,7 @@ A common cashew has no line. It forgets who is 18 meters from it, or 22 from its
 
 ## The goal
 
-A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and they have more health, hit harder and walk faster: 8% in the second phase and 15% in the third. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
+A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and there are more cashews in the trees. All the enemies get stronger: in the second phase 40% more health, 20% more damage and 8% more speed, and in the third 75%, 40% and 15%. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
 
 Who opens the game for the first time also learns seven steps at the ranch, one at a time: walk, sprint, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. Who plays with the fingers has only one speed, and no step about the sprint. With keys, a small plate over the skills always shows the Shift, and lights up while it works. "Pular dicas" skips the rest, and the account remembers it.
 

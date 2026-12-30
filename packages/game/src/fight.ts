@@ -6,6 +6,7 @@ import { deflect } from "./combat/received/parry";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
+import type { Prey } from "./enemies/attacks/choose-attack";
 import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
@@ -25,6 +26,7 @@ import { drinkCajuina } from "./players/vitals/cajuina";
 import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/vitals/hearts";
 import { Tallies, type Tally } from "./tallies";
+import { STEPS_PER_SECOND } from "./time";
 import {
   type Dummy,
   DUMMY_STRIKE,
@@ -71,6 +73,15 @@ function powerFrom(strike: Strike): number {
   }
 
   return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
+}
+
+/** Somebody as the enemies see them, with where they go since the step before. */
+function readPrey({ x, z }: GroundPoint, before: GroundPoint): Prey {
+  return {
+    x,
+    z,
+    pace: { x: (x - before.x) * STEPS_PER_SECOND, z: (z - before.z) * STEPS_PER_SECOND },
+  };
 }
 
 /** The players and what happens to them. It keeps the order of a step, and each part does its own work. */
@@ -183,6 +194,8 @@ export class Fight {
   }
 
   step(): MatchEvent[] {
+    const before = new Map<string, GroundPoint>(this.players);
+
     this.events = [];
 
     for (const [id, player] of this.players) {
@@ -191,7 +204,7 @@ export class Fight {
 
     this.called.step(this.field);
     this.moveDummies();
-    this.moveEnemies();
+    this.moveEnemies(before);
     this.landBlows();
     this.moveHearts();
     this.movePhase();
@@ -421,10 +434,10 @@ export class Fight {
   }
 
   /** The ranch is home: no cashew goes after who is there. */
-  private moveEnemies(): void {
-    const preys = [...this.players.values()].filter(
-      (player) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0,
-    );
+  private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
+    const preys = [...this.players]
+      .filter(([, player]) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0)
+      .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
     for (const deed of this.horde.step(preys)) {
       this.events.push(deed);
