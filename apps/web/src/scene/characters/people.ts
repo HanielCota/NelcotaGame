@@ -110,7 +110,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
         figure.character.wear(outfit);
         figure.character.show(person, seconds, closestTo(person, dangers));
         figure.strikes.show(person, seconds);
-        figure.ailment.show(person);
+        figure.ailment.show(person, seconds);
       }
     },
     cheer() {

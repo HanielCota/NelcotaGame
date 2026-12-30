@@ -54,6 +54,7 @@ export const GOLD_ATTACKS = {
     seconds: DASH_SECONDS + 0.12,
     repeats: 3,
     motion: { kind: "charge", seconds: DASH_SECONDS, beyond: 2.5, farthest: 10, backAt: null },
+    ailment: "bleeding", // from the spurs
     zones: (aim) => runOver(aim, { halfWidth: 1, startsAt: 0, seconds: DASH_SECONDS, share: 0.8 }),
   },
   /** Five rows of coins, and then the ways between them. */

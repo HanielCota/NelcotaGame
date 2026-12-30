@@ -174,8 +174,8 @@ export class Reactions {
       this.throw(AILMENT_BURSTS[event.ailment], event, 1);
     }
 
-    if (event.kind === "poisoned") {
-      this.throw(BURSTS.greenJuice, event, 1.4);
+    if (event.kind === "drained") {
+      this.throw(AILMENT_BURSTS[event.by], event, 1.4);
     }
   }
 

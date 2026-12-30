@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { Foe } from "../../combat/foe";
 import { deflect } from "../../combat/received/parry";
 import { type AttackKind, ATTACKS } from "../../enemies/attacks/attacks";
+import { targetOf } from "../../enemies/attacks/choose-attack";
 import { BOSSES } from "../../enemies/bosses";
 import { type BossKind, ENEMIES, type Enemy, hangEnemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
@@ -15,7 +16,7 @@ import { type Command, STANDING, type Want } from "../command";
 import type { HeroKind } from "../hero";
 import { placePlayer, type Player } from "../player";
 import { RUN_METERS_PER_SECOND, stepPlayer } from "../step-player";
-import { afflictPlayer, AILMENT_KINDS, type AilmentKind, AILMENTS, POISON } from "./ailments";
+import { afflictPlayer, AILMENT_KINDS, type AilmentKind, AILMENTS, DRAIN } from "./ailments";
 import { hurtPlayer } from "./health";
 
 const NOBODY: readonly Foe[] = [];
@@ -102,11 +103,33 @@ test("a statue drops what it was doing, and nothing hurts it", () => {
 });
 
 test("the poison takes health little by little, and never the last bit", () => {
-  const ticks = AILMENTS.poisoned.seconds / POISON.everySeconds;
+  const ticks = AILMENTS.poisoned.seconds / DRAIN.everySeconds;
   const poisoned = { ...suffering("poisoned"), breathlessSteps: stepsIn(10) };
 
-  expect(live(poisoned, 4.5).health).toBe(poisoned.health - ticks * POISON.damage);
-  expect(live({ ...poisoned, health: 5 }, 4.5).health).toBe(POISON.leaves);
+  expect(live(poisoned, 4.5).health).toBe(poisoned.health - ticks * DRAIN.poison);
+  expect(live({ ...poisoned, health: 5 }, 4.5).health).toBe(DRAIN.leaves);
+});
+
+test("a cut takes little from who stops, more from who runs, and never the last bit", () => {
+  const ticks = AILMENTS.bleeding.seconds / DRAIN.everySeconds;
+  const bleeding = { ...suffering("bleeding"), breathlessSteps: stepsIn(10) };
+
+  expect(live(bleeding, 4.5).health).toBe(bleeding.health - ticks * DRAIN.cutAtRest);
+  expect(live(bleeding, 4.5, RUNNING).health).toBe(bleeding.health - ticks * DRAIN.cutInAHurry);
+  expect(live({ ...bleeding, health: 5 }, 4.5, RUNNING).health).toBe(DRAIN.leaves);
+});
+
+test("the match tells each time that a cut takes health", () => {
+  const fight = new Fight(1);
+
+  fight.place("ana", { ...suffering("bleeding"), breathlessSteps: stepsIn(10) });
+
+  const events = Array.from({ length: stepsIn(1.1) }, () => fight.step()).flat();
+
+  expect(events.filter(({ kind }) => kind === "drained")).toEqual([
+    { kind: "drained", who: "ana", by: "bleeding", damage: DRAIN.cutAtRest, ...FIELD },
+    { kind: "drained", who: "ana", by: "bleeding", damage: DRAIN.cutAtRest, ...FIELD },
+  ]);
 });
 
 test("nobody gets another one until some time after the first", () => {
@@ -128,9 +151,10 @@ test("who falls suffers nothing else", () => {
 /** Somebody who stands still in front of a boss that is about to do this. */
 function face(kind: BossKind, attack: AttackKind, player: Partial<Player> = {}): MatchEvent[] {
   const home = pointAhead(FIELD, 0, 4);
+  const target = targetOf(attack, home, FIELD, ENEMIES[kind].radius);
   const boss: Enemy = {
     ...hangEnemy({ id: "boss", kind, phase: 1, home, perch: { ...home, height: 0 }, heading: 0 }),
-    action: { kind: "windup", steps: 0, attack, from: home, target: FIELD, left: 0 },
+    action: { kind: "windup", steps: 0, attack, from: home, target, left: 0 },
   };
   const fight = new Fight(1, new Horde([boss]));
   const { windupSeconds, seconds } = ATTACKS[attack];
@@ -150,6 +174,8 @@ describe("the bosses", () => {
     ["mudCashew", "mudSpit", "poisoned"],
     ["goldCashew", "meteor", "gilded"],
     ["queenNut", "thornCage", "rooted"],
+    ["queenNut", "thornFan", "bleeding"],
+    ["goldCashew", "tripleDash", "bleeding"],
     ["kingCashew", "cashewHail", "frozen"],
   ] as const)("the %s leaves its own mark with the %s: %s", (kind, attack, ailment) => {
     expect(ailmentsIn(face(kind, attack))).toEqual([ailment]);

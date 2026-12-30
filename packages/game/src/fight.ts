@@ -22,7 +22,7 @@ import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
-import { afflictPlayer, type AilmentKind, poisonIn } from "./players/vitals/ailments";
+import { afflictPlayer, type AilmentKind, drainIn } from "./players/vitals/ailments";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/vitals/hearts";
@@ -225,7 +225,7 @@ export class Fight {
     const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
     const { action, x, z } = player;
     const started = startedMove(action);
-    const poison = poisonIn(ready);
+    const drain = drainIn(ready);
 
     this.players.set(id, player);
     this.wishes.set(id, { ...wish, presses: left });
@@ -234,8 +234,8 @@ export class Fight {
       this.events.push({ kind: "started", who: id, move: started, x, z });
     }
 
-    if (poison > 0) {
-      this.events.push({ kind: "poisoned", who: id, damage: poison, x, z });
+    if (drain !== null) {
+      this.events.push({ kind: "drained", who: id, ...drain, x, z });
     }
 
     this.called.call(id, player);

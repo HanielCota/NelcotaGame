@@ -16,6 +16,8 @@ export const AILMENTS = {
   dazed: { seconds: 2.4 },
   /** Loses health little by little. */
   poisoned: { seconds: 4 },
+  /** A cut, which opens more when the body hurries. */
+  bleeding: { seconds: 4 },
 } as const;
 
 export type AilmentKind = keyof typeof AILMENTS;
@@ -26,6 +28,7 @@ export const AILMENT_KINDS = [
   "gilded",
   "dazed",
   "poisoned",
+  "bleeding",
 ] as const satisfies readonly AilmentKind[];
 
 /** Something that a blow left on somebody. */
@@ -40,8 +43,17 @@ const RESIST_SECONDS = 2.5;
 /** Of the usual run. */
 const DAZED_PACE = 0.45;
 
-/** The poison takes some health at a time, and leaves the last bit: only a blow defeats. */
-export const POISON = { everySeconds: 0.5, damage: 2, leaves: 1 } as const;
+/** Some health at a time, and never the last bit: only a blow defeats. */
+export const DRAIN = {
+  everySeconds: 0.5,
+  poison: 2,
+  cutAtRest: 1,
+  cutInAHurry: 3,
+  leaves: 1,
+} as const;
+
+/** Slower than this a cut rests, so the small steps of an attack do not open it. */
+const HURRY_METERS_PER_SECOND = 2.5;
 
 /** What takes the feet of each hero from the ground. */
 const LEAPS: Readonly<Record<HeroKind, ReadonlySet<Want>>> = {
@@ -113,13 +125,39 @@ export function stepAilment(ailment: Ailment | null): Ailment | null {
   return steps >= stepsIn(AILMENTS[ailment.kind].seconds) ? null : { ...ailment, steps };
 }
 
-/** How much health the poison takes in the next step. Most steps take nothing. */
-export function poisonIn({ ailment, health }: Pick<Player, "ailment" | "health">): number {
-  if (ailment?.kind !== "poisoned") {
-    return 0;
+/** What takes health by itself, while it lasts. */
+export type DrainKind = Extract<AilmentKind, "poisoned" | "bleeding">;
+
+/** What is taken from somebody, and by what. */
+export interface Drain {
+  readonly by: DrainKind;
+  readonly damage: number;
+}
+
+function drainOf({ ailment, speed }: Pick<Player, "ailment" | "speed">): Drain | null {
+  if (ailment?.kind === "poisoned") {
+    return { by: "poisoned", damage: DRAIN.poison };
   }
 
-  const isTime = (ailment.steps + 1) % stepsIn(POISON.everySeconds) === 0;
+  if (ailment?.kind === "bleeding") {
+    const isHurrying = speed > HURRY_METERS_PER_SECOND;
 
-  return isTime ? Math.min(POISON.damage, Math.max(health - POISON.leaves, 0)) : 0;
+    return { by: "bleeding", damage: isHurrying ? DRAIN.cutInAHurry : DRAIN.cutAtRest };
+  }
+
+  return null;
+}
+
+/** What the next step takes from somebody. Most steps take nothing, and tell null. */
+export function drainIn(player: Pick<Player, "ailment" | "speed" | "health">): Drain | null {
+  const { ailment, health } = player;
+
+  if (ailment === null || (ailment.steps + 1) % stepsIn(DRAIN.everySeconds) !== 0) {
+    return null;
+  }
+
+  const drain = drainOf(player);
+  const damage = Math.min(drain?.damage ?? 0, Math.max(health - DRAIN.leaves, 0));
+
+  return drain === null || damage === 0 ? null : { ...drain, damage };
 }

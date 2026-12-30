@@ -12,7 +12,7 @@ import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
 import type { Player, Waits } from "./player";
-import { isDazed, isHeldInPlace, isStatue, paceOf, poisonIn, stepAilment } from "./vitals/ailments";
+import { drainIn, isDazed, isHeldInPlace, isStatue, paceOf, stepAilment } from "./vitals/ailments";
 import { recoverHealth } from "./vitals/health";
 import { recoverStamina } from "./vitals/stamina";
 
@@ -177,7 +177,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     action: nextAction(started.action),
     waits: countDown(started.waits),
     combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
-    health: recoverHealth(started) - poisonIn(started),
+    health: recoverHealth(started) - (drainIn(started)?.damage ?? 0),
     safeSteps: Math.max(started.safeSteps - 1, 0),
     breathlessSteps: Math.max(started.breathlessSteps - 1, 0),
     stamina: recoverStamina(started),

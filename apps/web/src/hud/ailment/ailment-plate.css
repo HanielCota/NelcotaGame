@@ -62,6 +62,10 @@
   --fill: var(--leaf);
 }
 
+#ailment[data-ailment="bleeding"] {
+  --fill: var(--guava);
+}
+
 @media (pointer: coarse), (max-height: 480px), (max-width: 760px) {
   #ailment {
     padding: 1px 10px 6px;

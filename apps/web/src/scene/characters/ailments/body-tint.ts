@@ -9,6 +9,10 @@ const CHANGE_PER_SECOND = 14;
 const COLD = 0.6;
 const VENOM = 0.72;
 
+/** Only a flash, at each beat of the heart. */
+const WOUND = 0.6;
+const BEATS_PER_SECOND = 2;
+
 export interface BodyTint {
   /** The color of a body, with what it suffers. */
   recolor: (color: Node<"vec4">) => Node<"vec4">;
@@ -23,11 +27,12 @@ function ramp(
   return mix(mix(dark, middle, smoothstep(0, 0.35, light)), bright, smoothstep(0.35, 0.95, light));
 }
 
-/** Blue inside the ice, all of gold as a statue, and green with a slow pulse from the poison. */
+/** Blue inside the ice, all of gold as a statue, green from the poison, and red at each beat of a cut. */
 export function createBodyTint(): BodyTint {
   const cold = uniform(0);
   const gold = uniform(0);
   const venom = uniform(0);
+  const wound = uniform(0);
 
   return {
     recolor(color) {
@@ -43,10 +48,13 @@ export function createBodyTint(): BodyTint {
         vec3(0.2, 0.62, 0.06),
         vec3(0.75, 1, 0.35),
       ]);
+      const bloody = ramp(light, [vec3(0.2, 0, 0.02), vec3(0.85, 0.05, 0.08), vec3(1, 0.5, 0.45)]);
+      const beat = sin(time.mul(Math.PI * 2 * BEATS_PER_SECOND)).max(0);
       const pulse = sin(time.mul(7)).mul(0.18).add(0.82);
       const poisoned = mix(color.rgb, sick, venom.mul(pulse));
+      const wounded = mix(poisoned, bloody, wound.mul(beat));
 
-      return vec4(mix(mix(poisoned, icy, cold), golden, gold), color.a);
+      return vec4(mix(mix(wounded, icy, cold), golden, gold), color.a);
     },
     follow(ailment, seconds) {
       const damp = (from: number, goal: number): number =>
@@ -55,6 +63,7 @@ export function createBodyTint(): BodyTint {
       cold.value = damp(cold.value, ailment === "frozen" ? COLD : 0);
       gold.value = damp(gold.value, ailment === "gilded" ? 1 : 0);
       venom.value = damp(venom.value, ailment === "poisoned" ? VENOM : 0);
+      wound.value = damp(wound.value, ailment === "bleeding" ? WOUND : 0);
     },
   };
 }

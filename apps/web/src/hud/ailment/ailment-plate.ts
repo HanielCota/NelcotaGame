@@ -8,6 +8,7 @@ export const AILMENT_NAMES: Readonly<Record<AilmentKind, string>> = {
   gilded: "Virou ouro",
   dazed: "Atordoada",
   poisoned: "Envenenada",
+  bleeding: "Sangrando",
 };
 
 interface Sufferer {

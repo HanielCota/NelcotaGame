@@ -55,6 +55,7 @@ export const QUEEN_ATTACKS = {
     seconds: 1.6,
     repeats: 1,
     motion: STILL,
+    ailment: "bleeding",
     zones: (aim) =>
       Array.from({ length: THORN_SLICES }, (_, index) =>
         land(
