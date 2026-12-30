@@ -11,6 +11,7 @@
   max-height: none;
   padding: 0;
   overflow: hidden;
+  background: var(--light);
 }
 
 #victory .place {
@@ -19,6 +20,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0.25;
+  mix-blend-mode: luminosity;
 }
 
 #victory h2 {
@@ -27,10 +30,12 @@
   right: 0;
   left: 0;
   font-size: calc(400 * var(--u));
+  color: var(--sun);
+  font-style: italic;
   line-height: 0.9;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   text-align: center;
-  text-indent: 0.06em;
+  text-shadow: 0.02em 0.03em 0 #e07a00;
 }
 
 #victory-people {
@@ -72,16 +77,19 @@
   inset: auto 0 0;
   box-sizing: border-box;
   padding: calc(20 * var(--u)) calc(24 * var(--u)) calc(16 * var(--u));
-  background: var(--ink);
+  border-top: 6px solid var(--sky);
+  background: linear-gradient(var(--navy-3), var(--navy));
 }
 
 /* Who looks at this page finds themselves at once. The words say it too. */
 #victory [data-me] .plate {
-  background: var(--bone);
-  color: var(--ink);
+  border-color: var(--sun);
+  background: var(--snow);
+  color: var(--navy);
 }
 
 #victory h3 {
+  font-style: italic;
   overflow: hidden;
   font-size: max(1.375rem, calc(42 * var(--u)));
   line-height: 1;
@@ -96,7 +104,7 @@
 }
 
 #victory [data-me] .role {
-  color: #55534c;
+  color: #3a478f;
 }
 
 #victory dl {
@@ -110,7 +118,7 @@
 
 #victory dd {
   margin: 0;
-  font: 700 max(1.25rem, calc(27 * var(--u))) / 1.1 var(--display);
+  font: 900 max(1.25rem, calc(27 * var(--u))) / 1.1 var(--display);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -124,7 +132,7 @@
   min-height: var(--foot);
   box-sizing: border-box;
   padding: 10px var(--side) max(10px, env(safe-area-inset-bottom));
-  background: var(--ink);
+  background: var(--navy);
 }
 
 #victory footer p {
@@ -139,8 +147,8 @@
 
 #victory-text strong {
   display: block;
-  color: var(--bone);
-  font: 800 max(1.5rem, calc(40 * var(--u))) / 1 var(--display);
+  color: var(--snow);
+  font: 900 max(1.5rem, calc(40 * var(--u))) / 1 var(--display);
   text-transform: uppercase;
 }
 
@@ -161,27 +169,13 @@
 
 #victory-leave {
   min-height: max(52px, calc(84 * var(--u)));
-  background: var(--ink);
   font-size: max(1.25rem, calc(32 * var(--u)));
-}
-
-@media (hover: hover) {
-  #victory-leave:hover {
-    background: var(--ink-3);
-  }
 }
 
 #victory .close {
   position: absolute;
   top: max(calc(24 * var(--u)), env(safe-area-inset-top), 10px);
   right: max(calc(24 * var(--u)), env(safe-area-inset-right), 10px);
-  background: var(--ink);
-}
-
-@media (hover: hover) {
-  #victory .close:hover {
-    background: var(--bone);
-  }
 }
 
 /* Upright: the word, and then everybody, one under the other. */
@@ -343,5 +337,14 @@
 
   #victory .coins {
     margin: 0 auto 0 0;
+  }
+}
+
+@media (max-width: 360px) {
+  #victory-again,
+  #victory-leave {
+    padding-inline: 10px;
+    font-size: 1.1875rem;
+    white-space: nowrap;
   }
 }

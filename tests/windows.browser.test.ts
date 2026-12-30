@@ -146,9 +146,9 @@ function checkFocus(name: WindowName): string {
 
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
-    const ink = brightness(getComputedStyle(box).getPropertyValue("--ink"));
+    const navy = brightness(getComputedStyle(box).getPropertyValue("--navy"));
     // The place of now is light, so its ring is a dark one, inside of it.
-    const around = part.matches("#places [aria-current]") ? brightness(getComputedStyle(part).backgroundColor) : ink;
+    const around = part.matches("#places [aria-current]") ? brightness(getComputedStyle(part).backgroundColor) : navy;
     const [light, dark] = [brightness(outlineColor), around].toSorted((one, other) => other - one);
     const name = part.id || part.ariaLabel || part.dataset.page || part.textContent.trim();
 

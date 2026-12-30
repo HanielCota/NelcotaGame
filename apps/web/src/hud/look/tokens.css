@@ -1,20 +1,30 @@
-/* Flat ink, bone and one yellow. The colors come from the places and from the heroes. */
+/* Bright blue, navy and one yellow. The other colors tell how rare a thing is. */
 :root {
-  --ink: #15171c;
-  --ink-2: #20232a;
-  --ink-3: #31353f;
-  --bone: #f3eee2;
-  --soft: #b9b6ac;
-  --line: rgb(243 238 226 / 16%); /* between things of the same window */
-  --rim: #868a95; /* around what is written in or chosen */
-  --sun: #f6b61c;
-  --sun-light: #ffc940;
-  --sun-dark: #c98d08;
-  --guava: #dd4038;
-  --guava-light: #ff978d; /* for words over the ink */
-  --leaf: #7dbb3c;
-  --leaf-light: #a5dc68;
+  --navy: #0d1650;
+  --navy-2: #17237a;
+  --navy-3: #263aa8;
+  --navy-4: #2f56ee;
+  --glass: rgb(9 15 66 / 80%); /* a panel that lets the light behind it through */
+  --snow: #fff;
+  --soft: #bccaff;
+  --line: rgb(255 255 255 / 18%); /* between things of the same window */
+  --rim: #8fa3f7; /* around what is written in or chosen */
+  --sun: #ffe81f;
+  --sun-light: #fff784;
+  --sun-dark: #f2b500;
+  --guava: #d42847;
+  --guava-light: #ffb8c5; /* for words over the navy */
+  --leaf: #46e03a;
+  --leaf-light: #95ff7d;
+  --sky: #35b6ff;
+  --common: #8b9ab8;
+  --uncommon: #46b52a;
+  --rare: #1f8bff;
+  --epic: #a548f5;
+  --legendary: #f28b1c;
   --hero: #c5406b; /* each hero brings another one */
+  --light: radial-gradient(58% 72% at 50% 44%, #55cbff, #2b74ff 40%, #3b27c0 74%, #190f66);
+  --lean: skewX(-8deg); /* of everything that can be pressed */
   --edge: 12px; /* from the window to the HUD */
   --from-top: max(var(--edge), env(safe-area-inset-top));
   --from-right: max(var(--edge), env(safe-area-inset-right));
@@ -24,7 +34,7 @@
   --beside-map: calc(var(--from-right) + var(--map) + 10px);
   --between-corners: calc(100% - 2 * (var(--beside-map) + 54px)); /* free, at the top */
   --over-moves: calc(var(--from-bottom) + 84px);
-  --display: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+  --display: "Londrina Solid", "Arial Narrow", sans-serif;
   --font: "Sofia Sans Variable", system-ui, sans-serif;
 
   color-scheme: dark;
@@ -67,8 +77,8 @@
 /* Who asks the system for more contrast gets no soft tones. */
 @media (prefers-contrast: more) {
   :root {
-    --soft: var(--bone);
-    --line: var(--bone);
-    --rim: var(--bone);
+    --soft: var(--snow);
+    --line: var(--snow);
+    --rim: var(--snow);
   }
 }

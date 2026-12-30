@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
   <path
     d="M2 14l1-4 7.5-7.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L6 13z"
-    fill="#f3eee2"
-    stroke="#f3eee2"
+    fill="#ffffff"
+    stroke="#ffffff"
     stroke-width="0.6"
     stroke-linejoin="round"
   />

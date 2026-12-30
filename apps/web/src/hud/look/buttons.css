@@ -1,6 +1,23 @@
-/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. */
+/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. What is under the words is a piece of its own, so it leans and they stay in place. */
+
+:is(.button, .close) {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+
+:is(.button, .close)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paint);
+  transform: var(--lean);
+}
 
 .button {
+  --paint: var(--navy-4);
+
   display: inline-flex;
   gap: 10px;
   align-items: center;
@@ -10,9 +27,9 @@
   margin: 0;
   padding: 0 20px 2px;
   border: 0;
-  background: var(--ink-3);
-  color: var(--bone);
-  font: 700 1.375rem/1 var(--display);
+  color: var(--snow);
+  font: italic 900 1.375rem/1 var(--display);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   touch-action: manipulation;
   user-select: none;
@@ -20,26 +37,32 @@
 }
 
 .button:active {
-  background: var(--ink-2);
+  --paint: var(--navy-3);
 }
 
 /* The dark line under it is its thickness, which goes away when it is pressed. */
 .button.main {
-  background: var(--sun);
+  --paint: var(--sun);
+
+  color: var(--navy);
+}
+
+.button.main::before {
   box-shadow: inset 0 -5px 0 var(--sun-dark);
-  color: var(--ink);
-  font-weight: 800;
 }
 
 .button.main:active {
-  background: var(--sun-dark);
-  box-shadow: none;
+  --paint: var(--sun-dark);
 }
 
 .button.main[aria-disabled="true"] {
-  background: var(--ink-3);
-  box-shadow: none;
+  --paint: var(--navy-3);
+
   color: var(--soft);
+}
+
+.button.main:is(:active, [aria-disabled="true"])::before {
+  box-shadow: none;
 }
 
 .button.square {
@@ -49,8 +72,10 @@
 
 /* Without a case, for what is seldom needed. */
 .button.quiet {
-  background: none;
+  --paint: none;
+
   font: 600 1.0625rem/1.15 var(--font);
+  letter-spacing: normal;
   text-transform: none;
 }
 
@@ -60,31 +85,49 @@
 }
 
 .button.main.delete {
-  background: var(--guava);
-  box-shadow: inset 0 -5px 0 #a02620;
+  --paint: var(--guava);
+
   color: #fff;
 }
 
+.button.main.delete::before {
+  box-shadow: inset 0 -5px 0 #9c1734;
+}
+
 @media (hover: hover) {
-  .button:hover {
-    background: #424753;
+  .button:not(.main, .quiet, :active):hover {
+    --paint: var(--snow);
+
+    color: var(--navy);
   }
 
   .button.quiet:hover {
-    background: var(--ink-3);
+    --paint: var(--navy-3);
   }
 
   .button.main:not([aria-disabled="true"]):hover {
-    background: var(--sun-light);
+    --paint: var(--sun-light);
   }
 
   .button.main.delete:hover {
-    background: #c7332b;
+    --paint: #c7213f;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button.main::before {
+    transition: transform 120ms ease-out;
+  }
+
+  .button.main:not([aria-disabled="true"], :active):hover::before {
+    transform: var(--lean) scale(1.03, 1.06);
   }
 }
 
 /* The way out of every window: always a cross, always in the same corner. */
 .close {
+  --paint: var(--navy-3);
+
   display: grid;
   flex: none;
   place-items: center;
@@ -94,8 +137,7 @@
   margin: 0 0 0 auto;
   padding: 0;
   border: 0;
-  background: var(--ink-3);
-  color: var(--bone);
+  color: var(--snow);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -107,14 +149,16 @@
 }
 
 .close:active {
-  background: var(--bone);
-  color: var(--ink);
+  --paint: var(--snow);
+
+  color: var(--navy);
 }
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--bone);
-    color: var(--ink);
+    --paint: var(--snow);
+
+    color: var(--navy);
   }
 }
 
@@ -125,8 +169,8 @@
   padding: 0 14px;
   border: 2px solid var(--rim);
   border-radius: 0;
-  background: #0d0e12;
-  color: var(--bone);
+  background: #080f45;
+  color: var(--snow);
   font: 500 1.0625rem var(--font);
   text-overflow: ellipsis;
 }
@@ -138,5 +182,5 @@
 
 /* A yellow ring would melt into the yellow button. */
 .button.main:focus-visible {
-  outline-color: var(--bone);
+  outline-color: var(--snow);
 }

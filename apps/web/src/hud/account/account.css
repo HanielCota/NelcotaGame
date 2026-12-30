@@ -102,7 +102,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--bone);
+  color: var(--snow);
 }
 
 #account .reveal:focus-visible {
@@ -133,7 +133,7 @@
 /* Everything about the person in one card. */
 #account .rows {
   margin-bottom: 8px;
-  background: var(--ink-2);
+  background: var(--navy-2);
 }
 
 /* One line of the account: what it is, what it is now, and the pencil that changes it. */
@@ -147,7 +147,7 @@
   padding: 8px 16px;
   border: 0;
   background: none;
-  color: var(--bone);
+  color: var(--snow);
   font: 600 1.0625rem var(--font);
   text-align: left;
 }
@@ -163,7 +163,7 @@
 
 @media (hover: hover) {
   #account .row:hover {
-    background: var(--ink-3);
+    background: var(--navy-3);
   }
 }
 
@@ -208,7 +208,7 @@
 #account .note {
   min-height: 0;
   margin-bottom: 8px;
-  color: var(--bone);
+  color: var(--snow);
   font-weight: 500;
   line-height: 1.4;
 }

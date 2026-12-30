@@ -44,7 +44,7 @@ function createInviteButton(onInvite: () => void): HTMLElement {
   return invite;
 }
 
-/** The hero of somebody, in front of a flag of its color. */
+/** The hero of somebody, in the light of its color. */
 function createPicture(): { box: HTMLElement; picture: HTMLImageElement } {
   const box = document.createElement("div");
   const picture = document.createElement("img");
@@ -106,7 +106,7 @@ function createSpot({ onInvite, onRename }: SpotActions): Spot {
   };
 }
 
-/** A flag for each person of the room, and a button in each empty place. */
+/** A place for each person of the room, and a button in each empty place. */
 export function createSpots(list: HTMLElement, actions: SpotActions): Spots {
   const spots: Spot[] = [];
 

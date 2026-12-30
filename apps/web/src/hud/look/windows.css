@@ -1,10 +1,10 @@
-/* Everything that opens over the game is the same flat block of ink. */
+/* Everything that opens over the game is the same navy, lit from one corner. */
 
 .window {
   box-sizing: border-box;
   border: 0;
-  background: var(--ink);
-  color: var(--bone);
+  background: linear-gradient(155deg, #2741c9, var(--navy-2) 30%, var(--navy) 70%);
+  color: var(--snow);
   opacity: 0;
   pointer-events: none; /* while it goes away, the game under it already answers */
   transition-property: opacity, translate, display, overlay;
@@ -23,21 +23,22 @@
 }
 
 .window::backdrop {
-  background: rgb(10 11 14 / 0%);
+  background: rgb(7 9 44 / 0%);
   transition-property: background-color, display, overlay;
   transition-duration: 140ms;
   transition-behavior: allow-discrete;
 }
 
 .window[open]::backdrop {
-  background: rgb(10 11 14 / 72%);
+  background: rgb(7 9 44 / 72%);
 
   @starting-style {
-    background: rgb(10 11 14 / 0%);
+    background: rgb(7 9 44 / 0%);
   }
 }
 
 .window h2 {
+  font-style: italic;
   font-size: 2.25rem;
   line-height: 1;
 }

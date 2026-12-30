@@ -41,20 +41,20 @@ function createPart(tag: keyof HTMLElementTagNameMap, className: string): HTMLEl
   return part;
 }
 
-/** One small flag for each level. The words say the same to who does not see them. */
-function createFlags(): { flags: HTMLElement; show: (level: number) => void } {
-  const flags = createPart("span", "flags");
+/** One small block for each level. The words say the same to who does not see them. */
+function createBlocks(): { blocks: HTMLElement; show: (level: number) => void } {
+  const blocks = createPart("span", "blocks");
   const all = Array.from({ length: TOP_LEVEL }, () => document.createElement("i"));
 
-  flags.ariaHidden = "true";
-  flags.append(...all);
+  blocks.ariaHidden = "true";
+  blocks.append(...all);
 
   return {
-    flags,
+    blocks,
     show(level) {
-      for (const [place, flag] of all.entries()) {
-        flag.toggleAttribute("data-on", place < level);
-        flag.toggleAttribute("data-next", place === level);
+      for (const [place, block] of all.entries()) {
+        block.toggleAttribute("data-on", place < level);
+        block.toggleAttribute("data-next", place === level);
       }
     },
   };
@@ -66,7 +66,7 @@ function createRow(move: UpgradedMove, onChoose: () => void): { row: HTMLElement
   const icon = document.createElement("img");
   const name = createPart("span", "name");
   const words = createPart("span", "for-readers");
-  const { flags, show: showFlags } = createFlags();
+  const { blocks, show: showBlocks } = createBlocks();
   const price = createPart("span", "price");
 
   input.type = "radio";
@@ -76,7 +76,7 @@ function createRow(move: UpgradedMove, onChoose: () => void): { row: HTMLElement
   icon.alt = "";
   icon.width = 192;
   icon.height = 192;
-  row.append(input, icon, name, words, flags, price);
+  row.append(input, icon, name, words, blocks, price);
 
   return {
     row,
@@ -89,7 +89,7 @@ function createRow(move: UpgradedMove, onChoose: () => void): { row: HTMLElement
       icon.src = look.icon;
       setText(name, look.name);
       setText(words, `, nível ${level} de ${TOP_LEVEL}, `);
-      showFlags(level);
+      showBlocks(level);
       setText(price, cost === null ? "Completo" : describeAmount(cost));
       price.toggleAttribute("data-coins", cost !== null);
     },

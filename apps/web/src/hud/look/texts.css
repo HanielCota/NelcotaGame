@@ -16,7 +16,7 @@
 }
 
 #hud .button.main:focus-visible {
-  outline-color: var(--bone);
+  outline-color: var(--snow);
 }
 
 #hud [hidden],
@@ -30,25 +30,25 @@
   display: none !important;
 }
 
-/* The titles, in every screen: tall, narrow and in capitals. */
+/* The titles, in every screen: heavy, narrow and in capitals. */
 :is(h1, h2, h3, .big) {
   margin: 0;
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 900;
   line-height: 0.9;
   text-transform: uppercase;
 }
 
-/* Words straight over the world: the ink around them keeps them readable on any ground. */
+/* Words straight over the world: the navy around them keeps them readable on any ground. */
 .title,
 .missing,
 #goal-next,
 #status {
-  color: var(--bone);
+  color: var(--snow);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
-  -webkit-text-stroke: 4px var(--ink);
+  -webkit-text-stroke: 4px var(--navy);
 }
 
 .title {
@@ -69,7 +69,7 @@ kbd {
   box-sizing: border-box;
   padding: 2px 7px 0;
   border: 2px solid currentColor;
-  font: 700 1rem/1 var(--display);
+  font: 900 1rem/1 var(--display);
   text-transform: uppercase;
 }
 

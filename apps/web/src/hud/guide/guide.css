@@ -22,7 +22,7 @@
   align-items: center;
   margin: 4px 0;
   padding: 4px 12px 4px 4px;
-  background: var(--ink);
+  background: var(--glass);
 }
 
 #bosses {
@@ -55,7 +55,7 @@
   content: "";
   position: absolute;
   inset: 18% 32% 30%;
-  border: solid var(--bone);
+  border: solid var(--snow);
   border-width: 0 4px 4px 0;
   rotate: 45deg;
 }
@@ -86,7 +86,7 @@
   margin: -30px;
   overflow: visible;
   fill: var(--sun); /* the same of its mark on the map */
-  stroke: var(--ink);
+  stroke: var(--navy);
   stroke-linejoin: round;
   stroke-width: 3.5;
 }
@@ -110,10 +110,10 @@
   box-sizing: border-box;
   padding: 16px 32px 14px;
   background: rgb(
-    21 23 28 / 96%
+    13 22 80 / 96%
   ); /* over a canvas, an animated piece without any light leaves a black one behind */
   color: var(--sun);
-  font: 800 2.5rem/1 var(--display);
+  font: italic 900 3rem/1 var(--display);
   text-transform: uppercase;
   text-wrap: balance;
   animation: news 4.5s ease-out forwards;
@@ -161,7 +161,7 @@
   width: min(500px, var(--between-corners));
   box-sizing: border-box;
   padding: 8px 24px 20px;
-  background: var(--ink);
+  background: linear-gradient(var(--sky) 5px, transparent 0) var(--glass);
   translate: -50%;
 }
 
@@ -177,7 +177,7 @@
   grid-column: 1 / -1;
   height: 6px;
   margin-bottom: 10px;
-  background: linear-gradient(90deg, var(--sun) calc(var(--share) * 100%), var(--ink-3) 0);
+  background: linear-gradient(90deg, var(--sun) calc(var(--share) * 100%), var(--navy-3) 0);
 }
 
 #step-count {
@@ -214,7 +214,7 @@
   padding: 0 0 0 16px;
   border: 0;
   background: none;
-  color: var(--bone);
+  color: var(--snow);
   font-size: 0.9375rem;
   font-weight: 700;
   text-decoration: underline;

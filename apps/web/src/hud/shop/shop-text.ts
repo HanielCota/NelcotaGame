@@ -52,7 +52,7 @@ export function lookOf(good: Good): GoodLook {
       name: "Cajuína",
       about: `Recupera ${CAJUINA.heals} de vida no meio da luta, uma vez a cada ${CAJUINA.waitSeconds} segundos. Cabem ${CAJUINA.most} na bolsa.`,
       art: cajuina,
-      color: "#2f7a4d",
+      color: "var(--uncommon)",
     };
   }
 

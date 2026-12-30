@@ -20,6 +20,7 @@
 }
 
 #upgrades h2 {
+  font-style: italic;
   margin: 0 0 calc(12 * var(--u)) calc(-4 * var(--u));
   font-size: calc(132 * var(--u));
   line-height: 0.86;
@@ -41,7 +42,8 @@
 }
 
 #upgrade-moves {
-  background: var(--ink);
+  display: grid;
+  gap: calc(8 * var(--u));
 }
 
 #upgrade-moves label {
@@ -50,35 +52,38 @@
   grid-template-columns: auto minmax(0, 1.05fr) minmax(0, 1.3fr) max(76px, calc(130 * var(--u)));
   gap: max(12px, calc(24 * var(--u)));
   align-items: center;
-  height: max(48px, calc(100 * var(--u)));
-  padding: 0 max(12px, calc(28 * var(--u)));
+  height: max(48px, calc(96 * var(--u)));
+  box-sizing: border-box;
+  padding: 0 max(12px, calc(28 * var(--u))) 0 max(8px, calc(12 * var(--u)));
+  background: linear-gradient(90deg, rgb(47 86 238 / 55%), transparent 60%) var(--glass);
 }
 
 #upgrade-moves img {
+  box-sizing: border-box;
   width: max(38px, calc(72 * var(--u)));
   height: auto;
 }
 
 #upgrade-moves .name {
-  font: 700 max(1.25rem, calc(34 * var(--u))) / 1 var(--display);
+  font: 900 max(1.25rem, calc(34 * var(--u))) / 1 var(--display);
   text-transform: uppercase;
 }
 
-.flags {
+.blocks {
   display: flex;
   gap: max(3px, calc(6 * var(--u)));
 }
 
-/* The V cut of the paper flags of a party. */
-.flags i {
+/* One leaning block for each level. */
+.blocks i {
   flex: 1;
-  height: max(12px, calc(22 * var(--u)));
-  background: var(--ink-3);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 66%, 0 100%);
+  height: max(12px, calc(24 * var(--u)));
+  background: rgb(6 10 51 / 75%);
+  transform: var(--lean);
 }
 
-.flags [data-on] {
-  background: var(--bone);
+.blocks [data-on] {
+  background: var(--sky);
 }
 
 #upgrade-moves .price {
@@ -86,7 +91,7 @@
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
-  font: 700 max(1.25rem, calc(32 * var(--u))) / 1 var(--display);
+  font: 900 max(1.25rem, calc(32 * var(--u))) / 1 var(--display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -99,19 +104,19 @@
 }
 
 #upgrade-moves label:has(:checked) {
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--snow);
+  color: var(--navy);
 }
 
-#upgrade-moves :checked ~ .flags i {
-  background: #cfc9b9;
+#upgrade-moves :checked ~ .blocks i {
+  background: #c4cdf0;
 }
 
-#upgrade-moves :checked ~ .flags [data-on] {
-  background: var(--ink);
+#upgrade-moves :checked ~ .blocks [data-on] {
+  background: #1a63e8;
 }
 
-#upgrade-moves :checked ~ .flags [data-next] {
+#upgrade-moves :checked ~ .blocks [data-next] {
   background: var(--sun-dark);
 }
 
@@ -126,7 +131,7 @@
 
 @media (hover: hover) {
   #upgrade-moves label:not(:has(:checked)):hover {
-    background: var(--ink-2);
+    background: var(--navy-4);
   }
 }
 
@@ -138,7 +143,7 @@
   align-items: center;
   box-sizing: border-box;
   padding: calc(20 * var(--u)) calc(28 * var(--u));
-  background: var(--ink);
+  background: var(--glass);
 }
 
 #upgrade-offer dl {
@@ -154,7 +159,7 @@
 
 #upgrade-offer dd {
   margin: 0;
-  font: 700 max(1.625rem, calc(56 * var(--u))) / 1.05 var(--display);
+  font: 900 max(1.5rem, calc(48 * var(--u))) / 1.05 var(--display);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -172,10 +177,10 @@
 }
 
 #improve {
-  gap: calc(28 * var(--u));
-  min-width: calc(330 * var(--u));
+  gap: max(10px, calc(18 * var(--u)));
+  min-width: calc(320 * var(--u));
   min-height: max(52px, calc(96 * var(--u)));
-  font-size: max(1.625rem, calc(48 * var(--u)));
+  font-size: max(1.5rem, calc(46 * var(--u)));
 }
 
 #improve-price {
@@ -216,6 +221,8 @@
 
 #upgrade-hero img {
   display: block;
+  box-sizing: border-box;
+  border: 4px solid var(--epic);
   width: 100%;
   height: auto;
 }
@@ -225,7 +232,7 @@
 }
 
 #upgrade-hero label:has(:focus-visible) {
-  outline: 4px solid var(--bone);
+  outline: 4px solid var(--snow);
   outline-offset: 2px;
 }
 
@@ -256,12 +263,13 @@
 
   #upgrades .bench {
     display: grid;
+    background: var(--navy);
   }
 
   #upgrade-moves label {
     grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) 72px;
     gap: 10px;
-    height: clamp(46px, 8vh - 5px, 68px);
+    height: clamp(44px, 8vh - 9px, 64px);
     padding: 0 var(--side);
   }
 
@@ -273,7 +281,7 @@
   #upgrade-offer {
     gap: 6px 14px;
     padding: 12px var(--side) max(14px, env(safe-area-inset-bottom));
-    background: var(--ink-2);
+    background: var(--navy-2);
   }
 
   #improve {

@@ -24,36 +24,31 @@
   background: var(--hero);
 }
 
-/* The name is in a plate of its own, which stands on the bar. */
+/* The name stands on the bar, straight over the world. */
 #hero .title,
 #target .title {
   justify-self: start;
   max-width: 100%;
   box-sizing: border-box;
   padding: 5px 14px 0 10px;
-  background: var(--ink);
-  font: 800 1.625rem/1.1 var(--display);
+  background: none;
+  font: italic 900 1.75rem/1.1 var(--display);
   text-transform: uppercase;
-  -webkit-text-stroke: 0;
 }
 
 #health {
   height: 32px;
 }
 
-/* Dark over the green, and with a light line around it over what is missing. */
+/* A dark line around it keeps it readable over the green and over what is missing. */
 #health .number {
   position: absolute;
   inset: 0 auto 0 8px;
-  color: var(--ink);
-  font: 800 1.375rem/26px var(--display);
+  color: var(--snow);
+  font: italic 900 1.375rem/26px var(--display);
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
-  -webkit-text-stroke: 3px var(--leaf-light);
-}
-
-#health[data-weak="true"] .number {
-  -webkit-text-stroke-color: #ffc2bb;
+  -webkit-text-stroke: 4px var(--navy);
 }
 
 #health[data-weak="true"] {
@@ -61,10 +56,10 @@
 }
 
 #power {
-  --fill: var(--sun);
+  --fill: var(--sky);
 
   height: 14px;
-  margin-top: -4px; /* one line of ink between the two, and not two */
+  margin-top: -4px; /* one dark line between the two, and not two */
 }
 
 #hud:has(#health[data-weak="true"]) #hero .ring {

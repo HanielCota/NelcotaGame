@@ -69,7 +69,7 @@
 #contacts-list {
   margin: 0;
   padding: 0;
-  background: var(--ink-2);
+  background: var(--navy-2);
   list-style: none;
 }
 
@@ -276,6 +276,8 @@
 
   #contacts footer {
     grid-area: copy;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
     padding-right: 0;
   }
 

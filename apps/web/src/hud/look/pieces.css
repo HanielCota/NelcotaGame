@@ -4,9 +4,9 @@
   position: relative;
   display: grid;
   box-sizing: border-box;
-  padding: 4px;
+  padding: 3px;
   border: 0;
-  background: var(--ink);
+  background: var(--snow);
 }
 
 .ring :is(img, canvas) {
@@ -16,7 +16,7 @@
   object-fit: cover;
 }
 
-/* A case of ink, and what is left in one flat color. */
+/* A dark case, and what is left in one bright color, lighter on top. */
 .meter {
   --share: 1;
   --fill: var(--leaf);
@@ -24,8 +24,8 @@
   position: relative;
   height: 24px;
   box-sizing: border-box;
-  border: 4px solid var(--ink);
-  background: #000;
+  border: 4px solid var(--navy);
+  background: #060a33;
 }
 
 .meter .track {
@@ -38,14 +38,14 @@
 .meter .lost {
   position: absolute;
   inset: 0;
-  background: var(--fill);
+  background: linear-gradient(rgb(255 255 255 / 38%) 45%, transparent 45.2%) var(--fill);
   transform: scaleX(var(--share));
   transform-origin: left;
 }
 
 /* What a blow took stays for a moment, and then it goes. */
 .meter .lost {
-  background: var(--bone);
+  background: var(--snow);
   transition: transform 320ms ease-in 260ms;
 }
 
@@ -55,8 +55,8 @@
   display: block;
   box-sizing: border-box;
   overflow: hidden;
-  border: 3px solid var(--ink);
-  background: #000;
+  border: 3px solid var(--navy);
+  background: #060a33;
 }
 
 .bar :is(.left, .lost) {
@@ -80,4 +80,31 @@
   .meter .lost {
     transition: none;
   }
+}
+
+/* How strong each move is, told by the same colors in every screen. */
+[data-move-icon],
+#upgrade-moves img {
+  border: 3px solid var(--rarity);
+}
+
+:is([data-move-icon="swing"], [value="swing"] ~ img) {
+  --rarity: var(--uncommon);
+}
+
+:is([data-move-icon="whirlwind"], [value="whirlwind"] ~ img) {
+  --rarity: var(--epic);
+}
+
+:is(
+  [data-move-icon="dash"],
+  [data-move-icon="parry"],
+  [value="dash"] ~ img,
+  [value="parry"] ~ img
+) {
+  --rarity: var(--rare);
+}
+
+:is([data-move-icon="skySword"], [value="skySword"] ~ img) {
+  --rarity: var(--legendary);
 }
