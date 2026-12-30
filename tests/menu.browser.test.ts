@@ -195,8 +195,8 @@ test(
     // What stands over somebody of the world still counts true pixels.
     expect(await view.evaluate(`${widthOf("foe-bars")} === innerWidth`)).toBe(true);
 
-    await view.evaluate(`void (window.isOldPage = true, location.reload())`);
-    await waitUntil(view, `window.isOldPage !== true && ${IS_READY}`);
+    await view.reload();
+    await waitUntil(view, IS_READY);
     await view.evaluate(click("play-alone"));
     await waitUntil(view, `document.getElementById("here").textContent !== ""`);
 
@@ -214,14 +214,14 @@ test(
     );
     const isChecked = (id: string): string => `document.getElementById("${id}").checked`;
 
-    await view.evaluate(`void (
-      window.isOldPage = true,
-      ${click("setting-numbers")},
-      ${click("setting-shake")},
-      ${click("setting-cursor")},
-      location.reload()
-    )`);
-    await waitUntil(view, `window.isOldPage !== true && ${IS_READY}`);
+    // The reload goes right behind the clicks, without waiting for their answer.
+    await Promise.all([
+      view.evaluate(
+        `void (${click("setting-numbers")}, ${click("setting-shake")}, ${click("setting-cursor")})`,
+      ),
+      view.reload(),
+    ]);
+    await waitUntil(view, IS_READY);
 
     expect(await view.evaluate(isChecked("setting-numbers"))).toBe(false);
     expect(await view.evaluate(isChecked("setting-shake"))).toBe(false);
