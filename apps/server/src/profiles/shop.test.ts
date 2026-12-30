@@ -10,6 +10,7 @@ import {
   type TestServer,
   type TestVisitor,
 } from "../accounts/test-accounts";
+import { NOW } from "../rooms/test-fighter";
 import { TestPage } from "../test-page";
 import { createShop } from "./shop";
 import { bag, outfit, wallet } from "./tables";
@@ -187,7 +188,7 @@ test("what was bought goes to the match, and a whole body does not spend it", as
   await page.send(JOIN);
   expect((await page.next("state")).state.player).toMatchObject({ outfit: "pitanga", drinks: 1 });
 
-  await page.send({ kind: "play", commands: [{ ...STANDING, wants: ["drink"] }] });
+  await page.send({ kind: "play", seen: NOW, commands: [{ ...STANDING, wants: ["drink"] }] });
   await page.next("state");
 
   expect(server.database.select().from(bag).get()?.drinks).toBe(1);
@@ -220,7 +221,11 @@ test("who is hurt drinks in the match, and the drink leaves the bag of the accou
 
     ({ drinks } = player);
     // eslint-disable-next-line no-await-in-loop -- the reason above
-    await page.send({ kind: "play", commands: [{ ...STANDING, walk, wants: ["drink"] }] });
+    await page.send({
+      kind: "play",
+      seen: NOW,
+      commands: [{ ...STANDING, walk, wants: ["drink"] }],
+    });
   }
 
   expect(drinks).toBe(1);

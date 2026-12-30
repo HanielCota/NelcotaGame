@@ -14,6 +14,12 @@ Each wild tree holds two or three of them, in turns, so about as many fight from
 
 The blast of a bomb reaches 2.3 meters around it. A roll or a sprint leaves it in time. Who cuts it down before the end gets coins and no blast, and a strong blow puts out the fuse, which has to burn again. A bomb that blows up is gone, gives no coins and does not hurt the other cashews. In the third phase it is faster than a common walk, and only the sprint leaves it behind.
 
+## When a blow lands
+
+A blow lands when its mark on the ground is full, on who is inside it on their own screen. Each page draws the enemies a little in the past, so the server waits until the person sees the blow, at most 0.4 seconds, and only then looks at where they are.
+
+A roll is only a fast step. It takes somebody out of a mark, and protects from nothing on the way. After a blow, nothing else hurts for 0.35 seconds.
+
 ## The circle of a boss
 
 A boss fights inside a circle of 22 meters around its place. While the fight lasts, a purple line on the ground shows it. The boss goes after anybody inside the line, and gives up as soon as nobody is there, or when the last one enters the ranch or falls. Then it walks back and gets 15% of its health back per second. Meanwhile the line is green, a plate over the boss says "Recuperando vida", and so does its health at the top of the screen, also for who no longer sees the boss. Who enters the circle again and comes within its sight brings it back to the fight.

@@ -3,6 +3,9 @@ import type { MatchState } from "@nelcota/protocol";
 
 import type { TestPage } from "../test-page";
 
+/** What a page says when it sees the match without any delay. */
+export const NOW = Number.MAX_SAFE_INTEGER;
+
 /** For the tests: walks to the closest enemy and strikes it, as somebody without any plan. */
 export function fight({ player, enemies }: MatchState): Command {
   const [foe] = enemies
@@ -38,7 +41,7 @@ export async function winCoins(page: TestPage): Promise<number> {
     const command = fight(state);
 
     // eslint-disable-next-line no-await-in-loop -- the reason above
-    await page.send({ kind: "play", commands: [command, { ...command, wants: [] }] });
+    await page.send({ kind: "play", seen: NOW, commands: [command, { ...command, wants: [] }] });
   }
 
   return (await news).coins;

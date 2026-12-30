@@ -38,10 +38,11 @@ describe("a blow", () => {
     expect(hurtPlayer(late, 12).health).toBe(FULL_HEALTH - 24);
   });
 
-  test("does nothing to who is rolling", () => {
+  test("hurts who is rolling too: a roll only takes them away", () => {
     const rolling = live(placePlayer(FIELD), DODGE.seconds / 2, { ...STANDING, wants: ["dodge"] });
 
-    expect(hurtPlayer(rolling, 50).health).toBe(FULL_HEALTH);
+    expect(rolling.action.kind).toBe("dodge");
+    expect(hurtPlayer(rolling, 50).health).toBe(FULL_HEALTH - 50);
   });
 
   test("leaves somebody standing with 1 of health, and makes them fall with 0", () => {

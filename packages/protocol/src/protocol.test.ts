@@ -11,8 +11,12 @@ import {
   readServerMessage,
 } from "./protocol";
 
-function play(count: number, command: unknown = STANDING): string {
-  return JSON.stringify({ kind: "play", commands: Array.from({ length: count }, () => command) });
+function play(count: number, command: unknown = STANDING, seen: unknown = 1): string {
+  return JSON.stringify({
+    kind: "play",
+    seen,
+    commands: Array.from({ length: count }, () => command),
+  });
 }
 
 test.each([
@@ -108,6 +112,10 @@ describe("what a page sends", () => {
     ["more than the page may say", { ...STANDING, health: 100 }],
   ])("is refused with %s", (_, command) => {
     expect(readPageMessage(play(1, command))).toBeNull();
+  });
+
+  test.each([null, -1, 1.5, "3"])("is refused when it saw the step %p", (seen) => {
+    expect(readPageMessage(play(1, STANDING, seen))).toBeNull();
   });
 
   test("is refused when it is longer than the limit, even if the rest is right", () => {

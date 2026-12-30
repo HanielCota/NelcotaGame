@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { STANDING } from "@nelcota/game";
 import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcota/protocol";
 
+import { NOW } from "./rooms/test-fighter";
 import { type GameServer, startServer } from "./server";
 import { TestPage } from "./test-page";
 import {
@@ -161,7 +162,7 @@ describe("the connection is closed for", () => {
     ["has an unknown kind", { kind: "win" }],
     ["starts before joining", { kind: "start" }],
     ["is ready in a way that does not exist", { kind: "ready", isReady: "yes" }],
-    ["plays before joining", { kind: "play", commands: [STANDING] }],
+    ["plays before joining", { kind: "play", seen: NOW, commands: [STANDING] }],
     ["says their own name", { ...NEW_ROOM, nickname: "Bia" }],
     ["says where the player is", { ...NEW_ROOM, x: 10, z: 10 }],
     ["asks for a place that does not exist", { ...NEW_ROOM, place: "constructor" }],
@@ -181,6 +182,7 @@ describe("the connection is closed for", () => {
     await twice.send(NEW_ROOM);
     await greedy.send({
       kind: "play",
+      seen: NOW,
       commands: Array.from({ length: MAX_COMMANDS + 1 }, () => STANDING),
     });
 
@@ -192,7 +194,9 @@ describe("the connection is closed for", () => {
 
     await openRoom(page);
     await Promise.all(
-      Array.from({ length: 400 }, () => page.send({ kind: "play", commands: [STANDING] })),
+      Array.from({ length: 400 }, () =>
+        page.send({ kind: "play", seen: NOW, commands: [STANDING] }),
+      ),
     );
 
     expect(await page.closed).toBe(1013);

@@ -227,7 +227,7 @@ export class Room {
         break;
       case "play":
         if (this.match !== null) {
-          seat.inbox.add(message.commands);
+          seat.inbox.add(message.commands, message.seen);
         }
 
         break;
@@ -289,7 +289,9 @@ export class Room {
 
   private advanceMatch(match: Match): void {
     for (const { id, inbox } of this.seats.values()) {
-      match.command(id, inbox.take());
+      const command = inbox.take();
+
+      match.command(id, command, this.step - (inbox.seen ?? this.step));
     }
 
     const events = match.step();

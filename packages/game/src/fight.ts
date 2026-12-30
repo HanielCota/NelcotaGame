@@ -1,7 +1,8 @@
 import type { Action, MoveKind } from "./combat/action";
 import { type Called, CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
-import { deflect } from "./combat/parry";
+import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
+import { deflect } from "./combat/received/parry";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
@@ -26,6 +27,7 @@ import {
   type Dummy,
   DUMMY_STRIKE,
   isHitByDummy,
+  isStriking,
   placeDummies,
   stepDummy,
 } from "./training/dummies";
@@ -43,10 +45,12 @@ export interface Surroundings extends Called {
 /** What somebody wants, and for how many steps each press still counts. */
 interface Wish {
   readonly held: Held;
+  /** How many steps in the past they see the match. */
+  readonly delay: number;
   readonly presses: Presses;
 }
 
-const NO_WISH: Wish = { held: STANDING, presses: new Map() };
+const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };
 
 /** The move that began in the last step, or null. */
 function startedMove(action: Action): MoveKind | null {
@@ -69,6 +73,7 @@ function powerFrom(strike: Strike): number {
 export class Fight {
   readonly players = new Map<string, Player>();
   private readonly wishes = new Map<string, Wish>();
+  private readonly blows = new LateBlows();
   private horde: Horde;
   progress: PhaseProgress;
   called: CalledSkills;
@@ -120,12 +125,13 @@ export class Fight {
     };
   }
 
-  /** The command must be clean. */
-  wish(id: string, { wants, ...held }: Command): void {
+  /** The command must be clean. The delay says how many steps in the past they see the match. */
+  wish(id: string, { wants, ...held }: Command, delay = 0): void {
     const { presses } = this.wishes.get(id) ?? NO_WISH;
 
     this.wishes.set(id, {
       held,
+      delay: cleanDelay(delay),
       presses: rememberWants(presses, wants),
     });
 
@@ -161,12 +167,14 @@ export class Fight {
   place(id: string, player: Player): void {
     this.players.set(id, player);
     this.wishes.delete(id);
+    this.blows.forget(id);
   }
 
   remove(id: string): void {
     this.players.delete(id);
     this.tallies.forget(id);
     this.wishes.delete(id);
+    this.blows.forget(id);
   }
 
   step(): MatchEvent[] {
@@ -179,6 +187,7 @@ export class Fight {
     this.called.step(this.field);
     this.moveDummies();
     this.moveEnemies();
+    this.landBlows();
     this.moveHearts();
     this.movePhase();
 
@@ -195,7 +204,8 @@ export class Fight {
   }
 
   private movePlayer(id: string, before: Player): void {
-    const { held, presses } = this.wishes.get(id) ?? NO_WISH;
+    const wish = this.wishes.get(id) ?? NO_WISH;
+    const { held, presses } = wish;
 
     if (presses.has("rise") && canRise(before)) {
       this.rise(id, before);
@@ -213,7 +223,7 @@ export class Fight {
     const started = startedMove(action);
 
     this.players.set(id, player);
-    this.wishes.set(id, { held, presses: left });
+    this.wishes.set(id, { ...wish, presses: left });
 
     if (started !== null) {
       this.events.push({ kind: "started", who: id, move: started, x, z });
@@ -396,12 +406,12 @@ export class Fight {
 
     this.dummies = this.dummies.map((dummy) => stepDummy(dummy, bodies));
 
-    for (const dummy of this.dummies) {
-      for (const [id, player] of this.players) {
-        if (isHitByDummy(dummy, player)) {
-          this.takeBlow(id, dummy, DUMMY_STRIKE.damage);
-        }
-      }
+    for (const dummy of this.dummies.filter(isStriking)) {
+      this.strikeAll({
+        foe: dummy,
+        damage: DUMMY_STRIKE.damage,
+        reaches: (body) => isHitByDummy(dummy, body),
+      });
     }
   }
 
@@ -423,9 +433,29 @@ export class Fight {
   private takeBlast(blast: Extract<EnemyDeed, { kind: "blast" }>): void {
     const enemy = this.horde.find(blast.foe);
 
-    for (const [id, player] of this.players) {
-      if (enemy !== undefined && metersBetween(blast, player) <= blast.radius) {
-        this.takeBlow(id, enemy, blast.damage);
+    if (enemy !== undefined) {
+      this.strikeAll({
+        foe: enemy,
+        damage: blast.damage,
+        reaches: (body) => metersBetween(blast, body) <= blast.radius,
+      });
+    }
+  }
+
+  private strikeAll(blow: LandedBlow): void {
+    for (const id of this.players.keys()) {
+      this.blows.add(id, blow);
+    }
+  }
+
+  private landBlows(): void {
+    for (const { who, foe, damage, reaches } of this.blows.take(
+      (id) => this.wishes.get(id)?.delay ?? 0,
+    )) {
+      const player = this.players.get(who);
+
+      if (player !== undefined && reaches(player)) {
+        this.takeBlow(who, foe, damage);
       }
     }
   }

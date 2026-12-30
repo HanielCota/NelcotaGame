@@ -4,6 +4,7 @@ import { createMatch, type Match, type Tally } from "@nelcota/game";
 import { readServerMessage, type ServerMessage, STEPS_PER_STATE } from "@nelcota/protocol";
 
 import { type Link, Room, type Seat } from "./room";
+import { NOW } from "./test-fighter";
 
 /** Everything that one page heard, after the same trip that a message makes over the network. */
 class FakePage implements Link {
@@ -66,6 +67,7 @@ function win(isAlone = false): { room: Room; ana: FakePage; seat: Seat; match: W
   match.isWon = true;
   room.receive(seat, {
     kind: "play",
+    seen: NOW,
     commands: [
       { walk: { x: 0, z: 0 }, isSprinting: false, target: null, lockedOn: null, wants: [] },
     ],
