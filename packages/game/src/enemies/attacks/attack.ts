@@ -1,10 +1,18 @@
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
-import { lane, type Shape } from "./shape";
+import { type Lane, lane, type Shape } from "./shape";
 
 /** From where to where an attack goes. */
 export interface Aim {
   readonly from: GroundPoint;
   readonly target: GroundPoint;
+}
+
+/** A body, or a crack, that goes along a straight way and hurts who is on it when it passes. */
+export interface Run {
+  /** All of it, and not only the piece of one blow. */
+  readonly way: Lane;
+  readonly startsAt: number;
+  readonly seconds: number;
 }
 
 /** One blow of an attack. The times are in seconds since the attack left. */
@@ -19,6 +27,8 @@ export interface Zone {
   readonly isThrown: boolean;
   /** What was thrown stays on the ground, and blows up under who comes close. */
   readonly isMine: boolean;
+  /** The run that this blow is a piece of. Its pieces share the same one, so they are seen as one. */
+  readonly run: Run | null;
 }
 
 /** What the body does while its attack happens. */
@@ -53,7 +63,7 @@ export interface AttackTraits {
 
 export const STILL: Motion = { kind: "still" };
 
-const BLOW = { warns: Infinity, share: 1, isThrown: false, isMine: false } as const;
+const BLOW = { warns: Infinity, share: 1, isThrown: false, isMine: false, run: null } as const;
 
 /** A blow that lands at this moment. */
 export function land(landsAt: number, shape: Shape, more: Partial<Zone> = {}): Zone {
@@ -94,6 +104,7 @@ export function runOver(
   const heading = headingTo(from, target);
   const meters = Math.max(metersBetween(from, target), PIECE_METERS);
   const pieces = Math.ceil(meters / PIECE_METERS);
+  const run: Run = { way: lane(from, heading, { meters, halfWidth }), startsAt, seconds };
 
   return Array.from({ length: pieces }, (_, index) =>
     land(
@@ -102,7 +113,7 @@ export function runOver(
         meters: meters / pieces,
         halfWidth,
       }),
-      { share },
+      { share, run },
     ),
   );
 }

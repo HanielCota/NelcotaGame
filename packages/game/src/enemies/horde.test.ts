@@ -323,3 +323,18 @@ test("the trees hold almost as many who fight from far as who comes close, and a
   expect(count("bombCashew")).toBeGreaterThanOrEqual(4);
   expect(count("bombCashew")).toBeLessThan(count("cashew"));
 });
+
+test("who is defeated in the middle of a leap falls to the ground", () => {
+  const horde = new Horde([
+    standing("kingCashew", { height: 3.6, health: 0, action: { kind: "dying", steps: 0 } }),
+  ]);
+  const heights = Array.from({ length: stepsIn(0.8) }, () => {
+    horde.step([]);
+
+    return firstOf(horde).height;
+  });
+
+  expect(heights).toEqual(heights.toSorted((one, other) => other - one));
+  expect(heights[0]).toBeGreaterThan(3.5);
+  expect(heights.at(-1)).toBe(0);
+});

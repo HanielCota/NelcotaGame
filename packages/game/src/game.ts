@@ -55,11 +55,19 @@ export {
   middleOf,
   type Shape,
 } from "./enemies/attacks/shape";
-export type { Motion, Zone } from "./enemies/attacks/attack";
+export type { Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
-export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";
+export {
+  approach,
+  clamp,
+  lerp,
+  smoothstep,
+  turnBetween,
+  turnTowards,
+  wrapTurn,
+} from "./geometry/blend";
 export {
   disc,
   distanceToArea,
