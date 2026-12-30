@@ -128,7 +128,10 @@ test(
   "the button of who could not load the meadow opens it again, also on a small phone",
   async () => {
     await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
-    const isOffered = `!document.getElementById("loading-retry").hidden`;
+    const isOffered = `document.getElementById("loading-retry")?.hidden === false`;
+    // The button opens the page again, and for a moment the new one has no elements.
+    const isOpen = `document.getElementById("loading-retry")?.hidden === true
+      && document.getElementById("loading")?.hidden === true`;
 
     await view.navigate("about:blank");
     await view.resize(320, 480);
@@ -148,7 +151,7 @@ test(
 
     await view.cdp("Network.setBlockedURLs", { urls: [] });
     await view.evaluate(`document.getElementById("loading-retry").click()`);
-    await waitUntil(view, `!(${isOffered}) && !(${IS_LOADING})`);
+    await waitUntil(view, isOpen);
 
     expect(await view.evaluate(`document.getElementById("lobby").hidden`)).toBe(false);
   },
