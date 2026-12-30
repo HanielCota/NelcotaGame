@@ -176,6 +176,49 @@ test.each([
 );
 
 test(
+  "with a mouse, the health and the skills stay in opposite corners and leave the middle free",
+  async () => {
+    await using view = await openGame(1280, 720);
+
+    for (const [width, height] of [
+      [761, 600],
+      [1024, 700],
+      [1920, 1080],
+    ] as const) {
+      // One size after the other, in the same window.
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the reason above
+      const place = await view.evaluate(`(() => {
+        const boxOf = (id) => document.getElementById(id).getBoundingClientRect();
+        const hero = boxOf("hero");
+        const moves = boxOf("moves");
+        const middleOf = ({ top, bottom }) => (top + bottom) / 2;
+
+        return {
+          size: [innerWidth, innerHeight],
+          isHeroAtLeft: hero.left >= 0 && hero.left <= 20,
+          isHeroWide: hero.width >= 280,
+          areSkillsAtRight: moves.right <= innerWidth && moves.right >= innerWidth - 20,
+          isApart: hero.right + 20 <= moves.left,
+          isLevel: Math.abs(middleOf(hero) - middleOf(boxOf("dash"))) <= 1,
+        };
+      })()`);
+
+      expect(place).toEqual({
+        size: [width, height],
+        isHeroAtLeft: true,
+        isHeroWide: true,
+        areSkillsAtRight: true,
+        isApart: true,
+        isLevel: true,
+      });
+    }
+  },
+  TEST_MS,
+);
+
+test(
   "the plate of the map tells the place, and its list travels and closes",
   async () => {
     await using view = await openGame(WIDTH, HEIGHT);

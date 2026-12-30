@@ -1,18 +1,17 @@
 /* Who plays: the picture, the health and the strength of the sword of the sky. */
 
-/* Right over the skills and as wide as them, so one look reads everything. */
+/* In the left corner, across from the skills, so the middle of the world stays free. */
 #hero {
   --picture: 60px;
 
   position: absolute;
-  bottom: calc(var(--from-bottom) + 100px);
-  left: 50%;
+  bottom: calc(var(--from-bottom) + 12px); /* level with the lower row of the skills */
+  left: var(--from-left);
   display: grid;
   grid-template-columns: var(--picture) minmax(0, 1fr);
   column-gap: 10px;
   align-content: center;
-  width: 460px;
-  translate: -50%;
+  width: min(460px, 100% - var(--from-left) - var(--from-right) - 380px); /* beside the skills */
 }
 
 #hero .ring {
@@ -85,7 +84,6 @@
     width: auto;
     max-width: 360px;
     margin-inline: auto;
-    translate: none;
   }
 }
 
@@ -98,7 +96,6 @@
     column-gap: 6px;
     width: min(100% - var(--beside-map) - var(--from-left), 280px);
     margin: 0;
-    translate: none;
   }
 
   #hero .title {
