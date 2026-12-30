@@ -8,7 +8,7 @@ const TIPS = [
   "Com a Espadachim, use o Furacão de novo para ele parar de girar.",
   "O Salto do Caçador foge do inimigo e atira nele ao mesmo tempo.",
   "Com o Caçador, use os Tiros Rápidos antes de atirar em um chefe.",
-  "Com o Caçador, pare para atirar: a flecha vai reta e tira mais vida.",
+  "Com o Caçador ou a Arqueira, pare para atirar: a flecha vai reta e tira mais vida.",
   "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
   "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
   "A Flecha Polar dói mais em quem está congelado.",

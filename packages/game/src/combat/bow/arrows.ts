@@ -7,15 +7,7 @@ import { STEP_SECONDS, stepsIn } from "../../time";
 import { type Action, isNow } from "../action";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
-import {
-  canShootWalking,
-  LEAP_SHOT,
-  SHOTS,
-  shotTimingOf,
-  STEADY_SHOT,
-  SUN_SHOT,
-  WALKING_SHOT,
-} from "./bow-skills";
+import { LEAP_SHOT, SHOTS, shotTimingOf, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
 import { ICE_SHOTS, ICE_VOLLEY, SHATTER } from "./ice-skills";
 
 export type ArrowKind =
@@ -159,10 +151,10 @@ export function shootArrow(
 /** What the legs do to a common shot. The skills are always the same. Damage is a whole number. */
 export function steadyArrow(
   arrow: FlyingArrow,
-  { action, hero, speed }: Player,
+  { action, speed }: Player,
   chance: () => number,
 ): FlyingArrow {
-  if (action.kind !== "shot" || !canShootWalking(hero)) {
+  if (action.kind !== "shot") {
     return arrow;
   }
 

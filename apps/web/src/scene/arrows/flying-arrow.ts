@@ -13,7 +13,7 @@ const FLIGHT_HEIGHT = 1.55;
 const ROUND_HEAD = 5;
 
 /** The light of a shot of who stood still is this many times wider, so people see that it is stronger. */
-const STEADY_WIDTH = 1.8;
+export const STEADY_WIDTH = 1.8;
 
 interface ArrowLook {
   /** How many times bigger than the one in the hand. The camera is far. */
