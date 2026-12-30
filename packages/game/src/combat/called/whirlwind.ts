@@ -1,9 +1,9 @@
-import { approach, lerp } from "../geometry/blend";
-import { type GroundPoint, pointAhead } from "../geometry/shapes";
-import type { Player } from "../players/player";
-import { STEP_SECONDS, stepsIn } from "../time";
-import { type Foe, gapTo } from "./foe";
-import type { Strike } from "./strikes";
+import { approach, lerp } from "../../geometry/blend";
+import { type GroundPoint, pointAhead } from "../../geometry/shapes";
+import type { Player } from "../../players/player";
+import { STEP_SECONDS, stepsIn } from "../../time";
+import { type Foe, gapTo } from "../foe";
+import type { Strike } from "../strikes";
 
 export const WIND = {
   seconds: 2.8,

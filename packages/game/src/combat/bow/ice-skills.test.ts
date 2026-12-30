@@ -145,7 +145,7 @@ describe("the volley", () => {
     expect(hits).toHaveLength(ICE_VOLLEY.arrows);
     expect(hits.every(({ damage }) => damage === ARROWS.volleyArrow.damage)).toBe(true);
     expect(archerOf(fight).waits.dash).toBeGreaterThan(0);
-    expect(fight.arrows).toEqual([]);
+    expect(fight.called.arrows).toEqual([]);
   });
 
   test("follows the pointer while the arrows leave", () => {

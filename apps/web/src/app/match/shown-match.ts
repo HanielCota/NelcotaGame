@@ -1,10 +1,8 @@
 import {
-  type Arrow,
-  type ArrowRain,
+  type Called,
   type Command,
   type Dummy,
   type Enemy,
-  type FallingSword,
   type GroundPoint,
   type Heart,
   lerp,
@@ -15,7 +13,6 @@ import {
   STEP_SECONDS,
   type Surroundings,
   turnTowards,
-  type Whirlwind,
 } from "@nelcota/game";
 
 /** The name of the person of this page in what is drawn, whatever the server calls them. */
@@ -43,17 +40,18 @@ export interface MatchFriend extends Look {
 
 export type ShownFriend = MatchFriend & { actionSeconds: number };
 
+/** The skills on their way, with the seconds since each one was called. */
+type ShownCalled = {
+  [Kind in keyof Called]: readonly (Called[Kind][number] & { seconds: number })[];
+};
+
 /** The whole match between two steps, and what happened since the last picture. */
-export interface ShownMatch {
+export interface ShownMatch extends ShownCalled {
   player: ShownPlayer;
   friends: ShownFriend[];
   dummies: (Dummy & { strikeSeconds: number })[];
   /** `actionSeconds` counts from the start of the action of each one. */
   enemies: (Enemy & { actionSeconds: number })[];
-  whirlwinds: (Whirlwind & { seconds: number })[];
-  fallingSwords: (FallingSword & { seconds: number })[];
-  arrows: (Arrow & { seconds: number })[];
-  arrowRains: (ArrowRain & { seconds: number })[];
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];

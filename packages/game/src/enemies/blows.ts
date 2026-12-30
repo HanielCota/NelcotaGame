@@ -1,7 +1,7 @@
+import type { Whirlwind } from "../combat/called/whirlwind";
+import { WIND } from "../combat/called/whirlwind";
 import { gapTo } from "../combat/foe";
 import { STRIKE_EFFECTS, type StrikeKind } from "../combat/strikes";
-import type { Whirlwind } from "../combat/whirlwind";
-import { WIND } from "../combat/whirlwind";
 import { approach, lerp } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";

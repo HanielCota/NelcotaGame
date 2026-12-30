@@ -24,16 +24,16 @@ describe("the end of a phase", () => {
   test("takes everybody to the next one, at the ranch, whole again and with their power", () => {
     const fight = new Fight();
 
-    fight.defeatedBosses = BOSSES;
+    fight.progress.defeatedBosses = BOSSES;
     fight.place("ana", { ...placePlayer(PLACES.stoneCircle), health: 10, power: 7 });
     fight.place("bia", { ...placePlayer(PLACES.lagoon), health: 0, action: FALLEN });
 
     run(fight, rest - 1.5);
-    expect(fight.phase).toBe(1);
+    expect(fight.progress.phase).toBe(1);
 
     run(fight, 1.6);
-    expect(fight.phase).toBe(2);
-    expect(fight.defeatedBosses).toEqual([]);
+    expect(fight.progress.phase).toBe(2);
+    expect(fight.progress.defeatedBosses).toEqual([]);
     expect(fight.players.get("ana")?.power).toBe(7);
 
     for (const player of fight.players.values()) {
@@ -58,10 +58,10 @@ describe("the end of a phase", () => {
   test("the last one has nowhere to go: the match stays won", () => {
     const fight = new Fight(3, new Horde([]));
 
-    fight.defeatedBosses = BOSSES;
+    fight.progress.defeatedBosses = BOSSES;
     run(fight, rest + 1);
 
-    expect(fight.phase).toBe(3);
-    expect(fight.defeatedBosses).toEqual(BOSSES);
+    expect(fight.progress.phase).toBe(3);
+    expect(fight.progress.defeatedBosses).toEqual(BOSSES);
   });
 });

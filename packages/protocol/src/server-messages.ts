@@ -2,6 +2,7 @@ import type {
   Arrow,
   ArrowRain,
   BossKind,
+  Called,
   Dummy,
   Enemy,
   FallingSword,
@@ -72,7 +73,7 @@ export type SeenEnemy = Pick<
 export type SeenDummy = Pick<Dummy, "id" | "strikeSteps">;
 
 /** What one person sees of the match after a step. */
-export interface MatchState {
+export interface MatchState extends Called {
   readonly step: number;
   /** How many commands of this person are over, since the last welcome. */
   readonly done: number;
@@ -84,10 +85,6 @@ export interface MatchState {
   readonly dummies: readonly SeenDummy[];
   /** Only who is near. Everybody else is at home, as in the start of the phase. */
   readonly enemies: readonly SeenEnemy[];
-  readonly whirlwinds: readonly Whirlwind[];
-  readonly fallingSwords: readonly FallingSword[];
-  readonly arrows: readonly Arrow[];
-  readonly arrowRains: readonly ArrowRain[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */

@@ -1,34 +1,17 @@
-import { type Action, isNow, type MoveKind } from "./combat/action";
-import { type ArrowRain, landArrowRain, stepArrowRain } from "./combat/bow/arrow-rain";
-import {
-  type Arrow,
-  type FlyingArrow,
-  releasedArrow,
-  shootArrow,
-  steadyArrow,
-  stepArrow,
-} from "./combat/bow/arrows";
-import { RAIN_SHOT } from "./combat/bow/bow-skills";
-import { type FallingSword, landFallingSword, stepFallingSword } from "./combat/falling-sword";
+import type { Action, MoveKind } from "./combat/action";
+import { type Called, CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { deflect } from "./combat/parry";
-import { SKY_SWORD, WHIRLWIND } from "./combat/skills";
+import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
-import {
-  callWhirlwind,
-  calmWhirlwind,
-  landWhirlwind,
-  stepWhirlwind,
-  type Whirlwind,
-} from "./combat/whirlwind";
-import { findBoss, MINI_BOSSES } from "./enemies/bosses";
-import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
+import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
 import { createChance } from "./geometry/chance";
 import { distanceToArea, type GroundPoint, metersBetween } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
-import { nextPhase, type Phase, PHASE_REST_SECONDS } from "./phase";
+import type { Phase } from "./phase";
+import { PhaseProgress } from "./phase-progress";
 import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
@@ -36,7 +19,6 @@ import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/hearts";
 import type { HeroKind } from "./players/hero";
 import { hasFullPower, placePlayer, type Player } from "./players/player";
-import { stepsIn } from "./time";
 import {
   type Dummy,
   DUMMY_STRIKE,
@@ -46,13 +28,9 @@ import {
 } from "./training/dummies";
 
 /** What everybody sees in a match, besides the players. */
-export interface Surroundings {
+export interface Surroundings extends Called {
   readonly dummies: readonly Dummy[];
   readonly enemies: readonly Enemy[];
-  readonly whirlwinds: readonly Whirlwind[];
-  readonly fallingSwords: readonly FallingSword[];
-  readonly arrows: readonly Arrow[];
-  readonly arrowRains: readonly ArrowRain[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** The goal of the phase: each boss counts once for everybody, even after it comes back. */
@@ -84,33 +62,56 @@ function powerFrom(strike: Strike): number {
   return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
 }
 
-/** The players, what they called and what happens to them. */
-export class Fight implements Surroundings {
+/** The players and what happens to them. It keeps the order of a step, and each part does its own work. */
+export class Fight {
   readonly players = new Map<string, Player>();
   private readonly wishes = new Map<string, Wish>();
   private horde: Horde;
-  phase: Phase;
+  progress: PhaseProgress;
+  called: CalledSkills;
   dummies: Dummy[] = placeDummies();
-  whirlwinds: Whirlwind[] = [];
-  fallingSwords: FallingSword[] = [];
-  arrows: FlyingArrow[] = [];
-  arrowRains: ArrowRain[] = [];
   hearts: Heart[] = [];
-  defeatedBosses: readonly BossKind[] = [];
   private events: MatchEvent[] = [];
-  private called = 0;
+  private named = 0;
   private readonly chance: () => number;
-  /** Steps since the king of this phase was defeated. */
-  private restedSteps = 0;
+  private readonly field: Field = {
+    readFoes: () => this.readFoes(),
+    readHeavy: () => [...this.dummies, ...this.horde.readHeavy()],
+    blow: (before, after) => {
+      this.horde.blow(before, after);
+    },
+    land: (owner, strike) => {
+      this.land(owner, strike);
+    },
+  };
 
   constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
-    this.phase = phase;
+    this.progress = new PhaseProgress(phase);
     this.horde = horde;
     this.chance = createChance(seed);
+    this.called = this.callNothing();
   }
 
   get enemies(): readonly Enemy[] {
     return this.horde.enemies;
+  }
+
+  readSurroundings(): Surroundings {
+    const { dummies, enemies, hearts } = this;
+    const { whirlwinds, fallingSwords, arrows, arrowRains } = this.called;
+    const { phase, defeatedBosses } = this.progress;
+
+    return {
+      dummies,
+      enemies,
+      whirlwinds,
+      fallingSwords,
+      arrows,
+      arrowRains,
+      hearts,
+      phase,
+      defeatedBosses,
+    };
   }
 
   /** The command must be clean. */
@@ -123,15 +124,8 @@ export class Fight implements Surroundings {
     });
 
     if (wants.includes("whirlwind")) {
-      this.calmWinds(id);
+      this.called.calm(id);
     }
-  }
-
-  /** Only a wind that already blows ends: a double press must not waste the one being called. */
-  private calmWinds(owner: string): void {
-    this.whirlwinds = this.whirlwinds.map((wind) =>
-      wind.owner === owner ? calmWhirlwind(wind) : wind,
-    );
   }
 
   readBody(id: string): Body | undefined {
@@ -169,7 +163,7 @@ export class Fight implements Surroundings {
       this.movePlayer(id, player);
     }
 
-    this.moveSkills();
+    this.called.step(this.field);
     this.moveDummies();
     this.moveEnemies();
     this.moveHearts();
@@ -199,9 +193,13 @@ export class Fight implements Surroundings {
       this.events.push({ kind: "started", who: id, move: started, x, z });
     }
 
-    this.callSkills(id, player);
+    this.called.call(id, player);
 
-    this.land(id, landStrike(player, foes, this.blowAnsweredBy(player)));
+    const strike = landStrike(player, foes, this.blowAnsweredBy(player));
+
+    if (strike !== null) {
+      this.land(id, strike);
+    }
   }
 
   /** Everybody that a blade can reach now. */
@@ -231,95 +229,18 @@ export class Fight implements Surroundings {
     this.events.push({ kind: "rose", who: id, x, z });
   }
 
-  private callSkills(id: string, player: Player): void {
-    const { action } = player;
-
-    if (action.kind === "whirlwind" && isNow(action, WHIRLWIND.releasesAt)) {
-      this.whirlwinds = [...this.whirlwinds, callWhirlwind(this.nextId(), id, player)];
-    }
-
-    if (action.kind === "skySword" && isNow(action, SKY_SWORD.callsAt)) {
-      const { x, z } = action.target;
-
-      this.fallingSwords = [
-        ...this.fallingSwords,
-        { id: this.nextId(), owner: id, x, z, steps: 0 },
-      ];
-    }
-
-    if (action.kind === "arrowRain" && isNow(action, RAIN_SHOT.releasesAt)) {
-      const { x, z } = action.target;
-
-      this.arrowRains = [...this.arrowRains, { id: this.nextId(), owner: id, x, z, steps: 0 }];
-    }
-
-    const shot = releasedArrow(player);
-
-    if (shot !== null) {
-      const straight = shootArrow(this.nextId(), id, shot, player);
-
-      this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
-    }
+  private callNothing(): CalledSkills {
+    return new CalledSkills(() => this.createId(), this.chance);
   }
 
-  private nextId(): string {
-    this.called += 1;
+  /** The name of something that appears during the match. */
+  private createId(): string {
+    this.named += 1;
 
-    return `skill-${this.called}`;
+    return `skill-${this.named}`;
   }
 
-  private moveSkills(): void {
-    const heavy = [...this.dummies, ...this.horde.readHeavy()];
-
-    this.whirlwinds = this.whirlwinds
-      .map((wind) => {
-        const next = stepWhirlwind(wind, heavy);
-
-        this.horde.blow(wind, next);
-
-        return next;
-      })
-      .filter((wind) => wind !== null);
-    this.fallingSwords = this.fallingSwords.map(stepFallingSword).filter((sword) => sword !== null);
-
-    for (const wind of this.whirlwinds) {
-      this.land(wind.owner, landWhirlwind(wind, this.readFoes()));
-    }
-
-    for (const sword of this.fallingSwords) {
-      this.land(sword.owner, landFallingSword(sword, this.readFoes()));
-    }
-
-    this.moveArrows();
-  }
-
-  private moveArrows(): void {
-    this.arrowRains = this.arrowRains.map(stepArrowRain).filter((rain) => rain !== null);
-
-    for (const rain of this.arrowRains) {
-      this.land(rain.owner, landArrowRain(rain, this.readFoes()));
-    }
-
-    const flying: FlyingArrow[] = [];
-
-    for (const before of this.arrows) {
-      const { arrow, strike } = stepArrow(before, this.readFoes());
-
-      this.land(before.owner, strike);
-
-      if (arrow !== null) {
-        flying.push(arrow);
-      }
-    }
-
-    this.arrows = flying;
-  }
-
-  private land(who: string, strike: Strike | null): void {
-    if (strike === null) {
-      return;
-    }
-
+  private land(who: string, strike: Strike): void {
     const { kind, from, to, hits } = strike;
 
     this.events.push({ kind: "landed", who, strike: kind, from, to });
@@ -335,7 +256,11 @@ export class Fight implements Surroundings {
         const { kind: enemy, height } = defeated;
 
         this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, x, z });
-        this.countBoss(enemy);
+
+        if (this.progress.count(enemy)) {
+          this.horde.callKing();
+        }
+
         this.dropHeart({ x, z });
       }
     }
@@ -345,7 +270,7 @@ export class Fight implements Surroundings {
 
   private dropHeart({ x, z }: GroundPoint): void {
     if (this.chance() < HEART.chance) {
-      this.hearts = [...this.hearts, { id: this.nextId(), x, z, steps: 0 }];
+      this.hearts = [...this.hearts, { id: this.createId(), x, z, steps: 0 }];
     }
   }
 
@@ -374,45 +299,20 @@ export class Fight implements Surroundings {
     return true;
   }
 
-  private countBoss(enemy: EnemyKind): void {
-    const boss = findBoss(enemy);
-
-    if (boss === null || this.defeatedBosses.includes(boss)) {
-      return;
-    }
-
-    this.defeatedBosses = [...this.defeatedBosses, boss];
-
-    if (MINI_BOSSES.every((mini) => this.defeatedBosses.includes(mini))) {
-      this.horde.callKing();
-    }
-  }
-
   private movePhase(): void {
-    const next = nextPhase(this.phase);
+    const next = this.progress.step();
 
-    if (next === null || !this.defeatedBosses.includes("kingCashew")) {
-      return;
-    }
-
-    this.restedSteps += 1;
-
-    if (this.restedSteps >= stepsIn(PHASE_REST_SECONDS)) {
+    if (next !== null) {
       this.startPhase(next);
     }
   }
 
   /** Everybody starts it at the ranch, whole again, even who had fallen. Only the power stays. */
   private startPhase(phase: Phase): void {
-    this.phase = phase;
-    this.restedSteps = 0;
+    this.progress = new PhaseProgress(phase);
     this.horde = new Horde(growEnemies(phase));
-    this.whirlwinds = [];
-    this.fallingSwords = [];
-    this.arrows = [];
-    this.arrowRains = [];
+    this.called = this.callNothing();
     this.hearts = [];
-    this.defeatedBosses = [];
 
     for (const [id, { hero, power }] of this.players) {
       this.place(id, { ...this.arrive(id, "ranch", hero), power });
