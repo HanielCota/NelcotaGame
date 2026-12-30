@@ -50,8 +50,10 @@ export interface ShownFight {
   events: readonly MatchEvent[];
 }
 
-/** What a skill would touch, while the person still aims it. */
+/** Who the person points at, and what a skill would touch while they still aim it. */
 interface Aiming {
+  /** The name of who is under the mouse, or null. */
+  aimed: string | null;
   reach: SkillReach | null;
   foes: readonly Standing[];
 }
@@ -210,6 +212,11 @@ class Reactions {
 
     this.watch(fight.whirlwinds, fight.fallingSwords);
     this.ice.show(fight.arrows, enemies, seconds);
+  }
+
+  aimAt(id: string | null): void {
+    this.dummies.aimAt(id);
+    this.enemies.aimAt(id);
   }
 
   private react(event: MatchEvent, foes: readonly (ShownDummy | ShownEnemy)[]): void {
@@ -405,8 +412,9 @@ function createFightView(
 
   return {
     object,
-    show(fight, { reach, foes }, seconds) {
+    show(fight, { aimed, reach, foes }, seconds) {
       reactions.show(fight, seconds);
+      reactions.aimAt(aimed);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
         fight.player,

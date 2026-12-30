@@ -5,6 +5,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
+import { createHalo } from "../drawing/paint/halo";
 import {
   createEnemyTint,
   CROWN_FITS,
@@ -71,6 +72,8 @@ export interface EnemyFigure {
   show: (enemy: ShownEnemy, time: number, seconds: number) => void;
   /** Shines and squeezes for a moment. */
   hit: () => void;
+  /** The light line around who is aimed at. */
+  showHalo: (isShown: boolean) => void;
 }
 
 function isBone(part: Object3D | undefined): part is Bone {
@@ -123,6 +126,7 @@ function paintBody(body: Object3D, tint: EnemyTint): MeshToonNodeMaterial[] {
 
 class Figure implements EnemyFigure {
   readonly object = new Group();
+  readonly showHalo: EnemyFigure["showHalo"];
   private readonly spin = new Group();
   private readonly body: Bone;
   private readonly arms: { bone: Bone; side: number }[];
@@ -152,6 +156,7 @@ class Figure implements EnemyFigure {
 
     this.headwear = createHeadwear(CROWN_FITS[modelOf(kind)], isBoss(kind));
     this.body.add(this.headwear.object);
+    this.showHalo = createHalo(model);
 
     this.object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
     this.spin.position.y = MIDDLE;
