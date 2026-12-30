@@ -46,6 +46,16 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "iceVolley",
 ]);
 
+/** What an enemy that looks for a fight does. The others do not call the eyes. */
+const DANGEROUS: ReadonlySet<ShownEnemy["action"]["kind"]> = new Set([
+  "waking",
+  "chase",
+  "windup",
+  "attack",
+  "rest",
+  "roar",
+]);
+
 const PARTING_HEIGHTS = [0.5, 1.2, 2, 2.8, 3.6];
 
 /** Where the steel meets a blow: before the body, on the side that it comes from. */
@@ -83,7 +93,9 @@ export class Reactions {
   show(fight: ShownFight, seconds: number): void {
     const { player, friends, events, dummies, enemies } = fight;
 
-    this.people.show([{ ...player, id: this.feeling.me }, ...friends], seconds);
+    const dangers = enemies.filter(({ action }) => DANGEROUS.has(action.kind));
+
+    this.people.show([{ ...player, id: this.feeling.me }, ...friends], dangers, seconds);
     this.dummies.show(dummies, seconds);
     this.enemies.show(fight, seconds);
     this.bursts.show(seconds);
@@ -152,6 +164,10 @@ export class Reactions {
 
     for (const { burst, height, x, z } of splashesOf(event, enemy)) {
       this.throw(burst, { x, z }, height);
+    }
+
+    if (event.kind === "defeated" && enemy.kind === "kingCashew") {
+      this.people.cheer();
     }
 
     if (isGroundShaking(event)) {

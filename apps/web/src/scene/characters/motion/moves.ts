@@ -14,6 +14,8 @@ const SWORD_MOVES = [
   "parry",
   "counter",
   "finish",
+  "rise",
+  "cheer",
 ] as const;
 
 const ICE_MOVES = [
@@ -25,6 +27,8 @@ const ICE_MOVES = [
   "arrowRain",
   "iceVolley",
   "frostLeap",
+  "rise",
+  "cheer",
 ] as const;
 
 export type Move = (typeof SWORD_MOVES)[number] | (typeof ICE_MOVES)[number];

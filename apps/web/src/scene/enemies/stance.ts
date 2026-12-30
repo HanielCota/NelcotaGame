@@ -11,7 +11,15 @@ import { MathUtils } from "three";
 import { attackStance, SWOLLEN, warnStance } from "./attacks/attack-stance";
 import { catchBreath, fallDefeated, guard, walkAsBoss } from "./boss-stance";
 import { isBoss } from "./enemy-looks";
-import { hill, jelly, type Stance, STANDING } from "./pose";
+import {
+  hill,
+  jelly,
+  mixStances,
+  type Stance,
+  STANDING,
+  STANDING_STILL,
+  type Walked,
+} from "./pose";
 
 /** An enemy of the match, at the moment of the picture. */
 export type ShownEnemy = Enemy & {
@@ -31,13 +39,17 @@ const HANGING_FLIP = Math.PI - 0.3;
 const SQUASH_END = 0.16;
 const HOP_END = 0.46;
 
-const STRIDES_PER_SECOND = 10; // in radians of the walk
-
-/** A bomb runs with both fists up. */
-const HURRY = 1.7;
+/** In radians of the walk. A bomb has shorter legs, or more hurry. */
+const STRIDES_PER_METER = { common: 2.9, bomb: 3.4 } as const;
 
 /** A bomb is gone in an instant. */
 const BLOWN_SECONDS = 0.12;
+
+/** The last blow throws a common one over its back. */
+const KNOCKED_METERS = 0.9;
+const KNOCKED_TURN = Math.PI * 1.4;
+
+const STEADIES_PER_SECOND = 5;
 
 const FRUIT: Stance = { ...STANDING, size: FRUIT_SIZE, flip: HANGING_FLIP, limbs: 0 };
 
@@ -110,13 +122,14 @@ function wake({ actionSeconds }: ShownEnemy): Stance {
   };
 }
 
-function walk(enemy: ShownEnemy, time: number): Stance {
+function stride(enemy: ShownEnemy, meters: number): Stance {
   if (isBoss(enemy.kind)) {
-    return walkAsBoss(enemy.kind, time);
+    return walkAsBoss(enemy.kind, meters);
   }
 
   const { explodes } = ENEMIES[enemy.kind];
-  const beat = time * STRIDES_PER_SECOND * (explodes ? HURRY : 1) + rhythmOf(enemy);
+  const pace = explodes ? STRIDES_PER_METER.bomb : STRIDES_PER_METER.common;
+  const beat = meters * pace + rhythmOf(enemy);
 
   return {
     ...STANDING,
@@ -127,6 +140,11 @@ function walk(enemy: ShownEnemy, time: number): Stance {
     steps: Math.sin(beat),
     fists: explodes ? 0.9 : 0.12,
   };
+}
+
+/** Looks around where it stands, and moves the legs only as much as the ground passes. */
+function walk(enemy: ShownEnemy, time: number, { meters, share }: Walked): Stance {
+  return mixStances(guard(rhythmOf(enemy), time), stride(enemy, meters), share);
 }
 
 /** The landing goes through the whole body, like a jelly. */
@@ -159,12 +177,27 @@ function die({ kind, actionSeconds }: ShownEnemy): Stance {
 
   return {
     ...STANDING,
-    lift: share * 0.5,
-    size: 1 - share ** 2,
+    lift: hill(share, 0, 1.2) * KNOCKED_METERS,
+    size: 1 - share ** 3,
     stretch: 1.1,
-    tilt: -0.5,
+    flip: -share * KNOCKED_TURN,
     steps: 1,
     fists: 0.9,
+  };
+}
+
+/** The blow bends it back, and it wobbles until it finds its feet. */
+function stagger({ actionSeconds }: ShownEnemy): Stance {
+  const left = Math.exp(-actionSeconds * STEADIES_PER_SECOND);
+
+  return {
+    ...STANDING,
+    lift: 0.08 * left,
+    stretch: 1 - 0.1 * left,
+    tilt: -0.5 * left,
+    sway: Math.sin(actionSeconds * 22) * 0.2 * left,
+    steps: 0.8 * left,
+    fists: 0.7 * left,
   };
 }
 
@@ -174,7 +207,7 @@ function struggle(enemy: ShownEnemy, time: number): Stance {
   return { ...STANDING, stretch: 1.1, sway: effort * 0.35, steps: effort, fists: 0.9 };
 }
 
-/** The ice caught it in the middle of a step. */
+/** Who appears already inside the ice. The others stay as they were. */
 function freeze(): Stance {
   return { ...STANDING, tilt: 0.14, steps: 0.5, fists: 0.45 };
 }
@@ -196,16 +229,18 @@ function roar({ actionSeconds }: ShownEnemy, time: number): Stance {
   };
 }
 
-const STANCES: Record<EnemyAction["kind"], (enemy: ShownEnemy, time: number) => Stance> = {
+type Show = (enemy: ShownEnemy, time: number, walked: Walked) => Stance;
+
+const STANCES: Record<EnemyAction["kind"], Show> = {
   hanging: hang,
   falling: fall,
   waking: wake,
-  calm: (enemy, time) => guard(rhythmOf(enemy), time),
+  calm: walk, // it may be on its way home
   chase: walk,
   windup: warnStance,
   attack: attackStance,
   rest,
-  hurt: () => ({ ...STANDING, lift: 0.08, stretch: 0.9, tilt: -0.4, steps: 0.8, fists: 0.7 }),
+  hurt: stagger,
   lifted: struggle,
   frozen: freeze,
   roar,
@@ -214,6 +249,6 @@ const STANCES: Record<EnemyAction["kind"], (enemy: ShownEnemy, time: number) => 
 };
 
 /** The body of an enemy at a moment. The time only gives the pace of what repeats. */
-export function stanceOf(enemy: ShownEnemy, time: number): Stance {
-  return STANCES[enemy.action.kind](enemy, time);
+export function stanceOf(enemy: ShownEnemy, time: number, walked = STANDING_STILL): Stance {
+  return STANCES[enemy.action.kind](enemy, time, walked);
 }

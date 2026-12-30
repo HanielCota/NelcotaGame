@@ -52,6 +52,33 @@ export const STANDING: Stance = {
   look: 0,
 };
 
+/** What the ground says about the steps, so the feet never slide. */
+export interface Walked {
+  /** Since it appeared, and less for each step backwards. */
+  readonly meters: number;
+  /** From 0, standing, to 1, on its way. */
+  readonly share: number;
+}
+
+export const STANDING_STILL: Walked = { meters: 0, share: 0 };
+
+function isPart(name: string): name is keyof Stance {
+  return name in STANDING;
+}
+
+const PARTS = Object.keys(STANDING).filter(isPart);
+
+/** A pose between two others. */
+export function mixStances(from: Stance, to: Stance, share: number): Stance {
+  const mixed = { ...from };
+
+  for (const part of PARTS) {
+    mixed[part] = MathUtils.lerp(from[part], to[part], share);
+  }
+
+  return mixed;
+}
+
 /** A hill from 0 to 1 and back, between two moments. */
 export function hill(share: number, start: number, end: number): number {
   return Math.sin(MathUtils.clamp((share - start) / (end - start), 0, 1) * Math.PI);

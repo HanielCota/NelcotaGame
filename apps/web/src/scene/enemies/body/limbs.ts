@@ -6,7 +6,7 @@ import { requireBone } from "./bone";
 
 /** What moves the soft parts of a body, besides the pose. */
 export interface Course {
-  /** Meters per second to where the body looks, and up. */
+  /** Meters per second to where the body looks, less than 0 backwards, and up. */
   readonly ahead: number;
   readonly up: number;
   /** Radians per second. */
@@ -36,6 +36,7 @@ const FLING = 1.5;
 const ARM_DOWN = -0.25;
 const ARM_UP = 1.25;
 const FISTS_PER_SECOND = 26;
+const LEGS_PER_SECOND = 34;
 
 /** A fruit is one piece, with the arms and the legs of a doll. */
 export class FruitLimbs implements Limbs {
@@ -59,7 +60,12 @@ export class FruitLimbs implements Limbs {
 
     for (const { bone, side } of this.legs) {
       bone.scale.setScalar(size);
-      bone.rotation.x = steps * side * STRIDE;
+      bone.rotation.x = MathUtils.damp(
+        bone.rotation.x,
+        steps * side * STRIDE,
+        LEGS_PER_SECOND,
+        seconds,
+      );
     }
 
     for (const { bone, side } of this.arms) {

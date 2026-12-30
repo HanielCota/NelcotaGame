@@ -2,7 +2,6 @@ import {
   ENEMIES,
   type EnemyKind,
   floorHeightAt,
-  metersBetween,
   type Phase,
   turnBetween,
   warningSeconds,
@@ -28,7 +27,7 @@ import {
   sizeOf,
 } from "./enemy-looks";
 import { createIceBlockMaker, type IceBlock } from "./ice-block";
-import type { Stance } from "./pose";
+import { type Stance, STANDING } from "./pose";
 import { type ShownEnemy, stanceOf } from "./stance";
 import { createHeadwearMaker, type Headwear } from "./wear/headwear";
 
@@ -37,6 +36,14 @@ const MIDDLE = 0.62;
 
 /** How fast a pose changes into the next one, so nothing jumps. */
 const POSE_PER_SECOND = 26;
+
+/** These two also shake on purpose, so they follow more closely. */
+const SWAY_PER_SECOND = 60;
+const LIFT_PER_SECOND = 45;
+
+/** Faster than this it only walks, in meters per second. */
+const WALKING = 1.1;
+const WALK_CHANGE_PER_SECOND = 11;
 
 const FLASH_COLOR = new Color("#ffe9c4");
 const FLASH_STRENGTH = 0.85;
@@ -133,7 +140,9 @@ class Figure implements EnemyFigure {
   private readonly limbs: Limbs;
   private readonly paints: MeshToonNodeMaterial[];
   /** What changes little by little. */
-  private readonly shown = { stretch: 1, tilt: 0 };
+  private readonly shown = { stretch: 1, tilt: 0, sway: 0, lift: 0 };
+  private readonly walked = { meters: 0, share: 0 };
+  private stance: Stance = STANDING;
   private readonly jelly: Spring = { at: 0, speed: 0 };
   /** Where it was in the last picture. */
   private readonly before = { x: 0, z: 0, high: 0, heading: 0 };
@@ -172,11 +181,9 @@ class Figure implements EnemyFigure {
   }
 
   show(enemy: ShownEnemy, time: number, seconds: number): void {
-    const stance = stanceOf(enemy, time);
-
     if (this.id !== enemy.id) {
       this.id = enemy.id;
-      this.forget(enemy, stance);
+      this.forget(enemy, stanceOf(enemy, time));
     }
 
     if (this.phase !== enemy.phase) {
@@ -184,20 +191,37 @@ class Figure implements EnemyFigure {
     }
 
     moveSpring(this.jelly, 0, JELLY, seconds);
-    this.shown.stretch = MathUtils.damp(
-      this.shown.stretch,
-      stance.stretch,
-      POSE_PER_SECOND,
-      seconds,
-    );
-    this.shown.tilt = MathUtils.damp(this.shown.tilt, stance.tilt, POSE_PER_SECOND, seconds);
-    this.limbs.move(stance, this.courseOf(enemy, seconds), time, seconds);
-    this.place(enemy, stance);
+    this.bend(enemy, time, seconds);
+    this.place(enemy, this.stance);
     this.flash *= Math.exp(-FLASH_FADE_PER_SECOND * seconds);
     this.glow(enemy, time);
     this.headwear.burn(fuseOf(enemy), time);
     this.chill(enemy, seconds);
     this.ice.show(enemy);
+  }
+
+  /** The ice holds it in the middle of whatever it was doing. */
+  private bend(enemy: ShownEnemy, time: number, seconds: number): void {
+    const course = this.courseOf(enemy, seconds);
+
+    if (enemy.action.kind === "frozen") {
+      return;
+    }
+
+    const share = Math.min(Math.abs(course.ahead) / WALKING, 1);
+    const { walked, shown } = this;
+
+    walked.meters += course.ahead * seconds;
+    walked.share = MathUtils.damp(walked.share, share, WALK_CHANGE_PER_SECOND, seconds);
+    this.stance = stanceOf(enemy, time, walked);
+
+    const { stretch, tilt, sway, lift } = this.stance;
+
+    shown.stretch = MathUtils.damp(shown.stretch, stretch, POSE_PER_SECOND, seconds);
+    shown.tilt = MathUtils.damp(shown.tilt, tilt, POSE_PER_SECOND, seconds);
+    shown.sway = MathUtils.damp(shown.sway, sway, SWAY_PER_SECOND, seconds);
+    shown.lift = MathUtils.damp(shown.lift, lift, LIFT_PER_SECOND, seconds);
+    this.limbs.move(this.stance, course, time, seconds);
   }
 
   private wear(phase: Phase): void {
@@ -229,9 +253,12 @@ class Figure implements EnemyFigure {
   }
 
   /** This drawing was of another enemy a moment ago. */
-  private forget(enemy: ShownEnemy, { stretch, tilt }: Stance): void {
-    this.shown.stretch = stretch;
-    this.shown.tilt = tilt;
+  private forget(enemy: ShownEnemy, stance: Stance): void {
+    const { stretch, tilt, sway, lift } = stance;
+
+    this.stance = stance;
+    Object.assign(this.shown, { stretch, tilt, sway, lift });
+    this.walked.share = 0;
     this.remember(enemy);
     this.jelly.at = 0;
     this.jelly.speed = 0;
@@ -254,7 +281,9 @@ class Figure implements EnemyFigure {
 
     const { x, z, high, heading } = this.before;
     const course = {
-      ahead: metersBetween(enemy, { x, z }) / seconds,
+      ahead:
+        ((enemy.x - x) * Math.sin(enemy.heading) + (enemy.z - z) * Math.cos(enemy.heading)) /
+        seconds,
       up: (enemy.height - high) / seconds,
       turning: turnBetween(heading, enemy.heading) / seconds,
     };
@@ -265,7 +294,8 @@ class Figure implements EnemyFigure {
   }
 
   private place({ x, z, height, heading }: ShownEnemy, stance: Stance): void {
-    const { lift, size, flip, turn, sway } = stance;
+    const { size, flip, turn } = stance;
+    const { lift, sway } = this.shown;
     const tall = Math.max(this.shown.stretch + this.jelly.at, 0.3);
     const wide = 1 / Math.sqrt(tall); // the same amount of fruit in another shape
 
