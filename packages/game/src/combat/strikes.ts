@@ -20,6 +20,38 @@ export type StrikeKind =
   | "iceRain"
   | "frostNova";
 
+/** What a blow does besides its damage. */
+interface StrikeEffect {
+  /** Meters per second that it gives to who takes it. The wind carries instead of pushing. */
+  readonly push: number;
+  /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
+  readonly isLight: boolean;
+  /** For how long its cold makes somebody slow. Who leaves the ice is still cold for a while. */
+  readonly chillSeconds: number;
+  /** For how long it keeps somebody inside the ice. */
+  readonly freezeSeconds: number;
+  /** What spends the power, and the second answer of a guard, do not fill it. */
+  readonly givesPower: boolean;
+}
+
+const STEEL = { isLight: false, chillSeconds: 0, freezeSeconds: 0, givesPower: true } as const;
+
+export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
+  swing: { ...STEEL, push: 4, isLight: true },
+  spin: { ...STEEL, push: 9 },
+  dash: { ...STEEL, push: 5 },
+  counter: { ...STEEL, push: 3 },
+  finish: { ...STEEL, push: 11, givesPower: false },
+  whirlwind: { ...STEEL, push: 0 },
+  skySword: { ...STEEL, push: 20, givesPower: false },
+  iceArrow: { ...STEEL, push: 2, isLight: true, chillSeconds: 2 },
+  strongIceArrow: { ...STEEL, push: 6, chillSeconds: 2.5 },
+  volleyArrow: { ...STEEL, push: 0.6, isLight: true, chillSeconds: 1.5 },
+  winterArrow: { ...STEEL, push: 14, chillSeconds: 3, givesPower: false },
+  iceRain: { ...STEEL, push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
+  frostNova: { ...STEEL, push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
+};
+
 /** A blade that reached its place in this step, with who was there. */
 export interface Strike {
   readonly kind: StrikeKind;
