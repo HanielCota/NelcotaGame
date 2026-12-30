@@ -180,11 +180,11 @@ To see how long each picture takes, open the page of development with `?painel` 
 | Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
 
-The mouse aims. Without it, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
+The mouse aims. An attack goes to the foe under it, or up to 1.2 meters from it. Farther than that, the attack turns by itself to who is near, and the direction of the mouse counts together with the distance. A light outline shows who the next attack would go to. The skills go exactly to the mouse. Without a mouse, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 
-The middle button locks the aim on the foe under the mouse, or up to 2.5 meters from it, and T without a mouse locks it on the closest one. Until the lock ends, every attack and skill goes only to that foe, wherever the mouse is, even when somebody else is closer. Who is on the way of a blade or an arrow is still hit. Four yellow corners show who is locked, and their health is at the top.
+The middle button locks the aim on the foe under the mouse, or on the one closest to it among who is on the screen and up to 18 meters away. T does the same, and without a mouse it locks the aim on who is closest to who plays. Until the lock ends, every attack and skill goes only to that foe, wherever the mouse is, even when somebody else is closer. Who is on the way of a blade or an arrow is still hit. Four yellow corners show who is locked, and their health is at the top.
 
-- The same button on another foe changes the lock. On the same foe, or where there is nobody, it ends it.
+- The same button on another foe changes the lock. On the same foe, or more than 2.5 meters away from everybody, it ends it.
 - The lock also ends when the foe dies or stays more than 22 meters behind, and when who plays falls. It never jumps to another foe by itself.
 - A dash goes to the locked foe only when the person stands still or walks to them. Who walks away with it leaves the fight.
 - The guard still turns first to the blow that is about to land, whoever gives it.
