@@ -277,7 +277,7 @@
 }
 
 /* Fingers have no cursor, and who asks the system for more contrast keeps the one chosen there. */
-@media (not (any-pointer: fine)) or (forced-colors: active) or (prefers-contrast: more) {
+@media ((any-pointer: coarse) and (not (any-pointer: fine))) or (forced-colors: active) or (prefers-contrast: more) {
   #menu #cursor-line {
     display: none;
   }
