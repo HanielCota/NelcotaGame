@@ -1,27 +1,14 @@
 import { clamp } from "../geometry/blend";
-import type { Command, Want } from "../players/command";
+import type { Command } from "../players/command";
+import type { HeroKind } from "../players/hero";
 import { hasFullPower, type Player } from "../players/player";
 import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
-import {
-  aimGuard,
-  aimSkill,
-  aimSkySword,
-  aimSwing,
-  headingTowards,
-  walkHeading,
-} from "./aiming/aim";
+import { aimGuard, aimPlace, aimSkill, aimSwing, headingTowards } from "./aiming/aim";
+import { BOW_MOVES } from "./bow/bow-starts";
 import type { Foe } from "./foe";
-import {
-  COMBO_SECONDS,
-  type ComboStep,
-  DASH,
-  DODGE,
-  PARRY,
-  SKY_SWORD,
-  SWINGS,
-  WHIRLWIND,
-} from "./skills";
+import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
+import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
 
 /** Where a swing wants the skin of its target: far enough for the whole blade. */
 const BEST_GAP = 1;
@@ -32,20 +19,7 @@ const EXTRA_STRIDE = 1.1;
 /** The step of a swing grows this much, at most, when the person walks to where it cuts. */
 const WALKING_STRIDE = 0.6;
 
-const NEXT_SWING: Record<ComboStep, ComboStep> = { 0: 1, 1: 2, 2: 0 };
 const LAST_SWING: ComboStep = 2;
-
-type Start = (player: Player, command: Command, foes: readonly Foe[]) => Player;
-
-function startDodge(player: Player, command: Command): Player {
-  return {
-    ...player,
-    heading: walkHeading(command) ?? player.heading,
-    action: { kind: "dodge", steps: 0 },
-    waits: { ...player.waits, dodge: stepsIn(DODGE.wait) },
-    safeSteps: Math.max(player.safeSteps, stepsIn(DODGE.seconds)),
-  };
-}
 
 /** Meters that the walk adds to a swing. Walking to the side or away adds nothing. */
 function walkingStride(command: Command, heading: number): number {
@@ -67,7 +41,7 @@ function startSwing(player: Player, command: Command, foes: readonly Foe[]): Pla
     ...player,
     heading,
     action: { kind: "swing", steps: 0, combo, meters },
-    combo: { next: NEXT_SWING[combo], steps: stepsIn(seconds + COMBO_SECONDS) },
+    combo: { next: NEXT_IN_COMBO[combo], steps: stepsIn(seconds + COMBO_SECONDS) },
   };
 }
 
@@ -93,7 +67,7 @@ function startDash(player: Player, command: Command, foes: readonly Foe[]): Play
 }
 
 function startSkySword(player: Player, command: Command, foes: readonly Foe[]): Player {
-  const target = aimSkySword(player, command, foes);
+  const target = aimPlace(player, command, foes, SKY_SWORD.farthest);
 
   return {
     ...player,
@@ -113,19 +87,9 @@ function startParry(player: Player, command: Command, foes: readonly Foe[]): Pla
   };
 }
 
-interface Move {
-  readonly want: Want;
-  readonly isReady: (player: Player) => boolean;
-  readonly start: Start;
-}
-
-/** In this order when somebody asks for many things at once. */
-const MOVES: readonly Move[] = [
-  {
-    want: "dodge",
-    isReady: ({ action, waits }) => waits.dodge === 0 && canCut(action),
-    start: startDodge,
-  },
+/** What the swords do behind each button, in this order when somebody asks for many things at once. */
+const SWORD_MOVES: readonly Move[] = [
+  ROLL,
   {
     want: "parry",
     isReady: ({ action, waits }) => waits.parry === 0 && canCut(action),
@@ -149,9 +113,16 @@ const MOVES: readonly Move[] = [
   { want: "swing", isReady: ({ action }) => canSwing(action), start: startSwing },
 ];
 
+const MOVES: Record<HeroKind, readonly Move[]> = {
+  swordswoman: SWORD_MOVES,
+  hunter: BOW_MOVES,
+};
+
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */
 export function startMove(player: Player, command: Command, foes: readonly Foe[]): Player {
-  const move = MOVES.find(({ want, isReady }) => command.wants.includes(want) && isReady(player));
+  const move = MOVES[player.hero].find(
+    ({ want, isReady }) => command.wants.includes(want) && isReady(player),
+  );
 
   return move === undefined ? player : move.start(player, command, foes);
 }

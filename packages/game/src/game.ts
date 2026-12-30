@@ -1,7 +1,10 @@
 /* The only file that the page and the server import. */
 
 export { type Action, type ActiveAction, canCut } from "./combat/action";
-export { canSwingReach } from "./combat/aiming/aim";
+export { canAttackReach } from "./combat/aiming/aim";
+export { type ArrowRain, RAIN } from "./combat/bow/arrow-rain";
+export { type Arrow, type ArrowKind, ARROWS } from "./combat/bow/arrows";
+export { BLOCK, LEAP_SHOT, RAIN_SHOT, SHOTS, SUN_SHOT } from "./combat/bow/bow-skills";
 export { FALLING_SWORD, type FallingSword } from "./combat/falling-sword";
 export { dashTravel } from "./combat/pace";
 export {
@@ -84,6 +87,7 @@ export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/health";
+export { HEROES, type HeroKind } from "./players/hero";
 export { FULL_HEALTH, type Player, placePlayer } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";

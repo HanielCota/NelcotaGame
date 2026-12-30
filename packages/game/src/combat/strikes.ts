@@ -2,12 +2,22 @@ import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
+import type { ArrowKind } from "./bow/arrows";
 import { type Foe, gapTo, gapToWay } from "./foe";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
 
 /** Everything that hurts, by the name of its effect on the screen. */
 export type StrikeKind =
-  "swing" | "spin" | "dash" | "counter" | "finish" | "whirlwind" | "skySword";
+  | "swing"
+  | "spin"
+  | "dash"
+  | "counter"
+  | "finish"
+  | "whirlwind"
+  | "skySword"
+  | ArrowKind
+  | "arrowRain"
+  | "shove";
 
 /** A blade that reached its place in this step, with who was there. */
 export interface Strike {

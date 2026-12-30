@@ -59,7 +59,7 @@ function answerTo(foe: Foe, seconds: number): Player {
     throw new Error("The guard was late.");
   }
 
-  return answer;
+  return answer.player;
 }
 
 function damagesOf(strikes: readonly Strike[]): number[] {

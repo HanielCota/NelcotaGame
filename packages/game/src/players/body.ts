@@ -1,3 +1,4 @@
+import { wantOf } from "../combat/action";
 import type { Foe } from "../combat/foe";
 import { stepsIn } from "../time";
 import { cleanCommand, type Command, type Want } from "./command";
@@ -39,7 +40,7 @@ export function stepBody(
 ): Body {
   const player = stepPlayer(before, { ...held, wants: [...presses.keys()] }, foes);
   const { action } = player;
-  const started = action.kind !== "free" && action.steps === 1 ? action.kind : null;
+  const started = action.kind !== "free" && action.steps === 1 ? wantOf(action) : null;
   const left = [...presses]
     .map(([want, steps]) => [want, want === started ? 0 : steps - 1] as const)
     .filter(([, steps]) => steps > 0);

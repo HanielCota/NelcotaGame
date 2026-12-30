@@ -1,8 +1,9 @@
 import { type Action, FREE } from "../combat/action";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import type { GroundPoint } from "../geometry/shapes";
+import type { HeroKind } from "./hero";
 
-/** Steps until each move can start again. */
+/** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
   readonly dodge: number;
   readonly whirlwind: number;
@@ -14,6 +15,7 @@ export interface Waits {
 export const FULL_HEALTH = 100;
 
 export interface Player {
+  readonly hero: HeroKind;
   readonly x: number;
   readonly z: number;
   /** 0 looks to the south and a quarter of a turn looks to the east. */
@@ -23,11 +25,11 @@ export interface Player {
   readonly action: Action;
   readonly waits: Waits;
   /**
-   * The damage gathered for the sword of the sky, from 0 to `SKY_SWORD.damageToFill`. Always a whole
+   * The damage gathered for the strongest skill, from 0 to `SKY_SWORD.damageToFill`. Always a whole
    * number: shares such as 11/160 added one by one may stop at 0.9999999999999999, never full.
    */
   readonly power: number;
-  /** The next swing of the combo, and for how many steps it waits. */
+  /** The next swing or shot of the combo, and for how many steps it waits. */
   readonly combo: { readonly next: ComboStep; readonly steps: number };
   /** From 0, on the ground, to `FULL_HEALTH`. */
   readonly health: number;
@@ -37,8 +39,9 @@ export interface Player {
   readonly breathlessSteps: number;
 }
 
-export function placePlayer({ x, z }: GroundPoint): Player {
+export function placePlayer({ x, z }: GroundPoint, hero: HeroKind = "swordswoman"): Player {
   return {
+    hero,
     x,
     z,
     heading: 0,

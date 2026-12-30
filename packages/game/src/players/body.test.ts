@@ -33,7 +33,7 @@ function commandAt(step: number): Command {
 test("a guess goes exactly where the match goes, while nobody gives a blow", () => {
   const match = createMatch();
 
-  match.join("ana", "ranch");
+  match.join("ana", "ranch", "swordswoman");
 
   let guess: Body = { player: placePlayer(PLACES.ranch), presses: new Map() };
 
@@ -54,7 +54,7 @@ test("a guess goes exactly where the match goes, while nobody gives a blow", () 
 test("nobody has the body of who left", () => {
   const match = createMatch();
 
-  match.join("ana", "ranch");
+  match.join("ana", "ranch", "swordswoman");
   match.leave("ana");
 
   expect(match.findBody("ana")).toBeUndefined();

@@ -1,14 +1,18 @@
 import type { GroundPoint } from "../../geometry/shapes";
 import { moveBody } from "../../movement/body";
 import type { Command } from "../../players/command";
+import type { HeroKind } from "../../players/hero";
 import { hasFullPower, type Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
+import { RAIN } from "../bow/arrow-rain";
+import { type ArrowKind, ARROWS, arrowWay } from "../bow/arrows";
+import { RAIN_SHOT } from "../bow/bow-skills";
 import { FALLING_SWORD } from "../falling-sword";
 import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { WIND, windWay } from "../whirlwind";
-import { aimSkill, aimSkySword } from "./aim";
+import { aimPlace, aimShot, aimSkill } from "./aim";
 
 /** The skills that go to a place, which a person may want to see before using them. */
 export const AIMED_SKILLS = ["whirlwind", "dash", "skySword"] as const;
@@ -17,7 +21,10 @@ export type AimedSkill = (typeof AIMED_SKILLS)[number];
 
 /** Everything that a skill would touch if it started now: a way on the ground with round ends. */
 export interface SkillReach {
+  /** The button of the skill. */
   readonly skill: AimedSkill;
+  /** What happens there: something runs along the way, a wind stops at its end, or the sky answers. */
+  readonly shape: "run" | "wind" | "sky";
   readonly isReady: boolean;
   /** Both ends are the same when it falls on one place. */
   readonly from: GroundPoint;
@@ -32,8 +39,9 @@ export interface SkillReach {
   readonly foes: readonly string[];
 }
 
-type Caller = Pick<Player, "x" | "z" | "heading" | "waits" | "power">;
-type Way = Pick<SkillReach, "from" | "to" | "halfWidth" | "core" | "farthest">;
+type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power">;
+type Way = Pick<SkillReach, "shape" | "from" | "to" | "halfWidth" | "core" | "farthest">;
+type FindWay = (caller: Caller, command: Command, foes: readonly Foe[]) => Way;
 
 /** Runs the same steps as the real dash, so a wall stops both at the same place. */
 function dashEnd(from: GroundPoint, heading: number): GroundPoint {
@@ -48,38 +56,64 @@ function dashEnd(from: GroundPoint, heading: number): GroundPoint {
   return spot;
 }
 
-function wayOf(caller: Caller, skill: AimedSkill, command: Command, foes: readonly Foe[]): Way {
-  const from = { x: caller.x, z: caller.z };
+function shotWay(kind: ArrowKind, shooter: GroundPoint, heading: number): Way {
+  return {
+    shape: "run",
+    ...arrowWay(shooter, heading, kind),
+    halfWidth: ARROWS[kind].halfWidth,
+    core: 0,
+    farthest: null,
+  };
+}
 
-  switch (skill) {
-    case "dash":
-      return {
-        from,
-        to: dashEnd(from, aimSkill(caller, command, foes)),
-        halfWidth: DASH.halfWidth,
-        core: 0,
-        farthest: null,
-      };
-    case "whirlwind":
-      return {
-        ...windWay(from, aimSkill(caller, command, foes)),
-        halfWidth: WIND.reach,
-        core: 0,
-        farthest: null,
-      };
-    case "skySword": {
-      const target = aimSkySword(caller, command, foes);
+const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
+  swordswoman: {
+    dash: ({ x, z, heading }, command, foes) => ({
+      shape: "run",
+      from: { x, z },
+      to: dashEnd({ x, z }, aimSkill({ x, z, heading }, command, foes)),
+      halfWidth: DASH.halfWidth,
+      core: 0,
+      farthest: null,
+    }),
+    whirlwind: (caller, command, foes) => ({
+      shape: "wind",
+      ...windWay(caller, aimSkill(caller, command, foes)),
+      halfWidth: WIND.reach,
+      core: 0,
+      farthest: null,
+    }),
+    skySword(caller, command, foes) {
+      const target = aimPlace(caller, command, foes, SKY_SWORD.farthest);
 
       return {
+        shape: "sky",
         from: target,
         to: target,
         halfWidth: FALLING_SWORD.reach,
         core: FALLING_SWORD.coreRadius,
         farthest: SKY_SWORD.farthest,
       };
-    }
-  }
-}
+    },
+  },
+  hunter: {
+    dash: (caller, command, foes) => shotWay("leapArrow", caller, aimShot(caller, command, foes)),
+    whirlwind(caller, command, foes) {
+      const target = aimPlace(caller, command, foes, RAIN_SHOT.farthest);
+
+      return {
+        shape: "sky",
+        from: target,
+        to: target,
+        halfWidth: RAIN.reach,
+        core: 0,
+        farthest: RAIN_SHOT.farthest,
+      };
+    },
+    skySword: (caller, command, foes) =>
+      shotWay("sunArrow", caller, aimSkill(caller, command, foes)),
+  },
+};
 
 /** What a skill would touch if it started now. It uses the aim of the real one, and changes nothing. */
 export function reachOfSkill(
@@ -88,7 +122,7 @@ export function reachOfSkill(
   command: Command,
   foes: readonly Foe[],
 ): SkillReach {
-  const way = wayOf(caller, skill, command, foes);
+  const way = WAYS[caller.hero][skill](caller, command, foes);
 
   return {
     skill,

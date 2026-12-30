@@ -60,9 +60,9 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
   return { heading: turnTo(heading, back, FINISH_TURN_CHANGE), speed };
 }
 
-/** Who runs through a foe is not stopped by it. Everybody else goes around. */
+/** Who runs or jumps through a foe is not stopped by it. Everybody else goes around. */
 function goesThroughFoes({ kind }: Action): boolean {
-  return kind === "dash" || kind === "counter" || kind === "dodge";
+  return kind === "dash" || kind === "counter" || kind === "dodge" || kind === "leapShot";
 }
 
 function countDown(waits: Waits): Waits {
@@ -88,7 +88,8 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
   const started = startMove(player, command, foes);
 
   // Whoever goes on striking keeps the pace of the combo, and walks inside its steps.
-  const isStriking = player.action.kind === "swing" && command.wants.includes("swing");
+  const { kind } = player.action;
+  const isStriking = (kind === "swing" || kind === "shot") && command.wants.includes("swing");
   const isLeaving =
     started === player &&
     !isStriking &&

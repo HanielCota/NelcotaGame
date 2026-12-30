@@ -1,6 +1,7 @@
 import { clamp, smoothstep } from "../geometry/blend";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import { type ActiveAction, elapsedOf } from "./action";
+import { LEAP_SHOT } from "./bow/bow-skills";
 import { COUNTER, DASH, DODGE, SWINGS } from "./skills";
 
 /** The roll starts fast and loses more than half of its speed until the end. */
@@ -21,7 +22,7 @@ export function dashTravel(elapsed: number): number {
   return 1 - (1 - share ** 1.4) ** 3;
 }
 
-/** How far a body went since its action started. */
+/** How far a body went since its action started. Less than 0 is backwards. */
 function metersAt(action: ActiveAction, elapsed: number): number {
   switch (action.kind) {
     case "dodge":
@@ -32,10 +33,9 @@ function metersAt(action: ActiveAction, elapsed: number): number {
       return DASH.meters * dashTravel(elapsed);
     case "counter":
       return action.meters * smoothstep(elapsed, COUNTER.leavesAt, COUNTER.cutsAt);
-    case "whirlwind":
-    case "skySword":
-    case "parry":
-    case "fallen":
+    case "leapShot":
+      return -LEAP_SHOT.meters * smoothstep(elapsed, LEAP_SHOT.leavesAt, LEAP_SHOT.landsAt);
+    default:
       return 0;
   }
 }

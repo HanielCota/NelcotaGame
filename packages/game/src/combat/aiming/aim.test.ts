@@ -8,7 +8,7 @@ import { stepsIn } from "../../time";
 import type { Foe } from "../foe";
 import { SWINGS } from "../skills";
 import { landStrike } from "../strikes";
-import { canSwingReach } from "./aim";
+import { canAttackReach } from "./aim";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
 
@@ -35,11 +35,11 @@ test.each([0.9, 2, 3, 3.7, 3.9, 5, 9])(
   (meters) => {
     const foe = foeAt(meters);
 
-    expect(canSwingReach(HERE, foe)).toBe(swingHits(foe));
+    expect(canAttackReach(placePlayer(HERE), foe)).toBe(swingHits(foe));
   },
 );
 
 test("a swing reaches who is near and not who is far", () => {
-  expect(canSwingReach(HERE, foeAt(2))).toBe(true);
-  expect(canSwingReach(HERE, foeAt(9))).toBe(false);
+  expect(canAttackReach(placePlayer(HERE), foeAt(2))).toBe(true);
+  expect(canAttackReach(placePlayer(HERE), foeAt(9))).toBe(false);
 });

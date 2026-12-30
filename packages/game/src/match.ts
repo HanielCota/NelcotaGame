@@ -5,11 +5,12 @@ import type { Phase } from "./phase";
 import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import { isFallen } from "./players/health";
+import type { HeroKind } from "./players/hero";
 import type { Player } from "./players/player";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
 export interface Match {
-  join: (id: string, place: PlaceName) => void;
+  join: (id: string, place: PlaceName, hero: HeroKind) => void;
   leave: (id: string) => void;
   /**
    * Takes somebody to another place of the map, standing. The trip does not heal, and who fell has
@@ -41,25 +42,25 @@ export function createMatch(phase: Phase = 1): Match {
   }
 
   return {
-    join(id, place) {
+    join(id, place, hero) {
       if (fight.players.has(id)) {
         throw new Error(`"${id}" is already in this match.`);
       }
 
-      fight.place(id, fight.arrive(id, place));
+      fight.place(id, fight.arrive(id, place, hero));
     },
     leave(id) {
       fight.remove(id);
     },
     travel(id, place) {
       const player = requirePlayer(id);
-      const { health, breathlessSteps } = player;
+      const { hero, health, breathlessSteps } = player;
 
       if (isFallen(player)) {
         return;
       }
 
-      fight.place(id, { ...fight.arrive(id, place), health, breathlessSteps });
+      fight.place(id, { ...fight.arrive(id, place, hero), health, breathlessSteps });
     },
     command(id, command) {
       requirePlayer(id);
@@ -69,9 +70,19 @@ export function createMatch(phase: Phase = 1): Match {
     findPlayer: (id) => fight.players.get(id),
     findBody: (id) => fight.readBody(id),
     readSurroundings() {
-      const { phase: now, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } = fight;
+      const { phase: now, dummies, enemies, defeatedBosses } = fight;
+      const { whirlwinds, fallingSwords, arrows, arrowRains } = fight;
 
-      return { phase: now, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses };
+      return {
+        phase: now,
+        dummies,
+        enemies,
+        whirlwinds,
+        fallingSwords,
+        arrows,
+        arrowRains,
+        defeatedBosses,
+      };
     },
   };
 }

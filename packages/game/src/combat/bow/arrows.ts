@@ -1,0 +1,141 @@
+import { type GroundPoint, pointAhead } from "../../geometry/shapes";
+import { stopsArrow } from "../../movement/solids";
+import type { Player } from "../../players/player";
+import { STEP_SECONDS } from "../../time";
+import { type Action, isNow } from "../action";
+import { type Foe, gapTo, gapToWay } from "../foe";
+import type { Strike } from "../strikes";
+import { LEAP_SHOT, SHOTS, SUN_SHOT } from "./bow-skills";
+
+export type ArrowKind = "arrow" | "strongArrow" | "leapArrow" | "sunArrow";
+
+interface ArrowLook {
+  readonly metersPerSecond: number;
+  /** How far it goes when nothing stops it. */
+  readonly meters: number;
+  /** From its way to the skin of who it hits. */
+  readonly halfWidth: number;
+  readonly damage: number;
+  /** It goes through everybody, and hurts each one once. */
+  readonly isPiercing: boolean;
+}
+
+/** Less damage than the swords for each second, because it comes from where nobody hits back. */
+export const ARROWS = {
+  arrow: { metersPerSecond: 26, meters: 11, halfWidth: 0.35, damage: 8, isPiercing: false },
+  strongArrow: { metersPerSecond: 30, meters: 13, halfWidth: 0.5, damage: 19, isPiercing: true },
+  leapArrow: { metersPerSecond: 28, meters: 11, halfWidth: 0.7, damage: 24, isPiercing: true },
+  sunArrow: { metersPerSecond: 24, meters: 18, halfWidth: 1.6, damage: 110, isPiercing: true },
+} as const satisfies Record<ArrowKind, ArrowLook>;
+
+/** It leaves the bow this far ahead of the body. */
+const BIRTH_METERS = 0.5;
+
+/** The force of an arrow comes from this far behind it. */
+const FORCE_METERS = 1;
+
+/** An arrow on its way. */
+export interface Arrow extends GroundPoint {
+  readonly id: string;
+  /** Who shot it. */
+  readonly owner: string;
+  readonly kind: ArrowKind;
+  readonly heading: number;
+  readonly steps: number;
+}
+
+/** What only the match has to know about it. */
+export interface FlyingArrow extends Arrow {
+  /** The names of who it already hit. */
+  readonly struck: readonly string[];
+}
+
+/** The arrow that leaves the string in this step, or null. */
+export function releasedArrow(action: Action): ArrowKind | null {
+  switch (action.kind) {
+    case "shot": {
+      const { releasesAt, arrow } = SHOTS[action.combo];
+
+      return isNow(action, releasesAt) ? arrow : null;
+    }
+
+    case "leapShot":
+      return isNow(action, LEAP_SHOT.releasesAt) ? "leapArrow" : null;
+    case "sunShot":
+      return isNow(action, SUN_SHOT.releasesAt) ? "sunArrow" : null;
+    default:
+      return null;
+  }
+}
+
+export function shootArrow(
+  id: string,
+  owner: string,
+  kind: ArrowKind,
+  player: Player,
+): FlyingArrow {
+  const { heading } = player;
+
+  return {
+    id,
+    owner,
+    kind,
+    ...pointAhead(player, heading, BIRTH_METERS),
+    heading,
+    steps: 0,
+    struck: [],
+  };
+}
+
+/** Where an arrow goes when it hits nobody. A wall stops it. */
+export function arrowWay(
+  shooter: GroundPoint,
+  heading: number,
+  kind: ArrowKind,
+): { from: GroundPoint; to: GroundPoint } {
+  const { metersPerSecond, meters } = ARROWS[kind];
+  const from = pointAhead(shooter, heading, BIRTH_METERS);
+  let to = from;
+
+  for (let flown = 0; flown < meters && !stopsArrow(to); flown += metersPerSecond * STEP_SECONDS) {
+    to = pointAhead(to, heading, metersPerSecond * STEP_SECONDS);
+  }
+
+  return { from, to };
+}
+
+export interface ArrowStep {
+  /** Null when it is over. */
+  readonly arrow: FlyingArrow | null;
+  /** Who it hit in this step, or the wall that stopped it. */
+  readonly strike: Strike | null;
+}
+
+/** Moves an arrow by one step. */
+export function stepArrow(arrow: FlyingArrow, foes: readonly Foe[]): ArrowStep {
+  const { kind, heading, struck } = arrow;
+  const { metersPerSecond, meters, halfWidth, damage, isPiercing } = ARROWS[kind];
+  const steps = arrow.steps + 1;
+  const from = { x: arrow.x, z: arrow.z };
+  const to = pointAhead(from, heading, metersPerSecond * STEP_SECONDS);
+  const reached = foes
+    .filter((foe) => !struck.includes(foe.id) && gapToWay(from, to, foe) <= halfWidth)
+    .toSorted((one, other) => gapTo(from, one) - gapTo(from, other));
+  const hit = isPiercing ? reached : reached.slice(0, 1);
+  const isStopped = stopsArrow(to) || (hit.length > 0 && !isPiercing);
+  const isSpent = steps * metersPerSecond * STEP_SECONDS >= meters;
+  const next = { ...arrow, ...to, steps, struck: [...struck, ...hit.map(({ id }) => id)] };
+
+  return {
+    arrow: isStopped || isSpent ? null : next,
+    strike:
+      hit.length > 0 || isStopped
+        ? {
+            kind,
+            from: pointAhead(from, heading, -FORCE_METERS),
+            to,
+            hits: hit.map((foe) => ({ foe, damage })),
+          }
+        : null,
+  };
+}
