@@ -1,0 +1,366 @@
+/* The friends of the account: their button in the room, their window, and the note of who calls. */
+
+#contacts-button {
+  position: absolute;
+  top: calc(max(var(--edge), env(safe-area-inset-top)) + 58px);
+  right: max(var(--edge), env(safe-area-inset-right));
+  padding: 0 18px 0 14px;
+  border-radius: 24px;
+  background: var(--paper);
+}
+
+/* How many people wait for an answer. */
+#contacts-count {
+  min-width: 26px;
+  box-sizing: border-box;
+  margin-right: -8px;
+  padding: 3px 7px;
+  border-radius: 13px;
+  background: var(--red);
+  color: var(--light);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: center;
+}
+
+#contacts-count:empty {
+  display: none;
+}
+
+/* Beside the button of the menu there is room for the drawing alone. */
+@media (max-width: 640px) {
+  #contacts-button {
+    top: max(var(--edge), env(safe-area-inset-top));
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + 56px);
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  #contacts-button .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  #contacts-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    margin: 0;
+  }
+}
+
+#contacts {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  width: min(480px, 100% - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 20px 11px 24px;
+  overflow: hidden;
+}
+
+#contacts[open] {
+  display: grid;
+}
+
+#contacts header {
+  padding: 2px 9px 8px 17px;
+}
+
+#contacts p {
+  margin: 0;
+  line-height: 1.3;
+}
+
+#contacts form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 4px 17px 0;
+}
+
+#contacts label,
+#contacts-hint {
+  grid-column: 1 / -1;
+}
+
+#contacts label {
+  font-weight: 600;
+}
+
+#contacts-hint {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* The room for the message is always there, so nothing moves when it appears. */
+#contacts #contacts-news {
+  min-height: 2.6em;
+  padding: 6px 17px 0;
+  color: #2f5f14;
+  font-weight: 600;
+}
+
+#contacts #contacts-news[data-is-problem="true"] {
+  color: var(--red-dark);
+}
+
+#contacts .sheet {
+  padding: 0 17px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink-soft) transparent;
+  scrollbar-width: thin;
+}
+
+#contacts-state:empty {
+  display: none;
+}
+
+#contacts-list {
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--light);
+  list-style: none;
+}
+
+#contacts-list:empty {
+  display: none;
+}
+
+/* The name and what the person is doing at the left, and the two buttons at the right. */
+#contacts-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 4px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 4px 8px 14px;
+}
+
+#contacts-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+#contacts-list p {
+  grid-column: 1;
+}
+
+#contacts-list .who {
+  align-self: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+#contacts-list .about {
+  align-self: start;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere; /* the end tells what the person is doing, so it is never cut */
+}
+
+/* Who can play now. The words say it too. */
+#contacts-list :is([data-state="online"], [data-state="gathering"], [data-state="playing"]) .about {
+  color: #2f5f14;
+  font-weight: 600;
+}
+
+#contacts-list .button {
+  grid-row: 1 / 3;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 1rem;
+}
+
+#contacts-list .button:not(.quiet) {
+  grid-column: 2;
+}
+
+#contacts-list .button.quiet {
+  grid-column: 3;
+  padding: 0 10px;
+}
+
+#contacts footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 17px 4px;
+}
+
+/* The line of ink of the window is over it, so the ring goes inside. */
+#contacts-list .button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Who calls. */
+#call {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  display: grid;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 20px 24px 24px;
+  opacity: 1;
+  pointer-events: auto;
+  translate: -50%;
+  transition-property: opacity; /* its translate is its place, which changes with the size of the page */
+}
+
+#call:has(#call-text:empty) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#call p {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+#call-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* In a match it borrows the place of the first steps, which cover neither who plays nor the skills. */
+#hud:not([hidden]) ~ #call {
+  inset: auto auto 150px 50%;
+}
+
+#hud:not([hidden]):has(~ #call > #call-buttons:not([hidden])) #first-steps {
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  #hud:not([hidden]) ~ #call {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 206px);
+  }
+}
+
+@media (pointer: coarse) and (max-width: 640px) and (max-height: 700px) {
+  #hud:not([hidden]) ~ #call {
+    top: calc(max(var(--edge), env(safe-area-inset-top)) + 164px);
+    bottom: auto;
+  }
+}
+
+/* The names and the buttons do not fit side by side. */
+@media (max-width: 480px) {
+  #contacts footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  #contacts-list li {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    padding-bottom: 10px;
+  }
+
+  #contacts-list p {
+    grid-column: 1 / -1;
+  }
+
+  #contacts-list .button {
+    grid-row: 3;
+    margin-top: 6px;
+  }
+
+  #contacts-list .button:not(.quiet) {
+    grid-column: 1;
+  }
+
+  #contacts-list .button.quiet {
+    grid-column: 2;
+  }
+}
+
+/* A small phone: the friends need the height more than the button needs an explanation. */
+@media (max-width: 480px) and (max-height: 700px) {
+  #contacts footer p {
+    display: none;
+  }
+}
+
+/* A phone held sideways has no height for the friends under everything else, so they go beside it. */
+@media (max-height: 480px) {
+  #contacts {
+    grid-template:
+      "title title" auto "form list" auto "news list" minmax(0, 1fr)
+      "copy list" auto / 5fr 7fr;
+    width: min(760px, 100% - 24px);
+    padding-block: 14px 16px;
+  }
+
+  #contacts header {
+    grid-area: title;
+    padding-bottom: 0;
+  }
+
+  #contacts form {
+    grid-area: form;
+    padding-right: 0;
+  }
+
+  #contacts #contacts-news {
+    grid-area: news;
+    padding-right: 0;
+  }
+
+  #contacts .sheet {
+    grid-area: list;
+  }
+
+  #contacts footer {
+    grid-area: copy;
+    padding-right: 0;
+  }
+
+  #contacts footer p {
+    font-size: 0.9375rem;
+  }
+
+  #call {
+    top: 36%;
+    gap: 8px;
+    padding: 16px 20px 18px;
+  }
+
+  #hud:not([hidden]) ~ #call {
+    inset: max(var(--edge), env(safe-area-inset-top)) 128px auto 336px;
+    width: auto;
+    max-width: none;
+    translate: none;
+  }
+}
+
+/* The button of the menu is beside the map, or over the corner of the note. */
+@media (max-height: 480px) and (min-width: 800px) {
+  #hud:not([hidden]) ~ #call {
+    right: 184px;
+  }
+}
+
+@media (max-height: 480px) and (max-width: 799px) {
+  #hud:not([hidden]) ~ #call #call-text {
+    margin-right: 34px;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+}

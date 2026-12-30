@@ -9,6 +9,8 @@ import {
   type Welcome,
 } from "@nelcota/protocol";
 
+import { waitBefore } from "./wait-before";
+
 /**
  * After this many looks in a row without a word of the server, the connection is gone, even if nobody
  * said so. It counts looks and not time: a page that stops for a while, because the computer slept or
@@ -17,9 +19,7 @@ import {
 const SILENT_LOOKS = 4;
 const LOOK_MS = 1000;
 
-const FIRST_WAIT_MS = 400;
 const LONGEST_WAIT_MS = 4000;
-const LUCK_SHARE = 0.5; // so a whole room does not knock at the same moment
 
 /** The server frees the place of who says goodbye, and keeps the one of who only lost the connection. */
 const GOODBYE = 1000;
@@ -46,13 +46,6 @@ export interface Connection {
   send: (message: PageMessage) => void;
   /** Leaves the room. */
   leave: () => void;
-}
-
-function waitBefore(attempt: number): number {
-  const [luck = 0] = crypto.getRandomValues(new Uint8Array(1));
-  const wait = Math.min(FIRST_WAIT_MS * 2 ** attempt, LONGEST_WAIT_MS);
-
-  return wait * (1 + (luck / 255) * LUCK_SHARE);
 }
 
 /** The place of one person in a room, which survives a network that comes and goes. */
@@ -176,9 +169,12 @@ class RoomConnection implements Connection {
       return;
     }
 
-    this.retry = setTimeout(() => {
-      this.open();
-    }, waitBefore(this.attempt));
+    this.retry = setTimeout(
+      () => {
+        this.open();
+      },
+      waitBefore(this.attempt, LONGEST_WAIT_MS),
+    );
     this.attempt += 1;
   }
 

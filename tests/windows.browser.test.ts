@@ -19,6 +19,7 @@ const SIZES = [
 const WINDOWS = {
   menu: { opener: "menu-button", stops: 9 },
   account: { opener: "account-button", stops: 8 },
+  contacts: { opener: "contacts-button", stops: 4 },
   places: { opener: "open-places", stops: 7 },
   friends: { opener: "friends-button", stops: 2 },
   "world-map": { opener: "open-map", stops: 1 },
@@ -209,6 +210,7 @@ test.each(SIZES)(
     await using view = await openLobby(width, height);
 
     expect(await visit(view, "account")).toEqual(perfect("account"));
+    expect(await visit(view, "contacts")).toEqual(perfect("contacts"));
 
     await view.evaluate("holdScene(false)");
     await view.evaluate(`document.getElementById("play").click()`);

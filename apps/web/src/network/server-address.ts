@@ -1,4 +1,4 @@
-import { ACCOUNTS_PATH, MATCH_PATH, SERVER_PORT } from "@nelcota/protocol";
+import { ACCOUNTS_PATH, CONTACTS_PATH, MATCH_PATH, SERVER_PORT } from "@nelcota/protocol";
 
 type Address = Pick<Location, "protocol" | "host" | "hostname">;
 
@@ -13,11 +13,20 @@ function findHost({ host, hostname }: Address, isPublished: boolean): string {
   return isPublished ? host : `${hostname}:${SERVER_PORT}`;
 }
 
-/** Where the matches are. */
-export function findServer(address: Address, isPublished = IS_PUBLISHED): string {
+function findSocket(address: Address, isPublished: boolean): string {
   const protocol = address.protocol === "https:" ? "wss" : "ws";
 
-  return `${protocol}://${findHost(address, isPublished)}${MATCH_PATH}`;
+  return `${protocol}://${findHost(address, isPublished)}`;
+}
+
+/** Where the matches are. */
+export function findServer(address: Address, isPublished = IS_PUBLISHED): string {
+  return `${findSocket(address, isPublished)}${MATCH_PATH}`;
+}
+
+/** Where the server tells about the friends. */
+export function findContacts(address: Address, isPublished = IS_PUBLISHED): string {
+  return `${findSocket(address, isPublished)}${CONTACTS_PATH}`;
 }
 
 /** Where the accounts are. */

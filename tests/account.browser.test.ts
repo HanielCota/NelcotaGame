@@ -245,6 +245,7 @@ test(
     phone.cookie = cookie;
     await phone.ask("/sign-out", {});
     await view.evaluate(`document.querySelector("#spots .invite:not([hidden])").click()`);
+    await view.evaluate(click("contacts-copy"));
     await waitUntil(view, IS_ASKED);
 
     expect(await view.evaluate(PLAY)).toBe("Criar conta");

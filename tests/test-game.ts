@@ -24,7 +24,14 @@ export function findGame({ url: { port } }: TestServer): string {
 
         url.port = "${port}";
         super(url);
-        window.lastSocket = this;
+
+        if (url.pathname === "/match") {
+          window.lastSocket = this;
+        }
+
+        if (url.pathname === "/contacts") {
+          window.lastContacts = this;
+        }
       }
     };
     window.fetch = (asked, options) => {
