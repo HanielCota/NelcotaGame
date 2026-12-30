@@ -61,14 +61,25 @@ export class IceEffects {
 
   /** The pieces fly when somebody leaves the ice, alive or not. */
   private breakIce(enemies: readonly ShownEnemy[]): void {
+    this.forgetGone(enemies);
+
     for (const enemy of enemies) {
       if (enemy.action.kind === "frozen") {
         this.iced.add(enemy.id);
         continue;
       }
 
-      if (this.iced.delete(enemy.id)) {
+      // Back in the tree it is another enemy, of a new match or phase, with the same name.
+      if (this.iced.delete(enemy.id) && enemy.action.kind !== "hanging") {
         this.splash(BREAKING, enemy);
+      }
+    }
+  }
+
+  private forgetGone(enemies: readonly ShownEnemy[]): void {
+    for (const id of this.iced) {
+      if (!enemies.some((enemy) => enemy.id === id)) {
+        this.iced.delete(id);
       }
     }
   }

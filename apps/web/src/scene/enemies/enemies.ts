@@ -10,7 +10,7 @@ import {
 } from "@nelcota/game";
 import { Group } from "three";
 
-import { Pool } from "../drawing/pool";
+import { NamedPool, Pool } from "../drawing/pool";
 import { createDangerMark, type DangerMark, MARK_HEIGHT } from "../training/danger-mark";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
 import type { ShownEnemy } from "./stance";
@@ -66,14 +66,14 @@ function showMark(mark: DangerMark, { enemy, x, z }: Landing): void {
 export async function createEnemies(): Promise<Enemies> {
   const create = await loadEnemyFigures();
   const object = new Group();
-  const figures: Record<EnemyKind, Pool<EnemyFigure>> = {
-    cashew: new Pool(object, () => create("cashew")),
-    greenNut: new Pool(object, () => create("greenNut")),
-    stoneCashew: new Pool(object, () => create("stoneCashew")),
-    mudCashew: new Pool(object, () => create("mudCashew")),
-    goldCashew: new Pool(object, () => create("goldCashew")),
-    queenNut: new Pool(object, () => create("queenNut")),
-    kingCashew: new Pool(object, () => create("kingCashew")),
+  const figures: Record<EnemyKind, NamedPool<EnemyFigure>> = {
+    cashew: new NamedPool(object, () => create("cashew")),
+    greenNut: new NamedPool(object, () => create("greenNut")),
+    stoneCashew: new NamedPool(object, () => create("stoneCashew")),
+    mudCashew: new NamedPool(object, () => create("mudCashew")),
+    goldCashew: new NamedPool(object, () => create("goldCashew")),
+    queenNut: new NamedPool(object, () => create("queenNut")),
+    kingCashew: new NamedPool(object, () => create("kingCashew")),
   };
   const marks = new Pool<DangerMark>(object, () => createDangerMark(1));
   const nuts = new Pool<ThrownNut>(object, createNutMaker());

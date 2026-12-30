@@ -40,3 +40,53 @@ export class Pool<Kind extends Drawing> {
     this.parent.add(drawing.object);
   }
 }
+
+/**
+ * As a `Pool`, but each name keeps its drawing while it is shown. It is for drawings that remember
+ * something from one picture to the next, such as a color that fades.
+ */
+export class NamedPool<Kind extends Drawing> {
+  private readonly parent: Group;
+  private readonly create: () => Kind;
+  private readonly used = new Map<string, Kind>();
+  private readonly free: Kind[] = [];
+
+  /** The first ones exist from the start, so their paint is ready before the first use. */
+  constructor(parent: Group, create: () => Kind, ready = 1) {
+    this.parent = parent;
+    this.create = create;
+    this.free.push(...Array.from({ length: ready }, () => this.add()));
+  }
+
+  show<Item extends { readonly id: string }>(
+    items: readonly Item[],
+    draw: (drawing: Kind, item: Item) => void,
+  ): void {
+    for (const [id, drawing] of this.used) {
+      if (!items.some((item) => item.id === id)) {
+        this.used.delete(id);
+        this.free.push(drawing);
+      }
+    }
+
+    for (const { object } of this.free) {
+      object.visible = false;
+    }
+
+    for (const item of items) {
+      const drawing = this.used.get(item.id) ?? this.free.pop() ?? this.add();
+
+      this.used.set(item.id, drawing);
+      drawing.object.visible = true;
+      draw(drawing, item);
+    }
+  }
+
+  private add(): Kind {
+    const drawing = this.create();
+
+    this.parent.add(drawing.object);
+
+    return drawing;
+  }
+}
