@@ -21,6 +21,54 @@
   transition: transform 260ms ease-in 200ms;
 }
 
+/* Over a boss that gave up. The bar of its health is right under it. */
+#retreat-signs p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: max-content;
+  margin: -50px 0 0;
+  padding: 4px 10px 3px 8px;
+  background: var(--navy);
+  color: var(--leaf-light);
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+#retreat-signs svg {
+  fill: currentColor;
+  animation: heal 700ms ease-in-out infinite alternate;
+}
+
+@keyframes heal {
+  from {
+    scale: 0.75;
+  }
+}
+
+/* The same in the frame, for who has already left the boss out of the screen. */
+#target .state {
+  position: absolute;
+  inset: 0 8px;
+  overflow: hidden;
+  color: var(--snow);
+  font: 700 0.9375rem/16px var(--font);
+  white-space: nowrap;
+  paint-order: stroke;
+  -webkit-text-stroke: 4px var(--navy);
+}
+
+#target:not([data-healing]) .state {
+  display: none;
+}
+
+#target[data-healing] .meter {
+  --fill: var(--leaf);
+}
+
 /* Four corners around who the aim is locked on. Their dark lines let them be seen over any ground. */
 #lock-mark {
   position: absolute;
@@ -135,7 +183,8 @@
     transition: none;
   }
 
-  #lock-mark::before {
+  #lock-mark::before,
+  #retreat-signs svg {
     animation: none;
   }
 }

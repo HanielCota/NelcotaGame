@@ -13,7 +13,7 @@
 }
 
 /* What follows a point of the world has its place in true pixels, and the windows are to be read. */
-#hud :is(#foe-bars, #name-tags, #lock-mark, #way, .window) {
+#hud :is(#foe-bars, #name-tags, #lock-mark, #retreat-signs, #way, .window) {
   zoom: calc(1 / var(--hud-size));
 }
 

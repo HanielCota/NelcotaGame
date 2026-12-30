@@ -20,6 +20,7 @@ import {
   speedOf,
   warningSeconds,
 } from "./enemy";
+import { chaseMetersOf, isHome, isInsideLeash } from "./leash";
 import { headingAround } from "./way-around";
 
 /** A cashew falls from its tree when somebody gets this close to where it lands. */
@@ -31,10 +32,7 @@ const DROP_TURNS = 4;
 const SECONDS_PER_DROP_TURN = 0.32;
 const FALL_GRAVITY = 20;
 
-/** Forgets who gets this far, and never goes farther than this from its own tree. */
-const GIVE_UP_METERS = 18;
-const LEASH_METERS = 22;
-const HOME_METERS = 1.5;
+/** The way back is slower than the fight. */
 const HOME_PACE = 0.6;
 
 /** Who gave up the fight gets this share of its health back per second. */
@@ -93,18 +91,14 @@ function start(enemy: Enemy, action: EnemyAction): Enemy {
 }
 
 /** The closest person inside this distance, unless they are too far from its tree. */
-function findPrey(
-  { x, z, home }: Enemy,
-  preys: readonly GroundPoint[],
-  meters: number,
-): GroundPoint | null {
+function findPrey(enemy: Enemy, preys: readonly GroundPoint[], meters: number): GroundPoint | null {
   let nearest: GroundPoint | null = null;
   let nearestMeters = meters;
 
   for (const prey of preys) {
-    const away = metersBetween({ x, z }, prey);
+    const away = metersBetween(enemy, prey);
 
-    if (away < nearestMeters && metersBetween(home, prey) <= LEASH_METERS) {
+    if (away < nearestMeters && isInsideLeash(enemy, prey)) {
       nearest = prey;
       nearestMeters = away;
     }
@@ -169,7 +163,7 @@ function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly GroundP
     };
   }
 
-  const prey = findPrey(enemy, preys, GIVE_UP_METERS);
+  const prey = findPrey(enemy, preys, chaseMetersOf(enemy));
 
   return {
     ...enemy,
@@ -192,10 +186,9 @@ function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 
   const health = Math.min(enemy.health + full * RECOVERY_PER_SECOND * STEP_SECONDS, full);
   const isAngry = enemy.isAngry && health < full;
-  const isHome = metersBetween(enemy, enemy.home) <= HOME_METERS;
 
   return {
-    ...(isHome ? enemy : walkTo(enemy, enemy.home, speedOf(enemy) * HOME_PACE)),
+    ...(isHome(enemy) ? enemy : walkTo(enemy, enemy.home, speedOf(enemy) * HOME_PACE)),
     health,
     isAngry,
   };
@@ -213,7 +206,7 @@ function aimAt(enemy: Enemy, prey: GroundPoint): GroundPoint {
 function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   const { range, comfort, attacks } = ENEMIES[enemy.kind];
   const speed = speedOf(enemy);
-  const prey = findPrey(enemy, preys, GIVE_UP_METERS);
+  const prey = findPrey(enemy, preys, chaseMetersOf(enemy));
 
   if (prey === null) {
     return start(enemy, { kind: "calm", steps: 0 });
