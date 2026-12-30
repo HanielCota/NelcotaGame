@@ -2,7 +2,7 @@ import { type Command, HEROES, type PlaceName, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { createReader } from "./read-message";
-import { exactly, listOf, point } from "./values";
+import { exactly, id, listOf, point } from "./values";
 
 /** The letters and numbers of the code of a room. None of them looks like another one. */
 export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -59,6 +59,7 @@ const command: v.GenericSchema<unknown, Command> = v.strictObject({
   walk: point,
   isSprinting: v.boolean(),
   target: v.nullable(point),
+  lockedOn: v.nullable(id),
   wants: listOf(v.picklist(WANTS), WANTS.length),
 });
 

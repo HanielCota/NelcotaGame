@@ -1,5 +1,6 @@
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
+import { followLock } from "../combat/aiming/lock";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
@@ -145,7 +146,8 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
 }
 
 /** One step of 1/60 of a second of somebody's life. The command must be clean. */
-export function stepPlayer(player: Player, command: Command, foes: readonly Foe[]): Player {
+export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[]): Player {
+  const command = followLock(asked, foes);
   const started = startOrLeave(player, command, foes);
   const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = speed * STEP_SECONDS;

@@ -69,11 +69,15 @@ function leaveOrOpenMenu(event: KeyboardEvent, presses: Presses, onMenu: () => v
 /** Opens the whole map, and closes it. */
 const MAP_KEY = "KeyM";
 
+/** Locks the aim, for who has no middle button. */
+const LOCK_KEY = "KeyT";
+
 interface KeyActions {
   /** Somebody plays without the mouse. */
   onKeysAlone: () => void;
   onMenu: () => void;
   onMap: () => void;
+  onLock: () => void;
 }
 
 /** What the keys that are held say. */
@@ -82,9 +86,27 @@ interface Keys {
   isSprinting: () => boolean;
 }
 
+/** Two keys at once walk to the side between them. */
+function walkWith(held: ReadonlySet<string>): Walk {
+  const pressed = [...held].map((code) => WALK_KEYS.get(code)).filter((walk) => walk !== undefined);
+
+  return limitWalk({
+    right: pressed.reduce((sum, walk) => sum + walk.right, 0),
+    down: pressed.reduce((sum, walk) => sum + walk.down, 0),
+  });
+}
+
 /** Reads the direction of the keys that are held, and what each key asks for. */
-export function listenToKeys(presses: Presses, { onKeysAlone, onMenu, onMap }: KeyActions): Keys {
+export function listenToKeys(
+  presses: Presses,
+  { onKeysAlone, onMenu, onMap, onLock }: KeyActions,
+): Keys {
   const held = new Set<string>();
+  /** They happen once for each press, and are not a move. */
+  const onceKeys = new Map([
+    [MAP_KEY, onMap],
+    [LOCK_KEY, onLock],
+  ]);
 
   function act(event: KeyboardEvent): void {
     const { code, repeat } = event;
@@ -127,8 +149,8 @@ export function listenToKeys(presses: Presses, { onKeysAlone, onMenu, onMap }: K
       leaveOrOpenMenu(event, presses, onMenu);
     }
 
-    if (event.code === MAP_KEY && !event.repeat && !isForThePage(event.code)) {
-      onMap();
+    if (!event.repeat && !isForThePage(event.code)) {
+      onceKeys.get(event.code)?.();
     }
 
     held.add(event.code);
@@ -143,16 +165,8 @@ export function listenToKeys(presses: Presses, { onKeysAlone, onMenu, onMap }: K
     presses.cancelAll();
   });
 
-  function readWalk(): Walk {
-    const pressed = [...held]
-      .map((code) => WALK_KEYS.get(code))
-      .filter((walk) => walk !== undefined);
-
-    return limitWalk({
-      right: pressed.reduce((sum, walk) => sum + walk.right, 0),
-      down: pressed.reduce((sum, walk) => sum + walk.down, 0),
-    });
-  }
-
-  return { readWalk, isSprinting: () => SPRINT_KEYS.some((code) => held.has(code)) };
+  return {
+    readWalk: () => walkWith(held),
+    isSprinting: () => SPRINT_KEYS.some((code) => held.has(code)),
+  };
 }

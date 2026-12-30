@@ -15,6 +15,7 @@ import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { aimDash, aimPlace, aimShot, aimSkill } from "./aim";
+import { followLock } from "./lock";
 
 /** The skills that go to a place, which a person may want to see before using them. */
 export const AIMED_SKILLS = ["whirlwind", "dash", "skySword"] as const;
@@ -131,7 +132,7 @@ export function reachOfSkill(
   command: Command,
   foes: readonly Foe[],
 ): SkillReach {
-  const way = WAYS[caller.hero][skill](caller, command, foes);
+  const way = WAYS[caller.hero][skill](caller, followLock(command, foes), foes);
 
   return {
     skill,

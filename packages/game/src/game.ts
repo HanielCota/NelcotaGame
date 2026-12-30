@@ -40,6 +40,7 @@ export {
   type EnemyKind,
   type MiniBossKind,
   isFrozen,
+  isEnemy,
   isInReach,
   landingsOf,
   warningSeconds,

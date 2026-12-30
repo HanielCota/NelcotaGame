@@ -5,6 +5,7 @@ import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
 import { ARROWS } from "../bow/arrow-kinds";
 import { type Foe, gapTo } from "../foe";
+import { lockedFoe } from "./lock";
 import { findNextStriker } from "./next-blow";
 
 /** Who is close to the wanted direction attracts the move. */
@@ -102,12 +103,21 @@ function foeWithoutPointer(
 
 /**
  * A swing goes to who is pointed at, or turns by itself to who is near the wanted direction. Who
- * points with nothing and stands still has no wanted direction, and then any side will do.
+ * points with nothing and stands still has no wanted direction, and then any side will do. With a
+ * locked aim it never turns to anybody else, even when nobody else is that far.
  */
 export function aimSwing(player: Player, command: Command, foes: readonly Foe[]): Aim {
   const wanted = pointedHeading(player, command) ?? walkHeading(command);
+  const locked = lockedFoe(command, foes);
+
+  if (locked !== undefined && gapTo(player, locked) >= SWING_HELP.meters) {
+    return { heading: headingTo(player, locked), gap: null };
+  }
+
   const foe =
-    pointedFoe(player, foes, command, SWING_HELP) ?? closestFoe(player, foes, wanted, SWING_HELP);
+    locked ??
+    pointedFoe(player, foes, command, SWING_HELP) ??
+    closestFoe(player, foes, wanted, SWING_HELP);
 
   if (foe === undefined) {
     return { heading: wanted ?? player.heading, gap: null };
@@ -127,14 +137,29 @@ export function canAttackReach(from: Pick<Player, "x" | "z" | "hero">, foe: Foe)
   return gapTo(from, foe) < ATTACK_METERS[from.hero];
 }
 
+/** Who a shot follows. A locked aim follows only its foe, wherever they are. */
+function foeOfShot(player: Body, command: Command, foes: readonly Foe[]): Foe | undefined {
+  const pointed = pointedHeading(player, command);
+  const locked = lockedFoe(command, foes);
+
+  if (locked !== undefined) {
+    return locked;
+  }
+
+  if (pointed === null) {
+    return foeWithoutPointer(player, foes, command, SHOT_HELP);
+  }
+
+  return (
+    pointedFoe(player, foes, command, POINTED_SHOT_HELP) ??
+    closestFoe(player, foes, pointed, POINTED_SHOT_HELP)
+  );
+}
+
 /** A shot goes to who is pointed at, to who is almost in the way, or exactly to the pointer. */
 export function aimShot(player: Body, command: Command, foes: readonly Foe[]): number {
   const pointed = pointedHeading(player, command);
-  const foe =
-    pointed === null
-      ? foeWithoutPointer(player, foes, command, SHOT_HELP)
-      : (pointedFoe(player, foes, command, POINTED_SHOT_HELP) ??
-        closestFoe(player, foes, pointed, POINTED_SHOT_HELP));
+  const foe = foeOfShot(player, command, foes);
 
   return foe === undefined
     ? (pointed ?? walkHeading(command) ?? player.heading)
@@ -154,15 +179,21 @@ export function aimSkill(player: Body, command: Command, foes: readonly Foe[]): 
   return foe === undefined ? (walkHeading(command) ?? player.heading) : headingTo(player, foe);
 }
 
-/** A dash is also the way out of a fight, so it never turns back to who somebody walks away from. */
+/**
+ * A dash is also the way out of a fight, so it never turns back to who somebody walks away from. A
+ * locked aim cannot point to the way out, and then only the walk says it.
+ */
 export function aimDash(player: Body, command: Command, foes: readonly Foe[]): number {
   const wanted = walkHeading(command);
 
-  if (wanted === null || pointedHeading(player, command) !== null) {
+  const locked = lockedFoe(command, foes);
+  const isPointing = locked === undefined && pointedHeading(player, command) !== null;
+
+  if (wanted === null || isPointing) {
     return aimSkill(player, command, foes);
   }
 
-  const foe = closestFoe(player, foes, wanted, SKILL_HELP);
+  const foe = closestFoe(player, locked === undefined ? foes : [locked], wanted, SKILL_HELP);
 
   return foe === undefined ? wanted : headingTo(player, foe);
 }

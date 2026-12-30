@@ -482,6 +482,7 @@ describe("what each one sees", () => {
         walk: { x: Math.sin(turn), z: Math.cos(turn) },
         isSprinting: step % 200 < 100,
         target: null,
+        lockedOn: null,
         wants: WANTS.filter((_, index) => step % (40 + index * 7) === 0),
       };
 

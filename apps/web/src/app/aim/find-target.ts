@@ -1,8 +1,8 @@
 import type { GroundPoint } from "@nelcota/game";
 
-import type { MouseSpot } from "../input/mouse";
-import { type Body, findBodyAt, type Picture } from "../scene/view/aim";
-import type { GameCamera } from "../scene/view/camera";
+import type { MouseSpot } from "../../input/mouse";
+import { type Body, findBodyAt, type Picture } from "../../scene/view/aim";
+import type { GameCamera } from "../../scene/view/camera";
 
 /** What the mouse may point at. */
 interface Pointable {

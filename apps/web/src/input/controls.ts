@@ -34,6 +34,8 @@ export interface Controls {
   readAimedSkill: () => AimedSkill | null;
   /** Where the mouse aims, in pixels of the window. Null when nothing aims. */
   readAim: () => MouseSpot | null;
+  /** If somebody asked, since the last time, to lock the aim on a foe or to let go of it. */
+  takeLock: () => boolean;
   /** How far the camera should go since the last time: more than 0 is away. */
   takeZoom: () => number;
   /** Lets go of everything, because a window covers the game and hides the end of each press. */
@@ -44,9 +46,14 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
   const presses = new Presses();
   const readMouse = listenToMouse(box);
   let isMouseAiming = true;
+  let wantsLock = false;
 
   function dropAim(): void {
     isMouseAiming = false;
+  }
+
+  function askLock(): void {
+    wantsLock = true;
   }
 
   for (const kind of ["pointermove", "pointerdown"] as const) {
@@ -55,10 +62,10 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
     });
   }
 
-  listenToMouseButtons(box, presses);
+  listenToMouseButtons(box, presses, askLock);
   listenToButtons(buttons, presses, dropAim);
 
-  const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu, onMap });
+  const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu, onMap, onLock: askLock });
   const readers = [keys.readWalk, listenToStick(box, stick), listenToGamepad(presses, dropAim)];
 
   return {
@@ -72,6 +79,13 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
     takeWants: () => presses.take(),
     readAimedSkill: () => presses.readAimedSkill(),
     readAim: () => (isMouseAiming ? readMouse() : null),
+    takeLock() {
+      const isAsked = wantsLock;
+
+      wantsLock = false;
+
+      return isAsked;
+    },
     takeZoom: listenToZoom(box),
     letGo() {
       presses.cancelAll();

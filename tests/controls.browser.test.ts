@@ -77,6 +77,7 @@ const WALK = "controls.readWalk()";
 const WANTS = "controls.takeWants()";
 const SPRINTING = "controls.isSprinting()";
 const AIMED = "controls.readAimedSkill()";
+const LOCK = "controls.takeLock()";
 const STILL = { right: 0, down: 0 };
 
 test(
@@ -336,6 +337,67 @@ test(
     await Bun.sleep(100);
 
     expect(await view.evaluate("visits")).toEqual(["lagoon", "lagoon"]);
+  },
+  TEST_MS,
+);
+
+test(
+  "the middle button asks once to lock the aim, also in the middle of an attack that goes on",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const mouse = (event: string, buttons: number): string =>
+      point(event, `pointerType: "mouse", clientX: 100, clientY: 100, buttons: ${buttons}`);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(mouse("pointerdown", 4));
+
+    expect(await view.evaluate(LOCK)).toBe(true);
+    expect(await view.evaluate(LOCK)).toBe(false);
+    expect(await view.evaluate(WANTS)).toEqual([]);
+
+    await view.evaluate(mouse("pointerup", 0));
+    await view.evaluate(mouse("pointerdown", 1));
+    await view.evaluate(mouse("pointermove", 5));
+
+    expect(await view.evaluate(LOCK)).toBe(true);
+    expect(await view.evaluate(WANTS)).toEqual(["swing"]);
+
+    await view.evaluate(mouse("pointermove", 1));
+
+    expect(await view.evaluate(LOCK)).toBe(false);
+    expect(await view.evaluate(WANTS)).toEqual(["swing"]);
+  },
+  TEST_MS,
+);
+
+test(
+  "the middle button does not scroll the page, and the others keep what they do",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const isTaken = (button: number): string =>
+      `!${BOX}.dispatchEvent(new MouseEvent("mousedown", { button: ${button}, cancelable: true }))`;
+
+    await view.evaluate(LISTEN);
+
+    expect(await view.evaluate(isTaken(1))).toBe(true);
+    expect(await view.evaluate(isTaken(0))).toBe(false);
+  },
+  TEST_MS,
+);
+
+test(
+  "T locks the aim once for each press, and a held one does not come and go",
+  async () => {
+    await using view = await openWith(CONTROLS);
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(press("keydown", `code: "KeyT"`));
+
+    expect(await view.evaluate(LOCK)).toBe(true);
+
+    await view.evaluate(press("keydown", `code: "KeyT", repeat: true`));
+
+    expect(await view.evaluate(LOCK)).toBe(false);
   },
   TEST_MS,
 );

@@ -23,6 +23,11 @@ export interface Command {
   readonly isSprinting: boolean;
   /** The point of the ground under the mouse. Null when nothing points. */
   readonly target: GroundPoint | null;
+  /**
+   * The only foe that every move goes to, by its name, or null when the aim is free. A name and not
+   * a place, because the foe walks while the command is on its way to the server.
+   */
+  readonly lockedOn: string | null;
   readonly wants: readonly Want[];
 }
 
@@ -30,6 +35,7 @@ export const STANDING: Command = {
   walk: { x: 0, z: 0 },
   isSprinting: false,
   target: null,
+  lockedOn: null,
   wants: [],
 };
 
@@ -53,11 +59,12 @@ function cleanTarget(target: GroundPoint | null): GroundPoint | null {
   return isInside ? target : null;
 }
 
-export function cleanCommand({ walk, isSprinting, target, wants }: Command): Command {
+export function cleanCommand({ walk, isSprinting, target, lockedOn, wants }: Command): Command {
   return {
     walk: cleanWalk(walk),
     isSprinting,
     target: cleanTarget(target),
+    lockedOn,
     wants: WANTS.filter((want) => wants.includes(want)),
   };
 }

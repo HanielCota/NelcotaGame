@@ -21,6 +21,43 @@
   transition: transform 260ms ease-in 200ms;
 }
 
+/* Four corners around who the aim is locked on. Their dark lines let them be seen over any ground. */
+#lock-mark {
+  position: absolute;
+  top: calc(var(--side) / -2);
+  left: calc(var(--side) / -2);
+  width: var(--side);
+  height: var(--side);
+}
+
+#lock-mark::before {
+  --corner: calc(var(--side) * 0.3);
+  --between: calc(100% - var(--corner));
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--navy);
+  box-shadow:
+    inset 0 0 0 5px var(--sun),
+    inset 0 0 0 7px var(--navy);
+  mask: conic-gradient(at var(--corner) var(--corner), transparent 75%, #000 0) 0 0 / var(--between)
+    var(--between) border-box;
+  animation: lock-on 160ms ease-out;
+}
+
+@keyframes lock-on {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+#target[data-locked] .ring {
+  outline: 3px solid var(--sun);
+}
+
 /* As wide as the health of who plays, or as what is free between the corners. */
 #target {
   position: absolute;
@@ -96,5 +133,9 @@
 @media (prefers-reduced-motion: reduce) {
   #foe-bars .lost {
     transition: none;
+  }
+
+  #lock-mark::before {
+    animation: none;
   }
 }

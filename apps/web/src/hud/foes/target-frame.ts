@@ -17,6 +17,7 @@ function findPicture(frame: HTMLElement): HTMLImageElement {
 /** The picture, the name and the health of who is being fought. */
 export function createTargetFrame(): (
   target: Pick<Enemy, "id" | "kind" | "phase" | "health"> | null,
+  isLocked: boolean,
 ) => void {
   const frame = findPart("target");
   const picture = findPicture(frame);
@@ -24,7 +25,12 @@ export function createTargetFrame(): (
   const health = createMeter(findPart("target-health"));
   let shown: string | null = null;
 
-  return (target) => {
+  return (target, isLocked) => {
+    if ("locked" in frame.dataset !== isLocked) {
+      frame.toggleAttribute("data-locked", isLocked);
+      frame.ariaLabel = isLocked ? "Alvo travado" : "Inimigo";
+    }
+
     if (target === null) {
       if (shown !== null) {
         frame.hidden = true;
