@@ -24,7 +24,15 @@ export function turnBetween(from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 
+/**
+ * The same direction, within half a turn to each side. Turns that add up without it grow for as long
+ * as a match goes on, and the page refuses numbers that are too big.
+ */
+export function wrapTurn(heading: number): number {
+  return Math.abs(heading) <= Math.PI ? heading : turnBetween(0, heading);
+}
+
 /** From one heading to another, by the shortest turn: 0 gives the first and 1 gives the second. */
 export function turnTowards(from: number, to: number, share: number): number {
-  return from + turnBetween(from, to) * share;
+  return wrapTurn(from + turnBetween(from, to) * share);
 }

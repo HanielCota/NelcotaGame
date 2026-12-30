@@ -2,7 +2,7 @@ import type { Whirlwind } from "../combat/called/whirlwind";
 import { WIND } from "../combat/called/whirlwind";
 import { gapTo } from "../combat/foe";
 import { STRIKE_EFFECTS, type StrikeKind } from "../combat/strikes";
-import { approach, lerp } from "../geometry/blend";
+import { approach, lerp, wrapTurn } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
@@ -12,7 +12,7 @@ import { feetOf } from "./step-enemy";
 /** The ice holds a boss for only this share of the time. */
 const BOSS_FREEZE = 0.4;
 
-/** The sword of the sky throws up everybody who is still standing. */
+/** The sword of the sky throws up everybody who has where to land. */
 const TOSS_CLIMB = 8;
 
 /** Who was caught by the wind turns around the eye, and gets closer to it. */
@@ -47,7 +47,7 @@ function keepsGoing({ kind }: EnemyAction, strike: StrikeKind): boolean {
   );
 }
 
-/** A leap goes over water and walls, and nobody can stay there. */
+/** A leap goes over water and walls. Who stops there never gets out. */
 function canStandHere(enemy: Enemy): boolean {
   return enemy.action.kind !== "attack" || fitsBody(enemy, feetOf(enemy));
 }
@@ -78,7 +78,7 @@ function actionAfter(enemy: Enemy, health: number, strike: StrikeKind): EnemyAct
     return action;
   }
 
-  if (strike === "skySword") {
+  if (strike === "skySword" && canStandHere(enemy)) {
     return { kind: "lifted", steps: 0, climb: TOSS_CLIMB };
   }
 
@@ -101,9 +101,9 @@ export function hurtEnemy(enemy: Enemy, { strike, damage, from }: Blow): Enemy {
   };
 }
 
-/** The wind hurts a mini boss too, but does not lift it. */
+/** The wind hurts a mini boss too, but does not lift it, nor who is leaping over the water. */
 export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
-  if (ENEMIES[enemy.kind].isBoss) {
+  if (ENEMIES[enemy.kind].isBoss || !canStandHere(enemy)) {
     return false;
   }
 
@@ -121,7 +121,7 @@ export function carryEnemy(enemy: Enemy, from: GroundPoint, to: Whirlwind): Enem
   return {
     ...enemy,
     ...moveBody(enemy, { x: place.x - enemy.x, z: place.z - enemy.z }),
-    heading: enemy.heading + TUMBLE_RADIANS_PER_SECOND * STEP_SECONDS,
+    heading: wrapTurn(enemy.heading + TUMBLE_RADIANS_PER_SECOND * STEP_SECONDS),
     action: { kind: "lifted", steps: 0, climb: (hold - enemy.height) * CLIMB_PER_METER },
   };
 }
