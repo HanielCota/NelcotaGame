@@ -41,7 +41,14 @@ test.each([
 });
 
 describe("the waiting room", () => {
-  const ana = { id: "player-1", nickname: "Ana", isHost: true, isReady: false, isAway: false };
+  const ana = {
+    id: "player-1",
+    nickname: "Ana",
+    hero: "hunter",
+    isHost: true,
+    isReady: false,
+    isAway: false,
+  };
   const say = (seats: unknown[]): string =>
     JSON.stringify({ kind: "waiting", room: { seats, canStart: true } });
 
@@ -54,6 +61,7 @@ describe("the waiting room", () => {
   test("is refused when a person is not whole", () => {
     expect(readServerMessage(say([{ ...ana, isReady: "yes" }, null, null, null]))).toBeNull();
     expect(readServerMessage(say([{ id: "player-1" }, null, null, null]))).toBeNull();
+    expect(readServerMessage(say([{ ...ana, hero: "king" }, null, null, null]))).toBeNull();
   });
 });
 
@@ -96,7 +104,7 @@ describe("what a page sends", () => {
   });
 
   test("is refused when it tells a name, which only the account does", () => {
-    const join = { kind: "join", room: null, ticket: null, place: "ranch" };
+    const join = { kind: "join", room: null, ticket: null, place: "ranch", hero: "hunter" };
 
     expect(readPageMessage(JSON.stringify(join))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ ...join, nickname: "Ana" }))).toBeNull();
@@ -104,8 +112,20 @@ describe("what a page sends", () => {
     expect(readPageMessage(JSON.stringify({ kind: "rename", nickname: "Ana" }))).toBeNull();
   });
 
+  test("is refused with a hero that does not exist", () => {
+    const choose = (hero: unknown): string => JSON.stringify({ kind: "choose", hero });
+
+    expect(readPageMessage(choose("hunter"))).not.toBeNull();
+    expect(readPageMessage(choose("swordswoman"))).not.toBeNull();
+    expect(readPageMessage(choose("king"))).toBeNull();
+    expect(readPageMessage(choose(null))).toBeNull();
+    expect(
+      readPageMessage(JSON.stringify({ kind: "join", room: null, ticket: null, place: "ranch" })),
+    ).toBeNull();
+  });
+
   test("is refused when the code of the room could not be one", () => {
-    const join = { kind: "join", ticket: null, place: "ranch" };
+    const join = { kind: "join", ticket: null, place: "ranch", hero: "hunter" };
 
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFGH" }))).not.toBeNull();
     expect(readPageMessage(JSON.stringify({ ...join, room: "ABCDEFG" }))).toBeNull();

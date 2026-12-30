@@ -1,8 +1,11 @@
 import type {
+  Arrow,
+  ArrowRain,
   BossKind,
   Dummy,
   Enemy,
   FallingSword,
+  HeroKind,
   MatchEvent,
   Phase,
   Player,
@@ -13,8 +16,8 @@ import { BOSSES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
-import { bossKind, matchEvent } from "./events";
-import { nickname, roomCode, ticket } from "./page-messages";
+import { arrowKind, bossKind, matchEvent } from "./events";
+import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import { amount, id, listOf, place, steps } from "./values";
 
@@ -32,6 +35,7 @@ const MAX_EVENTS = 1000;
 export interface Person {
   readonly id: string;
   readonly nickname: string;
+  readonly hero: HeroKind;
   /** Starts the match. It is who entered first among the ones who are connected. */
   readonly isHost: boolean;
   readonly isReady: boolean;
@@ -48,7 +52,10 @@ export interface WaitingRoom {
 }
 
 /** Somebody else of the room. */
-export type Friend = Pick<Player, "x" | "z" | "heading" | "speed" | "action" | "health"> & {
+export type Friend = Pick<
+  Player,
+  "hero" | "x" | "z" | "heading" | "speed" | "action" | "health"
+> & {
   readonly id: string;
   readonly nickname: string;
   /** The connection was lost, and the place is kept for a while. */
@@ -78,6 +85,8 @@ export interface MatchState {
   readonly enemies: readonly SeenEnemy[];
   readonly whirlwinds: readonly Whirlwind[];
   readonly fallingSwords: readonly FallingSword[];
+  readonly arrows: readonly Arrow[];
+  readonly arrowRains: readonly ArrowRain[];
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
   readonly defeatedBosses: readonly BossKind[];
@@ -86,6 +95,7 @@ export interface MatchState {
 }
 
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
+  hero,
   ...place,
   heading: amount,
   speed: amount,
@@ -101,6 +111,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   id,
   nickname,
+  hero,
   ...place,
   heading: amount,
   speed: amount,
@@ -127,10 +138,20 @@ const whirlwind: v.GenericSchema<unknown, Whirlwind> = v.strictObject({
   steps,
 });
 
-const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
+/** What stays where it was called: a sword of the sky or a rain of arrows. */
+const fallen: v.GenericSchema<unknown, FallingSword & ArrowRain> = v.strictObject({
   id,
   owner: id,
   ...place,
+  steps,
+});
+
+const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
+  id,
+  owner: id,
+  kind: arrowKind,
+  ...place,
+  heading: amount,
   steps,
 });
 
@@ -144,7 +165,9 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   dummies: listOf(v.strictObject({ id, strikeSteps: steps }), MAX_THINGS),
   enemies: listOf(seenEnemy, MAX_THINGS),
   whirlwinds: listOf(whirlwind, MAX_THINGS),
-  fallingSwords: listOf(fallingSword, MAX_THINGS),
+  fallingSwords: listOf(fallen, MAX_THINGS),
+  arrows: listOf(arrow, MAX_THINGS),
+  arrowRains: listOf(fallen, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
   events: listOf(matchEvent, MAX_EVENTS),
@@ -153,6 +176,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
 const person: v.GenericSchema<unknown, Person> = v.strictObject({
   id,
   nickname,
+  hero,
   isHost: v.boolean(),
   isReady: v.boolean(),
   isAway: v.boolean(),

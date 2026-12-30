@@ -50,7 +50,7 @@ function openPage(): FakePage {
 }
 
 function enter(room: Room, page: Link, place: keyof typeof PLACES = "ranch"): Seat {
-  const seat = room.enter({ place, nickname: "Ana" }, page);
+  const seat = room.enter({ place, hero: "swordswoman", nickname: "Ana" }, page);
 
   if (seat === null) {
     throw new Error("The room is full.");
@@ -132,6 +132,54 @@ function strikesSeenBy(page: FakePage): string[] {
     .flatMap((event) => (event.kind === "landed" ? [event.strike] : []));
 }
 
+describe("the heroes of a room", () => {
+  test("everybody sees who each one chose, and nobody changes it during the match", () => {
+    const room = new Room("ABCDEFGH");
+    const [anaPage, biaPage] = [openPage(), openPage()];
+    const ana = enter(room, anaPage);
+    const bia = enter(room, biaPage);
+
+    room.receive(ana, { kind: "choose", hero: "hunter" });
+    advance(room, 1);
+
+    expect(lastWaitingOf(biaPage).seats).toMatchObject([
+      { hero: "hunter" },
+      { hero: "swordswoman" },
+      null,
+      null,
+    ]);
+
+    play(room, ana, bia);
+    room.receive(ana, { kind: "choose", hero: "swordswoman" });
+    room.receive(ana, { kind: "play", commands: [{ ...STANDING, wants: ["swing"] }] });
+    advance(room, stepsIn(0.3));
+
+    const { friends } = lastStateOf(biaPage);
+    const arrows = statesOf(biaPage).flatMap((state) => state.arrows);
+
+    expect(lastStateOf(anaPage).player.hero).toBe("hunter");
+    expect(friends[0]?.hero).toBe("hunter");
+    expect(arrows[0]).toMatchObject({ owner: ana.id, kind: "arrow" });
+  });
+
+  test("a rain of arrows and the biggest arrow fit in what the page accepts", () => {
+    const room = new Room("ABCDEFGH");
+    const page = openPage();
+    const ana = enter(room, page);
+
+    room.receive(ana, { kind: "choose", hero: "hunter" });
+    play(room, ana);
+
+    for (const want of WANTS) {
+      room.receive(ana, { kind: "play", commands: [{ ...STANDING, wants: [want] }] });
+      advance(room, 60);
+    }
+
+    expect(statesOf(page).some(({ arrowRains }) => arrowRains.length > 0)).toBe(true);
+    expect(statesOf(page).some(({ arrows }) => arrows[0]?.kind === "leapArrow")).toBe(true);
+  });
+});
+
 describe("a room", () => {
   test("shows to each one where the others are", () => {
     const room = new Room("ABCDEFGH");
@@ -173,7 +221,7 @@ describe("a room", () => {
     const seats = Array.from({ length: MAX_PLAYERS }, () => enter(room, openPage()));
 
     expect(new Set(seats.map(({ id }) => id)).size).toBe(MAX_PLAYERS);
-    expect(room.enter({ place: "ranch", nickname: "Ana" }, openPage())).toBeNull();
+    expect(room.enter({ place: "ranch", hero: "hunter", nickname: "Ana" }, openPage())).toBeNull();
   });
 });
 
@@ -192,8 +240,22 @@ describe("while people gather", () => {
 
     const seen = {
       seats: [
-        { id: "player-1", nickname: "Ana", isHost: true, isReady: false, isAway: false },
-        { id: "player-2", nickname: "Bia", isHost: false, isReady: true, isAway: false },
+        {
+          id: "player-1",
+          nickname: "Ana",
+          hero: "swordswoman" as const,
+          isHost: true,
+          isReady: false,
+          isAway: false,
+        },
+        {
+          id: "player-2",
+          nickname: "Bia",
+          hero: "swordswoman" as const,
+          isHost: false,
+          isReady: true,
+          isAway: false,
+        },
         null,
         null,
       ],

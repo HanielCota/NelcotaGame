@@ -1,12 +1,40 @@
-import type { BossKind, EnemyKind, MatchEvent, StrikeKind } from "@nelcota/game";
+import type { ArrowKind, BossKind, EnemyKind, MatchEvent, StrikeKind } from "@nelcota/game";
 import * as v from "valibot";
 
 import { amount, exactly, id, place, point } from "./values";
 
-const MOVES = ["dodge", "swing", "whirlwind", "dash", "skySword", "parry", "counter"] as const;
+const MOVES = [
+  "dodge",
+  "swing",
+  "whirlwind",
+  "dash",
+  "skySword",
+  "parry",
+  "counter",
+  "shot",
+  "arrowRain",
+  "leapShot",
+  "sunShot",
+  "block",
+] as const;
+
+const ARROW_KINDS = ["arrow", "strongArrow", "leapArrow", "sunArrow"] as const;
+
+export const arrowKind = exactly<ArrowKind>()(v.picklist(ARROW_KINDS));
 
 const strike = exactly<StrikeKind>()(
-  v.picklist(["swing", "spin", "whirlwind", "dash", "skySword", "counter", "finish"]),
+  v.picklist([
+    "swing",
+    "spin",
+    "whirlwind",
+    "dash",
+    "skySword",
+    "counter",
+    "finish",
+    ...ARROW_KINDS,
+    "arrowRain",
+    "shove",
+  ]),
 );
 
 const BOSS_KINDS = ["stoneCashew", "mudCashew", "goldCashew", "queenNut", "kingCashew"] as const;
