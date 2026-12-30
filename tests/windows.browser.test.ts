@@ -245,6 +245,7 @@ test(
 
     expect(await readChoices(view)).toEqual([
       "Alta",
+      "Cursor grande",
       "Leve",
       "Média",
       "Números de dano",

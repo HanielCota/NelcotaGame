@@ -23,6 +23,10 @@ const DARK_METERS = 0.013;
 const LIGHT_METERS = 0.02;
 const THINNEST_LIGHT_PIXELS = 2;
 
+/** Bright around who an attack reaches, and gray like the cursor around who it does not. */
+const NEAR_COLOR = "#fffaf0";
+const FAR_COLOR = "#8f8583";
+
 const BODY_SIGN = 1;
 
 function grown(meters: Node<"float"> | number): Node<"vec3"> {
@@ -50,7 +54,7 @@ function createMask(): MeshBasicNodeMaterial {
 /** A bigger copy of the body, which appears only out of the mask. */
 function createLight(): MeshBasicNodeMaterial {
   const light = new MeshBasicNodeMaterial({
-    color: "#fffaf0",
+    color: NEAR_COLOR,
     side: BackSide,
     depthWrite: false,
     stencilWrite: true,
@@ -89,6 +93,11 @@ function closeEdges(outline: Mesh): BufferGeometry {
   closed.computeVertexNormals();
 
   return closed;
+}
+
+/** One color for every line, because the mouse points at one body at a time. */
+export function colorHalos(isInReach: boolean): void {
+  LIGHT.color.set(isInReach ? NEAR_COLOR : FAR_COLOR);
 }
 
 /** The same shape in the same place, in another paint. */

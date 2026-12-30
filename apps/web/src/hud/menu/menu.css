@@ -276,6 +276,13 @@
   font-weight: 700;
 }
 
+/* Fingers have no cursor, and who asks the system for more contrast keeps the one chosen there. */
+@media ((any-pointer: coarse) and (not (any-pointer: fine))) or (forced-colors: active) or (prefers-contrast: more) {
+  #menu #cursor-line {
+    display: none;
+  }
+}
+
 #menu .option + .option {
   border-top: 1px solid var(--line);
 }
