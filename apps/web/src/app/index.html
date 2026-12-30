@@ -1555,6 +1555,34 @@
         </div>
       </div>
     </dialog>
+    <dialog id="victory" class="window" aria-labelledby="victory-title">
+      <img
+        class="place"
+        src="../../assets/places/clearing.webp"
+        width="1920"
+        height="1080"
+        alt=""
+        loading="lazy"
+      />
+      <h2 id="victory-title">Vitória</h2>
+      <ul id="victory-people" aria-label="O que cada um fez na partida" tabindex="0"></ul>
+      <form method="dialog">
+        <button class="close" aria-label="Continuar na campina">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
+        </button>
+      </form>
+      <footer>
+        <p id="victory-text"><strong>Cajuzão derrotado</strong> As três campinas estão livres</p>
+        <p class="coins">
+          <span class="for-readers">Moedas desta partida:</span>
+          <span id="victory-coins"></span>
+        </p>
+        <button id="victory-leave" class="button" type="button">Voltar ao início</button>
+        <button id="victory-again" class="button main" type="button" autofocus>
+          Jogar de novo
+        </button>
+      </footer>
+    </dialog>
     <dialog
       id="fallen"
       class="window"

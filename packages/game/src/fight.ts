@@ -20,6 +20,7 @@ import { canRise, hurtPlayer, isFallen } from "./players/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/hearts";
 import type { HeroKind } from "./players/hero";
 import { hasFullPower, placePlayer, type Player } from "./players/player";
+import { Tallies, type Tally } from "./tallies";
 import {
   type Dummy,
   DUMMY_STRIKE,
@@ -72,6 +73,9 @@ export class Fight {
   called: CalledSkills;
   dummies: Dummy[] = placeDummies();
   hearts: Heart[] = [];
+  /** What each person did until the match was won. Null before that. */
+  results: ReadonlyMap<string, Tally> | null = null;
+  private readonly tallies = new Tallies();
   private events: MatchEvent[] = [];
   private named = 0;
   private readonly chance: () => number;
@@ -146,6 +150,12 @@ export class Fight {
     return placePlayer(arriveAt(place, others), hero);
   }
 
+  /** Somebody who was not in the match enters it. */
+  enter(id: string, place: PlaceName, hero: HeroKind): void {
+    this.tallies.start(id);
+    this.place(id, this.arrive(id, place, hero));
+  }
+
   /** Puts somebody in the match, or in another place of it, with no wish left. */
   place(id: string, player: Player): void {
     this.players.set(id, player);
@@ -154,6 +164,7 @@ export class Fight {
 
   remove(id: string): void {
     this.players.delete(id);
+    this.tallies.forget(id);
     this.wishes.delete(id);
   }
 
@@ -251,13 +262,18 @@ export class Fight {
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
+      const before = this.horde.healthOf(foe.id);
       const defeated = this.horde.hurt(foe.id, { strike: kind, damage, from });
+
+      this.tallies.add(who, { damage: before - this.horde.healthOf(foe.id) });
 
       if (defeated !== null) {
         const { kind: enemy, height, phase } = defeated;
         const coins = prizeOf(enemy, phase);
 
         this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, coins, x, z });
+        this.tallies.add(who, { defeats: 1 });
+        this.tallies.addToAll({ coins });
 
         if (this.progress.count(enemy)) {
           this.horde.callKing();
@@ -306,6 +322,12 @@ export class Fight {
 
     if (next !== null) {
       this.startPhase(next);
+
+      return;
+    }
+
+    if (this.progress.isWon) {
+      this.results ??= this.tallies.copy();
     }
   }
 
@@ -380,7 +402,8 @@ export class Fight {
   private takeBlow(id: string, foe: Foe, damage: number): void {
     const player = this.players.get(id);
 
-    if (player === undefined) {
+    // Nobody falls behind the results of a match that is won.
+    if (player === undefined || this.progress.isWon) {
       return;
     }
 
@@ -407,6 +430,7 @@ export class Fight {
 
     if (isFallen(hurt)) {
       this.events.push({ kind: "fell", who: id, x, z });
+      this.tallies.add(id, { falls: 1 });
     }
   }
 }

@@ -5,6 +5,7 @@ import {
   type PageMessage,
   readServerMessage,
   type Refusal,
+  type Result,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
@@ -35,6 +36,8 @@ export interface ConnectionListener {
   /** Who is in the room, while the match did not start. */
   onWaiting: (room: WaitingRoom) => void;
   onState: (state: MatchState) => void;
+  /** The match was won, and this is what each one did. */
+  onWon: (results: readonly Result[]) => void;
   /** How many coins this person has now. */
   onCoins: (coins: number) => void;
   /** The connection fell, and it is already trying again. */
@@ -145,6 +148,9 @@ class RoomConnection implements Connection {
         break;
       case "state":
         this.listener.onState(message.state);
+        break;
+      case "won":
+        this.listener.onWon(message.results);
         break;
       case "coins":
         this.listener.onCoins(message.coins);

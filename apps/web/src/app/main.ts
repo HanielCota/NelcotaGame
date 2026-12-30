@@ -91,11 +91,11 @@ function situationOf(stage: Stage): Situation {
   return stage.match.isShared ? "together" : "alone";
 }
 
-/** Asks for nothing while the menu covers the game. Only who fell may still rise, over it. */
-function readCommand(controls: Controls, target: Command["target"], isMenuOpen: boolean): Command {
+/** Asks for nothing while a window covers the game. Only who fell may still rise, over it. */
+function readCommand(controls: Controls, target: Command["target"], isCovered: boolean): Command {
   const wants = controls.takeWants();
 
-  if (isMenuOpen) {
+  if (isCovered) {
     return { ...STANDING, wants: wants.filter((want) => want === "rise") };
   }
 
@@ -111,11 +111,13 @@ interface PlayParts {
   controls: Controls;
   menu: Menu;
   lessons: Lessons;
+  /** The results of a match that was won cover it. */
+  room: Pick<Room, "isCelebrating">;
 }
 
 /** What the person of this page does in the match, and what they see of it. */
 function createPlay(
-  { box, camera, controls, menu, lessons }: PlayParts,
+  { box, camera, controls, menu, lessons, room }: PlayParts,
   buttons: ControlParts["buttons"],
   drawMatch: DrawMatch,
 ): ShowMatch {
@@ -132,8 +134,10 @@ function createPlay(
       hud.start();
     }
 
+    const isCovered = menu.isOpen() || room.isCelebrating;
+
     // Alone, the match waits exactly as it was.
-    if (menu.isOpen() && !match.isShared) {
+    if (isCovered && !match.isShared) {
       return;
     }
 
@@ -141,7 +145,7 @@ function createPlay(
       feet,
       bodies: foes,
     });
-    const command = readCommand(controls, target, menu.isOpen());
+    const command = readCommand(controls, target, isCovered);
     const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
     const { player, dummies, enemies, events } = shown;
@@ -307,7 +311,7 @@ async function start(): Promise<void> {
 
     const lessons = createLessons(preferences);
     const clear = createClearing(camera, drawMatch);
-    const play = createPlay({ box, camera, controls, menu, lessons }, buttons, drawMatch);
+    const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
 
     await openGameView(box, {
       objects: [meadow, fight.object, wake.object],

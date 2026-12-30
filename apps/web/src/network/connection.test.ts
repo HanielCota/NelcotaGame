@@ -112,6 +112,9 @@ async function listenUntil(address: string, last: string, onLast?: () => void): 
         onState() {
           tell("state");
         },
+        onWon(results) {
+          tell(`won ${results.map(({ nickname }) => nickname).join(", ")}`);
+        },
         onCoins(coins) {
           tell(`coins ${coins}`);
         },

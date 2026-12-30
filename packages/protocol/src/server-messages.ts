@@ -11,6 +11,7 @@ import type {
   MatchEvent,
   Phase,
   Player,
+  Tally,
   Want,
   Whirlwind,
 } from "@nelcota/game";
@@ -21,7 +22,7 @@ import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
-import { amount, coins, id, listOf, place, steps } from "./values";
+import { amount, coins, id, listOf, place, steps, total } from "./values";
 
 /** Small groups play together. */
 export const MAX_PLAYERS = 4;
@@ -91,6 +92,13 @@ export interface MatchState extends Called {
   readonly defeatedBosses: readonly BossKind[];
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
+}
+
+/** What one person did in a match that was won. */
+export interface Result extends Tally {
+  readonly id: string;
+  readonly nickname: string;
+  readonly hero: HeroKind;
 }
 
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
@@ -197,6 +205,16 @@ const waitingRoom: v.GenericSchema<unknown, WaitingRoom> = v.strictObject({
   canStart: v.boolean(),
 });
 
+const result: v.GenericSchema<unknown, Result> = v.strictObject({
+  id,
+  nickname,
+  hero,
+  damage: total,
+  defeats: total,
+  falls: total,
+  coins,
+});
+
 /** Why nobody entered: the code opens no room, the room has no place, or no room fits anymore. */
 const refusal = v.picklist(["noRoom", "roomFull", "serverFull"]);
 
@@ -209,6 +227,8 @@ const serverMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("waiting"), room: waitingRoom }),
   /** The first one tells that the match started. */
   v.strictObject({ kind: v.literal("state"), state: matchState }),
+  /** The match was won, and this is what each one did. */
+  v.strictObject({ kind: v.literal("won"), results: listOf(result, MAX_PLAYERS) }),
   /** All the coins of this person, when they enter and each time that they receive more. */
   v.strictObject({ kind: v.literal("coins"), coins }),
 ]);

@@ -10,6 +10,7 @@ import {
   AWAY_SECONDS,
   MAX_PLAYERS,
   type PageMessage,
+  type Result,
   type ServerMessage,
   STEPS_PER_STATE,
   type WaitingRoom,
@@ -59,11 +60,18 @@ export interface Seat {
   awaySteps: number;
 }
 
+/** Nobody guesses where the hearts fall. */
+function openMatch(): Match {
+  return createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0]);
+}
+
 interface RoomOptions {
   /** For one person, whose match starts at once and waits while their page is stopped. */
   isAlone?: boolean;
   /** Somebody was defeated, and each of these accounts receives this many coins. */
   onPrize?: (players: ReadonlySet<string>, coins: number) => void;
+  /** A test may bring one that is almost won. */
+  createMatch?: () => Match;
 }
 
 /** People who gather, and then the match that they play. It has no clock: who holds it decides when each step happens. */
@@ -82,11 +90,22 @@ export class Room {
   private stoppedSteps = 0;
   private readonly isAlone: boolean;
   private readonly onPrize: (players: ReadonlySet<string>, coins: number) => void;
+  private readonly createMatch: () => Match;
+  /** What each one did, after the match is won. */
+  private results: Result[] | null = null;
 
-  constructor(code: string, { isAlone = false, onPrize = () => undefined }: RoomOptions = {}) {
+  constructor(
+    code: string,
+    {
+      isAlone = false,
+      onPrize = () => undefined,
+      createMatch: create = openMatch,
+    }: RoomOptions = {},
+  ) {
     this.code = code;
     this.isAlone = isAlone;
     this.onPrize = onPrize;
+    this.createMatch = create;
   }
 
   get isOver(): boolean {
@@ -155,6 +174,7 @@ export class Room {
     seat.inbox = new Inbox();
     seat.awaySteps = 0;
     this.welcome(seat, link);
+    this.tellResults(seat);
 
     return seat;
   }
@@ -181,6 +201,9 @@ export class Room {
         break;
       case "start":
         this.start(seat);
+        break;
+      case "again":
+        this.gatherAgain();
         break;
       case "travel":
         this.match?.travel(seat.id, message.place);
@@ -247,10 +270,58 @@ export class Room {
 
     this.news.push(...events);
     this.givePrizes(events);
+    this.celebrate(match);
 
     if (this.step % STEPS_PER_STATE === 0) {
       this.tellEverybody(match);
       this.news = [];
+    }
+  }
+
+  /** Once, when the results of the match come. */
+  private celebrate(match: Match): void {
+    const tallies = match.readResults();
+
+    if (tallies === null || this.results !== null) {
+      return;
+    }
+
+    this.results = [...this.seats.values()].flatMap(({ id, nickname, hero }) => {
+      const tally = tallies.get(id);
+
+      return tally === undefined
+        ? []
+        : [{ id, nickname, hero, ...tally, damage: Math.round(tally.damage) }];
+    });
+
+    for (const seat of this.seats.values()) {
+      this.tellResults(seat);
+    }
+  }
+
+  private tellResults({ link }: Seat): void {
+    if (this.results !== null) {
+      link?.send({ kind: "won", results: this.results });
+    }
+  }
+
+  /**
+   * Anybody may ask for it, because nothing is lost in a match that is over. The pages keep the
+   * results open for who is still reading them. Who plays alone opens another room instead.
+   */
+  private gatherAgain(): void {
+    if (this.results === null || this.isAlone) {
+      return;
+    }
+
+    this.match = null;
+    this.results = null;
+    this.news = [];
+    this.told = "";
+
+    for (const seat of this.seats.values()) {
+      seat.isReady = false;
+      seat.inbox = new Inbox();
     }
   }
 
@@ -306,7 +377,7 @@ export class Room {
       return;
     }
 
-    this.match = createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0]);
+    this.match = this.createMatch();
 
     for (const { id, place, hero } of this.seats.values()) {
       this.match.join(id, place, hero);

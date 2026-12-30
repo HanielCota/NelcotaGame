@@ -6,7 +6,7 @@ import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
 import { distanceToArea } from "./geometry/shapes";
 import { PLACES, RANCH } from "./map/places";
-import { PHASE_REST_SECONDS, PHASES } from "./phase";
+import { PHASE_REST_SECONDS, PHASES, VICTORY_REST_SECONDS } from "./phase";
 import { FULL_HEALTH, placePlayer } from "./players/player";
 import { stepsIn } from "./time";
 
@@ -63,5 +63,33 @@ describe("the end of a phase", () => {
 
     expect(fight.progress.phase).toBe(3);
     expect(fight.progress.defeatedBosses).toEqual(BOSSES);
+  });
+});
+
+describe("the results of a match", () => {
+  test("come a little after the last king falls, and stay as they were", () => {
+    const fight = new Fight(3, new Horde([]));
+
+    fight.enter("ana", "ranch", "swordswoman");
+    fight.progress.defeatedBosses = BOSSES;
+
+    run(fight, VICTORY_REST_SECONDS - 0.5);
+    expect(fight.results).toBeNull();
+
+    run(fight, 0.6);
+    expect(fight.results?.get("ana")).toEqual({ damage: 0, defeats: 0, falls: 0, coins: 0 });
+
+    fight.remove("ana");
+    run(fight, 0.1);
+    expect(fight.results?.has("ana")).toBe(true);
+  });
+
+  test("do not come at the end of another phase", () => {
+    const fight = new Fight(2, new Horde([]));
+
+    fight.progress.defeatedBosses = BOSSES;
+    run(fight, VICTORY_REST_SECONDS + 1);
+
+    expect(fight.results).toBeNull();
   });
 });
