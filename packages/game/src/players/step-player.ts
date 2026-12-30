@@ -1,5 +1,6 @@
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
-import { walkHeading } from "../combat/aiming/aim";
+import { aimShot, walkHeading } from "../combat/aiming/aim";
+import { shotTimingOf, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
@@ -24,7 +25,10 @@ const FINISH_TURN_CHANGE = 22;
 
 const STILL_METERS_PER_SECOND = 0.02;
 
-type Intent = Pick<Player, "heading" | "speed">;
+interface Intent extends Pick<Player, "heading" | "speed"> {
+  /** To where the feet go, when it is not to where the body looks. */
+  readonly way?: number;
+}
 
 function turnTo(from: number, to: number, perSecond: number): number {
   return from + turnBetween(from, to) * approach(perSecond, STEP_SECONDS);
@@ -40,11 +44,38 @@ function walkOf({ heading, speed }: Player, command: Command): Intent {
   };
 }
 
+/** The feet go to where they want, and until the arrow leaves the bow follows who it aims at. */
+function walkShooting(
+  player: Player,
+  action: Extract<Action, { kind: "shot" }>,
+  command: Command,
+  foes: readonly Foe[],
+): Intent {
+  const way = walkHeading(command);
+
+  if (way === null) {
+    return { heading: player.heading, speed: 0 };
+  }
+
+  const { releasesAt } = shotTimingOf(action.combo, action.isQuick);
+  const wanted = Math.hypot(command.walk.x, command.walk.z) * WALKING_SHOT.metersPerSecond;
+
+  return {
+    heading: isPast(action, releasesAt) ? player.heading : aimShot(player, command, foes),
+    speed: player.speed + (wanted - player.speed) * approach(SPEED_CHANGE, STEP_SECONDS),
+    way,
+  };
+}
+
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
   const { action, heading } = player;
 
   if (action.kind === "free") {
     return walkOf(player, command);
+  }
+
+  if (action.kind === "shot") {
+    return walkShooting(player, action, command, foes);
   }
 
   const speed = speedOf(action);
@@ -102,9 +133,9 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
 /** One step of 1/60 of a second of somebody's life. The command must be clean. */
 export function stepPlayer(player: Player, command: Command, foes: readonly Foe[]): Player {
   const started = startOrLeave(player, command, foes);
-  const { heading, speed } = intentOf(started, command, foes);
+  const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = speed * STEP_SECONDS;
-  const ahead = moveBody(player, { x: Math.sin(heading) * meters, z: Math.cos(heading) * meters });
+  const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
   const { x, z } = goesThroughFoes(started.action)
     ? ahead
     : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));

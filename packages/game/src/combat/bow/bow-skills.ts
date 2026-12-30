@@ -19,6 +19,17 @@ export const SHOTS = [
   { seconds: 0.7, releasesAt: 0.34, restsAt: 0.5, arrow: "strongArrow" },
 ] as const satisfies Shot[];
 
+/** Who plants the feet shoots straight and hard. */
+export const STEADY_SHOT = { damageShare: 1.2 } as const;
+
+/** Who walks while shooting loses a little of both. */
+export const WALKING_SHOT = {
+  metersPerSecond: 3.4,
+  damageShare: 0.8,
+  /** How far the arrow leaves its way, to each side, in radians. */
+  spread: 0.1,
+} as const;
+
 /** Many arrows go up together, and come down on a place. */
 export const RAIN_SHOT = {
   seconds: 0.9,

@@ -218,7 +218,7 @@ export class Room {
       return;
     }
 
-    this.match = createMatch();
+    this.match = createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0]);
 
     for (const { id, place, hero } of this.seats.values()) {
       this.match.join(id, place, hero);

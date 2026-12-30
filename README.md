@@ -22,6 +22,8 @@ The waiting room has two faces over "Jogar", and each person chooses one until t
 | E          | Defesa        | Tiros Rápidos: for five seconds he shoots 1.7 times faster   |
 | R          | Espada do Céu | Flecha do Sol: a wide arrow that goes through everything     |
 
+The hunter shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
+
 The hunter fights from far, so his arrows take less health in each second than the swords do. He has no guard: he leaves with a leap or a roll.
 
 ## Playing with friends

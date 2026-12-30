@@ -5,7 +5,7 @@ import { STEP_SECONDS } from "../../time";
 import { type Action, isNow } from "../action";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
-import { LEAP_SHOT, SHOTS, shotTimingOf, SUN_SHOT } from "./bow-skills";
+import { LEAP_SHOT, SHOTS, shotTimingOf, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
 
 export type ArrowKind = "arrow" | "strongArrow" | "leapArrow" | "sunArrow";
 
@@ -42,12 +42,15 @@ export interface Arrow extends GroundPoint {
   readonly kind: ArrowKind;
   readonly heading: number;
   readonly steps: number;
+  /** A common shot of who stood still. It is stronger. */
+  readonly isSteady: boolean;
 }
 
 /** What only the match has to know about it. */
 export interface FlyingArrow extends Arrow {
   /** The names of who it already hit. */
   readonly struck: readonly string[];
+  readonly damage: number;
 }
 
 /** The arrow that leaves the string in this step, or null. */
@@ -83,7 +86,34 @@ export function shootArrow(
     ...pointAhead(player, heading, BIRTH_METERS),
     heading,
     steps: 0,
+    isSteady: false,
     struck: [],
+    damage: ARROWS[kind].damage,
+  };
+}
+
+/** What the legs do to a common shot. The skills are always the same. Damage is a whole number. */
+export function steadyArrow(
+  arrow: FlyingArrow,
+  { action, speed }: Player,
+  chance: () => number,
+): FlyingArrow {
+  if (action.kind !== "shot") {
+    return arrow;
+  }
+
+  if (speed === 0) {
+    return {
+      ...arrow,
+      isSteady: true,
+      damage: Math.round(arrow.damage * STEADY_SHOT.damageShare),
+    };
+  }
+
+  return {
+    ...arrow,
+    heading: arrow.heading + (chance() * 2 - 1) * WALKING_SHOT.spread,
+    damage: Math.round(arrow.damage * WALKING_SHOT.damageShare),
   };
 }
 
@@ -113,8 +143,8 @@ export interface ArrowStep {
 
 /** Moves an arrow by one step. */
 export function stepArrow(arrow: FlyingArrow, foes: readonly Foe[]): ArrowStep {
-  const { kind, heading, struck } = arrow;
-  const { metersPerSecond, meters, halfWidth, damage, isPiercing } = ARROWS[kind];
+  const { kind, heading, struck, damage } = arrow;
+  const { metersPerSecond, meters, halfWidth, isPiercing } = ARROWS[kind];
   const steps = arrow.steps + 1;
   const from = { x: arrow.x, z: arrow.z };
   const to = pointAhead(from, heading, metersPerSecond * STEP_SECONDS);

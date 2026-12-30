@@ -5,6 +5,7 @@ import {
   type FlyingArrow,
   releasedArrow,
   shootArrow,
+  steadyArrow,
   stepArrow,
 } from "./combat/bow/arrows";
 import { RAIN_SHOT } from "./combat/bow/bow-skills";
@@ -23,6 +24,7 @@ import {
 import { findBoss, MINI_BOSSES } from "./enemies/bosses";
 import type { BossKind, Enemy, EnemyKind } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
+import { createChance } from "./geometry/chance";
 import { distanceToArea } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
@@ -97,12 +99,14 @@ export class Fight implements Surroundings {
   defeatedBosses: readonly BossKind[] = [];
   private events: MatchEvent[] = [];
   private called = 0;
+  private readonly chance: () => number;
   /** Steps since the king of this phase was defeated. */
   private restedSteps = 0;
 
-  constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase))) {
+  constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
     this.phase = phase;
     this.horde = horde;
+    this.chance = createChance(seed);
   }
 
   get enemies(): readonly Enemy[] {
@@ -251,7 +255,9 @@ export class Fight implements Surroundings {
     const arrow = releasedArrow(action);
 
     if (arrow !== null) {
-      this.arrows = [...this.arrows, shootArrow(this.nextId(), id, arrow, player)];
+      const straight = shootArrow(this.nextId(), id, arrow, player);
+
+      this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
     }
   }
 

@@ -86,8 +86,8 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
 }
 
 /** The match also knows who it already hit, and pages refuse a message with more. */
-function describeArrow({ id, owner, kind, x, z, heading, steps }: Arrow): Arrow {
-  return { id, owner, kind, x: round(x), z: round(z), heading: round(heading), steps };
+function describeArrow({ id, owner, kind, x, z, heading, steps, isSteady }: Arrow): Arrow {
+  return { id, owner, kind, x: round(x), z: round(z), heading: round(heading), steps, isSteady };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
