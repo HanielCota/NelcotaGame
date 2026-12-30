@@ -3,9 +3,9 @@ import { Color, CylinderGeometry, Group, Matrix4, Vector3 } from "three";
 import { attribute, positionLocal } from "three/tsl";
 
 import { byChunk, createInstances, placeMatrix } from "../drawing/instances";
+import { windPush } from "../drawing/motion/wind";
 import { createFlatPaint, createToonPaint } from "../drawing/paint/toon";
 import { PaintedShape } from "../drawing/painted-shape";
-import { windPush } from "../drawing/wind";
 
 const BLADES = 7;
 const STEMS = [

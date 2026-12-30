@@ -1,6 +1,7 @@
 import { type HeroKind, turnBetween } from "@nelcota/game";
 import { Euler, MathUtils, type Object3D, Quaternion, Vector3 } from "three";
 
+import { moveSpring, type Spring } from "../../drawing/motion/spring";
 import type { Pose } from "../pose";
 
 /** How a piece of cloth or hair hangs from the body. The angles are in radians. */
@@ -40,29 +41,11 @@ const TIP_THROW = 1.3;
 
 /** A link never bends more than this from the one that holds it. */
 const SHARPEST_BEND = 0.6;
-const LONGEST_STEP = 1 / 60; // a spring explodes in longer steps
 
 /** How fast it goes from hanging to stuck, when a roll starts or ends. */
 const HOLD_CHANGE_PER_SECOND = 14;
 
 const UP = new Vector3(0, 1, 0);
-
-interface Spring {
-  angle: number;
-  speed: number;
-}
-
-function moveSpring(spring: Spring, goal: number, pull: number, seconds: number): void {
-  const steps = Math.ceil(seconds / LONGEST_STEP);
-  const brake = 2 * Math.sqrt(pull) * BRAKE_SHARE;
-
-  for (let step = 0; step < steps; step += 1) {
-    const part = seconds / steps;
-
-    spring.speed += ((goal - spring.angle) * pull - spring.speed * brake) * part;
-    spring.angle += spring.speed * part;
-  }
-}
 
 interface Link {
   node: Object3D;
@@ -98,8 +81,8 @@ function findLink(body: Object3D, bone: string, index: number): Link {
     node,
     rest: node.quaternion.clone(),
     pull: PULL * SOFTER ** index,
-    lifted: { angle: 0, speed: 0 },
-    thrown: { angle: 0, speed: 0 },
+    lifted: { at: 0, speed: 0 },
+    thrown: { at: 0, speed: 0 },
   };
 }
 
@@ -182,22 +165,23 @@ export class Sway {
     let lift = Math.min(speed * tail.lift, HIGHEST_LIFT) + this.breezeAt(0, speed);
     let sideways = MathUtils.clamp(turning * tail.throw, -FARTHEST_THROW, FARTHEST_THROW);
 
-    moveSpring(tail.root.lifted, lift, tail.root.pull, seconds);
-    moveSpring(tail.root.thrown, sideways, tail.root.pull, seconds);
-    lift = tail.root.lifted.angle;
-    sideways = tail.root.thrown.angle;
+    moveSpring(tail.root.lifted, lift, { pull: tail.root.pull, brake: BRAKE_SHARE }, seconds);
+    moveSpring(tail.root.thrown, sideways, { pull: tail.root.pull, brake: BRAKE_SHARE }, seconds);
+    lift = tail.root.lifted.at;
+    sideways = tail.root.thrown.at;
 
     tail.links.forEach(({ lifted, thrown, pull }, index) => {
-      moveSpring(lifted, lift * TIP_LIFT + this.breezeAt(index + 1, speed), pull, seconds);
-      moveSpring(thrown, sideways * TIP_THROW, pull, seconds);
-      lifted.angle = MathUtils.clamp(lifted.angle, lift - SHARPEST_BEND, lift + SHARPEST_BEND);
-      thrown.angle = MathUtils.clamp(
-        thrown.angle,
-        sideways - SHARPEST_BEND,
-        sideways + SHARPEST_BEND,
+      moveSpring(
+        lifted,
+        lift * TIP_LIFT + this.breezeAt(index + 1, speed),
+        { pull, brake: BRAKE_SHARE },
+        seconds,
       );
-      lift = lifted.angle;
-      sideways = thrown.angle;
+      moveSpring(thrown, sideways * TIP_THROW, { pull, brake: BRAKE_SHARE }, seconds);
+      lifted.at = MathUtils.clamp(lifted.at, lift - SHARPEST_BEND, lift + SHARPEST_BEND);
+      thrown.at = MathUtils.clamp(thrown.at, sideways - SHARPEST_BEND, sideways + SHARPEST_BEND);
+      lift = lifted.at;
+      sideways = thrown.at;
     });
   }
 
@@ -221,7 +205,7 @@ export class Sway {
     this.sideTurn.setFromAxisAngle(UP, side);
     this.held.copy(this.sideTurn).invert().multiply(this.holderTurn).multiply(root.rest);
     this.held.slerp(IDENTITY, 1 - stuck);
-    this.swing.setFromEuler(this.angles.set(root.lifted.angle, 0, root.thrown.angle));
+    this.swing.setFromEuler(this.angles.set(root.lifted.at, 0, root.thrown.at));
     root.node.quaternion
       .copy(this.holderTurn.invert())
       .multiply(this.sideTurn)
@@ -231,7 +215,7 @@ export class Sway {
     // Each link only adds what it bends more than the one above, seen from inside that one.
     for (const link of links) {
       this.bend.copy(this.swing).invert();
-      this.swing.setFromEuler(this.angles.set(link.lifted.angle, 0, link.thrown.angle));
+      this.swing.setFromEuler(this.angles.set(link.lifted.at, 0, link.thrown.at));
       link.node.quaternion
         .copy(this.held)
         .invert()

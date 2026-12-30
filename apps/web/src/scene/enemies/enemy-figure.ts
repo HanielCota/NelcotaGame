@@ -1,14 +1,25 @@
-import { ENEMIES, type EnemyKind, floorHeightAt, type Phase, warningSeconds } from "@nelcota/game";
-import { Bone, Color, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
+import {
+  ENEMIES,
+  type EnemyKind,
+  floorHeightAt,
+  metersBetween,
+  type Phase,
+  turnBetween,
+  warningSeconds,
+} from "@nelcota/game";
+import { type Bone, Color, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
+import { moveSpring, type Spring } from "../drawing/motion/spring";
 import { createHalo } from "../drawing/paint/halo";
+import { requireBone } from "./body/bone";
+import { BossJoints } from "./body/boss-joints";
+import { type Course, FruitLimbs, type Limbs, SMALLEST } from "./body/limbs";
 import {
   createEnemyTint,
-  CROWN_FITS,
   ENEMY_LOOKS,
   type EnemyTint,
   isBoss,
@@ -21,28 +32,8 @@ import type { Stance } from "./pose";
 import { type ShownEnemy, stanceOf } from "./stance";
 import { createHeadwearMaker, type Headwear } from "./wear/headwear";
 
-/** Bones that the models bring. The left one is on the side of positive x. */
-const ARMS = [
-  { name: "armLeft", side: 1 },
-  { name: "armRight", side: -1 },
-] as const;
-const LEGS = [
-  { name: "legLeft", side: 1 },
-  { name: "legRight", side: -1 },
-] as const;
-
 /** The somersaults turn around this height, in meters. */
 const MIDDLE = 0.62;
-
-/** Bones with no size at all have no direction, and the light on them would be a black spot. */
-const SMALLEST = 0.001;
-
-/** How far each part turns, in radians. */
-const STRIDE = 0.75;
-const ARM_STRIDE = 0.55;
-const FLING = 1.5;
-const ARM_DOWN = -0.25;
-const ARM_UP = 1.25;
 
 /** How fast a pose changes into the next one, so nothing jumps. */
 const POSE_PER_SECOND = 26;
@@ -67,10 +58,10 @@ const FROZEN = 0.8;
 const COLD_PER_SECOND = 9;
 
 /** What a blow does to the body: a squeeze that shakes like a jelly. */
-const JELLY_PULL = 420;
-const JELLY_BRAKE = 13;
+const JELLY = { pull: 420, brake: 0.32 };
 const JELLY_PUSH = 5.5;
-const LONGEST_STEP = 1 / 120;
+
+const STILL: Course = { ahead: 0, up: 0, turning: 0 };
 
 /** From 0 to 1, how much of the fuse of a bomb is burnt. */
 function fuseOf(enemy: ShownEnemy): number {
@@ -92,20 +83,6 @@ export interface EnemyFigure {
   hit: () => void;
   /** The light line around who is aimed at. */
   showHalo: (isShown: boolean) => void;
-}
-
-function isBone(part: Object3D | undefined): part is Bone {
-  return part instanceof Bone;
-}
-
-function requireBone(body: Object3D, name: string): Bone {
-  const bone = body.getObjectByName(name);
-
-  if (!isBone(bone)) {
-    throw new Error(`The model of an enemy has no "${name}" bone.`);
-  }
-
-  return bone;
 }
 
 function isSkin(part: Object3D): part is SkinnedMesh {
@@ -153,12 +130,13 @@ class Figure implements EnemyFigure {
   readonly showHalo: EnemyFigure["showHalo"];
   private readonly spin = new Group();
   private readonly body: Bone;
-  private readonly arms: { bone: Bone; side: number }[];
-  private readonly legs: { bone: Bone; side: number }[];
+  private readonly limbs: Limbs;
   private readonly paints: MeshToonNodeMaterial[];
   /** What changes little by little. */
-  private readonly shown = { stretch: 1, tilt: 0, fists: 0 };
-  private readonly jelly = { size: 0, speed: 0 };
+  private readonly shown = { stretch: 1, tilt: 0 };
+  private readonly jelly: Spring = { at: 0, speed: 0 };
+  /** Where it was in the last picture. */
+  private readonly before = { x: 0, z: 0, high: 0, heading: 0 };
   private readonly scale: number;
   private readonly kind: EnemyKind;
   private readonly tint = createEnemyTint();
@@ -175,11 +153,10 @@ class Figure implements EnemyFigure {
     this.headwear = headwear;
     this.scale = sizeOf(kind);
     this.body = requireBone(model, "body");
-    this.arms = ARMS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
-    this.legs = LEGS.map(({ name, side }) => ({ bone: requireBone(model, name), side }));
+    this.limbs = isBoss(kind) ? new BossJoints(model, kind) : new FruitLimbs(model);
     this.paints = paintBody(model, this.tint);
 
-    this.body.add(headwear.object);
+    this.limbs.head.add(headwear.object);
     this.showHalo = createHalo(model);
 
     this.object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
@@ -199,14 +176,14 @@ class Figure implements EnemyFigure {
 
     if (this.id !== enemy.id) {
       this.id = enemy.id;
-      this.forget(stance);
+      this.forget(enemy, stance);
     }
 
     if (this.phase !== enemy.phase) {
       this.wear(enemy.phase);
     }
 
-    this.shake(seconds);
+    moveSpring(this.jelly, 0, JELLY, seconds);
     this.shown.stretch = MathUtils.damp(
       this.shown.stretch,
       stance.stretch,
@@ -214,9 +191,8 @@ class Figure implements EnemyFigure {
       seconds,
     );
     this.shown.tilt = MathUtils.damp(this.shown.tilt, stance.tilt, POSE_PER_SECOND, seconds);
-    this.shown.fists = MathUtils.damp(this.shown.fists, stance.fists, POSE_PER_SECOND, seconds);
+    this.limbs.move(stance, this.courseOf(enemy, seconds), time, seconds);
     this.place(enemy, stance);
-    this.moveLimbs(stance);
     this.flash *= Math.exp(-FLASH_FADE_PER_SECOND * seconds);
     this.glow(enemy, time);
     this.headwear.burn(fuseOf(enemy), time);
@@ -253,30 +229,44 @@ class Figure implements EnemyFigure {
   }
 
   /** This drawing was of another enemy a moment ago. */
-  private forget({ stretch, tilt, fists }: Stance): void {
+  private forget(enemy: ShownEnemy, { stretch, tilt }: Stance): void {
     this.shown.stretch = stretch;
     this.shown.tilt = tilt;
-    this.shown.fists = fists;
-    this.jelly.size = 0;
+    this.remember(enemy);
+    this.jelly.at = 0;
     this.jelly.speed = 0;
     this.flash = 0;
     this.cold = 0;
   }
 
-  private shake(seconds: number): void {
-    const steps = Math.ceil(seconds / LONGEST_STEP);
+  private remember({ x, z, height, heading }: ShownEnemy): void {
+    this.before.x = x;
+    this.before.z = z;
+    this.before.high = height;
+    this.before.heading = heading;
+  }
 
-    for (let step = 0; step < steps; step += 1) {
-      const pull = this.jelly.size * JELLY_PULL + this.jelly.speed * JELLY_BRAKE;
-
-      this.jelly.speed -= pull * (seconds / steps);
-      this.jelly.size += this.jelly.speed * (seconds / steps);
+  /** How it is moving, from where it was in the last picture. */
+  private courseOf(enemy: ShownEnemy, seconds: number): Course {
+    if (seconds <= 0) {
+      return STILL;
     }
+
+    const { x, z, high, heading } = this.before;
+    const course = {
+      ahead: metersBetween(enemy, { x, z }) / seconds,
+      up: (enemy.height - high) / seconds,
+      turning: turnBetween(heading, enemy.heading) / seconds,
+    };
+
+    this.remember(enemy);
+
+    return course;
   }
 
   private place({ x, z, height, heading }: ShownEnemy, stance: Stance): void {
     const { lift, size, flip, turn, sway } = stance;
-    const tall = Math.max(this.shown.stretch + this.jelly.size, 0.3);
+    const tall = Math.max(this.shown.stretch + this.jelly.at, 0.3);
     const wide = 1 / Math.sqrt(tall); // the same amount of fruit in another shape
 
     this.object.position.set(x, floorHeightAt({ x, z }) + height + lift * this.scale, z);
@@ -285,47 +275,32 @@ class Figure implements EnemyFigure {
     this.spin.rotation.x = flip;
     this.body.scale.set(wide, tall, wide);
   }
-
-  private moveLimbs({ limbs, steps, fling }: Stance): void {
-    const size = Math.max(limbs, SMALLEST);
-    const raised = MathUtils.lerp(ARM_DOWN, ARM_UP, this.shown.fists);
-
-    for (const { bone, side } of this.legs) {
-      bone.scale.setScalar(size);
-      bone.rotation.x = steps * side * STRIDE;
-    }
-
-    for (const { bone, side } of this.arms) {
-      bone.scale.setScalar(size);
-      bone.rotation.set(-steps * side * ARM_STRIDE - fling * FLING, 0, raised * side);
-    }
-  }
 }
 
 /** Loads the models once. What it gives makes one more body of a kind. */
 export async function loadEnemyFigures(): Promise<(kind: EnemyKind) => EnemyFigure> {
   const loader = new GLTFLoader();
-  const [cashew, greenNut] = await Promise.all([
-    loader.loadAsync(MODELS.cashew),
-    loader.loadAsync(MODELS.greenNut),
-  ]);
-  const scenes = { cashew: cashew.scene, greenNut: greenNut.scene };
-
   const createIceBlock = createIceBlockMaker();
-  const createHeadwear = {
-    cashew: createHeadwearMaker(CROWN_FITS.cashew),
-    greenNut: createHeadwearMaker(CROWN_FITS.greenNut),
-  };
+  const parts = new Map(
+    await Promise.all(
+      Object.entries(MODELS).map(async ([name, { url, horns }]) => {
+        const { scene } = await loader.loadAsync(url);
+
+        return [name, { scene, createHeadwear: createHeadwearMaker(horns) }] as const;
+      }),
+    ),
+  );
 
   return (kind) => {
-    const model = modelOf(kind);
+    const part = parts.get(modelOf(kind));
 
-    return new Figure(clone(scenes[model]), kind, {
+    if (part === undefined) {
+      throw new Error(`There is no model of the enemy "${kind}".`);
+    }
+
+    return new Figure(clone(part.scene), kind, {
       ice: createIceBlock(),
-      headwear: createHeadwear[model]({
-        isCrowned: isBoss(kind),
-        hasFuse: ENEMIES[kind].explodes,
-      }),
+      headwear: part.createHeadwear(ENEMIES[kind].explodes),
     });
   };
 }

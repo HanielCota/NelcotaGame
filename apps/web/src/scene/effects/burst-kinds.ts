@@ -22,6 +22,7 @@ const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 /** What each thing throws around. */
 export const BURSTS = {
   /** A blow of a boss lands in many places at once, so each place throws only a few pieces. */
+  chips: { shape: "shard", tones: ROCK, count: 5, speed: 4, rise: 0.9, size: 0.1, seconds: 0.45 },
   rocks: { shape: "shard", tones: ROCK, count: 6, speed: 5, rise: 1.3, size: 0.2, seconds: 0.7 },
   fewDust: { shape: "puff", tones: DUST, count: 5, speed: 3, rise: 0.3, size: 0.2, seconds: 0.55 },
   mud: { shape: "puff", tones: MUD, count: 8, speed: 4.4, rise: 1.2, size: 0.15, seconds: 0.6 },

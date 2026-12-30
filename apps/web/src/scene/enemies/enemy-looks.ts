@@ -4,27 +4,51 @@ import { mix, saturation, texture, uniform, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
 
 import cashewUrl from "../../../assets/models/enemies/cashew.glb";
+import goldCashewUrl from "../../../assets/models/enemies/gold-cashew.glb";
 import greenNutUrl from "../../../assets/models/enemies/green-nut.glb";
+import kingCashewUrl from "../../../assets/models/enemies/king-cashew.glb";
+import mudCashewUrl from "../../../assets/models/enemies/mud-cashew.glb";
+import queenNutUrl from "../../../assets/models/enemies/queen-nut.glb";
+import stoneCashewUrl from "../../../assets/models/enemies/stone-cashew.glb";
 
-/** The bodies that somebody modeled. A boss is one of them, bigger and in another color. */
-export const MODELS = { cashew: cashewUrl, greenNut: greenNutUrl } as const;
+/** Everybody has a body of their own, except the bomb, which is a dark cashew. */
+export type ModelName = Exclude<EnemyKind, "bombCashew">;
 
-export type ModelName = keyof typeof MODELS;
-
-/** Where a crown rests on a model, in its meters. */
-export interface CrownFit {
+/** Where horns and crystals grow on a model, in its meters. */
+export interface HornFit {
   readonly radius: number;
   readonly x: number;
   readonly y: number;
+  readonly z: number;
 }
 
-/** The crown of a cashew goes around its nut, and the one of a green nut stays on its head. */
-export const CROWN_FITS: Record<ModelName, CrownFit> = {
-  cashew: { radius: 0.29, x: 0, y: 1 },
-  greenNut: { radius: 0.17, x: 0.12, y: 1.27 },
+interface Model {
+  readonly url: string;
+  /** From the ground on the fruits, and from the neck on the bosses. */
+  readonly horns: HornFit;
+}
+
+export const MODELS: Readonly<Record<ModelName, Model>> = {
+  cashew: { url: cashewUrl, horns: { radius: 0.29, x: 0, y: 1, z: 0 } },
+  greenNut: { url: greenNutUrl, horns: { radius: 0.17, x: 0.12, y: 1.27, z: 0 } },
+  stoneCashew: { url: stoneCashewUrl, horns: { radius: 0.2, x: 0, y: 0.03, z: -0.02 } },
+  mudCashew: { url: mudCashewUrl, horns: { radius: 0.2, x: -0.05, y: 0.4, z: 0.36 } },
+  goldCashew: { url: goldCashewUrl, horns: { radius: 0.2, x: 0, y: 0.42, z: -0.02 } },
+  queenNut: { url: queenNutUrl, horns: { radius: 0.13, x: 0, y: 0.26, z: -0.05 } },
+  kingCashew: { url: kingCashewUrl, horns: { radius: 0.24, x: 0, y: 0.24, z: -0.02 } },
 };
 
-/** The color of a boss in one phase is not the one of its model. The fruits change too. */
+/** The models of the bosses have this height, and the game makes each one as tall as it should be. */
+const BOSS_MODEL_METERS = 1.5;
+const BOSS_METERS: Record<BossKind, number> = {
+  stoneCashew: 3,
+  mudCashew: 2.6,
+  goldCashew: 3.1,
+  queenNut: 3.3,
+  kingCashew: 4.8,
+};
+
+/** The first phase has the colors of the models, and the light of the others changes everybody. */
 interface EnemyLook {
   /** From 0, gray, to 1, the colors of the model. */
   readonly saturation: number;
@@ -40,31 +64,31 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
     cashew: OWN_COLORS,
     greenNut: OWN_COLORS,
     bombCashew: { saturation: 0.55, tint: "#b03040", light: 2.4 },
-    stoneCashew: { saturation: 0.1, tint: "#c9d3e2", light: 2.6 },
-    mudCashew: { saturation: 0.4, tint: "#a58a5e", light: 1.9 },
-    goldCashew: { saturation: 0.4, tint: "#ffcf3d", light: 2.8 },
-    queenNut: { saturation: 0.45, tint: "#e79bff", light: 1.3 },
-    kingCashew: { saturation: 1.1, tint: "#d9506a", light: 1.25 },
+    stoneCashew: OWN_COLORS,
+    mudCashew: OWN_COLORS,
+    goldCashew: OWN_COLORS,
+    queenNut: OWN_COLORS,
+    kingCashew: OWN_COLORS,
   },
   2: {
     cashew: { saturation: 0.5, tint: "#c4703f", light: 1.8 },
     greenNut: { saturation: 0.3, tint: "#e8b45c", light: 1.2 },
     bombCashew: { saturation: 0.3, tint: "#93352b", light: 2.6 },
-    stoneCashew: { saturation: 0.1, tint: "#d9705a", light: 2.4 },
-    mudCashew: { saturation: 0.25, tint: "#ffc493", light: 2.4 },
-    goldCashew: { saturation: 0.35, tint: "#c26a3a", light: 2 },
-    queenNut: { saturation: 0.2, tint: "#ff7440", light: 2.1 },
-    kingCashew: { saturation: 0.9, tint: "#ff8a3d", light: 1.7 },
+    stoneCashew: { saturation: 0.7, tint: "#ff9c78", light: 1.35 },
+    mudCashew: { saturation: 0.5, tint: "#ffb98a", light: 1.4 },
+    goldCashew: { saturation: 0.6, tint: "#ff8a5c", light: 1.25 },
+    queenNut: { saturation: 0.45, tint: "#ff8f4d", light: 1.4 },
+    kingCashew: { saturation: 0.75, tint: "#ff9a4d", light: 1.4 },
   },
   3: {
     cashew: { saturation: 0.2, tint: "#9db2ff", light: 3.6 },
     greenNut: { saturation: 0.2, tint: "#9fe6f2", light: 2.1 },
     bombCashew: { saturation: 0.3, tint: "#7a4cc8", light: 2.8 },
-    stoneCashew: { saturation: 0, tint: "#6fdcff", light: 3.2 },
-    mudCashew: { saturation: 0, tint: "#b9b4d9", light: 2.4 },
-    goldCashew: { saturation: 0, tint: "#eef4ff", light: 3.8 },
-    queenNut: { saturation: 0.2, tint: "#b08cff", light: 2.9 },
-    kingCashew: { saturation: 0.2, tint: "#cf8cff", light: 3.6 },
+    stoneCashew: { saturation: 0.35, tint: "#7fc4ff", light: 2.1 },
+    mudCashew: { saturation: 0.4, tint: "#a9a4ff", light: 2.3 },
+    goldCashew: { saturation: 0.25, tint: "#b9ccff", light: 2.1 },
+    queenNut: { saturation: 0.45, tint: "#a78cff", light: 2.1 },
+    kingCashew: { saturation: 0.45, tint: "#b48cff", light: 2.4 },
   },
 };
 
@@ -73,12 +97,14 @@ export function isBoss(kind: EnemyKind): kind is BossKind {
 }
 
 export function modelOf(kind: EnemyKind): ModelName {
-  return kind === "greenNut" || kind === "queenNut" ? "greenNut" : "cashew";
+  return kind === "bombCashew" ? "cashew" : kind;
 }
 
-/** How many times bigger than its model, so the drawing fills the circle that the match uses. */
+/** How many times bigger than its model. A fruit fills the circle that the match uses. */
 export function sizeOf(kind: EnemyKind): number {
-  return ENEMIES[kind].radius / ENEMIES[modelOf(kind)].radius;
+  return isBoss(kind)
+    ? BOSS_METERS[kind] / BOSS_MODEL_METERS
+    : ENEMIES[kind].radius / ENEMIES[kind === "greenNut" ? "greenNut" : "cashew"].radius;
 }
 
 /** The paint of one body, which changes with the phase. */

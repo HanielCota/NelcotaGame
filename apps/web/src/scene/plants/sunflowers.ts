@@ -8,9 +8,9 @@ import twinsUrl from "../../../assets/models/plants/sunflower-twins.glb";
 import youngUrl from "../../../assets/models/plants/sunflower-young.glb";
 import { byChunk, createInstances, placeMatrix } from "../drawing/instances";
 import { loadModel } from "../drawing/model";
+import { windPush } from "../drawing/motion/wind";
 import { createOutlinePaint, createOutlines } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
-import { windPush } from "../drawing/wind";
 
 const MODELS: Record<SunflowerKind, string> = {
   proud: proudUrl,

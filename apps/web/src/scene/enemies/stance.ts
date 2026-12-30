@@ -1,7 +1,16 @@
-import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyAction, smoothstep } from "@nelcota/game";
+import {
+  dyingSecondsOf,
+  ENEMIES,
+  type Enemy,
+  ENEMY_LIFE,
+  type EnemyAction,
+  smoothstep,
+} from "@nelcota/game";
 import { MathUtils } from "three";
 
 import { attackStance, SWOLLEN, warnStance } from "./attacks/attack-stance";
+import { catchBreath, fallDefeated, guard, walkAsBoss } from "./boss-stance";
+import { isBoss } from "./enemy-looks";
 import { hill, jelly, type Stance, STANDING } from "./pose";
 
 /** An enemy of the match, at the moment of the picture. */
@@ -102,6 +111,10 @@ function wake({ actionSeconds }: ShownEnemy): Stance {
 }
 
 function walk(enemy: ShownEnemy, time: number): Stance {
+  if (isBoss(enemy.kind)) {
+    return walkAsBoss(enemy.kind, time);
+  }
+
   const { explodes } = ENEMIES[enemy.kind];
   const beat = time * STRIDES_PER_SECOND * (explodes ? HURRY : 1) + rhythmOf(enemy);
 
@@ -118,6 +131,10 @@ function walk(enemy: ShownEnemy, time: number): Stance {
 
 /** The landing goes through the whole body, like a jelly. */
 function rest({ kind, actionSeconds }: ShownEnemy, time: number): Stance {
+  if (isBoss(kind)) {
+    return catchBreath(actionSeconds, time);
+  }
+
   const isHeavy = kind !== "greenNut"; // it only threw something, and never left the ground
 
   return {
@@ -134,7 +151,11 @@ function die({ kind, actionSeconds }: ShownEnemy): Stance {
     return { ...STANDING, size: (1 + SWOLLEN) * left, fists: 1 };
   }
 
-  const share = MathUtils.clamp(actionSeconds / ENEMY_LIFE.dying, 0, 1);
+  const share = MathUtils.clamp(actionSeconds / dyingSecondsOf(kind), 0, 1);
+
+  if (isBoss(kind)) {
+    return fallDefeated(kind, share);
+  }
 
   return {
     ...STANDING,
@@ -168,8 +189,10 @@ function roar({ actionSeconds }: ShownEnemy, time: number): Stance {
     size: 1 + rage * 0.14,
     stretch: 1 - hill(share, 0, 0.25) * 0.3 + rage * 0.12,
     tilt: -0.3 * rage,
-    sway: Math.sin(time * 58) * 0.06 * rage,
+    sway: Math.sin(time * 58) * 0.03 * rage,
     fists: rage,
+    voice: rage,
+    bow: -0.25 * rage,
   };
 }
 
@@ -177,10 +200,7 @@ const STANCES: Record<EnemyAction["kind"], (enemy: ShownEnemy, time: number) => 
   hanging: hang,
   falling: fall,
   waking: wake,
-  calm: (enemy, time) => ({
-    ...STANDING,
-    stretch: 1 + Math.sin(time * 3 + rhythmOf(enemy)) * 0.03,
-  }),
+  calm: (enemy, time) => guard(rhythmOf(enemy), time),
   chase: walk,
   windup: warnStance,
   attack: attackStance,
