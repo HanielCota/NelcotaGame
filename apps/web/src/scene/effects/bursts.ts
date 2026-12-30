@@ -74,6 +74,13 @@ export interface Burst {
   seconds: number;
 }
 
+/** Pieces that fly from the place of an event. */
+export interface Splash {
+  burst: Burst;
+  /** Meters above the ground. */
+  height: number;
+}
+
 export interface BurstPlace {
   x: number;
   y: number;

@@ -1,9 +1,8 @@
-import type { GroundPoint, StrikeKind } from "@nelcota/game";
+import type { GroundPoint } from "@nelcota/game";
 import { Group } from "three";
 
 import { BURSTS } from "../effects/burst-kinds";
-import type { Burst } from "../effects/bursts";
-import type { Splash } from "../enemies/splashes";
+import type { Burst, Splash } from "../effects/bursts";
 import type { ShownEnemy } from "../enemies/stance";
 import { createFrostFlash } from "./frost-flash";
 import { createFrostNova } from "./ground/frost-nova";
@@ -13,37 +12,7 @@ import type { ShownArrow } from "./ice-arrow";
 const FLASHES = 8; // the volley hits many times in a moment
 const NOVAS = 4; // one for each person of a room
 
-/** The snowflake that opens where each blow of ice hits, in meters. */
-const FLASH_SIZES: Partial<Record<StrikeKind, number>> = {
-  iceArrow: 0.8,
-  strongIceArrow: 1.3,
-  volleyArrow: 0.6,
-  winterArrow: 1.7,
-};
-
 const HIT_HEIGHT = 1.15;
-
-const FREEZING: readonly Splash[] = [
-  { burst: BURSTS.manyIceShards, height: 0.5 },
-  { burst: BURSTS.manyGlints, height: 0.6 },
-];
-
-const CHIPS: readonly Splash[] = [
-  { burst: BURSTS.iceShards, height: 1.3 },
-  { burst: BURSTS.glints, height: 1.3 },
-];
-
-const LANDINGS: Partial<Record<StrikeKind, readonly Splash[]>> = {
-  iceArrow: CHIPS,
-  strongIceArrow: CHIPS,
-  volleyArrow: CHIPS,
-  winterArrow: [
-    { burst: BURSTS.manyIceShards, height: 1 },
-    { burst: BURSTS.manyGlints, height: 1.2 },
-  ],
-  iceRain: FREEZING,
-  frostNova: FREEZING,
-};
 
 const BREAKING: readonly Splash[] = [
   { burst: BURSTS.manyIceShards, height: 0.8 },
@@ -78,27 +47,16 @@ export class IceEffects {
     this.breakIce(enemies);
   }
 
-  land(strike: StrikeKind, to: GroundPoint): void {
-    this.splash(LANDINGS[strike] ?? [], to);
-
-    if (strike === "frostNova") {
-      this.novas[this.nextNova]?.burst(to);
-      this.nextNova = (this.nextNova + 1) % NOVAS;
-    }
+  /** The ice that stays where somebody leaped from. */
+  freeze(place: GroundPoint): void {
+    this.novas[this.nextNova]?.burst(place);
+    this.nextNova = (this.nextNova + 1) % NOVAS;
   }
 
-  /** Draws the hit when it is of ice, and says if it was. */
-  hit(strike: StrikeKind, place: GroundPoint, turn: number): boolean {
-    const size = FLASH_SIZES[strike];
-
-    if (size === undefined) {
-      return false;
-    }
-
+  /** The snowflake that opens where a blow of ice hits. */
+  flash(place: GroundPoint, size: number, turn: number): void {
     this.flashes[this.nextFlash]?.flash(place, { height: HIT_HEIGHT, size, turn });
     this.nextFlash = (this.nextFlash + 1) % FLASHES;
-
-    return true;
   }
 
   /** The pieces fly when somebody leaves the ice, alive or not. */
