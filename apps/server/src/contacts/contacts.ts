@@ -24,14 +24,17 @@ interface Present {
 
 type Place = Extract<Contact["state"], "online" | "gathering" | "playing">;
 
+/** What the friends of somebody may know about the room where they are. */
+type MeetingPlace = Pick<Room, "code" | "isFull" | "isPlaying">;
+
 interface Parts {
   friendships: Friendships;
   /** The room where each person is connected now. */
-  findRooms: () => ReadonlyMap<string, Room>;
+  findRooms: () => ReadonlyMap<string, MeetingPlace>;
   readClock: () => number;
 }
 
-function placeOf(room: Room | undefined): Place {
+function placeOf(room: MeetingPlace | undefined): Place {
   if (room === undefined) {
     return "online";
   }
