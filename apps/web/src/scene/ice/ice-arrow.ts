@@ -42,7 +42,7 @@ interface IceArrowLook {
   hasWind: boolean;
 }
 
-const LOOKS: Record<ArrowKind, IceArrowLook> = {
+export const ARROW_LOOKS: Record<ArrowKind, IceArrowLook> = {
   iceArrow: { size: 1.15, tail: { meters: 3, width: 0.6 }, hasWind: false },
   strongIceArrow: { size: 1.5, tail: { meters: 4.4, width: 1 }, hasWind: false },
   volleyArrow: { size: 0.95, tail: { meters: 3.6, width: 0.52 }, hasWind: false },
@@ -59,9 +59,15 @@ export interface ShownArrow extends GroundPoint {
   seconds: number;
 }
 
+/** An arrow, or only the tail of one that has just stopped. */
+export type DrawnArrow = ShownArrow & {
+  /** Null while it flies. */
+  readonly stoppedSeconds: number | null;
+};
+
 export interface FlyingArrow {
   object: Object3D;
-  show: (arrow: ShownArrow) => void;
+  show: (arrow: DrawnArrow) => void;
 }
 
 /** Cold air with torn borders: blue outside, white in the middle. */
@@ -138,19 +144,22 @@ export function createIceArrowMaker(): () => FlyingArrow {
 
     return {
       object,
-      show({ kind, x, z, heading, isSteady, seconds }) {
-        const { size, tail: cold, hasWind } = LOOKS[kind];
+      show({ kind, x, z, heading, isSteady, seconds, stoppedSeconds }) {
+        const { size, tail: cold, hasWind } = ARROW_LOOKS[kind];
         const wide = isSteady ? STEADY_WIDTH : 1;
-        const flown = (seconds + STEP_SECONDS) * ARROWS[kind].metersPerSecond;
+        const { metersPerSecond } = ARROWS[kind];
+        const flown = (seconds + STEP_SECONDS) * metersPerSecond;
+        // The end of the tail goes on to where the arrow stopped.
+        const behind = Math.min(flown, cold.meters) - (stoppedSeconds ?? 0) * metersPerSecond;
+        const share = Math.max(behind / cold.meters, 0.001);
 
         age.value = seconds;
         lance.scale.setScalar(size);
         lance.rotation.z = seconds * 9;
-        const share = Math.min(flown / cold.meters, 1);
-
         tail.scale.set(cold.width * wide * share, 1, cold.meters * share);
         tail.position.z = size * 0.8;
-        wind.visible = hasWind;
+        lance.visible = stoppedSeconds === null;
+        wind.visible = hasWind && lance.visible;
         object.position.set(x, floorHeightAt({ x, z }) + FLIGHT_HEIGHT, z);
         object.rotation.y = heading;
       },

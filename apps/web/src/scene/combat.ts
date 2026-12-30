@@ -4,6 +4,7 @@ import { Group } from "three";
 import { Pool } from "./drawing/pool";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
+import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker } from "./ice/ice-arrow";
 import { type Feeling, Reactions } from "./reactions";
@@ -63,6 +64,7 @@ function createFightView(
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
   const arrows = new Pool(object, createIceArrowMaker());
+  const arrowEchoes = createArrowEchoes();
   const rains = new Pool(object, createBlizzard);
   const hearts = new Pool(object, createHeartMaker());
 
@@ -87,7 +89,7 @@ function createFightView(
       swords.show(fight.fallingSwords, (drawing, sword) => {
         drawing.show(sword);
       });
-      arrows.show(fight.arrows, (drawing, arrow) => {
+      arrows.show(arrowEchoes.follow(fight.arrows, seconds), (drawing, arrow) => {
         drawing.show(arrow);
       });
       rains.show(fight.arrowRains, (drawing, rain) => {
