@@ -32,7 +32,9 @@ While the files arrive, a bar shows how much is ready, over a picture of the ban
 
 The game opens in a waiting room, in front of the bandstand. "Jogar" starts at once for who is alone, and that match runs inside the page, without a server.
 
-"Convidar", in an empty place, opens a room for up to four people and copies the address that brings the others. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
+"Convidar", in an empty place, opens the window "Amigos". There "Convidar" calls a friend who is online, and "Copiar convite" copies the address that brings who is not in the list. Both open a room for up to four people. Each friend presses "Estou pronto", and then the leader, who is the first one of the room, presses "Jogar" for everybody. If the leader loses the connection, the next person leads. Who opens the invite after the start goes straight into the match. The plate "Amigos", under the map, shows the invite again and leaves the match, back to the waiting room. Under it are the face, the class and the name of each friend.
+
+The window "Amigos" also opens by its own button in the waiting room. A friend is added by their username, and the friendship begins when the other person accepts. Only then each one sees if the other is out of the game, online, in a room or playing. A match alone runs in the browser, so in it a person is only "online". Who is called sees a note over the game, also in the middle of a match, and "Entrar" takes them to the room. The call ends when who called leaves the room. A list holds up to 100 people, and each account can ask and call 40 times in five minutes.
 
 The plate with the pencil, over each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
@@ -48,7 +50,9 @@ The button beside the gear of the waiting room opens the account. There people c
 
 The server keeps the accounts in a SQLite file, with [Better Auth](https://better-auth.com) and [Drizzle](https://orm.drizzle.team). The password is stored only as an Argon2id hash, and the session is a cookie that no script reads. Nobody confirms the email yet, so there is no way to recover a password, and an email in an account does not prove who owns it: before signing in by email or with another service, treat the accounts that were never confirmed.
 
-The tables are in `apps/server/src/accounts/tables.ts`. After changing them, run `bun run db:generate` and commit the new file of `apps/server/src/migrations/`. The server applies what is missing each time it starts. Never edit a migration that was already published.
+Deleting an account also ends its friendships. A friend who has the game open sees it in the next change of their list.
+
+The tables are in `apps/server/src/accounts/tables.ts` and `apps/server/src/contacts/tables.ts`. After changing them, run `bun run db:generate` and commit the new file of `apps/server/src/migrations/`. The server applies what is missing each time it starts. Never edit a migration that was already published.
 
 While the game is developed, the database is `.data/nelcota.sqlite`, and nothing has to be configured. To start again without accounts, stop the server and delete that folder.
 
@@ -87,6 +91,7 @@ To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker 
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
 | Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
+| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet   |
 | Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
 | Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |

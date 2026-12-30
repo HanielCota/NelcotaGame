@@ -7,6 +7,7 @@ import { createAccountRoutes } from "./accounts/account-routes";
 import { createAccounts } from "./accounts/accounts";
 import { openDatabase } from "./accounts/database";
 import { readSettings } from "./accounts/settings";
+import { createFriendships } from "./contacts/friendships";
 import { log } from "./log";
 import { readPage } from "./page";
 import { startServer } from "./server";
@@ -29,6 +30,7 @@ const server = startServer({
   page,
   accounts: createAccountRoutes(accounts, !isPublished),
   players: createAccountPlayers(accounts, database),
+  friendships: createFriendships(database),
 });
 
 function stop(): void {

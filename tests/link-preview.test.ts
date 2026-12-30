@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { readPage } from "../apps/server/src/page";
 import { type GameServer, startServer } from "../apps/server/src/server";
-import { TEST_PLAYERS } from "../apps/server/src/test-players";
+import { NO_FRIENDSHIPS, TEST_PLAYERS } from "../apps/server/src/test-players";
 
 /* The page as it is published: the build and the server have to agree on the name of the image. */
 
@@ -84,6 +84,7 @@ beforeAll(async () => {
   server = startServer({
     hostname: "127.0.0.1",
     port: 0,
+    friendships: NO_FRIENDSHIPS,
     players: TEST_PLAYERS,
     page: await readPage(folder),
   });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMessageLimit, createPace } from "./pace";
+import { createAttemptLimit, createMessageLimit, createPace } from "./pace";
 
 /** A clock that only moves when the test says. */
 function createClock(): { read: () => number; move: (milliseconds: number) => void } {
@@ -55,4 +55,19 @@ describe("the limit of messages", () => {
 
     expect(send(4)).toEqual([true, true, true, false]);
   });
+});
+
+test("the limit of attempts counts each person apart, and everybody starts again later", () => {
+  const clock = createClock();
+  const mayTry = createAttemptLimit({ most: 2, milliseconds: 1000 }, clock.read);
+
+  expect(["ana", "ana", "ana", "bia"].map(mayTry)).toEqual([true, true, false, true]);
+
+  clock.move(999);
+
+  expect(mayTry("ana")).toBe(false);
+
+  clock.move(1);
+
+  expect(mayTry("ana")).toBe(true);
 });

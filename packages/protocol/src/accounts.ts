@@ -16,7 +16,7 @@ export const MAX_PASSWORD = 128;
 /** The longest address that an email can have. */
 export const MAX_EMAIL = 254;
 
-const username = v.pipe(
+export const username = v.pipe(
   v.string(),
   v.minLength(MIN_USERNAME),
   v.maxLength(MAX_USERNAME),

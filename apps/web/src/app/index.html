@@ -87,6 +87,12 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person" /></svg>
         <span id="account-button-name"></span>
       </button>
+      <button id="contacts-button" class="button" type="button" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-friends" /></svg>
+        <span class="text">Amigos</span>
+        <span id="contacts-count" aria-hidden="true"></span>
+        <span id="contacts-count-text" class="for-readers"></span>
+      </button>
       <ul id="spots" aria-label="Quem está na sala"></ul>
       <div id="lobby-actions">
         <fieldset id="hero-choice">
@@ -529,7 +535,8 @@
       </form>
       <form id="delete-account-form" hidden>
         <p class="note">
-          O nome, o usuário, o email e a senha são apagados na hora. Não dá para voltar atrás.
+          O nome, o usuário, o email, a senha e a lista de amigos são apagados na hora. Não dá para
+          voltar atrás.
         </p>
         <label for="delete-account-password">Sua senha</label>
         <div class="field">
@@ -553,6 +560,40 @@
         </button>
         <button class="button quiet" type="button" data-page="signed-in">Voltar</button>
       </form>
+    </dialog>
+    <dialog id="contacts" class="window" aria-labelledby="contacts-title">
+      <header>
+        <h2 id="contacts-title">Amigos</h2>
+        <button id="contacts-close" class="close" type="button" aria-label="Fechar os amigos">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cross" /></svg>
+        </button>
+      </header>
+      <form id="contacts-form">
+        <label for="contacts-username">Usuário do amigo</label>
+        <input
+          id="contacts-username"
+          class="written"
+          type="text"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="send"
+          aria-describedby="contacts-hint contacts-news"
+          required
+        />
+        <button id="contacts-add" class="button" type="submit">Adicionar</button>
+        <p id="contacts-hint">O seu é <strong id="contacts-own"></strong>.</p>
+      </form>
+      <p id="contacts-news" role="status"></p>
+      <div class="sheet">
+        <p id="contacts-state"></p>
+        <ul id="contacts-list" aria-label="Seus amigos"></ul>
+      </div>
+      <footer>
+        <p>Quem não está na lista entra pelo endereço da sala.</p>
+        <button id="contacts-copy" class="button" type="button">Copiar convite</button>
+      </footer>
     </dialog>
     <template id="reveal-template"
       ><button class="reveal" type="button" aria-label="Mostrar senha" aria-pressed="false">
@@ -869,6 +910,13 @@
       </section>
     </div>
     <div id="fight-texts" aria-hidden="true"></div>
+    <section id="call" class="window" aria-label="Convite de um amigo">
+      <p id="call-text" role="status"></p>
+      <div id="call-buttons" hidden>
+        <button id="call-enter" class="button main" type="button">Entrar</button>
+        <button id="call-dismiss" class="button" type="button">Agora não</button>
+      </div>
+    </section>
     <button id="menu-button" class="button round" type="button" aria-label="Menu">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear" /></svg>
     </button>

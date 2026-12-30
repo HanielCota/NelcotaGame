@@ -4,6 +4,8 @@ import { describeLobby, type LobbyStatus, type Waiter } from "./lobby-text";
 import { createSpots, type Spots } from "./spots";
 
 interface LobbyActions {
+  /** Shows the friends who may come. */
+  onCall: () => void;
   /** Opens a room, if there is none. */
   onInvite: () => void;
   onPlay: () => void;
@@ -18,6 +20,8 @@ interface LobbyActions {
 
 export interface LobbyScreen {
   show: (status: LobbyStatus) => void;
+  /** Copies the address of the room, and opens one first if there is none. */
+  copyInvite: () => void;
   placeSpots: Spots["place"];
 }
 
@@ -140,7 +144,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
   const empty = Array.from({ length: places - 1 }, () => null);
   let hasRoom = false;
   let isCopying = false;
-  /** Who pressed an empty place looks at it, and not at the button of the address. */
+  /** Who asked for it from the window of the friends does not see the button of the address. */
   let hasCopied = false;
   let last: LobbyStatus = { kind: "alone", problem: null, nickname: "" };
 
@@ -167,7 +171,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
   }
 
   const spots = createSpots(list, {
-    onInvite: inviteSomebody,
+    onInvite: actions.onCall,
     onRename: actions.onRename,
   });
 
@@ -197,6 +201,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
 
       isCopying &&= status.kind === "opening";
     },
+    copyInvite: inviteSomebody,
     placeSpots: spots.place,
   };
 }

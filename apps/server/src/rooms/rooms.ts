@@ -42,6 +42,15 @@ export class Rooms {
     return this.rooms.get(code);
   }
 
+  /** The room where each person is connected, by the id of their account. */
+  findByPlayer(): Map<string, Room> {
+    return new Map(
+      [...this.rooms.values()].flatMap((room) =>
+        room.players.map((player): [string, Room] => [player, room]),
+      ),
+    );
+  }
+
   advance(): void {
     for (const room of this.rooms.values()) {
       this.advanceRoom(room);
