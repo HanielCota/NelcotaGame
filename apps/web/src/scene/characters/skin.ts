@@ -43,18 +43,39 @@ function repaint(skin: SkinnedMesh, material: Material): SkinnedMesh {
   return copy;
 }
 
-/** The bigger copy that shows only around the edge of the body. */
-function createOutline(skin: SkinnedMesh): SkinnedMesh {
-  const directions = skin.geometry.attributes[OUTLINE_ATTRIBUTE];
+/** Every body of the same model has the same outline. */
+const outlineShapes = new WeakMap<BufferGeometry, BufferGeometry>();
+
+function outlineOf(shape: BufferGeometry): BufferGeometry | null {
+  const known = outlineShapes.get(shape);
+  const directions = shape.attributes[OUTLINE_ATTRIBUTE];
+
+  if (known !== undefined) {
+    return known;
+  }
 
   if (directions === undefined) {
+    return null;
+  }
+
+  const outline = new BufferGeometry().copy(shape).setAttribute("normal", directions);
+
+  outlineShapes.set(shape, outline);
+
+  return outline;
+}
+
+/** The bigger copy that shows only around the edge of the body. */
+function createOutline(skin: SkinnedMesh): SkinnedMesh {
+  const shape = outlineOf(skin.geometry);
+
+  if (shape === null) {
     return repaint(skin, THIN_OUTLINE);
   }
 
   const outline = repaint(skin, DRAWN_OUTLINE);
 
-  outline.geometry = new BufferGeometry().copy(skin.geometry);
-  outline.geometry.setAttribute("normal", directions);
+  outline.geometry = shape;
 
   return outline;
 }

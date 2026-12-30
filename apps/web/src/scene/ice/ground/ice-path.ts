@@ -44,10 +44,10 @@ function besideWay(arrow: GroundPoint, heading: number, behind: number, tuft: nu
 
 /** The ground freezes behind the arrow of the winter, in crystals to both sides of its way. */
 export function createIcePath(): IcePath {
-  const shape = createTuftShape();
+  const ice = createHardIce(createTuftShape());
   const object = new Group();
   const tufts = Array.from({ length: TUFTS }, (): Tuft => {
-    const tuft = { object: createHardIce(shape), size: 1, seconds: Infinity };
+    const tuft = { object: ice.clone(), size: 1, seconds: Infinity };
 
     object.add(tuft.object);
 

@@ -83,13 +83,31 @@ export interface Headwear {
   readonly wear: (phase: Phase) => void;
 }
 
+interface HeadwearLook {
+  fit: CrownFit;
+  isCrowned: boolean;
+}
+
+/** Prepares once the horns and the crystals of a model, which everybody of its kind wears. */
+export function createHeadwearMaker(fit: CrownFit): (isCrowned: boolean) => Headwear {
+  const signs = new Map(PHASES.map((phase) => [phase, createSign(fit, phase)]));
+
+  return (isCrowned) => createHeadwear({ fit, isCrowned }, signs);
+}
+
 /** What tells the phase of an enemy, horns or crystals, and the crown of the bosses. */
-export function createHeadwear(fit: CrownFit, isCrowned: boolean): Headwear {
+function createHeadwear(
+  { fit, isCrowned }: HeadwearLook,
+  signs: ReadonlyMap<Phase, Group>,
+): Headwear {
   const object = new Group();
   const sets = PHASES.map((phase) => {
     const set = new Group();
+    const sign = signs.get(phase);
 
-    set.add(createSign(fit, phase));
+    if (sign !== undefined) {
+      set.add(sign.clone());
+    }
 
     if (isCrowned) {
       set.add(createCrown(fit, CROWN_COLORS[phase]));
