@@ -16,7 +16,7 @@ const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
 
 /** Runs to the east for a while, on a screen that draws this many times per second. */
 function runOn(framesPerSecond: number, seconds: number): ShownPlayer[] {
-  const match = playLocalMatch("ranch");
+  const match = playLocalMatch("ranch", "swordswoman");
 
   return Array.from(
     { length: framesPerSecond * seconds },
@@ -41,7 +41,7 @@ test("on a fast screen every picture is a little ahead of the last one", () => {
 });
 
 test("traveling arrives at once, without sliding over the map", () => {
-  const match = playLocalMatch("ranch");
+  const match = playLocalMatch("ranch", "swordswoman");
 
   match.advance(EAST, 0.5);
   match.travel("lagoon");
@@ -57,7 +57,7 @@ function findStriker(match: PlayedMatch): GroundPoint | null {
 }
 
 test("who fell stands at the ranch at once, without sliding over the map", () => {
-  const match = playLocalMatch("ranch");
+  const match = playLocalMatch("ranch", "swordswoman");
   const target = findStriker(match);
   const wait = (seconds: number): ShownPlayer[] =>
     Array.from({ length: seconds * 10 }, () => match.advance(STANDING, 0.1).player);
@@ -73,7 +73,7 @@ test("who fell stands at the ranch at once, without sliding over the map", () =>
 });
 
 test("a move goes on a little in every picture, also between two steps of the match", () => {
-  const match = playLocalMatch("ranch");
+  const match = playLocalMatch("ranch", "swordswoman");
   const moments = Array.from(
     { length: 40 },
     () => match.advance({ ...STANDING, wants: ["swing"] }, 1 / 240).player.actionSeconds,
@@ -85,7 +85,7 @@ test("a move goes on a little in every picture, also between two steps of the ma
 });
 
 test("every event of a dash arrives once, even on a screen slower than the match", () => {
-  const match = playLocalMatch("ranch");
+  const match = playLocalMatch("ranch", "swordswoman");
   const events = [
     ...match.advance({ ...STANDING, wants: ["dash"] }, 0.1).events,
     ...Array.from({ length: 5 }, () => match.advance(STANDING, 0.1).events).flat(),
@@ -95,7 +95,7 @@ test("every event of a dash arrives once, even on a screen slower than the match
 });
 
 test("an enemy moves a little in every picture, and never jumps", () => {
-  const match = playLocalMatch("bandstand");
+  const match = playLocalMatch("bandstand", "swordswoman");
   const west: Command = { ...STANDING, walk: { x: -1, z: 0 } };
   const pictures = Array.from({ length: 144 * 5 }, () => match.advance(west, 1 / 144).enemies);
   const moves = pictures.slice(1).flatMap((enemies, index) =>

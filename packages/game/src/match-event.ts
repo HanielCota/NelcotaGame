@@ -21,7 +21,7 @@ export type MatchEvent =
       readonly who: string;
       readonly move: MoveKind;
     })
-  /** A blade, the wind or the sword of the sky arrived, even when nobody was there. */
+  /** A blade, the wind or what falls from the sky arrived, even when nobody was there. An arrow only tells who or what it hit. */
   | {
       readonly kind: "landed";
       readonly who: string;
@@ -50,5 +50,5 @@ export type MatchEvent =
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
   /** Who fell stands again, at the ranch. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
-  /** The sword of the sky is ready. */
+  /** The strongest skill is ready. */
   | { readonly kind: "powerFull"; readonly who: string };

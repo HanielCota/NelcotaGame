@@ -5,7 +5,7 @@ import type { UniformNode } from "three/webgpu";
 
 import { type Move, moveOf } from "../characters/moves";
 import type { Pose } from "../characters/pose";
-import type { Hand, HeldSword } from "../characters/sword";
+import type { Hand, HeldSword } from "../characters/weapons/sword";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";

@@ -1,6 +1,6 @@
 import { Group } from "three";
 
-import type { HeldSword } from "../characters/sword";
+import type { HeldSword } from "../characters/weapons/sword";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
 import { createDashWind } from "./dash-wind";

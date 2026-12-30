@@ -1,6 +1,7 @@
-import { floorHeightAt, type GroundPoint, type MatchEvent } from "@nelcota/game";
+import { floorHeightAt, type GroundPoint, type HeroKind, type MatchEvent } from "@nelcota/game";
 
 import { createFloatingTexts, type ScreenPoint } from "../hud/floating-texts";
+import { HERO_LOOKS } from "../hud/heroes/hero-looks";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 
@@ -9,7 +10,8 @@ const STRONG_DAMAGE = 28;
 
 const DEFLECTED = "Defendeu!";
 const PERFECT = "Perfeito!";
-const SKY_SWORD_READY = "Espada do Céu pronta!";
+
+type Teller = GroundPoint & { readonly hero: HeroKind };
 
 /** The page tells only what happened to its own person, who may not want the numbers. */
 function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
@@ -23,7 +25,7 @@ export function createFightTexts(
   layer: HTMLElement,
   { lens }: GameCamera,
   me: string,
-): (events: readonly MatchEvent[], player: GroundPoint, hasNumbers: boolean) => void {
+): (events: readonly MatchEvent[], player: Teller, hasNumbers: boolean) => void {
   const texts = createFloatingTexts(layer);
 
   function overHead({ x, z }: GroundPoint): ScreenPoint {
@@ -49,7 +51,9 @@ export function createFightTexts(
       }
 
       if (event.kind === "powerFull") {
-        texts.add(SKY_SWORD_READY, "praise", () => overHead(here));
+        texts.add(`${HERO_LOOKS[player.hero].moves.skySword.name} pronta!`, "praise", () =>
+          overHead(here),
+        );
       }
     }
 

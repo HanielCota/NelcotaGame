@@ -14,6 +14,8 @@ interface Footprint extends GroundPoint {
 }
 
 interface Solid {
+  /** An arrow flies over it. */
+  isLow: boolean;
   place: Placement;
   footprint: Footprint;
   /** A circle around all of it, on the map, to skip at once what is far. */
@@ -56,6 +58,17 @@ const FOOTPRINTS: Record<LandmarkKind, Footprint[]> = {
   rocks: [round(0, 0, 0.9)],
 };
 
+/** What does not get to the height of an arrow. */
+const LOW: ReadonlySet<LandmarkKind> = new Set([
+  "bridge",
+  "campfire",
+  "canoe",
+  "bench",
+  "basket",
+  "stump",
+  "rocks",
+]);
+
 const TRUNKS = [
   [ORCHARD_TREES, round(0.1, 0.2, 0.75)],
   [[...YELLOW_IPES, ...PINK_IPES], round(0, 0, 0.45)],
@@ -71,11 +84,12 @@ function turnedOut({ x, z }: GroundPoint, turn: number): GroundPoint {
   };
 }
 
-function standSolid(place: Placement, footprint: Footprint): Solid {
+function standSolid(place: Placement, footprint: Footprint, isLow = false): Solid {
   const { scale = 1, turn = 0 } = place;
   const aside = turnedOut(footprint, turn);
 
   return {
+    isLow,
     place,
     footprint,
     around: {
@@ -97,6 +111,7 @@ function railOf(start: GroundPoint, end: GroundPoint): Solid {
       turn: Math.atan2(end.x - start.x, end.z - start.z),
     },
     box(0, 0, 0.2, along / 2 + 0.15),
+    true,
   );
 }
 
@@ -109,7 +124,7 @@ const SOLIDS: Solid[] = [
     .filter(isLandmarkKind)
     .flatMap((kind) =>
       LANDMARKS[kind].places.flatMap((place: Placement) =>
-        FOOTPRINTS[kind].map((footprint) => standSolid(place, footprint)),
+        FOOTPRINTS[kind].map((footprint) => standSolid(place, footprint, LOW.has(kind))),
       ),
     ),
   ...TRUNKS.flatMap(([places, footprint]) => places.map((place) => standSolid(place, footprint))),
@@ -117,6 +132,8 @@ const SOLIDS: Solid[] = [
     posts.slice(1).map((end, index) => railOf(posts[index] ?? end, end)),
   ),
 ].filter(({ place }) => Math.hypot(place.x, place.z) < WALK_RADIUS + 6);
+
+const TALL_SOLIDS = SOLIDS.filter(({ isLow }) => !isLow);
 
 /** The way out for a point inside a box: through the side that is nearer. */
 function throughNearestSide(x: number, z: number, deep: GroundPoint): GroundPoint {
@@ -189,4 +206,9 @@ const TOUCH_METERS = 0.001; // a body right beside a wall is not inside it
 
 export function isInsideSolid(body: GroundPoint, bodyRadius: number): boolean {
   return SOLIDS.some((solid) => wayOut(solid, body, bodyRadius - TOUCH_METERS) !== null);
+}
+
+/** If something tall is where an arrow is. */
+export function stopsArrow(place: GroundPoint): boolean {
+  return TALL_SOLIDS.some((solid) => wayOut(solid, place, 0) !== null);
 }

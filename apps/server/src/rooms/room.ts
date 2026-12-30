@@ -1,4 +1,11 @@
-import { createMatch, type Match, type MatchEvent, type PlaceName, stepsIn } from "@nelcota/game";
+import {
+  createMatch,
+  type HeroKind,
+  type Match,
+  type MatchEvent,
+  type PlaceName,
+  stepsIn,
+} from "@nelcota/game";
 import {
   AWAY_SECONDS,
   MAX_PLAYERS,
@@ -28,6 +35,7 @@ export interface Link {
 interface Newcomer {
   /** Where this person arrives when the match starts. */
   place: PlaceName;
+  hero: HeroKind;
   /** From their account. */
   nickname: string;
 }
@@ -38,6 +46,8 @@ export interface Seat {
   readonly ticket: string;
   readonly place: PlaceName;
   nickname: string;
+  /** Chosen before the match, and the same until its end. */
+  hero: HeroKind;
   isReady: boolean;
   inbox: Inbox;
   /** Null after the connection was lost. */
@@ -67,7 +77,7 @@ export class Room {
   }
 
   /** Null when the room is full. */
-  enter({ place, nickname }: Newcomer, link: Link): Seat | null {
+  enter({ place, hero, nickname }: Newcomer, link: Link): Seat | null {
     const id = this.findFreeId();
 
     if (id === null) {
@@ -79,13 +89,14 @@ export class Room {
       ticket: crypto.randomUUID(),
       place,
       nickname,
+      hero,
       isReady: false,
       inbox: new Inbox(),
       link,
       awaySteps: 0,
     };
 
-    this.match?.join(id, place);
+    this.match?.join(id, place, hero);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
@@ -123,6 +134,9 @@ export class Room {
   /** What does not fit the moment is ignored: the page may not know yet that the match started. */
   receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" | "rename" }>): void {
     switch (message.kind) {
+      case "choose":
+        this.choose(seat, message.hero);
+        break;
       case "ready":
         seat.isReady = message.isReady;
         break;
@@ -192,6 +206,13 @@ export class Room {
     );
   }
 
+  /** Nobody becomes another hero in the middle of a match. */
+  private choose(seat: Seat, hero: HeroKind): void {
+    if (this.match === null) {
+      seat.hero = hero;
+    }
+  }
+
   private start(seat: Seat): void {
     if (this.match !== null || seat !== this.findHost() || !this.canStart()) {
       return;
@@ -199,8 +220,8 @@ export class Room {
 
     this.match = createMatch();
 
-    for (const { id, place } of this.seats.values()) {
-      this.match.join(id, place);
+    for (const { id, place, hero } of this.seats.values()) {
+      this.match.join(id, place, hero);
     }
   }
 
@@ -241,9 +262,9 @@ export class Room {
           return null;
         }
 
-        const { nickname, isReady, link } = seat;
+        const { nickname, hero, isReady, link } = seat;
 
-        return { id, nickname, isHost: seat === host, isReady, isAway: link === null };
+        return { id, nickname, hero, isHost: seat === host, isReady, isAway: link === null };
       }),
       canStart: this.canStart(),
     };

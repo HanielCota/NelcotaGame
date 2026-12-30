@@ -11,6 +11,19 @@ export interface Progress {
   readonly events: readonly MatchEvent[];
 }
 
+type MoveKind = Extract<MatchEvent, { kind: "started" }>["move"];
+
+/** Each hero has a move of their own behind the same button. */
+const STEP_OF_MOVE: Partial<Record<MoveKind, StepName>> = {
+  dodge: "dodge",
+  parry: "parry",
+  block: "parry",
+  whirlwind: "special",
+  arrowRain: "special",
+  dash: "special",
+  leapShot: "special",
+};
+
 function stepOfEvent(event: MatchEvent, me: string): StepName | null {
   if (!("who" in event) || event.who !== me) {
     return null;
@@ -24,16 +37,7 @@ function stepOfEvent(event: MatchEvent, me: string): StepName | null {
     return null;
   }
 
-  switch (event.move) {
-    case "dodge":
-    case "parry":
-      return event.move;
-    case "whirlwind":
-    case "dash":
-      return "special";
-    default:
-      return null;
-  }
+  return STEP_OF_MOVE[event.move] ?? null;
 }
 
 /** What somebody has just shown that they know, in any order. */

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { TestPage } from "../test-page";
 import { PASSWORD, signUp, startTestServer, type TestServer } from "./test-accounts";
 
-const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch" };
+const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch", hero: "swordswoman" };
 
 let server: TestServer;
 

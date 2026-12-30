@@ -1,3 +1,4 @@
+import type { HeroKind } from "@nelcota/game";
 import {
   type MatchState,
   MAX_PLAYERS,
@@ -8,6 +9,7 @@ import {
 } from "@nelcota/protocol";
 
 import { type Company, createFriendsPanel, RETURNING } from "../../hud/friends/friends-panel";
+import { createHeroChoice } from "../../hud/lobby/hero-choice";
 import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-screen";
 import { findPart, setText } from "../../hud/page";
 import type { Account, Session } from "../../network/accounts";
@@ -18,7 +20,7 @@ import { OnlineMatch } from "../match/online-match";
 import { ME, type PlayedMatch } from "../match/shown-match";
 import { readPlaceOfAddress } from "../place-links";
 import { openAccount } from "./account";
-import { ONLY_ME, type Seats } from "./lineup";
+import { seatOnly, type Seats } from "./lineup";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
 
@@ -72,8 +74,11 @@ function closeMatchWindows(): void {
 /** Everything about who plays together: the screen of the room, the address and the start of the match. */
 export class Room {
   /** Read on every picture. */
-  stage: Stage = { kind: "gathering", seats: ONLY_ME, you: ME };
+  stage: Stage;
   readonly screen: LobbyScreen;
+  private readonly choice = createHeroChoice((hero) => {
+    this.choose(hero);
+  });
   private readonly lobby = findPart("lobby");
   private readonly hud = findPart("hud");
   private readonly title = findPart("hero-name");
@@ -97,6 +102,7 @@ export class Room {
   private people = 0;
 
   constructor() {
+    this.stage = this.standAlone();
     this.screen = createLobbyScreen(MAX_PLAYERS, {
       onInvite: () => {
         this.enter(null);
@@ -181,7 +187,7 @@ export class Room {
 
   /** Nobody plays yet. The invite stays in the address for when they can. */
   private wait(kind: "signedOut" | "checking" | "unreachable"): void {
-    this.showStage({ kind: "gathering", seats: ONLY_ME, you: ME });
+    this.showStage(this.standAlone());
     this.screen.show({ kind, isInvited: readInvite() !== null });
   }
 
@@ -217,7 +223,7 @@ export class Room {
     this.screen.show({ kind: "opening" });
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch" },
+      { room, place: readPlaceOfAddress() ?? "ranch", hero: this.choice.read() },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
@@ -248,6 +254,21 @@ export class Room {
     }
   }
 
+  private standAlone(): Stage {
+    return { kind: "gathering", seats: seatOnly(this.choice.read()), you: ME };
+  }
+
+  /** In a room the server tells everybody, and this page too. */
+  private choose(hero: HeroKind): void {
+    if (this.connection === null) {
+      this.showStage(this.standAlone());
+
+      return;
+    }
+
+    this.connection.send({ kind: "choose", hero });
+  }
+
   private start(): void {
     if (this.connection !== null) {
       this.connection.send({ kind: "start" });
@@ -256,7 +277,7 @@ export class Room {
     }
 
     this.showCompany({ kind: "alone" });
-    this.play(playLocalMatch(readPlaceOfAddress() ?? "ranch"));
+    this.play(playLocalMatch(readPlaceOfAddress() ?? "ranch", this.choice.read()));
   }
 
   private leave(): void {
@@ -269,6 +290,8 @@ export class Room {
     this.people = 0; // the next state tells who is here
     this.invite = writeRoomInAddress(room);
     this.match?.restart(you);
+    // It may have changed while the connection was opening or coming back.
+    this.connection?.send({ kind: "choose", hero: this.choice.read() });
     setText(this.status, "");
     this.showOwnName();
   }
@@ -317,7 +340,7 @@ export class Room {
     writeRoomInAddress(null);
     setText(this.status, "");
     this.showOwnName();
-    this.showStage({ kind: "gathering", seats: ONLY_ME, you: ME });
+    this.showStage(this.standAlone());
     this.screen.show({ kind: "alone", problem, nickname: this.name });
   }
 

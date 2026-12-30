@@ -1,5 +1,6 @@
 import {
   type Action,
+  type Arrow,
   type Enemy,
   type GroundPoint,
   type Match,
@@ -66,12 +67,13 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
 }
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
-  const { x, z, heading, speed, health } = player;
+  const { hero, x, z, heading, speed, health } = player;
   const action: Action = player.action;
 
   return {
     id,
     nickname,
+    hero,
     x: round(x),
     z: round(z),
     heading: round(heading),
@@ -80,6 +82,11 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     action,
     isAway,
   };
+}
+
+/** The match also knows who it already hit, and pages refuse a message with more. */
+function describeArrow({ id, owner, kind, x, z, heading, steps }: Arrow): Arrow {
+  return { id, owner, kind, x: round(x), z: round(z), heading: round(heading), steps };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -96,8 +103,7 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { phase, dummies, enemies, whirlwinds, fallingSwords, defeatedBosses } =
-    match.readSurroundings();
+  const { phase, dummies, enemies, defeatedBosses, ...called } = match.readSurroundings();
 
   return {
     step,
@@ -114,8 +120,10 @@ export function lookAround(
       .filter((dummy) => isNear(dummy, player))
       .map(({ id, strikeSteps }) => ({ id, strikeSteps })),
     enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
-    whirlwinds: whirlwinds.filter((wind) => isNear(wind, player)),
-    fallingSwords: fallingSwords.filter((sword) => isNear(sword, player)),
+    whirlwinds: called.whirlwinds.filter((wind) => isNear(wind, player)),
+    fallingSwords: called.fallingSwords.filter((sword) => isNear(sword, player)),
+    arrows: called.arrows.filter((arrow) => isNear(arrow, player)).map(describeArrow),
+    arrowRains: called.arrowRains.filter((rain) => isNear(rain, player)),
     phase,
     defeatedBosses,
     events: events.filter((event) => isSeen(event, me, player)),

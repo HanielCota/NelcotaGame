@@ -5,18 +5,22 @@ import type { Node } from "three/webgpu";
 
 import type { Pose } from "./pose";
 
-/** Her faces are side by side in a row under the paint of the body, in this order. */
+/** The faces are side by side in a row under the paint of the body, in this order. */
 const FACES = { calm: 0, closed: 1, effort: 2 };
 const FACE_WIDTH = 0.25;
 const FACES_START = 0.75;
 
-/** What she cannot do with a calm face. */
+/** What nobody does with a calm face. */
 const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "swing",
   "whirlwind",
   "dash",
   "skySword",
   "counter",
+  "shot",
+  "arrowRain",
+  "leapShot",
+  "sunShot",
 ]);
 
 /** The mouth does not close between two strikes in a row. */

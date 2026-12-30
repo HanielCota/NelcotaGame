@@ -24,7 +24,7 @@ function canTwoStart({ room: { seats, canStart } }: { room: WaitingRoom }): bool
 /** What a browser says when its page is closed or opened again. */
 const PAGE_CLOSED = 1001;
 
-const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch" };
+const NEW_ROOM = { kind: "join", room: null, ticket: null, place: "ranch", hero: "swordswoman" };
 
 async function openRoom(page: TestPage): Promise<{ room: string; ticket: string; you: string }> {
   await page.send(NEW_ROOM);

@@ -1,18 +1,19 @@
-import { approach, floorHeightAt, RUN_METERS_PER_SECOND, turnBetween } from "@nelcota/game";
-import { type AnimationClip, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { clone } from "three/addons/utils/SkeletonUtils.js";
+import {
+  approach,
+  floorHeightAt,
+  type HeroKind,
+  RUN_METERS_PER_SECOND,
+  turnBetween,
+} from "@nelcota/game";
+import { type AnimationClip, type Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 
-import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import { Face } from "./face";
 import { Gait } from "./gait";
+import { HERO_MOVES } from "./moves";
 import type { Pose } from "./pose";
 import { paintSkin } from "./skin";
 import { Sway } from "./sway";
-import { type Hand, type HeldSword, loadSword } from "./sword";
-
-/** Marks inside the model, in the palms, where the swords go. */
-const GRIPS: Record<Hand, string> = { left: "leftGrip", right: "rightGrip" };
+import type { HeldSword } from "./weapons/sword";
 
 const SCALE = 1.4; // taller than the doors would ask, because the camera is far
 const CLIMB_PER_SECOND = 18; // up a plank without a jump
@@ -33,6 +34,14 @@ const AIM_PER_SECOND = 30;
 
 /** After a hit the blade stays in the target for a moment, and then runs to where it should be. */
 const CATCH_UP_PER_SECOND = 14;
+
+/** What a body holds. */
+export interface Weapons {
+  /** The blades that leave a trail when they cut. */
+  swords: HeldSword[];
+  /** What moves in them, after the body. */
+  show?: () => void;
+}
 
 /** Someone who moves by themselves. */
 export interface Character {
@@ -95,35 +104,15 @@ function isSkin(part: Object3D): part is SkinnedMesh {
   return part instanceof SkinnedMesh;
 }
 
-function putSword(body: Group, { object, hand }: HeldSword): void {
-  const grip = body.getObjectByName(GRIPS[hand]);
-
-  if (grip === undefined) {
-    throw new Error(`The model ${heroineUrl} has no "${GRIPS[hand]}" mark.`);
-  }
-
-  grip.add(object);
+interface CharacterParts {
+  hero: HeroKind;
+  /** The body, already with the weapons in its hands. */
+  object: Group;
+  animations: readonly AnimationClip[];
+  weapons: Weapons;
 }
 
-/** Makes swordswomen with pink hair and two curved swords. They share everything but the bones. */
-export async function loadHeroine(): Promise<() => Character> {
-  const [{ scene, animations }, createSword] = await Promise.all([
-    new GLTFLoader().loadAsync(heroineUrl),
-    loadSword(),
-  ]);
-
-  return () => {
-    const object = new Group().add(clone(scene));
-
-    return createCharacter(object, animations, [createSword("left"), createSword("right")]);
-  };
-}
-
-function createCharacter(
-  object: Group,
-  animations: readonly AnimationClip[],
-  swords: HeldSword[],
-): Character {
+export function createCharacter({ hero, object, animations, weapons }: CharacterParts): Character {
   const skins: SkinnedMesh[] = [];
 
   object.traverse((part) => {
@@ -138,22 +127,18 @@ function createCharacter(
     paintSkin(skin, face);
   }
 
-  for (const sword of swords) {
-    putSword(object, sword);
-  }
-
   object.scale.setScalar(SCALE);
   object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
 
-  const gait = new Gait(object, animations);
-  const sway = new Sway(object);
+  const gait = new Gait(object, animations, HERO_MOVES[hero]);
+  const sway = new Sway(object, hero);
   const aim = new Aim();
   const bite = new Bite();
   let flinched = 0;
 
   return {
     object,
-    swords,
+    swords: weapons.swords,
     show(pose, seconds) {
       const climb = floorHeightAt(pose) - object.position.y;
       const late = bite.move(seconds);
@@ -173,6 +158,7 @@ function createCharacter(
         MathUtils.damp(object.rotation.z, lean, LEAN_CHANGE_PER_SECOND, seconds),
       );
       gait.update({ ...pose, actionSeconds: Math.max(pose.actionSeconds - late, 0) }, seconds);
+      weapons.show?.();
       sway.update(pose, seconds);
       face.update(pose, seconds);
     },

@@ -1,9 +1,10 @@
 import { turnBetween } from "../../geometry/blend";
 import { type GroundPoint, headingTo, pointAhead } from "../../geometry/shapes";
 import type { Command } from "../../players/command";
+import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
+import { ARROWS } from "../bow/arrows";
 import { type Foe, gapTo } from "../foe";
-import { SKY_SWORD } from "../skills";
 import { findNextStriker } from "./next-blow";
 
 /** Who is close to the wanted direction attracts the move. */
@@ -16,8 +17,12 @@ interface Help {
 const SWING_HELP: Help = { meters: 3.4, angle: 1.1 };
 const SKILL_HELP: Help = { meters: 9, angle: 1.1 };
 
-/** With nobody near and nothing pointed, the sword of the sky falls this far ahead. */
-const SKY_SWORD_AHEAD = 4;
+/** An arrow goes far, and an exact pointer needs only a little help with who moves. */
+const SHOT_HELP: Help = { meters: ARROWS.arrow.meters, angle: 1.1 };
+const POINTED_SHOT_HELP: Help = { ...SHOT_HELP, angle: 0.14 };
+
+/** With nobody near and nothing pointed, what comes from the sky falls this far ahead. */
+const PLACE_AHEAD = 4;
 
 const SHORTEST_WALK = 0.05;
 const SHORTEST_POINT = 0.05;
@@ -76,9 +81,25 @@ export function aimSwing(player: Player, command: Command, foes: readonly Foe[])
   return { heading: headingTo(player, foe), gap: gapTo(player, foe) };
 }
 
-/** If a swing that starts now, with its step forward, would get to the foe. */
-export function canSwingReach(from: GroundPoint, foe: Foe): boolean {
-  return gapTo(from, foe) < SWING_HELP.meters;
+/** How far the common attack of each one gets: a swing goes with its step forward. */
+const ATTACK_METERS: Record<HeroKind, number> = {
+  swordswoman: SWING_HELP.meters,
+  hunter: SHOT_HELP.meters,
+};
+
+/** If an attack that starts now would get to the foe. */
+export function canAttackReach(from: Pick<Player, "x" | "z" | "hero">, foe: Foe): boolean {
+  return gapTo(from, foe) < ATTACK_METERS[from.hero];
+}
+
+/** A shot goes to who is in the way of the pointer, or exactly to where it points. */
+export function aimShot(player: Body, command: Command, foes: readonly Foe[]): number {
+  const pointed = pointedHeading(player, command);
+  const wanted = pointed ?? walkHeading(command);
+  const help = pointed === null ? SHOT_HELP : POINTED_SHOT_HELP;
+  const foe = closestFoe(player, foes, wanted, help);
+
+  return foe === undefined ? (wanted ?? player.heading) : headingTo(player, foe);
 }
 
 /** The skills obey the pointer. Only without one they look for somebody. */
@@ -103,14 +124,19 @@ export function aimGuard(player: Body, command: Command, foes: readonly Foe[]): 
   return heading ?? aimSkill(player, command, foes);
 }
 
-/** The sword of the sky needs a place, and not only a direction. */
-export function aimSkySword(player: Body, command: Command, foes: readonly Foe[]): GroundPoint {
+/** What comes from the sky needs a place, and not only a direction. */
+export function aimPlace(
+  player: Body,
+  command: Command,
+  foes: readonly Foe[],
+  farthest: number,
+): GroundPoint {
   const wanted = walkHeading(command);
   const place =
     command.target ??
     closestFoe(player, foes, wanted, SKILL_HELP) ??
-    pointAhead(player, wanted ?? player.heading, SKY_SWORD_AHEAD);
+    pointAhead(player, wanted ?? player.heading, PLACE_AHEAD);
   const meters = Math.hypot(place.x - player.x, place.z - player.z);
 
-  return pointAhead(player, headingTo(player, place), Math.min(meters, SKY_SWORD.farthest));
+  return pointAhead(player, headingTo(player, place), Math.min(meters, farthest));
 }

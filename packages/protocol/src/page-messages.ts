@@ -1,4 +1,4 @@
-import { type Command, type PlaceName, WANTS } from "@nelcota/game";
+import { type Command, HEROES, type PlaceName, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { createReader } from "./read-message";
@@ -53,6 +53,8 @@ const placeName = exactly<PlaceName>()(
   v.picklist(["ranch", "crossroads", "bandstand", "lagoon", "marsh", "quarry", "stoneCircle"]),
 );
 
+export const hero = v.picklist(HEROES);
+
 const command: v.GenericSchema<unknown, Command> = v.strictObject({
   walk: point,
   isSprinting: v.boolean(),
@@ -68,9 +70,12 @@ const pageMessage = v.variant("kind", [
     room: v.nullable(roomCode),
     ticket: v.nullable(ticket),
     place: placeName,
+    hero,
   }),
   /** The name changed in the account, and the server reads it there again. */
   v.strictObject({ kind: v.literal("rename") }),
+  /** Before the match: this person chose who to play with. */
+  v.strictObject({ kind: v.literal("choose"), hero }),
   /** Before the match: this person may be waited for, or not anymore. */
   v.strictObject({ kind: v.literal("ready"), isReady: v.boolean() }),
   /** Only the host starts the match, and only when nobody is missing. */

@@ -1,10 +1,10 @@
 import { Group, Matrix4 } from "three";
 
-import swordUrl from "../../../assets/models/characters/sword.glb";
-import { createInstances } from "../drawing/instances";
-import { loadModel } from "../drawing/model";
-import { createOutlines, THIN_OUTLINE } from "../drawing/paint/outline";
-import { createToonPaint } from "../drawing/paint/toon";
+import swordUrl from "../../../../assets/models/characters/sword.glb";
+import { createInstances } from "../../drawing/instances";
+import { loadModel } from "../../drawing/model";
+import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
+import { createToonPaint } from "../../drawing/paint/toon";
 
 export type Hand = "left" | "right";
 

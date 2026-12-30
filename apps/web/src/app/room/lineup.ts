@@ -1,4 +1,4 @@
-import { createMatch, type GroundPoint, placePlayer } from "@nelcota/game";
+import { createMatch, type GroundPoint, type HeroKind, placePlayer } from "@nelcota/game";
 import type { WaitingRoom } from "@nelcota/protocol";
 
 import { ME, type ShownMatch, worldBetween } from "../match/shown-match";
@@ -24,7 +24,7 @@ export function createLineup(): (
         ? []
         : [
             {
-              ...placePlayer(spot),
+              ...placePlayer(spot, seat.hero),
               id: seat.id,
               nickname: seat.nickname,
               isAway: seat.isAway,
@@ -44,6 +44,6 @@ export function createLineup(): (
 }
 
 /** Without a room there is only the person of this page. */
-export const ONLY_ME: Seats = [
-  { id: ME, nickname: "", isHost: true, isReady: true, isAway: false },
-];
+export function seatOnly(hero: HeroKind): Seats {
+  return [{ id: ME, nickname: "", hero, isHost: true, isReady: true, isAway: false }];
+}

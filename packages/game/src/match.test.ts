@@ -38,7 +38,7 @@ test.each(PLACE_NAMES)(
     const ids = ["ana", "bia", "caio", "davi"];
 
     for (const id of ids) {
-      match.join(id, place);
+      match.join(id, place, "swordswoman");
     }
 
     const people = ids.map((id) => requirePlayer(match.findPlayer(id)));
@@ -56,8 +56,8 @@ test.each(PLACE_NAMES)(
 test("each command moves only who gave it", () => {
   const match = createMatch();
 
-  match.join("ana", "ranch");
-  match.join("bia", "ranch");
+  match.join("ana", "ranch", "swordswoman");
+  match.join("bia", "ranch", "swordswoman");
 
   const { x, z } = requirePlayer(match.findPlayer("bia"));
 
@@ -73,7 +73,7 @@ test("the same commands always give the same match", () => {
   const ends = [1, 2].map(() => {
     const match = createMatch();
 
-    match.join("ana", "crossroads");
+    match.join("ana", "crossroads", "swordswoman");
     match.command("ana", { ...STANDING, walk: { x: 0.4, z: -0.8 }, wants: ["dodge"] });
     Array.from({ length: 200 }).forEach(match.step);
 
@@ -86,7 +86,7 @@ test("the same commands always give the same match", () => {
 test("a dodge pressed and released between two steps still happens, only once", () => {
   const match = createMatch();
 
-  match.join("ana", "ranch");
+  match.join("ana", "ranch", "swordswoman");
   match.command("ana", ROLL_EAST);
   match.command("ana", EAST);
   match.step();
@@ -101,7 +101,7 @@ test("a dodge pressed and released between two steps still happens, only once", 
 test("a dodge asked a little before the rest ends is not lost", () => {
   const match = createMatch();
 
-  match.join("ana", "stoneCircle");
+  match.join("ana", "stoneCircle", "swordswoman");
   match.command("ana", ROLL_EAST);
   Array.from({ length: 40 }).forEach(match.step);
   match.command("ana", ROLL_EAST);
@@ -118,7 +118,7 @@ test("a dodge asked a little before the rest ends is not lost", () => {
 test("a trip to another place leaves the person standing there", () => {
   const match = createMatch();
 
-  match.join("ana", "ranch");
+  match.join("ana", "ranch", "swordswoman");
   match.command("ana", EAST);
   match.step();
   match.travel("ana", "quarry");
@@ -134,7 +134,7 @@ function standByStriker(seconds: number): Match {
   const isNear = ({ x, z }: Player): boolean =>
     Math.hypot(x - Number(striker?.x), z - Number(striker?.z)) < DUMMY_STRIKE.reach;
 
-  match.join("ana", "ranch");
+  match.join("ana", "ranch", "swordswoman");
 
   while (!isNear(requirePlayer(match.findPlayer("ana")))) {
     const { x, z } = requirePlayer(match.findPlayer("ana"));
@@ -175,9 +175,9 @@ test("who fell cannot leave by a trip", () => {
 test("rejects a second person with the same id, and commands of who is not there", () => {
   const match = createMatch();
 
-  match.join("ana", "ranch");
+  match.join("ana", "ranch", "swordswoman");
 
-  expect(() => match.join("ana", "ranch")).toThrow("already");
+  expect(() => match.join("ana", "ranch", "swordswoman")).toThrow("already");
 
   match.leave("ana");
 

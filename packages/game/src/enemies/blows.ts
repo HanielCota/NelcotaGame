@@ -16,10 +16,16 @@ const PUSHES: Record<StrikeKind, number> = {
   finish: 11,
   whirlwind: 0,
   skySword: 20,
+  arrow: 2,
+  strongArrow: 8,
+  leapArrow: 9,
+  sunArrow: 16,
+  arrowRain: 1,
+  shove: 13,
 };
 
-/** A common cut hurts who is about to attack, and only a strong blow stops the attack. */
-const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing"]);
+/** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
+const LIGHT_STRIKES: ReadonlySet<StrikeKind> = new Set(["swing", "arrow", "arrowRain"]);
 
 /** The sword of the sky throws up everybody who is still standing. */
 const TOSS_CLIMB = 8;

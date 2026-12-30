@@ -53,7 +53,7 @@ function createLink(socket: Socket): Link {
 function join(
   rooms: Rooms,
   link: Link,
-  { room: code, ticket, place }: JoinMessage,
+  { room: code, ticket, place, hero }: JoinMessage,
   nickname: string,
 ): Joined | null {
   const room = code === null ? rooms.open() : rooms.find(code);
@@ -65,7 +65,8 @@ function join(
   }
 
   const seat =
-    (ticket === null ? null : room.comeBack(ticket, link)) ?? room.enter({ place, nickname }, link);
+    (ticket === null ? null : room.comeBack(ticket, link)) ??
+    room.enter({ place, hero, nickname }, link);
 
   if (seat === null) {
     link.send({ kind: "refused", reason: "roomFull" });

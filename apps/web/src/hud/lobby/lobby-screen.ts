@@ -97,11 +97,12 @@ const WITHOUT_ACCOUNT: ReadonlySet<LobbyStatus["kind"]> = new Set([
   "unreachable",
 ]);
 
-/** The big button, which plays or tells that somebody is ready, and the one that leaves the room. */
+/** What a person does here: who they play with, and the buttons to play, to get ready and to leave. */
 function createMainButtons(actions: LobbyActions): (status: LobbyStatus) => void {
   const play = findPart("play");
   const leave = findPart("leave-room");
   const signIn = findPart("to-account");
+  const heroes = findPart("hero-choice");
   let main = PLAY;
 
   // It is never disabled, because it would lose the focus while a friend gets ready.
@@ -122,6 +123,7 @@ function createMainButtons(actions: LobbyActions): (status: LobbyStatus) => void
     play.ariaDisabled = String(main.isWaiting);
     leave.hidden = !IN_ROOM.has(status.kind);
     signIn.hidden = status.kind !== "signedOut";
+    heroes.hidden = WITHOUT_ACCOUNT.has(status.kind);
   };
 }
 

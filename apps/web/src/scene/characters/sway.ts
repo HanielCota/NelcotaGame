@@ -1,4 +1,4 @@
-import { turnBetween } from "@nelcota/game";
+import { type HeroKind, turnBetween } from "@nelcota/game";
 import { Euler, MathUtils, type Object3D, Quaternion, Vector3 } from "three";
 
 import type { Pose } from "./pose";
@@ -15,21 +15,24 @@ interface Hanging {
   hold: number;
 }
 
-const HANGING: Hanging[] = [
-  {
-    bones: ["hairLeft", "hairLeftMiddle", "hairLeftTip"],
-    lift: 0.09,
-    throw: 0.05,
-    hold: 0.35,
-  },
-  {
-    bones: ["hairRight", "hairRightMiddle", "hairRightTip"],
-    lift: 0.09,
-    throw: 0.05,
-    hold: 0.35,
-  },
-  { bones: ["coatTail", "coatTip"], lift: 0.06, throw: 0.03, hold: 0.5 },
-];
+const HANGING: Record<HeroKind, readonly Hanging[]> = {
+  swordswoman: [
+    {
+      bones: ["hairLeft", "hairLeftMiddle", "hairLeftTip"],
+      lift: 0.09,
+      throw: 0.05,
+      hold: 0.35,
+    },
+    {
+      bones: ["hairRight", "hairRightMiddle", "hairRightTip"],
+      lift: 0.09,
+      throw: 0.05,
+      hold: 0.35,
+    },
+    { bones: ["coatTail", "coatTip"], lift: 0.06, throw: 0.03, hold: 0.5 },
+  ],
+  hunter: [{ bones: ["hair", "hairMiddle", "hairTip"], lift: 0.08, throw: 0.05, hold: 0.4 }],
+};
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */
 const PULL = 90; // of the spring that brings the first link to its place
@@ -122,12 +125,12 @@ export class Sway {
   private readonly ahead = new Vector3();
   private readonly angles = new Euler();
 
-  constructor(body: Object3D) {
+  constructor(body: Object3D, hero: HeroKind) {
     this.body = body;
     this.heading = body.rotation.y;
     body.updateWorldMatrix(true, true);
     body.getWorldQuaternion(this.bodyTurn).invert();
-    this.tails = HANGING.map((hanging) => {
+    this.tails = HANGING[hero].map((hanging) => {
       const [first, ...others] = hanging.bones;
       const root = findLink(body, first, 0);
       const holder = root.node.parent;

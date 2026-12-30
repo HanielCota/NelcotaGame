@@ -1,4 +1,4 @@
-import { FALLING_SWORD, SKY_SWORD, smoothstep as stepOf } from "@nelcota/game";
+import { FALLING_SWORD, SKY_SWORD, smoothstep as stepOf, SUN_SHOT } from "@nelcota/game";
 import { Mesh, PlaneGeometry, Vector3 } from "three";
 import {
   cameraProjectionMatrix,
@@ -40,12 +40,20 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
     return 1 - stepOf(sword.seconds, landsAt, landsAt + CLEAR_SECONDS);
   }
 
+  if (action.kind === "sunShot") {
+    const { releasesAt, seconds } = SUN_SHOT;
+
+    return (
+      stepOf(actionSeconds, 0, releasesAt / 2) * (1 - stepOf(actionSeconds, releasesAt, seconds))
+    );
+  }
+
   const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;
 
   return isWaiting ? stepOf(actionSeconds, 0, DARKEN_SECONDS) : 0;
 }
 
-/** The day turns into night over everything but the body, so the light of the sword stands out. */
+/** The day turns into night over everything but the body, so the light of the skill stands out. */
 export function createNightVeil(): NightVeil {
   const amount = uniform(0);
   const body = uniform(new Vector3());
