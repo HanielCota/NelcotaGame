@@ -55,8 +55,7 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
       return;
     }
 
-    camera.lens.aspect = width / height;
-    camera.lens.updateProjectionMatrix();
+    camera.fitTo(width, height);
     pixelRatio = globalThis.devicePixelRatio;
     renderer.setPixelRatio(Math.min(pixelRatio * extraResolution, maxPixelRatio));
     renderer.setSize(width, height);

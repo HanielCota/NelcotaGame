@@ -26,3 +26,12 @@ export function setText(part: HTMLElement, text: string): void {
     part.textContent = text;
   }
 }
+
+/** How much is left of something, from 0 to 1, for the styles. Also only when it changes. */
+export function setShare(part: HTMLElement, share: number): void {
+  const text = share.toFixed(3);
+
+  if (part.style.getPropertyValue("--share") !== text) {
+    part.style.setProperty("--share", text);
+  }
+}

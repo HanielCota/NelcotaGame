@@ -65,11 +65,10 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
 }
 
 /** Who is being fought, and a bar over each wounded enemy. */
-function createFoeParts(me: string, { lens }: GameCamera): Hud {
+function createFoeParts(me: string, camera: GameCamera): Hud {
   const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
-  const layer = findPart("foe-bars");
-  const showBars = createFoeBars(layer);
+  const showBars = createFoeBars(findPart("foe-bars"));
 
   return {
     start: targets.start,
@@ -83,11 +82,11 @@ function createFoeParts(me: string, { lens }: GameCamera): Hud {
         wounded.map(({ id, kind, phase, health, x, z, height }) => ({
           id,
           share: health / fullHealthOf({ kind, phase }),
-          place: placeOnScreen(
-            lens,
-            { x, y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS, z },
-            layer,
-          ),
+          place: placeOnScreen(camera, {
+            x,
+            y: floorHeightAt({ x, z }) + height + BODY_METERS * sizeOf(kind) + AIR_METERS,
+            z,
+          }),
         })),
       );
     },
@@ -95,9 +94,8 @@ function createFoeParts(me: string, { lens }: GameCamera): Hud {
 }
 
 /** The name and the health over each friend, and all of them in a corner of the screen. */
-function createFriendParts({ lens }: GameCamera): ShowPart {
-  const layer = findPart("name-tags");
-  const showTags = createNameTags(layer);
+function createFriendParts(camera: GameCamera): ShowPart {
+  const showTags = createNameTags(findPart("name-tags"));
   const showParty = createParty(findPart("party"));
 
   return ({ friends }) => {
@@ -107,7 +105,7 @@ function createFriendParts({ lens }: GameCamera): ShowPart {
       isAway,
       hero,
       share: health / FULL_HEALTH,
-      place: placeOnScreen(lens, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }, layer),
+      place: placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }),
     }));
 
     showParty(shown);
