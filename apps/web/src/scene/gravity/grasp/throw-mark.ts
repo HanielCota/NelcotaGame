@@ -12,11 +12,15 @@ import type { ShownFight } from "../../shown-fight";
 /** The biggest one that there is, with room for its border. */
 const REACH_METERS = 5.4;
 
+const HELD_STRENGTH = 0.45;
+
 /** Where something in the air falls if its owner lets go now. */
 export interface ThrowPlace extends GroundPoint {
   /** How far it hurts, in meters. */
   readonly reach: number;
   readonly seconds: number;
+  /** It is not on its way yet, so the mark hides less of the ground. */
+  readonly isOnlyHeld: boolean;
 }
 
 type Holder = Pick<ShownPerson, "id" | "x" | "z" | "action" | "actionSeconds">;
@@ -29,7 +33,7 @@ function throwOf(
   const { id, action, actionSeconds: seconds } = person;
 
   if (action.kind === "collapse" || (action.kind === "crush" && seconds < CRUSH.landsAt)) {
-    return [{ ...action.target, reach: CRUSH.reach, seconds }];
+    return [{ ...action.target, reach: CRUSH.reach, seconds, isOnlyHeld: false }];
   }
 
   const held = grasps.find(({ owner }) => owner === id);
@@ -43,7 +47,9 @@ function throwOf(
   const target = action.kind === "hurl" ? action.target : throwTarget(person, held, foe);
   const reach = held.thing === "barrel" ? HURL.barrelReach : HURL.reach;
 
-  return [{ ...landingOfThrow(held, target, foe).place, reach, seconds }];
+  const isOnlyHeld = action.kind === "levitation";
+
+  return [{ ...landingOfThrow(held, target, foe).place, reach, seconds, isOnlyHeld }];
 }
 
 /** Every place where the gravity mages are about to throw something. */
@@ -64,6 +70,7 @@ interface ThrowMark {
 export function createThrowMark(): ThrowMark {
   const age = uniform(0);
   const wide = uniform(1);
+  const strength = uniform(1);
   const spot = discSpot.mul(REACH_METERS).div(wide); // 1 is where it stops to hurt
   const far = spot.length();
   const angle = atan(spot.x, spot.y).div(Math.PI * 2);
@@ -82,15 +89,16 @@ export function createThrowMark(): ThrowMark {
   const lit = paintOver(shade, paint(ECLIPSE.pale), arms.mul(0.8).max(inner));
   const { color, opacity } = paintOver(lit, paint(ECLIPSE.light), border.max(star));
   const disc = createGroundDisc(
-    createGlowPaint({ colorNode: color, opacityNode: opacity }),
+    createGlowPaint({ colorNode: color, opacityNode: opacity.mul(strength) }),
     REACH_METERS,
   );
 
   return {
     object: disc.object,
-    show({ x, z, reach, seconds }) {
+    show({ x, z, reach, seconds, isOnlyHeld }) {
       age.value = seconds;
       wide.value = reach;
+      strength.value = isOnlyHeld ? HELD_STRENGTH : 1;
       disc.lay({ x, z });
     },
   };

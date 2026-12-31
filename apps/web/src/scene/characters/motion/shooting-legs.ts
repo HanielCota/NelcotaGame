@@ -20,7 +20,6 @@ const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set([
   "spark",
   "arcaneShot",
   "levitation",
-  "collapse",
 ]);
 
 const LEGS = ["UpLeg", "Leg", "Foot", "ToeBase"].flatMap((part) => [`Left${part}`, `Right${part}`]);

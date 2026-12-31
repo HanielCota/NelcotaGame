@@ -9,7 +9,7 @@ import { TO_CAMERA } from "../../view/camera";
 
 /** The parts of the curve, from the wand to who floats. */
 const PARTS = 28;
-const WIDTH_METERS = 0.2;
+const WIDTH_METERS = 0.15;
 
 /** How high the middle of the curve goes over a straight line, for each meter of it. */
 const BEND_PER_METER = 0.14;
