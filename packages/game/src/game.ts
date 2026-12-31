@@ -1,5 +1,15 @@
 /* The only file that the page and the server import. */
 
+export {
+  type Blessing,
+  BLESSING_NUMBERS,
+  BLESSINGS,
+  type Gifts,
+  levelIn,
+  NO_GIFTS,
+  TOP_BLESSING,
+} from "./blessings/blessings";
+export { OFFER_SIZE } from "./blessings/offers";
 export { type Action, type ActiveAction, canCut } from "./combat/action";
 export { canAttackReach } from "./combat/aiming/aim";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";

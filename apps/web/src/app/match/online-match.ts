@@ -1,4 +1,5 @@
 import {
+  type Blessing,
   type Command,
   type Dummy,
   type Enemy,
@@ -63,6 +64,10 @@ export class OnlineMatch implements PlayedMatch {
 
   travel(place: PlaceName): void {
     this.send({ kind: "travel", place });
+  }
+
+  bless(blessing: Blessing): void {
+    this.send({ kind: "bless", blessing });
   }
 
   advance(command: Command, seconds: number): ShownMatch {

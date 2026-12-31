@@ -2,7 +2,7 @@ import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } fr
 import * as v from "valibot";
 
 import { attackKind } from "./actions";
-import { amount, coins, exactly, id, place, point } from "./values";
+import { amount, blessing, coins, exactly, id, place, point } from "./values";
 
 const MOVES = [
   "dodge",
@@ -35,6 +35,8 @@ const strike = exactly<StrikeKind>()(
     ...ARROW_KINDS,
     "iceRain",
     "frostNova",
+    "ember",
+    "thunder",
   ]),
 );
 
@@ -109,6 +111,7 @@ export const matchEvent = exactly<MatchEvent>()(
     v.strictObject({ kind: v.literal("hurt"), who: id, damage: amount, ...place }),
     v.strictObject({ kind: v.picklist(["healed", "drank"]), who: id, health: amount, ...place }),
     v.strictObject({ kind: v.picklist(["fell", "rose"]), who: id, ...place }),
+    v.strictObject({ kind: v.literal("blessed"), who: id, blessing, ...place }),
     v.strictObject({ kind: v.literal("powerFull"), who: id }),
   ]),
 );

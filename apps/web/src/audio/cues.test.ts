@@ -113,3 +113,12 @@ describe("a place", () => {
     expect(far.side).toBeLessThan(1);
   });
 });
+
+test("a blessing sounds when it is chosen, and the lightning once for everybody that it hits", () => {
+  expect(namesOf({ kind: "blessed", who: ME, blessing: "thunder", ...HERE })).toEqual(["blessed"]);
+  expect(namesOf({ kind: "landed", who: ME, strike: "thunder", from: HERE, to: HERE })).toEqual([
+    "thunder",
+  ]);
+  expect(namesOf(hit("thunder", "a dummy"))).toEqual([]);
+  expect(namesOf(hit("ember", "a dummy"))).toEqual([]);
+});

@@ -10,6 +10,7 @@ import {
 } from "@nelcota/game";
 
 import { createGameSound, type GameSound } from "../audio/game-sound";
+import { createBlessings } from "../hud/blessings/blessings";
 import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
@@ -131,6 +132,7 @@ function createPlay(
   const showAim = createBattleCursor(box, camera, controls.readAim);
   const aiming = createAiming(box, camera, controls);
   let played: PlayedMatch | null = null;
+  const showBlessings = createBlessings((blessing) => played?.bless(blessing));
 
   return (match, seconds) => {
     if (match !== played) {
@@ -163,6 +165,7 @@ function createPlay(
     camera.goWith(player);
 
     hud.show(shown, locked);
+    showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
     showTexts(events, player, hasNumbers);
   };
 }

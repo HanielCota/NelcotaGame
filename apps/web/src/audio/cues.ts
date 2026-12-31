@@ -42,6 +42,8 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   winterArrow: { name: "iceBreak", share: 1 },
   iceRain: null,
   frostNova: null,
+  ember: null, // it hurts again and again
+  thunder: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
@@ -52,6 +54,7 @@ const PLACED_SOUNDS = {
   healed: "heal",
   drank: "heal",
   fell: "heroFall",
+  blessed: "blessed",
 } as const satisfies Partial<Record<MatchEvent["kind"], EffectName>>;
 
 function isPlaced(event: MatchEvent): event is EventOf<keyof typeof PLACED_SOUNDS> {
@@ -74,6 +77,8 @@ function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {
     case "iceRain":
     case "frostNova":
       return [{ name: "iceFreeze", spot }];
+    case "thunder":
+      return [{ name: "thunder", spot }];
     default:
       return []; // the move that opened the blade already sounds
   }

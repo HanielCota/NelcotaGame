@@ -19,12 +19,14 @@ export type StrikeKind =
   | "skySword"
   | ArrowKind
   | "iceRain"
-  | "frostNova";
+  | "frostNova"
+  | "ember"
+  | "thunder";
 
 /** What a blow does besides its damage. */
 interface StrikeEffect {
-  /** The button behind it, whose level makes it stronger. */
-  readonly move: UpgradedMove;
+  /** The button behind it, whose level makes it stronger. Null for what comes from a blessing. */
+  readonly move: UpgradedMove | null;
   /** Meters per second that it gives to who takes it. The wind carries instead of pushing. */
   readonly push: number;
   /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
@@ -53,6 +55,8 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   winterArrow: { ...STEEL, move: "skySword", push: 14, chillSeconds: 3, givesPower: false },
   iceRain: { ...STEEL, move: "whirlwind", push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
   frostNova: { ...STEEL, move: "parry", push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
+  ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
+  thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
 
 /** A blade that reached its place in this step, with who was there. */

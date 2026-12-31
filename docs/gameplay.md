@@ -71,6 +71,27 @@ A match has three phases. In each one the four mini bosses fall first, in any or
 
 Who opens the game for the first time also learns seven steps at the ranch, one at a time: walk, sprint, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. Who plays with the fingers has only one speed, and no step about the sprint. With keys, a small plate over the skills always shows the Shift, and lights up while it works. "Pular dicas" skips the rest, and the account remembers it.
 
+## The blessings
+
+Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall, a trip and a new phase take nothing away. The same one again makes it stronger, up to the third level. The last Cajuzão offers none, because nobody is left to fight.
+
+| Blessing           | What each level gives                                                             |
+| ------------------ | --------------------------------------------------------------------------------- |
+| Fúria do Mandacaru | 12% more damage in every blow                                                     |
+| Figa da Sorte      | 8% of chance of twice the damage                                                  |
+| Brasa de São João  | Who takes a blow burns for 3 seconds, and loses 4 of health each half second      |
+| Trovão do Sertão   | Each sixth blow that hits calls a lightning of 25, also on who is 2.6 meters away |
+| Casca de Aroeira   | 8% less damage from every blow                                                    |
+| Seiva de Umbuzeiro | 3 of health for each enemy who takes the last blow                                |
+| Vento da Campina   | 6% more speed, walking and sprinting                                              |
+| Fôlego de Vaqueiro | The stamina comes back 25% faster                                                 |
+| Mãos de Rendeira   | The waits of the skills are 8% shorter                                            |
+| Estrela-Guia       | The strongest move fills 20% faster                                               |
+
+The match does not stop for the choice, and the choice has no end: it waits at the top of the screen, and another boss only puts one more behind it. The keys 1, 2 and 3, a click, a touch and the cross of a gamepad choose. The cross does not walk meanwhile, and the stick does. The ones that somebody has are over their name, with the level of each one, except on a phone held upright, which has no room for them.
+
+The fire and the lightning are blows too, so the fury and the luck change them, but they light no other fire, call no other lightning and fill no power. The server draws the three, keeps them and refuses any other one. Who enters in the middle of a match, or opens the page again, chooses once for each boss that already fell. The rules and all the numbers are in `packages/game/src/blessings`.
+
 ## The stamina
 
 The yellow bar under the health is the stamina. It holds 100: a roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 26 per second, also in the middle of a fight. So three rolls in a row are possible, and after them one every two seconds. A button without enough stamina gets dark, and does nothing until there is enough. A trip on the map does not fill the bar.
@@ -160,25 +181,26 @@ To see how long each picture takes, open the page of development with `?painel` 
 
 ## Controls
 
-| To                                  | Keyboard and mouse       | Phone                    | Gamepad             |
-| ----------------------------------- | ------------------------ | ------------------------ | ------------------- |
-| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross |
-| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                   |
-| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet   |
-| Sprint                              | Hold Shift               | Not available yet        | Hold LT             |
-| Roll                                | Space or K               | "Rolar"                  | A                   |
-| Whirlwind                           | Right button or L        | "Furacão"                | Y                   |
-| Dash that cuts                      | Q                        | "Investida"              | B                   |
-| Guard, or quick shots               | E                        | "Defesa"                 | RB                  |
-| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                  |
-| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                  |
-| Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
-| Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
-| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
-| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet   |
-| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
-| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
-| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
+| To                                  | Keyboard and mouse       | Phone                    | Gamepad                |
+| ----------------------------------- | ------------------------ | ------------------------ | ---------------------- |
+| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross    |
+| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                      |
+| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet      |
+| Sprint                              | Hold Shift               | Not available yet        | Hold LT                |
+| Roll                                | Space or K               | "Rolar"                  | A                      |
+| Whirlwind                           | Right button or L        | "Furacão"                | Y                      |
+| Dash that cuts                      | Q                        | "Investida"              | B                      |
+| Guard, or quick shots               | E                        | "Defesa"                 | RB                     |
+| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                     |
+| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                     |
+| Choose a blessing                   | 1, 2, 3 or a click       | Touch the card           | Cross: left, up, right |
+| Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                      |
+| Travel to another place             | The plate under the map  | The plate under the map  | Not available yet      |
+| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet      |
+| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet      |
+| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet      |
+| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet      |
+| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet      |
 
 The mouse aims. Without it, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 

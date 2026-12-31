@@ -1,4 +1,5 @@
 import {
+  type Blessing,
   type Called,
   type Command,
   type Dummy,
@@ -26,7 +27,7 @@ type Look = Pick<Player, "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
-  Pick<Player, "waits" | "power" | "drinks" | "stamina"> & {
+  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts"> & {
     /** Seconds since the action started. */
     actionSeconds: number;
   };
@@ -67,6 +68,8 @@ export interface PlayedMatch {
   readonly isShared: boolean;
   travel: (place: PlaceName) => void;
   /** Lets this time pass and tells how everything is now. */
+  /** Asks for one of the blessings that are offered. The answer comes with the next states. */
+  bless: (blessing: Blessing) => void;
   advance: (command: Command, seconds: number) => ShownMatch;
 }
 
