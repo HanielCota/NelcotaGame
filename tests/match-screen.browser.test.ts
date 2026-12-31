@@ -75,6 +75,72 @@ async function openGame(width: number, height: number): Promise<Bun.WebView> {
   );
 }
 
+const CANVAS = `document.querySelector("#game canvas")`;
+const LOSE_PICTURE = `${CANVAS}.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()`;
+
+/** Read in the same frame as the game, before the browser clears the WebGL buffer. */
+const GREEN_OF_CORNER = `new Promise((resolve) => requestAnimationFrame(() => {
+  const picture = document.createElement("canvas").getContext("2d");
+
+  picture.drawImage(${CANVAS}, 0, 0, 1, 1);
+  resolve(picture.getImageData(0, 0, 1, 1).data[1]);
+}))`;
+
+/** WebGL lets the test lose a real context without taking down the graphics of the browser. */
+async function openWebGL(name: string): Promise<Bun.WebView> {
+  return await openAs(
+    { pages, game },
+    {
+      name,
+      width: WIDTH,
+      height: HEIGHT,
+      isReady: IS_READY,
+      script: 'Object.defineProperty(navigator, "gpu", { value: undefined })',
+    },
+  );
+}
+
+async function losePicture(view: Bun.WebView): Promise<void> {
+  await view.evaluate(`(() => { window.lostCanvas = ${CANVAS}; ${LOSE_PICTURE}; })()`);
+  await waitUntil(view, `${CANVAS} !== null && ${CANVAS} !== window.lostCanvas`);
+}
+
+test(
+  "a picture lost before the match does not leave the match without the world",
+  async () => {
+    await using view = await openWebGL("Lia");
+
+    await losePicture(view);
+    await waitUntil(view, `!document.getElementById("graphics").open`);
+    await play(view);
+
+    expect(await view.evaluate(GREEN_OF_CORNER)).toBeGreaterThan(0);
+  },
+  TEST_MS,
+);
+
+test(
+  "losing the picture keeps the match and draws again, with a way out if the replacement fails",
+  async () => {
+    await using view = await openWebGL("Rosa");
+
+    await play(view);
+    await view.evaluate("window.matchSocket = window.lastSocket");
+    await losePicture(view);
+
+    expect(await view.evaluate("window.lastSocket === window.matchSocket")).toBe(true);
+    expect(await view.evaluate(`document.querySelectorAll("#game canvas").length`)).toBe(1);
+    expect(await view.evaluate(`document.getElementById("hud").hidden`)).toBe(false);
+    expect(await view.evaluate(GREEN_OF_CORNER)).toBeGreaterThan(0);
+
+    await view.evaluate(LOSE_PICTURE);
+    await waitUntil(view, `document.getElementById("graphics-reload").getClientRects().length > 0`);
+
+    expect(await view.evaluate(`document.getElementById("graphics").matches(":modal")`)).toBe(true);
+  },
+  TEST_MS,
+);
+
 async function openFastGame(): Promise<Bun.WebView> {
   return await play(
     await openAs(
