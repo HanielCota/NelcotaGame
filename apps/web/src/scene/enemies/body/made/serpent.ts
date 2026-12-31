@@ -73,12 +73,12 @@ function createCoils(): BufferGeometry {
   const points = Array.from({ length: COIL_POINTS }, (_, index) => {
     const share = index / (COIL_POINTS - 1);
     const turn = share * COILS * Math.PI * 2 + 0.6;
-    const away = 0.74 - share * 0.52;
+    const away = 0.56 - share * 0.38;
 
     return new Vector3(Math.sin(turn) * away, 0.13 + share * share * 0.26, Math.cos(turn) * away);
   });
 
-  return createTube({ points, widths: [0.012, 0.19], bands: 30 });
+  return createTube({ points, widths: [0.012, 0.18], bands: 30 });
 }
 
 function createNeck(): BufferGeometry {
