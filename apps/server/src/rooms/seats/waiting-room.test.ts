@@ -3,7 +3,8 @@ import { expect, test } from "bun:test";
 import { createMatch, STANDING, stepsIn } from "@nelcota/game";
 import type { ServerMessage, WaitingRoom } from "@nelcota/protocol";
 
-import { Room, type Seat } from "./room";
+import { Room } from "../room";
+import type { Seat } from "./seat";
 
 function enter(room: Room, messages: ServerMessage[], place: "ranch" | "lagoon" = "ranch"): Seat {
   const page = { send: (message: ServerMessage) => messages.push(message), close: () => undefined };

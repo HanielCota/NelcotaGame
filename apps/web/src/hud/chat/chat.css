@@ -1,0 +1,301 @@
+/* What the people of a room say, over the room and over the match. */
+
+/* Each new line shows up here for a while. Nothing under it is lost: it only answers while it is open. */
+#chat {
+  --u: min(100vw / 1920, 100vh / 1080);
+
+  position: absolute;
+  bottom: calc(420 * var(--u)); /* over the names of the room */
+  left: max(var(--edge), 56 * var(--u), env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: flex-end;
+  width: min(340px, 100% - 2 * var(--edge));
+  max-height: 300px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+:is(#chat, #chat [hidden])[hidden] {
+  display: none;
+}
+
+#chat[data-open] {
+  z-index: 1;
+  padding: 12px;
+  background: rgb(13 22 80 / 94%);
+  pointer-events: auto;
+}
+
+#chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  justify-content: flex-end; /* what does not fit is the oldest */
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+#chat[data-open] #chat-log {
+  justify-content: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--soft) transparent;
+  scrollbar-width: thin;
+}
+
+#chat-log:empty {
+  display: none;
+}
+
+#chat li,
+#chat-note {
+  flex: none;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 10px;
+  overflow: hidden; /* some letters pile marks far over the line */
+  background: var(--glass);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  animation: said 10s linear forwards;
+}
+
+#chat-note {
+  color: var(--sun);
+}
+
+#chat-note:empty {
+  display: none;
+}
+
+@keyframes said {
+  0%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Who opens the chat reads also what is already gone. */
+#chat[data-open] :is(li, #chat-note) {
+  padding: 0;
+  background: none;
+  opacity: 1 !important;
+}
+
+#chat .name {
+  color: #7cc8f5; /* the blue of the friends, lighter to be read */
+  font-weight: 800;
+}
+
+#chat [data-mine] .name {
+  color: var(--leaf-light);
+}
+
+#chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+#chat ::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+#chat :is(ol, .button, .written):focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* The bar of a phone has no room for one more, so it hangs under it, over the art of who plays. */
+@media (max-width: 480px), (max-width: 900px) and (max-height: 480px) {
+  #room-chat-button {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: max(var(--side), env(safe-area-inset-left));
+    background: var(--navy);
+  }
+
+  #lobby:not([data-page="room"]) #room-chat-button {
+    display: none;
+  }
+}
+
+/* The lines stop before that button. */
+@media (max-width: 480px) and (min-height: 481px) {
+  #chat:not([data-open]) {
+    max-height: min(300px, 100dvh - 380px);
+  }
+}
+
+/* In a match: at the left, between the hits in a row and who plays. */
+#hud:not([hidden]) ~ #chat {
+  top: min(40% + 112px, 100% - var(--from-bottom) - 232px);
+  bottom: calc(var(--from-bottom) + 142px);
+  left: var(--from-left);
+  max-height: none;
+}
+
+/* What is written has to be read, whatever the size of the rest. */
+#hud:not([hidden]) ~ #chat[data-open] {
+  top: auto;
+  max-height: 260px;
+  zoom: 1;
+}
+
+/* Under the button of the friends. */
+#chat-button {
+  position: absolute;
+  top: 116px;
+  right: calc(100% + 10px);
+}
+
+#chat-button kbd {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  min-width: 22px;
+  height: 22px;
+  border: 0;
+  background: var(--navy);
+  color: var(--snow);
+}
+
+/* The blessings to choose are in the same place. */
+@media (min-width: 761px) and (min-height: 481px) and (not (pointer: coarse)) {
+  #hud:not([hidden]):has(#gift:not([hidden])) ~ #chat {
+    left: calc(var(--from-left) + 356px);
+    width: 256px;
+  }
+}
+
+/* The room, two and two: over the words of now. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #chat {
+    bottom: 212px;
+  }
+}
+
+/* Held upright, over the moves and what is over them. */
+@media (max-width: 760px) and (min-height: 481px) {
+  #hud:not([hidden]) ~ #chat {
+    --under: 44px; /* how to sprint */
+
+    top: auto;
+    bottom: calc(var(--over-moves) + var(--under));
+    max-height: 130px;
+  }
+
+  #hud:not([hidden]):has(#first-steps:not([hidden])) ~ #chat {
+    --under: 128px;
+  }
+
+  #hud:not([hidden]) ~ #chat[data-open] {
+    max-height: 260px;
+  }
+
+  /* In the row of the other two. */
+  #chat-button {
+    top: 152px;
+    right: 112px;
+  }
+
+  #hud:has(#chat-button:not([hidden])) #goal-next {
+    max-width: calc(100% - 52px);
+  }
+
+  /* The cards need that place, and leave the one of the friends. */
+  #hud:has(#gift:not([hidden])) #chat-button {
+    top: 208px;
+    right: 0;
+  }
+}
+
+@media (max-width: 760px) and (min-height: 481px) and (pointer: coarse) {
+  #hud:not([hidden]) ~ #chat {
+    --under: 8px;
+  }
+}
+
+/* A short window has room for two lines under the friends. */
+@media (max-width: 760px) and (min-height: 481px) and (max-height: 700px) {
+  #hud:not([hidden]) ~ #chat:not([data-open]) {
+    max-height: 64px;
+  }
+}
+
+/* With fingers, the steps are over the friends there. */
+@media (max-width: 760px) and (min-height: 481px) and (max-height: 700px) and (pointer: coarse) {
+  #hud:not([hidden]):has(#first-steps:not([hidden])) ~ #chat {
+    --under: 8px;
+  }
+}
+
+/* Sideways, between the friends and who plays. */
+@media (max-height: 480px) {
+  #chat {
+    bottom: 116px;
+    max-height: calc(100dvh - 176px);
+  }
+
+  #chat:not([data-open]) {
+    max-height: calc(100dvh - 232px);
+  }
+
+  #hud:not([hidden]) ~ #chat {
+    top: auto;
+    bottom: calc(var(--from-bottom) + 72px);
+    max-height: 62px;
+  }
+
+  #hud:not([hidden]) ~ #chat[data-open] {
+    max-height: min(260px, 100dvh - var(--from-bottom) - 80px);
+  }
+
+  #hud:not([hidden]) ~ #chat:not([data-open]) :is(li, #chat-note) {
+    font-size: 0.875rem;
+  }
+
+  #chat-button {
+    top: 58px;
+    right: calc(100% + 68px);
+  }
+
+  #hud:has(#chat-button:not([hidden])) #first-steps {
+    right: calc(var(--beside-map) + 116px);
+  }
+
+  /* The lines take its place, and the menu tells the same. */
+  #hud:has(~ #chat li) #sprint {
+    display: none;
+  }
+}
+
+@media (max-height: 420px) {
+  #hud:has(#chat-button:not([hidden])) #party {
+    bottom: calc(var(--from-bottom) + 136px);
+  }
+}
+
+/* The keyboard of a phone comes up from below, so the field goes to the top. */
+@media (pointer: coarse) {
+  :is(#chat, #hud:not([hidden]) ~ #chat)[data-open] {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: auto;
+    z-index: 2;
+    max-height: min(260px, 42dvh);
+  }
+}

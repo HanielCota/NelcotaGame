@@ -36,7 +36,7 @@ const SIZES = [
 ] as const;
 
 const BAR =
-  "#lobby-title, #lobby-coins, #tabs button, #menu-button, #account-button, #contacts-button";
+  "#lobby-title, #lobby-coins, #tabs button, #menu-button, #account-button, #contacts-button, #room-chat-button";
 const ACTIONS = "#lobby-actions > *";
 
 /** The parts of a page before the match that are seen, and which ones cover others or are cut. */
@@ -101,7 +101,7 @@ test(
 
     // The widest one has room for one more way to the heroes.
     expect(await checkSizes(view, "#spots .plate, #spots .invite")).toEqual(
-      perfect([17, 17, 17, 17, 18]),
+      perfect([18, 18, 18, 18, 19]),
     );
   },
   TEST_MS,

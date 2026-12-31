@@ -327,6 +327,10 @@ The window "Amigos" also opens by its button at the top, and the first friends a
 
 The plate with the pencil, in the flag of each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
+The people of a room can write to each other, from the waiting room until the end of the match. C, or the button with the balloon, opens the field, and Enter sends. Before the match the field stays open for the next line, and in the match it closes, so the hands go back to the fight. Esc, an empty line or a press outside also close it, and what was not sent waits in it. While somebody writes, the keys are letters and move nobody, but the match goes on.
+
+Each line shows up at the left for 10 seconds, and the open chat shows the last 50, also to who enters later or comes back. A line has up to 120 characters. The server says who wrote it, accepts five in a row and then one each two seconds, and gives the others back to the field. It keeps the lines only in its memory, never in the database or the log, and they end with the room. Who plays alone has no chat.
+
 The game server decides everything, also for who plays alone: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place. A match alone waits for them, and also stops while the page is hidden.
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
@@ -351,6 +355,7 @@ To see how long each picture takes, open the page of development with `?painel` 
 | Rise after a fall, alone            | "Renascer", Enter or Esc | "Renascer"               | A                     |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet     |
 | Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet     |
+| Write to the room                   | C, then Enter            | The balloon              | Not available yet     |
 | Open the menu                       | Esc, or the gear         | The gear                 | Not available yet     |
 | Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet     |
 | Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet     |

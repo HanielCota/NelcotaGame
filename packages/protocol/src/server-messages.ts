@@ -28,7 +28,7 @@ import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
-import { hero, nickname, roomCode, ticket } from "./page-messages";
+import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import {
   ailment,
@@ -149,6 +149,17 @@ export interface Result extends Tally {
   readonly hero: HeroKind;
   readonly outfit: OutfitName | null;
 }
+
+/** What somebody said in the chat of the room. */
+export interface TalkLine {
+  readonly who: string;
+  /** The one of that moment, because it may change or leave. */
+  readonly nickname: string;
+  readonly text: string;
+}
+
+/** How many lines a room remembers, for who enters or comes back. */
+export const MAX_TALK_LINES = 50;
 
 const night = v.strictObject({ steps, heals: amount });
 
@@ -354,6 +365,12 @@ const result: v.GenericSchema<unknown, Result> = v.strictObject({
   coins,
 });
 
+const talkLine: v.GenericSchema<unknown, TalkLine> = v.strictObject({
+  who: id,
+  nickname,
+  text: speech,
+});
+
 /** Why nobody entered: the code opens no room, the room has no place, or no room fits anymore. */
 const refusal = v.picklist(["noRoom", "roomFull", "serverFull"]);
 
@@ -369,6 +386,11 @@ const serverMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("state"), state: matchState }),
   /** The match was won, and this is what each one did. */
   v.strictObject({ kind: v.literal("won"), results: listOf(result, MAX_PLAYERS) }),
+  /** The last lines of the chat, after each welcome. Who plays alone has no chat and never hears this. */
+  v.strictObject({ kind: v.literal("talk"), lines: listOf(talkLine, MAX_TALK_LINES) }),
+  v.strictObject({ kind: v.literal("said"), line: talkLine }),
+  /** This person said too much in a short time, and nobody heard the last line. */
+  v.strictObject({ kind: v.literal("hushed") }),
   /** All the coins of this person, when they enter and each time that they receive more. */
   v.strictObject({ kind: v.literal("coins"), coins }),
 ]);
@@ -376,6 +398,9 @@ const serverMessage = v.variant("kind", [
 export type ServerMessage = v.InferOutput<typeof serverMessage>;
 
 export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
+
+/** Everything about the chat of the room. */
+export type TalkNews = Extract<ServerMessage, { kind: "talk" | "said" | "hushed" }>;
 
 /** Null when it is not a message of the game. */
 export const readServerMessage = createReader(serverMessage, MAX_SERVER_MESSAGE);

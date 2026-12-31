@@ -62,6 +62,7 @@ const LISTEN = `void (
     stick: document.getElementById("stick"),
     onMenu: () => (globalThis.menus = (globalThis.menus ?? 0) + 1),
     onMap: () => {},
+    onChat: () => (globalThis.chats = (globalThis.chats ?? 0) + 1),
     buttons: Object.fromEntries(
       [...document.querySelectorAll("button")].map((button) => [button.id, button]),
     ),
@@ -102,6 +103,37 @@ test(
 
     expect(await view.evaluate(WALK)).toEqual(STILL);
     expect(await view.evaluate(`document.getElementById("stick").hidden`)).toBe(true);
+  },
+  TEST_MS,
+);
+
+test(
+  "the letters that somebody writes are not moves, and what was held before is still let go",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const write = (event: string, details: string): string =>
+      `document.getElementById("field").dispatchEvent(new KeyboardEvent("${event}", { bubbles: true, cancelable: true, ${details} }))`;
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(`document.body.insertAdjacentHTML("beforeend", '<input id="field">')`);
+    await view.evaluate(press("keydown", `code: "KeyC"`));
+    await view.evaluate(press("keydown", `code: "KeyD"`));
+
+    expect(await view.evaluate("globalThis.chats")).toBe(1);
+
+    for (const code of ["KeyC", "KeyW", "KeyF", "Space", "Escape"]) {
+      // eslint-disable-next-line no-await-in-loop -- a person presses one key after the other
+      expect(await view.evaluate(write("keydown", `code: "${code}"`))).toBe(true);
+    }
+
+    expect(await view.evaluate("globalThis.chats")).toBe(1);
+    expect(await view.evaluate("globalThis.menus ?? 0")).toBe(0);
+    expect(await view.evaluate(WANTS)).toEqual([]);
+    expect(await view.evaluate(WALK)).toEqual({ right: 1, down: 0 });
+
+    await view.evaluate(write("keyup", `code: "KeyD"`));
+
+    expect(await view.evaluate(WALK)).toEqual(STILL);
   },
   TEST_MS,
 );
