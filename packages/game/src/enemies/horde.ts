@@ -7,7 +7,15 @@ import type { Phase } from "../phase";
 import type { Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
-import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, pullEnemy, releaseEnemy } from "./blows";
+import {
+  type Blow,
+  carryEnemy,
+  hurtEnemy,
+  isCaughtByWind,
+  pullEnemy,
+  releaseEnemy,
+  setAblaze,
+} from "./blows";
 import { hangLastBoss, hideLastBoss, isLastBoss, placeMiniBosses } from "./bosses";
 import {
   type Blast,
@@ -181,6 +189,11 @@ export class Horde {
       seal:
         seal === null ? null : { ...seal, shards: seal.shards.filter((other) => other !== side) },
     }));
+  }
+
+  /** Sets somebody on fire without a blow. */
+  blaze(id: string, who: string): void {
+    this.change([id], (enemy) => (isInReach(enemy) ? setAblaze(enemy, who) : enemy));
   }
 
   pull(rift: UmbralRift): void {

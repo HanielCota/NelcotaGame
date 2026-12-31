@@ -14,13 +14,34 @@ const PERFECT = "Perfeito!";
 
 type Teller = GroundPoint & { readonly hero: HeroKind };
 
-/** The page tells only what is about its own person, who may not want the numbers. */
-function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
-  const isNumber = ["hit", "hurt", "drained", "healed", "drank"].includes(event.kind);
+const NUMBERS: ReadonlySet<MatchEvent["kind"]> = new Set([
+  "hit",
+  "hurt",
+  "drained",
+  "healed",
+  "drank",
+  "covered",
+  "absorbed",
+]);
+
+/**
+ * The page tells only what is about its own person, who may not want the numbers. Who cares for the
+ * others also sees what the others received.
+ */
+function isTold(
+  event: MatchEvent,
+  { me, hero, hasNumbers }: { me: string; hero: HeroKind; hasNumbers: boolean },
+): boolean {
+  const isNumber = NUMBERS.has(event.kind);
+  const isCare = event.kind === "healed" || event.kind === "covered";
 
   // Everybody of the match receives the coins, whoever gave the last blow.
   if (event.kind === "defeated") {
     return true;
+  }
+
+  if (hero === "bonfireMage" && isCare) {
+    return hasNumbers;
   }
 
   return "who" in event && event.who === me && (hasNumbers || !isNumber);
@@ -57,14 +78,28 @@ export function createFightTexts(
     }
 
     if (event.kind === "healed" || event.kind === "drank") {
-      texts.add(`+${Math.ceil(event.health)}`, "cure", () => overHead(here));
+      const place = event.who === me ? here : event;
+
+      texts.add(`+${Math.ceil(event.health)}`, "cure", () => overHead(place));
+    }
+
+    if (event.kind === "covered") {
+      const place = event.who === me ? here : event;
+
+      texts.add(`+${Math.ceil(event.health)}`, "shelter", () => overHead(place));
+    }
+
+    if (event.kind === "absorbed") {
+      texts.add(`−${Math.ceil(event.health)}`, "shelter", () => overHead(here));
     }
   }
 
   return (events, player, hasNumbers) => {
     const here = { x: player.x, z: player.z };
 
-    for (const event of events.filter((one) => isTold(one, me, hasNumbers))) {
+    const reader = { me, hero: player.hero, hasNumbers };
+
+    for (const event of events.filter((one) => isTold(one, reader))) {
       if (event.kind === "hit") {
         const look = event.damage >= STRONG_DAMAGE ? "strong-damage" : "damage";
 

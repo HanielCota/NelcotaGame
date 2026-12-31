@@ -8,6 +8,10 @@ import type { ActiveAction } from "../action";
 import { BAT_POUNCE, NIGHTFALL } from "../axe/axe-skills";
 import { pounceMeters } from "../axe/axe-starts";
 import { THROWN_AXE, throwWay } from "../axe/thrown-axe";
+import { FLAME_LANE, HEARTH_CALL, METEOR_CALL } from "../bonfire/bonfire-skills";
+import { laneWay } from "../bonfire/flame-lane";
+import { HEARTH } from "../bonfire/hearth";
+import { LAVA_METEOR } from "../bonfire/lava-meteor";
 import { type ArrowKind, ARROWS } from "../bow/arrow-kinds";
 import { ICE_RAIN } from "../bow/arrow-rain";
 import { arrowWay } from "../bow/arrows";
@@ -24,6 +28,7 @@ import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { aimDash, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
 import { followLock } from "./lock";
+import { foesOnWay } from "./straight-way";
 
 /** The skills that go to a place, which a person may want to see before using them. */
 export const AIMED_SKILLS = ["whirlwind", "dash", "skySword"] as const;
@@ -89,12 +94,12 @@ function shotWay(kind: ArrowKind, shooter: GroundPoint, heading: number): Way {
   };
 }
 
-/** A circle on the place where somebody aims. */
-function placeWay(halfWidth: number, farthest: number): FindWay {
+/** A circle on the place where somebody aims. What falls there may hurt more in its middle. */
+function placeWay(halfWidth: number, farthest: number, core = 0): FindWay {
   return (caller, command, foes) => {
     const target = aimPlace(caller, command, foes, farthest);
 
-    return { shape: "sky", from: target, to: target, halfWidth, core: 0, farthest };
+    return { shape: "sky", from: target, to: target, halfWidth, core, farthest };
   };
 }
 
@@ -133,18 +138,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
       core: 0,
       farthest: null,
     }),
-    skySword(caller, command, foes) {
-      const target = aimPlace(caller, command, foes, SKY_SWORD.farthest);
-
-      return {
-        shape: "sky",
-        from: target,
-        to: target,
-        halfWidth: FALLING_SWORD.reach,
-        core: FALLING_SWORD.coreRadius,
-        farthest: SKY_SWORD.farthest,
-      };
-    },
+    skySword: placeWay(FALLING_SWORD.reach, SKY_SWORD.farthest, FALLING_SWORD.coreRadius),
   },
   iceArcher: {
     dash: (caller, command, foes) => ({
@@ -207,6 +201,23 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
         caught: litBy(way, foes),
       };
     },
+  },
+  bonfireMage: {
+    dash(caller, command, foes) {
+      const way = laneWay(caller, aimSkill(caller, command, foes));
+      const { halfWidth } = FLAME_LANE;
+
+      return {
+        shape: "run",
+        ...way,
+        halfWidth,
+        core: 0,
+        farthest: null,
+        caught: foesOnWay(way, halfWidth, foes),
+      };
+    },
+    whirlwind: placeWay(HEARTH.reach, HEARTH_CALL.farthest),
+    skySword: placeWay(LAVA_METEOR.reach, METEOR_CALL.farthest, LAVA_METEOR.coreRadius),
   },
 };
 

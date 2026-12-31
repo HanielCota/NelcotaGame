@@ -3,6 +3,7 @@ import { Group, type Object3D } from "three";
 
 import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
+import { createBonfireGrounds } from "./bonfire/bonfire-grounds";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
 import { createMoonCircle } from "./eclipse/moon-circle";
@@ -118,6 +119,7 @@ function createFightView(
   const swords = new Pool(object, createSkySword);
   const showFlights = createFlights(object, (owner) => reactions.orbOf(owner));
   const showGrounds = createEclipseGrounds(object);
+  const showBonfires = createBonfireGrounds(object, feeling.me);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
   const flocks = new Pool(object, createBatFlockMaker());
@@ -147,6 +149,7 @@ function createFightView(
       });
       showFlights(fight.arrows, seconds);
       showGrounds(fight);
+      showBonfires(fight);
       rains.show(fight.arrowRains, (drawing, rain) => {
         drawing.show(rain);
       });

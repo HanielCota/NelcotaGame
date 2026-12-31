@@ -50,6 +50,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
       iceArcher: { ...NO_LEVELS, dash: 1 },
       vampireMaid: NO_LEVELS,
       eclipseMage: NO_LEVELS,
+      bonfireMage: NO_LEVELS,
     },
     goods: {
       drinks: 2,
@@ -60,6 +61,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
         iceArcher: "pitanga" as const,
         vampireMaid: null,
         eclipseMage: null,
+        bonfireMage: null,
       },
     },
   };

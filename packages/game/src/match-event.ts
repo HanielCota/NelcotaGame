@@ -60,8 +60,12 @@ export type MatchEvent =
     })
   /** The poison or a cut took this much health. */
   | (GroundPoint & Drain & { readonly kind: "drained"; readonly who: string })
-  /** A heart from the ground, or a blow in the night of the bat, gave somebody this much more health. */
+  /** A heart from the ground, a blow in the night of the bat or a hearth gave somebody this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
+  /** Embers cover somebody, and will take this much damage in their place. */
+  | (GroundPoint & { readonly kind: "covered"; readonly who: string; readonly health: number })
+  /** The embers took this much of a blow. What was left of it, if any, comes right after. */
+  | (GroundPoint & { readonly kind: "absorbed"; readonly who: string; readonly health: number })
   /** Somebody drank one of theirs, and has this much more health. */
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })
   /** The health of somebody is over. It comes right after the blow that ended it. */

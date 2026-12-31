@@ -24,8 +24,19 @@ export interface FallingSword extends GroundPoint {
   readonly steps: number;
 }
 
-function damageAt(gap: number): number {
-  const { reach, coreRadius, coreDamage, edgeDamage } = FALLING_SWORD;
+/** How much something that falls hurts, and where. */
+interface FallingBlow {
+  readonly reach: number;
+  readonly coreRadius: number;
+  readonly coreDamage: number;
+  readonly edgeDamage: number;
+}
+
+/** The damage of what falls from the sky on who is this far from its middle. */
+export function damageFromCore(
+  gap: number,
+  { reach, coreRadius, coreDamage, edgeDamage }: FallingBlow,
+): number {
   const away = clamp((gap - coreRadius) / (reach - coreRadius), 0, 1);
 
   return Math.round(lerp(coreDamage, edgeDamage, away));
@@ -52,6 +63,6 @@ export function landFallingSword(sword: FallingSword, foes: readonly Foe[]): Str
     hits: foes
       .map((foe) => ({ foe, gap: gapTo(sword, foe) }))
       .filter(({ gap }) => gap <= FALLING_SWORD.reach)
-      .map(({ foe, gap }) => ({ foe, damage: damageAt(gap) })),
+      .map(({ foe, gap }) => ({ foe, damage: damageFromCore(gap, FALLING_SWORD) })),
   };
 }

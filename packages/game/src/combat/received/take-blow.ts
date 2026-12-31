@@ -2,11 +2,15 @@ import { softenedDamage } from "../../blessings/blessings";
 import type { MatchEvent } from "../../match-event";
 import type { Player } from "../../players/player";
 import { afflictPlayer } from "../../players/vitals/ailments";
-import { hurtPlayer, isFallen } from "../../players/vitals/health";
+import { holdBlow } from "../../players/vitals/barrier";
+import { canBeHurt, hurtPlayer, isFallen } from "../../players/vitals/health";
 import type { LandedBlow } from "./late-blows";
 import { deflect } from "./parry";
 
-/** A guard stops both the damage and the ailment. Only a survivor can be afflicted. */
+/**
+ * A guard stops both the damage and the ailment, and so does a barrier that takes the whole blow.
+ * Only a survivor can be afflicted.
+ */
 export function takeBlow(
   who: string,
   player: Player,
@@ -24,11 +28,19 @@ export function takeBlow(
     return answer;
   }
 
-  const damage = softenedDamage(player, usual);
-  const hurt = hurtPlayer(player, damage);
-
-  if (hurt === player) {
+  if (!canBeHurt(player)) {
     return player;
+  }
+
+  const { player: covered, held, left: damage } = holdBlow(player, softenedDamage(player, usual));
+  const hurt = hurtPlayer(covered, damage);
+
+  if (held > 0) {
+    events.push({ kind: "absorbed", who, health: held, x, z });
+  }
+
+  if (damage === 0) {
+    return hurt;
   }
 
   events.push({ kind: "hurt", who, damage, x, z });

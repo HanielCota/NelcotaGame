@@ -152,6 +152,7 @@ const ATTACK_METERS: Record<HeroKind, number> = {
   iceArcher: SHOT_HELP.meters,
   vampireMaid: SWING_HELP.meters,
   eclipseMage: ARROWS.astralDart.meters,
+  bonfireMage: ARROWS.spark.meters,
 };
 
 /** If an attack that starts now would get to the foe. */
@@ -185,6 +186,7 @@ const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   iceArcher: foeOfShot,
   vampireMaid: foeOfSwing,
   eclipseMage: foeOfShot,
+  bonfireMage: foeOfShot,
 };
 
 /** Who a common attack that starts now would get to, or null when it would go to nobody. */

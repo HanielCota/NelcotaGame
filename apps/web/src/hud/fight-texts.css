@@ -42,6 +42,13 @@
   animation-duration: 1100ms;
 }
 
+/* What a barrier gives, and what it takes in the place of the health. */
+#fight-texts .shelter {
+  color: #ffd34d;
+  font-size: 2.125rem;
+  animation-duration: 1100ms;
+}
+
 #fight-texts .coin {
   --coin: 28px;
 

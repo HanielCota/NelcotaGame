@@ -3,6 +3,7 @@ import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/act
 import { aimShot, aimSkill, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
 import { stepNight } from "../combat/axe/bat-night";
+import { SPARK } from "../combat/bonfire/bonfire-skills";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { DART, TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
@@ -16,6 +17,7 @@ import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
 import { gainPower, type Player, type Waits } from "./player";
 import { drainIn, isDazed, isHeldInPlace, isStatue, paceOf, stepAilment } from "./vitals/ailments";
+import { stepBarrier } from "./vitals/barrier";
 import { recoverHealth } from "./vitals/health";
 import { recoverStamina } from "./vitals/stamina";
 
@@ -55,11 +57,18 @@ function walkOf(player: Player, command: Command): Intent {
   };
 }
 
-type WalkingShot = Extract<Action, { kind: "shot" | "astralDart" }>;
+type WalkingShot = Extract<Action, { kind: "shot" | "astralDart" | "spark" }>;
 
 /** When the shot leaves the hand, in seconds. */
 function releaseOf(action: WalkingShot): number {
-  return action.kind === "shot" ? SHOTS[action.combo].releasesAt : DART.releasesAt;
+  switch (action.kind) {
+    case "shot":
+      return SHOTS[action.combo].releasesAt;
+    case "astralDart":
+      return DART.releasesAt;
+    case "spark":
+      return SPARK.releasesAt;
+  }
 }
 
 /** Until the shot leaves, the arms follow who it aims at. The feet may go to another side. */
@@ -99,6 +108,13 @@ function skillTurnOf(action: Action): number {
     : 0;
 }
 
+/** The common attacks of who shoots, which let the feet go on. */
+function isWalkingShot(
+  action: Action,
+): action is Extract<Action, { kind: "shot" | "astralDart" | "spark" }> {
+  return action.kind === "shot" || action.kind === "astralDart" || action.kind === "spark";
+}
+
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
   const { action, heading } = player;
 
@@ -110,7 +126,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return walkOf(player, command);
   }
 
-  if (action.kind === "shot" || action.kind === "astralDart") {
+  if (isWalkingShot(action)) {
     return moveShooting(player, action, command, foes);
   }
 
@@ -172,6 +188,7 @@ const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set([
   "shot",
   "cleave",
   "astralDart",
+  "spark",
 ]);
 
 /** The power of the mage comes back with time, and sooner with the star. */
@@ -229,5 +246,6 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),
+    barrier: stepBarrier(started.barrier),
   };
 }

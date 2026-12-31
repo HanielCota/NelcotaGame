@@ -1,6 +1,6 @@
 # How the game works
 
-The game has three maps and five phases. The first map, the Campina, has a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight, and is the place of the first three phases. The Praia do Cajueiro is the place of the fourth, and the Sertão em Brasa of the fifth. Who plays is a swordswoman, an archer of the ice, a vampire maid or a mage of the eclipse, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and come back at the altar, as "Falling and coming back" tells. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
+The game has three maps and five phases. The first map, the Campina, has a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight, and is the place of the first three phases. The Praia do Cajueiro is the place of the fourth, and the Sertão em Brasa of the fifth. Who plays is a swordswoman, an archer of the ice, a vampire maid, a mage of the eclipse or a mage of the bonfire, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and come back at the altar, as "Falling and coming back" tells. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
 
 ## The maps
 
@@ -172,7 +172,7 @@ Who falls stays on the ground until somebody brings them back at the altar: the 
 - **With friends**, one of them stays on the altar for 5 seconds. A wound starts the time again, and who fell first comes back first. Another friend on the altar at the same time has their own time.
 - **Alone**, who falls comes back there with the button, without any wait. Who stays alone after the friends leave does the same.
 - **Three times per phase**, for the whole group. After that nobody else comes back in that phase.
-- **Each return takes 10 of the most health**, counting only the falls of that person: 90, 80 and then 70, or 65, 55 and 45 for the mage. The lost part of the bar has purple lines, and nothing fills it until the next phase.
+- **Each return takes 10 of the most health**, counting only the falls of that person: 90, 80 and then 70, or 65, 55 and 45 for the Maga do Eclipse, and 70, 60 and 50 for the Maga da Fogueira. The lost part of the bar has purple lines, and nothing fills it until the next phase.
 - For 2 seconds nothing hurts who has just come back, because the last boss may be right there.
 
 The suns under the goal tell how many returns are left. While somebody is on the ground, the altar shines, a ring on it fills with the time of the friend, and the goal, the arrow and a sun on the map point to it.
@@ -243,7 +243,7 @@ Who fell or lost the connection for a moment receives them too. The coins of a p
 | 4     | 400   | 600                         | +40%   | -24% |
 | 5     | 600   | 900                         | +50%   | -30% |
 
-The attack and the strongest move have no wait, so they only win damage. The strongest one still fills with the usual damage of the blows, so no level fills it sooner. A match uses the levels that the person had when they entered it. A match that is won gives around 1,500 coins.
+The attack and the strongest move have no wait, so they only win damage. What the Maga da Fogueira gives to her friends, health or protection, grows with the same share as the damage. The strongest one still fills with the usual damage of the blows, so no level fills it sooner. A match uses the levels that the person had when they entered it. A match that is won gives around 1,500 coins.
 
 ## The shop
 
@@ -257,7 +257,7 @@ The attack and the strongest move have no wait, so they only win damage. The str
 | Pitanga           | The ice archer  | 600   |
 | Cajuína           | Any hero        | 60    |
 
-The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot and for the mage yet. In a match, everybody keeps the clothes that they came in.
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot and for the two mages yet. In a match, everybody keeps the clothes that they came in.
 
 A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
 
@@ -265,13 +265,13 @@ A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, an
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      |
-| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: darts, also while she walks. The third one is stronger |
-| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação Abissal: five flames that look for the sealed ones       |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Ruptura Umbral: slides away and leaves a hole that pulls enemies     |
-| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      |
+| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      | Maga da Fogueira                                                                     |
+| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire |
+| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              | Fogueira: a hearth that heals who is close and burns the enemies                     |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         |
+| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      | Meteoro de Lava: a rock from the sky, which leaves lava on the ground                |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
@@ -305,7 +305,7 @@ The Maga do Eclipse fights from far. She puts a seal on the enemies, and the oth
 
 The darts and the flames leave the sphere of the scepter, wherever the hand is, and the beam leaves the open left hand. That is only the drawing: the server throws every shot from the middle of the body.
 
-`packages/game/src/balance` measures the four heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. She has to stay between 15% and 30% over the average of the others, and over each one of them. The guard of the swordswoman is not in that number, because it needs a blow to answer.
+`packages/game/src/balance` measures the heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. The Maga do Eclipse has to stay between 15% and 30% over the average of the others, and over each one of them. The guard of the swordswoman is not in that number, because it needs a blow to answer.
 
 A seal lasts for 4 seconds, and each circle seals the same enemy only once. There is one seal for each enemy, whoever put it there.
 
@@ -314,6 +314,22 @@ A seal puts shards around the feet of who has it: one in a common enemy, which b
 Another flame only starts the time of the fire again, and there is one fire for each enemy.
 
 The Eclipse Total is the only strongest move that time makes ready, and not the blows. For the first 0.8 seconds she still aims, and a mark on the ground shows the exact width of the beam. Then the beam does not turn anymore. A sealed enemy that it touches carries a small eclipse, and all of them break together, once, when she closes the hand. She cannot walk during it, and blows still hurt her.
+
+The Maga da Fogueira takes care of the group. She hurts less than the other heroes and has 80 of health. These are her numbers without upgrades:
+
+| Move            | Damage                                                                   | For her and her friends          | Wait           | More                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Fagulha         | 7, 7 and 11                                                              |                                  | None           | One each 0.4 seconds, also while she walks. The third one leaves a fire that takes 3 each half second, for 3 seconds |
+| Fogueira        | 4 in each of eight beats                                                 | 3 of health in each beat         | 12 s           | A circle of 3 meters, up to 10 meters from her, for 4 seconds                                                        |
+| Labareda        | 24, or 36 in who is on fire                                              |                                  | 6 s            | It runs for 9 meters and leaves fire on who it hits                                                                  |
+| Manto de Brasas |                                                                          | Takes 25 of damage from each one | 12 s           | Up to 6 meters from her, for 4 seconds. Who strikes a covered person catches fire                                    |
+| Meteoro de Lava | From 110 in the middle to 55 at the border, and 6 in each of eight drops |                                  | Fills with 400 | A circle of 4 meters, up to 12 meters from her. The lava stays for 4 seconds                                         |
+
+Two hearths in the same place do not add up, and neither do two capes: the stronger one stays. The health that she gives, and the damage that her cape takes, fill the strongest move by half, and are the number "Cura e escudo" of the results. Her fire never hurts a friend.
+
+In `packages/game/src/balance` she stays under the average of the swordswoman, the archer and Margot, and over 65% of it, because the health and the cape are what she brings to a fight.
+
+On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies.
 
 ## Playing with friends
 

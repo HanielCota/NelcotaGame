@@ -24,6 +24,8 @@ function quiet(phase: Phase): MatchState {
     batFlocks: [],
     lunarFields: [],
     umbralRifts: [],
+    hearths: [],
+    lavaMeteors: [],
     mines: [],
     hearts: [],
     phase,

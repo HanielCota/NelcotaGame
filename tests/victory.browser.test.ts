@@ -28,6 +28,7 @@ const IS_OPEN = `document.getElementById("victory").open`;
 const FOCUS = "document.activeElement.id";
 
 const ANA: Result = {
+  care: 0,
   id: "player-1",
   nickname: "Ana",
   hero: "swordswoman",
@@ -76,7 +77,18 @@ test(
       await view.evaluate(
         `[...document.querySelectorAll("#victory-people :is(h3, .role, dt, dd)")].map((part) => part.textContent)`,
       ),
-    ).toEqual(["Ana", "Você: Espadachim", "Dano", "12.480", "Inimigos", "41", "Quedas", "1"]);
+    ).toEqual([
+      "Ana",
+      "Você: Espadachim",
+      "Dano",
+      "12.480",
+      "Cura e escudo",
+      "0",
+      "Inimigos",
+      "41",
+      "Quedas",
+      "1",
+    ]);
 
     const before = await view.evaluate("(window.wonSocket = window.lastSocket, true)");
 

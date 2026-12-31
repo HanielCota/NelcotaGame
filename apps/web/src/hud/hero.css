@@ -51,6 +51,17 @@
   -webkit-text-stroke: 4px var(--navy);
 }
 
+/* What the barrier still takes, across from the health. */
+#cover {
+  position: absolute;
+  inset: 0 8px 0 auto;
+  color: #ffd34d;
+  font: italic 900 1.375rem/26px var(--display);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  -webkit-text-stroke: 4px var(--navy);
+}
+
 #health[data-weak="true"] {
   --fill: var(--guava);
 }
@@ -120,7 +131,7 @@
     height: 24px;
   }
 
-  #health .number {
+  :is(#health .number, #cover) {
     font-size: 1.125rem;
     line-height: 18px;
   }

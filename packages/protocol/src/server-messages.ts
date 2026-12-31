@@ -1,6 +1,7 @@
 import type {
   Arrow,
   ArrowRain,
+  Barrier,
   BatFlock,
   BossKind,
   Called,
@@ -8,8 +9,10 @@ import type {
   Enemy,
   FallingSword,
   Heart,
+  Hearth,
   HeroKind,
   Hope,
+  LavaMeteor,
   LunarField,
   MatchEvent,
   Mine,
@@ -92,6 +95,7 @@ export type Friend = Pick<
   | "unarmedSteps"
   | "night"
   | "ailment"
+  | "barrier"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -112,6 +116,7 @@ export type SeenEnemy = Pick<
   | "chillSteps"
   | "bleedSteps"
   | "burnSteps"
+  | "blazeSteps"
   | "slowSteps"
   | "seal"
   | "action"
@@ -152,6 +157,10 @@ export interface Result extends Tally {
 
 const night = v.strictObject({ steps, heals: amount });
 
+const barrier: v.GenericSchema<unknown, Barrier | null> = v.nullable(
+  v.strictObject({ owner: id, health: amount, steps }),
+);
+
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
@@ -182,6 +191,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   night,
   ailment,
   resistSteps: steps,
+  barrier,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -198,6 +208,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   unarmedSteps: steps,
   night,
   ailment,
+  barrier,
   isAway: v.boolean(),
 });
 
@@ -220,6 +231,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   chillSteps: steps,
   bleedSteps: steps,
   burnSteps: steps,
+  blazeSteps: steps,
   slowSteps: steps,
   seal: v.nullable(seal),
   action: enemyAction,
@@ -286,6 +298,20 @@ const umbralRift: v.GenericSchema<unknown, UmbralRift> = v.strictObject({
   steps,
 });
 
+const hearth: v.GenericSchema<unknown, Hearth> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const lavaMeteor: v.GenericSchema<unknown, LavaMeteor> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
 
 const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
@@ -320,6 +346,8 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   batFlocks: listOf(batFlock, MAX_THINGS),
   lunarFields: listOf(lunarField, MAX_THINGS),
   umbralRifts: listOf(umbralRift, MAX_THINGS),
+  hearths: listOf(hearth, MAX_THINGS),
+  lavaMeteors: listOf(lavaMeteor, MAX_THINGS),
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
@@ -351,6 +379,7 @@ const result: v.GenericSchema<unknown, Result> = v.strictObject({
   damage: total,
   defeats: total,
   falls: total,
+  care: total,
   coins,
 });
 

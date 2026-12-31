@@ -2,6 +2,8 @@ import type { MatchEvent, Surroundings } from "@nelcota/game";
 
 import type { ShownFlock } from "./bats/bat-flock";
 import type { ShownAxe } from "./bats/thrown-axe";
+import type { ShownHearth } from "./bonfire/hearth-fire";
+import type { CalledMeteor } from "./bonfire/lava/lava-meteor";
 import type { ShownPerson } from "./characters/people";
 import type { ShownField } from "./eclipse/moon-circle";
 import type { ShownRift } from "./eclipse/rift/umbral-rift";
@@ -28,6 +30,8 @@ export interface ShownFight {
   batFlocks: readonly ShownFlock[];
   lunarFields: readonly ShownField[];
   umbralRifts: readonly ShownRift[];
+  hearths: readonly ShownHearth[];
+  lavaMeteors: readonly CalledMeteor[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];

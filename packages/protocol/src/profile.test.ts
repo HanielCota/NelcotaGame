@@ -27,13 +27,20 @@ const NO_GOODS = {
   drinks: 0,
   purchases: 0,
   outfits: [],
-  worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
+  worn: {
+    swordswoman: null,
+    iceArcher: null,
+    vampireMaid: null,
+    eclipseMage: null,
+    bonfireMage: null,
+  },
 };
 const NO_HERO_LEVELS = {
   swordswoman: NO_LEVELS,
   iceArcher: NO_LEVELS,
   vampireMaid: NO_LEVELS,
   eclipseMage: NO_LEVELS,
+  bonfireMage: NO_LEVELS,
 };
 
 describe("what was kept about somebody", () => {

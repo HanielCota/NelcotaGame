@@ -26,6 +26,7 @@ interface VictoryActions {
 
 const NUMBERS = [
   ["damage", "Dano"],
+  ["care", "Cura e escudo"],
   ["defeats", "Inimigos"],
   ["falls", "Quedas"],
 ] as const satisfies readonly (readonly [keyof Tally, string])[];

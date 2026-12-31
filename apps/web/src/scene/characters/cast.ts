@@ -3,6 +3,7 @@ import { type AnimationClip, Group, type Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 
+import bonfireMageUrl from "../../../assets/models/characters/bonfire-mage.glb";
 import eclipseMageUrl from "../../../assets/models/characters/eclipse-mage.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
@@ -11,6 +12,7 @@ import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import { BatWings } from "./bat-wings";
 import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
+import { holdBonfireStaff, loadBonfireStaff } from "./weapons/bonfire-staff";
 import { type HoldBow, loadBow } from "./weapons/bow";
 import { holdScepter, loadScepter } from "./weapons/scepter";
 import { type Hand, type HeldBlade, loadSword } from "./weapons/sword";
@@ -79,21 +81,30 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBody(iceArcherUrl),
     loadBody(vampireMaidUrl),
     loadBody(eclipseMageUrl),
+    loadBody(bonfireMageUrl),
   ]);
-  const weapons = Promise.all([loadSword(), loadBow(iceBowUrl), loadBatAxe(), loadScepter()]);
-  const [heroine, iceArcher, vampireMaid, eclipseMage] = await bodies;
-  const [createSword, holdBow, createAxe, createScepter] = await weapons;
+  const weapons = Promise.all([
+    loadSword(),
+    loadBow(iceBowUrl),
+    loadBatAxe(),
+    loadScepter(),
+    loadBonfireStaff(),
+  ]);
+  const [heroine, iceArcher, vampireMaid, eclipseMage, bonfireMage] = await bodies;
+  const [createSword, holdBow, createAxe, createScepter, createStaff] = await weapons;
   const models: Record<HeroKind, BodyModel> = {
     swordswoman: heroine,
     iceArcher,
     vampireMaid,
     eclipseMage,
+    bonfireMage,
   };
   const arms: Record<HeroKind, (body: Object3D) => Weapons> = {
     swordswoman: (body) => holdSwords(body, createSword),
     iceArcher: (body) => holdOnlyBow(body, holdBow),
     vampireMaid: (body) => armMaid(body, createAxe()),
     eclipseMage: (body) => holdScepter(body, createScepter()),
+    bonfireMage: (body) => holdBonfireStaff(body, createStaff()),
   };
 
   return (hero) => {

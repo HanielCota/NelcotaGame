@@ -2,6 +2,9 @@ import type { HeroKind } from "../players/hero";
 import { AXE_THROW, BAT_CALL, BAT_POUNCE, CLEAVES, NIGHTFALL } from "./axe/axe-skills";
 import { BAT_FLOCK } from "./axe/bat-flock";
 import { THROWN_AXE } from "./axe/thrown-axe";
+import { EMBER_CLOAK, FLAME_LANE, HEARTH_CALL } from "./bonfire/bonfire-skills";
+import { HEARTH } from "./bonfire/hearth";
+import { LAVA_METEOR } from "./bonfire/lava-meteor";
 import { ARROWS } from "./bow/arrow-kinds";
 import { ICE_RAIN } from "./bow/arrow-rain";
 import { RAIN_SHOT } from "./bow/bow-skills";
@@ -20,6 +23,8 @@ export interface MoveNumbers {
    * what hurts nobody.
    */
   readonly damage: number | null;
+  /** The health that it gives to each person, or protects. Only for what cares for somebody. */
+  readonly care?: number;
   /** In seconds. Null for what has no wait. */
   readonly wait: number | null;
 }
@@ -55,5 +60,16 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       dash: { damage: ARROWS.starCrystal.damage, wait: CONSTELLATION.wait },
       parry: { damage: UMBRAL_RIFT.implosionDamage, wait: UMBRAL_STEP.wait },
       skySword: { damage: TOTAL_ECLIPSE.burstDamage, wait: null },
+    },
+    bonfireMage: {
+      swing: { damage: ARROWS.strongSpark.damage, wait: null },
+      whirlwind: {
+        damage: HEARTH.damage,
+        care: HEARTH.heals * HEARTH.beats,
+        wait: HEARTH_CALL.wait,
+      },
+      dash: { damage: FLAME_LANE.damageOnFire, wait: FLAME_LANE.wait },
+      parry: { damage: null, care: EMBER_CLOAK.holds, wait: EMBER_CLOAK.wait },
+      skySword: { damage: LAVA_METEOR.coreDamage, wait: null },
     },
   };

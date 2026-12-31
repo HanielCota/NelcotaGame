@@ -1,6 +1,7 @@
 import { blessedDamage, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
 import { feedOwner } from "./combat/axe/bat-night";
+import { Care } from "./combat/bonfire/care";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
@@ -63,6 +64,7 @@ export class Fight {
   results: ReadonlyMap<string, Tally> | null = null;
   private readonly miracles: Miracles;
   private readonly tallies = new Tallies();
+  private readonly care = new Care(this.players, this.tallies);
   private events: MatchEvent[] = [];
   private named = 0;
   private readonly chance: () => number;
@@ -179,6 +181,7 @@ export class Fight {
 
     this.horde.face(this.players.size);
     this.called.step(this.field);
+    this.care.warm(this.called.hearths, this.events);
     this.dripWounds();
     this.burn();
     this.moveDummies();
@@ -223,6 +226,7 @@ export class Fight {
 
     this.events.push(...newsOf(id, ready, player));
     this.called.call(id, player, foes);
+    this.care.cover(id, this.events);
 
     const strike = landStrike(player, foes, this.blowAnsweredBy(player));
 
@@ -478,6 +482,16 @@ export class Fight {
     }
   }
 
+  /** The embers that took a blow count for who gave them, and set who struck on fire. */
+  private thankOwner({ barrier }: Player, after: Player, striker: string): void {
+    const held = (barrier?.health ?? 0) - (after.barrier?.health ?? 0);
+
+    if (barrier !== null && held > 0) {
+      this.care.credit(barrier.owner, held, this.events);
+      this.horde.blaze(striker, barrier.owner);
+    }
+  }
+
   /** The ranch is home: no cashew goes after who is there. */
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
     const preys = [...this.players]
@@ -515,6 +529,7 @@ export class Fight {
 
       if (after !== player) {
         this.players.set(who, after);
+        this.thankOwner(player, after, blow.foe.id);
       }
 
       if (!isFallen(player) && isFallen(after)) {

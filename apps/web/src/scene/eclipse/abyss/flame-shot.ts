@@ -119,7 +119,7 @@ function createTail(look: TailLook): Mesh {
 }
 
 /** The turn that makes the flames of a drawing go back, as seen by the camera. */
-function streamBack(turn: Quaternion, way: Vector3): Quaternion {
+export function streamBack(turn: Quaternion, way: Vector3): Quaternion {
   way.applyQuaternion(TO_PICTURE);
 
   return turn.setFromAxisAngle(AHEAD, Math.atan2(way.x, -way.y)).premultiply(FACING_CAMERA);

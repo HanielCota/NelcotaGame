@@ -94,6 +94,10 @@ const HERO_MOVES = HEROES.flatMap((hero) =>
   }),
 );
 
+const WAITING_MOVES = (["swordswoman", "iceArcher", "eclipseMage", "bonfireMage"] as const).flatMap(
+  (hero) => (["dash", "whirlwind", "parry"] as const).map((move) => [hero, move] as const),
+);
+
 describe("in the match", () => {
   // The guard needs a blow to answer, the last arrow of the combo needs the first two, and the shards
   // of the moons need a dart.
@@ -118,17 +122,7 @@ describe("in the match", () => {
     },
   );
 
-  test.each([
-    ["swordswoman", "dash"],
-    ["swordswoman", "whirlwind"],
-    ["swordswoman", "parry"],
-    ["iceArcher", "dash"],
-    ["iceArcher", "whirlwind"],
-    ["iceArcher", "parry"],
-    ["eclipseMage", "dash"],
-    ["eclipseMage", "whirlwind"],
-    ["eclipseMage", "parry"],
-  ] as const)("the %s waits less for a better %s", (hero, move) => {
+  test.each(WAITING_MOVES)("the %s waits less for a better %s", (hero, move) => {
     const wait = Number(MOVE_NUMBERS[hero][move].wait);
 
     expect(waitAfter({ hero, gifts: NO_GIFTS, ...NO_KIT }, move)).toBe(stepsIn(wait) - 1);

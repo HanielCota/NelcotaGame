@@ -4,6 +4,7 @@ import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
 import { isAxeAction } from "./axe/axe-action";
 import { landAxeBlow } from "./axe/axe-strikes";
+import { landFlameLane } from "./bonfire/flame-lane";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
@@ -38,6 +39,11 @@ export type StrikeKind =
   | "riftImplosion"
   | "eclipseBeam"
   | "eclipseBurst"
+  | "hearth"
+  | "flameLane"
+  | "lavaMeteor"
+  | "lava"
+  | "blaze"
   | "ember"
   | "thunder";
 
@@ -61,6 +67,8 @@ interface StrikeEffect {
   readonly bleeds: boolean;
   /** It leaves a fire that goes on hurting for a moment. */
   readonly burns: boolean;
+  /** It leaves the fire of the bonfire mage, which is another one. */
+  readonly blazes: boolean;
   /** For how long it leaves somebody dizzy. Never a boss. */
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
@@ -75,6 +83,7 @@ const STEEL = {
   isQuiet: false,
   bleeds: false,
   burns: false,
+  blazes: false,
   dizzySeconds: 0,
   feeds: false,
 } as const;
@@ -126,6 +135,14 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   riftImplosion: { ...SPELL, move: "parry", push: 0 },
   eclipseBeam: { ...SPELL, move: "skySword", push: 1 },
   eclipseBurst: { ...SPELL, move: "skySword", push: 9 },
+  spark: { ...STEEL, move: "swing", push: 2, isLight: true },
+  strongSpark: { ...STEEL, move: "swing", push: 4, isLight: true, blazes: true },
+  // Without a push, or nobody would stay on the fire.
+  hearth: { ...STEEL, move: "whirlwind", push: 0, isLight: true, isQuiet: true, blazes: true },
+  flameLane: { ...STEEL, move: "dash", push: 5, blazes: true },
+  lavaMeteor: { ...SPELL, move: "skySword", push: 14, blazes: true },
+  lava: { ...SPELL, move: "skySword", push: 0, isLight: true, isQuiet: true, blazes: true },
+  blaze: { ...SPELL, move: "swing", push: 0, isLight: true, isQuiet: true },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
   thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
@@ -243,6 +260,10 @@ export function landStrike(
 
   if (action.kind === "frostLeap") {
     return landFrost(player, action, foes);
+  }
+
+  if (action.kind === "flameLane") {
+    return landFlameLane(player, foes);
   }
 
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;

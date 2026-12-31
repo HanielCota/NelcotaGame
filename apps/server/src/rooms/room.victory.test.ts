@@ -31,7 +31,7 @@ class FakePage implements Link {
   }
 }
 
-const TALLY: Tally = { damage: 1234.6, defeats: 38, falls: 2, coins: 1500 };
+const TALLY: Tally = { damage: 1234.6, defeats: 38, falls: 2, care: 87.4, coins: 1500 };
 
 /** A match that is won when the test says so. */
 class WonMatch {
@@ -84,6 +84,7 @@ const RESULT = {
   hero: "swordswoman",
   outfit: null,
   damage: 1235,
+  care: 87,
 } as const;
 
 test("everybody hears once what each one did in the match that they won", () => {

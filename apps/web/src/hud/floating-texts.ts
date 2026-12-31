@@ -6,7 +6,7 @@ export interface ScreenPoint {
 
 /** How each text looks. The styles are in the page, by the name of the class. */
 export type TextLook =
-  "damage" | "strong-damage" | "wound" | "cure" | "coin" | "praise" | "ailment";
+  "damage" | "strong-damage" | "wound" | "cure" | "shelter" | "coin" | "praise" | "ailment";
 
 export interface FloatingTexts {
   /** The place is asked again in every picture, because the camera moves. */

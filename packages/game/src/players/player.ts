@@ -1,6 +1,7 @@
 import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
+import { METEOR_CALL } from "../combat/bonfire/bonfire-skills";
 import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
@@ -9,6 +10,7 @@ import { stepsIn } from "../time";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
 import type { Ailment } from "./vitals/ailments";
+import type { Barrier } from "./vitals/barrier";
 
 /** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
@@ -22,12 +24,16 @@ export interface Waits {
 /** The full health of almost every hero. */
 export const FULL_HEALTH = 100;
 
-/** What each hero starts a phase with, and never has more than. The mage pays for how hard she hits. */
+/**
+ * What each hero starts a phase with, and never has more than. The mage of the eclipse pays for how
+ * hard she hits, and the one of the bonfire for what she gives back.
+ */
 export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   swordswoman: FULL_HEALTH,
   iceArcher: FULL_HEALTH,
   vampireMaid: FULL_HEALTH,
   eclipseMage: 75,
+  bonfireMage: 80,
 };
 
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
@@ -41,6 +47,7 @@ export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   iceArcher: SKY_SWORD.damageToFill,
   vampireMaid: NIGHTFALL.damageToFill,
   eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
+  bonfireMage: METEOR_CALL.powerToFill,
 };
 
 /** What somebody bought before a match. */
@@ -99,6 +106,8 @@ export interface Player extends Build {
   readonly ailment: Ailment | null;
   /** Steps in which no other one gets to them. */
   readonly resistSteps: number;
+  /** What takes the blows in their place, or null. */
+  readonly barrier: Barrier | null;
 }
 
 /** The most health that somebody may have now. */
@@ -141,6 +150,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     night: NO_NIGHT,
     ailment: null,
     resistSteps: 0,
+    barrier: null,
   };
 }
 

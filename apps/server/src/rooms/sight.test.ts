@@ -6,6 +6,7 @@ import {
   type Heart,
   type Match,
   type MatchEvent,
+  placePlayer,
   PLACES,
 } from "@nelcota/game";
 import { readServerMessage } from "@nelcota/protocol";
@@ -103,4 +104,53 @@ test("the page knows who may still come back, and hears only of its own coins", 
     null,
     null,
   ]);
+});
+
+test("a page accepts what the bonfire mage leaves near it, and refuses what cannot be", () => {
+  const match = createMatch();
+  const here = PLACES.ranch;
+  const hearth = { id: "skill-1", owner: "ana", ...here, steps: 12 };
+  const meteor = { id: "skill-2", owner: "ana", ...here, steps: 30 };
+  const barrier = { owner: "ana", health: 25, steps: 200 };
+  const blazing = { ...firstFruit(match), ...here, blazeSteps: 90 };
+  const covered: MatchEvent = { kind: "covered", who: "ana", health: 25, ...here };
+  const body = placePlayer(here, { hero: "bonfireMage" });
+
+  const state = lookAround(
+    {
+      ...match,
+      findBody: () => ({ player: { ...body, barrier }, presses: new Map() }),
+      findPlayer: () => ({ ...body, barrier }),
+      readSurroundings: () => ({
+        ...match.readSurroundings(),
+        enemies: [{ ...blazing, action: { kind: "falling", steps: 0, shakeSeconds: 1 } }],
+        hearths: [hearth, { ...hearth, id: "skill-3", z: here.z - 60 }],
+        lavaMeteors: [meteor],
+      }),
+    },
+    "ana",
+    [{ id: "bia", nickname: "Bia", isAway: false }],
+    { step: 1, done: 0, early: 0, events: [covered] },
+  );
+  const read = (change: object) =>
+    readServerMessage(JSON.stringify({ kind: "state", state: { ...state, ...change } }));
+
+  expect(read({})).toMatchObject({
+    state: {
+      player: { barrier },
+      friends: [{ barrier }],
+      enemies: [{ blazeSteps: 90 }],
+      hearths: [hearth],
+      lavaMeteors: [meteor],
+      events: [covered],
+    },
+  });
+  expect(
+    [
+      { player: { ...state?.player, barrier: { ...barrier, health: 1e9 } } },
+      { hearths: [{ ...hearth, steps: 0.5 }] },
+      { lavaMeteors: [{ ...meteor, damage: 900 }] },
+      { events: [{ ...covered, health: "all" }] },
+    ].map(read),
+  ).toEqual([null, null, null, null]);
 });
