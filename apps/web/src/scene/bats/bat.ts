@@ -1,5 +1,7 @@
 import {
+  BufferAttribute,
   type BufferGeometry,
+  Color,
   ConeGeometry,
   ExtrudeGeometry,
   Group,
@@ -9,7 +11,6 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-import { dye } from "../drawing/dye";
 import { createInstances } from "../drawing/instances";
 import { createOutlines, THIN_OUTLINE } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
@@ -30,6 +31,19 @@ export interface Bat {
   object: Group;
   /** Moves the wings. It looks to +Z. */
   flap: (time: number) => void;
+}
+
+function dye(shape: BufferGeometry, code: string): BufferGeometry {
+  const plain = shape.index === null ? shape : shape.toNonIndexed();
+  const color = new Color(code);
+  const { count } = plain.getAttribute("position");
+  const colors = new Float32Array(count * 3);
+
+  for (let corner = 0; corner < count; corner += 1) {
+    color.toArray(colors, corner * 3);
+  }
+
+  return plain.setAttribute("color", new BufferAttribute(colors, 3));
 }
 
 function createBody(): BufferGeometry {
