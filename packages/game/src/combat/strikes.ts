@@ -1,3 +1,4 @@
+import { isEnemy } from "../enemies/enemy";
 import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
@@ -323,11 +324,11 @@ export function landStrike(
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;
 }
 
-/** What a strike adds to the strongest skill of who gave it. */
+/** What a strike adds to the strongest skill of who gave it. A dummy gives nothing. */
 export function powerFrom(strike: Strike): number {
   if (!STRIKE_EFFECTS[strike.kind].givesPower) {
     return 0;
   }
 
-  return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
+  return strike.hits.reduce((sum, { foe, damage }) => sum + (isEnemy(foe) ? damage : 0), 0);
 }

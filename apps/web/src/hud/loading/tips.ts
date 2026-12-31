@@ -26,7 +26,7 @@ const TIPS = [
   "O círculo roxo no chão é a área do chefe. Quem sai dele deixa o chefe recuperar vida.",
   "Rolar e usar habilidades gasta fôlego, a barra amarela. Bater e correr não gastam.",
   "Quem luta de perto tem mais fôlego: a Espadachim e a Margot rolam cinco vezes seguidas.",
-  "Cada golpe que acerta enche o golpe mais forte de todos.",
+  "Cada golpe que acerta um inimigo enche o golpe mais forte de todos. O boneco de treino não conta.",
   "Quem cai é levado pelos dois gatos e pelo Riquinho até a fogueira da vila.",
   "Um amigo caiu? Fique 5 segundos ao lado dele, na fogueira da vila, sem levar dano.",
   "Enquanto espera no chão, vá para os lados para assistir a outro amigo.",
