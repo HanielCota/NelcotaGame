@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, mock, spyOn, test } from "bun:test";
 
 import { type PreferenceChange, readPreferences } from "@nelcota/protocol";
 
@@ -35,6 +35,20 @@ function openDesk(): { server: SlowServer; desk: PreferenceDesk; heard: Keeping[
 
   return { server, desk, heard };
 }
+
+test("an interrupted write releases the queue and the next save keeps both changes", async () => {
+  using report = spyOn(console, "error").mockImplementation(() => {});
+  const error = new Error("Interrupted");
+  const save = mock(() => Promise.resolve(true)).mockRejectedValueOnce(error);
+  const desk = new PreferenceDesk({ save });
+
+  desk.signIn(readPreferences());
+  desk.change({ hasShake: false });
+  await Bun.sleep(0);
+  desk.change({ quality: "light" });
+  expect(report).toHaveBeenCalledWith(error);
+  expect(save).toHaveBeenLastCalledWith({ hasShake: false, quality: "light" });
+});
 
 test("a choice counts at once, and what comes meanwhile goes together after it", async () => {
   const { server, desk, heard } = openDesk();

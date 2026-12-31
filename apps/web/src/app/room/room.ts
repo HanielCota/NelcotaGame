@@ -191,6 +191,17 @@ export class Room {
   }
 
   private async arrive(): Promise<Arrival> {
+    // Start handling a rejection now, even if the scene fails before open() can await it.
+    try {
+      return await this.readArrival();
+    } catch (error) {
+      console.error(error);
+
+      return { session: { problem: "unreachable" }, profile: null };
+    }
+  }
+
+  private async readArrival(): Promise<Arrival> {
     const session = await this.desk.read();
 
     if ("problem" in session || session.account === null) {
@@ -307,7 +318,8 @@ export class Room {
       where.kind === "visiting" &&
       !where.isAlone &&
       (await where.visit.hasOpened) &&
-      this.where === where
+      this.where.kind === "visiting" &&
+      this.where.visit === where.visit
     );
   }
 

@@ -9,7 +9,7 @@ import { type GroundTile, TILE_METERS } from "../terrain/tiles";
 import { paintClearWater } from "./clear-water";
 import { paintMarshWater } from "./marsh-water";
 import { WATER_LEVEL_METERS } from "./water-level";
-import { loadWaterPattern, type WaterPattern } from "./water-pattern";
+import type { WaterPattern } from "./water-pattern";
 
 function createWaterMaterial(
   { terrainOf, waterOf }: TerrainMask,
@@ -28,8 +28,11 @@ function createWaterMaterial(
 }
 
 /** Flat sheets below the ground, only in the tiles where it goes down and shows them. */
-export async function createWater(tiles: GroundTile[], mask: TerrainMask): Promise<InstancedMesh> {
-  const pattern = await loadWaterPattern();
+export function createWater(
+  tiles: GroundTile[],
+  mask: TerrainMask,
+  pattern: WaterPattern,
+): InstancedMesh {
   const sheet = new PlaneGeometry(TILE_METERS, TILE_METERS).rotateX(-Math.PI / 2);
   const places = tiles
     .filter(({ isWet }) => isWet)

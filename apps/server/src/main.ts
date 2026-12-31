@@ -60,13 +60,25 @@ const server = startServer({
   shop,
 });
 
+let isStopping = false;
+
+async function finish(): Promise<void> {
+  try {
+    await server.stop();
+  } finally {
+    database.$client.close();
+  }
+}
+
 function stop(): void {
+  if (isStopping) {
+    return;
+  }
+
+  isStopping = true;
   log("server stopping");
-  server.stop().then(
-    () => {
-      database.$client.close();
-      process.exit(0);
-    },
+  finish().then(
+    () => process.exit(0),
     (error: unknown) => {
       console.error(error);
       process.exit(1);
@@ -74,6 +86,6 @@ function stop(): void {
   );
 }
 
-process.once("SIGINT", stop);
-process.once("SIGTERM", stop);
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
 log("server started", { address: server.url.href });
