@@ -485,4 +485,14 @@ On the published site, "Instalar jogo" offers the browser's installation prompt 
 
 "Atualizações", the last page of the list and the quietest, tells what changed in the game, by day and with the newest first. Nothing calls attention to it: no window opens and no number shows up. Its lines are in `apps/web/src/app/index.html`, and a change that players notice adds one there, in the words of who plays.
 
-The settings are the full screen, the volume of the music and of the other sounds, from 0% to 100%, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.
+The settings are the full screen, the volume of the music and of the other sounds, from 0% to 100%, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`.
+
+Under "Desempenho", each part can also be chosen alone:
+
+- **Efeitos do time:** off, the blows, the lights, the skills and the marks of the friends are not drawn. Their bodies, their health, the bonfires that heal, a thrown axe and what they hold in the air stay, and so does everything that an enemy does.
+- **Sombras:** a quality brings its own choice, "Leve" without them and the others with them, and the person may change it after.
+- **Enfeites do cenário:** grass, flowers, leaves, fireflies, embers and butterflies, which nobody can touch.
+- **Nitidez da cena:** from 50% to 100% of the pixels of each side. The HUD is not part of the scene, so it stays sharp.
+- **Limite de FPS:** none, 60 or 30.
+
+The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.

@@ -244,11 +244,14 @@ test(
     expect(await readChoices(view)).toEqual([
       "Alta",
       "Cursor grande",
+      "Efeitos do time",
+      "Enfeites do cenário",
       "Leve",
       "Média",
       "Mostrar FPS",
       "Mostrar ping",
       "Números de dano",
+      "Sombras",
       "Tela cheia",
       "Tremor da câmera",
     ]);

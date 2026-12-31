@@ -1,8 +1,10 @@
 import { type Object3D, Scene } from "three";
 
+import { DECORATION_LAYER } from "../drawing/instances";
 import type { PreparePaints, Scenery } from "../lands/scenery";
 import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
+import { FrameLimit } from "./frame-limit";
 import { createRenderer } from "./renderer";
 import { type Setting, weatherOf } from "./weather";
 import { whileShownToAnyLens } from "./whole-view";
@@ -11,16 +13,29 @@ interface Drawing {
   /** The browser shrinks the extra pixels, which smooths what MSAA alone cannot: very thin lines. */
   extraResolution: number;
   maxPixelRatio: number;
-  hasShadows: boolean;
 }
 
 const DRAWINGS = {
-  light: { extraResolution: 1, maxPixelRatio: 1, hasShadows: false },
-  medium: { extraResolution: 1, maxPixelRatio: 1.5, hasShadows: true },
-  high: { extraResolution: 1.5, maxPixelRatio: 2, hasShadows: true },
+  light: { extraResolution: 1, maxPixelRatio: 1 },
+  medium: { extraResolution: 1, maxPixelRatio: 1.5 },
+  high: { extraResolution: 1.5, maxPixelRatio: 2 },
 } as const satisfies Record<string, Drawing>;
 
+/** What a change of the choices has to put in place before the next picture. */
+const FITTED = ["quality", "sharpness", "hasShadows", "hasDecoration"] as const;
+
 const MAX_FRAME_SECONDS = 0.1; // after a pause, the world continues instead of jumping
+
+/** How much the person lets the graphics card draw. */
+export interface PictureChoices {
+  readonly quality: keyof typeof DRAWINGS;
+  /** In percent of each side of the picture. */
+  readonly sharpness: number;
+  readonly hasShadows: boolean;
+  readonly hasDecoration: boolean;
+  /** The most pictures in a second. Zero is as many as the screen shows. */
+  readonly frameLimit: number;
+}
 
 export interface GameView {
   objects: Object3D[];
@@ -30,14 +45,26 @@ export interface GameView {
   onFrame: (seconds: number, nowMs: number) => void;
   /** Nothing is drawn under a screen that covers all of it. */
   isCovered: () => boolean;
-  /** How much to draw. Read before each frame, because the person may change it. */
-  readQuality: () => keyof typeof DRAWINGS;
+  /** Read before each frame, because the person may change it. */
+  readChoices: () => PictureChoices;
   /** Where the match is, which decides the land and the light. Read before each frame too. */
   readSetting: () => Setting;
   /** Called while the scene is prepared, with how much of it is ready, from 0 to 1. */
   onProgress: (share: number) => void;
   /** Called when the graphics card stops answering, and when the world is drawn again or cannot be. */
   onRecovery: (state: "restoring" | "restored" | "failed") => void;
+}
+
+/** The sun looks at the same as the camera, because the butterflies have shadows. */
+function showDecoration(eyes: readonly Object3D[], isShown: boolean): void {
+  for (const { layers } of eyes) {
+    if (isShown) {
+      layers.enable(DECORATION_LAYER);
+      continue;
+    }
+
+    layers.disable(DECORATION_LAYER);
+  }
 }
 
 interface DrawingSession {
@@ -50,6 +77,9 @@ async function prepareScene(
   scene: Scene,
   { camera, onProgress }: GameView,
 ): Promise<void> {
+  // Its paints are prepared too, for who turns it on in the middle of a match.
+  camera.lens.layers.enable(DECORATION_LAYER);
+
   await whileShownToAnyLens(scene, () =>
     renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
       onProgress(loaded / total);
@@ -77,24 +107,25 @@ function fillScene(daylight: Daylight, { scenery, objects }: GameView): Scene {
   return scene;
 }
 
-/** Match the camera and buffer to the window, also after a zoom or a quality change. */
+/** Match the camera and buffer to the window, also after a zoom or another choice of the person. */
 function createSizing(
   box: HTMLElement,
-  { camera, readQuality }: GameView,
+  { camera, readChoices }: GameView,
   renderer: Awaited<ReturnType<typeof createRenderer>>,
   daylight: Daylight,
 ): { fitToBox: () => void; check: () => void } {
   let pixelRatio = 0;
-  let quality = readQuality();
+  let choices = readChoices();
 
   function fitToBox(): void {
     const { clientWidth: width, clientHeight: height } = box;
 
-    quality = readQuality();
+    choices = readChoices();
 
-    const { extraResolution, maxPixelRatio, hasShadows } = DRAWINGS[quality];
+    const { extraResolution, maxPixelRatio } = DRAWINGS[choices.quality];
 
-    daylight.sun.light.castShadow = hasShadows;
+    daylight.sun.light.castShadow = choices.hasShadows;
+    showDecoration([camera.lens, daylight.sun.light.shadow.camera], choices.hasDecoration);
 
     // Without a size there is no picture, and the lens would divide by nothing.
     if (width === 0 || height === 0) {
@@ -105,7 +136,8 @@ function createSizing(
 
     pixelRatio = globalThis.devicePixelRatio;
 
-    const ratio = Math.min(pixelRatio * extraResolution, maxPixelRatio);
+    const finest = Math.min(pixelRatio * extraResolution, maxPixelRatio);
+    const ratio = (finest * choices.sharpness) / 100;
 
     // Setting even the same size clears the canvas, including on the observer's first call.
     if (
@@ -125,7 +157,10 @@ function createSizing(
   return {
     fitToBox,
     check() {
-      if (pixelRatio !== globalThis.devicePixelRatio || quality !== readQuality()) {
+      if (
+        pixelRatio !== globalThis.devicePixelRatio ||
+        FITTED.some((name) => choices[name] !== readChoices()[name])
+      ) {
         fitToBox();
       }
     },
@@ -137,13 +172,14 @@ async function startDrawing(
   view: GameView,
   isFallback: boolean,
 ): Promise<DrawingSession> {
-  const { scenery, camera, onFrame, isCovered, readSetting } = view;
+  const { scenery, camera, onFrame, isCovered, readSetting, readChoices } = view;
   const lost = Promise.withResolvers<void>();
   const renderer = await createRenderer(lost.resolve, isFallback);
   const daylight = new Daylight();
   const scene = fillScene(daylight, view);
   const prepare = createPreparer(renderer, scene, camera);
   const sizing = createSizing(box, view, renderer, daylight);
+  const frames = new FrameLimit();
   let lastFrame: number | null = null;
 
   function drawFrame(now: number): void {
@@ -187,7 +223,11 @@ async function startDrawing(
     await prepareScene(renderer, scene, view);
     sizing.fitToBox();
     drawFrame(performance.now()); // the slowest picture, before anybody sees the game
-    await renderer.setAnimationLoop(drawFrame);
+    await renderer.setAnimationLoop((now) => {
+      if (frames.takes(now, readChoices().frameLimit)) {
+        drawFrame(now);
+      }
+    });
     box.append(renderer.domElement);
     observer.observe(box);
 

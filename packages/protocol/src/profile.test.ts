@@ -20,6 +20,11 @@ const NOTHING_CHOSEN = {
   hasPing: null,
   hudSize: null,
   quality: null,
+  hasTeamEffects: null,
+  hasShadows: null,
+  hasDecoration: null,
+  sharpness: null,
+  frameLimit: null,
   musicVolume: null,
   soundVolume: null,
 };
@@ -71,6 +76,25 @@ describe("a change of the preferences", () => {
   });
 
   test.each([
+    { sharpness: 50 },
+    { sharpness: 100 },
+    { frameLimit: 0 },
+    { frameLimit: 60 },
+    { hasTeamEffects: false, hasShadows: false, hasDecoration: false },
+  ])("may make the game lighter with %p", (change) => {
+    expect(readPreferenceChange(JSON.stringify(change))).toEqual(change);
+  });
+
+  test.each([
+    '{"sharpness":40}',
+    '{"sharpness":110}',
+    '{"sharpness":75}',
+    '{"frameLimit":-1}',
+    '{"frameLimit":45}',
+    '{"frameLimit":"30"}',
+    '{"hasTeamEffects":0}',
+    '{"hasShadows":null}',
+    '{"hasDecoration":"no"}',
     '{"musicVolume":-5}',
     '{"soundVolume":105}',
     '{"soundVolume":52}',

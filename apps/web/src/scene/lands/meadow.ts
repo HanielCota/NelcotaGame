@@ -11,6 +11,7 @@ import {
 import { Group, type Object3D } from "three";
 import { float, positionWorld } from "three/tsl";
 
+import { asDecoration } from "../drawing/instances";
 import { fallingLeaves, fireflies } from "../drawing/season";
 import { createButterflies } from "../effects/butterflies";
 import { choosePerches } from "../effects/butterfly-perches";
@@ -88,11 +89,11 @@ export async function createMeadow(): Promise<Group> {
 
   meadow.add(createGround(tiles, createEarth(paint.ground)), createPaving());
   meadow.add(createPebbles(land.middle, FIELD_PEBBLES));
-  meadow.add(grass, createFlowers(beds), createFallenLeaves());
+  meadow.add(...[grass, createFlowers(beds), createFallenLeaves(), createAir()].map(asDecoration));
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
   meadow.add(createDecks(land), createFences(land), createPartyFlags(), water, ...models);
-  meadow.add(createFire(CAMPFIRE), ...createSmoke(HOUSE, CAMPFIRE), createAir());
-  meadow.add(createButterflies(choosePerches(SUNFLOWERS, beds)));
+  meadow.add(createFire(CAMPFIRE), ...createSmoke(HOUSE, CAMPFIRE));
+  meadow.add(asDecoration(createButterflies(choosePerches(SUNFLOWERS, beds))));
 
   holdStill(meadow);
 

@@ -28,6 +28,13 @@ export const preference = sqliteTable("preference", {
   /** In percent. Who reads it checks if it is still one of the sizes. */
   hudSize: integer("hud_size"),
   quality: text("quality"),
+  hasTeamEffects: choice("has_team_effects"),
+  hasShadows: choice("has_shadows"),
+  hasDecoration: choice("has_decoration"),
+  /** In percent, as the size. */
+  sharpness: integer("sharpness"),
+  /** Pictures in a second. Zero is without a limit. */
+  frameLimit: integer("frame_limit"),
   /** In percent, as the size. */
   musicVolume: integer("music_volume"),
   soundVolume: integer("sound_volume"),

@@ -2,6 +2,7 @@ import { disc, LANDS, MAP_RADIUS, type ThingKind, thingsOf } from "@nelcota/game
 import type { Group } from "three";
 import { float } from "three/tsl";
 
+import { asDecoration } from "../drawing/instances";
 import { pause } from "../drawing/pause";
 import { createEmbers } from "../effects/drifting";
 import { createGrass, growsInTheDry } from "../plants/grass";
@@ -32,11 +33,14 @@ export async function createBacklands(): Promise<Group> {
   await pause();
   group.add(createPebbles(middle, DRY_PEBBLES));
   await pause();
-  group.add(await createGrass(paint.meadow, { middle, grows: growsInTheDry }));
-  group.add(
+
+  const decoration = [
+    await createGrass(paint.meadow, { middle, grows: growsInTheDry }),
     createEmbers({ area: arena, count: 70, share: float(1) }),
     createEmbers({ area: disc(middle.x, middle.z, MAP_RADIUS), count: 260, share: float(1) }),
-  );
+  ];
+
+  group.add(...decoration.map(asDecoration));
 
   return group;
 }

@@ -10,7 +10,7 @@ export const MAX_FOLDER_DEPTH = 3;
 // Made by tools, so nobody organizes them by hand.
 const IGNORED_FOLDERS = new Set(["node_modules", "dist", "coverage", "target", "vendor"]);
 
-// A tool requires all the files in the same place.
+// A tool requires all the files in the same place, also inside the folders that it makes there.
 const FOLDERS_WITHOUT_LIMIT = new Set(["migrations"]);
 
 // Each folder directly inside these ones is a subject: the layers of architecture.md.
@@ -68,6 +68,10 @@ function findFolderNameProblem(folder: string): string | null {
   return null;
 }
 
+function hasLimit(folder: string): boolean {
+  return !folder.split("/").some((part) => FOLDERS_WITHOUT_LIMIT.has(part));
+}
+
 function findSizeProblem(folder: string, files: string[]): string | null {
   const looseFiles = files.filter((file) => dirname(file) === folder && !TEST_FILE.test(file));
 
@@ -79,7 +83,7 @@ function findSizeProblem(folder: string, files: string[]): string | null {
     return `${folder}: empty folder, remove it`;
   }
 
-  if (looseFiles.length > MAX_LOOSE_FILES && !FOLDERS_WITHOUT_LIMIT.has(basename(folder))) {
+  if (looseFiles.length > MAX_LOOSE_FILES && hasLimit(folder)) {
     return `${folder}: ${looseFiles.length} loose files, divide them by subject (maximum ${MAX_LOOSE_FILES})`;
   }
 

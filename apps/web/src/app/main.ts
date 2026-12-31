@@ -438,7 +438,8 @@ async function start(): Promise<void> {
       loading.show(share * FILES_SHARE);
     });
     const { meadow, createCharacter, createFightView, ending } = files;
-    const fight = createFightView({ me: ME, createCharacter, camera });
+    const readTeamEffects = (): boolean => menu.readSettings().hasTeamEffects;
+    const fight = createFightView({ me: ME, createCharacter, camera, readTeamEffects });
     const sound = createGameSound(menu.readSettings(), ME);
 
     const drawMatch: DrawMatch = (shown, eyes, seconds, aim) => {
@@ -462,7 +463,7 @@ async function start(): Promise<void> {
       scenery: new Scenery(meadow),
       camera,
       isCovered: () => room.stage.kind === "gathering",
-      readQuality: () => menu.readSettings().quality,
+      readChoices: menu.readSettings,
       readSetting: () => setting,
       onFrame: createFrames({ room, menu, controls, sound, dress }, clear, play),
       onProgress(share) {
