@@ -3,6 +3,7 @@ import { Group, type Object3D } from "three";
 
 import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
+import type { ShownPerson } from "./characters/people";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
 import { createMoonCircle } from "./eclipse/moon-circle";
@@ -13,6 +14,7 @@ import { createEnemies, type Enemies } from "./enemies/enemies";
 import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
+import { createRescueLight, findRescues } from "./pets/rescue-light";
 import { type Feeling, Reactions } from "./reactions";
 import type { Aimed, ShownFight } from "./shown-fight";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
@@ -20,7 +22,6 @@ import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel } from "./skills/wind-funnel";
-import { createAltarLight } from "./stones/altar-light";
 
 /** Who the person points at, and what a skill would touch while they still aim it. */
 interface Aiming {
@@ -103,6 +104,29 @@ function createEclipseGrounds(parent: Group): (fight: ShownFight) => void {
   };
 }
 
+/** A light over each friend that somebody may help now. */
+function createRescueLights(
+  parent: Group,
+  me: string,
+): (fight: ShownFight, seconds: number) => void {
+  const lights = new Pool(parent, createRescueLight);
+  let age = 0;
+
+  return ({ player, friends, phase, hope }, seconds) => {
+    age += seconds;
+
+    const people = new Map<string, Omit<ShownPerson, "id">>([[me, player]]);
+
+    for (const friend of friends) {
+      people.set(friend.id, friend);
+    }
+
+    lights.show(findRescues({ phase, hope, people }, age), (drawing, rescue) => {
+      drawing.show(rescue);
+    });
+  };
+}
+
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
@@ -110,7 +134,7 @@ function createFightView(
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
-  const altar = createAltarLight();
+  const showRescues = createRescueLights(object, feeling.me);
   const veil = createNightVeil();
   const reaches = createReachView();
   const winds = new Pool(object, createWindFunnel);
@@ -123,14 +147,14 @@ function createFightView(
   const flocks = new Pool(object, createBatFlockMaker());
   const hearts = new Pool(object, createHeartMaker());
 
-  object.add(reactions.object, veil.object, reaches.object, altar.object);
+  object.add(reactions.object, veil.object, reaches.object);
 
   return {
     object,
     show(fight, { aimed, reach, foes }, seconds) {
       reactions.show(fight, seconds);
       reactions.aimAt(aimed);
-      altar.show(fight, seconds);
+      showRescues(fight, seconds);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
         fight.player,

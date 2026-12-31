@@ -36,8 +36,8 @@ import { gatherPower } from "./players/power";
 import { fillPurses, payPurses } from "./players/purse";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { FallenHearts } from "./players/vitals/fallen-hearts";
-import { canRise, isFallen } from "./players/vitals/health";
-import { ALTAR, altarOf } from "./rebirth/altar";
+import { isFallen } from "./players/vitals/health";
+import { REBIRTH } from "./rebirth/hearth";
 import { Rebirths } from "./rebirth/rebirths";
 import { followTrace, type Trace } from "./rebirth/trace";
 import type { Surroundings } from "./surroundings";
@@ -185,7 +185,7 @@ export class Fight {
     this.moveEnemies(before);
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
-    this.keepVigil();
+    this.helpFallen();
     this.movePhase();
 
     return this.events;
@@ -207,12 +207,6 @@ export class Fight {
 
   private movePlayer(id: string, before: Player, takeDrink?: TakeDrink): void {
     const { held, presses } = this.wishes.of(id);
-
-    if (presses.has("rise") && canRise(before) && this.rebirths.canRiseAlone(this.players)) {
-      this.beBornAgain(id, before);
-
-      return;
-    }
 
     const foes = this.readFoes();
     const ready = presses.has("drink") ? this.drink(id, before, takeDrink) : before;
@@ -279,9 +273,9 @@ export class Fight {
     return placePlayer(arriveAt(middle, others), build);
   }
 
-  /** A friend who stays on the altar brings back who fell. */
-  private keepVigil(): void {
-    const id = this.rebirths.keepVigil(this.players, this.events);
+  /** Who fell is taken to the campfire, and stands again when a friend stays there with them. */
+  private helpFallen(): void {
+    const id = this.rebirths.step(this.players, this.events);
     const player = id === null ? undefined : this.players.get(id);
 
     if (id !== null && player !== undefined) {
@@ -289,14 +283,12 @@ export class Fight {
     }
   }
 
-  /** Who fell starts again on the altar, with a little less health than before. */
-  private beBornAgain(id: string, before: Build): void {
-    const build = { ...before, rebirths: before.rebirths + 1 };
-    const player = this.appear(id, altarOf(this.progress.phase), build);
-    const { x, z } = player;
+  /** Who fell stands right there, with a little less health than before. */
+  private beBornAgain(id: string, { x, z, ...before }: Player): void {
+    const born = placePlayer({ x, z }, { ...before, rebirths: before.rebirths + 1 });
 
-    this.rebirths.spend();
-    this.place(id, { ...player, safeSteps: stepsIn(ALTAR.safeSeconds) });
+    this.rebirths.spend(id);
+    this.place(id, { ...born, safeSteps: stepsIn(REBIRTH.safeSeconds) });
     this.events.push({ kind: "rose", who: id, x, z });
   }
 

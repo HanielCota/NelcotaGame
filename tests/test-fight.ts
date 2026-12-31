@@ -3,12 +3,25 @@ import { spyOn } from "bun:test";
 import { bossesOf } from "../packages/game/src/enemies/bosses";
 import { Fight } from "../packages/game/src/fight";
 import type { PlaceName } from "../packages/game/src/map/places";
+import type { Player } from "../packages/game/src/players/player";
 
 interface WatchedFights extends Disposable {
   /** Puts somebody of the last match in another place, where they would take long to walk to. */
   moveTo: (id: string, place: PlaceName) => void;
+  /** Takes the whole health of somebody. */
+  fell: (id: string) => void;
   /** Takes the bosses of the phase of the last match down, which would take a whole fight. */
   endPhase: () => void;
+}
+
+function findPlayer(fight: Fight, id: string): Player {
+  const player = fight.players.get(id);
+
+  if (player === undefined) {
+    throw new Error(`Nobody in the match has the id "${id}".`);
+  }
+
+  return player;
 }
 
 /** Follows the matches that begin from now on. */
@@ -31,15 +44,19 @@ export function watchFights(): WatchedFights {
 
       progress.defeatedBosses = [...bossesOf(progress.phase)];
     },
+    fell(id) {
+      const fight = findFight();
+
+      fight.place(id, {
+        ...findPlayer(fight, id),
+        health: 0,
+        action: { kind: "fallen", steps: 0 },
+      });
+    },
     moveTo(id, place) {
       const fight = findFight();
-      const player = fight.players.get(id);
 
-      if (player === undefined) {
-        throw new Error(`Nobody in the match has the id "${id}".`);
-      }
-
-      fight.place(id, fight.arrive(id, place, player));
+      fight.place(id, fight.arrive(id, place, findPlayer(fight, id)));
     },
     [Symbol.dispose]() {
       entrances.mockRestore();

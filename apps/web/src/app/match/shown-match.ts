@@ -87,9 +87,11 @@ export interface ShownMatch extends ShownCalled {
 export interface PlayedMatch {
   /** Others may be in it, so it goes on while the menu of this page is open. */
   readonly isShared: boolean;
-  /** Lets this time pass and tells how everything is now. */
   /** Asks for one of the blessings that are offered. The answer comes with the next states. */
   bless: (blessing: Blessing) => void;
+  /** Who is on the ground follows this friend, so the next states show what is around them. */
+  watch: (friend: string | null) => void;
+  /** Lets this time pass and tells how everything is now. */
   advance: (command: Command, seconds: number) => ShownMatch;
 }
 

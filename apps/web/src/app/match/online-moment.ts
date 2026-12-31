@@ -1,4 +1,5 @@
 import {
+  type Care,
   changeCalled,
   createMatch,
   type Dummy,
@@ -144,6 +145,12 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     return skill.owner === you ? { ...skill, owner: ME } : skill;
   }
 
+  function claimCare(care: Care | null): Care | null {
+    return care?.who === you ? { ...care, who: ME } : care;
+  }
+
+  const { hope } = state;
+
   return {
     step: state.step,
     events,
@@ -156,6 +163,6 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     hearts: state.hearts,
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,
-    hope: state.hope,
+    hope: { ...hope, haul: claimCare(hope.haul), vigil: claimCare(hope.vigil) },
   };
 }

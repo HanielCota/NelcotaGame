@@ -1,5 +1,4 @@
 import {
-  ALTAR,
   type Enemy,
   floorHeightAt,
   type GroundPoint,
@@ -7,6 +6,7 @@ import {
   isHome,
   metersBetween,
   pointAhead,
+  REBIRTH,
   SPRINT_METERS_PER_SECOND,
 } from "@nelcota/game";
 
@@ -19,7 +19,7 @@ import { createHopeRow } from "../hud/rebirth/hope-row";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 import type { ShownMatch } from "./match/shown-match";
-import { findAltar, findRescue } from "./rescue";
+import { findRescue, findRescuePlace } from "./rescue";
 
 /** From who plays to the arrow, on the ground. */
 const ARROW_METERS = 2.3;
@@ -33,7 +33,8 @@ const SPRINTING = SPRINT_METERS_PER_SECOND * 0.9;
 export interface Guide {
   /** Somebody has just entered a match. */
   start: () => void;
-  show: (match: ShownMatch, goal: Enemy | null) => void;
+  /** The eyes are where the screen looks: at who plays or, on the ground, at a friend. */
+  show: (match: ShownMatch, goal: Enemy | null, eyes: GroundPoint) => void;
 }
 
 /** The next boss to defeat, wherever it is now. Null after the victory. */
@@ -45,23 +46,23 @@ export function findGoal(match: ShownMatch): Enemy | null {
 
 /** Where who plays has to walk to now. Null when they cannot walk, or have nowhere to go. */
 function findWay(match: ShownMatch, goal: Enemy | null): GroundPoint | null {
-  return match.player.action.kind === "fallen" ? null : (findAltar(match) ?? goal);
+  return match.player.action.kind === "fallen" ? null : (findRescuePlace(match) ?? goal);
 }
 
 /** An arrow on the ground, around who plays, that points to the goal. */
 function createWay(
   camera: GameCamera,
-): (player: GroundPoint, goal: GroundPoint | null, isAltar: boolean) => void {
+): (player: GroundPoint, goal: GroundPoint | null, isRescue: boolean) => void {
   const arrow = findPart("way");
 
-  return (player, goal, isAltar) => {
+  return (player, goal, isRescue) => {
     const isFar =
-      goal !== null && metersBetween(player, goal) > (isAltar ? ALTAR.radius : NEAR_METERS);
+      goal !== null && metersBetween(player, goal) > (isRescue ? REBIRTH.reach : NEAR_METERS);
 
     arrow.hidden = !isFar;
 
-    if ("altar" in arrow.dataset !== isAltar) {
-      arrow.toggleAttribute("data-altar", isAltar);
+    if ("rescue" in arrow.dataset !== isRescue) {
+      arrow.toggleAttribute("data-rescue", isRescue);
     }
 
     if (!isFar) {
@@ -90,11 +91,11 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
 
   return {
     start: goalPanel.start,
-    show(match, goal) {
+    show(match, goal, eyes) {
       const { player, events, phase, defeatedBosses, hope } = match;
       const rescue = findRescue(match);
       const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
-      const meters = goal === null ? 0 : metersBetween(player, goal);
+      const meters = goal === null ? 0 : metersBetween(eyes, goal);
 
       goalPanel.show({ phase, defeatedBosses, losses: hope.losses }, meters, rescue);
       showHope(hope.rebirthsLeft);

@@ -207,7 +207,8 @@ export {
   POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
-export { ALTAR, altarOf, type Hope } from "./rebirth/altar";
+export { findLying, HAUL } from "./rebirth/haul";
+export { type Care, hearthOf, type Hope, REBIRTH } from "./rebirth/hearth";
 export type { Trace } from "./rebirth/trace";
 export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";

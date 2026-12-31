@@ -4,6 +4,7 @@ import { type Named, nameOfFriend } from "./friend-names";
 
 export interface NameTag extends Named {
   isAway: boolean;
+  isDown: boolean;
   /** How much health is left, from 0 to 1. */
   share: number;
   /** How much of it the falls took for the rest of the phase. */
@@ -53,6 +54,7 @@ export function createNameTags(layer: HTMLElement): (friends: readonly NameTag[]
       }
 
       setText(tag.name, nameOfFriend(friend));
+      tag.object.toggleAttribute("data-down", friend.isDown);
       setShare(tag.object, share);
       setGone(tag.object, gone);
       tag.object.style.translate = `${place.x.toFixed(1)}px ${place.y.toFixed(1)}px`;

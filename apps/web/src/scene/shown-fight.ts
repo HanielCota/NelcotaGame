@@ -31,7 +31,7 @@ export interface ShownFight {
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];
-  /** Who may still come back, which the altar shows. */
+  /** Who may still come back, which the light over a fallen friend shows. */
   hope: Surroundings["hope"];
   /** What happened since the last picture. */
   events: readonly MatchEvent[];

@@ -102,7 +102,7 @@
 }
 
 /* In a fight nobody needs the way, unless a friend is on the ground. */
-#hud:has(#target:not([hidden])) #way:not([data-altar]) {
+#hud:has(#target:not([hidden])) #way:not([data-rescue]) {
   display: none;
 }
 

@@ -4,10 +4,17 @@ export interface Named {
   readonly nickname: string;
 }
 
-/** What people call a friend during a match, where their connection may fall. */
-export function nameOfFriend({
-  nickname,
-  isAway,
-}: Pick<Named, "nickname"> & { readonly isAway: boolean }): string {
-  return isAway ? `${nickname} (voltando…)` : nickname;
+interface FriendState extends Pick<Named, "nickname"> {
+  readonly isAway: boolean;
+  /** On the ground, waiting for help. */
+  readonly isDown: boolean;
+}
+
+/** What people call a friend during a match, where their connection or their body may fall. */
+export function nameOfFriend({ nickname, isAway, isDown }: FriendState): string {
+  if (isAway) {
+    return `${nickname} (voltando…)`;
+  }
+
+  return isDown ? `${nickname} caiu` : nickname;
 }

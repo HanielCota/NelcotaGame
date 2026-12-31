@@ -1,3 +1,4 @@
+import { floorHeightAt, type GroundPoint } from "@nelcota/game";
 import { BoxGeometry, Group } from "three";
 
 import { dye } from "../drawing/shapes/dye";
@@ -16,7 +17,7 @@ const OVER_HEAD_METERS = 0.55;
 
 export interface Laughter {
   readonly object: Group;
-  show: (seconds: number, floor: number) => void;
+  show: (seconds: number, middle: GroundPoint) => void;
 }
 
 function createLine(length: number, lean: number, x: number, y: number): BoxGeometry {
@@ -53,16 +54,21 @@ export function createLaughter(): Laughter {
 
   return {
     object: new Group().add(...words),
-    show(seconds, floor) {
+    show(seconds, middle) {
       words.forEach((word, index) => {
         const age = (((seconds / WORD_SECONDS + index / WORDS) % 1) + 1) % 1;
         const born = seconds - age * WORD_SECONDS;
         const size = Math.sin(age * Math.PI) * laughAt(born);
-        const { x, z, height } = birdAt(born);
+        const { height, ...flight } = birdAt(born);
+        const [x, z] = [middle.x + flight.x, middle.z + flight.z];
 
         word.visible = size > 0.01;
         word.scale.setScalar(Math.max(size, 0.01));
-        word.position.set(x, floor + height + OVER_HEAD_METERS + age * RISE_METERS, z);
+        word.position.set(
+          x,
+          floorHeightAt({ x, z }) + height + OVER_HEAD_METERS + age * RISE_METERS,
+          z,
+        );
       });
     },
   };

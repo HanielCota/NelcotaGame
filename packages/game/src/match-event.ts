@@ -66,7 +66,7 @@ export type MatchEvent =
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })
   /** The health of somebody is over. It comes right after the blow that ended it. */
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
-  /** Who fell stands again, on the altar. */
+  /** Who fell stands again, beside the campfire. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
   /** Somebody chose what a defeated boss gives. */
   | (GroundPoint & { readonly kind: "blessed"; readonly who: string; readonly blessing: Blessing })

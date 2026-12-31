@@ -117,7 +117,7 @@ test(
 );
 
 test(
-  "a friend on the ground comes before the bosses, and is told only once",
+  "a friend on the ground comes before the bosses, and each one is told only once",
   async () => {
     await using view = await openGoal();
     const showRescue = async (rescue: object | null): Promise<void> => {
@@ -126,27 +126,32 @@ test(
       );
     };
 
-    const rescue = { phase: 1, names: ["Bia"], meters: 30.2, vigilSteps: 0 };
+    const rescue = { names: ["Bia"], lying: "Bia", meters: 30.2, vigilSteps: 0 };
 
     await showRescue(null);
     await showRescue(rescue);
 
-    expect(await view.evaluate(NEWS)).toBe("Bia caiu! Vá até o altar");
+    expect(await view.evaluate(NEWS)).toBe("Bia caiu! Vá até a fogueira da vila");
     expect(await view.evaluate(TITLE)).toBe("Bia caiu");
-    expect(await view.evaluate(NEXT)).toBe("Vá até o altar, na Roda de Pedra: 30 m");
+    expect(await view.evaluate(NEXT)).toBe("Vá até a fogueira da vila: 30 m");
 
     await view.evaluate(`document.getElementById("news").replaceChildren()`);
     await showRescue({ ...rescue, meters: 1, vigilSteps: 90 });
 
     expect(await view.evaluate(NEWS)).toBe("");
-    expect(await view.evaluate(NEXT)).toBe("Fique no altar, sem levar dano: 4 s");
+    expect(await view.evaluate(NEXT)).toBe("Fique ao lado de Bia, sem levar dano: 4 s");
+
+    await showRescue({ ...rescue, names: ["Bia", "Caio"] });
+
+    expect(await view.evaluate(NEWS)).toBe("Caio caiu! Vá até a fogueira da vila");
+    expect(await view.evaluate(TITLE)).toBe("Seus amigos caíram");
 
     await showRescue(null);
 
     expect(await view.evaluate(TITLE)).toBe("Fase 1: derrote os chefes");
 
     await showRescue(rescue);
-    await showRescue(null); // nobody sends to the altar who can no longer help
+    await showRescue(null); // nobody sends to the campfire who can no longer help
 
     expect(await view.evaluate(NEWS)).toBe("");
   },

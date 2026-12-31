@@ -30,6 +30,8 @@ export class OnlineMatch implements PlayedMatch {
   private wants: Want[] = [];
   /** They are shown as soon as they arrive, with the body that is not in the past. */
   private ownEvents: MatchEvent[] = [];
+  /** The friend that the server knows that this page follows. */
+  private watched: string | null = null;
 
   constructor(
     first: MatchState,
@@ -49,6 +51,7 @@ export class OnlineMatch implements PlayedMatch {
   /** The connection is a new one, and so is the count of the commands. */
   restart(you: string): void {
     this.you = you;
+    this.watched = null;
     this.guess.restart();
   }
 
@@ -63,6 +66,15 @@ export class OnlineMatch implements PlayedMatch {
 
   bless(blessing: Blessing): void {
     this.send({ kind: "bless", blessing });
+  }
+
+  watch(friend: string | null): void {
+    if (friend === this.watched) {
+      return;
+    }
+
+    this.watched = friend;
+    this.send({ kind: "watch", friend });
   }
 
   advance(command: Command, seconds: number): ShownMatch {

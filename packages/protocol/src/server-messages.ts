@@ -4,6 +4,7 @@ import type {
   BatFlock,
   BossKind,
   Called,
+  Care,
   Dummy,
   Enemy,
   FallingSword,
@@ -296,9 +297,12 @@ const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
   fuseSteps: v.nullable(steps),
 });
 
+const care: v.GenericSchema<unknown, Care> = v.strictObject({ who: id, steps });
+
 const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
   rebirthsLeft: rebirths,
-  vigilSteps: steps,
+  haul: v.nullable(care),
+  vigil: v.nullable(care),
   canBossesHeal: v.boolean(),
   isLost: v.boolean(),
   losses: total,

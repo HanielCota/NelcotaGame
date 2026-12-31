@@ -4,7 +4,7 @@ import type { Mine } from "./enemies/mines";
 import type { BossKind } from "./enemies/traits";
 import type { Phase } from "./phase";
 import type { Heart } from "./players/vitals/hearts";
-import type { Hope } from "./rebirth/altar";
+import type { Hope } from "./rebirth/hearth";
 import type { Dummy } from "./training/dummies";
 
 /** What everybody sees in a match, besides the players. */

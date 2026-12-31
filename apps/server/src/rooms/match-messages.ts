@@ -3,7 +3,7 @@ import type { PageMessage } from "@nelcota/protocol";
 
 import type { Seat } from "./room";
 
-export type MatchMessage = Extract<PageMessage, { kind: "bless" | "play" }>;
+export type MatchMessage = Extract<PageMessage, { kind: "bless" | "play" | "watch" }>;
 
 /** What somebody asks for during a match. The match decides if they may. */
 export function tellMatch(
@@ -17,6 +17,9 @@ export function tellMatch(
       break;
     case "play":
       inbox.add(message.commands, message.seen);
+      break;
+    case "watch":
+      inbox.watching = message.friend;
       break;
   }
 }

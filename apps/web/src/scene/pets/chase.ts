@@ -1,7 +1,17 @@
-import { type GroundPoint, headingTo, pointAhead, smoothstep } from "@nelcota/game";
+import { type GroundPoint, headingTo, type LandName, pointAhead, smoothstep } from "@nelcota/game";
 
-/** The open ground north of where everybody arrives, so they are the first thing that people see. */
-export const CHASE_MIDDLE: GroundPoint = { x: 0.4, z: 32.9 };
+/**
+ * From the middle of each land: open ground close to where everybody arrives, so they are the first
+ * thing that people see, and away from the campfire, where who fell lies.
+ */
+export const CHASE_SPOTS: Readonly<Record<LandName, GroundPoint>> = {
+  meadow: { x: 0.4, z: 32.9 },
+  beach: { x: 30.2, z: 14.6 },
+  backlands: { x: -28, z: 30.6 },
+};
+
+/** Every place here is measured from the middle of the circle. */
+const CIRCLE_MIDDLE: GroundPoint = { x: 0, z: 0 };
 
 /** One time around. */
 export const LOOP_SECONDS = 4.6;
@@ -60,7 +70,7 @@ function birdSpotAt(seconds: number): Spot {
   const escape = 1 - smoothstep(distanceTo(turn, 0, Math.PI), 0, ESCAPE);
 
   return {
-    ...pointAhead(CHASE_MIDDLE, START + turn, CIRCLE_METERS),
+    ...pointAhead(CIRCLE_MIDDLE, START + turn, CIRCLE_METERS),
     height: FLIGHT_METERS + ESCAPE_METERS * escape + Math.sin(turn * 5) * 0.07,
   };
 }
@@ -79,7 +89,7 @@ function catSpotAt(seconds: number, cat: CatName): Spot {
 
   return {
     ...pointAhead(
-      CHASE_MIDDLE,
+      CIRCLE_MIDDLE,
       START + turn - CLOSEST_LAG - (lag - CLOSEST_LAG) * behind,
       CIRCLE_METERS + aside * behind,
     ),

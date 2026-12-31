@@ -121,18 +121,24 @@ export function createGoal(): Goal {
   const showRow = createBossRow(findPart("bosses"));
   const { tell, takeBack } = createNews();
   let shown: Progress | null = null;
-  /** What was said about who is on the ground. Null while nobody needs help. */
-  let call: string | null = null;
+  /** The last thing said about who is on the ground, and everybody that it was said of. */
+  let call = "";
+  let called: readonly string[] = [];
 
-  /** Said once, when the first friend falls, and only while somebody can still help. */
+  /** Said once for each friend who falls, and only while somebody can still help. */
   function showRescue(rescue: Rescue | null): void {
-    if (rescue === null && call !== null) {
+    const names = rescue?.names ?? [];
+    const fresh = names.filter((name) => !called.includes(name));
+
+    called = names;
+
+    if (rescue === null && call !== "") {
       takeBack(call);
-      call = null;
+      call = "";
     }
 
-    if (rescue !== null && call === null) {
-      call = `${describeRescue(rescue)}! Vá até o altar`;
+    if (fresh.length > 0) {
+      call = `${describeRescue({ names: fresh })}! Vá até a fogueira da vila`;
       tell(call);
     }
   }
@@ -156,7 +162,8 @@ export function createGoal(): Goal {
   return {
     start() {
       shown = null;
-      call = null;
+      call = "";
+      called = [];
     },
     show({ phase, defeatedBosses, losses }, meters, rescue) {
       const progress = { phase, defeatedBosses, losses };
