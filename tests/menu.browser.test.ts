@@ -304,7 +304,7 @@ test.each([
 
 /** The parts of the menu that are on the screen, and the page that the list points to. */
 const SEEN = `({
-  parts: ["menu-back", "menu-home", "menu-settings", "menu-controls", "menu-updates"]
+  parts: ["menu-back", "menu-home", "menu-settings", "menu-controls", "menu-install", "menu-updates"]
     .filter((id) => document.getElementById(id).checkVisibility()),
   current: document.querySelector("#menu [aria-current]")?.id ?? null,
 })`;

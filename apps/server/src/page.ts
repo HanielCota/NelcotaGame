@@ -10,7 +10,8 @@ const SMALLEST = { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } };
 
 const FIRST_FILE = "index.html";
 
-/** Every other file has a name that changes with its content, so a copy of it never gets old. */
+/** Only files with a content hash can keep their cached copies across releases. */
+const STABLE_NAMES = new Set(["worker.js", "icon-192.png", "icon-512.png"]);
 const KEEP_FOREVER = "public, max-age=31536000, immutable";
 const ALWAYS_ASK = "no-cache";
 
@@ -58,11 +59,11 @@ interface Copy {
  * The compressed copies stay in memory, so nothing is compressed twice. The smallest is Brotli, but
  * browsers only accept it over HTTPS.
  */
-async function prepareFile(path: string): Promise<Answer> {
+async function prepareFile(path: string, name: string): Promise<Answer> {
   const file = Bun.file(path);
   const plain = await file.bytes();
   const smallest = new Uint8Array(await compressSmallest(plain, SMALLEST));
-  const headers = headersFor(file, KEEP_FOREVER);
+  const headers = headersFor(file, STABLE_NAMES.has(name) ? ALWAYS_ASK : KEEP_FOREVER);
   const copies: Copy[] = [
     { encoding: "br", bytes: smallest },
     { encoding: "gzip", bytes: Bun.gzipSync(plain) },
@@ -107,7 +108,7 @@ export async function readPage(folder: string): Promise<PageRoutes> {
 
       return name === FIRST_FILE
         ? ["/", await prepareFirst(path, names)]
-        : [`/${name}`, await prepareFile(path)];
+        : [`/${name}`, await prepareFile(path, name)];
     }),
   );
 

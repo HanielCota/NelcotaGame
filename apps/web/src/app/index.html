@@ -9,6 +9,8 @@
       content="Um RPG de ação que abre no navegador, sem instalar nada. Jogue só ou com até três amigos e derrote os quatro chefes."
     />
     <meta name="theme-color" content="#0d1650" />
+    <meta name="apple-mobile-web-app-title" content="Caju Bravo" />
+    <link rel="manifest" href="./install/game.webmanifest" />
     <link rel="icon" type="image/png" sizes="180x180" href="../../assets/preview/icon.png" />
     <link rel="apple-touch-icon" href="../../assets/preview/icon.png" />
     <!-- What an app shows when somebody shares the link. The server completes the addresses and, in an invite to a room, uses the text of data-invite. -->
@@ -1498,6 +1500,13 @@
             <use href="#icon-next" />
           </svg>
         </button>
+        <button id="open-install" class="row" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5" fill="none" /></svg
+          >Instalar jogo<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-next" />
+          </svg>
+        </button>
         <button id="open-updates" class="row" type="button">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-page" /></svg
           >Atualizações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
@@ -1869,10 +1878,55 @@
             </li>
           </ul>
         </div>
+        <div id="menu-install" hidden>
+          <h3 id="install-title">Instalar jogo</h3>
+          <div class="install-intro">
+            <img src="../../assets/preview/icon.png" width="72" height="72" alt="" />
+            <div>
+              <h4>Caju Bravo</h4>
+              <p class="about">
+                Abra pelo ícone na tela inicial. Para jogar, você precisa de internet.
+              </p>
+            </div>
+          </div>
+          <button id="install-game" class="button main" type="button" hidden>
+            Instalar Caju Bravo
+          </button>
+          <p id="install-status" role="status"></p>
+          <ul id="install-steps">
+            <li>
+              <h4>Android</h4>
+              <p class="about">
+                No menu do Chrome, escolha <strong>Adicionar à tela inicial</strong> e depois
+                <strong>Instalar</strong>.
+              </p>
+            </li>
+            <li>
+              <h4>iPhone e iPad</h4>
+              <p class="about">
+                No Safari, toque em <strong>Compartilhar</strong> e em
+                <strong>Adicionar à Tela de Início</strong>. Ative
+                <strong>Abrir como App</strong> se a opção aparecer e toque em
+                <strong>Adicionar</strong>.
+              </p>
+            </li>
+            <li>
+              <h4>Computador</h4>
+              <p class="about">
+                No Chrome ou Edge, clique no ícone de instalação na barra de endereço. No Safari do
+                Mac, escolha <strong>Arquivo → Adicionar ao Dock</strong>.
+              </p>
+            </li>
+          </ul>
+        </div>
         <div id="menu-updates" hidden>
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Instalar jogo:</strong> agora dá para instalar o Caju Bravo no celular e no
+              computador.
+            </li>
             <li>
               <strong>Bênçãos:</strong> cada chefe derrotado oferece três poderes, e você fica com
               um até o fim da partida.
