@@ -1,9 +1,10 @@
 import { isDripping } from "../combat/axe/bleeding";
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { type Seal, sealAfter } from "../combat/eclipse/moon-seal";
-import type { GroundPoint } from "../geometry/shapes";
+import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
+import type { Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
@@ -11,17 +12,19 @@ import { hangKing, hideKing, placeMiniBosses } from "./bosses";
 import {
   type Blast,
   damageOf,
-  ENEMIES,
   type Enemy,
   faceParty,
+  fullHealthOf,
   isInReach,
   type PartySize,
   partySizeOf,
   RIPE,
 } from "./enemy";
+import { stepEnemy } from "./mind/step-enemy";
 import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
-import { stepEnemy } from "./step-enemy";
+import { isBlocked } from "./shield";
+import { ENEMIES } from "./traits";
 
 /** A mine needs this much free ground around it. */
 const MINE_FEET = 0.3;
@@ -37,7 +40,9 @@ export type EnemyDeed =
   /** The place is the middle of the shape. */
   | (Blast & GroundPoint & { readonly kind: "blast"; readonly foe: string })
   /** A boss lost half of its health, and roars. */
-  | (GroundPoint & { readonly kind: "enraged"; readonly foe: string });
+  | (GroundPoint & { readonly kind: "enraged"; readonly foe: string })
+  /** A healer gave this much health back to a friend. */
+  | (GroundPoint & { readonly kind: "mended"; readonly foe: string; readonly health: number });
 
 /** What the change of action of an enemy means for who watches. */
 function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
@@ -55,6 +60,22 @@ function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
   const isLanding = (was === "falling" && is === "waking") || (was === "lifted" && is === "rest");
 
   return isLanding ? { kind: "enemyLanded", foe, x, z } : null;
+}
+
+interface Healing extends Mend, GroundPoint {}
+
+/** The one who heals is a friend of itself too. A boss needs nobody. */
+function mendEnemy(enemy: Enemy, healings: readonly Healing[]): Enemy {
+  if (healings.length === 0 || ENEMIES[enemy.kind].isBoss || !isInReach(enemy)) {
+    return enemy;
+  }
+
+  const full = fullHealthOf(enemy);
+  const share = healings
+    .filter(({ meters, x, z }) => metersBetween(enemy, { x, z }) <= meters)
+    .reduce((total, healing) => total + healing.share, 0);
+
+  return share === 0 ? enemy : { ...enemy, health: Math.min(enemy.health + full * share, full) };
 }
 
 /** Who lives in the map when a phase starts. It is always the same for the same phase. */
@@ -128,6 +149,13 @@ export class Horde {
     return this.find(id)?.health ?? 0;
   }
 
+  /** If somebody stops this blow with a shield. */
+  isBlocking(id: string, blow: Pick<Blow, "strike" | "from">): boolean {
+    const enemy = this.find(id);
+
+    return enemy !== undefined && isBlocked(enemy, blow);
+  }
+
   /** Returns the enemy when this blow defeats it. Who is not an enemy, such as a dummy, is ignored. */
   hurt(id: string, blow: Blow): Enemy | null {
     const enemy = this.find(id);
@@ -166,9 +194,10 @@ export class Horde {
   step(preys: readonly Prey[]): EnemyDeed[] {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
+    const healings: Healing[] = [];
 
     this.replace((before) => {
-      const { enemy, blasts, mines } = stepEnemy(before, { preys, others });
+      const { enemy, blasts, mines, mend } = stepEnemy(before, { preys, others });
       const deed = deedBetween(before, enemy);
 
       if (deed !== null) {
@@ -179,12 +208,37 @@ export class Horde {
         deeds.push({ kind: "blast", foe: enemy.id, ...middleOf(blast.shape), ...blast });
       }
 
+      if (mend !== null) {
+        healings.push({ ...mend, x: enemy.x, z: enemy.z });
+      }
+
       this.leaveMines(enemy, mines);
 
       return enemy;
     });
 
-    return [...deeds, ...this.stepMines(preys)];
+    return [...deeds, ...this.mendAll(healings), ...this.stepMines(preys)];
+  }
+
+  private mendAll(healings: readonly Healing[]): EnemyDeed[] {
+    const deeds: EnemyDeed[] = [];
+
+    if (healings.length === 0) {
+      return deeds;
+    }
+
+    this.replace((before) => {
+      const enemy = mendEnemy(before, healings);
+      const { id: foe, x, z } = enemy;
+
+      if (enemy.health > before.health) {
+        deeds.push({ kind: "mended", foe, health: enemy.health - before.health, x, z });
+      }
+
+      return enemy;
+    });
+
+    return deeds;
   }
 
   private leaveMines({ id: foe }: Enemy, places: readonly GroundPoint[]): void {

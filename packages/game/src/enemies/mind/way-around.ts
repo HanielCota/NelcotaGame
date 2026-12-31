@@ -1,7 +1,7 @@
-import { turnBetween } from "../geometry/blend";
-import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
-import { hasFloor } from "../movement/floor";
-import { isInsideSolid } from "../movement/solids";
+import { turnBetween } from "../../geometry/blend";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
+import { hasFloor } from "../../movement/floor";
+import { isInsideSolid } from "../../movement/solids";
 
 /** Turns to try, in radians, from the straight way to almost back. */
 const TURNS = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].flatMap((turn) => [turn, -turn]);

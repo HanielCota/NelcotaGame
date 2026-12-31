@@ -19,10 +19,16 @@ import type { ShownEnemy } from "./stance";
 /** Farther than this from who plays, the camera never sees anybody. */
 const SEEN_METERS = 30;
 
-/** The most that are this close at once. A body takes long to paint, so none is made in the fight. */
-const MOST_CASHEWS = 20;
-const MOST_GREEN_NUTS = 24;
-const MOST_BOMBS = 8;
+/** The most fruits that are this close at once. A body takes long to paint, so none is made in the fight. */
+const MOST = {
+  cashew: 14,
+  greenNut: 20,
+  bombCashew: 8,
+  shieldCashew: 8,
+  rollerCashew: 8,
+  thornNut: 8,
+  healerNut: 6,
+} as const;
 
 export interface Enemies {
   object: Group;
@@ -50,15 +56,21 @@ function watchedBy(enemy: ShownEnemy): WatchedBoss[] {
 export async function createEnemies(): Promise<Enemies> {
   const create = await loadEnemyFigures();
   const object = new Group();
+  const gather = (kind: EnemyKind, ready = 1): NamedPool<EnemyFigure> =>
+    new NamedPool(object, () => create(kind), ready);
   const figures: Record<EnemyKind, NamedPool<EnemyFigure>> = {
-    cashew: new NamedPool(object, () => create("cashew"), MOST_CASHEWS),
-    greenNut: new NamedPool(object, () => create("greenNut"), MOST_GREEN_NUTS),
-    bombCashew: new NamedPool(object, () => create("bombCashew"), MOST_BOMBS),
-    stoneCashew: new NamedPool(object, () => create("stoneCashew")),
-    mudCashew: new NamedPool(object, () => create("mudCashew")),
-    goldCashew: new NamedPool(object, () => create("goldCashew")),
-    queenNut: new NamedPool(object, () => create("queenNut")),
-    kingCashew: new NamedPool(object, () => create("kingCashew")),
+    cashew: gather("cashew", MOST.cashew),
+    greenNut: gather("greenNut", MOST.greenNut),
+    bombCashew: gather("bombCashew", MOST.bombCashew),
+    shieldCashew: gather("shieldCashew", MOST.shieldCashew),
+    rollerCashew: gather("rollerCashew", MOST.rollerCashew),
+    thornNut: gather("thornNut", MOST.thornNut),
+    healerNut: gather("healerNut", MOST.healerNut),
+    stoneCashew: gather("stoneCashew"),
+    mudCashew: gather("mudCashew"),
+    goldCashew: gather("goldCashew"),
+    queenNut: gather("queenNut"),
+    kingCashew: gather("kingCashew"),
   };
   const attacks = createAttackView();
   const ailments = createAilmentMarks();

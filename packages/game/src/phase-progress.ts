@@ -1,5 +1,5 @@
 import { findBoss, MINI_BOSSES } from "./enemies/bosses";
-import type { BossKind, EnemyKind } from "./enemies/enemy";
+import type { BossKind, EnemyKind } from "./enemies/traits";
 import { nextPhase, type Phase, PHASE_REST_SECONDS, VICTORY_REST_SECONDS } from "./phase";
 import { stepsIn } from "./time";
 

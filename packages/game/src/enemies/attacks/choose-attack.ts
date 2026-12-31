@@ -25,8 +25,6 @@ export function readPrey({ x, z }: GroundPoint, before: GroundPoint): Prey {
 export interface Aimer extends GroundPoint {
   /** The room that its feet need. */
   readonly feet: number;
-  /** Aims at where somebody is going, and not at where they are. */
-  readonly leads: boolean;
 }
 
 /** What an enemy knows, and what it did before. */
@@ -51,10 +49,10 @@ const PLACE_SEED = 97;
 const TURN_SEED = 7919;
 
 /** Where somebody will be when the first blow lands, if they go on as they are. */
-function foresee(attack: AttackKind, { leads, x, z }: Aimer, prey: Prey): GroundPoint {
+function foresee(attack: AttackKind, { x, z }: Aimer, prey: Prey): GroundPoint {
   const { pace } = prey;
 
-  if (!leads || pace === undefined) {
+  if (pace === undefined) {
     return { x: prey.x, z: prey.z };
   }
 

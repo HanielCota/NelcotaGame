@@ -64,6 +64,8 @@ const PLACED_SOUNDS = {
   enemyLanded: "enemyLand",
   enraged: "bossAngry",
   healed: "heal",
+  blocked: "deflect",
+  mended: "heal",
   drank: "heal",
   fell: "heroFall",
   blessed: "blessed",

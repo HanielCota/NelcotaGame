@@ -135,6 +135,7 @@ export const BURSTS = {
     seconds: 0.5,
   },
   cure: { shape: "puff", tones: CURE, count: 16, speed: 5, rise: 0.9, size: 0.14, seconds: 0.8 },
+  mend: { shape: "glint", tones: CURE, count: 12, speed: 2.6, rise: 2, size: 0.3, seconds: 1 },
   startLeaves: {
     shape: "petal",
     tones: LEAVES,

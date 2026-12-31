@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
 import { PHASES } from "../phase";
-import { ENEMIES } from "./enemy";
 import { prizeOf } from "./prizes";
+import { ENEMIES } from "./traits";
 
 test("a later phase pays more, always in whole coins", () => {
   expect(PHASES.map((phase) => prizeOf("cashew", phase))).toEqual([2, 4, 6]);

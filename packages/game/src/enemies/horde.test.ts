@@ -10,9 +10,10 @@ import { placePlayer } from "../players/player";
 import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "../players/step-player";
 import { stepsIn } from "../time";
 import { ATTACKS } from "./attacks/attacks";
-import { ENEMIES, type Enemy, ENEMY_LIFE, type EnemyKind, hangEnemy, speedOf } from "./enemy";
+import { type Enemy, ENEMY_LIFE, hangEnemy, speedOf } from "./enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./horde";
 import { placeEnemies } from "./perches";
+import { ENEMIES, type EnemyKind } from "./traits";
 
 /** Open ground, with nothing to bump into. */
 const FIELD: GroundPoint = PLACES.stoneCircle;
@@ -352,23 +353,35 @@ test("each phase brings one more to the trees with room for it", () => {
   expect(third).toBeGreaterThan(second + 5);
 });
 
-test.each([
-  [1, 0],
-  [2, 2],
-] as const)(
-  "in phase %i the green cashew throws %i meters or more ahead of who runs",
-  (phase, meters) => {
-    const horde = new Horde([standing("greenNut", { phase })]);
-    const prey = pointAhead(FIELD, 0, 6);
+test.each(PHASES)("in phase %i the green cashew throws ahead of who runs", (phase) => {
+  const horde = new Horde([standing("greenNut", { phase })]);
+  const prey = pointAhead(FIELD, 0, 6);
 
-    horde.step([{ ...prey, pace: { x: RUN_METERS_PER_SECOND, z: 0 } }]);
+  horde.step([{ ...prey, pace: { x: RUN_METERS_PER_SECOND, z: 0 } }]);
 
-    const ahead = targetOf(horde).x - prey.x;
+  expect(targetOf(horde).x - prey.x).toBeGreaterThanOrEqual(2);
+});
 
-    expect(ahead).toBeGreaterThanOrEqual(meters);
-    expect(ahead === 0).toBe(meters === 0);
-  },
-);
+test("each phase brings a cashew that the one before did not have", () => {
+  const [first = new Set(), second = new Set(), third = new Set()] = PHASES.map(
+    (phase) => new Set(placeEnemies(phase).map(({ kind }) => kind)),
+  );
+
+  expect(second.difference(first)).toEqual(new Set<EnemyKind>(["shieldCashew", "thornNut"]));
+  expect(third.difference(second)).toEqual(new Set<EnemyKind>(["healerNut"]));
+});
+
+test("the roller crosses the field past who it wants to hit, and stops where it ends", () => {
+  const horde = new Horde([standing("rollerCashew")]);
+  const prey = pointAhead(FIELD, 0, 5);
+  const { windupSeconds, seconds } = ATTACKS.roll;
+  const blasts = run(horde, windupSeconds + seconds + 0.1, [prey]);
+
+  expect(blasts.length).toBeGreaterThan(1);
+  expect(new Set(blasts.map(({ kind }) => kind))).toEqual(new Set(["blast"]));
+  expect(firstOf(horde).z).toBeGreaterThan(prey.z + 2);
+  expect(firstOf(horde).action.kind).toBe("rest");
+});
 
 test("the trees hold almost as many who fight from far as who comes close, and a few bombs", () => {
   const kinds = placeEnemies(1).map(({ kind }) => kind);

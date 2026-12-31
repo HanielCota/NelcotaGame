@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { ENEMIES, type Enemy, type EnemyKind, hangEnemy, speedOf } from "../../enemies/enemy";
+import { type Enemy, hangEnemy, speedOf } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
+import { ENEMIES, type EnemyKind } from "../../enemies/traits";
 import { Fight } from "../../fight";
 import { type GroundPoint, metersBetween, pointAhead } from "../../geometry/shapes";
 import { PLACES } from "../../map/places";
