@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
 
-import { createMatch, fullHealthOf, type Phase, placePlayer } from "@nelcota/game";
+import {
+  createMatch,
+  fullHealthOf,
+  type MatchEvent,
+  type Phase,
+  placePlayer,
+  type StrikeKind,
+} from "@nelcota/game";
 import type { Friend, MatchState } from "@nelcota/protocol";
 
 import { openState } from "./online-moment";
@@ -55,4 +62,21 @@ test("the enemies that nobody sees are whole, and as strong as the group asks", 
   expect(together.every((enemy) => enemy.health === fullHealthOf(enemy))).toBe(true);
   expect(together.map(({ party }) => party)).toEqual(alone.map(() => 2));
   expect(again).toEqual(alone);
+});
+
+test("the blood that heals comes together with the blow that took it", () => {
+  const place = { x: 0, z: 0 };
+
+  function blow(strike: StrikeKind): MatchEvent[] {
+    return [
+      { kind: "landed", who: "ana", strike, from: place, to: place },
+      { kind: "fed", who: "ana", health: 2, isOpening: false, sources: [place], ...place },
+    ];
+  }
+
+  const events = [...blow("cleave"), ...blow("batBite")];
+  const moment = openState({ ...quiet(1), events }, "ana");
+
+  expect(moment.ownEvents.map(({ kind }) => kind)).toEqual(["landed", "fed"]);
+  expect(moment.events).toMatchObject([{ kind: "landed" }, { kind: "fed", who: "me" }]);
 });

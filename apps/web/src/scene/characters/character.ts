@@ -78,6 +78,8 @@ export interface Character {
   bite: (seconds: number) => void;
   /** Something hurt: the body goes back a little and comes again. */
   flinch: () => void;
+  /** The blood of somebody arrived: the body shines for a moment. */
+  feed: () => void;
   /** Celebrates as soon as it has nothing else to do. */
   cheer: () => void;
 }
@@ -252,6 +254,9 @@ export function createCharacter({ hero, object, animations, weapons }: Character
     flinch() {
       footing.flinch();
       face.flinch();
+    },
+    feed() {
+      tint.feed();
     },
     cheer() {
       gait.cheer();

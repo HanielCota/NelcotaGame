@@ -73,6 +73,7 @@ function startNightfall(player: Player): Player {
   return {
     ...player,
     action: { kind: "nightfall", steps: 0 },
+    waits: { ...player.waits, parry: 0 }, // the bats answer the night at once
     safeSteps: Math.max(player.safeSteps, stepsIn(NIGHTFALL.seconds)),
     power: 0,
   };

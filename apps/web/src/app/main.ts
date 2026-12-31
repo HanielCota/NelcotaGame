@@ -168,7 +168,7 @@ function createPlay(
 
     hud.show(shown, locked, seconds);
     showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
-    showTexts(events, player, hasNumbers);
+    showTexts({ events, player, hasNumbers }, seconds);
   };
 }
 

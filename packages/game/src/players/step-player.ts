@@ -208,6 +208,8 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     ? ahead
     : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
 
+  const action = nextAction(started.action);
+
   // A wall takes the speed away. Being pushed out of a corner is not running, and gives none.
   const moved = Math.min(metersBetween(player, place) * STEPS_PER_SECOND, speed);
 
@@ -217,7 +219,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     z: place.z,
     heading,
     speed: moved < STILL_METERS_PER_SECOND ? 0 : moved,
-    action: nextAction(started.action),
+    action,
     waits: countDown(started.waits),
     combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
     health: recoverHealth(started) - (drainIn(started)?.damage ?? 0),
@@ -226,7 +228,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     stamina: recoverStamina(started),
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
-    night: stepNight(started),
+    night: stepNight({ action, night: started.night }),
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),
