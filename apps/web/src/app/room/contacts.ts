@@ -29,10 +29,8 @@ const PROBLEMS: Readonly<Record<AskProblem, string>> = {
 
 const BAD_USERNAME = `O usuário tem de ${MIN_USERNAME} a ${MAX_USERNAME} letras sem acento, números, pontos ou sublinhados.`;
 
-/** Where a friend has to be for their call to still be worth something. */
-const IN_ROOM: ReadonlySet<Contact["state"]> = new Set(["gathering", "playing"]);
-
 interface ContactsActions {
+  onRevoked: () => void;
   /** Opens a room, if there is none. False when it did not open. */
   openRoom: () => Promise<boolean>;
   enterRoom: (room: string) => void;
@@ -66,7 +64,7 @@ class FriendsOfAccount implements ContactsDesk {
       this.enter(this.findLastCaller());
     },
     onDismiss: () => {
-      this.forget(this.findLastCaller());
+      this.dismiss(this.findLastCaller()).catch(console.error);
     },
   });
   private line: ContactsLine | null = null;
@@ -74,7 +72,7 @@ class FriendsOfAccount implements ContactsDesk {
   private contacts: readonly Contact[] | null = null;
   private isLost = false;
   /** The room that each friend called to, in the order of the calls. */
-  private readonly calls = new Map<string, string>();
+  private calls = new Map<string, string>();
 
   constructor(actions: ContactsActions) {
     this.actions = actions;
@@ -109,14 +107,17 @@ class FriendsOfAccount implements ContactsDesk {
         this.contacts = contacts;
         this.show();
       },
-      onInvited: (from, room) => {
-        this.calls.delete(from); // the last call goes to the end
-        this.calls.set(from, room);
+      onCalls: (calls) => {
+        this.calls = new Map(calls.map(({ from, room }) => [from, room]));
         this.show();
       },
-      onTrouble: () => {
+      onTrouble: (revoked) => {
         this.isLost = true;
         this.show();
+
+        if (revoked) {
+          this.actions.onRevoked();
+        }
       },
     });
     this.show();
@@ -126,12 +127,12 @@ class FriendsOfAccount implements ContactsDesk {
     this.line?.leave();
     this.line = null;
     this.contacts = null;
+    this.calls.clear();
     this.isLost = false;
     this.show();
   }
 
   private show(): void {
-    this.forgetOldCalls();
     this.page.show(this.describe());
 
     const caller = this.findLastCaller();
@@ -157,19 +158,6 @@ class FriendsOfAccount implements ContactsDesk {
     };
   }
 
-  /** The room of who left it may not exist anymore. */
-  private forgetOldCalls(): void {
-    const inRoom = new Set(
-      this.contacts?.filter(({ state }) => IN_ROOM.has(state)).map(({ id }) => id),
-    );
-
-    for (const id of this.calls.keys()) {
-      if (!inRoom.has(id)) {
-        this.calls.delete(id);
-      }
-    }
-  }
-
   private findLastCaller(): string {
     return [...this.calls.keys()].at(-1) ?? "";
   }
@@ -177,6 +165,12 @@ class FriendsOfAccount implements ContactsDesk {
   private forget(who: string): void {
     this.calls.delete(who);
     this.show();
+  }
+
+  /** The server keeps the calls, so without this the note would come back with the page. */
+  private async dismiss(who: string): Promise<void> {
+    this.forget(who);
+    await this.line?.ask({ kind: "dismiss", who });
   }
 
   private enter(who: string): void {
@@ -204,9 +198,12 @@ class FriendsOfAccount implements ContactsDesk {
   }
 
   private async invite(who: string): Promise<string | null> {
+    const { line } = this;
     const hasRoom = await this.actions.openRoom();
 
-    return hasRoom ? await this.ask({ kind: "invite", who }) : PROBLEMS.unreachable;
+    return hasRoom && line === this.line
+      ? await this.ask({ kind: "invite", who })
+      : PROBLEMS.unreachable;
   }
 }
 

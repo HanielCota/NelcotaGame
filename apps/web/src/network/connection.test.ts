@@ -131,6 +131,16 @@ async function listenUntil(address: string, last: string, onLast?: () => void): 
   return told;
 }
 
+test("a revoked session ends the visit without trying the same ticket again", async () => {
+  const address = answerWith((socket) => {
+    say(socket, WELCOME);
+    socket.close(1008);
+  }, refuse("noRoom"));
+
+  expect(await listenUntil(address, "end lost")).toEqual(["welcome player-1", "end lost"]);
+  expect(heard).toHaveLength(1);
+});
+
 test("the page comes back by itself, with the room and the ticket that it received", async () => {
   const address = answerWith(welcomeAndFall, (socket) => {
     say(socket, { ...WELCOME, you: "player-2" });

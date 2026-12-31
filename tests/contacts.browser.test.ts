@@ -46,6 +46,7 @@ const CALL = `document.getElementById("call-text").textContent`;
 const FOCUS = `document.activeElement.id`;
 const PLATES = `[...document.querySelectorAll("#spots .plate:not([hidden]) .name")].map((name) => name.textContent).join()`;
 const IS_PLAYING = `document.getElementById("lobby").hidden && !document.getElementById("hud").hidden`;
+const IS_HOME = `document.getElementById("status").textContent === "" && !document.getElementById("lobby").hidden && ${STATE} !== "Procurando os seus amigos…"`;
 const IS_OPEN = `document.getElementById("contacts").open`;
 
 async function openGame(visitor: TestVisitor, width = 480, height = 640): Promise<Bun.WebView> {
@@ -56,7 +57,7 @@ async function openGame(visitor: TestVisitor, width = 480, height = 640): Promis
     async prepare(view) {
       await setCookie(view, pages.url, visitor.cookie);
     },
-    isReady: `document.getElementById("status").textContent === "" && !document.getElementById("lobby").hidden && ${STATE} !== "Procurando os seus amigos…"`,
+    isReady: IS_HOME,
   });
 }
 
@@ -114,7 +115,10 @@ test(
     await view.evaluate(pressInList("Convidar"));
     await waitUntil(view, `${NEWS} === "Convite enviado para Bia."`);
 
-    const { room } = await friend.next("invited");
+    await friend.until("calls", ({ calls }) => calls.length === 1);
+
+    const address = new URL(String(await view.evaluate("location.href")));
+    const room = address.searchParams.get("sala");
 
     await using seat = new TestPage(game.url, bia);
 
@@ -187,8 +191,16 @@ test(
     expect(await view.evaluate(CALL)).toBe("");
     expect(await view.evaluate(IS_PLAYING)).toBe(true);
 
+    // What was dismissed does not come back, and what was not is still there.
+    await view.reload();
+    await waitUntil(view, IS_HOME);
+
+    expect(await view.evaluate(CALL)).toBe("");
+
     await caller.ask({ kind: "invite", who });
     await waitUntil(view, `${CALL} !== ""`);
+    await view.reload();
+    await waitUntil(view, `${IS_HOME} && ${CALL} === "Davi chamou você para jogar."`);
     await pressEnter(view, "call-enter");
     await waitUntil(view, `${PLATES} === "Davi,Caio"`);
 

@@ -13,6 +13,17 @@ function takeMany(inbox: Inbox, count: number): Command[] {
   return Array.from({ length: count }, () => inbox.take());
 }
 
+test("repeated presses between steps occupy one slot per move", () => {
+  const inbox = new Inbox();
+
+  inbox.add(
+    Array.from({ length: 200 }, () => walk(1, "swing", "swing", "drink")),
+    1,
+  );
+
+  expect(inbox.take().wants).toEqual(["swing", "drink"]);
+});
+
 describe("the commands of one person", () => {
   test("are done one for each step, in order", () => {
     const inbox = new Inbox();

@@ -28,6 +28,10 @@ test.each([
   ["BETTER_AUTH_URL", undefined],
   ["BETTER_AUTH_URL", "game"],
   ["BETTER_AUTH_URL", "ftp://game.example.com"],
+  ["BETTER_AUTH_URL", "https://user@game.example.com"],
+  ["BETTER_AUTH_URL", "https://game.example.com/not-the-game"],
+  ["BETTER_AUTH_URL", "https://game.example.com/?other=yes"],
+  ["BETTER_AUTH_URL", "https://game.example.com/#fragment"],
   // eslint-disable-next-line no-restricted-syntax -- the server has to refuse this one
   ["BETTER_AUTH_URL", "http://game.example.com"],
   ["BETTER_AUTH_SECRET", " "],

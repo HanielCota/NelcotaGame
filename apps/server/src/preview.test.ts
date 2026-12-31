@@ -11,6 +11,17 @@ const FILES = ["index.html", "card.js", "card-abc.jpg", "card-abc.webp"];
 
 const write = createPreviewWriter(PAGE, FILES);
 
+test("published invites always use the configured public site", () => {
+  const published = createPreviewWriter(PAGE, FILES, "https://game.example.com");
+
+  expect(readPreview(published(new Request("http://localhost:4181/?sala=abcdefgh")))).toMatchObject(
+    {
+      "og:url": "https://game.example.com/?sala=ABCDEFGH",
+      "og:image": "https://game.example.com/card-abc.jpg",
+    },
+  );
+});
+
 /** What an app that shows links would find in the page. */
 function readPreview(page: string): Record<string, string | null> {
   const found: Record<string, string | null> = {};

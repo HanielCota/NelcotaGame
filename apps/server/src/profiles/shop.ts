@@ -17,8 +17,8 @@ export interface Shop {
    * once, because it says how everything should be after it.
    */
   serve: (player: string, order: ShopOrder) => ShopRefusal | null;
-  /** Somebody drank one in a match. Tells how many are left. */
-  drink: (player: string) => number;
+  /** Takes one before healing. Null if none was taken, zero if it was the last one. */
+  drink: (player: string) => number | null;
 }
 
 type Transaction = Parameters<Parameters<AccountsDatabase["transaction"]>[0]>[0];
@@ -167,6 +167,6 @@ export function createShop(database: AccountsDatabase): Shop {
         .set({ drinks: sql`${bag.drinks} - 1` })
         .where(and(eq(bag.userId, player), gt(bag.drinks, 0)))
         .returning({ drinks: bag.drinks })
-        .get()?.drinks ?? 0,
+        .get()?.drinks ?? null,
   };
 }

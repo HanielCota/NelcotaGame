@@ -94,6 +94,9 @@ export class Room {
     findPart("play").focus();
   });
   private readonly contacts = openContacts({
+    onRevoked: () => {
+      this.checkSession().catch(console.error);
+    },
     openRoom: () => this.openRoom(),
     enterRoom: (room) => {
       this.moveTo(room);
@@ -171,7 +174,12 @@ export class Room {
 
   /** Shows the room to who is signed in, and asks everybody else for an account. */
   async open(): Promise<void> {
-    const { session, profile } = await this.arrival;
+    const { arrival } = this;
+    const { session, profile } = await arrival;
+
+    if (arrival !== this.arrival) {
+      return;
+    }
 
     if ("problem" in session) {
       this.wait("unreachable");
@@ -184,9 +192,14 @@ export class Room {
 
   private async arrive(): Promise<Arrival> {
     const session = await this.desk.read();
-    const isSignedIn = "account" in session && session.account !== null;
 
-    return { session, profile: isSignedIn ? await this.profiles.read() : null };
+    if ("problem" in session || session.account === null) {
+      return { session, profile: null };
+    }
+
+    this.profiles.follow(session.account.id);
+
+    return { session, profile: await this.profiles.read() };
   }
 
   private async askAgain(): Promise<void> {
@@ -195,12 +208,23 @@ export class Room {
     await this.open();
   }
 
+  private followAccount(account: Account | null): void {
+    if (this.account !== null && account !== null && account.id !== this.account.id) {
+      this.contacts.follow(null);
+      this.forgetProfile();
+      this.wait("checking");
+    }
+
+    this.account = account;
+    this.profiles.follow(account?.id ?? null);
+    this.contacts.follow(account?.username ?? null);
+  }
+
   private async changeAccount(
     account: Account | null,
     readProfile: ProfileLine["read"],
   ): Promise<void> {
-    this.account = account;
-    this.contacts.follow(account?.username ?? null);
+    this.followAccount(account);
 
     if (account === null) {
       this.forgetProfile();
@@ -277,8 +301,13 @@ export class Room {
       this.enter(null);
     }
 
+    const { where } = this;
+
     return (
-      this.where.kind === "visiting" && !this.where.isAlone && (await this.where.visit.hasOpened)
+      where.kind === "visiting" &&
+      !where.isAlone &&
+      (await where.visit.hasOpened) &&
+      this.where === where
     );
   }
 
@@ -306,6 +335,7 @@ export class Room {
 
     const { name } = this.where;
 
+    writeRoomInAddress(room); // who opens the page again before the room answers is still invited
     this.screen.show({ kind: isAlone ? "starting" : "opening" });
     this.where = { kind: "visiting", name, visit: this.visit(room, isAlone), isAlone };
   }
@@ -349,10 +379,11 @@ export class Room {
 
   /** A browser does not say why a connection did not open. It may be that the account is gone. */
   private async checkSession(): Promise<void> {
+    const { account } = this;
     const session = await this.desk.read();
 
-    if ("account" in session && session.account === null) {
-      await this.changeAccount(null, () => Promise.resolve(null));
+    if (this.account === account && "account" in session && session.account?.id !== account?.id) {
+      await this.changeAccount(session.account, this.profiles.read);
     }
   }
 

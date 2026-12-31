@@ -32,6 +32,11 @@ const contact = v.strictObject({
 /** A friend, or somebody who may become one. */
 export type Contact = v.InferOutput<typeof contact>;
 
+const call = v.strictObject({ from: id, room: roomCode });
+
+/** A friend who waits for this person in a room. */
+export type Call = v.InferOutput<typeof call>;
+
 /** Who is asking comes from the connection, and never from here. */
 const contactsRequest = v.variant("kind", [
   v.strictObject({ kind: v.literal("add"), username }),
@@ -40,6 +45,8 @@ const contactsRequest = v.variant("kind", [
   v.strictObject({ kind: v.literal("remove"), who: id }),
   /** Calls a friend to the room where this person is. */
   v.strictObject({ kind: v.literal("invite"), who: id }),
+  /** Ends the call of a friend, without going to the room. */
+  v.strictObject({ kind: v.literal("dismiss"), who: id }),
   /** The name or the username changed in the account, and the friends should see it. */
   v.strictObject({ kind: v.literal("rename") }),
 ]);
@@ -67,7 +74,8 @@ export type ContactsProblem = v.InferOutput<typeof contactsProblem>;
 const contactsNews = v.variant("kind", [
   /** Everybody, each time that something changes. */
   v.strictObject({ kind: v.literal("contacts"), contacts: listOf(contact, MAX_CONTACTS) }),
-  v.strictObject({ kind: v.literal("invited"), from: id, room: roomCode }),
+  /** Every call that is still worth something, from the first to the last, each time that one changes. */
+  v.strictObject({ kind: v.literal("calls"), calls: listOf(call, MAX_CONTACTS) }),
   /** One for each request, in the same order. Without a problem it worked. */
   v.strictObject({ kind: v.literal("answered"), problem: v.nullable(contactsProblem) }),
 ]);

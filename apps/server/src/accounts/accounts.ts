@@ -10,8 +10,9 @@ import {
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { username } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 
-import { findKnownPage } from "../known-page";
+import { findKnownPage, type PageAccess } from "../known-page";
 import { log } from "../log";
 import { askForPassword, checkUserChange } from "./account-changes";
 import type { AccountsDatabase } from "./database";
@@ -71,7 +72,7 @@ function describeFailure(details: readonly unknown[]): string {
 
 interface AccountOptions extends Pick<AccountSettings, "address" | "secret"> {
   /** While the game is developed, the page comes from another port of the same machine. */
-  isPageElsewhere: boolean;
+  access: PageAccess;
   /** This account has other values now, or was deleted. */
   onChange: (id: string) => void;
 }
@@ -88,9 +89,10 @@ function tellChange(onChange: TellChange): (user: { id: string }) => Promise<voi
 }
 
 /** What happens around each change of the accounts in the database. */
-function createHooks(onChange: TellChange) {
+function createHooks(onChange: TellChange, invalidate: () => Promise<void>) {
   return {
     user: {
+      delete: { after: invalidate },
       create: { before: (user) => Promise.resolve(checkNewUser(user)) },
       update: {
         before: (change) => Promise.resolve(checkUserChange(change)),
@@ -98,6 +100,7 @@ function createHooks(onChange: TellChange) {
       },
     },
     session: {
+      delete: { after: invalidate },
       create: {
         // Nothing uses the address and the browser of the person, so they are not kept.
         before: (session) =>
@@ -107,16 +110,22 @@ function createHooks(onChange: TellChange) {
   } satisfies BetterAuthOptions["databaseHooks"];
 }
 
-/** Who has an account, and who is signed in. */
-export function createAccounts(
+const USERNAME_OPTIONS = {
+  minUsernameLength: MIN_USERNAME,
+  maxUsernameLength: MAX_USERNAME,
+  displayUsername: false,
+} as const;
+
+function configureAuth(
   database: AccountsDatabase,
-  { address, secret, isPageElsewhere, onChange }: AccountOptions,
+  { address, secret, access, onChange }: AccountOptions,
+  invalidate: () => Promise<void>,
 ) {
   return betterAuth({
     baseURL: address,
     secret,
     trustedOrigins(request) {
-      const page = isPageElsewhere && request !== undefined ? findKnownPage(request) : null;
+      const page = request === undefined ? null : findKnownPage(request, access);
 
       return page === null ? [] : [page];
     },
@@ -135,17 +144,11 @@ export function createAccounts(
       deleteUser: { enabled: true, afterDelete: tellChange(onChange) },
     },
     hooks: { before: askForPassword },
-    plugins: [
-      username({
-        minUsernameLength: MIN_USERNAME,
-        maxUsernameLength: MAX_USERNAME,
-        displayUsername: false,
-      }),
-    ],
+    plugins: [username(USERNAME_OPTIONS)],
     logger: {
       level: "warn", // below it there are emails
-      log(level, message, ...details) {
-        log("account trouble", { level, message, failure: describeFailure(details) });
+      log(level, _message, ...details) {
+        log("account trouble", { level, failure: describeFailure(details) });
       },
     },
     rateLimit: { enabled: true, customRules: LIMITS },
@@ -153,8 +156,35 @@ export function createAccounts(
       ipAddress: { ipAddressHeaders: [ADDRESS_HEADER] },
       disableOriginCheck: false, // in a test it would be off by itself
     },
-    databaseHooks: createHooks(onChange),
+    databaseHooks: createHooks(onChange, invalidate),
   });
+}
+
+/** Who has an account, and who is signed in. */
+export function createAccounts(database: AccountsDatabase, options: AccountOptions) {
+  let revision = 0;
+  const auth = configureAuth(database, options, () => {
+    revision += 1;
+
+    return Promise.resolve();
+  });
+
+  return {
+    api: auth.api,
+    handler: auth.handler,
+    readRevision: () => revision,
+    findId(name: string) {
+      const { user } = tables;
+
+      return (
+        database
+          .select({ id: user.id })
+          .from(user)
+          .where(eq(user.username, name.toLowerCase()))
+          .get()?.id ?? null
+      );
+    },
+  };
 }
 
 export type Accounts = ReturnType<typeof createAccounts>;

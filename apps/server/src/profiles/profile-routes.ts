@@ -9,7 +9,7 @@ import {
 } from "@nelcota/protocol";
 
 import type { Players } from "../accounts/account-players";
-import { answerPage, findKnownPage } from "../known-page";
+import { answerPage, type PageAccess } from "../known-page";
 import { createAttemptLimit } from "../pace";
 import type { PreferenceBook } from "./preferences";
 import type { Shop, ShopRefusal } from "./shop";
@@ -55,17 +55,14 @@ function createChangeDoor(
   const mayChange = createAttemptLimit(CHANGES, readClock);
 
   return async (request, apply) => {
-    // The cookie goes with a request of any site, so the page has to be the one of the game.
-    if (findKnownPage(request) === null) {
-      return refuse(403, "UNKNOWN_PAGE", "This page may not change the profile.");
-    }
-
     const text = await request.text();
-    const player = await players.find(request);
+    const admission = await players.find(request);
 
-    if (player === null) {
+    if (admission === null) {
       return refuse(SIGNED_OUT.status, SIGNED_OUT.code, SIGNED_OUT.message);
     }
+
+    const { player } = admission;
 
     if (!mayChange(player)) {
       return refuse(429, "TOO_MANY", "Too many changes. Wait some minutes.");
@@ -109,7 +106,7 @@ function createOrders(
 /** What the server keeps about who is signed in: they read all of it, and change only what they choose. */
 export function createProfileRoutes(
   { players, preferences, wallets, upgrades, shop, readClock = () => performance.now() }: Parts,
-  isPageElsewhere: boolean,
+  access: PageAccess,
 ): ProfileRoutes {
   const change = createChangeDoor(players, readClock);
   const { improve, trade } = createOrders({ upgrades, shop }, tell);
@@ -126,13 +123,13 @@ export function createProfileRoutes(
   }
 
   async function read(request: Request): Promise<Response> {
-    const player = await players.find(request);
+    const admission = await players.find(request);
 
-    if (player === null) {
+    if (admission === null) {
       return refuse(SIGNED_OUT.status, SIGNED_OUT.code, SIGNED_OUT.message);
     }
 
-    return tell(player);
+    return tell(admission.player);
   }
 
   function choose(player: string, text: string): Response {
@@ -166,10 +163,10 @@ export function createProfileRoutes(
 
   return {
     [PROFILE_PATH]: async (request) =>
-      await answerPage(request, isPageElsewhere, async () => await answer(request)),
+      await answerPage(request, access, async () => await answer(request)),
     [UPGRADES_PATH]: async (request) =>
-      await answerPage(request, isPageElsewhere, async () => await takeOrder(request, improve)),
+      await answerPage(request, access, async () => await takeOrder(request, improve)),
     [SHOP_PATH]: async (request) =>
-      await answerPage(request, isPageElsewhere, async () => await takeOrder(request, trade)),
+      await answerPage(request, access, async () => await takeOrder(request, trade)),
   };
 }

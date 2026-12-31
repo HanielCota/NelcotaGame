@@ -133,6 +133,44 @@ describe("the profile", () => {
   });
 });
 
+test("an old tab cannot save its choices after the browser changes accounts", async () => {
+  const ana = await signUp(server);
+  const bia = await signUp(server, "Bia");
+  const before = await read(bia);
+  const answer = await fetch(new URL(PROFILE_PATH, server.url), {
+    method: "PATCH",
+    headers: { origin: server.url.origin, cookie: bia.cookie, "x-game-account": "another-account" },
+    body: JSON.stringify({ hasShake: false }),
+    signal: AbortSignal.timeout(2000),
+  });
+
+  expect(answer.status).toBe(401);
+  expect(await read(bia)).toEqual(before);
+  expect(await read(ana)).toEqual(before);
+});
+
+test("a different port on the published host cannot change the profile", async () => {
+  const published = startTestServer({ isPageElsewhere: false });
+
+  try {
+    const change = async (origin: string): Promise<number> =>
+      (
+        await fetch(new URL(PROFILE_PATH, published.url), {
+          method: "PATCH",
+          headers: { origin },
+          body: "{}",
+          signal: AbortSignal.timeout(2000),
+        })
+      ).status;
+
+    expect(await change("http://127.0.0.1:4180")).toBe(403);
+    expect(await change("https://game.example.com:444")).toBe(403);
+    expect(await change("https://game.example.com")).toBe(401);
+  } finally {
+    await published.stop();
+  }
+});
+
 describe("the server refuses", () => {
   test("who is signed out, or made up a cookie", async () => {
     const cookies = ["", "better-auth.session_token=made.up"];

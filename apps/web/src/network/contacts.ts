@@ -1,4 +1,5 @@
 import {
+  type Call,
   type Contact,
   type ContactsProblem,
   type ContactsRequest,
@@ -16,10 +17,10 @@ export type AskProblem = ContactsProblem | "unreachable";
 /** What the page does when something changes. */
 export interface ContactsListener {
   onContacts: (contacts: readonly Contact[]) => void;
-  /** A friend calls to a room. */
-  onInvited: (from: string, room: string) => void;
+  /** Every friend who calls to a room now, from the first to the last. */
+  onCalls: (calls: readonly Call[]) => void;
   /** The connection fell, or did not open. It is already trying again. */
-  onTrouble: () => void;
+  onTrouble: (revoked: boolean) => void;
 }
 
 export interface ContactsLine {
@@ -82,8 +83,9 @@ class ContactsConnection implements ContactsLine {
     );
     this.socket.addEventListener(
       "close",
-      () => {
-        this.lose();
+      ({ code }) => {
+        this.forget();
+        this.listener.onTrouble(code === 1008);
       },
       { signal },
     );
@@ -102,18 +104,13 @@ class ContactsConnection implements ContactsLine {
       case "contacts":
         this.listener.onContacts(news.contacts);
         break;
-      case "invited":
-        this.listener.onInvited(news.from, news.room);
+      case "calls":
+        this.listener.onCalls(news.calls);
         break;
       case "answered":
         this.asked.shift()?.(news.problem);
         break;
     }
-  }
-
-  private lose(): void {
-    this.forget();
-    this.listener.onTrouble();
   }
 
   /** Nobody answers what was asked to a connection that is gone. */

@@ -1,20 +1,32 @@
-function hostnameOf(address: string | null): string | null {
-  return address === null ? null : (URL.parse(address)?.hostname ?? null);
-}
+import { EXPECTED_ACCOUNT } from "@nelcota/protocol";
 
-/** The origin of the page that asks, when it is of this same address. The port may be another one. */
-export function findKnownPage(request: Request): string | null {
+/** Tests can serve the development page on a port chosen by the operating system. */
+export type PageAccess = { origin: string } | { developmentPort: string | null };
+
+export function findKnownPage(request: Request, access: PageAccess): string | null {
   const origin = request.headers.get("origin");
-  const page = hostnameOf(origin);
 
-  return page !== null && page === hostnameOf(request.url) ? origin : null;
+  if ("origin" in access) {
+    return origin === access.origin ? origin : null;
+  }
+
+  const page = URL.parse(origin ?? "");
+  const server = URL.parse(request.url);
+
+  if (page === null || server === null || page.origin !== origin) {
+    return null;
+  }
+
+  server.port = access.developmentPort ?? page.port;
+
+  return origin === server.origin ? origin : null;
 }
 
 /** Lets the page of the other port read the answers, which the browser hides by default. */
 function openToPage(response: Response, page: string): Response {
   response.headers.set("access-control-allow-origin", page);
   response.headers.set("access-control-allow-credentials", "true");
-  response.headers.set("access-control-allow-headers", "content-type");
+  response.headers.set("access-control-allow-headers", `content-type, ${EXPECTED_ACCOUNT}`);
   response.headers.set("access-control-allow-methods", "GET, POST, PATCH");
   response.headers.append("vary", "origin");
 
@@ -24,12 +36,16 @@ function openToPage(response: Response, page: string): Response {
 /** Answers a page that, while the game is developed, comes from another port of the same machine. */
 export async function answerPage(
   request: Request,
-  isPageElsewhere: boolean,
+  access: PageAccess,
   answer: () => Promise<Response>,
 ): Promise<Response> {
-  const page = isPageElsewhere ? findKnownPage(request) : null;
+  const page = findKnownPage(request, access);
 
-  if (page === null) {
+  if (page === null && (request.method !== "GET" || request.headers.has("origin"))) {
+    return new Response("Unknown page.", { status: 403 });
+  }
+
+  if (page === null || "origin" in access) {
     return await answer();
   }
 

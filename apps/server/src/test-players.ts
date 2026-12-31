@@ -18,7 +18,11 @@ export const TEST_PLAYERS: Players = {
   find({ headers }) {
     const cookie = headers.get("cookie") ?? "";
 
-    return Promise.resolve(cookie.startsWith(COOKIE) ? cookie.slice(COOKIE.length) : null);
+    return Promise.resolve(
+      cookie.startsWith(COOKIE)
+        ? { player: cookie.slice(COOKIE.length), isActive: () => true }
+        : null,
+    );
   },
   readName: (id) => id,
 };
@@ -52,5 +56,5 @@ export const NO_SHOP: Shop = {
     worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
   }),
   serve: () => "tooExpensive",
-  drink: () => 0,
+  drink: () => null,
 };

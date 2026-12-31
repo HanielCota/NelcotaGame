@@ -1,4 +1,5 @@
 import {
+  type Call,
   type Contact,
   CONTACTS_PATH,
   type ContactsNews,
@@ -36,6 +37,19 @@ export class TestContacts extends TestLine<ContactsNews> {
     });
 
     return seen;
+  }
+
+  /** Waits until this many friends call. */
+  async hear(count: number): Promise<Call[]> {
+    let heard: Call[] = [];
+
+    await this.until("calls", ({ calls }) => {
+      heard = calls;
+
+      return calls.length === count;
+    });
+
+    return heard;
   }
 }
 

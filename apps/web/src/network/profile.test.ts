@@ -19,6 +19,28 @@ function answerWith(answer: (request: Request) => Response | Promise<Response>):
   return server.url.href;
 }
 
+test("a page sends the account it expects and ignores a response to the previous account", async () => {
+  const release = Promise.withResolvers<void>();
+  const seen = Promise.withResolvers<string | null>();
+  const line = connectToProfile(
+    answerWith(async (request) => {
+      seen.resolve(request.headers.get("x-game-account"));
+      await release.promise;
+
+      return new Response(null, { status: 204 });
+    }),
+  );
+
+  line.follow("ana");
+
+  const saving = line.save({ quality: "light" });
+
+  expect(await seen.promise).toBe("ana");
+  line.follow("bia");
+  release.resolve();
+  expect(await saving).toBe(false);
+});
+
 test("reads the profile, and sends only what changed and what was ordered", async () => {
   const profile = {
     coins: 12,

@@ -69,6 +69,9 @@ interface Wish {
 
 const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };
 
+/** Null when another seat already used the last drink. */
+export type TakeDrink = (id: string) => number | null;
+
 /** The players and what happens to them. It keeps the order of a step, and each part does its own work. */
 export class Fight {
   readonly players = new Map<string, Player>();
@@ -189,13 +192,13 @@ export class Fight {
     this.blows.forget(id);
   }
 
-  step(): MatchEvent[] {
+  step(takeDrink?: TakeDrink): MatchEvent[] {
     const before = new Map<string, GroundPoint>(this.players);
 
     this.events = this.miracles.takeNews();
 
     for (const [id, player] of this.players) {
-      this.movePlayer(id, player);
+      this.movePlayer(id, player, takeDrink);
     }
 
     this.called.step(this.field);
@@ -224,7 +227,7 @@ export class Fight {
     }
   }
 
-  private movePlayer(id: string, before: Player): void {
+  private movePlayer(id: string, before: Player, takeDrink?: TakeDrink): void {
     const wish = this.wishes.get(id) ?? NO_WISH;
     const { held, presses } = wish;
 
@@ -235,7 +238,7 @@ export class Fight {
     }
 
     const foes = this.readFoes();
-    const ready = presses.has("drink") ? this.drink(id, before) : before;
+    const ready = presses.has("drink") ? this.drink(id, before, takeDrink) : before;
     const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
     const { action, x, z } = player;
     const started = startedMove(action);
@@ -261,16 +264,24 @@ export class Fight {
     }
   }
 
-  private drink(who: string, before: Player): Player {
+  private drink(who: string, before: Player, takeDrink?: TakeDrink): Player {
     const player = drinkCajuina(before);
 
-    if (player !== before) {
-      const { x, z, health } = player;
-
-      this.events.push({ kind: "drank", who, health: health - before.health, x, z });
+    if (player === before) {
+      return before;
     }
 
-    return player;
+    const drinks = takeDrink === undefined ? player.drinks : takeDrink(who);
+
+    if (drinks === null) {
+      return { ...before, drinks: 0 };
+    }
+
+    const { x, z, health } = player;
+
+    this.events.push({ kind: "drank", who, health: health - before.health, x, z });
+
+    return { ...player, drinks };
   }
 
   /** Everybody that a blade can reach now. */

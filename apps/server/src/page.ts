@@ -80,9 +80,13 @@ async function prepareFile(path: string, name: string): Promise<Answer> {
 }
 
 /** The page itself changes with the address that was asked for, because of the link preview. */
-async function prepareFirst(path: string, files: readonly string[]): Promise<Answer> {
+async function prepareFirst(
+  path: string,
+  files: readonly string[],
+  origin?: string,
+): Promise<Answer> {
   const file = Bun.file(path);
-  const write = createPreviewWriter(await file.text(), files);
+  const write = createPreviewWriter(await file.text(), files, origin);
   const headers = headersFor(file, ALWAYS_ASK);
 
   return (request) => {
@@ -95,7 +99,7 @@ async function prepareFirst(path: string, files: readonly string[]): Promise<Ans
 }
 
 /** The routes of the page that `bun run build` left in a folder. */
-export async function readPage(folder: string): Promise<PageRoutes> {
+export async function readPage(folder: string, origin?: string): Promise<PageRoutes> {
   const names = await Array.fromAsync(new Bun.Glob("*").scan(folder));
 
   if (!names.includes(FIRST_FILE)) {
@@ -107,7 +111,7 @@ export async function readPage(folder: string): Promise<PageRoutes> {
       const path = `${folder}/${name}`;
 
       return name === FIRST_FILE
-        ? ["/", await prepareFirst(path, names)]
+        ? ["/", await prepareFirst(path, names, origin)]
         : [`/${name}`, await prepareFile(path, name)];
     }),
   );

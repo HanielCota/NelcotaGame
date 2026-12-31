@@ -141,6 +141,32 @@ describe("the game server", () => {
   });
 });
 
+test("a replacement connection keeps the seat and stops the old one reconnecting", async () => {
+  await using first = new TestPage(server.url);
+  await using second = new TestPage(server.url);
+  const { room, ticket, you } = await openRoom(first);
+
+  await second.send({ ...NEW_ROOM, room, ticket });
+  expect(await second.next("welcome")).toMatchObject({ room, ticket, you });
+  expect(await first.closed).toBe(1008);
+  await second.send({ kind: "start" });
+  expect((await second.next("state")).state.friends).toEqual([]);
+});
+
+test("five rooms of one account still leave room for another account", async () => {
+  await using pages = new AsyncDisposableStack();
+  const open = Array.from({ length: 5 }, () => pages.use(new TestPage(server.url)));
+
+  await Promise.all(open.map(openRoom));
+
+  const extra = pages.use(new TestPage(server.url));
+  const other = pages.use(new TestPage(server.url, { cookie: signedInAs("Bia") }));
+
+  await extra.send(NEW_ROOM);
+  expect(await extra.next("refused")).toMatchObject({ reason: "serverFull" });
+  expect((await openRoom(other)).you).toBe("player-1");
+});
+
 test("a page that is opened again finds its room, even when nobody else was there", async () => {
   const page = new TestPage(server.url);
   const { room } = await openRoom(page);

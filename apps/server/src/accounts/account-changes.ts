@@ -57,6 +57,10 @@ function readForm(body: unknown): object {
 export const askForPassword = createAuthMiddleware(async (context) => {
   const form = readForm(context.body);
 
+  if (context.path === "/change-password") {
+    return { context: { body: { ...form, revokeOtherSessions: true } } };
+  }
+
   if (!needsPassword(context.path, form)) {
     return;
   }

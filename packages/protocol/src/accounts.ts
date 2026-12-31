@@ -1,9 +1,19 @@
 import * as v from "valibot";
 
 import { MAX_NICKNAME } from "./page-messages";
+import { id } from "./values";
 
 /** Where the server answers about accounts. */
 export const ACCOUNTS_PATH = "/api/auth";
+
+/** Only a precondition for an older tab. The cookie always decides who is signed in. */
+export const EXPECTED_ACCOUNT = "x-game-account";
+
+const accountId = v.pipe(id, v.regex(/^[a-z0-9_-]+$/i));
+
+export function readAccountId(value: unknown): string | null {
+  return v.is(accountId, value) ? value : null;
+}
 
 export const MIN_USERNAME = 3;
 

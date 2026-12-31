@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { createMatch, type Match, type MatchEvent, NO_KIT, type OutfitName } from "@nelcota/game";
+import { createMatch, type Match, NO_KIT, type OutfitName, type TakeDrink } from "@nelcota/game";
 import type { ServerMessage } from "@nelcota/protocol";
 
 import { type Link, Room, type Seat } from "./room";
@@ -52,10 +52,16 @@ test("the others see the new clothes as soon as somebody chooses their hero agai
 test("each drink is counted for its own person, and the match hears how many are left", () => {
   const drunk: string[] = [];
   const restocked: [string, number][] = [];
-  const events: MatchEvent[] = [{ kind: "drank", who: "player-2", health: 40, x: 0, z: 0 }];
-  const openMatch = (): Match => ({
+  const requests = ["player-2"];
+  const openMatch = (takeDrink: TakeDrink): Match => ({
     ...createMatch(),
-    step: () => events.splice(0),
+    step() {
+      for (const id of requests.splice(0)) {
+        expect(takeDrink(id)).toBe(0);
+      }
+
+      return [];
+    },
     restock: (id, drinks) => {
       restocked.push([id, drinks]);
     },
@@ -65,6 +71,8 @@ test("each drink is counted for its own person, and the match hears how many are
     onDrink: (player) => {
       drunk.push(player);
       room.restock(player, 0);
+
+      return 0;
     },
   });
   const ana = enter(room, new FakePage(), "ana");

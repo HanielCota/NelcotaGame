@@ -1,4 +1,5 @@
 import {
+  EXPECTED_ACCOUNT,
   type PreferenceChange,
   type Profile,
   PROFILE_PATH,
@@ -12,6 +13,8 @@ import {
 const TIMEOUT_MS = 10_000;
 
 export interface ProfileLine {
+  /** The browser may have switched accounts in another tab. */
+  follow: (player: string | null) => void;
   /** Null when the server did not tell it. */
   read: () => Promise<Profile | null>;
   /** False when the server did not keep it. */
@@ -24,16 +27,23 @@ export interface ProfileLine {
 
 /** What the server of this address keeps about who is signed in, which it knows by the cookie of the session. */
 export function connectToProfile(server: string): ProfileLine {
+  let owner: string | null = null;
+
   /** Null when it did not work. */
   async function ask(path: string, options: RequestInit): Promise<string | null> {
+    const expected = owner;
+
     try {
       const answer = await fetch(new URL(path, server), {
         ...options,
+        headers: expected === null ? {} : { [EXPECTED_ACCOUNT]: expected },
         credentials: "include", // while the game is developed, the server is in another port
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
 
-      return answer.ok ? await answer.text() : null;
+      const text = answer.ok ? await answer.text() : null;
+
+      return owner === expected ? text : null;
     } catch (error) {
       console.warn("The server of the profile did not answer.", error); // as without a network
 
@@ -48,6 +58,9 @@ export function connectToProfile(server: string): ProfileLine {
   }
 
   return {
+    follow(player) {
+      owner = player;
+    },
     read: async () => await askProfile(PROFILE_PATH, {}),
     improve: async (order) =>
       await askProfile(UPGRADES_PATH, { method: "POST", body: JSON.stringify(order) }),

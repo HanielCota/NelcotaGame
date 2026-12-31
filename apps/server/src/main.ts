@@ -26,12 +26,13 @@ const { values } = parseArgs({
 /** While the game is developed, another server gives the page. */
 const isPublished = values.page !== undefined;
 const settings = readSettings(Bun.env, isPublished);
-const page = values.page === undefined ? {} : await readPage(values.page);
+const access = isPublished ? { origin: settings.address } : { developmentPort: "4180" };
+const page = values.page === undefined ? {} : await readPage(values.page, settings.address);
 const database = openDatabase(settings.file, `${import.meta.dir}/migrations`);
 const friendships = createFriendships(database);
 const accounts = createAccounts(database, {
   ...settings,
-  isPageElsewhere: !isPublished,
+  access,
   onChange: friendships.renew,
 });
 const players = createAccountPlayers(accounts, database);
@@ -42,10 +43,15 @@ const server = startServer({
   hostname: values.host,
   port: SERVER_PORT,
   page,
-  accounts: createAccountRoutes(accounts, !isPublished),
+  access,
+  accounts: createAccountRoutes(
+    accounts,
+    access,
+    settings.address.startsWith("https:") && isPublished,
+  ),
   profiles: createProfileRoutes(
     { players, preferences: createPreferenceBook(database), wallets, upgrades, shop },
-    !isPublished,
+    access,
   ),
   players,
   friendships,

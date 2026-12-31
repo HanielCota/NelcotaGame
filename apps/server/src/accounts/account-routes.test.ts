@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { ACCOUNTS_PATH } from "@nelcota/protocol";
 
 import {
+  newAccount,
   readSession,
   signUp,
   startTestServer,
@@ -20,6 +21,27 @@ beforeEach(() => {
 
 afterEach(async () => {
   await server.stop();
+});
+
+test("an old account form cannot rename the new owner of the cookie", async () => {
+  const ana = await signUp(server);
+  const old = new TestVisitor(server, { "x-game-account": "another-account" });
+
+  old.cookie = ana.cookie;
+
+  expect((await old.ask("/update-user", { name: "Other" })).status).toBe(401);
+  expect(await readSession(ana)).toMatchObject({ user: { name: "Ana" } });
+});
+
+test("only the cookie carries a session token and private answers are never cached", async () => {
+  const visitor = new TestVisitor(server);
+  const created = await visitor.ask("/sign-up/email", newAccount("Ana"));
+  const session = await visitor.ask("/get-session");
+
+  expect(await created.json()).not.toHaveProperty("token");
+  expect(await session.json()).not.toHaveProperty("session.token");
+  expect(session.headers.get("cache-control")).toBe("no-store");
+  expect(created.headers.get("cache-control")).toBe("no-store");
 });
 
 describe("the server refuses", () => {

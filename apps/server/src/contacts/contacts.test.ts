@@ -178,7 +178,7 @@ describe("a friend is called", () => {
 
     expect(await ana.ask({ kind: "invite", who: biaId })).toBeNull();
     await bia.see({ Ana: "gathering" });
-    expect(await bia.next("invited")).toEqual({ kind: "invited", from: anaId, room });
+    expect(await bia.hear(1)).toEqual([{ from: anaId, room }]);
 
     await using biaRoom = new TestPage(server.url, people[1]);
 

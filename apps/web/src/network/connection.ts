@@ -24,6 +24,7 @@ const LONGEST_WAIT_MS = 4000;
 
 /** The server frees the place of who says goodbye, and keeps the one of who only lost the connection. */
 const GOODBYE = 1000;
+const NOT_ALLOWED = 1008;
 const LOST = 4000;
 
 /** Why a connection is over for good. */
@@ -118,7 +119,13 @@ class RoomConnection implements Connection {
     );
     this.socket.addEventListener(
       "close",
-      () => {
+      ({ code }) => {
+        if (code === NOT_ALLOWED) {
+          this.end("lost");
+
+          return;
+        }
+
         this.lose();
       },
       { signal },
