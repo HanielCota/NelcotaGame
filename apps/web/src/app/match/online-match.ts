@@ -9,7 +9,7 @@ import {
 import { type MatchState, MAX_COMMANDS, type PageMessage } from "@nelcota/protocol";
 
 import { Guess } from "../../network/guess";
-import { Playback } from "../../network/playback";
+import { MOST_STATES, Playback } from "../../network/playback";
 import { foesOf, type OnlineMoment, openState } from "./online-moment";
 import { type PlayedMatch, playerBetween, type ShownMatch, worldBetween } from "./shown-match";
 
@@ -27,8 +27,11 @@ export class OnlineMatch implements PlayedMatch {
   private foes: Foe[];
   private waiting = 0;
   private wants: Want[] = [];
-  /** They are shown as soon as they arrive, with the body that is not in the past. */
-  private ownEvents: MatchEvent[] = [];
+  /**
+   * The ones of each state that came since the last picture. They are shown as soon as they arrive,
+   * with the body that is not in the past. A hidden page draws no picture, so the old ones are dropped.
+   */
+  private ownEvents: (readonly MatchEvent[])[] = [];
   /** The friend that the server knows that this page follows. */
   private watched: string | null = null;
 
@@ -60,7 +63,11 @@ export class OnlineMatch implements PlayedMatch {
     this.foes = foesOf(moment);
     this.playback.add(moment);
     this.guess.correct(state, this.foes);
-    this.ownEvents.push(...moment.ownEvents);
+    this.ownEvents.push(moment.ownEvents);
+
+    if (this.ownEvents.length > MOST_STATES) {
+      this.ownEvents.shift();
+    }
   }
 
   bless(blessing: Blessing): void {
@@ -93,7 +100,7 @@ export class OnlineMatch implements PlayedMatch {
     return {
       ...worldBetween(played),
       player: { ...player, x: player.x + slip.x, z: player.z + slip.z },
-      events: [...ownEvents, ...played.events],
+      events: [...ownEvents.flat(), ...played.events],
     };
   }
 
