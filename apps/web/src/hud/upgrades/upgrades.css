@@ -6,6 +6,7 @@
   left: 50%;
   width: auto;
   height: calc(1200 * var(--u));
+  filter: var(--cut-out);
 }
 
 #upgrades .words {
@@ -22,7 +23,7 @@
 
 #upgrades h2 {
   margin: 0;
-  font-size: calc(108 * var(--u));
+  font-size: calc(84 * var(--u));
   line-height: 0.9;
 }
 
@@ -43,9 +44,7 @@
 
 /* The list and the next level of what is chosen in it are one thing. */
 #upgrades .bench {
-  overflow: hidden;
-  border-radius: max(var(--round), calc(52 * var(--u)));
-  background: var(--glass);
+  padding: max(12px, calc(20 * var(--u)));
 }
 
 #upgrade-moves {
@@ -62,8 +61,8 @@
   align-items: center;
   height: max(48px, calc(92 * var(--u)));
   box-sizing: border-box;
-  padding: 0 max(16px, calc(34 * var(--u))) 0 max(6px, calc(12 * var(--u)));
-  border-radius: var(--pill);
+  padding: 0 max(12px, calc(24 * var(--u))) 0 max(6px, calc(12 * var(--u)));
+  border-radius: var(--round-small);
 }
 
 #upgrade-moves img {
@@ -73,8 +72,7 @@
 }
 
 #upgrade-moves .name {
-  font: 900 max(1.25rem, calc(34 * var(--u))) / 1 var(--display);
-  text-transform: uppercase;
+  font: 900 max(1.0625rem, calc(29 * var(--u))) / 1 var(--display);
 }
 
 .blocks {
@@ -87,11 +85,11 @@
   flex: 1;
   height: max(12px, calc(22 * var(--u)));
   border-radius: var(--pill);
-  background: rgb(143 163 247 / 26%);
+  background: rgb(42 18 12 / 18%);
 }
 
 .blocks [data-on] {
-  background: var(--sky);
+  background: var(--forest);
 }
 
 #upgrade-moves .price {
@@ -99,7 +97,7 @@
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
-  font: 900 max(1.25rem, calc(32 * var(--u))) / 1 var(--display);
+  font: 900 max(1.0625rem, calc(28 * var(--u))) / 1 var(--display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -112,25 +110,25 @@
 }
 
 #upgrade-moves label:has(:checked) {
-  background: var(--snow);
-  color: var(--navy);
+  background: var(--guava);
+  color: var(--snow);
 }
 
 #upgrade-moves :checked ~ .blocks i {
-  background: #c4cdf0;
+  background: rgb(255 246 223 / 32%);
 }
 
 #upgrade-moves :checked ~ .blocks [data-on] {
-  background: #1a63e8;
+  background: var(--snow);
 }
 
 #upgrade-moves :checked ~ .blocks [data-next] {
-  background: var(--sun-dark);
+  background: var(--sun);
 }
 
 #upgrades label:has(:focus-visible) {
   z-index: 1;
-  outline: 4px solid var(--sun);
+  outline: 4px solid var(--focus);
 }
 
 #upgrades input:focus-visible {
@@ -139,7 +137,7 @@
 
 @media (hover: hover) {
   #upgrade-moves label:not(:has(:checked)):hover {
-    background: var(--navy-4);
+    background: var(--hover);
   }
 }
 
@@ -150,8 +148,9 @@
   align-content: center;
   align-items: center;
   box-sizing: border-box;
-  padding: calc(26 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u));
-  background: var(--navy-2);
+  margin: 0 calc(16 * var(--u));
+  padding: calc(22 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u));
+  border-top: 2px solid var(--line);
 }
 
 #upgrade-offer dl {
@@ -161,13 +160,13 @@
 }
 
 #upgrade-offer dt {
-  color: var(--soft);
+  color: var(--quiet);
   font-size: max(0.9375rem, calc(20 * var(--u)));
 }
 
 #upgrade-offer dd {
   margin: 0;
-  font: 900 max(1.5rem, calc(48 * var(--u))) / 1.05 var(--display);
+  font: 900 max(1.25rem, calc(34 * var(--u))) / 1.1 var(--display);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -176,19 +175,19 @@
   width: 0.42em;
   height: 0.42em;
   margin: 0 0.12em;
-  color: var(--soft);
+  color: var(--quiet);
 }
 
 #upgrade-offer dd strong {
-  color: var(--sun);
+  color: var(--mark);
   font-weight: inherit;
 }
 
 #improve {
   gap: max(10px, calc(18 * var(--u)));
-  min-width: calc(320 * var(--u));
+  min-width: calc(260 * var(--u));
   min-height: max(52px, calc(96 * var(--u)));
-  font-size: max(1.5rem, calc(46 * var(--u)));
+  font-size: max(1.25rem, calc(34 * var(--u)));
 }
 
 #improve-price {
@@ -222,7 +221,7 @@
   gap: calc(12 * var(--u));
   padding: calc(12 * var(--u));
   border-radius: var(--pill);
-  background: var(--glass);
+  background: var(--surface);
 }
 
 #upgrade-hero label {
@@ -234,15 +233,15 @@
 #upgrade-hero img {
   display: block;
   box-sizing: border-box;
-  border: 4px solid var(--rim);
+  border: 3px solid var(--ink);
   border-radius: 50%;
   width: 100%;
   height: auto;
 }
 
 #upgrade-hero :checked ~ img {
-  border-color: var(--sun);
-  box-shadow: 0 0 0 2px var(--sun);
+  border-color: var(--snow);
+  box-shadow: 0 0 0 3px var(--guava);
 }
 
 @media (hover: hover) {
@@ -252,7 +251,7 @@
 }
 
 #upgrade-hero label:has(:focus-visible) {
-  outline: 4px solid var(--snow);
+  outline: 4px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -284,7 +283,7 @@
   #upgrades .bench {
     display: grid;
     border-radius: 28px 28px 0 0;
-    background: var(--navy);
+    background: var(--surface);
   }
 
   #upgrade-moves {
@@ -310,7 +309,7 @@
   }
 
   #improve {
-    min-width: 0;
+    min-width: calc(260 * var(--u));
     padding-inline: 14px;
   }
 
@@ -379,11 +378,6 @@
     width: auto;
   }
 
-  #upgrades .bench {
-    border-radius: 0;
-    background: none;
-  }
-
   #upgrades h2 {
     position: absolute;
     top: calc(var(--bar) + 8px);
@@ -401,8 +395,10 @@
     width: min(52vw, 480px);
     box-sizing: border-box;
     padding: 6px 6px 6px max(6px, env(safe-area-inset-left));
-    border-radius: 0 28px 0 0;
-    background: var(--glass);
+    border: 3px solid var(--ink);
+    border-width: 3px 3px 0 0;
+    border-radius: 0 12px 0 0;
+    background: var(--surface);
     overflow: auto;
     overscroll-behavior: contain;
   }
@@ -417,10 +413,14 @@
     position: absolute;
     right: 0;
     bottom: 0;
-    width: calc(100% - min(52vw, 480px));
+    width: calc(100% - min(52vw, 480px) - 10px);
+    margin: 0;
     grid-template-columns: minmax(0, 1fr);
     padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 18px;
-    border-radius: 28px 0 0;
+    border: 3px solid var(--ink);
+    border-width: 3px 0 0 3px;
+    border-radius: 12px 0 0;
+    background: var(--surface);
   }
 
   #improve {

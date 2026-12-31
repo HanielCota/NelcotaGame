@@ -15,10 +15,10 @@
 
 #fight-texts span {
   position: absolute;
-  color: var(--snow);
-  font: 900 2rem/1 var(--display);
+  color: var(--words);
+  font: 900 1.75rem/1 var(--display);
   paint-order: stroke;
-  -webkit-text-stroke: 5px var(--navy);
+  -webkit-text-stroke: 5px var(--outline);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   animation: rise 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
@@ -31,13 +31,13 @@
 }
 
 #fight-texts .wound {
-  color: var(--guava-light);
+  color: var(--bad);
   font-size: 2rem;
   animation-duration: 900ms;
 }
 
 #fight-texts .cure {
-  color: var(--leaf-light);
+  color: var(--well-done);
   font-size: 2.125rem;
   animation-duration: 1100ms;
 }
@@ -55,21 +55,19 @@
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--sun);
+  color: var(--mark);
   font-size: 2rem;
   animation-duration: 1300ms;
 }
 
 #fight-texts .praise {
-  text-transform: uppercase;
   color: var(--sun-light);
   font-size: 2rem;
   animation-duration: 1100ms;
 }
 
 #fight-texts .ailment {
-  text-transform: uppercase;
-  color: var(--guava-light);
+  color: var(--bad);
   font-size: 2.125rem;
   animation-duration: 1300ms;
 }

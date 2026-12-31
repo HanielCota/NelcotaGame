@@ -11,8 +11,7 @@
   max-height: none;
   padding: 0;
   overflow: hidden;
-  border-radius: 0;
-  background: var(--navy);
+  border-image: none;
 }
 
 #victory .place {
@@ -30,9 +29,9 @@
   inset: 0;
   z-index: 0;
   background: linear-gradient(
-    rgb(10 16 64 / 55%),
-    rgb(10 16 64 / 12%) 45%,
-    rgb(10 16 64 / 88%) 88%
+    rgb(42 18 12 / 55%),
+    rgb(42 18 12 / 12%) 45%,
+    rgb(42 18 12 / 88%) 88%
   );
 }
 
@@ -90,16 +89,11 @@
   z-index: 1; /* the cape of the next one stays behind it */
   box-sizing: border-box;
   padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(20 * var(--u));
-  border: max(3px, calc(6 * var(--u))) solid var(--sky);
-  border-radius: calc(44 * var(--u));
-  background: var(--navy);
 }
 
 /* Who looks at this page finds themselves at once. The words say it too. */
 #victory [data-me] .plate {
-  border-color: var(--sun);
-  background: var(--snow);
-  color: var(--navy);
+  border-image-source: url("../../../assets/label/plate-yellow.webp");
 }
 
 #victory h3 {
@@ -112,12 +106,12 @@
 
 #victory .role {
   margin: 0 0 calc(10 * var(--u));
-  color: var(--soft);
+  color: var(--quiet);
   font-size: max(0.9375rem, calc(20 * var(--u)));
 }
 
 #victory [data-me] .role {
-  color: #3a478f;
+  color: var(--ink);
 }
 
 #victory dl {
@@ -131,7 +125,7 @@
 
 #victory dd {
   margin: 0;
-  font: 900 max(1.25rem, calc(27 * var(--u))) / 1.1 var(--display);
+  font: 900 max(1.0625rem, calc(23 * var(--u))) / 1.1 var(--display);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -153,18 +147,16 @@
 
 #victory-text {
   padding: calc(14 * var(--u)) calc(28 * var(--u));
-  border-radius: max(18px, calc(32 * var(--u)));
-  background: var(--glass);
-  color: var(--soft);
+
+  color: var(--quiet);
   font-size: max(1rem, calc(22 * var(--u)));
   line-height: 1.25;
 }
 
 #victory-text strong {
   display: block;
-  color: var(--snow);
-  font: 900 max(1.5rem, calc(40 * var(--u))) / 1 var(--display);
-  text-transform: uppercase;
+  color: var(--words);
+  font: 900 max(1.3125rem, calc(34 * var(--u))) / 1 var(--display);
 }
 
 #victory .coins {
@@ -238,7 +230,9 @@
     width: 36%;
     height: auto;
     overflow: hidden;
-    border-radius: 24px 0 0 24px;
+    border: 3px solid var(--ink);
+    border-radius: 12px 0 0 12px;
+    box-sizing: border-box;
     background: var(--hero);
   }
 
@@ -276,8 +270,7 @@
     inset: 0 0 0 36%;
     display: grid;
     align-content: center;
-    padding: 6px 16px;
-    border-radius: 0 24px 24px 0;
+    padding: 8px 20px 14px;
   }
 
   #victory .role {
@@ -289,26 +282,26 @@
   }
 
   #victory footer {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   #victory-text {
-    padding: 8px 16px;
+    flex: 1;
+    padding: 10px 20px 16px;
   }
 
   #victory .coins {
-    justify-self: end;
     margin: 0;
   }
 
-  #victory-again {
-    min-width: 0;
-  }
-
+  #victory-again,
   #victory-leave {
-    padding: 0 6px;
+    flex: 1 1 40%;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 1.1875rem;
+    white-space: nowrap;
   }
 }
 
@@ -342,8 +335,7 @@
   }
 
   #victory .plate {
-    padding: 8px 14px 8px;
-    border-radius: 20px;
+    padding: 14px 16px 16px;
   }
 
   #victory .role {
@@ -363,10 +355,17 @@
     gap: 14px;
   }
 
+  #victory-text {
+    padding: 12px 20px 16px;
+    line-height: 1.1;
+  }
+
   #victory-again,
   #victory-leave {
-    min-height: 48px;
+    min-height: 52px;
     padding-inline: 18px;
+    font-size: 1.1875rem;
+    white-space: nowrap;
   }
 }
 

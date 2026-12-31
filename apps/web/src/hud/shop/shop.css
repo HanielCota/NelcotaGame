@@ -14,20 +14,20 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
-  overflow: hidden;
-  border-radius: max(var(--round), calc(52 * var(--u)));
+  box-sizing: border-box;
+  padding: max(16px, calc(32 * var(--u)));
 }
 
-/* How rare each thing is, which is the light behind it. */
+#offer .picture {
+  border: 3px solid var(--ink);
+  border-radius: calc(24 * var(--u));
+}
+
+/* How rare each thing is, which is the color behind it. */
 :is(#offer, #goods) .picture {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(
-    80% 64% at 50% 40%,
-    color-mix(in srgb, var(--good), #fff 52%),
-    var(--good) 62%,
-    color-mix(in srgb, var(--good), #000 38%)
-  );
+  background: var(--good);
 }
 
 #offer .picture img {
@@ -49,28 +49,27 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px calc(28 * var(--u));
   align-items: center;
-  padding: calc(26 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u));
-  background: var(--navy);
+  padding: calc(22 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u));
 }
 
 #offer h2 {
   margin: 0;
-  font-size: max(1.75rem, calc(62 * var(--u)));
-  line-height: 0.95;
+  font-size: max(1.375rem, calc(42 * var(--u)));
+  line-height: 1;
 }
 
 #offer-about {
   margin: calc(10 * var(--u)) 0 0;
-  color: var(--soft);
+  color: var(--quiet);
   font-size: max(1rem, calc(22 * var(--u)));
   line-height: 1.35;
 }
 
 #buy {
   gap: max(10px, calc(24 * var(--u)));
-  min-width: calc(250 * var(--u));
+  min-width: calc(220 * var(--u));
   min-height: max(52px, calc(100 * var(--u)));
-  font-size: max(1.625rem, calc(50 * var(--u)));
+  font-size: max(1.3125rem, calc(34 * var(--u)));
 }
 
 #buy-price {
@@ -132,9 +131,10 @@
   min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
-  border: 4px solid color-mix(in srgb, var(--good), #fff 30%);
-  border-radius: max(22px, calc(38 * var(--u)));
-  background: var(--navy);
+  --ground: var(--cream);
+
+  border: 3px solid var(--ink);
+  border-radius: max(8px, calc(14 * var(--u)));
 }
 
 /* Four in the first line and three in the second one, so neither has a hole. The legend comes before them. */
@@ -157,8 +157,7 @@
 
 #goods .name {
   padding: calc(18 * var(--u)) calc(22 * var(--u)) 0;
-  font: 900 max(1.125rem, calc(32 * var(--u))) / 1 var(--display);
-  text-transform: uppercase;
+  font: 900 max(0.9375rem, calc(28 * var(--u))) / 1 var(--display);
 }
 
 /* The big picture already says it. */
@@ -171,8 +170,8 @@
   gap: 8px;
   align-items: center;
   padding: calc(10 * var(--u)) calc(22 * var(--u)) calc(22 * var(--u));
-  color: var(--soft);
-  font: 900 max(1.125rem, calc(30 * var(--u))) / 1 var(--display);
+  color: var(--quiet);
+  font: 900 max(0.9375rem, calc(26 * var(--u))) / 1 var(--display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -207,7 +206,7 @@
   grid-column: 2 / -1;
   grid-row: 2;
   padding: calc(12 * var(--u)) calc(28 * var(--u));
-  color: var(--soft);
+  color: var(--quiet);
   font-size: max(0.9375rem, calc(22 * var(--u)));
   line-height: 1.35;
 }
@@ -219,9 +218,9 @@
 }
 
 #goods label:has(:checked) {
-  border-color: var(--sun);
-  background: var(--snow);
-  color: var(--navy);
+  --ground: var(--guava);
+
+  color: var(--snow);
 }
 
 #goods :checked ~ :is(.about, .state) {
@@ -230,7 +229,7 @@
 
 #goods label:has(:focus-visible) {
   z-index: 1;
-  outline: 4px solid var(--sun);
+  outline: 4px solid var(--focus);
 }
 
 #goods input:focus-visible {
@@ -268,7 +267,7 @@
 
   #offer .picture {
     margin: 8px 8px 0;
-    border-radius: 28px;
+    border-radius: 10px;
   }
 
   #offer .picture img {
@@ -284,7 +283,7 @@
     grid-row: 3;
     gap: 4px 14px;
     padding: 12px 20px max(18px, env(safe-area-inset-bottom));
-    background: var(--navy);
+    background: var(--surface);
   }
 
   /* The words under the name take the whole line, under the button too. */
@@ -311,14 +310,14 @@
     gap: 6px;
     margin-top: 8px;
     padding: 8px 8px 4px;
-    border-radius: 28px 28px 0 0;
-    background: var(--navy);
+    border-radius: 0;
+    background: var(--surface);
   }
 
   #goods label {
     border-width: 3px;
-    border-radius: 20px;
-    background: var(--navy-2);
+    border-radius: 8px;
+    background: var(--raised);
   }
 
   #goods .picture {
@@ -326,8 +325,10 @@
   }
 
   #goods .name {
-    padding: 8px 6px 0;
-    font-size: 1rem;
+    padding: 8px 4px 0;
+    font-size: clamp(0.875rem, 3.5vw, 1.125rem);
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   #goods .state {
@@ -374,17 +375,16 @@
   #offer {
     grid-column: 2;
     grid-row: 1;
-    border-radius: 0;
+    padding: 22px;
   }
 
   #offer .picture {
-    margin-right: 6px;
-    border-radius: 24px;
+    border-radius: 8px;
   }
 
   #offer .words {
     grid-template-columns: minmax(0, 1fr);
-    padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 14px;
+    padding: 10px 4px 0;
   }
 
   #offer h2 {
@@ -409,12 +409,12 @@
 
   #goods label {
     border-width: 3px;
-    border-radius: 20px;
+    border-radius: 8px;
   }
 
   #goods .name {
-    padding: 6px 8px 0;
-    font-size: 1rem;
+    padding: 6px 6px 0;
+    font-size: 0.9375rem;
   }
 
   #goods .state {
@@ -452,11 +452,10 @@
 
   #buy {
     padding-inline: 14px;
-    font-size: 1.375rem;
+    font-size: max(1.3125rem, calc(34 * var(--u)));
   }
 
   #goods .name {
-    padding-inline: 4px 0;
     font-size: 0.875rem;
   }
 }

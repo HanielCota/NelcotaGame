@@ -17,7 +17,7 @@
 }
 
 #open-map {
-  box-shadow: 0 0 0 3px var(--navy);
+  box-shadow: 0 0 0 3px var(--ink);
 }
 
 #open-map kbd {
@@ -42,17 +42,17 @@
   box-sizing: border-box;
   margin: -20px 0 0;
   padding: 0 16px;
-  border: 3px solid var(--snow);
-  border-radius: var(--pill);
-  background: var(--navy);
-  box-shadow: 0 0 0 3px var(--navy);
+  border: 2px solid var(--snow);
+  border-radius: var(--round-small);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--ink);
   font: 700 1rem/1 var(--font);
   white-space: nowrap;
 }
 
 /* As big as the window lets a square be. */
 #world-map {
-  --side: min(100vw - 2 * var(--edge), 100dvh - 2 * var(--edge) - 58px, 760px);
+  --side: min(100vw - 2 * var(--edge), 100dvh - 2 * var(--edge) - 48px, 760px);
 
   width: var(--side);
   margin: auto;
@@ -62,8 +62,8 @@
 }
 
 #world-map header {
-  height: 64px;
-  padding: 0 12px 0 26px;
+  height: 76px;
+  padding: 12px 28px 0 34px;
 }
 
 #world-map h2 {
@@ -80,7 +80,7 @@
 
 #explored {
   margin: 0 0 0 auto;
-  color: var(--soft);
+  color: var(--quiet);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -88,9 +88,10 @@
 
 #world-map .sheet {
   position: relative;
-  margin: 0 10px 10px;
+  margin: 0 28px 28px;
   overflow: hidden;
-  border-radius: 24px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
 }
 
 #whole-map {
@@ -107,7 +108,10 @@
 
 /* Under the place, so that it does not cover who is there. */
 #map-names li {
+  --outline: var(--ink);
+
   position: absolute;
+  color: var(--snow);
   font-size: 1rem;
   translate: -50% 8px;
 }
@@ -115,6 +119,6 @@
 /* The longest name fits between the edges. */
 @media (max-width: 760px), (max-height: 480px) {
   #place {
-    font: 900 1.125rem/1 var(--display);
+    font: 900 0.9375rem/1 var(--display);
   }
 }

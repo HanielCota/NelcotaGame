@@ -9,7 +9,7 @@
   inset: 0;
   isolation: isolate; /* the gear, which is outside, stays over the bar */
   overflow: hidden;
-  background: var(--light);
+  background: var(--forest);
   line-height: 1.35;
   user-select: none;
 }
@@ -19,7 +19,7 @@
 }
 
 #lobby .soft {
-  color: var(--soft);
+  color: var(--quiet);
 }
 
 :is(#lobby, #loading) .place {
@@ -29,15 +29,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* The dots of a printed comic, which fade towards the light. */
-#lobby::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgb(120 200 255 / 32%) 22%, transparent 24%) 0 0 / 14px 14px;
-  mask: radial-gradient(75% 90% at 50% 40%, transparent 45%, #000);
 }
 
 /* The page takes the whole window, and the bar floats over it. */
@@ -55,8 +46,8 @@
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(rgb(10 16 64 / 55%), transparent 22%),
-    linear-gradient(transparent 55%, rgb(10 16 64 / 62%));
+    linear-gradient(rgb(42 18 12 / 55%), transparent 22%),
+    linear-gradient(transparent 55%, rgb(42 18 12 / 62%));
   pointer-events: none;
 }
 
@@ -65,12 +56,12 @@
 }
 
 #lobby :is(button, input):focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
 #lobby .button.main:focus-visible {
-  outline-color: var(--snow);
+  outline-color: var(--focus);
 }
 
 /* The words of now, and the buttons to go on. In the home, one over the other. */
@@ -89,21 +80,6 @@
   align-content: center;
   position: relative;
   padding: max(10px, calc(16 * var(--u))) max(18px, calc(28 * var(--u)));
-  border-radius: max(20px, calc(32 * var(--u)));
-  background: var(--glass);
-}
-
-/* Over the big button, what is said comes from it, as in a comic. */
-#lobby[data-page="home"] #lobby-news::after {
-  content: "";
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  width: 26px;
-  height: 10px;
-  background: var(--glass);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  translate: -50%;
 }
 
 #lobby-text {
@@ -129,14 +105,7 @@
 }
 
 #lobby-actions > #play::before {
-  box-shadow:
-    0 0 0 max(4px, calc(6 * var(--u))) var(--ink),
-    inset 0 calc(-12 * var(--u)) 0 var(--sun-dark),
-    inset 0 max(3px, calc(5 * var(--u))) 0 var(--sun-light);
-}
-
-#lobby-actions > #play:is(:active, [aria-disabled="true"])::before {
-  box-shadow: 0 0 0 max(4px, calc(6 * var(--u))) var(--ink);
+  --corner: max(20px, calc(30 * var(--u)));
 }
 
 /* In the room, side by side, under the flags. */
@@ -173,11 +142,13 @@
   bottom: max(calc(36 * var(--u)), env(safe-area-inset-bottom));
 }
 
-/* Beside the pictures of the phases. */
+/* Over the names of the phases. */
 #lobby[data-page="ways"] #lobby-actions {
-  bottom: 0;
-  align-content: center;
-  height: calc(236 * var(--u));
+  right: 0;
+  bottom: calc(150 * var(--u));
+  left: 0;
+  width: max-content;
+  margin: auto;
 }
 
 /* A phone held upright: everything takes the whole width, one under the other. */

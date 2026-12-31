@@ -25,8 +25,8 @@
     "apps/web": {
       "name": "@nelcota/web",
       "dependencies": {
-        "@fontsource-variable/sofia-sans": "6.0.0",
-        "@fontsource/londrina-solid": "6.0.0",
+        "@fontsource-variable/asap": "6.0.1",
+        "@fontsource/sansita": "6.0.1",
         "@nelcota/game": "workspace:*",
         "@nelcota/protocol": "workspace:*",
         "better-auth": "1.7.32",
@@ -130,9 +130,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@fontsource-variable/sofia-sans": ["@fontsource-variable/sofia-sans@6.0.0", "", {}, "sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw=="],
+    "@fontsource-variable/asap": ["@fontsource-variable/asap@6.0.1", "", {}, "sha512-il5fTnMQ4Py3DMFYa51ZQEeyVwXEP97Rca606LbnJ7YV8DQL+HuBGyrqr/IDtYHAooGiDSMOU2Xhfu9zSIl8Wg=="],
 
-    "@fontsource/londrina-solid": ["@fontsource/londrina-solid@6.0.0", "", {}, "sha512-l2sjwg6xqpS6UlbrU4LVLP0YEahEiaBrV/Ncle93aJ51UudM5a2NFgW6t5HLlODb1AATSulIv5uqbqFef/LMPQ=="],
+    "@fontsource/sansita": ["@fontsource/sansita@6.0.1", "", {}, "sha512-aySiAIDgAVjlvla+lCtdpTIaaegymkn7PnYTI0PINNe/StNawdUgFs1lDAOe8f1W2iUHqSY5v8b/UMaHwJd2UA=="],
 
     "@nelcota/game": ["@nelcota/game@workspace:packages/game"],
 

@@ -22,12 +22,12 @@
 }
 
 #hud :is(a, button):focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
 #hud .button.main:focus-visible {
-  outline-color: var(--snow);
+  outline-color: var(--focus);
 }
 
 #hud [hidden],
@@ -41,13 +41,12 @@
   display: none !important;
 }
 
-/* The titles, in every screen: heavy, upright and in capitals. */
+/* The titles, in every screen: heavy, upright and written as any name. */
 :is(h1, h2, h3, .big) {
   margin: 0;
   font-family: var(--display);
   font-weight: 900;
-  line-height: 0.9;
-  text-transform: uppercase;
+  line-height: 1;
 }
 
 /* Words straight over the world, or over a painted place: the navy around them keeps them readable on any ground. */
@@ -55,11 +54,11 @@
 .missing,
 #goal-next,
 #status {
-  color: var(--snow);
+  color: var(--words);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
-  -webkit-text-stroke: 4px var(--navy);
+  -webkit-text-stroke: 4px var(--outline);
 }
 
 .title {
@@ -73,10 +72,10 @@
 
 /* The name of a page, cut out as a sticker. */
 .name-of-page {
-  color: var(--snow);
+  color: var(--words);
   letter-spacing: 0.01em;
   paint-order: stroke;
-  -webkit-text-stroke: 0.14em var(--ink);
+  -webkit-text-stroke: 0.16em var(--outline);
 }
 
 /* A key of the keyboard or of the gamepad. */
@@ -87,11 +86,12 @@ kbd {
   height: 26px;
   box-sizing: border-box;
   padding: 1px 7px 0;
-  border: 2px solid currentColor;
+  border: 2px solid var(--ink);
   border-bottom-width: 4px;
-  border-radius: 8px;
-  font: 900 1rem/1 var(--display);
-  text-transform: uppercase;
+  border-radius: 6px;
+  background: var(--snow);
+  color: var(--ink);
+  font: 900 0.9375rem/1 var(--display);
 }
 
 /* The drawings of the page itself, which take the color of the text beside them. */

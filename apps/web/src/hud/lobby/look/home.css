@@ -1,25 +1,4 @@
-/* The home: who plays in front of a disc of their color, at the ranch, with what comes next and who is there. */
-
-/* The disc keeps the hero apart from the place, which has as many colors as they do. */
-#home::after {
-  content: "";
-  position: absolute;
-  top: calc(160 * var(--u));
-  left: 50%;
-  z-index: 1;
-  width: calc(800 * var(--u));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 35%,
-    color-mix(in srgb, var(--hero), #fff 42%),
-    var(--hero) 72%
-  );
-  box-shadow:
-    0 0 0 max(6px, calc(12 * var(--u))) var(--snow),
-    0 0 0 max(10px, calc(18 * var(--u))) var(--ink);
-  translate: -50%;
-}
+/* The home: who plays, at the ranch, with what comes next and who is there. */
 
 /* The hero stands in the middle, cut by the lower edge. */
 #home .mine {
@@ -28,6 +7,7 @@
   left: 50%;
   width: auto;
   height: calc(1200 * var(--u));
+  filter: var(--cut-out);
   translate: -52%;
 }
 
@@ -39,7 +19,7 @@
   box-sizing: border-box;
   padding: calc(34 * var(--u)) calc(38 * var(--u)) calc(36 * var(--u));
   border-radius: max(var(--round), calc(44 * var(--u)));
-  background: var(--glass);
+  background: var(--surface);
   font-size: max(1rem, calc(20 * var(--u)));
 }
 
@@ -89,7 +69,7 @@
   box-sizing: border-box;
   padding: calc(28 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u));
   border-radius: max(var(--round), calc(44 * var(--u)));
-  background: var(--glass);
+  background: var(--surface);
 }
 
 #nearby header {
@@ -129,10 +109,12 @@
   place-items: center;
   width: max(44px, calc(56 * var(--u)));
   aspect-ratio: 1;
+  border: 2px solid var(--ink);
   border-radius: 50%;
+  box-sizing: border-box;
   background: var(--hero);
-  font: 900 max(1.625rem, calc(34 * var(--u))) / 1 var(--display);
-  text-transform: uppercase;
+  color: var(--snow);
+  font: 900 max(1.375rem, calc(29 * var(--u))) / 1 var(--display);
 }
 
 #nearby .who {
@@ -146,16 +128,17 @@
 #nearby .about {
   grid-column: 2;
   align-self: start;
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 0.9375rem;
 }
 
 #nearby [data-away] .letter {
-  background: var(--navy-3);
+  background: var(--raised);
+  color: var(--quiet);
 }
 
 #nearby [data-away] .who {
-  color: var(--soft);
+  color: var(--quiet);
 }
 
 #nearby li .button {
@@ -185,11 +168,6 @@
     translate: -50%;
   }
 
-  #home::after {
-    top: calc(var(--bar) + 40px);
-    width: min(84vw, 46vh);
-  }
-
   #home .place {
     object-position: 40% 50%;
   }
@@ -198,7 +176,7 @@
     right: var(--side);
     bottom: 166px;
     width: auto;
-    padding: 12px 16px 14px;
+    padding: 22px 26px 24px;
   }
 
   #mission h2 {
@@ -240,16 +218,9 @@
     height: 135%;
   }
 
-  #home::after {
-    top: 62px;
-    left: 54%;
-    width: 68vh;
-  }
-
   #mission {
-    width: 250px;
-    padding: 12px 18px 14px;
-    border-radius: 24px;
+    width: 272px;
+    padding: 20px 24px 22px;
   }
 
   #mission h2 {

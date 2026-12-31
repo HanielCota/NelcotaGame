@@ -2,16 +2,16 @@
 
 #spots {
   position: absolute;
-  --arch: calc(174 * var(--u)) calc(174 * var(--u)) calc(44 * var(--u)) calc(44 * var(--u));
+  --arch: calc(192 * var(--u)) calc(192 * var(--u)) calc(44 * var(--u)) calc(44 * var(--u));
 
   top: calc(var(--bar) + 84 * var(--u));
   right: 0;
   left: 0;
   display: grid;
-  grid-template-columns: repeat(4, calc(348 * var(--u)));
+  grid-template-columns: repeat(4, calc(384 * var(--u)));
   gap: calc(28 * var(--u));
   justify-content: center;
-  height: calc(690 * var(--u));
+  height: calc(806 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -30,13 +30,13 @@
   box-sizing: border-box;
   border: max(4px, calc(8 * var(--u))) solid var(--snow);
   border-radius: var(--arch);
-  background: linear-gradient(color-mix(in srgb, var(--hero), #fff 40%), var(--hero) 75%);
+  background: var(--hero);
   box-shadow: 0 0 0 max(3px, calc(5 * var(--u))) var(--ink);
 }
 
 #spots li[data-free]::before {
   border: 3px dashed var(--rim);
-  background: rgb(14 22 88 / 72%);
+  background: var(--surface);
   box-shadow: none;
 }
 
@@ -88,22 +88,19 @@
   min-height: calc(110 * var(--u));
   box-sizing: border-box;
   padding: 6px calc(28 * var(--u));
-  border: max(3px, calc(6 * var(--u))) solid var(--sky);
-  border-radius: calc(44 * var(--u));
-  background: var(--navy);
   line-height: 1.2;
 }
 
 #spots .name {
   overflow: hidden;
   padding-right: calc(46 * var(--u));
-  font: 900 max(1.375rem, calc(46 * var(--u))) / 1 var(--display);
+  font: 900 max(1.1875rem, calc(40 * var(--u))) / 1 var(--display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 #spots .state {
-  color: var(--soft);
+  color: var(--quiet);
   font-size: max(0.9375rem, calc(18 * var(--u)));
 }
 
@@ -115,14 +112,9 @@
   right: calc(24 * var(--u));
   width: max(20px, calc(36 * var(--u)));
   aspect-ratio: 1;
-  background: var(--leaf);
+  background: var(--forest);
   mask: url("../../../../assets/icons/check.svg") center / contain no-repeat;
   translate: 0 -50%;
-}
-
-#spots li:has([data-set="true"]) .plate,
-#spots [data-set="true"] .plate {
-  border-color: var(--leaf);
 }
 
 /* The pencil tells that the name can change. The whole plate is the button. */
@@ -144,12 +136,12 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--navy) url("../../../../assets/icons/pencil.svg") center / 15px no-repeat;
+  background: var(--ink) url("../../../../assets/icons/pencil.svg") center / 15px no-repeat;
 }
 
 @media (hover: hover) {
   #spots .plate:has(.rename:hover) {
-    background: var(--navy-3);
+    filter: brightness(1.06);
   }
 
   #spots .invite:hover {
@@ -168,23 +160,17 @@
   border: 0;
   border-radius: var(--arch);
   background: none;
-  color: var(--snow);
-  font: 900 max(1.375rem, calc(42 * var(--u))) / 1 var(--display);
-  text-transform: uppercase;
+  color: var(--words);
+  font: 900 max(1.1875rem, calc(36 * var(--u))) / 1 var(--display);
 }
 
 /* A plus of two bars, on a round button. */
 #spots .sign {
   width: max(48px, calc(116 * var(--u)));
   aspect-ratio: 1;
-  border-radius: 50%;
   background:
-    linear-gradient(var(--snow) 0 0) center / 44% 10% no-repeat,
-    linear-gradient(var(--snow) 0 0) center / 10% 44% no-repeat,
-    var(--navy-4);
-  box-shadow:
-    inset 0 -4px 0 rgb(10 16 64 / 38%),
-    inset 0 2px 0 rgb(255 255 255 / 24%);
+    linear-gradient(var(--snow) 0 0) center / 60% 14% no-repeat,
+    linear-gradient(var(--snow) 0 0) center / 14% 60% no-repeat;
 }
 
 /* Two and two, between the bar and the buttons. */

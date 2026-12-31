@@ -10,8 +10,6 @@
   width: 236px;
   box-sizing: border-box;
   padding: 12px 16px 14px;
-  border-radius: 24px;
-  background: var(--glass);
 }
 
 #goal .title {
@@ -79,7 +77,7 @@
 #chestnuts span {
   width: 24px;
   height: 24px;
-  background: #5468c4;
+  background: #a48a63;
   mask: url("../../../assets/icons/chestnut.svg") center / contain no-repeat;
   scale: 0.8; /* smaller too, for who does not tell the colors */
 }
@@ -149,7 +147,7 @@
   margin: -30px;
   overflow: visible;
   fill: var(--sun); /* the same of its mark on the map */
-  stroke: var(--navy);
+  stroke: var(--ink);
   stroke-linejoin: round;
   stroke-width: 3.5;
 }
@@ -172,13 +170,9 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: 16px 44px 18px;
-  border-radius: 36px;
-  background: rgb(
-    13 22 80 / 96%
-  ); /* over a canvas, an animated piece without any light leaves a black one behind */
-  color: var(--sun);
-  font: 900 3rem/1 var(--display);
-  text-transform: uppercase;
+  border-image: url("../../../assets/label/plate-red.webp") 30 32 32 fill / 22px;
+  color: var(--snow);
+  font: 900 2.5625rem/1 var(--display);
   text-wrap: balance;
   animation: news 4.5s ease-out forwards;
 }
@@ -190,7 +184,7 @@
 
 #news [data-name] {
   padding: 22px 56px 16px;
-  color: var(--snow);
+  color: var(--words);
   font-size: 6rem;
 }
 
@@ -236,8 +230,6 @@
   width: min(500px, var(--between-corners));
   box-sizing: border-box;
   padding: 8px 26px 18px;
-  border-radius: var(--round);
-  background: var(--glass);
   translate: -50%;
 }
 
@@ -254,12 +246,12 @@
   height: 8px;
   margin-bottom: 10px;
   border-radius: var(--pill);
-  background: linear-gradient(90deg, var(--sun) calc(var(--share) * 100%), var(--navy-3) 0);
+  background: linear-gradient(90deg, var(--guava) calc(var(--share) * 100%), var(--raised) 0);
 }
 
 #step-count {
   margin: 0;
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 0.9375rem;
   font-weight: 600;
 }
@@ -291,7 +283,7 @@
   padding: 0 0 0 16px;
   border: 0;
   background: none;
-  color: var(--snow);
+  color: var(--words);
   font-size: 0.9375rem;
   font-weight: 700;
   text-decoration: underline;
@@ -347,26 +339,44 @@
 /* A small screen shows as much of the world as it can. */
 @media (max-width: 760px), (max-height: 480px) {
   #goal {
-    gap: 2px;
-    padding: 0;
-    border-radius: 0;
-    background: none;
+    grid-template-columns: auto 1fr;
+    gap: 3px 10px;
+    padding: 8px 14px 14px;
   }
 
-  #goal .row {
-    margin: 2px 0;
-    padding: 4px 12px 4px 4px;
-    border-radius: var(--pill);
-    background: var(--glass);
+  #goal > :is(.title, .row, #goal-next) {
+    grid-column: 1 / -1;
+  }
+
+  #chestnuts {
+    align-self: center;
+    gap: 1px;
+    margin: 0;
+  }
+
+  #chestnuts span {
+    width: 14px;
+    height: 14px;
+  }
+
+  #hope span {
+    width: 16px;
+    height: 16px;
+  }
+
+  #coins {
+    --coin: 16px;
+
+    gap: 3px;
+    font-size: 0.875rem;
+  }
+
+  #purse {
+    font-size: inherit;
   }
 
   #goal .gains {
     justify-content: inherit;
-  }
-
-  #goal .coins {
-    padding: 3px 12px 3px 5px;
-    background: var(--glass);
   }
 }
 
@@ -397,7 +407,6 @@
 
   #goal .row {
     gap: 6px;
-    padding-right: 9px;
   }
 
   #hud:has(#target:not([hidden])) #goal {
@@ -460,46 +469,6 @@
   #news span {
     padding: 12px 22px 10px;
     font-size: 1.75rem;
-  }
-}
-
-/* Share one line with the suns and the purse to leave room for the party below. */
-@media (max-height: 480px) {
-  #hud:has(#party li) #goal {
-    grid-template-columns: auto 1fr;
-    column-gap: 6px;
-  }
-
-  #hud:has(#party li) #goal > :is(.title, .row, #goal-next) {
-    grid-column: 1 / -1;
-  }
-
-  #hud:has(#party li) #chestnuts {
-    align-self: center;
-    gap: 1px;
-    margin: 0;
-  }
-
-  #hud:has(#party li) #chestnuts span {
-    width: 14px;
-    height: 14px;
-  }
-
-  #hud:has(#party li) #hope span {
-    width: 16px;
-    height: 16px;
-  }
-
-  #hud:has(#party li) #coins {
-    --coin: 16px;
-
-    gap: 3px;
-    padding: 1px 4px;
-    font-size: 0.875rem;
-  }
-
-  #hud:has(#party li) #purse {
-    font-size: inherit;
   }
 }
 

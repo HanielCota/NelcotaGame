@@ -8,7 +8,7 @@
       name="description"
       content="Um RPG de ação que abre no navegador, sem instalar nada. Jogue só ou com até três amigos e derrote os quatro chefes."
     />
-    <meta name="theme-color" content="#0d1650" />
+    <meta name="theme-color" content="#2a120c" />
     <meta name="apple-mobile-web-app-title" content="Caju Bravo" />
     <link rel="manifest" href="./install/game.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="../../assets/preview/icon-192.png" />
@@ -97,13 +97,23 @@
           <span id="lobby-coins-count"></span>
         </p>
         <button id="room-chat-button" class="in-bar" type="button" title="Conversar" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chat" /></svg>
+          <img
+            class="painted"
+            src="../../assets/icons/page/talk.webp"
+            width="128"
+            height="128"
+            alt=""
+          />
           <span class="for-readers">Conversar</span>
         </button>
         <button id="contacts-button" class="in-bar" type="button" title="Amigos" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-friends" />
-          </svg>
+          <img
+            class="painted"
+            src="../../assets/icons/page/friends.webp"
+            width="128"
+            height="128"
+            alt=""
+          />
           <span class="for-readers">Amigos</span>
           <span id="contacts-count" aria-hidden="true"></span>
           <span id="contacts-count-text" class="for-readers"></span>
@@ -188,109 +198,63 @@
       </div>
       <div id="ways" hidden>
         <button id="play-alone" class="way" type="button">
-          <img
-            class="place"
-            src="../../assets/places/ranch.webp"
-            width="1920"
-            height="1080"
-            alt=""
-            loading="lazy"
-          />
-          <img
-            class="mine"
-            data-hero-art
-            src="../../assets/heroes/swordswoman.webp"
-            width="1000"
-            height="1506"
-            alt=""
-            loading="lazy"
-          />
+          <span class="view"
+            ><img
+              class="place"
+              src="../../assets/places/ranch.webp"
+              width="1920"
+              height="1080"
+              alt=""
+              loading="lazy" />
+            <img
+              class="mine"
+              data-hero-art
+              src="../../assets/heroes/swordswoman.webp"
+              width="1000"
+              height="1506"
+              alt=""
+              loading="lazy"
+          /></span>
           <span class="words"
             ><span class="big name-of-page">Sozinho</span
             ><span>No seu ritmo, sem esperar ninguém</span></span
           >
         </button>
         <button id="play-together" class="way" type="button">
-          <img
-            class="place"
-            src="../../assets/places/lagoon.webp"
-            width="1920"
-            height="1080"
-            alt=""
-            loading="lazy"
-          />
-          <img
-            class="behind"
-            src="../../assets/heroes/ice-archer.webp"
-            width="1000"
-            height="1506"
-            alt=""
-            loading="lazy"
-          />
-          <img
-            class="front"
-            src="../../assets/heroes/swordswoman.webp"
-            width="1000"
-            height="1506"
-            alt=""
-            loading="lazy"
-          />
+          <span class="view"
+            ><img
+              class="place"
+              src="../../assets/places/lagoon.webp"
+              width="1920"
+              height="1080"
+              alt=""
+              loading="lazy" />
+            <img
+              class="behind"
+              src="../../assets/heroes/ice-archer.webp"
+              width="1000"
+              height="1506"
+              alt=""
+              loading="lazy" />
+            <img
+              class="front"
+              src="../../assets/heroes/swordswoman.webp"
+              width="1000"
+              height="1506"
+              alt=""
+              loading="lazy"
+          /></span>
           <span class="words"
             ><span class="big name-of-page">Em grupo</span
             ><span>De 2 a 4 pessoas, na mesma sala</span></span
           >
         </button>
         <ol id="phases" aria-label="As fases de uma partida, uma depois da outra">
-          <li>
-            <img
-              src="../../assets/places/dew.webp"
-              width="640"
-              height="360"
-              alt=""
-              loading="lazy"
-            />
-            <span>1. Campina do Orvalho</span>
-          </li>
-          <li>
-            <img
-              src="../../assets/places/sunset.webp"
-              width="640"
-              height="360"
-              alt=""
-              loading="lazy"
-            />
-            <span>2. Campina do Poente</span>
-          </li>
-          <li>
-            <img
-              src="../../assets/places/moon.webp"
-              width="640"
-              height="360"
-              alt=""
-              loading="lazy"
-            />
-            <span>3. Campina do Luar</span>
-          </li>
-          <li>
-            <img
-              src="../../assets/places/beach.webp"
-              width="640"
-              height="360"
-              alt=""
-              loading="lazy"
-            />
-            <span>4. Praia do Cajueiro</span>
-          </li>
-          <li>
-            <img
-              src="../../assets/places/backlands.webp"
-              width="640"
-              height="360"
-              alt=""
-              loading="lazy"
-            />
-            <span>5. Sertão em Brasa</span>
-          </li>
+          <li>1. Campina do Orvalho</li>
+          <li>2. Campina do Poente</li>
+          <li>3. Campina do Luar</li>
+          <li>4. Praia do Cajueiro</li>
+          <li>5. Sertão em Brasa</li>
         </ol>
       </div>
       <div id="room" hidden>
@@ -657,27 +621,6 @@
       <symbol id="icon-cross" viewBox="0 0 24 24">
         <path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5" fill="none" />
       </symbol>
-      <symbol id="icon-gear" viewBox="0 0 24 24">
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          stroke-width="3.6"
-          stroke-dasharray="3.6 3.469"
-          stroke-linecap="butt"
-        />
-        <circle cx="12" cy="12" r="6.6" />
-        <circle cx="12" cy="12" r="2.3" />
-      </symbol>
-      <symbol id="icon-gamepad" viewBox="0 0 24 24">
-        <path
-          d="M7.5 6.5h9a5 5 0 0 1 5 4.6l.5 5a2.4 2.4 0 0 1-4.3 1.6L16 15.5H8l-1.7 2.2A2.4 2.4 0 0 1 2 16.1l.5-5a5 5 0 0 1 5-4.6Z"
-        />
-        <path d="M8 9.3v3.4M6.3 11h3.4M15.3 11h.01M17.7 11h.01" />
-      </symbol>
-      <symbol id="icon-page" viewBox="0 0 24 24">
-        <path d="M5 3h14v18H5ZM9 8h6M9 12h6M9 16h3" />
-      </symbol>
       <symbol id="icon-back" viewBox="0 0 24 24">
         <path d="M20 12H4.5M11 5l-7 7 7 7" />
       </symbol>
@@ -686,15 +629,6 @@
       </symbol>
       <symbol id="icon-next" viewBox="0 0 24 24">
         <path d="m9 5 7 7-7 7" />
-      </symbol>
-      <symbol id="icon-friends" viewBox="0 0 24 24">
-        <circle cx="9" cy="8" r="3.8" />
-        <path
-          d="M2 20.5a7 6.5 0 0 1 14 0ZM15.5 4.5a3.8 3.8 0 0 1 0 7M18.5 14.5a7 6.5 0 0 1 3.5 6"
-        />
-      </symbol>
-      <symbol id="icon-chat" viewBox="0 0 24 24">
-        <path d="M3 4h18v12.5H11.5L6.5 21v-4.5H3Z" />
       </symbol>
       <symbol id="icon-flag" viewBox="0 0 24 24">
         <path d="M5 21V3.5" fill="none" />
@@ -1290,12 +1224,22 @@
           popovertarget="friends"
           title="Amigos"
         >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-friends" /></svg
-          ><span id="friends-count" class="for-readers">Amigos</span>
+          <img
+            class="painted"
+            src="../../assets/icons/page/friends.webp"
+            width="128"
+            height="128"
+            alt=""
+          /><span id="friends-count" class="for-readers">Amigos</span>
         </button>
         <button id="chat-button" class="button square" type="button" title="Conversar" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chat" /></svg
-          ><span class="for-readers">Conversar</span>
+          <img
+            class="painted"
+            src="../../assets/icons/page/talk.webp"
+            width="128"
+            height="128"
+            alt=""
+          /><span class="for-readers">Conversar</span>
           <kbd class="for-keys" aria-hidden="true">C</kbd>
         </button>
       </section>
@@ -1702,7 +1646,13 @@
       </div>
     </section>
     <button id="menu-button" class="button square" type="button" aria-label="Menu">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear" /></svg>
+      <img
+        class="painted"
+        src="../../assets/icons/page/wheel.webp"
+        width="128"
+        height="128"
+        alt=""
+      />
     </button>
     <dialog id="menu" class="window" closedby="any" aria-labelledby="menu-title">
       <header>
@@ -1724,36 +1674,59 @@
       <div id="menu-home">
         <button id="menu-close" class="button main" type="button" autofocus>Continuar</button>
         <button id="open-settings" class="row" type="button">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear" /></svg
-          >Configurações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+          <img
+            class="painted"
+            src="../../assets/icons/page/wheel.webp"
+            width="128"
+            height="128"
+            alt=""
+          />Configurações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-next" />
           </svg>
         </button>
         <button id="open-controls" class="row" type="button">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gamepad" /></svg
-          >Controles<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+          <img
+            class="painted"
+            src="../../assets/icons/page/key.webp"
+            width="128"
+            height="128"
+            alt=""
+          />Controles<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-next" />
           </svg>
         </button>
         <button id="open-install" class="row" type="button" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5" fill="none" /></svg
-          >Instalar jogo<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+          <img
+            class="painted"
+            src="../../assets/icons/page/crate.webp"
+            width="128"
+            height="128"
+            alt=""
+          />Instalar jogo<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-next" />
           </svg>
         </button>
         <button id="open-updates" class="row" type="button">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-page" /></svg
-          >Atualizações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+          <img
+            class="painted"
+            src="../../assets/icons/page/news.webp"
+            width="128"
+            height="128"
+            alt=""
+          />Atualizações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-next" />
           </svg>
         </button>
         <p id="menu-note" hidden>Seus amigos continuam jogando enquanto o menu está aberto.</p>
         <p id="menu-purse" hidden></p>
         <button id="menu-leave" class="row" type="button">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#icon-door-out" /></svg
-          ><span id="menu-leave-text">Sair da partida</span>
+          <img
+            class="painted"
+            src="../../assets/icons/page/door.webp"
+            width="128"
+            height="128"
+            alt=""
+          /><span id="menu-leave-text">Sair da partida</span>
         </button>
       </div>
       <div id="menu-pages" class="sheet" role="region">
@@ -2289,8 +2262,8 @@
               uma passarela. Na Praia, a maré corre por baixo da ponte do mangue.
             </li>
             <li>
-              <strong>Telas redesenhadas:</strong> o rancho, a forja e a loja aparecem inteiros, com
-              botões, painéis e golpes arredondados no lugar dos cantos retos.
+              <strong>Interface nova:</strong> as telas viraram o rótulo de uma garrafa de cajuína,
+              pintado como os heróis, com bandeirinhas no menu e letras mais fáceis de ler.
             </li>
             <li>
               <strong>Niri em traço de anime:</strong> rosto, cabelo e roupa novos, com cores limpas

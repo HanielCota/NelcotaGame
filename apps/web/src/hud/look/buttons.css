@@ -1,28 +1,22 @@
-/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. All of them are plump, as a ripe fruit: round at the ends, light on top and thick below. */
+/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. All of them are painted plates of the same label. */
 
 :is(.button, .close) {
   position: relative;
   isolation: isolate;
-  border-radius: var(--pill); /* the ring of the focus follows it */
+  border-radius: 6px; /* the ring of the focus follows it */
   background: none;
 }
 
-/* What is under the words is a piece of its own, so its thickness goes away when it is pressed. */
+/* What is under the words is a piece of its own, so only it changes when it is pressed. */
 :is(.button, .close)::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: inherit;
-  background: var(--paint);
-  box-shadow:
-    inset 0 -4px 0 rgb(10 16 64 / 38%),
-    inset 0 2px 0 rgb(255 255 255 / 24%);
+  border-image: url("../../../assets/label/plate-green.webp") 30 32 32 fill / var(--corner, 14px);
 }
 
 .button {
-  --paint: var(--navy-4);
-
   display: inline-flex;
   gap: 10px;
   align-items: center;
@@ -30,106 +24,81 @@
   min-height: 48px;
   box-sizing: border-box;
   margin: 0;
-  padding: 0 22px 4px;
+  padding: 0 20px 5px;
   border: 0;
   color: var(--snow);
-  font: 900 1.375rem/1 var(--display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font: 900 1.1875rem/1 var(--display);
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.button:active {
-  --paint: var(--navy-3);
-}
-
-:is(.button, .close):active::before {
-  box-shadow: none;
-}
-
-/* The outline of the painted heroes, so it also stands out over a place. */
 .button.main {
-  --paint: var(--sun);
-
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .button.main::before {
-  box-shadow:
-    0 0 0 3px var(--ink),
-    inset 0 -6px 0 var(--sun-dark),
-    inset 0 3px 0 var(--sun-light);
-}
-
-.button.main:active {
-  --paint: var(--sun-dark);
+  border-image-source: url("../../../assets/label/plate-yellow.webp");
 }
 
 .button.main[aria-disabled="true"] {
-  --paint: var(--navy-3);
-
-  color: var(--soft);
+  color: #70402a;
 }
 
-.button.main:is(:active, [aria-disabled="true"])::before {
-  box-shadow: 0 0 0 3px var(--ink);
+:is(.button.main[aria-disabled="true"], .close)::before {
+  border-image-source: url("../../../assets/label/plate-cream.webp");
 }
 
 .button.square {
   width: 48px;
-  padding: 0;
+  padding: 0 0 4px;
 }
 
-/* Without a case, for what is seldom needed. */
-.button.quiet {
-  --paint: none;
-
-  font: 600 1.0625rem/1.15 var(--font);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
+/* A painted thing needs no plate under it. */
+.button.square:has(.painted)::before,
 .button.quiet::before {
-  box-shadow: none;
+  content: none;
+}
+
+.painted {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* Without a plate, for what is seldom needed. */
+.button.quiet {
+  color: var(--words);
+  font: 600 1.0625rem/1.15 var(--font);
 }
 
 /* What does not come back never looks like the next step. */
-.button.delete {
-  color: var(--guava-light);
+.button.quiet.delete {
+  color: var(--bad);
 }
 
 .button.main.delete {
-  --paint: var(--guava);
-
   color: #fff;
 }
 
-.button.main.delete::before {
-  box-shadow:
-    0 0 0 3px var(--ink),
-    inset 0 -6px 0 #9c1734;
+.button.delete:not(.quiet)::before {
+  border-image-source: url("../../../assets/label/plate-red.webp");
 }
 
 @media (hover: hover) {
-  .button:not(.main, .quiet, :active):hover {
-    --paint: var(--snow);
-
-    color: var(--navy);
+  :is(.button:not(.quiet), .close):not([aria-disabled="true"], :active):hover {
+    filter: brightness(1.12);
   }
 
   .button.quiet:hover {
-    --paint: var(--navy-3);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
+}
 
-  .button.main:not([aria-disabled="true"]):hover {
-    --paint: var(--sun-light);
-  }
-
-  .button.main.delete:hover {
-    --paint: #c7213f;
-  }
+:is(.button, .close):not([aria-disabled="true"]):active {
+  filter: brightness(0.9);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -140,8 +109,6 @@
 
 /* The way out of every window: always a cross, always in the same corner. */
 .close {
-  --paint: var(--navy-3);
-
   display: grid;
   flex: none;
   place-items: center;
@@ -149,53 +116,39 @@
   height: 44px;
   box-sizing: border-box;
   margin: 0 0 0 auto;
-  padding: 0;
+  padding: 0 0 4px;
   border: 0;
-  color: var(--snow);
+  color: var(--ink);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
 .close .icon {
-  width: 20px;
-  height: 20px;
-  stroke-width: 3.6;
-}
-
-.close:active {
-  --paint: var(--snow);
-
-  color: var(--navy);
-}
-
-@media (hover: hover) {
-  .close:hover {
-    --paint: var(--snow);
-
-    color: var(--navy);
-  }
+  width: 18px;
+  height: 18px;
+  stroke-width: 4;
 }
 
 .written {
   min-width: 0;
   min-height: 48px;
   box-sizing: border-box;
-  padding: 0 18px;
+  padding: 0 14px;
   border: 2px solid var(--rim);
   border-radius: var(--round-small);
   background: var(--well);
-  color: var(--snow);
+  color: var(--words);
   font: 500 1.0625rem var(--font);
   text-overflow: ellipsis;
 }
 
 :is(.button, .close, .written):focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
-/* A yellow ring would melt into the yellow button, and its own outline comes before the ring. */
-.button.main:focus-visible {
-  outline-color: var(--snow);
-  outline-offset: 5px;
+@media (forced-colors: active) {
+  :is(.button, .close) {
+    border: 2px solid;
+  }
 }

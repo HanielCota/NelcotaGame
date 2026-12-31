@@ -10,9 +10,9 @@
   box-sizing: border-box;
   margin: 0;
   padding: 3px 12px 3px 5px;
-  border-radius: var(--pill);
-  background: var(--glass);
-  font: 900 1.375rem/1.375rem var(--display);
+  border-radius: var(--round-small);
+  background: var(--surface);
+  font: 900 1.1875rem/1.1875rem var(--display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -32,6 +32,6 @@
 
 /* Still at risk, so softer than what is already in the account. */
 #purse {
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 1.125rem;
 }

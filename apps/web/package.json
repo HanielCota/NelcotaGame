@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/sofia-sans": "6.0.0",
-    "@fontsource/londrina-solid": "6.0.0",
+    "@fontsource-variable/asap": "6.0.1",
+    "@fontsource/sansita": "6.0.1",
     "@nelcota/game": "workspace:*",
     "@nelcota/protocol": "workspace:*",
     "better-auth": "1.7.32",

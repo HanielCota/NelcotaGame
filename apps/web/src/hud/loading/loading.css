@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--light);
+  background: var(--forest);
   user-select: none;
   transition:
     opacity 400ms ease-out,
@@ -24,13 +24,13 @@
   display: none;
 }
 
-/* A band of navy over the picture, where the words are. */
+/* A dark band over the picture, where the words are. */
 #loading::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   height: calc(var(--foot) + 148px);
-  background: linear-gradient(transparent, var(--navy) 52%);
+  background: linear-gradient(transparent, var(--ink) 52%);
 }
 
 /* The whole logo, in the space that the bar and the words leave free. */

@@ -34,8 +34,7 @@
   box-sizing: border-box;
   padding: 5px 14px 0 8px;
   background: none;
-  font: 900 1.75rem/1.1 var(--display);
-  text-transform: uppercase;
+  font: 900 1.5rem/1.1 var(--display);
 }
 
 #health {
@@ -47,11 +46,11 @@
 #health .number {
   position: absolute;
   inset: 0 auto 0 24px;
-  color: var(--snow);
-  font: 900 1.375rem/26px var(--display);
+  color: var(--words);
+  font: 900 1.1875rem/26px var(--display);
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
-  -webkit-text-stroke: 4px var(--navy);
+  -webkit-text-stroke: 4px var(--outline);
 }
 
 /* What the barrier still takes, across from the health. */
@@ -59,10 +58,10 @@
   position: absolute;
   inset: 0 14px 0 auto;
   color: #ffd34d;
-  font: 900 1.375rem/26px var(--display);
+  font: 900 1.1875rem/26px var(--display);
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
-  -webkit-text-stroke: 4px var(--navy);
+  -webkit-text-stroke: 4px var(--outline);
 }
 
 #health[data-weak="true"] {

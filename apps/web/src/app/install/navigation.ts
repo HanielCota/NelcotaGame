@@ -3,15 +3,15 @@ const OFFLINE = `<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d1650">
+<meta name="theme-color" content="#2a120c">
 <title>Caju Bravo</title>
 <style>
   body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center;
-    background:#0d1650; color:white; font:1.125rem/1.5 system-ui; text-align:center }
+    background:#2a120c; color:white; font:1.125rem/1.5 system-ui; text-align:center }
   main { padding:24px; max-width:24rem }
   h1 { margin:0; font-size:2.5rem; color:#ffd454 }
   a { display:inline-block; margin-top:12px; padding:12px 24px; border-radius:12px;
-    color:#0d1650; background:#ffd454; text-decoration:none; font-weight:bold }
+    color:#2a120c; background:#ffd454; text-decoration:none; font-weight:bold }
 </style>
 <main>
   <h1>Caju Bravo</h1>

@@ -1,33 +1,41 @@
-/* The painted places give the color. Over them: navy, white and one yellow. The other colors tell how rare a thing is. */
+/* The interface is the label of a bottle of cajuína: cream, cashew red and ink, painted by the hand of the heroes. The other colors tell how rare a thing is. */
 :root {
-  --navy: #0d1650;
-  --navy-2: #17237a;
-  --navy-3: #263aa8;
-  --navy-4: #2f56ee;
-  --ink: #0a1040; /* the outline of the painted heroes */
-  --well: #080f45; /* where something is written or chosen */
-  --glass: rgb(14 22 88 / 88%); /* a panel over a place or over the match */
-  --snow: #fff;
-  --soft: #bccaff;
-  --line: rgb(255 255 255 / 18%); /* between things of the same window */
-  --rim: #8fa3f7; /* around what is written in or chosen */
-  --sun: #ffe81f;
-  --sun-light: #fff784;
-  --sun-dark: #f2b500;
-  --guava: #d42847;
-  --guava-light: #ffb8c5; /* for words over the navy */
-  --leaf: #46e03a;
-  --leaf-light: #95ff7d;
-  --sky: #35b6ff;
-  --common: #8b9ab8;
-  --uncommon: #46b52a;
-  --rare: #1f8bff;
-  --epic: #a548f5;
-  --legendary: #f28b1c;
+  --ink: #2a120c; /* the outline of the painted heroes */
+  --cream: #fbeac7;
+  --snow: #fff6df;
+  --sun: #ffc21a;
+  --sun-light: #ffdc6b;
+  --sun-dark: #dd8a0c;
+  --guava: #d3341f;
+  --leaf: #5cc83a;
+  --forest: #1f6b3a;
+  --sky: #35a6e8;
+  --common: #8d8577;
+  --uncommon: #3f9e35;
+  --rare: #1f7fd6;
+  --epic: #9146d8;
+  --legendary: #ee8313;
   --hero: #c5406b; /* each hero brings another one */
-  --light: radial-gradient(58% 72% at 50% 44%, #55cbff, #2b74ff 40%, #3b27c0 74%, #190f66);
-  --round: 28px; /* of a panel. What is inside takes the space between them from it */
-  --round-small: 16px;
+
+  /* Straight over a painted place, or over the match. A label changes them, in `label.css`. */
+  --words: var(--snow);
+  --quiet: #f3d8a8;
+  --mark: var(--sun); /* words that stand out */
+  --bad: #ffb8a3;
+  --well-done: #b9ec80;
+  --outline: var(--ink); /* around words without anything under them */
+  --surface: rgb(46 19 12 / 90%);
+  --raised: #57291a;
+  --hover: #74391f;
+  --well: #1d0b07; /* where something is written or chosen */
+  --line: rgb(255 246 223 / 22%); /* between things of the same window */
+  --rim: #dba968; /* around what is written in or chosen */
+  --focus: var(--sun);
+  /* A line of cream around a painted hero, as a figure cut out for a label. It keeps them apart from the place behind. */
+  --cut-out: drop-shadow(3px 0 0 var(--snow)) drop-shadow(-3px 0 0 var(--snow))
+    drop-shadow(0 3px 0 var(--snow)) drop-shadow(0 -3px 0 var(--snow));
+  --round: 14px;
+  --round-small: 8px;
   --pill: 999px;
   --edge: 12px; /* from the window to the HUD */
   --hud-size: 1; /* chosen in the menu, which writes another one */
@@ -41,8 +49,8 @@
   --beside-map: calc(var(--from-right) + var(--map) + 10px);
   --between-corners: calc(100% - 2 * (var(--beside-map) + 54px)); /* free, at the top */
   --over-moves: calc(var(--from-bottom) + 84px);
-  --display: "Londrina Solid", "Arial Narrow", sans-serif;
-  --font: "Sofia Sans Variable", system-ui, sans-serif;
+  --display: "Sansita", "Georgia", serif;
+  --font: "Asap Variable", system-ui, sans-serif;
 
   color-scheme: dark;
 }
@@ -84,8 +92,8 @@
 /* Who asks the system for more contrast gets no soft tones. */
 @media (prefers-contrast: more) {
   :root {
-    --soft: var(--snow);
-    --line: var(--snow);
-    --rim: var(--snow);
+    --quiet: var(--words);
+    --line: var(--words);
+    --rim: var(--words);
   }
 }

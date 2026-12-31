@@ -5,16 +5,16 @@
   display: flex;
   gap: 12px;
   padding: 3px 12px;
-  border-radius: var(--pill);
-  background: var(--glass);
-  color: var(--snow);
+  border-radius: var(--round-small);
+  background: var(--surface);
+  color: var(--words);
   font: 700 0.875rem/1.2 var(--font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 #fps {
-  color: var(--leaf-light);
+  color: var(--well-done);
 }
 
 /* Leave the top left corner free for the counter on each layout. */

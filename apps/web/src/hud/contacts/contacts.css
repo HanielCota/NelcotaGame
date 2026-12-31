@@ -38,7 +38,7 @@
 }
 
 #contacts-hint {
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 0.9375rem;
 }
 
@@ -46,19 +46,19 @@
 #contacts #contacts-news {
   min-height: 2.6em;
   padding: 6px 17px 0;
-  color: var(--leaf-light);
+  color: var(--well-done);
   font-weight: 600;
 }
 
 #contacts #contacts-news[data-is-problem="true"] {
-  color: var(--guava-light);
+  color: var(--bad);
 }
 
 #contacts .sheet {
   padding: 0 17px;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--soft) transparent;
+  scrollbar-color: var(--quiet) transparent;
   scrollbar-width: thin;
 }
 
@@ -69,8 +69,8 @@
 #contacts-list {
   margin: 0;
   padding: 0;
-  border-radius: 20px;
-  background: var(--navy-3);
+  border-radius: 10px;
+  background: var(--raised);
   list-style: none;
 }
 
@@ -108,14 +108,14 @@
 
 #contacts-list .about {
   align-self: start;
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 0.9375rem;
   overflow-wrap: anywhere; /* the end tells what the person is doing, so it is never cut */
 }
 
 /* Who can play now. The words say it too. */
 #contacts-list :is([data-state="online"], [data-state="gathering"], [data-state="playing"]) .about {
-  color: var(--leaf-light);
+  color: var(--well-done);
   font-weight: 600;
 }
 

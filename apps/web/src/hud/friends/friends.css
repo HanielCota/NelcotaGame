@@ -6,10 +6,6 @@
   right: calc(100% + 10px);
 }
 
-#hud:has(#friends:popover-open) #friends-button {
-  --paint: var(--navy-3);
-}
-
 #friends {
   position: fixed;
   inset: var(--from-top) calc(var(--beside-map) + 58px) auto auto;
@@ -117,7 +113,7 @@
 }
 
 :is(#party, #name-tags) [data-down] .title {
-  color: var(--guava-light);
+  color: var(--bad);
 }
 
 #name-tags {

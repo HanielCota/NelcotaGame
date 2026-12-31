@@ -10,7 +10,7 @@
   box-sizing: border-box;
   padding: 18px 26px 22px;
   border-radius: var(--round);
-  background: rgb(13 22 80 / 94%);
+  background: var(--surface);
   text-align: center;
 }
 
@@ -43,7 +43,7 @@
 }
 
 #watch strong {
-  color: var(--sun);
+  color: var(--mark);
 }
 
 #watch .button {
@@ -57,9 +57,8 @@
 
 #down h2 {
   margin: 0;
-  color: var(--sun);
-  font: 900 2.25rem/1 var(--display);
-  text-transform: uppercase;
+  color: var(--mark);
+  font: 900 1.9375rem/1 var(--display);
 }
 
 #down p {

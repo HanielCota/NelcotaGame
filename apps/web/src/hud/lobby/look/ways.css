@@ -1,18 +1,15 @@
-/* How to play: two big cards, each one a button, and the phases of a match as a trail under them. */
+/* How to play: two big labels, each one a button, over the road that goes through the phases of a match. */
 
 .way {
+  --band: max(22px, calc(44 * var(--u)));
+
   position: absolute;
-  top: calc(var(--bar) + 22 * var(--u));
-  bottom: calc(262 * var(--u));
-  overflow: hidden;
+  top: calc(var(--bar) + 40 * var(--u));
+  bottom: calc(400 * var(--u));
   width: calc(50% - var(--side) - 14 * var(--u));
   box-sizing: border-box;
   padding: 0;
-  border: max(5px, calc(9 * var(--u))) solid var(--snow);
-  border-radius: max(32px, calc(64 * var(--u)));
-  background: var(--navy);
-  box-shadow: 0 0 0 max(3px, calc(5 * var(--u))) var(--ink);
-  color: var(--snow);
+  border: 0;
   text-align: left;
 }
 
@@ -26,61 +23,65 @@
 
 .way .words {
   position: absolute;
-  inset: auto 0 0;
-  padding: calc(150 * var(--u)) calc(52 * var(--u)) calc(38 * var(--u));
-  background: linear-gradient(transparent, rgb(16 44 140 / 82%) 58%, #102c8c);
-  font: 600 max(1rem, calc(23 * var(--u))) / 1.35 var(--font);
-}
-
-#play-together .words {
-  background: linear-gradient(transparent, rgb(82 26 108 / 82%) 58%, #521a6c);
+  inset: auto calc(60 * var(--u)) calc(44 * var(--u));
+  font: 500 max(1rem, calc(23 * var(--u))) / 1.3 var(--font);
 }
 
 .way .big {
   display: block;
-  margin-bottom: calc(10 * var(--u));
-  font-size: calc(116 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+  font-size: calc(70 * var(--u));
 }
 
-.way > :is(.mine, .behind, .front) {
+/* The picture, inside the band of the label. The heroes are cut by its lower edge. */
+.way .view {
+  position: absolute;
+  inset: calc(34 * var(--u)) calc(34 * var(--u)) calc(178 * var(--u));
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: calc(26 * var(--u));
+}
+
+.way .view > :is(.mine, .behind, .front) {
   position: absolute;
   width: auto;
 }
 
-.way > .mine {
+.way .view > .mine {
   top: calc(16 * var(--u));
   left: calc(190 * var(--u));
   height: calc(1040 * var(--u));
 }
 
-.way > .behind {
+.way .view > .behind {
   top: calc(60 * var(--u));
   left: calc(330 * var(--u));
   height: calc(900 * var(--u));
 }
 
-.way > .front {
+.way .view > .front {
   top: calc(20 * var(--u));
   left: calc(10 * var(--u));
   height: calc(1000 * var(--u));
 }
 
 #lobby .way:focus-visible {
+  border-radius: 22px;
   outline: 5px solid var(--sun);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
 .way[aria-disabled="true"] .words {
-  color: var(--soft);
+  color: var(--quiet);
 }
 
 @media (hover: hover) {
   .way:not([aria-disabled="true"]):hover {
-    border-color: var(--sun);
+    filter: brightness(1.05);
   }
 
   .way:not([aria-disabled="true"]):hover .big {
-    color: var(--sun);
+    color: var(--mark);
   }
 }
 
@@ -91,63 +92,36 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .way > .place {
+  .way .view > .place {
     transition: scale 260ms ease-out;
   }
 
-  .way:not([aria-disabled="true"]):hover > .place {
+  .way:not([aria-disabled="true"]):hover .place {
     scale: 1.05;
   }
 }
 
+#ways {
+  background: url("../../../../assets/places/road.webp") 50% 100% / cover no-repeat;
+}
+
+/* The name of each phase, under its stretch of the road. */
 #phases {
   position: absolute;
-  bottom: 0;
+  right: 0;
+  bottom: calc(40 * var(--u));
   left: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-  width: calc(100% - 2 * var(--side) - max(280px, 400 * var(--u)) - 40 * var(--u));
-  height: calc(236 * var(--u));
+  justify-items: center;
   margin: 0;
-  padding: 0 0 0 var(--side);
+  padding: 0 calc(20 * var(--u));
   list-style: none;
 }
 
 #phases li {
-  --size: calc(132 * var(--u));
-
-  position: relative;
-  display: grid;
-  gap: calc(12 * var(--u));
-  justify-items: center;
-}
-
-/* The way from one phase to the next. */
-#phases li + li::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--size) / 2 - 3px);
-  right: calc(50% + var(--size) / 2 + 12 * var(--u));
-  left: calc(-50% + var(--size) / 2 + 12 * var(--u));
-  height: 6px;
-  background: radial-gradient(circle, var(--snow) 3px, transparent 3.5px) center / 16px 6px round;
-}
-
-#phases img {
-  display: block;
-  width: var(--size);
-  height: var(--size);
-  box-sizing: border-box;
-  border: max(4px, calc(6 * var(--u))) solid var(--snow);
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-#phases span {
+  padding: calc(14 * var(--u)) calc(28 * var(--u)) calc(20 * var(--u));
   font: 900 max(0.9375rem, calc(24 * var(--u))) / 1 var(--display);
-  text-align: center;
-  text-transform: uppercase;
 }
 
 /* Upright, one card over the other. */
@@ -175,29 +149,34 @@
   }
 
   .way .words {
-    padding: 48px 24px 16px;
+    inset: auto 32px 26px;
+  }
+
+  .way .view {
+    inset: 19px 19px 98px;
+    border-radius: 10px;
   }
 
   .way .big {
     margin-bottom: 2px;
-    font-size: 3rem;
+    font-size: 2.5rem;
   }
 
-  .way > .mine {
+  .way .view > .mine {
     top: 6px;
     left: auto;
     right: 2%;
     height: 175%;
   }
 
-  .way > .behind {
+  .way .view > .behind {
     top: 6px;
     right: -8%;
     left: auto;
     height: 150%;
   }
 
-  .way > .front {
+  .way .view > .front {
     top: 10px;
     right: 30%;
     left: auto;
@@ -218,28 +197,33 @@
   }
 
   .way .words {
-    padding: 40px 22px 10px;
+    inset: auto 32px 20px;
     line-height: 1.25;
+  }
+
+  .way .view {
+    inset: 17px 17px 84px;
+    border-radius: 10px;
   }
 
   .way .big {
     margin-bottom: 2px;
-    font-size: 2.75rem;
+    font-size: 2.25rem;
   }
 
-  .way > .mine {
+  .way .view > .mine {
     top: 4px;
     left: 34%;
     height: 170%;
   }
 
-  .way > .behind {
+  .way .view > .behind {
     top: 12px;
     left: 50%;
     height: 135%;
   }
 
-  .way > .front {
+  .way .view > .front {
     top: 4px;
     left: 16%;
     height: 150%;

@@ -1,12 +1,30 @@
-/* The heroes: the one that is chosen in front of a disc of its color, its moves, and the faces of all of them. */
+/* The heroes: the one that is chosen on their stretch of the road, its moves, and the faces of all of them. */
 
 #heroes {
   --rail: calc(176 * var(--u));
 
-  background: linear-gradient(
-    color-mix(in srgb, var(--hero), #fff 6%),
-    color-mix(in srgb, var(--hero), var(--ink) 62%)
-  );
+  background: url("../../../../assets/places/road.webp") var(--stretch, 0%) 100% / auto 165%
+    no-repeat;
+}
+
+#heroes:has(#hero-vampireMaid:checked) {
+  --stretch: 24%;
+}
+
+#heroes:has(#hero-eclipseMage:checked) {
+  --stretch: 48%;
+}
+
+#heroes:has(#hero-iceArcher:checked) {
+  --stretch: 82%;
+}
+
+#heroes:has(#hero-gravityMage:checked) {
+  --stretch: 56%;
+}
+
+#heroes:has(#hero-bonfireMage:checked) {
+  --stretch: 100%;
 }
 
 #heroes .sheet {
@@ -15,25 +33,13 @@
   overflow: hidden;
 }
 
-#heroes .sheet::before {
-  content: "";
-  position: absolute;
-  top: calc(150 * var(--u));
-  left: 52%;
-  width: calc(860 * var(--u));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--hero), #fff 34%);
-  box-shadow: 0 0 0 calc(70 * var(--u)) color-mix(in srgb, var(--hero), #fff 14%);
-  translate: -50%;
-}
-
 #heroes .mine {
   position: absolute;
   top: calc(104 * var(--u));
   left: 50%;
   width: auto;
   height: calc(1080 * var(--u));
+  filter: var(--cut-out);
   translate: -45%;
 }
 
@@ -47,13 +53,15 @@
 }
 
 #hero-words h2 {
-  margin: 0 0 calc(28 * var(--u));
-  font-size: calc(136 * var(--u));
+  margin: 0 0 calc(20 * var(--u));
+  font-size: calc(92 * var(--u));
   line-height: 0.9;
 }
 
 #hero-words p {
-  max-width: calc(440 * var(--u));
+  box-sizing: border-box;
+  max-width: max(300px, calc(520 * var(--u)));
+  padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u));
 }
 
 #hero-moves {
@@ -64,7 +72,7 @@
   box-sizing: border-box;
   padding: calc(26 * var(--u)) calc(32 * var(--u)) calc(18 * var(--u));
   border-radius: max(var(--round), calc(44 * var(--u)));
-  background: var(--glass);
+  background: var(--surface);
 }
 
 #hero-moves > h2 {
@@ -124,7 +132,7 @@
   border: 0;
   border-radius: max(var(--round), calc(52 * var(--u)));
   min-width: 0; /* a fieldset does not get narrower than its content by itself */
-  background: var(--glass);
+  background: var(--surface);
 }
 
 #hero-choice legend,
@@ -148,31 +156,30 @@
 #hero-choice img {
   display: block;
   box-sizing: border-box;
-  border: 4px solid var(--rim);
+  border: 3px solid var(--ink);
   border-radius: 50%;
   width: max(62px, calc(104 * var(--u)));
   height: auto;
 }
 
 #hero-choice span {
-  color: var(--soft);
-  font: 900 max(1rem, calc(25 * var(--u))) / 1 var(--display);
+  color: var(--quiet);
+  font: 900 max(0.9375rem, calc(22 * var(--u))) / 1 var(--display);
   text-align: center;
-  text-transform: uppercase;
 }
 
 /* The ring is inside the picture, so the faces stay in place. */
 #hero-choice :checked ~ img {
-  border-color: var(--sun);
-  box-shadow: 0 0 0 3px var(--sun);
+  border-color: var(--snow);
+  box-shadow: 0 0 0 4px var(--guava);
 }
 
 #hero-choice :checked ~ span {
-  color: var(--sun);
+  color: var(--mark);
 }
 
 #hero-choice label:has(:focus-visible) {
-  outline: 4px solid var(--snow);
+  outline: 4px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -182,11 +189,11 @@
 
 @media (hover: hover) {
   #hero-choice label:not(:has(:checked)):hover span {
-    color: var(--snow);
+    color: var(--words);
   }
 
   #hero-choice label:not(:has(:checked)):hover img {
-    border-color: var(--snow);
+    box-shadow: 0 0 0 3px var(--rim);
   }
 }
 
@@ -202,13 +209,6 @@
     overscroll-behavior: contain;
     scrollbar-color: var(--rim) transparent;
     scrollbar-width: thin;
-  }
-
-  #heroes .sheet::before {
-    top: 84px;
-    left: 50%;
-    width: min(78vw, 340px);
-    box-shadow: none;
   }
 
   #heroes .mine {
@@ -234,13 +234,11 @@
 
   #hero-words p {
     position: absolute;
-    right: 0;
+    right: var(--side);
     bottom: 0;
-    left: 0;
+    left: var(--side);
     max-width: none;
-    padding: 18px 20px 0;
-    border-radius: 28px 28px 0 0;
-    background: var(--navy);
+    padding: 14px 22px 20px;
   }
 
   #hero-moves {
@@ -248,9 +246,8 @@
     top: 0;
     right: 0;
     width: auto;
-    padding: 16px 20px 8px;
-    border-radius: 0;
-    background: var(--navy);
+    margin: 8px var(--side) 14px;
+    padding: 24px 26px 18px;
   }
 
   #hero-moves li {
@@ -265,8 +262,8 @@
     justify-content: center;
     height: var(--rail);
     padding: 14px var(--side) 0;
+    border-top: 3px solid var(--ink);
     border-radius: 0;
-    background: var(--navy);
   }
 
   /* All of them fit on the narrowest phone. */
@@ -306,13 +303,6 @@
     inset: var(--bar) 0 var(--rail);
   }
 
-  #heroes .sheet::before {
-    top: 22px;
-    left: 40%;
-    width: 250px;
-    box-shadow: none;
-  }
-
   #heroes .mine {
     top: 6px;
     left: 40%;
@@ -340,7 +330,9 @@
     bottom: 0;
     width: 330px;
     padding: 12px 20px;
-    border-radius: 24px 0 0 24px;
+    border: 3px solid var(--ink);
+    border-right: 0;
+    border-radius: 12px 0 0;
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-color: var(--rim) transparent;
@@ -357,8 +349,8 @@
     left: 0;
     height: var(--rail);
     padding: 0 max(var(--side), env(safe-area-inset-left));
+    border-top: 3px solid var(--ink);
     border-radius: 0;
-    background: var(--navy);
   }
 
   #hero-choice label {

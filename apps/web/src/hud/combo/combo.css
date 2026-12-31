@@ -36,11 +36,10 @@
   gap: 8px;
   align-items: baseline;
   margin: 0;
-  color: var(--snow);
-  font: 900 1.5rem/1 var(--display);
-  text-transform: uppercase;
+  color: var(--words);
+  font: 900 1.3125rem/1 var(--display);
   paint-order: stroke;
-  -webkit-text-stroke: 5px var(--navy);
+  -webkit-text-stroke: 5px var(--outline);
 }
 
 /* The color of the bar, lighter, so it reads over any ground. */

@@ -1,0 +1,113 @@
+/* The label: cream, with a red band and an ink line, painted in Higgsfield. The corners stay as they are, and only the straight edges stretch. */
+
+:is(.window, #mission, #nearby, #hero-moves, #upgrades .bench, #offer, .way) {
+  border-image: url("../../../assets/label/panel.webp") 80 fill / var(--band, 36px);
+}
+
+/* The small one has no band, and shows how thick it is. */
+:is(
+  #goal,
+  #first-steps,
+  #down,
+  #lobby-news,
+  #lobby-coins,
+  #account-button,
+  #hero-choice,
+  #upgrade-hero > div,
+  #spots .plate,
+  #victory .plate,
+  #victory-text,
+  #chat[data-open],
+  #phases li,
+  #hero-words p,
+  .blessing
+) {
+  border-image: url("../../../assets/label/plate-cream.webp") 30 32 32 fill / var(--band, 15px);
+}
+
+:is(
+  .window,
+  #mission,
+  #nearby,
+  #hero-moves,
+  #upgrades .bench,
+  #offer,
+  .way,
+  #goal,
+  #first-steps,
+  #down,
+  #lobby-news,
+  #lobby-coins,
+  #account-button,
+  #hero-choice,
+  #upgrade-hero > div,
+  #spots .plate,
+  #victory .plate,
+  #victory-text,
+  #chat[data-open],
+  #phases li,
+  #hero-words p,
+  #goods label,
+  .blessing
+) {
+  --words: var(--ink);
+  --quiet: #70402a;
+  --mark: #b0210f;
+  --bad: #b0210f;
+  --well-done: var(--forest);
+  --outline: transparent;
+  --surface: var(--cream);
+  --raised: #f3d9a6;
+  --hover: #eccb8a;
+  --well: #fffaf0;
+  --line: rgb(42 18 12 / 22%);
+  --rim: #8a4a22;
+  --focus: var(--ink);
+
+  background: var(--ground, none);
+  color: var(--words);
+}
+
+/* A thinner band leaves the room of a phone to the words. */
+@media (max-width: 900px), (max-height: 480px) {
+  :is(.window, #mission, #nearby, #hero-moves, #upgrades .bench, #offer) {
+    --band: 28px;
+  }
+}
+
+/* What fills a side of a small screen has no frame, and what scrolls in it would pass over one. */
+@media (max-width: 900px) and (min-height: 481px) {
+  #lobby #hero-choice {
+    --ground: var(--cream);
+
+    border-image: none;
+  }
+}
+
+@media (max-height: 480px) {
+  :is(#hero-choice, #hero-moves, #upgrades .bench) {
+    --ground: var(--cream);
+
+    border-image: none;
+  }
+
+  #upgrades .bench {
+    --ground: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :is(.window, #mission, #nearby, #hero-moves, #upgrades .bench, #offer, #goal, #goods label) {
+    --quiet: var(--ink);
+    --line: var(--ink);
+    --rim: var(--ink);
+  }
+}
+
+/* With the colors of the system the picture does not show, so a line takes its place. */
+@media (forced-colors: active) {
+  :is(.window, #mission, #nearby, #hero-moves, #offer, .way, #goal, #first-steps) {
+    border: 2px solid;
+    border-image: none;
+  }
+}
