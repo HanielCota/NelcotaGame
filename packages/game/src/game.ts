@@ -36,19 +36,24 @@ export { UMBRAL_RIFT, type UmbralRift } from "./combat/eclipse/umbral-rift";
 export {
   ARCANE_MIRROR,
   ARCANE_SHOT,
+  BUMP,
   COLLAPSE,
   CRUSH,
   GRAVITY,
   HURL,
   LEVITATION,
-  MIRROR_RETURN,
   REPULSION,
-  SLAM,
 } from "./combat/gravity/gravity-skills";
 export type { Mirror } from "./combat/gravity/arcane-mirror";
-export { isHeldMove } from "./combat/gravity/domain";
-export { slamSecondsOf } from "./combat/gravity/gravity-action";
-export { landingOf } from "./combat/gravity/hold/landing";
+export { startsAtOnce } from "./combat/gravity/domain";
+export type { Carried } from "./combat/gravity/hold/carried";
+export {
+  type Flight,
+  flightOf,
+  landingOfThrow,
+  placeInFlight,
+  throwTarget,
+} from "./combat/gravity/hold/flight";
 export type { Grasp } from "./combat/gravity/hold/levitation-grasp";
 export { type Throwable, THROWABLES } from "./combat/gravity/hold/throwables";
 export { ABYSS_FIRE, isBurning } from "./combat/eclipse/crystals";

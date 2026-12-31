@@ -1,4 +1,5 @@
-import type { GroundPoint } from "../../geometry/shapes";
+import { type GroundPoint, headingTo } from "../../geometry/shapes";
+import type { MatchEvent } from "../../match-event";
 import type { Player } from "../../players/player";
 import { isNow } from "../action";
 import { type BatFlock, isCallingBats, landBatBite, stepBatFlock } from "../axe/bat-flock";
@@ -45,9 +46,11 @@ import {
   type UmbralRift,
 } from "../eclipse/umbral-rift";
 import type { Foe } from "../foe";
-import { returnedShots } from "../gravity/arcane-mirror";
+import { mirrorBlow } from "../gravity/arcane-mirror";
+import { ARCANE_MIRROR } from "../gravity/gravity-skills";
 import { GravityForces } from "../gravity/hold/gravity-forces";
 import type { Grasp } from "../gravity/hold/levitation-grasp";
+import type { LandedBlow } from "../received/late-blows";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
 import { type FallingSword, landFallingSword, stepFallingSword } from "./falling-sword";
@@ -186,13 +189,28 @@ export class CalledSkills implements Called {
 
       this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
     }
+  }
 
-    const returned = returnedShots(player).map(({ damage, ...back }) => ({
-      ...shootArrow(this.createId(), owner, back, player),
-      damage,
-    }));
+  /** If a barrier takes the blow. What its owner catches flies back to who gave it. */
+  mirror(
+    players: Map<string, Player>,
+    who: string,
+    blow: LandedBlow,
+    events: MatchEvent[],
+  ): boolean {
+    const answer = mirrorBlow(players, who, blow, events);
+    const player = players.get(who);
 
-    this.arrows = [...this.arrows, ...returned];
+    if (answer === "returned" && player !== undefined) {
+      const { foe, damage } = blow;
+      const heading = headingTo(player, foe);
+      const back = { kind: "mirrorBolt", heading, prey: foe.id } as const;
+      const arrow = shootArrow(this.createId(), who, back, player);
+
+      this.arrows = [...this.arrows, { ...arrow, damage: damage * ARCANE_MIRROR.returnedShare }];
+    }
+
+    return answer !== "none";
   }
 
   private callEclipse(owner: string, player: Player): void {

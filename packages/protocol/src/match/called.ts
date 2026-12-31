@@ -102,6 +102,7 @@ const grasp: v.GenericSchema<unknown, Grasp> = v.strictObject({
   ...place,
   height: amount,
   steps,
+  foe: v.nullable(id),
   thing: v.nullable(v.picklist(THROWABLES)),
 });
 

@@ -1,4 +1,4 @@
-import { type Action, ATTACK_KINDS, type AttackKind, type EnemyAction, SLAM } from "@nelcota/game";
+import { type Action, ATTACK_KINDS, type AttackKind, type EnemyAction } from "@nelcota/game";
 import * as v from "valibot";
 
 import { amount, exactly, id, point, steps } from "../values";
@@ -22,7 +22,7 @@ export const action = exactly<Action>()(
         "emberCloak",
         "repulsion",
         "arcaneMirror",
-        "mirrorReturn",
+        "levitation",
         "fallen",
       ]),
       steps,
@@ -49,14 +49,6 @@ export const action = exactly<Action>()(
       ]),
       steps,
       target: point,
-    }),
-    v.strictObject({
-      kind: v.literal("levitation"),
-      steps,
-      foe: v.nullable(id),
-      target: point,
-      slams: v.pipe(steps, v.maxValue(SLAM.most)),
-      slamAt: steps,
     }),
     v.strictObject({ kind: v.literal("umbralStep"), steps, isBack: v.boolean(), from: point }),
     v.strictObject({

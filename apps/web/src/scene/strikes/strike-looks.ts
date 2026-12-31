@@ -297,7 +297,13 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     impact: { shake: SHAKE, biteSeconds: 0 },
     landingStar: 1.3,
   },
-  slam: { ...PLAIN, landing: BROKEN_GROUND, landingShake: 0.3 },
+  bump: {
+    ...PLAIN,
+    landing: STAR_CHIPS,
+    landingShake: 0.15,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+    landingStar: 1.4,
+  },
   hurl: { ...PLAIN, landing: BIG_BROKEN_GROUND, landingShake: 0.55 },
   barrel: {
     ...PLAIN,

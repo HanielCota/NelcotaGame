@@ -148,10 +148,10 @@ export class Gait {
   }
 
   /** The feet of who shoots take shorter steps, and may go backwards. */
-  private pace(shooting: number, { action, speed }: Pose): void {
+  private pace(shooting: number, { speed }: Pose): void {
     const stride = this.shares.sprint / Math.max(this.shares.run + this.shares.sprint, 0.001);
     const steps = speed / MathUtils.lerp(RUN_ANIMATION_SPEED, SPRINT_ANIMATION_SPEED, stride);
-    const pace = action.kind === "shot" ? steps * shooting : steps;
+    const pace = steps * shooting;
 
     this.actionOf("run").timeScale = pace;
     this.actionOf("sprint").timeScale = pace; // the same feet on the ground, or mixing them would limp

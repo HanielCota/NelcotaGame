@@ -151,8 +151,8 @@ function eyesOf(match: Match, player: Player, watching: string | null): Player {
   return match.findPlayer(watching) ?? player;
 }
 
-function describeGrasp({ id, owner, x, z, height, steps, thing }: Grasp): Grasp {
-  return { id, owner, x: round(x), z: round(z), height: round(height), steps, thing };
+function describeGrasp({ id, owner, x, z, height, steps, foe, thing }: Grasp): Grasp {
+  return { id, owner, x: round(x), z: round(z), height: round(height), steps, foe, thing };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */

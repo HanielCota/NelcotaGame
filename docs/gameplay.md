@@ -386,21 +386,27 @@ On the ground, what is hers has a border of gold: a wreath of leaves and green c
 
 Niri takes the weight of the enemies away and uses them as weapons. He is the hero with the most control over them, and he has 100 of health. He walks and runs as everybody else, and leaves the ground only in the Colapso Gravitacional. Small stones and lines of light go up around him all the time, faster while he uses his strong moves. They are only a drawing. These are his numbers without upgrades:
 
-| Move                  | Damage                                        | Wait                                       | More                                                                                                                                    |
-| --------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Disparo Arcano        | 10, 10 and 18                                 | None                                       | One each 0.35 seconds. The third one pushes for 2 meters                                                                                |
-| Levitação Arcana      | 45 for who is thrown, and 35 for who is there | 7 s                                        | Up to 4 seconds in the air and up to 12 meters away. Each attack in that time slams them for 20, up to three times                      |
-| Repulsão              | 35                                            | 8 s                                        | 6 meters around him. Who hits a wall takes 25 more and stays stunned for 2 seconds                                                      |
-| Espelho Arcano        | Twice what was caught                         | 12 s                                       | Lasts for 3 seconds and also keeps the friends inside it safe. A second press gives everything back, and what is not given back is lost |
-| Colapso Gravitacional | 150                                           | Fills with 160 of damage, and with control | Everybody inside 10 meters. Who stays alive is stunned for 3 seconds                                                                    |
+| Move                  | Damage                                                       | Wait                                       | More                                                                                                                            |
+| --------------------- | ------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Disparo Arcano        | 9, 9 and 18                                                  | None                                       | One each 0.3 seconds. The third one pushes for 2 meters                                                                         |
+| Levitação Arcana      | 80 for who is thrown and 50 for who is there, 160 for a boss | 3 s, or 6 s after a boss                   | Up to 8 seconds in the air, or 4 for a boss, and up to 13 meters away. Who is thrown at a wall takes 50 more                    |
+| Repulsão              | 50                                                           | 6 s                                        | 7 meters around him. Who hits a wall takes 40 more and stays stunned for 2 seconds                                              |
+| Espelho Arcano        | Twice the blow                                               | 9 s                                        | For 3 seconds nothing hurts him, and each blow goes back to who gave it. It also stops what is thrown at the friends beside him |
+| Colapso Gravitacional | 180                                                          | Fills with 400 of damage, and with control | Everybody inside 11 meters. Who stays alive is stunned for 3 seconds                                                            |
 
-The right button lifts while it is held, and lets go when it is released. A violet circle shows where they fall. With nobody under the pointer he rips a stone from the ground, or takes a crate or a barrel close to a building. A barrel blows up: it reaches 4 meters, and everybody there takes 45.
+One press of the right button lifts who is pointed at, and nobody has to hold it. From there on who floats goes after the mouse, and the thread of light from the wand shows who holds them. The attack throws them 14 meters away, through where they float, and everybody on the way takes 45. A second press lets them down without a blow. He runs, rolls, opens the Espelho and uses the Repulsão without letting go. Who floats and passes fast by the others also hurts them, for 20. A violet circle shows where a throw would end, and without a mouse they float ahead of him.
 
-Who floats takes 40% more from the whole group. When one of them dies in a collision, the Levitação is ready again at once.
+With nobody under the pointer he rips a stone from the ground, or takes a crate or a barrel close to a building. A barrel blows up: it reaches 4.6 meters, and everybody there takes 80.
 
-A boss is too heavy to float. It gets weak in the same way while he holds the button, and a stone rises beside it, to be thrown at it.
+A boss and a mini boss float too, a little lower and slower, and never farther than the place that they guard. The throw takes them out of what they were doing and leaves them dizzy for a second. For 3 seconds after that nobody lifts them again. Caju Bravo, who grows out of the wall, is the only one who never leaves the ground: a stone rises beside him instead.
 
-The Colapso Gravitacional lifts everybody, and he has up to 2.4 seconds to choose the place. An attack closes his hand sooner. What falls leaves a crater, which is only a drawing.
+Who floats takes 30% more from the whole group. When one of them dies in a collision, the Levitação is ready again at once.
+
+The Colapso Gravitacional lifts everybody around, bosses too, and the whole group goes after the mouse for up to 4 seconds, while he walks. An attack closes his hand sooner. What falls leaves a crater, which is only a drawing.
+
+He is the strongest hero on purpose. In `packages/game/src/balance` he stays between 1.3 and 2 times the strongest of the others.
+
+The page draws who its own person holds and throws ahead of the server, from the same rules, so they move together with the mouse. The server still decides who was hit.
 
 ## Playing with friends
 

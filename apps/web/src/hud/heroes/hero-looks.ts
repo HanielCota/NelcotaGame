@@ -301,7 +301,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       whirlwind: {
         name: "Levitação Arcana",
         about:
-          "Segure para erguer um inimigo ou uma pedra, mire e solte para arremessar. Atacar bate o inimigo no chão.",
+          "Um toque ergue um inimigo, até um chefe, e o mouse o leva pelo ar. O ataque arremessa, e outro toque solta.",
         icon: levitation,
         blow: "Dano do impacto",
       },
@@ -313,14 +313,14 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
       parry: {
         name: "Espelho Arcano",
-        about:
-          "Uma barreira guarda o que atiram em você. Use de novo para devolver com o dobro do dano.",
+        about: "Por 3 segundos nada machuca você: cada golpe volta sozinho, com o dobro do dano.",
         icon: arcaneMirror,
         blow: "Dano devolvido",
       },
       skySword: {
         name: "Colapso Gravitacional",
-        about: "Ergue todos em volta e esmaga o grupo no lugar que você escolher.",
+        about:
+          "Ergue todos em volta, até os chefes, e o mouse leva o grupo. O ataque esmaga todos no chão.",
         icon: collapse,
         blow: "Dano da queda",
       },

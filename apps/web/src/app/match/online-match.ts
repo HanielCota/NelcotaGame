@@ -10,6 +10,7 @@ import { type MatchState, MAX_COMMANDS, type PageMessage } from "@nelcota/protoc
 
 import { Guess } from "../../network/guess";
 import { MOST_STATES, Playback } from "../../network/playback";
+import { HeldAhead } from "./held-ahead";
 import { foesOf, type OnlineMoment, openState } from "./online-moment";
 import { type PlayedMatch, playerBetween, type ShownMatch, worldBetween } from "./shown-match";
 
@@ -21,6 +22,7 @@ export class OnlineMatch implements PlayedMatch {
   private readonly send: Send;
   private readonly playback: Playback<OnlineMoment>;
   private readonly guess: Guess;
+  private readonly held = new HeldAhead();
   /** What the server calls the person of this page. */
   private you: string;
   /** From the newest state, which is what the server uses too. The drawn ones are in the past. */
@@ -97,11 +99,14 @@ export class OnlineMatch implements PlayedMatch {
 
     this.ownEvents = [];
 
-    return {
-      ...worldBetween(played),
-      player: { ...player, x: player.x + slip.x, z: player.z + slip.z },
-      events: [...ownEvents.flat(), ...played.events],
-    };
+    return this.held.follow(
+      {
+        ...worldBetween(played),
+        player: { ...player, x: player.x + slip.x, z: player.z + slip.z },
+        events: [...ownEvents.flat(), ...played.events],
+      },
+      seconds,
+    );
   }
 
   /** Runs the steps that fit in the time, and tells the server what was asked in each one. */

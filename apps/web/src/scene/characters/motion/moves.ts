@@ -1,4 +1,4 @@
-import { type Action, FINISH, type HeroKind, SLAM, slamSecondsOf } from "@nelcota/game";
+import { type Action, FINISH, type HeroKind } from "@nelcota/game";
 
 import type { Pose } from "../pose";
 
@@ -78,11 +78,9 @@ const GRAVITY_MOVES = [
   "arcaneShot",
   "strongArcaneShot",
   "levitation",
-  "slam",
   "hurl",
   "repulsion",
   "arcaneMirror",
-  "mirrorReturn",
   "collapse",
   "crush",
   "rise",
@@ -134,16 +132,13 @@ function answerOf(
     : { move: "counter", seconds };
 }
 
-/** While somebody floats, the wand comes down for each slam and goes up again. */
-function levitationOf(
-  action: Extract<Action, { kind: "levitation" }>,
-  seconds: number,
-): PlayedMove {
-  const slammed = slamSecondsOf(action);
+/** The wand goes up once, and then only follows who floats, in a movement that ends where it starts. */
+const LEVITATION_LOOP = { startsAt: 0.5, seconds: 2.4 } as const;
 
-  return slammed !== null && slammed < SLAM.seconds
-    ? { move: "slam", seconds: slammed }
-    : { move: "levitation", seconds };
+function levitationAt(seconds: number): number {
+  const { startsAt, seconds: whole } = LEVITATION_LOOP;
+
+  return seconds < startsAt ? seconds : startsAt + ((seconds - startsAt) % whole);
 }
 
 /** Which animation shows the action of a body. Null while it only stands or runs. */
@@ -160,7 +155,7 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
     case "umbralStep":
       return { move: action.isBack ? "umbralBack" : "umbralStep", seconds };
     case "levitation":
-      return levitationOf(action, seconds);
+      return { move: "levitation", seconds: levitationAt(seconds) };
     case "fallen":
       return { move: "fall", seconds };
     case "counter":
