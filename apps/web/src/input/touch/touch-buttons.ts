@@ -1,6 +1,6 @@
 import type { Want } from "@nelcota/game";
 
-import type { Presses } from "./presses";
+import type { Presses } from "../presses";
 
 /** The browser keeps sending a finger to the button where it started, wherever it goes. */
 function hasSlidOut(button: HTMLElement, { pointerType, clientX, clientY }: PointerEvent): boolean {

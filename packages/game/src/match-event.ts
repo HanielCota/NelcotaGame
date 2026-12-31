@@ -1,8 +1,10 @@
+import type { Blessing } from "./blessings/blessings";
 import type { MoveKind } from "./combat/action";
 import type { StrikeKind } from "./combat/strikes";
 import type { EnemyKind } from "./enemies/enemy";
 import type { EnemyDeed } from "./enemies/horde";
 import type { GroundPoint } from "./geometry/shapes";
+import type { AilmentKind, Drain } from "./players/vitals/ailments";
 
 /** What happened in one step, for who draws it or plays its sound. */
 export type MatchEvent =
@@ -48,6 +50,14 @@ export type MatchEvent =
       readonly isPerfect: boolean;
     })
   | (GroundPoint & { readonly kind: "hurt"; readonly who: string; readonly damage: number })
+  /** A blow of a boss left something on somebody. It comes right after that blow. */
+  | (GroundPoint & {
+      readonly kind: "afflicted";
+      readonly who: string;
+      readonly ailment: AilmentKind;
+    })
+  /** The poison or a cut took this much health. */
+  | (GroundPoint & Drain & { readonly kind: "drained"; readonly who: string })
   /** Somebody took a heart from the ground, and has this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
   /** Somebody drank one of theirs, and has this much more health. */
@@ -56,5 +66,7 @@ export type MatchEvent =
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
   /** Who fell stands again, at the ranch. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
+  /** Somebody chose what a defeated boss gives. */
+  | (GroundPoint & { readonly kind: "blessed"; readonly who: string; readonly blessing: Blessing })
   /** The strongest skill is ready. */
   | { readonly kind: "powerFull"; readonly who: string };

@@ -2,6 +2,7 @@ import { clamp } from "../geometry/blend";
 import type { Command } from "../players/command";
 import type { HeroKind } from "../players/hero";
 import { hasFullPower, type Player } from "../players/player";
+import { isAbleTo } from "../players/vitals/ailments";
 import { hasStaminaFor, spendStamina } from "../players/vitals/stamina";
 import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
@@ -52,7 +53,7 @@ function startWhirlwind(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimSkill(player, command, foes),
     action: { kind: "whirlwind", steps: 0 },
-    waits: { ...player.waits, whirlwind: waitSteps(player.levels, "whirlwind", WHIRLWIND.wait) },
+    waits: { ...player.waits, whirlwind: waitSteps(player, "whirlwind", WHIRLWIND.wait) },
   };
 }
 
@@ -61,7 +62,7 @@ function startDash(player: Player, command: Command, foes: readonly Foe[]): Play
     ...player,
     heading: aimDash(player, command, foes),
     action: { kind: "dash", steps: 0, from: { x: player.x, z: player.z } },
-    waits: { ...player.waits, dash: waitSteps(player.levels, "dash", DASH.wait) },
+    waits: { ...player.waits, dash: waitSteps(player, "dash", DASH.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(DASH.landsAt)),
     // The swing that comes right after a dash is already the strongest one.
     combo: { next: LAST_SWING, steps: stepsIn(DASH.seconds + COMBO_SECONDS) },
@@ -85,7 +86,7 @@ function startParry(player: Player, command: Command, foes: readonly Foe[]): Pla
     ...player,
     heading: aimGuard(player, command, foes),
     action: { kind: "parry", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player.levels, "parry", PARRY.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, "parry", PARRY.wait) },
   };
 }
 
@@ -124,7 +125,10 @@ const MOVES: Record<HeroKind, readonly Move[]> = {
 export function startMove(player: Player, command: Command, foes: readonly Foe[]): Player {
   const move = MOVES[player.hero].find(
     ({ want, isReady }) =>
-      command.wants.includes(want) && isReady(player) && hasStaminaFor(player, want),
+      command.wants.includes(want) &&
+      isReady(player) &&
+      isAbleTo(player, want) &&
+      hasStaminaFor(player, want),
   );
 
   return move === undefined ? player : move.start(spendStamina(player, move.want), command, foes);

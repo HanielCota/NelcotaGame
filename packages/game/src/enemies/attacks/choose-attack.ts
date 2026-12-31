@@ -2,6 +2,7 @@ import { clamp } from "../../geometry/blend";
 import { createChance } from "../../geometry/chance";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
 import { fitsBody, moveBody } from "../../movement/body";
+import { STEPS_PER_SECOND } from "../../time";
 import { type AttackKind, ATTACKS, isWithin } from "./attacks";
 import { isInShape } from "./shape";
 
@@ -9,6 +10,15 @@ import { isInShape } from "./shape";
 export interface Prey extends GroundPoint {
   /** Meters per second that they walk now, to each side. Without it, they stand still. */
   readonly pace?: GroundPoint;
+}
+
+/** Somebody as the enemies see them, with where they go since the step before. */
+export function readPrey({ x, z }: GroundPoint, before: GroundPoint): Prey {
+  return {
+    x,
+    z,
+    pace: { x: (x - before.x) * STEPS_PER_SECOND, z: (z - before.z) * STEPS_PER_SECOND },
+  };
 }
 
 /** How an enemy aims. */

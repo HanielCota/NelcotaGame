@@ -377,10 +377,14 @@ function floatInWind(enemy: Enemy, action: ActionOf<"lifted">): Enemy {
   };
 }
 
-/** Falls like a stone when the ice caught it in the air, and leaves the ice only on the ground. */
-function thaw(enemy: Enemy, { steps, seconds }: ActionOf<"frozen">): Enemy {
-  const fallen = AIR_GRAVITY * steps * STEP_SECONDS ** 2;
-  const height = Math.max(enemy.height - fallen, 0);
+/** How high somebody is who has been falling like a stone since its action started. */
+function heightAfterFall({ height, action }: Enemy): number {
+  return Math.max(height - AIR_GRAVITY * action.steps * STEP_SECONDS ** 2, 0);
+}
+
+/** Falls when the ice caught it in the air, and leaves the ice only on the ground. */
+function thaw(enemy: Enemy, { seconds }: ActionOf<"frozen">): Enemy {
+  const height = heightAfterFall(enemy);
 
   return height === 0 ? pause({ ...enemy, height }, seconds) : { ...enemy, height };
 }
@@ -390,10 +394,11 @@ function pause(enemy: Enemy, seconds: number): Enemy {
   return enemy.action.steps >= stepsIn(seconds) ? start(enemy, { kind: "chase", steps: 0 }) : enemy;
 }
 
+/** The last blow may find it in the middle of a leap. */
 function die(enemy: Enemy): Enemy {
   return enemy.action.steps >= stepsIn(dyingSecondsOf(enemy.kind))
     ? start(enemy, { kind: "gone", steps: 0 })
-    : enemy;
+    : { ...enemy, height: heightAfterFall(enemy) };
 }
 
 function regrow(enemy: Enemy, preys: readonly Prey[]): Enemy {

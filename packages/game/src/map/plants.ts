@@ -54,16 +54,16 @@ export interface Sunflower extends Required<Pick<Placement, "x" | "z" | "turn" |
   kind: SunflowerKind;
 }
 
-const FIRST_SUNFLOWER: GroundPoint = { x: 10.2, z: 24.7 };
-const METERS_BETWEEN_SUNFLOWERS = 1.05;
-const METERS_BETWEEN_ROWS = 1.1;
+const FIRST_SUNFLOWER: GroundPoint = { x: 9.9, z: 24.9 };
+const METERS_BETWEEN_SUNFLOWERS = 1.7;
+/** The camera looks from above, and a tall flower covers this much of the ground behind it. */
+const METERS_BETWEEN_ROWS = 1.7;
 
 /** From the north to the south. The camera looks from the south, so the tall ones stay behind. */
 const CROP: SunflowerKind[][] = [
-  ["proud", "twins", "proud", "proud", "twins", "proud", "proud"],
-  ["twins", "proud", "old", "proud", "proud", "twins"],
-  ["proud", "young", "proud", "twins", "old", "proud", "twins"],
-  ["young", "twins", "young", "young", "twins", "young"],
+  ["proud", "twins", "proud", "old", "proud"],
+  ["twins", "proud", "young", "twins"],
+  ["young", "old", "proud", "young", "proud"],
 ];
 
 /** Seeds that the birds carried: a few sunflowers alone in the meadow, away from the crop. */
@@ -74,9 +74,9 @@ const WILD_SPOTS: GroundPoint[] = [
   { x: -19.2, z: 37.6 },
 ];
 const WILD_GROUP = [
-  { kind: "proud", x: 0, z: -0.45 },
-  { kind: "twins", x: 0.85, z: 0.05 },
-  { kind: "young", x: -0.6, z: 0.4 },
+  { kind: "proud", x: 0, z: -0.7 },
+  { kind: "twins", x: 1.2, z: 0.2 },
+  { kind: "young", x: -0.9, z: 0.6 },
 ] as const satisfies (GroundPoint & { kind: SunflowerKind })[];
 
 const TURN_RADIANS = 0.35; // they all follow the same sun

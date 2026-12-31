@@ -24,7 +24,20 @@ import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
-import { amount, coins, drinks, id, levels, listOf, outfit, place, steps, total } from "./values";
+import {
+  ailment,
+  amount,
+  coins,
+  drinks,
+  gifts,
+  id,
+  levels,
+  listOf,
+  outfit,
+  place,
+  steps,
+  total,
+} from "./values";
 
 /** Small groups play together. */
 export const MAX_PLAYERS = 4;
@@ -60,7 +73,7 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<
   Player,
-  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health"
+  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health" | "ailment"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -111,6 +124,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   levels,
   outfit,
   drinks,
+  gifts,
   ...place,
   heading: amount,
   speed: amount,
@@ -129,6 +143,8 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   breathlessSteps: steps,
   stamina: amount,
   windedSteps: steps,
+  ailment,
+  resistSteps: steps,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -141,6 +157,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   speed: amount,
   action,
   health: amount,
+  ailment,
   isAway: v.boolean(),
 });
 

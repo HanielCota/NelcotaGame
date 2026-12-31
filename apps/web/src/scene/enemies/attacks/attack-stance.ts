@@ -23,6 +23,10 @@ const RUN_BEAT = 26; // in radians per second
 const ROLL_TURNS = 2;
 const ON_ITS_BELLY = 1.25;
 
+/** The slide turns around on its belly before it comes back, and stands up at its end. */
+const BELLY_TURN = { startsAt: 0.55, endsAt: 1.05 } as const;
+const STANDS_UP_SECONDS = 0.25;
+
 /** The attacks in which the whole body goes around, and how many times. */
 const SPINS: Partial<Record<AttackKind, number>> = {
   mudSpin: 3,
@@ -142,22 +146,51 @@ function jump(seconds: number, landings: readonly number[]): Stance {
   };
 }
 
+/** Goes away head first, comes back head first, and gets up while it turns to the front again. */
+function slideOnBelly(seconds: number): Stance {
+  const { startsAt, endsAt } = BELLY_TURN;
+  const { seconds: all } = ATTACKS.mudSlide;
+  const isUp = smoothstep(seconds, all - STANDS_UP_SECONDS, all);
+
+  return {
+    ...STANDING,
+    flip: smoothstep(seconds, 0, 0.15) * ON_ITS_BELLY * (1 - isUp),
+    turn: (smoothstep(seconds, startsAt, endsAt) + isUp) * Math.PI,
+    fists: 1 - isUp,
+    fling: 0.6 * (1 - isUp),
+  };
+}
+
+/** Leans back over its heels, with the feet still, until the body stops. */
+function brake(): Stance {
+  return { ...STANDING, stretch: 0.92, tilt: -0.25, steps: 0.7, fists: 0.5 };
+}
+
 function charge(attack: AttackKind, seconds: number, motion: Motion): Stance {
   const all = motion.kind === "charge" ? motion.seconds : 1;
   const share = MathUtils.clamp(seconds / all, 0, 1);
 
   if (attack === "boulder") {
-    return { ...STANDING, flip: smoothstep(share, 0, 1) * ROLL_TURNS * Math.PI * 2, limbs: 0.6 };
+    return {
+      ...STANDING,
+      flip: smoothstep(share, 0, 1) * ROLL_TURNS * Math.PI * 2,
+      // The arms and the legs go in for the roll, and out again at its end.
+      limbs: 1 - 0.4 * smoothstep(share, 0, 0.15) * (1 - smoothstep(share, 0.85, 1)),
+    };
   }
 
   if (attack === "mudSlide") {
-    return { ...STANDING, flip: smoothstep(share, 0, 0.25) * ON_ITS_BELLY, fists: 1, fling: 0.6 };
+    return slideOnBelly(seconds);
+  }
+
+  if (share === 1) {
+    return brake();
   }
 
   return {
     ...STANDING,
     stretch: 1.06,
-    tilt: 0.55,
+    tilt: 0.4, // more than this, and the camera sees only a cape
     steps: Math.sin(seconds * RUN_BEAT),
     fists: 0.5,
     fling: 0.7,

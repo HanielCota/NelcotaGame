@@ -7,7 +7,17 @@ import type { Pose } from "../pose";
 import { Gaze, gazeTo } from "./gaze";
 
 function looking(heading: number, action: Action = { kind: "free" }): Pose {
-  return { hero: "swordswoman", x: 0, z: 0, heading, speed: 0, action, actionSeconds: 0 };
+  return {
+    hero: "swordswoman",
+    x: 0,
+    z: 0,
+    heading,
+    speed: 0,
+    action,
+    actionSeconds: 0,
+    ailment: null,
+    ailmentSeconds: 0,
+  };
 }
 
 const EAST = { x: 5, z: 0 };

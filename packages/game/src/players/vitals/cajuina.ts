@@ -1,5 +1,6 @@
 import { stepsIn } from "../../time";
 import { FULL_HEALTH, type Player } from "../player";
+import { isStatue } from "./ailments";
 import { isFallen } from "./health";
 
 /** A drink that somebody buys before the match, and that heals in the middle of the fight. */
@@ -15,8 +16,9 @@ export const CAJUINA = {
 /** The player after a drink, or the same one when they have none, do not need it or have to wait. */
 export function drinkCajuina(player: Player): Player {
   const { drinks, waits, health } = player;
+  const isUnable = isFallen(player) || isStatue(player);
 
-  if (drinks < 1 || waits.drink > 0 || health >= FULL_HEALTH || isFallen(player)) {
+  if (drinks < 1 || waits.drink > 0 || health >= FULL_HEALTH || isUnable) {
     return player;
   }
 

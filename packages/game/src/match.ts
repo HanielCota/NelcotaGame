@@ -1,3 +1,4 @@
+import type { Blessing } from "./blessings/blessings";
 import { Fight, type Surroundings } from "./fight";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
@@ -21,6 +22,8 @@ export interface Match {
   travel: (id: string, place: PlaceName) => void;
   /** How many drinks somebody still has, when they also spend them somewhere else. */
   restock: (id: string, drinks: number) => void;
+  /** Somebody chooses one of the blessings that they are offered. Any other one is ignored. */
+  bless: (id: string, blessing: Blessing) => void;
   /**
    * What somebody wants from now on. The walk holds until the next command. Who sees the match some
    * steps in the past says how many, so a blow lands on them when they see it.
@@ -66,7 +69,7 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
     },
     travel(id, place) {
       const player = requirePlayer(id);
-      const { health, breathlessSteps, stamina, windedSteps } = player;
+      const { health, breathlessSteps, stamina, windedSteps, ailment, resistSteps } = player;
 
       if (isFallen(player)) {
         return;
@@ -78,10 +81,16 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
         breathlessSteps,
         stamina,
         windedSteps,
+        ailment,
+        resistSteps,
       });
     },
     restock(id, drinks) {
       fight.restock(id, drinks);
+    },
+    bless(id, blessing) {
+      requirePlayer(id);
+      fight.bless(id, blessing);
     },
     command(id, command, delay) {
       requirePlayer(id);

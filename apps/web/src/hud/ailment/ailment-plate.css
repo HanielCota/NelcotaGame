@@ -1,0 +1,85 @@
+/* What a boss left on who plays. It takes the place of the name, so nothing moves in the corner. */
+
+#hero :is(.title, #ailment) {
+  grid-area: 1 / 2;
+}
+
+#ailment {
+  --share: 1;
+  --fill: var(--common);
+
+  position: relative;
+  align-self: end;
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: -20px 0 3px 10px; /* it may go over its line, which stays as tall as the name */
+  padding: 4px 12px 9px;
+  overflow: hidden;
+  background: var(--navy);
+  color: var(--snow);
+  font: italic 900 1.5rem/1.1 var(--display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: var(--lean);
+}
+
+#ailment[data-ailment="none"] {
+  visibility: hidden;
+}
+
+#hero:has(#ailment:not([data-ailment="none"])) .title {
+  visibility: hidden;
+}
+
+/* What is left of its time. */
+#ailment .left {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: var(--fill);
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+#ailment[data-ailment="rooted"] {
+  --fill: var(--uncommon);
+}
+
+#ailment[data-ailment="frozen"] {
+  --fill: var(--sky);
+}
+
+#ailment[data-ailment="gilded"] {
+  --fill: var(--sun);
+}
+
+#ailment[data-ailment="dazed"] {
+  --fill: var(--legendary);
+}
+
+#ailment[data-ailment="poisoned"] {
+  --fill: var(--leaf);
+}
+
+#ailment[data-ailment="bleeding"] {
+  --fill: var(--guava);
+}
+
+@media (pointer: coarse), (max-height: 480px), (max-width: 760px) {
+  #ailment {
+    padding: 1px 10px 6px;
+    font-size: 1rem;
+  }
+
+  #ailment .left {
+    height: 5px;
+  }
+}
+
+/* With the colors of the system, the bar would be empty. */
+@media (forced-colors: active) {
+  #ailment {
+    forced-color-adjust: none;
+  }
+}

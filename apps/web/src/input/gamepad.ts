@@ -1,5 +1,6 @@
 import type { Want } from "@nelcota/game";
 
+import type { Picks } from "./picks";
 import type { Presses } from "./presses";
 import { ignoreTremble, limitWalk, STOPPED, type Walk } from "./walk";
 
@@ -17,6 +18,8 @@ const ACTION_BUTTONS = [
 /** The left trigger, held. */
 const SPRINT_BUTTON = 6;
 const CROSS = { up: 12, down: 13, left: 14, right: 15 };
+/** While there is something to pick, the cross picks it instead of walking. */
+const PICKS = [CROSS.left, CROSS.up, CROSS.right];
 const TREMBLE = 0.18;
 
 /** Some browsers hide the gamepads from a page without https, and a page around this may forbid them. */
@@ -40,7 +43,7 @@ export interface Gamepad {
 }
 
 /** Reads the first gamepad that is on, by its left stick or by its cross. */
-export function listenToGamepad(presses: Presses, onPress: () => void): Gamepad {
+export function listenToGamepad(presses: Presses, picks: Picks, onPress: () => void): Gamepad {
   const held = new Set<Want>();
   let isSprinting = false;
 
@@ -90,6 +93,12 @@ export function listenToGamepad(presses: Presses, onPress: () => void): Gamepad 
       Number(buttons[CROSS[name]]?.pressed ?? false); // not every gamepad has a cross
     const [right = 0, down = 0] = gamepad.axes;
     const stick = ignoreTremble({ right, down }, TREMBLE);
+
+    if (
+      picks.readCross(PICKS.flatMap((at, card) => (buttons[at]?.pressed === true ? [card] : [])))
+    ) {
+      return stick;
+    }
 
     return limitWalk({
       right: stick.right + cross("right") - cross("left"),

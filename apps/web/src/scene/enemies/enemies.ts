@@ -88,7 +88,7 @@ export async function createEnemies(): Promise<Enemies> {
       areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
         area.show(home, watch, seconds);
       });
-      attacks.show(seen, mines);
+      attacks.show(seen, mines, seconds);
     },
     hit(id) {
       drawn.get(id)?.hit();

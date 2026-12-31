@@ -12,6 +12,9 @@ import {
   watchOf,
 } from "@nelcota/game";
 
+import { createAilmentPlate } from "../hud/ailment/ailment-plate";
+import { createComboSign } from "../hud/combo/combo-sign";
+import { createComboCounter } from "../hud/combo/count-combo";
 import { createFallenWindow } from "../hud/fallen-window";
 import type { ScreenPoint } from "../hud/floating-texts";
 import { createFoeBars } from "../hud/foes/foe-bars";
@@ -51,11 +54,11 @@ type ShowPart = (match: ShownMatch) => void;
 export interface Hud {
   /** Somebody has just entered a match. */
   start: () => void;
-  /** The aim may be locked on a foe. */
-  show: (match: ShownMatch, locked: Dummy | Enemy | null) => void;
+  /** The aim may be locked on a foe. The seconds are the ones since the last picture. */
+  show: (match: ShownMatch, locked: Dummy | Enemy | null, seconds: number) => void;
 }
 
-/** The health, the strength of the sword of the sky, the stamina, the skills and the window of who fell. */
+/** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and the window of who fell. */
 function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlayer) => void {
   const fallen = findPart("fallen");
 
@@ -66,6 +69,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
   const health = createMeter(findPart("health"));
   const power = createMeter(findPart("power"));
   const stamina = createMeter(findPart("stamina"));
+  const showAilment = createAilmentPlate(findPart("ailment"));
   const showSkills = createSkillBar(buttons);
   const showFallen = createFallenWindow(fallen, buttons.rise);
 
@@ -73,6 +77,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
     health.show(player.health, FULL_HEALTH);
     power.show(player.power, SKY_SWORD.damageToFill);
     stamina.show(player.stamina, FULL_STAMINA);
+    showAilment(player);
     showSkills(player);
     showFallen(player);
   };
@@ -101,7 +106,10 @@ function placeOverHead(camera: GameCamera, { x, z, height, kind }: Enemy): Scree
 }
 
 /** Who is being fought, and a bar over each wounded enemy. */
-function createFoeParts(me: string, camera: GameCamera): Hud {
+function createFoeParts(
+  me: string,
+  camera: GameCamera,
+): { start: () => void; show: (match: ShownMatch, locked: Dummy | Enemy | null) => void } {
   const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
   const showBars = createFoeBars(findPart("foe-bars"));
@@ -235,6 +243,8 @@ export function createHud(
 ): Hud {
   const showPlayer = createPlayerParts(buttons);
   const foes = createFoeParts(me, camera);
+  const combo = createComboCounter(me);
+  const showCombo = createComboSign();
   const showFriends = createFriendParts(camera);
   const map = createMapParts();
   const guide = createGuide(me, camera, lessons);
@@ -242,14 +252,16 @@ export function createHud(
   return {
     start() {
       foes.start();
+      combo.start();
       map.start();
       guide.start();
     },
-    show(match, locked) {
+    show(match, locked, seconds) {
       const goal = findGoal(match);
 
       showPlayer(match.player);
       foes.show(match, locked);
+      showCombo(combo.count(match.events, seconds));
       showFriends(match);
       map.show(match, goal);
       guide.show(match, goal);
