@@ -5,7 +5,7 @@ import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { ATTACKS } from "./enemies/attacks/attacks";
 import { hideKing, MINI_BOSSES } from "./enemies/bosses";
-import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
+import { damageOf, ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { Fight } from "./fight";
 import { turnBetween } from "./geometry/blend";
@@ -305,7 +305,7 @@ test.each([
   ["cashew", "pounce"],
   ["greenNut", "toss"],
 ] as const)("a %s hurts who stands where its %s lands", (kind, attack) => {
-  const { damage } = ENEMIES[kind];
+  const damage = damageOf({ kind, phase: 1, party: 2 });
   const { farthest: range, windupSeconds, seconds: flightSeconds } = ATTACKS[attack];
   const fight = meet(kind, range - 0.2);
 
