@@ -1,4 +1,4 @@
-import { disc, type GroundPoint, MAP_RADIUS, scatter, type Spot } from "@nelcota/game";
+import { disc, type GroundPoint, MAP_RADIUS, scatterByRow, type Spot } from "@nelcota/game";
 import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
 import { attribute, mix, positionLocal, vec3 } from "three/tsl";
 import type { MeshLambertNodeMaterial, Node } from "three/webgpu";
@@ -6,6 +6,7 @@ import type { MeshLambertNodeMaterial, Node } from "three/webgpu";
 import { createSpread, placeMatrix } from "../drawing/instances";
 import { windPush } from "../drawing/motion/wind";
 import { createFlatPaint } from "../drawing/paint/toon";
+import { doInPieces } from "../drawing/pause";
 
 const SQUARE_METERS = 0.4;
 const BLADES = 6;
@@ -94,16 +95,23 @@ function createBladeMaterial(meadow: Node<"vec3">): MeshLambertNodeMaterial {
   });
 }
 
-/** The tufts take the color of the ground where they grow. */
-export function createGrass(meadow: Node<"vec3">, { middle, grows }: GrassPlan): Group {
-  return createSpread(
-    { geometry: createTuft(), material: createBladeMaterial(meadow), castShadow: false },
-    scatter({
+/** The tufts take the color of the ground where they grow. Somebody may be playing meanwhile. */
+export async function createGrass(
+  meadow: Node<"vec3">,
+  { middle, grows }: GrassPlan,
+): Promise<Group> {
+  const rows = await doInPieces(
+    scatterByRow({
       squareMeters: SQUARE_METERS,
       key: 1,
       within: disc(middle.x, middle.z, MAP_RADIUS + GRASS_BEHIND_THE_TREES_METERS),
       accept: grows,
     }),
+  );
+
+  return createSpread(
+    { geometry: createTuft(), material: createBladeMaterial(meadow), castShadow: false },
+    rows.flat(),
     ({ x, z, turn, size }) => placeMatrix({ x, z, turn, scale: 0.7 + size * 0.75 }),
   );
 }

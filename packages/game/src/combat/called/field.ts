@@ -1,5 +1,6 @@
 import type { Perch } from "../../enemies/enemy";
 import type { Player } from "../../players/player";
+import type { Gain } from "../../players/power";
 import type { UmbralRift } from "../eclipse/umbral-rift";
 import type { Foe } from "../foe";
 import type { Strike } from "../strikes";
@@ -34,7 +35,7 @@ export interface Field {
   readonly readCrowd: () => Crowd;
   readonly land: (owner: string, strike: Strike) => void;
   /** Gives power to somebody who controls the enemies without hurting them. */
-  readonly gather: (owner: string, power: number) => void;
+  readonly gather: (owner: string, gain: Gain) => void;
   /** Null when they left the match or fell. */
   readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action"> | null;
 }

@@ -17,6 +17,7 @@ const WELCOME: ServerMessage = {
   room: "ABCDEFGH",
   ticket: TICKET,
   you: "player-1",
+  match: 0,
 };
 
 let server: Bun.Server<undefined> | undefined;
@@ -212,7 +213,11 @@ test("a page that stopped for a while does not blame the connection", async () =
       setSystemTime(new Date(Date.now() + 60_000)); // only after the page heard the welcome
     }, 300);
     setTimeout(() => {
-      say(socket, { kind: "waiting", room: { seats: [null, null, null, null], canStart: false } });
+      say(socket, {
+        kind: "waiting",
+        match: 0,
+        room: { seats: [null, null, null, null], canStart: false },
+      });
     }, 1500);
   });
 
@@ -223,7 +228,11 @@ test("a message that the page does not understand is skipped, and nobody leaves"
   const address = answerWith((socket) => {
     say(socket, WELCOME);
     socket.send(`{"kind":"state","state":{"step":-1}}`);
-    say(socket, { kind: "waiting", room: { seats: [null, null, null, null], canStart: false } });
+    say(socket, {
+      kind: "waiting",
+      match: 0,
+      room: { seats: [null, null, null, null], canStart: false },
+    });
   });
 
   expect(await listenUntil(address, "waiting")).toEqual(["welcome player-1", "waiting"]);

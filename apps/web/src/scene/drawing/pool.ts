@@ -1,5 +1,7 @@
 import type { Group, Object3D } from "three";
 
+import { restWhileHidden } from "./rest-while-hidden";
+
 /** Something drawn only from the state of the match. */
 interface Drawing {
   object: Object3D;
@@ -41,7 +43,7 @@ export class Pool<Kind extends Drawing> {
     const drawing = this.create();
 
     this.drawings.push(drawing);
-    this.parent.add(drawing.object);
+    this.parent.add(restWhileHidden(drawing.object));
   }
 }
 
@@ -89,7 +91,7 @@ export class NamedPool<Kind extends Drawing> {
   private add(): Kind {
     const drawing = this.create();
 
-    this.parent.add(drawing.object);
+    this.parent.add(restWhileHidden(drawing.object));
 
     return drawing;
   }

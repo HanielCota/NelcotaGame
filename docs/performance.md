@@ -19,6 +19,26 @@ For the matches, start phase 3 with seed 1. Place the swordswoman, archer, maid 
 
 In the in-app browser, 1,000 world matrix updates of the 1,369 scenery objects took 37.5 ms before and 10.1 ms after, using the median of seven runs. This measures transform updates alone. The meadow stays at the world origin and animates through shaders. Keep objects that move on the CPU outside that static group.
 
+## Six heroes and four lands
+
+The same machine and rules for the measurements, with the baseline at `70c9f39`. The scene ran on a stand-in for the graphics card that counts what it is asked to do, so these are times of JavaScript on a computer. Nobody measured the graphics card itself or a phone.
+
+| Workload                                                        |    Before |                          After |
+| --------------------------------------------------------------- | --------: | -----------------------------: |
+| One step of twelve fights, all the phases and heroes, summed    |   1.04 ms |                        0.87 ms |
+| JSON characters of one state                                    |     7,259 |                          4,571 |
+| `render` of a picture in the third phase, two people            |   1.64 ms |                        0.80 ms |
+| Hidden objects placed again in each picture                     |     4,985 |                          1,144 |
+| Longest pause while the beach is made, during the rest          |    134 ms |                          29 ms |
+| Longest pause while the backlands are made, during the rest     |    137 ms |                          18 ms |
+| Paints made in the first picture of the beach and the backlands |   5 and 6 |                        0 and 0 |
+| Map of a new land, painted when its phase starts                | 55-123 ms | 3 of 432 lines in each picture |
+
+- **What is at rest does not travel.** `AT_REST` in the protocol has the usual value of each thing about an enemy, and the page fills in what did not arrive. A new field of an enemy that is almost always the same goes there too.
+- **What is hidden is not placed.** Three.js places every part of the scene in each picture, also the hidden ones. `restWhileHidden` skips them, and both pools and the bodies of the people already use it. Use it on anything else with many parts that is hidden most of the time, but not on what somebody else reads the `matrixWorld` of while it is hidden.
+- **A land is prepared whole.** `compileAsync` ignores what is hidden or out of the view, and a land that is being prepared is always out of the view. `whileShownToAnyLens` shows all of it only for that moment.
+- **Long work is split.** Somebody is playing while the next land is made. `doInPieces` lets the page draw after every 8 ms of work, and the picture of the map paints a few lines at a time.
+
 ## Checks when changing the map or protocol
 
 - Preserve obstacle order when a push crosses into another cell. Compare collision, push and arrow results on a quarter-meter grid from -50 to 50 on both axes, with radii 0, 0.35, 1.05 and 2.5.

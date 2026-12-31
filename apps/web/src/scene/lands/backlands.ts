@@ -32,7 +32,7 @@ export async function createBacklands(): Promise<Group> {
   await pause();
   group.add(createPebbles(middle, DRY_PEBBLES));
   await pause();
-  group.add(createGrass(paint.meadow, { middle, grows: growsInTheDry }));
+  group.add(await createGrass(paint.meadow, { middle, grows: growsInTheDry }));
   group.add(
     createEmbers({ area: arena, count: 70, share: float(1) }),
     createEmbers({ area: disc(middle.x, middle.z, MAP_RADIUS), count: 260, share: float(1) }),

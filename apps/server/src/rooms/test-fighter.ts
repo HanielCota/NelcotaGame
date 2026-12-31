@@ -1,5 +1,5 @@
 import { type Command, headingTo, isInReach, metersBetween, STANDING } from "@nelcota/game";
-import type { MatchState } from "@nelcota/protocol";
+import type { SentState } from "@nelcota/protocol";
 
 import type { TestPage } from "../test-page";
 
@@ -7,7 +7,7 @@ import type { TestPage } from "../test-page";
 export const NOW = Number.MAX_SAFE_INTEGER;
 
 /** For the tests: walks to the closest enemy and strikes it, as somebody without any plan. */
-export function fight({ player, enemies }: MatchState): Command {
+export function fight({ player, enemies }: SentState): Command {
   const [foe] = enemies
     .filter(isInReach)
     .toSorted((one, other) => metersBetween(player, one) - metersBetween(player, other));

@@ -22,8 +22,8 @@ function hit(strike: StrikeKind, foe: string): MatchEvent {
   return { kind: "hit", who: ME, strike, foe, damage: 10, from: HERE, ...HERE };
 }
 
-function defeat(enemy: EnemyKind): MatchEvent {
-  return { kind: "defeated", who: ME, foe: "foe", enemy, height: 0, coins: 2, ...HERE };
+function defeat(enemy: EnemyKind, coins = 2): MatchEvent {
+  return { kind: "defeated", who: ME, foe: "foe", enemy, height: 0, coins, ...HERE };
 }
 
 describe("a blow that takes somebody", () => {
@@ -72,6 +72,7 @@ describe("the bound trees and the ritual", () => {
 describe("a defeat", () => {
   test("gives a coin, and good news when it is a boss", () => {
     expect(namesOf(defeat("cashew"))).toEqual(["cashewDefeated", "coin"]);
+    expect(namesOf(defeat("cashew", 0))).toEqual(["cashewDefeated"]);
     expect(namesOf(defeat("queenNut"))).toEqual(["bossDefeated", "questDone", "coin"]);
   });
 

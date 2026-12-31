@@ -4,6 +4,7 @@ import type { Enemy } from "../../enemies/enemy";
 import type { Fight } from "../../fight";
 import type { MatchEvent } from "../../match-event";
 import { FULL_HEALTH, placePlayer } from "../../players/player";
+import { hurtPlayer } from "../../players/vitals/health";
 import { enemyOf, HERE, hitsOf, playerOf, press, run } from "../eclipse/test-mage";
 import { ARCANE_MIRROR } from "./gravity-skills";
 import { cashewAt, meetNiri } from "./test-niri";
@@ -58,6 +59,16 @@ describe("the arcane mirror", () => {
     fight.place("bia", placePlayer(friend));
     expect(caughtIn(guard(fight))).toHaveLength(1);
     expect(fight.players.get("bia")?.health).toBe(FULL_HEALTH);
+  });
+
+  test("breaks when he falls, and no longer keeps anybody safe", () => {
+    const fight = meetNiri([]);
+
+    guard(fight);
+    fight.place("ana", hurtPlayer({ ...playerOf(fight), safeSteps: 0 }, FULL_HEALTH));
+
+    expect(playerOf(fight).action.kind).toBe("fallen");
+    expect(playerOf(fight).mirror).toBeNull();
   });
 
   test("lasts 3 seconds, and the second press waits for something to give back", () => {

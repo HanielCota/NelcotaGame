@@ -14,15 +14,48 @@ export interface Progress {
 
 type MoveKind = Extract<MatchEvent, { kind: "started" }>["move"];
 
-/** Each hero has a move of their own behind the same button. */
-const STEP_OF_MOVE: Partial<Record<MoveKind, StepName>> = {
+/** Each hero has moves of their own behind the same buttons. The attack is learned when it hits. */
+const STEP_OF_MOVE: Readonly<Record<MoveKind, StepName | null>> = {
   dodge: "dodge",
+
   parry: "parry",
   frostLeap: "parry",
+  batCall: "parry",
+  umbralStep: "parry",
+  emberCloak: "parry",
+  arcaneMirror: "parry",
+
   whirlwind: "special",
-  arrowRain: "special",
   dash: "special",
+  arrowRain: "special",
   iceVolley: "special",
+  axeThrow: "special",
+  batPounce: "special",
+  lunarSeal: "special",
+  constellation: "special",
+  hearthCall: "special",
+  flameLane: "special",
+  levitation: "special",
+  repulsion: "special",
+
+  swing: null,
+  shot: null,
+  cleave: null,
+  astralDart: null,
+  spark: null,
+  arcaneShot: null,
+
+  // What only follows another move, and the strongest ones, which need more than a button.
+  counter: null,
+  hurl: null,
+  mirrorReturn: null,
+  crush: null,
+  skySword: null,
+  sunShot: null,
+  nightfall: null,
+  totalEclipse: null,
+  meteorCall: null,
+  collapse: null,
 };
 
 function stepOfEvent(event: MatchEvent, me: string): StepName | null {
@@ -38,7 +71,7 @@ function stepOfEvent(event: MatchEvent, me: string): StepName | null {
     return null;
   }
 
-  return STEP_OF_MOVE[event.move] ?? null;
+  return STEP_OF_MOVE[event.move];
 }
 
 /** What somebody has just shown that they know, in any order. */
