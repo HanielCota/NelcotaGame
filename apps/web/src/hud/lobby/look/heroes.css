@@ -232,6 +232,7 @@
 
   #hero-choice {
     align-items: start;
+    min-width: 0; /* a fieldset is never narrower than what it holds, unless it is told so */
     padding-top: 14px;
   }
 
@@ -242,7 +243,7 @@
   }
 }
 
-/* Five names do not fit side by side, and the title already says the chosen one. */
+/* The names do not fit side by side, and the title already says the chosen one. */
 @media (max-width: 480px) {
   #hero-choice span {
     width: 1px;

@@ -136,7 +136,13 @@ function readCommand(
   // The camera never turns, so the right of the screen is always the east.
   const { right, down } = controls.readWalk();
 
-  return { walk: { x: right, z: down }, isSprinting: controls.isSprinting(), ...aim, wants };
+  return {
+    walk: { x: right, z: down },
+    isSprinting: controls.isSprinting(),
+    isHolding: controls.isHolding(),
+    ...aim,
+    wants,
+  };
 }
 
 interface PlayParts {
@@ -191,6 +197,7 @@ function createPlay(
     const watched = spectator.follow(shown, command.walk.x);
     const eyes = watched ?? player;
 
+    controls.playWith(player.hero);
     match.watch(watched?.id ?? null);
     drawMatch(shown, eyes, seconds, {
       aimed: showAim(player, foes, locked, seconds) ?? findHelped(player, command, foes),

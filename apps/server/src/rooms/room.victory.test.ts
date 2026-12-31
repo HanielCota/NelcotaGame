@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { createMatch, type Match, type Tally } from "@nelcota/game";
+import { createMatch, type Match, STANDING, type Tally } from "@nelcota/game";
 import { readServerMessage, type ServerMessage, STEPS_PER_STATE } from "@nelcota/protocol";
 
 import { Room } from "./room";
@@ -69,9 +69,7 @@ function win(isAlone = false): { room: Room; ana: FakePage; seat: Seat; match: W
   room.receive(seat, {
     kind: "play",
     seen: NOW,
-    commands: [
-      { walk: { x: 0, z: 0 }, isSprinting: false, target: null, lockedOn: null, wants: [] },
-    ],
+    commands: [STANDING],
   });
   room.advance();
 

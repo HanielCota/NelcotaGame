@@ -51,6 +51,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
       vampireMaid: NO_LEVELS,
       eclipseMage: NO_LEVELS,
       bonfireMage: NO_LEVELS,
+      gravityMage: NO_LEVELS,
     },
     goods: {
       drinks: 2,
@@ -62,6 +63,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
         vampireMaid: null,
         eclipseMage: null,
         bonfireMage: null,
+        gravityMage: null,
       },
     },
   };

@@ -37,7 +37,7 @@ export function isDart(arrow: DrawnArrow): arrow is DrawnArrow & { kind: DartKin
 }
 
 /** One thin white line inside a violet light, which comes apart in little pieces. */
-function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Mesh {
+export function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Mesh {
   const place = uv(); // y goes from 0, at the dart, to 1, far behind
   const aside = place.x.sub(0.5).abs().mul(2);
   const width = place.y.oneMinus().mul(smoothstep(0, 0.12, place.y));

@@ -36,6 +36,7 @@ const NOTHING: Goods = {
     vampireMaid: null,
     eclipseMage: null,
     bonfireMage: null,
+    gravityMage: null,
   },
 };
 
@@ -104,6 +105,7 @@ describe("the clothes", () => {
         vampireMaid: null,
         eclipseMage: null,
         bonfireMage: null,
+        gravityMage: null,
       },
     };
 

@@ -5,6 +5,7 @@ export const HEROES = [
   "vampireMaid",
   "eclipseMage",
   "bonfireMage",
+  "gravityMage",
 ] as const;
 
 export type HeroKind = (typeof HEROES)[number];

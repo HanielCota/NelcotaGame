@@ -13,6 +13,7 @@ const NEW: ShopView = {
       vampireMaid: null,
       eclipseMage: null,
       bonfireMage: null,
+      gravityMage: null,
     },
   },
   coins: 599,
@@ -30,6 +31,7 @@ const DRESSED: ShopView = {
       vampireMaid: null,
       eclipseMage: null,
       bonfireMage: null,
+      gravityMage: null,
     },
   },
 };

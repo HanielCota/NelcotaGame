@@ -86,6 +86,7 @@ export const hero = v.picklist(HEROES);
 const command: v.GenericSchema<unknown, Command> = v.strictObject({
   walk: point,
   isSprinting: v.boolean(),
+  isHolding: v.boolean(),
   target: v.nullable(point),
   lockedOn: v.nullable(id),
   wants: listOf(v.picklist(WANTS), WANTS.length),

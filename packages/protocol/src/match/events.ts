@@ -1,8 +1,8 @@
 import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } from "@nelcota/game";
 import * as v from "valibot";
 
+import { ailmentKind, amount, blessing, coins, exactly, id, listOf, place, point } from "../values";
 import { attackKind } from "./actions";
-import { ailmentKind, amount, blessing, coins, exactly, id, listOf, place, point } from "./values";
 
 const MOVES = [
   "dodge",
@@ -32,6 +32,14 @@ const MOVES = [
   "flameLane",
   "emberCloak",
   "meteorCall",
+  "arcaneShot",
+  "levitation",
+  "hurl",
+  "repulsion",
+  "arcaneMirror",
+  "mirrorReturn",
+  "collapse",
+  "crush",
 ] as const;
 
 const ARROW_KINDS = [
@@ -44,6 +52,9 @@ const ARROW_KINDS = [
   "starCrystal",
   "spark",
   "strongSpark",
+  "arcaneBolt",
+  "strongArcaneBolt",
+  "mirrorBolt",
 ] as const;
 
 export const arrowKind = exactly<ArrowKind>()(v.picklist(ARROW_KINDS));
@@ -81,6 +92,12 @@ const strike = exactly<StrikeKind>()(
     "lavaMeteor",
     "lava",
     "blaze",
+    "slam",
+    "hurl",
+    "barrel",
+    "repulsion",
+    "wallCrash",
+    "collapse",
     "ember",
     "thunder",
   ]),
@@ -153,8 +170,10 @@ export const matchEvent = exactly<MatchEvent>()(
       attack: v.nullable(attackKind),
       shape,
       damage: amount,
+      isThrown: v.boolean(),
       ...place,
     }),
+    v.strictObject({ kind: v.literal("caught"), who: id, foe: id, ...place }),
     v.strictObject({
       kind: v.literal("defeated"),
       who: id,

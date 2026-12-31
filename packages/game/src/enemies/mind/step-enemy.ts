@@ -393,10 +393,11 @@ function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly Prey[]
 
   return {
     enemy: isOver ? finishAttack({ ...moved, height: 0 }, action, preys) : moved,
-    blasts: landed.map(({ shape, share }) => ({
+    blasts: landed.map(({ shape, share, isThrown }) => ({
       attack: action.attack,
       shape,
       damage: Math.round(damage * share),
+      isThrown,
     })),
     mines: landed.filter(({ isMine }) => isMine).map(({ shape }) => middleOf(shape)),
     mend: action.steps === 1 && heals !== undefined ? heals : null,

@@ -133,6 +133,7 @@ describe("what a page sends", () => {
     const longest = {
       walk: { x: -0.123_456_789_012_345_67, z: -0.123_456_789_012_345_67 },
       isSprinting: false,
+      isHolding: false,
       target: { x: -99.123_456_789_012_34, z: -99.123_456_789_012_34 },
       lockedOn: "x".repeat(40),
       wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "drink"],

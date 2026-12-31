@@ -8,6 +8,7 @@ import { landFlameLane } from "./bonfire/flame-lane";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
+import { landRepulsion } from "./gravity/hold/repulsion";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -44,6 +45,12 @@ export type StrikeKind =
   | "lavaMeteor"
   | "lava"
   | "blaze"
+  | "slam"
+  | "hurl"
+  | "barrel"
+  | "repulsion"
+  | "wallCrash"
+  | "collapse"
   | "ember"
   | "thunder";
 
@@ -156,6 +163,16 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   lavaMeteor: { ...SPELL, move: "skySword", push: 14, blazes: true },
   lava: { ...SPELL, move: "skySword", push: 0, isLight: true, isQuiet: true, blazes: true },
   blaze: { ...SPELL, move: "swing", push: 0, isLight: true, isQuiet: true },
+  arcaneBolt: { ...STEEL, move: "swing", push: 2, isLight: true },
+  // It slides for two meters.
+  strongArcaneBolt: { ...STEEL, move: "swing", push: 18 },
+  mirrorBolt: { ...STEEL, move: "parry", push: 5 },
+  slam: { ...STEEL, move: "whirlwind", push: 0 },
+  hurl: { ...STEEL, move: "whirlwind", push: 7 },
+  barrel: { ...STEEL, move: "whirlwind", push: 12 },
+  repulsion: { ...STEEL, move: "dash", push: 46 },
+  wallCrash: { ...STEEL, move: "dash", push: 0, dizzySeconds: 2 },
+  collapse: { ...STEEL, move: "skySword", push: 0, dizzySeconds: 3, givesPower: false },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
   thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
@@ -214,6 +231,45 @@ function landCounter(
   );
 }
 
+/** Only who is in front takes a cut. */
+function landSwing(
+  player: Player,
+  action: Extract<Action, { kind: "swing" }>,
+  foes: readonly Foe[],
+): Strike | null {
+  const { landsAt, reach, halfArc, damage } = SWINGS[action.combo];
+  const here = { x: player.x, z: player.z };
+  const isInFront = (foe: Foe): boolean =>
+    Math.abs(turnBetween(player.heading, headingTo(player, foe))) <= halfArc;
+
+  return isNow(action, landsAt)
+    ? strike(
+        action.combo === 2 ? "spin" : "swing",
+        { from: here, to: here },
+        foes.filter((foe) => gapTo(player, foe) <= reach && isInFront(foe)),
+        damage,
+      )
+    : null;
+}
+
+/** It cuts the whole way that it opened. */
+function landDash(
+  { x, z }: Player,
+  action: Extract<Action, { kind: "dash" }>,
+  foes: readonly Foe[],
+): Strike | null {
+  const here = { x, z };
+
+  return isNow(action, DASH.landsAt)
+    ? strike(
+        "dash",
+        { from: action.from, to: here },
+        foes.filter((foe) => gapToWay(action.from, here, foe) <= DASH.halfWidth),
+        DASH.damage,
+      )
+    : null;
+}
+
 /** The ice that stays where a leap started. */
 function landFrost(
   { x, z }: Player,
@@ -238,33 +294,14 @@ export function landStrike(
   foes: readonly Foe[],
   blowDamage: number,
 ): Strike | null {
-  const { action, heading } = player;
-  const here = { x: player.x, z: player.z };
+  const { action } = player;
 
   if (action.kind === "swing") {
-    const { landsAt, reach, halfArc, damage } = SWINGS[action.combo];
-    const isInFront = (foe: Foe): boolean =>
-      Math.abs(turnBetween(heading, headingTo(player, foe))) <= halfArc;
-
-    return isNow(action, landsAt)
-      ? strike(
-          action.combo === 2 ? "spin" : "swing",
-          { from: here, to: here },
-          foes.filter((foe) => gapTo(player, foe) <= reach && isInFront(foe)),
-          damage,
-        )
-      : null;
+    return landSwing(player, action, foes);
   }
 
   if (action.kind === "dash") {
-    return isNow(action, DASH.landsAt)
-      ? strike(
-          "dash",
-          { from: action.from, to: here },
-          foes.filter((foe) => gapToWay(action.from, here, foe) <= DASH.halfWidth),
-          DASH.damage,
-        )
-      : null;
+    return landDash(player, action, foes);
   }
 
   if (isAxeAction(action)) {
@@ -277,6 +314,10 @@ export function landStrike(
 
   if (action.kind === "flameLane") {
     return landFlameLane(player, foes);
+  }
+
+  if (action.kind === "repulsion") {
+    return landRepulsion(player, foes);
   }
 
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;

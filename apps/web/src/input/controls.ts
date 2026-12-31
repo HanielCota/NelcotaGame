@@ -1,4 +1,4 @@
-import type { AimedSkill, Want } from "@nelcota/game";
+import type { AimedSkill, HeroKind, Want } from "@nelcota/game";
 
 import { listenToGamepad } from "./gamepad";
 import { listenToKeys } from "./keys";
@@ -31,6 +31,10 @@ export interface Controls {
   readWalk: () => Walk;
   /** If who walks asks to go faster. */
   isSprinting: () => boolean;
+  /** The buttons work as this hero needs. */
+  playWith: (hero: HeroKind) => void;
+  /** If the button of a move that lasts is still down. */
+  isHolding: () => boolean;
   /** Everything that was asked for since the last time. The attack repeats while it is held. */
   takeWants: () => Want[];
   /** The skill that is held but not used yet, or whose button is under the mouse. */
@@ -93,6 +97,10 @@ export function listenToControls(parts: ControlParts): Controls {
       return walks.reduce((best, walk) => (lengthOf(walk) > lengthOf(best) ? walk : best), STOPPED);
     },
     isSprinting: () => keys.isSprinting() || gamepad.isSprinting(),
+    playWith(hero) {
+      presses.playWith(hero);
+    },
+    isHolding: () => presses.isHolding(),
     takeWants: () => presses.take(),
     readAimedSkill: () => presses.readAimedSkill(),
     readAim: () => (isMouseAiming ? readMouse() : null),

@@ -91,6 +91,7 @@ function walkAround(player: Player, boss: Enemy): GroundPoint {
 interface Plan {
   readonly walk: GroundPoint;
   readonly wants: readonly Want[];
+  readonly isHolding?: boolean;
 }
 
 function planOfMage(player: Player, boss: Enemy): Plan {
@@ -132,6 +133,18 @@ function planOfBonfire(player: Player, boss: Enemy): Plan {
   return { walk: comeTo(player, boss, FAR), wants: [...skills, "swing"] };
 }
 
+/** He holds the stone for as long as it takes to slam it three times. */
+function planOfNiri(player: Player, boss: Enemy): Plan {
+  const { action } = player;
+  const isHolding = action.kind === "levitation" && !(action.slams === 3 && isPast(action, 2));
+
+  return {
+    walk: comeTo(player, boss, FAR),
+    isHolding,
+    wants: ["skySword", "whirlwind", "dash", "swing"],
+  };
+}
+
 function planOf(player: Player, boss: Enemy): Plan {
   switch (player.hero) {
     case "eclipseMage":
@@ -145,6 +158,8 @@ function planOf(player: Player, boss: Enemy): Plan {
         walk: comeTo(player, boss, CLOSE),
         wants: ["skySword", "parry", "whirlwind", "dash", "swing"],
       };
+    case "gravityMage":
+      return planOfNiri(player, boss);
     default:
       // Her guard needs a blow to answer, and this boss gives none.
       return {
@@ -162,7 +177,7 @@ function isReady({ waits }: Player, want: Want): boolean {
 }
 
 function isFarFighter(hero: HeroKind): boolean {
-  return hero === "iceArcher" || hero === "bonfireMage";
+  return hero === "iceArcher" || hero === "bonfireMage" || hero === "gravityMage";
 }
 
 /** The damage of each second, from full power to the end of the race. */
@@ -187,11 +202,12 @@ export function damagePerSecond({ hero, seconds, levels, taken }: Race): number 
       throw new Error("Ana left the race.");
     }
 
-    const { walk, wants } = planOf(player, boss);
+    const { walk, wants, isHolding = false } = planOf(player, boss);
 
     fight.wish("ana", {
       ...STANDING,
       walk,
+      isHolding,
       target: HERE,
       lockedOn: boss.id,
       wants: wants.filter((want) => isReady(player, want)),

@@ -93,6 +93,18 @@ const FLAME_CHIPS: readonly Splash[] = [
   { burst: BONFIRE_BURSTS.bonfireEmbers, height: 1.3 },
 ];
 
+/** Gravity breaks the ground: black stones and dust. */
+const BROKEN_GROUND: readonly Splash[] = [
+  { burst: BURSTS.blackRocks, height: 0.4 },
+  { burst: BURSTS.fewDust, height: 0.2 },
+];
+
+const BIG_BROKEN_GROUND: readonly Splash[] = [
+  { burst: BURSTS.manyBlackRocks, height: 0.5 },
+  { burst: BURSTS.skyDust, height: 0.25 },
+  { burst: BURSTS.moonDust, height: 0.5 },
+];
+
 /** Everything about the look of each blow, so a new one is a new line here and nothing is forgotten. */
 export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   swing: { ...PLAIN, impact: { shake: LIGHT_SHAKE, biteSeconds: 0.045 } },
@@ -262,6 +274,51 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     landingShake: 1,
   },
   lava: { ...BONFIRE_FIRE, landing: [{ burst: BONFIRE_BURSTS.lavaDrops, height: 0.3 }] },
+  arcaneBolt: {
+    ...PLAIN,
+    landing: STAR_CHIPS,
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
+    landingStar: 0.8,
+  },
+  strongArcaneBolt: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.blackRocks, height: 1.3 },
+      { burst: BURSTS.starDust, height: 1.35 },
+    ],
+    landingShake: 0.16,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+    landingStar: 1.6,
+  },
+  mirrorBolt: {
+    ...PLAIN,
+    landing: STAR_CHIPS,
+    landingShake: 0.12,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+    landingStar: 1.3,
+  },
+  slam: { ...PLAIN, landing: BROKEN_GROUND, landingShake: 0.3 },
+  hurl: { ...PLAIN, landing: BIG_BROKEN_GROUND, landingShake: 0.55 },
+  barrel: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.abyssEmbers, height: 0.6 },
+      { burst: BURSTS.fewFlames, height: 0.7 },
+      { burst: BURSTS.skyDust, height: 0.3 },
+    ],
+    landingShake: 0.8,
+    landingFlash: { height: 0.8, size: 3.4, turn: 0.3 },
+  },
+  repulsion: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.moonDust, height: 0.6 },
+      { burst: BURSTS.spinDust, height: 0.15 },
+    ],
+    landingShake: 0.45,
+  },
+  wallCrash: { ...PLAIN, landing: BROKEN_GROUND, landingShake: 0.25, landingStar: 1.2 },
+  collapse: { ...PLAIN, landing: BIG_BROKEN_GROUND, landingShake: 1 },
   ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
   thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

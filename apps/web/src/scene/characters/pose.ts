@@ -20,6 +20,8 @@ export interface Pose {
   actionSeconds: number;
   /** The night that gives health back, or null. Who only shows themselves has none. */
   night?: Player["night"];
+  /** The barrier that catches what is thrown, or null. */
+  mirror?: Player["mirror"];
   away?: Away;
   /** What takes the blows for them, or null. Who only shows themselves has none. */
   barrier?: Player["barrier"];

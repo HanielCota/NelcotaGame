@@ -11,7 +11,7 @@ import { approach, lerp, wrapTurn } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
-import { type Enemy, type EnemyAction } from "./enemy";
+import type { Enemy, EnemyAction, Perch } from "./enemy";
 import { feetOf } from "./mind/walk";
 import { isBlocked } from "./shield";
 import { ENEMIES } from "./traits";
@@ -151,13 +151,26 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   };
 }
 
+/** Who the wand can take from the ground: not a boss, nor who is leaping over the water. */
+export function canFloat(enemy: Enemy): boolean {
+  return !ENEMIES[enemy.kind].isBoss && canStandHere(enemy);
+}
+
+/** Somebody without weight, exactly where the wand holds them. */
+export function floatEnemy(enemy: Enemy, { x, z, height }: Perch): Enemy {
+  return {
+    ...enemy,
+    x,
+    z,
+    height,
+    push: { x: 0, z: 0 },
+    action: height === 0 ? { kind: "rest", steps: 0 } : { kind: "lifted", steps: 0, climb: 0 },
+  };
+}
+
 /** The wind hurts a mini boss too, but does not lift it, nor who is leaping over the water. */
 export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
-  if (ENEMIES[enemy.kind].isBoss || !canStandHere(enemy)) {
-    return false;
-  }
-
-  return gapTo(wind, enemy) <= WIND.reach;
+  return canFloat(enemy) && gapTo(wind, enemy) <= WIND.reach;
 }
 
 /** One step closer to the middle of the hole. A boss does not even move, nor who is in the air. */

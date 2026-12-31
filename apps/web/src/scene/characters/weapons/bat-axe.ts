@@ -1,6 +1,6 @@
 import { Group, Matrix4, type Object3D, Vector3 } from "three";
 
-import batAxeUrl from "../../../../assets/models/characters/bat-axe.glb";
+import batAxeUrl from "../../../../assets/models/characters/weapons/bat-axe.glb";
 import { createInstances } from "../../drawing/instances";
 import { loadModel } from "../../drawing/model";
 import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";

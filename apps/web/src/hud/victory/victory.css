@@ -248,6 +248,11 @@
     translate: -54%;
   }
 
+  #victory [data-wears="gravityMage"] .picture img {
+    top: 2%;
+    translate: -44%;
+  }
+
   #victory .plate {
     inset: 0 0 0 36%;
     display: grid;

@@ -1,40 +1,32 @@
 import type {
-  Arrow,
-  ArrowRain,
   Barrier,
-  BatFlock,
   BossKind,
   BoundTree,
   Called,
   Care,
   Dummy,
   Enemy,
-  FallingSword,
   Finale,
   Heart,
-  Hearth,
   HeroKind,
   Hope,
-  LavaMeteor,
-  LunarField,
   MatchEvent,
   Mine,
+  Mirror,
   OutfitName,
   Phase,
   Player,
   Rite,
   Seal,
   Tally,
-  ThrownAxe,
-  UmbralRift,
   Want,
-  Whirlwind,
 } from "@nelcota/game";
-import { BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
+import { ARCANE_MIRROR, BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
-import { action, enemyAction } from "./actions";
-import { arrowKind, bossKind, matchEvent } from "./events";
+import { action, enemyAction } from "./match/actions";
+import { called, MAX_THINGS } from "./match/called";
+import { bossKind, matchEvent } from "./match/events";
 import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import {
@@ -60,7 +52,6 @@ export const MAX_PLAYERS = 4;
 export const STEPS_PER_STATE = 3;
 
 const MAX_SERVER_MESSAGE = 256_000;
-const MAX_THINGS = 200;
 const MAX_EVENTS = 1000;
 
 /** Somebody in the room, before the match starts. */
@@ -98,6 +89,7 @@ export type Friend = Pick<
   | "rebirths"
   | "unarmedSteps"
   | "night"
+  | "mirror"
   | "ailment"
   | "barrier"
 > & {
@@ -123,6 +115,7 @@ export type SeenEnemy = Pick<
   | "burnSteps"
   | "blazeSteps"
   | "slowSteps"
+  | "weakSteps"
   | "seal"
   | "action"
 >;
@@ -180,6 +173,10 @@ const barrier: v.GenericSchema<unknown, Barrier | null> = v.nullable(
   v.strictObject({ owner: id, health: amount, steps }),
 );
 
+const mirror: v.GenericSchema<unknown, Mirror | null> = v.nullable(
+  v.strictObject({ steps, caught: listOf(amount, ARCANE_MIRROR.most) }),
+);
+
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
@@ -208,6 +205,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   windedSteps: steps,
   unarmedSteps: steps,
   night,
+  mirror,
   ailment,
   resistSteps: steps,
   barrier,
@@ -226,6 +224,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   rebirths,
   unarmedSteps: steps,
   night,
+  mirror,
   ailment,
   barrier,
   isAway: v.boolean(),
@@ -253,83 +252,9 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   burnSteps: steps,
   blazeSteps: steps,
   slowSteps: steps,
+  weakSteps: steps,
   seal: v.nullable(seal),
   action: enemyAction,
-});
-
-const whirlwind: v.GenericSchema<unknown, Whirlwind> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  heading: amount,
-  steps,
-});
-
-const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const arrowRain: v.GenericSchema<unknown, ArrowRain> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
-  id,
-  owner: id,
-  kind: arrowKind,
-  ...place,
-  heading: amount,
-  steps,
-  isSteady: v.boolean(),
-});
-
-const thrownAxe: v.GenericSchema<unknown, ThrownAxe> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  heading: amount,
-  steps,
-});
-
-const batFlock: v.GenericSchema<unknown, BatFlock> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const lunarField: v.GenericSchema<unknown, LunarField> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const umbralRift: v.GenericSchema<unknown, UmbralRift> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const hearth: v.GenericSchema<unknown, Hearth> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const lavaMeteor: v.GenericSchema<unknown, LavaMeteor> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
 });
 
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
@@ -377,16 +302,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   friends: listOf(friend, MAX_PLAYERS - 1),
   dummies: listOf(v.strictObject({ id, strikeSteps: steps }), MAX_THINGS),
   enemies: listOf(seenEnemy, MAX_THINGS),
-  whirlwinds: listOf(whirlwind, MAX_THINGS),
-  fallingSwords: listOf(fallingSword, MAX_THINGS),
-  arrows: listOf(arrow, MAX_THINGS),
-  arrowRains: listOf(arrowRain, MAX_THINGS),
-  thrownAxes: listOf(thrownAxe, MAX_THINGS),
-  batFlocks: listOf(batFlock, MAX_THINGS),
-  lunarFields: listOf(lunarField, MAX_THINGS),
-  umbralRifts: listOf(umbralRift, MAX_THINGS),
-  hearths: listOf(hearth, MAX_THINGS),
-  lavaMeteors: listOf(lavaMeteor, MAX_THINGS),
+  ...called,
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),

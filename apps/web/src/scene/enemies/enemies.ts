@@ -11,6 +11,7 @@ import { Group } from "three";
 import { NamedPool } from "../drawing/pool";
 import { BODY_FIRES, createBurnMarks } from "../eclipse/abyss/burn-marks";
 import { createSealMarks } from "../eclipse/seal/seal-marks";
+import { createWeightlessMarks } from "../gravity/weightless-marks";
 import type { ShownFight } from "../shown-fight";
 import { createAilmentMarks } from "./ailment-marks";
 import { createAttackView } from "./attacks/attack-view";
@@ -69,7 +70,12 @@ export async function createEnemies(): Promise<Enemies> {
     pool: new NamedPool(object, () => create(kind), MOST[kind] ?? 1),
   }));
   const attacks = createAttackView();
-  const marks = [createAilmentMarks(), createSealMarks(), ...BODY_FIRES.map(createBurnMarks)];
+  const marks = [
+    createAilmentMarks(),
+    createSealMarks(),
+    ...BODY_FIRES.map(createBurnMarks),
+    createWeightlessMarks(),
+  ];
   const areas = new NamedPool<BossArea>(object, createBossArea);
   const drawn = new Map<string, EnemyFigure>();
   let time = 0;

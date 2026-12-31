@@ -301,7 +301,7 @@ The attack and the strongest move have no wait, so they only win damage. What th
 | Pitanga           | The ice archer  | 600   |
 | Cajuína           | Any hero        | 60    |
 
-The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot and for the two mages yet. In a match, everybody keeps the clothes that they came in.
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot, for the two mages and for Niri yet. In a match, everybody keeps the clothes that they came in.
 
 A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
 
@@ -309,13 +309,13 @@ A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, an
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      | Maga da Fogueira                                                                     |
-| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, which leave who they hit bleeding           | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire |
-| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              | Fogueira: a hearth that heals who is close and burns the enemies                     |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, and hurts more who bleeds     | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close and leave them bleeding        | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         |
-| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      | Meteoro de Lava: a rock from the sky, which leaves lava on the ground                |
+| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      | Maga da Fogueira                                                                     | Niri                                                                       |
+| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, which leave who they hit bleeding           | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire | Disparo Arcano: three spells, also while he walks. The third one pushes    |
+| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              | Fogueira: a hearth that heals who is close and burns the enemies                     | Levitação Arcana: lifts an enemy or a stone, and throws it where he points |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, and hurts more who bleeds     | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         | Repulsão: a wave that throws everybody away                                |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close and leave them bleeding        | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         | Espelho Arcano: keeps what is thrown at him, and gives it back             |
+| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      | Meteoro de Lava: a rock from the sky, which leaves lava on the ground                | Colapso Gravitacional: lifts everybody and smashes them on one place       |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
@@ -383,6 +383,24 @@ Two hearths in the same place do not add up, and neither do two capes: the stron
 In `packages/game/src/balance` she stays under the average of the swordswoman, the archer and Margot, and over 65% of it, because the health and the cape are what she brings to a fight.
 
 On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies.
+
+Niri takes the weight of the enemies away and uses them as weapons. He is the hero with the most control over them, and he has 100 of health. He never touches the ground, so he makes no footsteps. These are his numbers without upgrades:
+
+| Move                  | Damage                                        | Wait                                       | More                                                                                                                                    |
+| --------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Disparo Arcano        | 10, 10 and 18                                 | None                                       | One each 0.35 seconds. The third one pushes for 2 meters                                                                                |
+| Levitação Arcana      | 45 for who is thrown, and 35 for who is there | 7 s                                        | Up to 4 seconds in the air and up to 12 meters away. Each attack in that time slams them for 20, up to three times                      |
+| Repulsão              | 35                                            | 8 s                                        | 6 meters around him. Who hits a wall takes 25 more and stays stunned for 2 seconds                                                      |
+| Espelho Arcano        | Twice what was caught                         | 12 s                                       | Lasts for 3 seconds and also keeps the friends inside it safe. A second press gives everything back, and what is not given back is lost |
+| Colapso Gravitacional | 150                                           | Fills with 160 of damage, and with control | Everybody inside 10 meters. Who stays alive is stunned for 3 seconds                                                                    |
+
+The right button lifts while it is held, and lets go when it is released. A violet circle shows where they fall. With nobody under the pointer he rips a stone from the ground, or takes a crate or a barrel close to a building. A barrel blows up: it reaches 4 meters, and everybody there takes 45.
+
+Who floats takes 40% more from the whole group. When one of them dies in a collision, the Levitação is ready again at once.
+
+A boss is too heavy to float. It gets weak in the same way while he holds the button, and a stone rises beside it, to be thrown at it.
+
+The Colapso Gravitacional lifts everybody, and he has up to 2.4 seconds to choose the place. An attack closes his hand sooner. What falls leaves a crater, which is only a drawing.
 
 ## Playing with friends
 

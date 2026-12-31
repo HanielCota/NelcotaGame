@@ -153,6 +153,7 @@ const ATTACK_METERS: Record<HeroKind, number> = {
   vampireMaid: SWING_HELP.meters,
   eclipseMage: ARROWS.astralDart.meters,
   bonfireMage: ARROWS.spark.meters,
+  gravityMage: ARROWS.arcaneBolt.meters,
 };
 
 /** If an attack that starts now would get to the foe. */
@@ -187,6 +188,7 @@ const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   vampireMaid: foeOfSwing,
   eclipseMage: foeOfShot,
   bonfireMage: foeOfShot,
+  gravityMage: foeOfShot,
 };
 
 /** Who a common attack that starts now would get to, or null when it would go to nobody. */
@@ -248,6 +250,27 @@ export function aimGuard(player: Body, command: Command, foes: readonly Foe[]): 
   const heading = striker === null ? null : headingTowards(player, striker);
 
   return heading ?? aimSkill(player, command, foes);
+}
+
+/** The one that a skill takes, and not a place: who is locked or pointed at. Without a pointer, who is near. */
+export function aimFoe(
+  player: Body,
+  command: Command,
+  foes: readonly Foe[],
+  meters: number,
+): Foe | undefined {
+  const near = foes.filter((foe) => gapTo(player, foe) < meters);
+  const locked = lockedFoe(command, near);
+
+  if (locked !== undefined) {
+    return locked;
+  }
+
+  const help = { ...SKILL_HELP, meters };
+
+  return command.target === null
+    ? foeWithoutPointer(player, near, command, help)
+    : pointedFoe(player, near, command, help);
 }
 
 /** What comes from the sky needs a place, and not only a direction. */

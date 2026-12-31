@@ -3,12 +3,13 @@ import { type Group, type Object3D, Vector3 } from "three";
 
 import { createSparkShotMaker, isSpark } from "../../bonfire/spark-shot";
 import { Pool } from "../../drawing/pool";
+import { createArcaneBoltMaker, isBolt } from "../../gravity/arcane-bolt";
 import { type DrawnArrow, FLIGHT_HEIGHT } from "../../ice/ice-arrow";
 import { createFlameShot, isFlame } from "../abyss/flame-shot";
 import { createDartShotMaker, isDart } from "../dart/dart-shot";
 import { type OrbBirth, OrbBirths } from "./orb-births";
 
-/** A shot of a scepter or of a staff at the moment of the picture. */
+/** A shot of a scepter, a staff or a wand at the moment of the picture. */
 export interface ShownSpell<Kind extends ArrowKind> {
   readonly arrow: DrawnArrow & { readonly kind: Kind };
   readonly birth: OrbBirth;
@@ -21,7 +22,7 @@ export interface SpellDrawing<Kind extends ArrowKind> {
   show: (spell: ShownSpell<Kind>) => void;
 }
 
-/** The darts and the fires in the air, which leave the sphere or the staff of who threw them. */
+/** The darts, the fires and the spells in the air, which leave the weapon of who threw them. */
 export function createSpellFlights(
   parent: Group,
   orbOf: (owner: string) => Object3D | null,
@@ -31,6 +32,7 @@ export function createSpellFlights(
   const darts = new Pool(parent, createDartShotMaker());
   const flames = new Pool(parent, createFlameShot, CONSTELLATION.crystals);
   const sparks = new Pool(parent, createSparkShotMaker());
+  const bolts = new Pool(parent, createArcaneBoltMaker());
 
   function spellOf<Kind extends ArrowKind>(
     arrow: DrawnArrow & { readonly kind: Kind },
@@ -52,6 +54,9 @@ export function createSpellFlights(
     });
     sparks.show(arrows.filter(isSpark), (drawing, spark) => {
       drawing.show(spellOf(spark));
+    });
+    bolts.show(arrows.filter(isBolt), (drawing, bolt) => {
+      drawing.show(spellOf(bolt));
     });
   };
 }

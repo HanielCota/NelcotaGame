@@ -1,12 +1,15 @@
 import { shareOf } from "../blessings/blessings";
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
-import { aimShot, aimSkill, walkHeading } from "../combat/aiming/aim";
+import { aimShot, aimSkill, headingTowards, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
 import { stepNight } from "../combat/axe/bat-night";
 import { SPARK } from "../combat/bonfire/bonfire-skills";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { DART, TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
+import { stepMirror } from "../combat/gravity/arcane-mirror";
+import { stepHold } from "../combat/gravity/gravity-hold";
+import { ARCANE_SHOT, LEVITATION } from "../combat/gravity/gravity-skills";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
@@ -57,7 +60,7 @@ function walkOf(player: Player, command: Command): Intent {
   };
 }
 
-type WalkingShot = Extract<Action, { kind: "shot" | "astralDart" | "spark" }>;
+type WalkingShot = Extract<Action, { kind: "shot" | "astralDart" | "spark" | "arcaneShot" }>;
 
 /** When the shot leaves the hand, in seconds. */
 function releaseOf(action: WalkingShot): number {
@@ -68,6 +71,8 @@ function releaseOf(action: WalkingShot): number {
       return DART.releasesAt;
     case "spark":
       return SPARK.releasesAt;
+    case "arcaneShot":
+      return ARCANE_SHOT.releasesAt;
   }
 }
 
@@ -80,6 +85,16 @@ function moveShooting(
 ): Intent {
   const hasLeft = isPast(action, releaseOf(action));
   const heading = hasLeft ? player.heading : aimShot(player, command, foes);
+
+  return strafe(player, command, { heading, metersPerSecond: WALKING_SHOT.metersPerSecond });
+}
+
+/** The feet go to one side, and the body looks at another one. */
+function strafe(
+  player: Player,
+  command: Command,
+  { heading, metersPerSecond }: { heading: number; metersPerSecond: number },
+): Intent {
   const way = walkHeading(command);
 
   if (way === null) {
@@ -87,7 +102,7 @@ function moveShooting(
   }
 
   const effort = Math.hypot(command.walk.x, command.walk.z) * paceOf(player);
-  const wanted = effort * WALKING_SHOT.metersPerSecond;
+  const wanted = effort * metersPerSecond;
 
   return {
     heading,
@@ -108,11 +123,43 @@ function skillTurnOf(action: Action): number {
     : 0;
 }
 
+const WALKING_SHOTS: ReadonlySet<Action["kind"]> = new Set([
+  "shot",
+  "astralDart",
+  "spark",
+  "arcaneShot",
+]);
+
 /** The common attacks of who shoots, which let the feet go on. */
-function isWalkingShot(
-  action: Action,
-): action is Extract<Action, { kind: "shot" | "astralDart" | "spark" }> {
-  return action.kind === "shot" || action.kind === "astralDart" || action.kind === "spark";
+function isWalkingShot(action: Action): action is WalkingShot {
+  return WALKING_SHOTS.has(action.kind);
+}
+
+/** The feet are free while the hands hold somebody in the air, and the body follows the place. */
+function carry(
+  player: Player,
+  action: Extract<Action, { kind: "levitation" | "collapse" }>,
+  command: Command,
+): Intent {
+  const looks = headingTowards(player, action.target) ?? player.heading;
+
+  return strafe(player, command, {
+    heading: turnTowards(player.heading, looks, approach(TURN_CHANGE, STEP_SECONDS)),
+    metersPerSecond: action.kind === "levitation" ? LEVITATION.metersPerSecond : 0,
+  });
+}
+
+/** What leaves the hands free of the feet. Null for a move that decides both. */
+function moveCasting(player: Player, command: Command, foes: readonly Foe[]): Intent | null {
+  const { action } = player;
+
+  if (isWalkingShot(action)) {
+    return moveShooting(player, action, command, foes);
+  }
+
+  return action.kind === "levitation" || action.kind === "collapse"
+    ? carry(player, action, command)
+    : null;
 }
 
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
@@ -126,8 +173,10 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return walkOf(player, command);
   }
 
-  if (isWalkingShot(action)) {
-    return moveShooting(player, action, command, foes);
+  const casting = moveCasting(player, command, foes);
+
+  if (casting !== null) {
+    return casting;
   }
 
   const speed = speedOf(action);
@@ -190,6 +239,7 @@ const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set([
   "cleave",
   "astralDart",
   "spark",
+  "arcaneShot",
 ]);
 
 /** The power of the mage comes back with time, and sooner with the star. */
@@ -217,7 +267,7 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
 /** One step of 1/60 of a second of somebody's life. The command must be clean. */
 export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[]): Player {
   const command = followLock(asked, foes);
-  const started = startOrLeave(player, command, foes);
+  const started = stepHold(startOrLeave(player, command, foes), asked, foes);
   const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = isHeldInPlace(started) ? 0 : speed * STEP_SECONDS;
   const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
@@ -246,6 +296,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
     night: stepNight({ action, night: started.night }),
+    mirror: stepMirror(started),
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),

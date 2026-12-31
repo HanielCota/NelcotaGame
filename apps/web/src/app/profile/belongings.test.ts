@@ -20,6 +20,7 @@ const initial: Profile = {
       vampireMaid: null,
       eclipseMage: null,
       bonfireMage: null,
+      gravityMage: null,
     },
   },
   levels: {
@@ -28,6 +29,7 @@ const initial: Profile = {
     vampireMaid: NO_LEVELS,
     eclipseMage: NO_LEVELS,
     bonfireMage: NO_LEVELS,
+    gravityMage: NO_LEVELS,
   },
   preferences: readPreferences(),
 };

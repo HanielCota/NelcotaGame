@@ -42,6 +42,7 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     blazeSteps: 0,
     blazeBy: null,
     slowSteps: 0,
+    weakSteps: 0,
     seal: null,
     woundedBy: null,
     lastAttack: null,

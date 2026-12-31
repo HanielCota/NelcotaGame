@@ -63,6 +63,7 @@ function prepareLevels(database: AccountsDatabase): Pick<Upgrades, "read" | "rea
         vampireMaid: { ...NO_LEVELS },
         eclipseMage: { ...NO_LEVELS },
         bonfireMage: { ...NO_LEVELS },
+        gravityMage: { ...NO_LEVELS },
       };
 
       for (const { hero, move, level } of all.all({ player })) {

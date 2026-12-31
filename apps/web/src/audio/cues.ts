@@ -80,6 +80,15 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   lavaMeteor: null, // it sounds where it lands
   lava: null,
   blaze: null,
+  arcaneBolt: { name: "starHit", share: 0.9 },
+  strongArcaneBolt: { name: "starHit", share: 1 },
+  mirrorBolt: { name: "starHit", share: 0.8 },
+  slam: null,
+  hurl: null,
+  barrel: null,
+  repulsion: null,
+  wallCrash: { name: "hit", share: 1 },
+  collapse: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
@@ -90,6 +99,7 @@ const PLACED_SOUNDS = {
   healed: "heal",
   blocked: "deflect",
   absorbed: "deflect",
+  caught: "deflect",
   mended: "heal",
   drank: "heal",
   fell: "heroFall",
@@ -112,6 +122,11 @@ const LANDING_SOUNDS: Partial<Readonly<Record<StrikeKind, Pick<Cue, "name" | "sh
   darkNova: { name: "eclipseBurst", share: NOVA_SHARE },
   eclipseBurst: { name: "eclipseBurst" },
   lavaMeteor: { name: "bossBlast" },
+  slam: { name: "enemyLand" },
+  hurl: { name: "blast" },
+  barrel: { name: "bossBlast", share: 0.8 },
+  repulsion: { name: "eclipseBurst", share: NOVA_SHARE },
+  collapse: { name: "bossBlast" },
 };
 
 function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {

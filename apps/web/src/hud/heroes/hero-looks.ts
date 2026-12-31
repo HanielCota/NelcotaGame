@@ -3,6 +3,7 @@ import type { HeroKind } from "@nelcota/game";
 import bonfireMageArt from "../../../assets/heroes/bonfire-mage.webp";
 import eclipseMageArt from "../../../assets/heroes/eclipse-mage.webp";
 import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
+import niriArt from "../../../assets/heroes/niri.webp";
 import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
 import vampireMaidArt from "../../../assets/heroes/vampire-maid.webp";
 import emberCloak from "../../../assets/icons/bonfire-mage/ember-cloak.webp";
@@ -18,6 +19,7 @@ import umbralStep from "../../../assets/icons/eclipse-mage/umbral-step.webp";
 import bonfireMageIcon from "../../../assets/icons/heroes/bonfire-mage.svg";
 import eclipseMageIcon from "../../../assets/icons/heroes/eclipse-mage.svg";
 import iceArcherIcon from "../../../assets/icons/heroes/ice-archer.svg";
+import niriIcon from "../../../assets/icons/heroes/niri.svg";
 import swordswomanIcon from "../../../assets/icons/heroes/swordswoman.svg";
 import vampireMaidIcon from "../../../assets/icons/heroes/vampire-maid.svg";
 import frostLeap from "../../../assets/icons/ice-archer/frost-leap.webp";
@@ -25,6 +27,11 @@ import iceRain from "../../../assets/icons/ice-archer/ice-rain.webp";
 import iceShot from "../../../assets/icons/ice-archer/shot.webp";
 import volley from "../../../assets/icons/ice-archer/volley.webp";
 import winterArrow from "../../../assets/icons/ice-archer/winter-arrow.webp";
+import levitation from "../../../assets/icons/niri/arcane-levitation.webp";
+import arcaneMirror from "../../../assets/icons/niri/arcane-mirror.webp";
+import arcaneShot from "../../../assets/icons/niri/arcane-shot.webp";
+import collapse from "../../../assets/icons/niri/gravitational-collapse.webp";
+import repulsion from "../../../assets/icons/niri/repulsion.webp";
 import dash from "../../../assets/icons/swordswoman/dash.webp";
 import parry from "../../../assets/icons/swordswoman/parry.webp";
 import skySword from "../../../assets/icons/swordswoman/sky-sword.webp";
@@ -39,6 +46,7 @@ import bonfireMagePortrait from "../../../assets/portraits/heroes/bonfire-mage.w
 import eclipseMagePortrait from "../../../assets/portraits/heroes/eclipse-mage.webp";
 import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
 import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
+import niriPortrait from "../../../assets/portraits/heroes/niri.webp";
 import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.webp";
 
 /** The buttons that do something else with each hero. Everybody rolls in the same way. */
@@ -273,6 +281,48 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
         about: "Uma pedra de lava cai do céu e deixa o chão queimando. Cuidar também a prepara.",
         icon: lavaMeteor,
         blow: "Dano no centro",
+      },
+    },
+  },
+  gravityMage: {
+    role: "Niri",
+    icon: niriIcon,
+    portrait: niriPortrait,
+    art: niriArt,
+    color: "#3f4cb8",
+    about: "Prodígio da academia de magia. Tira o peso dos inimigos e usa cada um deles como arma.",
+    moves: {
+      swing: {
+        name: "Disparo Arcano",
+        about: "Três magias seguidas, também andando. A terceira empurra.",
+        icon: arcaneShot,
+        blow: "Dano da terceira magia",
+      },
+      whirlwind: {
+        name: "Levitação Arcana",
+        about:
+          "Segure para erguer um inimigo ou uma pedra, mire e solte para arremessar. Atacar bate o inimigo no chão.",
+        icon: levitation,
+        blow: "Dano do impacto",
+      },
+      dash: {
+        name: "Repulsão",
+        about: "Joga longe todos em volta. Quem bate em uma parede fica atordoado.",
+        icon: repulsion,
+        blow: "Dano da onda",
+      },
+      parry: {
+        name: "Espelho Arcano",
+        about:
+          "Uma barreira guarda o que atiram em você. Use de novo para devolver com o dobro do dano.",
+        icon: arcaneMirror,
+        blow: "Dano devolvido",
+      },
+      skySword: {
+        name: "Colapso Gravitacional",
+        about: "Ergue todos em volta e esmaga o grupo no lugar que você escolher.",
+        icon: collapse,
+        blow: "Dano da queda",
       },
     },
   },

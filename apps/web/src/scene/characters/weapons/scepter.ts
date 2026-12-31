@@ -1,7 +1,7 @@
 import { STEP_SECONDS, TOTAL_ECLIPSE } from "@nelcota/game";
 import { type Group, type Object3D, Vector3 } from "three";
 
-import scepterUrl from "../../../../assets/models/characters/scepter.glb";
+import scepterUrl from "../../../../assets/models/characters/weapons/scepter.glb";
 import type { Weapons } from "../character";
 import type { Pose } from "../pose";
 import { loadHeld, markOf } from "./held-parts";

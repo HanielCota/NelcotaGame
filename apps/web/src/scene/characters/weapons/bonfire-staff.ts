@@ -1,6 +1,6 @@
 import { type Group, type Object3D, Vector3 } from "three";
 
-import staffUrl from "../../../../assets/models/characters/bonfire-staff.glb";
+import staffUrl from "../../../../assets/models/characters/weapons/bonfire-staff.glb";
 import type { Weapons } from "../character";
 import { loadHeld, markOf } from "./held-parts";
 import { Pendulum } from "./pendulum";

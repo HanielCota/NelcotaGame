@@ -10,6 +10,7 @@ import type { ShownRift } from "./eclipse/rift/umbral-rift";
 import type { ShownHeart } from "./effects/heart";
 import type { ShownMine } from "./enemies/attacks/coming-blows";
 import type { ShownEnemy } from "./enemies/stance";
+import type { ShownGrasp } from "./gravity/grasp/grasp-view";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
 import type { ShownRitual } from "./ritual/ritual-view";
@@ -36,6 +37,7 @@ export interface ShownFight {
   umbralRifts: readonly ShownRift[];
   hearths: readonly ShownHearth[];
   lavaMeteors: readonly CalledMeteor[];
+  grasps: readonly ShownGrasp[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];

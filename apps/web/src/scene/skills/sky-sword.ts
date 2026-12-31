@@ -30,7 +30,7 @@ import {
 } from "three/tsl";
 import { MeshBasicNodeMaterial, type Node, type UniformNode } from "three/webgpu";
 
-import swordUrl from "../../../assets/models/characters/sword.glb";
+import swordUrl from "../../../assets/models/characters/weapons/sword.glb";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { loadModel, type PaintedModel } from "../drawing/model";
 import { brushNoise, createGlowPaint, past } from "../drawing/paint/brush";

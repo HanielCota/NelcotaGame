@@ -24,6 +24,7 @@ import { type Burst, createBursts } from "./effects/bursts";
 import { isGroundShaking, splashesOf } from "./enemies/attacks/splashes";
 import type { Enemies } from "./enemies/enemies";
 import type { ShownEnemy } from "./enemies/stance";
+import { Craters } from "./gravity/collapse/craters";
 import { IceEffects } from "./ice/ice-effects";
 import type { Aimed, ShownFight } from "./shown-fight";
 import type { ShownSword } from "./skills/sky-sword";
@@ -61,6 +62,8 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "totalEclipse",
   "flameLane",
   "meteorCall",
+  "repulsion",
+  "collapse",
 ]);
 
 /** What an enemy that looks for a fight does. The others do not call the eyes. */
@@ -112,6 +115,7 @@ export class Reactions {
   });
   private readonly eclipse = new EclipseEffects();
   private readonly threads = new BloodThreads();
+  private readonly craters = new Craters();
   private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
@@ -125,6 +129,7 @@ export class Reactions {
       this.ice.object,
       this.eclipse.object,
       this.threads.object,
+      this.craters.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
     );
   }
@@ -178,6 +183,8 @@ export class Reactions {
     for (const who of reached) {
       this.people.find(who)?.feed();
     }
+
+    this.craters.show(seconds);
   }
 
   /** The sphere on the scepter of somebody, already where this picture has it. */
@@ -217,6 +224,10 @@ export class Reactions {
         this.throw(BURSTS.hitSparks, event, 1.1);
         this.feel(event.who, 0.6);
         this.people.find(event.who)?.flinch();
+        break;
+      case "caught":
+        this.eclipse.flash(event, 1.5);
+        this.feel(event.who, 0.2);
         break;
       case "fell":
         this.feel(event.who, 1);
@@ -325,11 +336,20 @@ export class Reactions {
       this.flash(to, landingFlash);
     }
 
+    this.eclipse.land(strike, to, landingStar);
+    this.leave(strike, to);
+    this.feel(who, landingShake);
+  }
+
+  /** What a few blows leave on the ground or bring from the sky. */
+  private leave(strike: EventOf<"landed">["strike"], to: GroundPoint): void {
     if (strike === "frostNova") {
       this.ice.freeze(to);
     }
 
-    this.eclipse.land(strike, to, landingStar);
+    if (strike === "collapse") {
+      this.craters.open(to);
+    }
 
     if (strike === "nightfall") {
       this.nights[this.nextNight]?.burst(to);
@@ -340,8 +360,6 @@ export class Reactions {
       this.bolts[this.nextBolt]?.strike(to, to.x * 7.3 + to.z);
       this.nextBolt = (this.nextBolt + 1) % BOLTS;
     }
-
-    this.feel(who, landingShake);
   }
 
   private hit(event: EventOf<"hit">): void {
