@@ -17,9 +17,6 @@ import { feetOf } from "./mind/walk";
 import { isBlocked } from "./shield";
 import { ENEMIES } from "./traits";
 
-/** The ice holds a boss for only this share of the time. */
-const BOSS_FREEZE = 0.4;
-
 /** Of who falls from the air, a boss finds its feet in this share of the time. */
 const BOSS_DIZZY = 0.8;
 
@@ -67,13 +64,15 @@ function canStandHere(enemy: Enemy): boolean {
   return enemy.action.kind !== "attack" || fitsBody(enemy, feetOf(enemy));
 }
 
-/** The ice of this blow, or null when it brings none or the one of before lasts longer. */
+/** The ice of this blow, or null when it brings none, the one of before lasts longer or it is a boss. */
 function iceAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
   const { action, kind } = enemy;
-  const seconds = STRIKE_EFFECTS[strike].freezeSeconds * (ENEMIES[kind].isBoss ? BOSS_FREEZE : 1);
+  const seconds = STRIKE_EFFECTS[strike].freezeSeconds;
   const left = action.kind === "frozen" ? action.seconds - action.steps * STEP_SECONDS : 0;
 
-  return seconds > left && canStandHere(enemy) ? { kind: "frozen", steps: 0, seconds } : null;
+  return seconds > left && !ENEMIES[kind].isBoss && canStandHere(enemy)
+    ? { kind: "frozen", steps: 0, seconds }
+    : null;
 }
 
 /** Null when this blow makes nobody dizzy. The ice already holds who is inside it. */

@@ -321,7 +321,7 @@ The archer shoots while walking, a little slower than a run. An arrow of who wal
 
 She fights from far, so her arrows take less health in each second than the swords do. She has no guard: she leaves with a leap or a roll.
 
-The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
+The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. Common blows do not break the ice. It never holds a boss, which only gets cold: 4 seconds with the Nevasca and 3 with the Salto Glacial. So a boss goes on with its attack, and the Flecha Polar does not hurt it more.
 
 Margot fights up close with a giant axe. She strikes with both hands, stands with its point on the ground in one hand, and runs with the blades low behind her. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 

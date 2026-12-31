@@ -6,13 +6,8 @@ import { ENEMIES } from "../traits";
 /** A boss gets angry when only this share of its health is left. */
 const ANGRY_SHARE = 0.5;
 
-/** Without its feet on the ground, or inside the ice, it waits to roar. */
-const HOLDS_ROAR: ReadonlySet<Enemy["action"]["kind"]> = new Set([
-  "attack",
-  "lifted",
-  "frozen",
-  "rising",
-]);
+/** Without its feet on the ground it waits to roar. */
+const HOLDS_ROAR: ReadonlySet<Enemy["action"]["kind"]> = new Set(["attack", "lifted", "rising"]);
 
 /** The part of a fight that this much health belongs to. */
 function partIn(enemy: Enemy): BossPart {
@@ -45,7 +40,7 @@ function changeOf(enemy: Enemy): Pick<Enemy, "isAngry" | "part"> | null {
 
 /**
  * The enemy as it starts to roar, or null when it has no reason to. Only with its feet on the ground:
- * a leap that already left goes on to its end, and ice holds the roar too.
+ * a leap that already left goes on to its end.
  */
 export function roarOf(enemy: Enemy): Enemy | null {
   const { kind, health, action } = enemy;

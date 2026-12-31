@@ -124,7 +124,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     portrait: iceArcherPortrait,
     art: iceArcherArt,
     color: "#5b46ab",
-    about: "Luta de longe. O gelo dela deixa os inimigos lentos e prende todo mundo no lugar.",
+    about: "Luta de longe. O gelo dela deixa todos lentos e prende no lugar quem não é chefe.",
     moves: {
       swing: {
         name: "Atirar",
@@ -134,7 +134,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
       whirlwind: {
         name: "Nevasca",
-        about: "As flechas caem juntas e congelam todos naquele lugar.",
+        about: "As flechas caem juntas e congelam todos naquele lugar. Chefes só ficam lentos.",
         icon: iceRain,
         blow: "Dano",
       },
@@ -146,7 +146,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
       parry: {
         name: "Salto Glacial",
-        about: "Salta para trás e deixa gelo, que congela quem está perto.",
+        about: "Salta para trás e deixa gelo, que congela quem está perto. Chefes só ficam lentos.",
         icon: frostLeap,
         blow: "Dano",
       },
