@@ -1,4 +1,7 @@
 import type { HeroKind } from "../players/hero";
+import { AXE_THROW, BAT_CALL, BAT_POUNCE, CLEAVES, NIGHTFALL } from "./axe/axe-skills";
+import { BAT_FLOCK } from "./axe/bat-flock";
+import { THROWN_AXE } from "./axe/thrown-axe";
 import { ARROWS } from "./bow/arrow-kinds";
 import { ICE_RAIN } from "./bow/arrow-rain";
 import { RAIN_SHOT } from "./bow/bow-skills";
@@ -31,5 +34,12 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       dash: { damage: ARROWS.volleyArrow.damage, wait: ICE_VOLLEY.wait },
       parry: { damage: FROST_LEAP.damage, wait: FROST_LEAP.wait },
       skySword: { damage: ARROWS.winterArrow.damage, wait: null },
+    },
+    vampireMaid: {
+      swing: { damage: CLEAVES[2].damage, wait: null },
+      whirlwind: { damage: THROWN_AXE.damage, wait: AXE_THROW.wait },
+      dash: { damage: BAT_POUNCE.damage, wait: BAT_POUNCE.wait },
+      parry: { damage: BAT_FLOCK.damage, wait: BAT_CALL.wait },
+      skySword: { damage: NIGHTFALL.damage, wait: null },
     },
   };

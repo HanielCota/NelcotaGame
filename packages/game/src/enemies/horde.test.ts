@@ -45,6 +45,17 @@ function firstOf(horde: Horde): Enemy {
   return enemy;
 }
 
+/** Where the attack that it announces goes. */
+function targetOf(horde: Horde): GroundPoint {
+  const { action } = firstOf(horde);
+
+  if (action.kind !== "windup") {
+    throw new Error("It is not about to attack.");
+  }
+
+  return action.target;
+}
+
 test("every cashew lands on free ground, away from the ranch", () => {
   const enemies = placeEnemies(1);
 
@@ -132,7 +143,7 @@ test("a strong blow hurts, pushes away and breaks the attack that was coming", (
   run(horde, 0.2, [from]);
 
   expect(firstOf(horde).action.kind).toBe("windup");
-  expect(horde.hurt("enemy-0-0", { strike: "spin", damage: 22, from })).toBeNull();
+  expect(horde.hurt("enemy-0-0", { who: "ana", strike: "spin", damage: 22, from })).toBeNull();
 
   run(horde, 0.1, [from]);
 
@@ -145,7 +156,7 @@ test("a strong blow hurts, pushes away and breaks the attack that was coming", (
 
 test("a common cut stops who walks, but not who is already about to attack", () => {
   const from = pointAhead(FIELD, 0, 2);
-  const blow = { strike: "swing", damage: 10, from } as const;
+  const blow = { who: "ana", strike: "swing", damage: 10, from } as const;
   const walking = new Horde([standing("cashew")]);
   const warning = new Horde([standing("cashew")]);
 
@@ -163,6 +174,7 @@ test("a common cut stops who walks, but not who is already about to attack", () 
 test("the last blow defeats it once, and then nothing reaches it", () => {
   const horde = new Horde([standing("greenNut")]);
   const blow = {
+    who: "ana",
     strike: "dash",
     damage: ENEMIES.greenNut.health,
     from: pointAhead(FIELD, 0, 2),
@@ -177,7 +189,9 @@ test("a blow on who is not an enemy changes nothing", () => {
   const horde = new Horde([standing("cashew")]);
   const before = horde.enemies;
 
-  expect(horde.hurt("dummy-0", { strike: "swing", damage: 10, from: FIELD })).toBeNull();
+  expect(
+    horde.hurt("dummy-0", { who: "ana", strike: "swing", damage: 10, from: FIELD }),
+  ).toBeNull();
   expect(horde.enemies).toBe(before);
 });
 
@@ -292,7 +306,9 @@ test("a bomb that falls to a blow before the end of its fuse does not blow up", 
   run(horde, 0.3, [prey]);
 
   expect(firstOf(horde).action.kind).toBe("windup");
-  expect(horde.hurt("enemy-0-0", { strike: "swing", damage: 45, from: prey })).not.toBeNull();
+  expect(
+    horde.hurt("enemy-0-0", { who: "ana", strike: "swing", damage: 45, from: prey }),
+  ).not.toBeNull();
   expect(run(horde, 3, [prey])).toEqual([]);
 });
 
@@ -301,7 +317,7 @@ test("a strong blow puts out the fuse, which has to burn again from the start", 
   const prey = pointAhead(FIELD, 0, 1);
 
   run(horde, ATTACKS.explosion.windupSeconds - 0.1, [prey]);
-  horde.hurt("enemy-0-0", { strike: "spin", damage: 22, from: prey });
+  horde.hurt("enemy-0-0", { who: "ana", strike: "spin", damage: 22, from: prey });
 
   expect(run(horde, 0.5, [prey])).toEqual([]);
   expect(firstOf(horde).health).toBe(ENEMIES.bombCashew.health - 22);
@@ -315,6 +331,32 @@ test("who sprints leaves a bomb behind in every phase, and who only walks does n
   expect(speeds[2]).toBeGreaterThan(RUN_METERS_PER_SECOND);
 });
 
+test("each phase brings one more to the trees with room for it", () => {
+  const [first = 0, second = 0, third = 0] = PHASES.map((phase) => placeEnemies(phase).length);
+
+  expect(first).toBeGreaterThan(40);
+  expect(second).toBeGreaterThan(first + 5);
+  expect(third).toBeGreaterThan(second + 5);
+});
+
+test.each([
+  [1, 0],
+  [2, 2],
+] as const)(
+  "in phase %i the green cashew throws %i meters or more ahead of who runs",
+  (phase, meters) => {
+    const horde = new Horde([standing("greenNut", { phase })]);
+    const prey = pointAhead(FIELD, 0, 6);
+
+    horde.step([{ ...prey, pace: { x: RUN_METERS_PER_SECOND, z: 0 } }]);
+
+    const ahead = targetOf(horde).x - prey.x;
+
+    expect(ahead).toBeGreaterThanOrEqual(meters);
+    expect(ahead === 0).toBe(meters === 0);
+  },
+);
+
 test("the trees hold almost as many who fight from far as who comes close, and a few bombs", () => {
   const kinds = placeEnemies(1).map(({ kind }) => kind);
   const count = (wanted: EnemyKind): number => kinds.filter((kind) => kind === wanted).length;
@@ -322,4 +364,19 @@ test("the trees hold almost as many who fight from far as who comes close, and a
   expect(count("greenNut")).toBeGreaterThanOrEqual(count("cashew"));
   expect(count("bombCashew")).toBeGreaterThanOrEqual(4);
   expect(count("bombCashew")).toBeLessThan(count("cashew"));
+});
+
+test("who is defeated in the middle of a leap falls to the ground", () => {
+  const horde = new Horde([
+    standing("kingCashew", { height: 3.6, health: 0, action: { kind: "dying", steps: 0 } }),
+  ]);
+  const heights = Array.from({ length: stepsIn(0.8) }, () => {
+    horde.step([]);
+
+    return firstOf(horde).height;
+  });
+
+  expect(heights).toEqual(heights.toSorted((one, other) => other - one));
+  expect(heights[0]).toBeGreaterThan(3.5);
+  expect(heights.at(-1)).toBe(0);
 });

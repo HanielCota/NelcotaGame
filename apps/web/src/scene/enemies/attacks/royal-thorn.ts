@@ -30,12 +30,17 @@ function shareOf(enemy: ShownEnemy): number {
   return ((attackSeconds(enemy) ?? -1) - LEAVES_AT) / FLIGHT_SECONDS;
 }
 
-/** If the straight shot of this enemy is in the air now. */
+/** After the thorn is gone, its light takes this much longer to get there. */
+const LAST_SHARE = 1.4;
+
+/** If the straight shot of this enemy is in the air now, or at least its light. */
 export function isShooting(enemy: ShownEnemy): boolean {
   const { action } = enemy;
   const share = shareOf(enemy);
 
-  return action.kind === "attack" && action.attack === "royalShot" && share >= 0 && share <= 1;
+  return (
+    action.kind === "attack" && action.attack === "royalShot" && share >= 0 && share <= LAST_SHARE
+  );
 }
 
 /** A thorn as big as a person, with a trail of light behind it. */
@@ -52,11 +57,13 @@ export function createThornMaker(): () => RoyalThorn {
 
   return () => {
     const object = new Group();
+    const thorn = new Group();
     const tail = new Mesh(trail, light);
 
     tail.renderOrder = DRAW_ORDER.effect;
     object.rotation.order = "YXZ";
-    object.add(createOutlines(geometry, HERE), createInstances({ geometry, material }, HERE), tail);
+    thorn.add(createOutlines(geometry, HERE), createInstances({ geometry, material }, HERE));
+    object.add(thorn, tail);
 
     return {
       object,
@@ -74,8 +81,14 @@ export function createThornMaker(): () => RoyalThorn {
         }
 
         const { shape } = zone;
-        const share = MathUtils.clamp(shareOf(enemy), 0, 1);
-        const { x, z } = pointAhead(shape, shape.heading, share * shape.meters);
+        const flown = Math.max(shareOf(enemy), 0) * shape.meters;
+        const ahead = Math.min(flown, shape.meters);
+        const { x, z } = pointAhead(shape, shape.heading, ahead);
+        // The light is born with the shot, and never goes through who shot it.
+        const behind = MathUtils.clamp(ahead - (flown - TRAIL_METERS), 0.01, ahead + 0.01);
+
+        thorn.visible = flown <= shape.meters;
+        tail.scale.z = Math.min(behind / TRAIL_METERS, 1);
 
         object.position.set(x, floorHeightAt(enemy) + HEIGHT, z);
         object.rotation.set(0, shape.heading, actionSeconds * TURNS_PER_SECOND);

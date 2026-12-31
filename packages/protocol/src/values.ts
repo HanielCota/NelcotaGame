@@ -1,4 +1,16 @@
-import { CAJUINA, type GroundPoint, type Levels, OUTFITS, TOP_LEVEL } from "@nelcota/game";
+import {
+  type Ailment,
+  AILMENT_KINDS,
+  BLESSINGS,
+  CAJUINA,
+  type Gifts,
+  type GroundPoint,
+  type Levels,
+  OFFER_SIZE,
+  OUTFITS,
+  TOP_BLESSING,
+  TOP_LEVEL,
+} from "@nelcota/game";
 import * as v from "valibot";
 
 /** Far beyond any place, turn or speed of the game. It only keeps absurd numbers out. */
@@ -29,6 +41,13 @@ export const levels: v.GenericSchema<unknown, Levels> = v.strictObject({
   skySword: level,
 });
 
+export const ailmentKind = v.picklist(AILMENT_KINDS);
+
+/** What a blow left on somebody, or null. */
+export const ailment: v.GenericSchema<unknown, Ailment | null> = v.nullable(
+  v.strictObject({ kind: ailmentKind, steps }),
+);
+
 export const outfitName = v.picklist(OUTFITS);
 
 /** Null for the clothes that a hero always had. */
@@ -50,6 +69,18 @@ export function listOf<Output>(
 ): v.GenericSchema<unknown, Output[]> {
   return v.pipe(v.array(item), v.maxLength(most));
 }
+
+export const blessing = v.picklist(BLESSINGS);
+
+/** Far beyond the bosses of a match. */
+const MAX_CHOICES = 1000;
+
+/** What the bosses gave to somebody, and what they may choose now. */
+export const gifts: v.GenericSchema<unknown, Gifts> = v.strictObject({
+  taken: listOf(blessing, BLESSINGS.length * TOP_BLESSING),
+  offer: listOf(blessing, OFFER_SIZE),
+  owed: v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(MAX_CHOICES)),
+});
 
 /**
  * A schema that accepts everything of a type of the game, and nothing else. When the game gets a new

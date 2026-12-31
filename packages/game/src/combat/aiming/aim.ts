@@ -13,20 +13,25 @@ interface Help {
   readonly meters: number;
   /** To each side of the wanted direction, in radians. */
   readonly angle: number;
+  /**
+   * Each radian away from the wanted direction counts as this many meters. With more, the direction
+   * chooses who is attacked. With less, whoever is closest is.
+   */
+  readonly metersPerRadian: number;
 }
 
-const SWING_HELP: Help = { meters: 3.4, angle: 1.1 };
-const SKILL_HELP: Help = { meters: 9, angle: 1.1 };
+const SWING_HELP: Help = { meters: 3.4, angle: 1.1, metersPerRadian: 2.5 };
+const SKILL_HELP: Help = { meters: 9, angle: 1.1, metersPerRadian: 2.5 };
 
 /** An arrow goes far, and an exact pointer needs only a little help with who moves. */
-const SHOT_HELP: Help = { meters: ARROWS.iceArrow.meters, angle: 1.1 };
-const POINTED_SHOT_HELP: Help = { ...SHOT_HELP, angle: 0.14 };
+const SHOT_HELP: Help = { ...SKILL_HELP, meters: ARROWS.iceArrow.meters };
+const POINTED_SHOT_HELP: Help = { ...SHOT_HELP, angle: 0.14, metersPerRadian: 20 };
 
 /**
- * From the skin of a foe, a pointer this close still points at them. They walk while the command is
- * on its way to the server.
+ * From the skin of a foe, a pointer this close still points at them. It is hard to follow who runs
+ * with the mouse, and they also walk while the command is on its way to the server.
  */
-const POINTED_METERS = 0.3;
+const POINTED_METERS = 1.2;
 
 /** With nobody near and nothing pointed, what comes from the sky falls this far ahead. */
 const PLACE_AHEAD = 4;
@@ -59,18 +64,28 @@ function pointedHeading(player: Body, { target }: Command): number | null {
   return target === null ? null : headingTowards(player, target);
 }
 
+/** Who is close and near the wanted direction. Without a direction, who is closest. */
 function closestFoe(
   player: Body,
   foes: readonly Foe[],
   wanted: number | null,
-  { meters, angle }: Help,
+  { meters, angle, metersPerRadian }: Help,
 ): Foe | undefined {
-  return foes
-    .filter((foe) => gapTo(player, foe) < meters)
-    .filter(
-      (foe) => wanted === null || Math.abs(turnBetween(wanted, headingTo(player, foe))) <= angle,
-    )
-    .toSorted((one, other) => gapTo(player, one) - gapTo(player, other))[0];
+  let best: Foe | undefined;
+  let bestCost = Number.POSITIVE_INFINITY;
+
+  for (const foe of foes) {
+    const gap = gapTo(player, foe);
+    const turn = wanted === null ? 0 : Math.abs(turnBetween(wanted, headingTo(player, foe)));
+    const cost = gap + turn * metersPerRadian;
+
+    if (gap < meters && turn <= angle && cost < bestCost) {
+      best = foe;
+      bestCost = cost;
+    }
+  }
+
+  return best;
 }
 
 /** Who is under the pointer, when an attack that goes this far gets to them. */
@@ -101,35 +116,41 @@ function foeWithoutPointer(
   );
 }
 
+/** Where a swing goes when nobody attracts it, or null when nothing says it. */
+function swingHeading(player: Body, command: Command): number | null {
+  return pointedHeading(player, command) ?? walkHeading(command);
+}
+
 /**
  * A swing goes to who is pointed at, or turns by itself to who is near the wanted direction. Who
  * points with nothing and stands still has no wanted direction, and then any side will do. With a
  * locked aim it never turns to anybody else, even when nobody else is that far.
  */
-export function aimSwing(player: Player, command: Command, foes: readonly Foe[]): Aim {
-  const wanted = pointedHeading(player, command) ?? walkHeading(command);
-  const locked = lockedFoe(command, foes);
-
-  if (locked !== undefined && gapTo(player, locked) >= SWING_HELP.meters) {
-    return { heading: headingTo(player, locked), gap: null };
-  }
-
-  const foe =
-    locked ??
+function foeOfSwing(player: Body, command: Command, foes: readonly Foe[]): Foe | undefined {
+  return (
+    lockedFoe(command, foes) ??
     pointedFoe(player, foes, command, SWING_HELP) ??
-    closestFoe(player, foes, wanted, SWING_HELP);
+    closestFoe(player, foes, swingHeading(player, command), SWING_HELP)
+  );
+}
+
+export function aimSwing(player: Body, command: Command, foes: readonly Foe[]): Aim {
+  const foe = foeOfSwing(player, command, foes);
 
   if (foe === undefined) {
-    return { heading: wanted ?? player.heading, gap: null };
+    return { heading: swingHeading(player, command) ?? player.heading, gap: null };
   }
 
-  return { heading: headingTo(player, foe), gap: gapTo(player, foe) };
+  const gap = gapTo(player, foe);
+
+  return { heading: headingTo(player, foe), gap: gap < SWING_HELP.meters ? gap : null };
 }
 
 /** How far the common attack of each one gets: a swing goes with its step forward. */
 const ATTACK_METERS: Record<HeroKind, number> = {
   swordswoman: SWING_HELP.meters,
   iceArcher: SHOT_HELP.meters,
+  vampireMaid: SWING_HELP.meters,
 };
 
 /** If an attack that starts now would get to the foe. */
@@ -154,6 +175,25 @@ function foeOfShot(player: Body, command: Command, foes: readonly Foe[]): Foe | 
     pointedFoe(player, foes, command, POINTED_SHOT_HELP) ??
     closestFoe(player, foes, pointed, POINTED_SHOT_HELP)
   );
+}
+
+type FindFoe = (player: Body, command: Command, foes: readonly Foe[]) => Foe | undefined;
+
+const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
+  swordswoman: foeOfSwing,
+  iceArcher: foeOfShot,
+  vampireMaid: foeOfSwing,
+};
+
+/** Who a common attack that starts now would get to, or null when it would go to nobody. */
+export function foeOfAttack(
+  player: Body & Pick<Player, "hero">,
+  command: Command,
+  foes: readonly Foe[],
+): Foe | null {
+  const foe = FOE_OF_ATTACK[player.hero](player, command, foes);
+
+  return foe !== undefined && canAttackReach(player, foe) ? foe : null;
 }
 
 /** A shot goes to who is pointed at, to who is almost in the way, or exactly to the pointer. */

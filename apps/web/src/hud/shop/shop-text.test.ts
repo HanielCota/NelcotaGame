@@ -3,7 +3,11 @@ import { expect, test } from "bun:test";
 import { describeServed, isServed, offerOf, type ShopView } from "./shop-text";
 
 const NEW: ShopView = {
-  goods: { drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } },
+  goods: {
+    drinks: 0,
+    outfits: [],
+    worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+  },
   coins: 599,
   isPaying: false,
 };
@@ -12,7 +16,7 @@ const DRESSED: ShopView = {
   goods: {
     drinks: 3,
     outfits: ["saoJoao", "mandacaru"],
-    worn: { swordswoman: "saoJoao", iceArcher: null },
+    worn: { swordswoman: "saoJoao", iceArcher: null, vampireMaid: null },
   },
 };
 

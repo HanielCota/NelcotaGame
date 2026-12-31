@@ -233,6 +233,11 @@
     top: -26%;
   }
 
+  #victory [data-wears="vampireMaid"] .picture img {
+    top: -16%;
+    translate: -58%;
+  }
+
   #victory .plate {
     inset: 0 0 0 40%;
     display: grid;

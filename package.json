@@ -15,7 +15,7 @@
     "dev:network:page": "bun --port=4180 ./apps/web/src/app/index.html --host 0.0.0.0",
     "dev:network:server": "bun ./apps/server/src/main.ts --host 0.0.0.0",
     "build": "bun run --parallel build:page build:server",
-    "build:page": "bun build ./apps/web/src/app/index.html ./apps/web/assets/preview/card.jpg --production --root=./apps/web/src/app --entry-naming='[name].[ext]' --outdir=dist/page",
+    "build:page": "bun ./apps/web/build.ts",
     "build:server": "bun build ./apps/server/src/main.ts --production --target=bun --outdir=dist/server && cp -R ./apps/server/src/migrations ./dist/server",
     "db:generate": "bun --bun ./apps/server/node_modules/drizzle-kit/bin.cjs generate --config ./apps/server/drizzle.config.ts",
     "start": "bun ./dist/server/main.js --page ./dist/page",

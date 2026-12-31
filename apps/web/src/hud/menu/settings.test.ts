@@ -8,6 +8,8 @@ const NOTHING_CHOSEN: ChosenSettings = {
   hasBigCursor: null,
   hudSize: null,
   quality: null,
+  musicVolume: null,
+  soundVolume: null,
 };
 
 test("who never chose has the usual settings", () => {
@@ -21,6 +23,8 @@ test("what the person chose wins, also when it is to turn something off", () => 
     hasBigCursor: true,
     hudSize: 70,
     quality: "light",
+    musicVolume: 0,
+    soundVolume: 25,
   } as const;
 
   expect(completeSettings(chosen, false)).toEqual(chosen);

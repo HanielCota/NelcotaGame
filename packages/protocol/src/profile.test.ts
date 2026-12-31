@@ -18,9 +18,15 @@ const NOTHING_CHOSEN = {
   hasBigCursor: null,
   hudSize: null,
   quality: null,
+  musicVolume: null,
+  soundVolume: null,
 };
-const NO_GOODS = { drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } };
-const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
+const NO_GOODS = {
+  drinks: 0,
+  outfits: [],
+  worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+};
+const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS, vampireMaid: NO_LEVELS };
 
 describe("what was kept about somebody", () => {
   test("is nothing in the beginning, and a wrong choice does not spoil the others", () => {
@@ -43,7 +49,15 @@ describe("a change of the preferences", () => {
     expect(readPreferenceChange(JSON.stringify({ hudSize }))).toEqual({ hudSize });
   });
 
+  test.each([0, 5, 100])("may put the music at %p percent", (musicVolume) => {
+    expect(readPreferenceChange(JSON.stringify({ musicVolume }))).toEqual({ musicVolume });
+  });
+
   test.each([
+    '{"musicVolume":-5}',
+    '{"soundVolume":105}',
+    '{"soundVolume":52}',
+    '{"musicVolume":"60"}',
     '{"hudSize":55}',
     '{"hudSize":105}',
     '{"hudSize":72}',

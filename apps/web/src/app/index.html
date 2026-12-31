@@ -9,6 +9,8 @@
       content="Um RPG de ação que abre no navegador, sem instalar nada. Jogue só ou com até três amigos e derrote os quatro chefes."
     />
     <meta name="theme-color" content="#0d1650" />
+    <meta name="apple-mobile-web-app-title" content="Caju Bravo" />
+    <link rel="manifest" href="./install/game.webmanifest" />
     <link rel="icon" type="image/png" sizes="180x180" href="../../assets/preview/icon.png" />
     <link rel="apple-touch-icon" href="../../assets/preview/icon.png" />
     <!-- What an app shows when somebody shares the link. The server completes the addresses and, in an invite to a room, uses the text of data-invite. -->
@@ -63,7 +65,7 @@
         </span>
         <div class="runner">
           <span class="ring">
-            <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+            <img src="../../assets/portraits/heroes/heroine.webp" width="192" height="192" alt="" />
           </span>
         </div>
       </div>
@@ -96,7 +98,7 @@
         <button id="account-button" class="in-bar" type="button" title="Sua conta" hidden>
           <img
             data-hero-face
-            src="../../assets/portraits/heroine.webp"
+            src="../../assets/portraits/heroes/heroine.webp"
             width="192"
             height="192"
             alt=""
@@ -352,13 +354,28 @@
           <legend>Jogar com</legend>
           <label>
             <input id="hero-swordswoman" type="radio" name="hero" />
-            <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+            <img src="../../assets/portraits/heroes/heroine.webp" width="192" height="192" alt="" />
             <span>Espadachim</span>
           </label>
           <label>
             <input id="hero-iceArcher" type="radio" name="hero" />
-            <img src="../../assets/portraits/ice-archer.webp" width="192" height="192" alt="" />
+            <img
+              src="../../assets/portraits/heroes/ice-archer.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span>Arqueira</span>
+          </label>
+          <label>
+            <input id="hero-vampireMaid" type="radio" name="hero" />
+            <img
+              src="../../assets/portraits/heroes/vampire-maid.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span>Dália</span>
           </label>
         </fieldset>
       </div>
@@ -386,7 +403,7 @@
             <label>
               <input id="upgrade-hero-swordswoman" type="radio" name="upgrade-hero" />
               <img
-                src="../../assets/portraits/heroine.webp"
+                src="../../assets/portraits/heroes/heroine.webp"
                 width="192"
                 height="192"
                 alt="Espadachim"
@@ -395,10 +412,19 @@
             <label>
               <input id="upgrade-hero-iceArcher" type="radio" name="upgrade-hero" />
               <img
-                src="../../assets/portraits/ice-archer.webp"
+                src="../../assets/portraits/heroes/ice-archer.webp"
                 width="192"
                 height="192"
                 alt="Arqueira"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-vampireMaid" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/vampire-maid.webp"
+                width="192"
+                height="192"
+                alt="Dália"
               />
             </label>
           </div>
@@ -591,6 +617,52 @@
         <path
           d="M11 3H5.5A2.5 2.5 0 0 0 3 5.5v13A2.5 2.5 0 0 0 5.5 21H11M9 12h12M16 7l5 5-5 5"
           fill="none"
+        />
+      </symbol>
+      <symbol id="icon-fury" viewBox="0 0 24 24">
+        <path
+          d="M12 21.5V3M12 16H8.5A3.5 3.5 0 0 1 5 12.5V9M12 13h3.5A3.5 3.5 0 0 0 19 9.5V6M7.5 21.5h9"
+          fill="none"
+          stroke-width="3.2"
+        />
+      </symbol>
+      <symbol id="icon-luck" viewBox="0 0 24 24">
+        <circle cx="8" cy="7.5" r="4" />
+        <circle cx="16" cy="7.5" r="4" />
+        <circle cx="8" cy="15" r="4" />
+        <circle cx="16" cy="15" r="4" />
+        <path d="M12 12q.5 6 4 10" fill="none" />
+      </symbol>
+      <symbol id="icon-embers" viewBox="0 0 24 24">
+        <path
+          d="M12 2.5c1 4 6 6.5 6 12a6 6.5 0 0 1-12 0c0-3 1.5-4.5 2.5-6.5 1 1 1.5 2 1.5 3 2-2 2.5-5 2-8.5Z"
+        />
+      </symbol>
+      <symbol id="icon-thunder" viewBox="0 0 24 24">
+        <path d="M13.5 2 5 13.5h5.5L9 22l10-12.5h-6Z" />
+      </symbol>
+      <symbol id="icon-bark" viewBox="0 0 24 24">
+        <path d="M12 2.5 20 5.5v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6Z" />
+        <path d="M12 7v10M12 12l3.5-2.5M12 15l-3.5-2.5" fill="none" />
+      </symbol>
+      <symbol id="icon-sap" viewBox="0 0 24 24">
+        <path d="M12 2.5C15 7 18.5 10.5 18.5 15a6.5 6.5 0 0 1-13 0C5.5 10.5 9 7 12 2.5Z" />
+        <path d="M12 12v6M9 15h6" fill="none" />
+      </symbol>
+      <symbol id="icon-breeze" viewBox="0 0 24 24">
+        <path d="M2.5 9h12a3 3 0 1 0-3-3M2.5 13.5h16a3 3 0 1 1-3 3M2.5 18h7" fill="none" />
+      </symbol>
+      <symbol id="icon-breath" viewBox="0 0 24 24">
+        <path d="M7 3v9a5 5 0 0 0 10 0V3" fill="none" />
+        <path d="M4.5 3h5M14.5 3h5M12 17v4.5" fill="none" />
+      </symbol>
+      <symbol id="icon-haste" viewBox="0 0 24 24">
+        <circle cx="12" cy="13" r="8.5" />
+        <path d="M12 8.5V13l3 2M9.5 1.800h5" fill="none" />
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path
+          d="m12 2.5 2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8Z"
         />
       </symbol>
     </svg>
@@ -1004,13 +1076,17 @@
         <span class="ring">
           <img
             data-hero-face
-            src="../../assets/portraits/heroine.webp"
+            src="../../assets/portraits/heroes/heroine.webp"
             width="192"
             height="192"
             alt=""
           />
         </span>
         <p id="hero-name" class="title">Espadachim</p>
+        <p id="ailment" role="status" data-ailment="none">
+          <span class="name"></span>
+          <span class="left"></span>
+        </p>
         <div
           id="health"
           class="meter"
@@ -1052,6 +1128,7 @@
           </div>
         </div>
       </section>
+      <ul id="blessings" aria-label="Suas bênçãos"></ul>
       <section id="target" aria-label="Inimigo" hidden>
         <span class="ring">
           <img src="../../assets/portraits/cashew.webp" width="192" height="192" alt="" />
@@ -1072,6 +1149,10 @@
           <span class="state">Recuperando vida</span>
         </div>
       </section>
+      <div id="combo" hidden>
+        <p><span id="combo-hits"></span> combo</p>
+        <div class="bar"><div class="left"></div></div>
+      </div>
       <ul id="party" aria-label="Amigos na partida"></ul>
       <section id="map" aria-label="Arredores">
         <button
@@ -1186,6 +1267,11 @@
         </svg>
       </div>
       <p id="news" role="status"></p>
+      <section id="gift" aria-labelledby="gift-title" hidden>
+        <h2 id="gift-title" class="title">Escolha uma bênção</h2>
+        <div id="gift-cards"></div>
+      </section>
+      <p id="gift-news" class="for-readers" role="status"></p>
       <section id="first-steps" aria-labelledby="step-count">
         <p id="step-count"></p>
         <button id="skip-steps" type="button">Pular dicas</button>
@@ -1267,6 +1353,23 @@
                   alt=""
                 />
                 Salto Glacial para saltar para trás e congelar quem chegou perto.</span
+              >
+            </span>
+            <span data-hero="vampireMaid" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para chamar dois morcegos, que mordem quem chega perto.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Revoada para chamar dois morcegos, que mordem quem chega perto.</span
               >
             </span>
           </p>
@@ -1438,6 +1541,13 @@
             <use href="#icon-next" />
           </svg>
         </button>
+        <button id="open-install" class="row" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5" fill="none" /></svg
+          >Instalar jogo<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-next" />
+          </svg>
+        </button>
         <button id="open-updates" class="row" type="button">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-page" /></svg
           >Atualizações<svg class="icon next" viewBox="0 0 24 24" aria-hidden="true">
@@ -1519,6 +1629,48 @@
                 aria-labelledby="setting-fullscreen-name"
                 aria-describedby="setting-fullscreen-text"
               />
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-music-name">Música</span
+                ><span id="setting-music-text" class="about"
+                  >O tema da campina e o da luta com os chefes.</span
+                ></span
+              >
+              <span class="slider">
+                <input
+                  id="setting-music"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="60"
+                  aria-labelledby="setting-music-name"
+                  aria-describedby="setting-music-text"
+                />
+                <span id="setting-music-value" aria-hidden="true">60%</span>
+              </span>
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-sound-name">Sons</span
+                ><span id="setting-sound-text" class="about"
+                  >Os golpes, os passos, os inimigos e os lugares.</span
+                ></span
+              >
+              <span class="slider">
+                <input
+                  id="setting-sound"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="80"
+                  aria-labelledby="setting-sound-name"
+                  aria-describedby="setting-sound-text"
+                />
+                <span id="setting-sound-value" aria-hidden="true">80%</span>
+              </span>
             </label>
             <label class="option">
               <span
@@ -1619,7 +1771,7 @@
                 <td>Quem está perto</td>
               </tr>
               <tr>
-                <th scope="row">Travar a mira</th>
+                <th scope="row">Selecionar um alvo</th>
                 <td>Botão do meio ou <kbd>T</kbd></td>
                 <td class="none">Não tem</td>
               </tr>
@@ -1730,6 +1882,11 @@
               </tr>
             </tbody>
             <tbody>
+              <tr>
+                <th scope="row">Escolher uma bênção</th>
+                <td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> ou clique nela</td>
+                <td>Direcional: esquerda, cima ou direita</td>
+              </tr>
               <tr class="group">
                 <th colspan="3" scope="rowgroup">Ver mais</th>
               </tr>
@@ -1754,10 +1911,52 @@
             <li><strong>Correr:</strong> segure o chão e arraste.</li>
             <li><strong>Lutar:</strong> use os botões no canto da tela.</li>
             <li><strong>Mapa inteiro:</strong> toque no mapa.</li>
+            <li><strong>Bênção:</strong> toque na que você quer.</li>
             <li><strong>Golpe especial:</strong> segure para ver o alcance, e solte para usar.</li>
             <li><strong>Desistir do golpe:</strong> deslize o dedo para fora do botão.</li>
             <li data-hero="swordswoman">
               <strong>Parar o furacão:</strong> toque em Furacão de novo.
+            </li>
+          </ul>
+        </div>
+        <div id="menu-install" hidden>
+          <h3 id="install-title">Instalar jogo</h3>
+          <div class="install-intro">
+            <img src="../../assets/preview/icon.png" width="72" height="72" alt="" />
+            <div>
+              <h4>Caju Bravo</h4>
+              <p class="about">
+                Abra pelo ícone na tela inicial. Para jogar, você precisa de internet.
+              </p>
+            </div>
+          </div>
+          <button id="install-game" class="button main" type="button" hidden>
+            Instalar Caju Bravo
+          </button>
+          <p id="install-status" role="status"></p>
+          <ul id="install-steps">
+            <li>
+              <h4>Android</h4>
+              <p class="about">
+                No menu do Chrome, escolha <strong>Adicionar à tela inicial</strong> e depois
+                <strong>Instalar</strong>.
+              </p>
+            </li>
+            <li>
+              <h4>iPhone e iPad</h4>
+              <p class="about">
+                No Safari, toque em <strong>Compartilhar</strong> e em
+                <strong>Adicionar à Tela de Início</strong>. Ative
+                <strong>Abrir como App</strong> se a opção aparecer e toque em
+                <strong>Adicionar</strong>.
+              </p>
+            </li>
+            <li>
+              <h4>Computador</h4>
+              <p class="about">
+                No Chrome ou Edge, clique no ícone de instalação na barra de endereço. No Safari do
+                Mac, escolha <strong>Arquivo → Adicionar ao Dock</strong>.
+              </p>
             </li>
           </ul>
         </div>
@@ -1766,10 +1965,38 @@
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
             <li>
+              <strong>Dália:</strong> uma nova heroína, com um machado que vai e volta e dois
+              morcegos.
+            </li>
+            <li>
+              <strong>Instalar jogo:</strong> agora dá para instalar o Caju Bravo no celular e no
+              computador.
+            </li>
+            <li>
+              <strong>Bênçãos:</strong> cada chefe derrotado oferece três poderes, e você fica com
+              um até o fim da partida.
+            </li>
+            <li>
+              <strong>Som:</strong> música, golpes, passos e lugares. O volume fica nas
+              Configurações.
+            </li>
+            <li>
+              <strong>Combo:</strong> um contador mostra seus acertos seguidos, até você levar um
+              golpe ou ficar 3 segundos sem acertar.
+            </li>
+            <li>
+              <strong>Mira:</strong> o botão do meio escolhe o alvo mais perto do mouse, e um
+              contorno mostra quem o próximo golpe acerta.
+            </li>
+            <li>
               <strong>Loja:</strong> roupas para cada herói e a cajuína, que devolve vida no meio da
               luta.
             </li>
             <li><strong>Melhorias:</strong> troque moedas por golpes mais fortes.</li>
+            <li>
+              <strong>Dificuldade:</strong> mais cajus nas árvores a cada fase, e chefes que atacam
+              em sequência e miram para onde você corre.
+            </li>
             <li><strong>Moedas:</strong> cada inimigo derrotado dá moedas para o grupo todo.</li>
             <li>
               <strong>Vitória:</strong> o fim da partida mostra o dano, os inimigos e as quedas de
@@ -1781,6 +2008,18 @@
             <li>
               <strong>Visual:</strong> telas novas antes da partida, e a vida e os golpes nos cantos
               da tela.
+            </li>
+            <li>
+              <strong>Efeitos:</strong> um golpe especial de cada chefe pode enraizar, congelar,
+              cortar, atordoar, envenenar ou transformar você em ouro.
+            </li>
+            <li>
+              <strong>Rastros:</strong> a investida de um chefe marca o caminho inteiro no chão, e
+              os corpos se movem sem saltos.
+            </li>
+            <li>
+              <strong>Borboletas:</strong> voam de dia pela campina e pousam nas flores e nos
+              girassóis, que ganharam mais espaço.
             </li>
           </ul>
           <h4><time datetime="2026-12-29">29 de dezembro</time></h4>

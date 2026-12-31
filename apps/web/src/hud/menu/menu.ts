@@ -18,7 +18,7 @@ const WORDS: Readonly<Record<Situation, Words>> = {
   together: { title: "Menu", close: "Continuar", leave: "Sair da partida" },
 };
 
-const OPENED_PAGES = ["settings", "controls", "updates"] as const;
+const OPENED_PAGES = ["settings", "controls", "install", "updates"] as const;
 
 type OpenedPage = (typeof OPENED_PAGES)[number];
 type PageName = OpenedPage | "home";
@@ -26,6 +26,7 @@ type PageName = OpenedPage | "home";
 const PAGE_TITLES: Readonly<Record<OpenedPage, string>> = {
   settings: "Configurações",
   controls: "Controles",
+  install: "Instalar jogo",
   updates: "Atualizações",
 };
 
@@ -68,7 +69,7 @@ function tellPage(pages: HTMLElement, page: PageName): void {
 
   pages.setAttribute("aria-labelledby", `${page}-title`);
 
-  // Only the settings have what takes the focus. The others need a place from where the keyboard scrolls.
+  // Pages without a visible control need a place from where the keyboard scrolls.
   if (page !== "settings") {
     pages.tabIndex = 0;
   }
@@ -104,7 +105,7 @@ function createPages(dialog: HTMLDialogElement): (title: string) => void {
     const opener = findPart(`open-${page}`);
 
     showPage("home");
-    opener.focus();
+    (opener.hidden === false ? opener : findPart("menu-close")).focus();
   }
 
   for (const name of OPENED_PAGES) {
@@ -165,9 +166,14 @@ export function createMenu({ onLeave, onChoose }: MenuActions): Menu {
   const leave = findPart("menu-leave");
   const showHome = createPages(dialog);
   const about = findPart("settings-about");
-  const showChoices = connectSettings(onChoose);
   const lessMovement = matchMedia("(prefers-reduced-motion: reduce)");
   let settings = DEFAULT_SETTINGS;
+  const showChoices = connectSettings({
+    onTry(choice) {
+      settings = { ...settings, ...choice };
+    },
+    onChoose,
+  });
 
   closeFromOutside(dialog);
 

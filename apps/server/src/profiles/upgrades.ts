@@ -1,4 +1,4 @@
-import { HEROES, type HeroKind, type Levels, NO_LEVELS, priceOfLevel } from "@nelcota/game";
+import { type HeroKind, type Levels, NO_LEVELS, priceOfLevel } from "@nelcota/game";
 import type { HeroLevels, UpgradeOrder } from "@nelcota/protocol";
 import { and, eq } from "drizzle-orm";
 
@@ -34,13 +34,11 @@ export function createUpgrades(database: AccountsDatabase): Upgrades {
   return {
     readHero,
     read(player) {
-      const levels: Record<HeroKind, Levels> = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
-
-      for (const hero of HEROES) {
-        levels[hero] = readHero(player, hero);
-      }
-
-      return levels;
+      return {
+        swordswoman: readHero(player, "swordswoman"),
+        iceArcher: readHero(player, "iceArcher"),
+        vampireMaid: readHero(player, "vampireMaid"),
+      };
     },
     buy: (player, { hero, move, level }) =>
       database.transaction(

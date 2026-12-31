@@ -21,3 +21,9 @@ Keep a single replica. The rooms live in the memory of the server, so two of the
 To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 --env-file .env nelcota-game`, and open http://localhost:4181.
 
 Without Docker, `bun run build` and then `bun run start` run the same thing at that address, with the variables of `.env`.
+
+## Installing the game
+
+Open the published HTTPS site and choose **Menu → Instalar jogo**. The browser may offer a button or require its own menu. On iPhone and iPad, use **Share → Add to Home Screen** in Safari. On Android use the Chrome menu, and on a computer use the install icon in Chrome or Edge, or **File → Add to Dock** in Safari.
+
+The app opens at the root even when installed from a room invite. The production build registers `/worker.js` on HTTPS or localhost. It gives players a retry link if the site is unreachable after the first visit. It never stores pages, account responses or match state. All matches, including solo play, still need the server. Test with the production build, since the development server does not register the worker.

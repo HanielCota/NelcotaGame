@@ -20,6 +20,7 @@ import {
 } from "@nelcota/protocol";
 
 import { Inbox } from "./inbox";
+import { tellMatch } from "./match-messages";
 import { lookAround } from "./sight";
 import { describeSeats, SEAT_IDS } from "./waiting-room";
 
@@ -235,12 +236,9 @@ export class Room {
       case "again":
         this.gatherAgain();
         break;
-      case "travel":
-        this.match?.travel(seat.id, message.place);
-        break;
-      case "play":
+      default:
         if (this.match !== null) {
-          seat.inbox.add(message.commands, message.seen);
+          tellMatch(this.match, seat, message);
         }
 
         break;

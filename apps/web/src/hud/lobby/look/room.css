@@ -58,6 +58,11 @@
   translate: -50%;
 }
 
+#spots [data-wears="vampireMaid"] img {
+  top: -5%;
+  translate: -56%;
+}
+
 #spots .plate {
   position: absolute;
   inset: auto 0 14.5%;

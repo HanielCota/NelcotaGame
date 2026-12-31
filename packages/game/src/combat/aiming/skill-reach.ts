@@ -4,6 +4,10 @@ import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import { hasFullPower, type Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
+import type { ActiveAction } from "../action";
+import { BAT_POUNCE, NIGHTFALL } from "../axe/axe-skills";
+import { pounceMeters } from "../axe/axe-starts";
+import { THROWN_AXE, throwWay } from "../axe/thrown-axe";
 import { type ArrowKind, ARROWS } from "../bow/arrow-kinds";
 import { ICE_RAIN } from "../bow/arrow-rain";
 import { arrowWay } from "../bow/arrows";
@@ -14,7 +18,7 @@ import { WIND, windWay } from "../called/whirlwind";
 import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
-import { aimDash, aimPlace, aimShot, aimSkill } from "./aim";
+import { aimDash, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
 import { followLock } from "./lock";
 
 /** The skills that go to a place, which a person may want to see before using them. */
@@ -46,12 +50,16 @@ type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power">;
 type Way = Pick<SkillReach, "shape" | "from" | "to" | "halfWidth" | "core" | "farthest">;
 type FindWay = (caller: Caller, command: Command, foes: readonly Foe[]) => Way;
 
-/** Runs the same steps as the real dash, so a wall stops both at the same place. */
-function dashEnd(from: GroundPoint, heading: number): GroundPoint {
-  let spot = from;
+/** Runs the same steps as the real move, so a wall stops both at the same place. */
+function runEnd(
+  move: Extract<ActiveAction, { from: GroundPoint }>,
+  heading: number,
+  stopsAt: number,
+): GroundPoint {
+  let spot = move.from;
 
-  for (let steps = stepsIn(DASH.leavesAt); steps < stepsIn(DASH.stopsAt); steps += 1) {
-    const meters = speedOf({ kind: "dash", steps, from }) * STEP_SECONDS;
+  for (let steps = 0; steps < stepsIn(stopsAt); steps += 1) {
+    const meters = speedOf({ ...move, steps }) * STEP_SECONDS;
 
     spot = moveBody(spot, { x: Math.sin(heading) * meters, z: Math.cos(heading) * meters });
   }
@@ -88,7 +96,11 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     dash: ({ x, z, heading }, command, foes) => ({
       shape: "run",
       from: { x, z },
-      to: dashEnd({ x, z }, aimDash({ x, z, heading }, command, foes)),
+      to: runEnd(
+        { kind: "dash", steps: 0, from: { x, z } },
+        aimDash({ x, z, heading }, command, foes),
+        DASH.stopsAt,
+      ),
       halfWidth: DASH.halfWidth,
       core: 0,
       farthest: null,
@@ -122,6 +134,42 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     whirlwind: rainWay,
     skySword: (caller, command, foes) =>
       shotWay("winterArrow", caller, aimSkill(caller, command, foes)),
+  },
+  vampireMaid: {
+    dash(caller, command, foes) {
+      const { x, z } = caller;
+      const { farthest } = BAT_POUNCE;
+      const target = aimPlace(caller, command, foes, farthest);
+      const land = runEnd(
+        { kind: "batPounce", steps: 0, from: { x, z }, meters: pounceMeters(caller, target) },
+        headingTowards(caller, target) ?? caller.heading,
+        BAT_POUNCE.landsAt,
+      );
+
+      return {
+        shape: "sky",
+        from: land,
+        to: land,
+        halfWidth: BAT_POUNCE.reach,
+        core: 0,
+        farthest,
+      };
+    },
+    whirlwind: (caller, command, foes) => ({
+      shape: "run",
+      ...throwWay(caller, aimSkill(caller, command, foes)),
+      halfWidth: THROWN_AXE.halfWidth,
+      core: 0,
+      farthest: null,
+    }),
+    skySword: ({ x, z }) => ({
+      shape: "sky",
+      from: { x, z },
+      to: { x, z },
+      halfWidth: NIGHTFALL.reach,
+      core: 0,
+      farthest: null,
+    }),
   },
 };
 

@@ -3,8 +3,8 @@ import { approach, clamp, lerp, turnTowards } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
-import { type AttackKind, ATTACKS, poseIn } from "./attacks/attacks";
-import { chooseAttack, targetOf } from "./attacks/choose-attack";
+import { type AttackKind, ATTACKS, isWithin, poseIn } from "./attacks/attacks";
+import { type Aimer, chooseAttack, type Prey, targetOf } from "./attacks/choose-attack";
 import { middleOf } from "./attacks/shape";
 import {
   type Blast,
@@ -18,6 +18,8 @@ import {
   hangEnemy,
   isInReach,
   isMarked,
+  isRowOver,
+  leadsAim,
   type Perch,
   restSeconds,
   speedOf,
@@ -59,9 +61,16 @@ const ANGRY_SHARE = 0.5;
 /** How far ahead it looks for a way to back off. */
 const RETREAT_METERS = 2;
 
-/** A boss walks for this long before an attack against who is farther than this. */
-const STALK_SECONDS = 0.7;
+/** After a rest, a boss walks for this long before an attack against who is farther than this. */
+const STALK_SECONDS = 0.5;
 const STALK_METERS = 3.5;
+
+/** A boss runs after who is farther than this, this many times faster. A sprint still leaves it behind. */
+const RUSH_METERS = 6;
+const RUSH_PACE = 1.5;
+
+/** One in this many attacks of a boss goes to who fights it from the farthest. */
+const FAR_TURN = 3;
 
 /** Pulls down who the wind lifted. */
 const AIR_GRAVITY = 16;
@@ -69,7 +78,7 @@ const AIR_GRAVITY = 16;
 /** What is around an enemy in one step. */
 export interface Around {
   /** Who it may go after: on their feet, and out of the ranch. */
-  readonly preys: readonly GroundPoint[];
+  readonly preys: readonly Prey[];
   /** The other enemies on the ground, which do not share its place. */
   readonly others: readonly Enemy[];
 }
@@ -100,8 +109,8 @@ function start(enemy: Enemy, action: EnemyAction): Enemy {
 }
 
 /** The closest person inside this distance, unless they are too far from its tree. */
-function findPrey(enemy: Enemy, preys: readonly GroundPoint[], meters: number): GroundPoint | null {
-  let nearest: GroundPoint | null = null;
+function findPrey(enemy: Enemy, preys: readonly Prey[], meters: number): Prey | null {
+  let nearest: Prey | null = null;
   let nearestMeters = meters;
 
   for (const prey of preys) {
@@ -114,6 +123,23 @@ function findPrey(enemy: Enemy, preys: readonly GroundPoint[], meters: number): 
   }
 
   return nearest;
+}
+
+/** Who a boss goes after now, so a group cannot leave all the danger to who is closest to it. */
+function pickPrey(enemy: Enemy, preys: readonly Prey[]): Prey | null {
+  const { isBoss, attacks } = ENEMIES[enemy.kind];
+  const nearest = findPrey(enemy, preys, chaseMetersOf(enemy));
+
+  if (!isBoss || preys.length < 2 || enemy.attacksDone % FAR_TURN !== FAR_TURN - 1) {
+    return nearest;
+  }
+
+  const inReach = preys
+    .filter((prey) => isInsideLeash(enemy, prey))
+    .filter((prey) => attacks.some((attack) => isWithin(attack, metersBetween(enemy, prey))))
+    .toSorted((one, other) => metersBetween(enemy, other) - metersBetween(enemy, one));
+
+  return inReach[0] ?? nearest;
 }
 
 export function feetOf({ radius }: Enemy): number {
@@ -140,7 +166,7 @@ function fallSeconds({ height }: Perch): number {
   return Math.sqrt((2 * height) / FALL_GRAVITY);
 }
 
-function hang(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
+function hang(enemy: Enemy, preys: readonly Prey[]): Enemy {
   const { action, home, id } = enemy;
   const isGrown = action.steps >= stepsIn(ENEMY_LIFE.growing);
 
@@ -158,7 +184,7 @@ function hang(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   });
 }
 
-function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly GroundPoint[]): Enemy {
+function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly Prey[]): Enemy {
   const { perch, home } = enemy;
   const airborne = action.steps * STEP_SECONDS - action.shakeSeconds;
   const share = clamp(airborne / fallSeconds(perch), 0, 1);
@@ -185,7 +211,7 @@ function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly GroundP
 }
 
 /** Forgets the fight, and wakes up again when somebody comes close. */
-function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
+function calmDown(enemy: Enemy, preys: readonly Prey[]): Enemy {
   const { sight } = ENEMIES[enemy.kind];
   const full = fullHealthOf(enemy);
 
@@ -203,39 +229,54 @@ function calmDown(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
   };
 }
 
+function aimerOf(enemy: Enemy): Aimer {
+  return { x: enemy.x, z: enemy.z, feet: feetOf(enemy), leads: leadsAim(enemy) };
+}
+
 /** Announces an attack against somebody. */
-function announce(enemy: Enemy, attack: AttackKind, prey: GroundPoint, left: number): Enemy {
-  const { x, z, attacksDone } = enemy;
+function announce(enemy: Enemy, attack: AttackKind, prey: Prey, left: number): Enemy {
+  const { x, z } = enemy;
 
   return {
     ...enemy,
     lastAttack: attack,
-    attacksDone: attacksDone + 1,
     action: {
       kind: "windup",
       steps: 0,
       attack,
       from: { x, z },
-      target: targetOf(attack, enemy, prey, feetOf(enemy)),
+      target: targetOf(attack, aimerOf(enemy), prey),
       left,
     },
   };
 }
 
-/** A boss walks a little after somebody between two attacks, unless they are right in front of it. */
-function isStalking({ kind, action }: Enemy, gap: number): boolean {
-  return ENEMIES[kind].isBoss && gap > STALK_METERS && action.steps < stepsIn(STALK_SECONDS);
+/** A boss that has just rested walks a little first, unless somebody is right in front of it. */
+function isStalking(enemy: Enemy, gap: number): boolean {
+  return (
+    ENEMIES[enemy.kind].isBoss &&
+    isRowOver(enemy) &&
+    gap > STALK_METERS &&
+    enemy.action.steps < stepsIn(STALK_SECONDS)
+  );
 }
 
-function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
+/** Meters per second after somebody this far. */
+function chaseSpeedOf(enemy: Enemy, gap: number): number {
+  const isRushing = ENEMIES[enemy.kind].isBoss && gap > RUSH_METERS;
+
+  return speedOf(enemy) * (isRushing ? RUSH_PACE : 1);
+}
+
+function chase(enemy: Enemy, preys: readonly Prey[]): Enemy {
   const { comfort, attacks } = ENEMIES[enemy.kind];
-  const speed = speedOf(enemy);
-  const prey = findPrey(enemy, preys, chaseMetersOf(enemy));
+  const prey = pickPrey(enemy, preys);
 
   if (prey === null) {
     return start(enemy, { kind: "calm", steps: 0 });
   }
 
+  const speed = speedOf(enemy);
   const gap = metersBetween(enemy, prey);
 
   if (gap < comfort) {
@@ -247,13 +288,17 @@ function chase(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
     }
   }
 
-  const attack = isStalking(enemy, gap) ? null : chooseAttack({ ...enemy, attacks }, gap);
+  const attack = isStalking(enemy, gap)
+    ? null
+    : chooseAttack({ ...enemy, ...aimerOf(enemy), attacks }, prey, preys);
 
   if (attack !== null) {
-    return announce(enemy, attack, prey, ATTACKS[attack].repeats - 1);
+    const counted = { ...enemy, attacksDone: enemy.attacksDone + 1 };
+
+    return announce(counted, attack, prey, ATTACKS[attack].repeats - 1);
   }
 
-  return walkTo(enemy, prey, speed);
+  return walkTo(enemy, prey, chaseSpeedOf(enemy, gap));
 }
 
 function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
@@ -282,11 +327,16 @@ function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
   };
 }
 
-/** The attack is over: it comes again at once if there is somebody to take it, or the enemy rests. */
+/** After the last attack of a row the enemy rests, and before that it goes straight to the next one. */
+function endAttack(enemy: Enemy): Enemy {
+  return start(enemy, { kind: isRowOver(enemy) ? "rest" : "chase", steps: 0 });
+}
+
+/** The attack is over: it comes again at once if there is somebody to take it. */
 function finishAttack(
   enemy: Enemy,
   { attack, left }: ActionOf<"attack">,
-  preys: readonly GroundPoint[],
+  preys: readonly Prey[],
 ): Enemy {
   if (ENEMIES[enemy.kind].explodes) {
     return { ...enemy, health: 0, action: { kind: "dying", steps: 0 } };
@@ -294,13 +344,11 @@ function finishAttack(
 
   const prey = left > 0 ? findPrey(enemy, preys, ATTACKS[attack].farthest) : null;
 
-  return prey === null
-    ? start(enemy, { kind: "rest", steps: 0 })
-    : announce(enemy, attack, prey, left - 1);
+  return prey === null ? endAttack(enemy) : announce(enemy, attack, prey, left - 1);
 }
 
 /** Moves the body with its attack, and finds what lands in this step. */
-function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly GroundPoint[]): Outcome {
+function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly Prey[]): Outcome {
   const { seconds, zones } = ATTACKS[action.attack];
   const damage = damageOf(enemy);
   const moved = { ...enemy, ...poseIn(action.attack, action, action.steps * STEP_SECONDS) };
@@ -329,10 +377,14 @@ function floatInWind(enemy: Enemy, action: ActionOf<"lifted">): Enemy {
   };
 }
 
-/** Falls like a stone when the ice caught it in the air, and leaves the ice only on the ground. */
-function thaw(enemy: Enemy, { steps, seconds }: ActionOf<"frozen">): Enemy {
-  const fallen = AIR_GRAVITY * steps * STEP_SECONDS ** 2;
-  const height = Math.max(enemy.height - fallen, 0);
+/** How high somebody is who has been falling like a stone since its action started. */
+function heightAfterFall({ height, action }: Enemy): number {
+  return Math.max(height - AIR_GRAVITY * action.steps * STEP_SECONDS ** 2, 0);
+}
+
+/** Falls like a stone when the blow caught it in the air, and comes back to itself only on the ground. */
+function recover(enemy: Enemy, { seconds }: ActionOf<"frozen" | "dizzy">): Enemy {
+  const height = heightAfterFall(enemy);
 
   return height === 0 ? pause({ ...enemy, height }, seconds) : { ...enemy, height };
 }
@@ -342,13 +394,14 @@ function pause(enemy: Enemy, seconds: number): Enemy {
   return enemy.action.steps >= stepsIn(seconds) ? start(enemy, { kind: "chase", steps: 0 }) : enemy;
 }
 
+/** The last blow may find it in the middle of a leap. */
 function die(enemy: Enemy): Enemy {
   return enemy.action.steps >= stepsIn(dyingSecondsOf(enemy.kind))
     ? start(enemy, { kind: "gone", steps: 0 })
-    : enemy;
+    : { ...enemy, height: heightAfterFall(enemy) };
 }
 
-function regrow(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
+function regrow(enemy: Enemy, preys: readonly Prey[]): Enemy {
   const isWatched = preys.some((prey) => metersBetween(enemy.home, prey) < REGROW_METERS);
 
   return enemy.action.steps < stepsIn(ENEMIES[enemy.kind].returnSeconds) || isWatched
@@ -357,7 +410,7 @@ function regrow(enemy: Enemy, preys: readonly GroundPoint[]): Enemy {
 }
 
 /** What it does by itself, without an attack that lands. */
-function live(enemy: Enemy, action: QuietAction, preys: readonly GroundPoint[]): Enemy {
+function live(enemy: Enemy, action: QuietAction, preys: readonly Prey[]): Enemy {
   switch (action.kind) {
     case "hanging":
       return hang(enemy, preys);
@@ -377,7 +430,7 @@ function live(enemy: Enemy, action: QuietAction, preys: readonly GroundPoint[]):
 }
 
 /** Without a default, so a new action that nobody handles is a type error. */
-function endure(enemy: Enemy, action: WaitingAction, preys: readonly GroundPoint[]): Enemy {
+function endure(enemy: Enemy, action: WaitingAction, preys: readonly Prey[]): Enemy {
   switch (action.kind) {
     case "rest":
       return pause(enemy, restSeconds(enemy));
@@ -388,7 +441,8 @@ function endure(enemy: Enemy, action: WaitingAction, preys: readonly GroundPoint
     case "lifted":
       return floatInWind(enemy, action);
     case "frozen":
-      return thaw(enemy, action);
+    case "dizzy":
+      return recover(enemy, action);
     case "dying":
       return die(enemy);
     case "gone":
@@ -443,7 +497,8 @@ function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
 export function stepEnemy(before: Enemy, around: Around): Outcome {
   const slid = slide(before, around.others);
   const chillSteps = Math.max(slid.chillSteps - 1, 0);
+  const bleedSteps = Math.max(slid.bleedSteps - 1, 0);
   const action = { ...slid.action, steps: slid.action.steps + 1 };
 
-  return act({ ...slid, chillSteps, action }, around);
+  return act({ ...slid, chillSteps, bleedSteps, action }, around);
 }

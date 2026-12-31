@@ -8,6 +8,7 @@ import {
   type MatchEvent,
   metersBetween,
   type Player,
+  type ThrownAxe,
 } from "@nelcota/game";
 import type { Friend, MatchState, SeenEnemy } from "@nelcota/protocol";
 
@@ -54,7 +55,7 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
 }
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
-  const { id, x, z, height, heading, health, isAngry, chillSteps, action } = enemy;
+  const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
 
   return {
     id,
@@ -65,12 +66,13 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     health: round(health),
     isAngry,
     chillSteps,
+    bleedSteps,
     action,
   };
 }
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
-  const { hero, outfit, x, z, heading, speed, health } = player;
+  const { hero, outfit, x, z, heading, speed, health, unarmedSteps, night, ailment } = player;
   const action: Action = player.action;
 
   return {
@@ -83,7 +85,10 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     heading: round(heading),
     speed: round(speed),
     health: round(health),
+    ailment,
     action,
+    unarmedSteps,
+    night,
     isAway,
   };
 }
@@ -91,6 +96,10 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
 /** The match also knows who it already hit, and pages refuse a message with more. */
 function describeArrow({ id, owner, kind, x, z, heading, steps, isSteady }: Arrow): Arrow {
   return { id, owner, kind, x: round(x), z: round(z), heading: round(heading), steps, isSteady };
+}
+
+function describeAxe({ id, owner, x, z, heading, steps }: ThrownAxe): ThrownAxe {
+  return { id, owner, x: round(x), z: round(z), heading: round(heading), steps };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -128,6 +137,7 @@ export function lookAround(
     enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
     ...seen,
     arrows: seen.arrows.map(describeArrow),
+    thrownAxes: seen.thrownAxes.map(describeAxe),
     mines: mines.filter((mine) => isNear(mine, player)),
     hearts: hearts.filter((heart) => isNear(heart, player)),
     phase,

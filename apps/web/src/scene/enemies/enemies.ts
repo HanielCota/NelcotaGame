@@ -9,6 +9,7 @@ import { Group } from "three";
 
 import { NamedPool } from "../drawing/pool";
 import type { ShownFight } from "../shown-fight";
+import { createAilmentMarks } from "./ailment-marks";
 import { createAttackView } from "./attacks/attack-view";
 import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
@@ -18,9 +19,9 @@ import type { ShownEnemy } from "./stance";
 const SEEN_METERS = 30;
 
 /** The most that are this close at once. A body takes long to paint, so none is made in the fight. */
-const MOST_CASHEWS = 11;
-const MOST_GREEN_NUTS = 11;
-const MOST_BOMBS = 4;
+const MOST_CASHEWS = 20;
+const MOST_GREEN_NUTS = 24;
+const MOST_BOMBS = 8;
 
 export interface Enemies {
   object: Group;
@@ -59,11 +60,12 @@ export async function createEnemies(): Promise<Enemies> {
     kingCashew: new NamedPool(object, () => create("kingCashew")),
   };
   const attacks = createAttackView();
+  const ailments = createAilmentMarks();
   const areas = new NamedPool<BossArea>(object, createBossArea);
   const drawn = new Map<string, EnemyFigure>();
   let time = 0;
 
-  object.add(attacks.object);
+  object.add(attacks.object, ailments.object);
 
   return {
     object,
@@ -88,7 +90,8 @@ export async function createEnemies(): Promise<Enemies> {
       areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
         area.show(home, watch, seconds);
       });
-      attacks.show(seen, mines);
+      attacks.show(seen, mines, seconds);
+      ailments.show(seen, time);
     },
     hit(id) {
       drawn.get(id)?.hit();

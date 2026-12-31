@@ -31,12 +31,28 @@ const ICE_MOVES = [
   "cheer",
 ] as const;
 
-export type Move = (typeof SWORD_MOVES)[number] | (typeof ICE_MOVES)[number];
+const AXE_MOVES = [
+  "dodge",
+  "fall",
+  "cleaveRight",
+  "cleaveLeft",
+  "reap",
+  "axeThrow",
+  "batPounce",
+  "batCall",
+  "nightfall",
+  "rise",
+  "cheer",
+] as const;
+
+export type Move =
+  (typeof SWORD_MOVES)[number] | (typeof ICE_MOVES)[number] | (typeof AXE_MOVES)[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
 export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
   iceArcher: ICE_MOVES,
+  vampireMaid: AXE_MOVES,
 };
 
 export interface PlayedMove {
@@ -47,6 +63,7 @@ export interface PlayedMove {
 
 const COMBO_MOVES = ["swingRight", "swingLeft", "spin"] as const;
 const COMBO_SHOTS = ["shotRight", "shotLow", "shotStrong"] as const;
+const COMBO_CLEAVES = ["cleaveRight", "cleaveLeft", "reap"] as const;
 
 /** A perfect answer turns around in the middle and strikes again. */
 function answerOf(
@@ -67,6 +84,8 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
       return { move: COMBO_MOVES[action.combo], seconds };
     case "shot":
       return { move: COMBO_SHOTS[action.combo], seconds };
+    case "cleave":
+      return { move: COMBO_CLEAVES[action.combo], seconds };
     case "sunShot":
       return { move: "shotStrong", seconds };
     case "fallen":

@@ -1,4 +1,4 @@
-import { limitWalk, STOPPED, type Walk } from "./walk";
+import { limitWalk, STOPPED, type Walk } from "../walk";
 
 const REACH_PIXELS = 56; // from the middle of the stick to the fastest run
 

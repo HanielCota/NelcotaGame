@@ -28,6 +28,17 @@ const hudSize = v.pipe(
   v.multipleOf(HUD_SIZE.step),
 );
 
+/** Of the music, or of everything else, in percent. */
+const VOLUME = { least: 0, most: 100, step: 5 } as const;
+
+const volume = v.pipe(
+  v.number(),
+  v.safeInteger(),
+  v.minValue(VOLUME.least),
+  v.maxValue(VOLUME.most),
+  v.multipleOf(VOLUME.step),
+);
+
 const quality = v.picklist(["light", "medium", "high"]);
 
 /** What somebody chooses, one thing at a time. */
@@ -40,6 +51,8 @@ const preferenceChange = v.strictObject({
   hasBigCursor: v.exactOptional(v.boolean()),
   hudSize: v.exactOptional(hudSize),
   quality: v.exactOptional(quality),
+  musicVolume: v.exactOptional(volume),
+  soundVolume: v.exactOptional(volume),
 });
 
 export type PreferenceChange = v.InferOutput<typeof preferenceChange>;
@@ -53,12 +66,14 @@ const preferences = v.object({
   hasBigCursor: v.fallback(v.nullable(v.boolean()), null),
   hudSize: v.fallback(v.nullable(hudSize), null),
   quality: v.fallback(v.nullable(quality), null),
+  musicVolume: v.fallback(v.nullable(volume), null),
+  soundVolume: v.fallback(v.nullable(volume), null),
 });
 
 export type Preferences = v.InferOutput<typeof preferences>;
 
 /** The levels of each hero. */
-const heroLevels = v.strictObject({ swordswoman: levels, iceArcher: levels });
+const heroLevels = v.strictObject({ swordswoman: levels, iceArcher: levels, vampireMaid: levels });
 
 export type HeroLevels = v.InferOutput<typeof heroLevels>;
 
@@ -75,7 +90,7 @@ export type UpgradeOrder = v.InferOutput<typeof upgradeOrder>;
 const goods = v.strictObject({
   drinks,
   outfits: listOf(outfitName, OUTFITS.length),
-  worn: v.strictObject({ swordswoman: outfit, iceArcher: outfit }),
+  worn: v.strictObject({ swordswoman: outfit, iceArcher: outfit, vampireMaid: outfit }),
 });
 
 export type Goods = v.InferOutput<typeof goods>;

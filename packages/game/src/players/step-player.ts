@@ -1,6 +1,8 @@
+import { shareOf } from "../blessings/blessings";
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
+import { stepNight } from "../combat/axe/bat-night";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
@@ -12,6 +14,7 @@ import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
 import type { Player, Waits } from "./player";
+import { drainIn, isDazed, isHeldInPlace, isStatue, paceOf, stepAilment } from "./vitals/ailments";
 import { recoverHealth } from "./vitals/health";
 import { recoverStamina } from "./vitals/stamina";
 
@@ -33,9 +36,12 @@ interface Intent extends Pick<Player, "heading" | "speed"> {
   readonly way?: number;
 }
 
-function walkOf({ heading, speed }: Player, command: Command): Intent {
-  const effort = Math.hypot(command.walk.x, command.walk.z);
-  const wanted = effort * (command.isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
+function walkOf(player: Player, command: Command): Intent {
+  const { heading, speed } = player;
+  const effort =
+    Math.hypot(command.walk.x, command.walk.z) * paceOf(player) * (1 + shareOf(player, "breeze"));
+  const isSprinting = command.isSprinting && !isDazed(player);
+  const wanted = effort * (isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
 
   return {
     heading: turnTowards(
@@ -47,24 +53,26 @@ function walkOf({ heading, speed }: Player, command: Command): Intent {
   };
 }
 
-/** The feet go to where they want, and until the arrow leaves the bow follows who it aims at. */
-function walkShooting(
+/** Until the arrow leaves, the bow follows who it aims at. The feet may go to another side. */
+function moveShooting(
   player: Player,
   action: Extract<Action, { kind: "shot" }>,
   command: Command,
   foes: readonly Foe[],
 ): Intent {
+  const { releasesAt } = SHOTS[action.combo];
+  const heading = isPast(action, releasesAt) ? player.heading : aimShot(player, command, foes);
   const way = walkHeading(command);
 
   if (way === null) {
-    return { heading: player.heading, speed: 0 };
+    return { heading, speed: 0 };
   }
 
-  const { releasesAt } = SHOTS[action.combo];
-  const wanted = Math.hypot(command.walk.x, command.walk.z) * WALKING_SHOT.metersPerSecond;
+  const effort = Math.hypot(command.walk.x, command.walk.z) * paceOf(player);
+  const wanted = effort * WALKING_SHOT.metersPerSecond;
 
   return {
-    heading: isPast(action, releasesAt) ? player.heading : aimShot(player, command, foes),
+    heading,
     speed: player.speed + (wanted - player.speed) * approach(SPEED_CHANGE, STEP_SECONDS),
     way,
   };
@@ -73,12 +81,16 @@ function walkShooting(
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
   const { action, heading } = player;
 
+  if (isStatue(player)) {
+    return { heading, speed: 0 };
+  }
+
   if (action.kind === "free") {
     return walkOf(player, command);
   }
 
   if (action.kind === "shot") {
-    return walkShooting(player, action, command, foes);
+    return moveShooting(player, action, command, foes);
   }
 
   const speed = speedOf(action);
@@ -109,6 +121,7 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "counter",
   "dodge",
   "frostLeap",
+  "batPounce",
 ]);
 
 function countDown(waits: Waits): Waits {
@@ -131,12 +144,15 @@ function nextAction(action: Action): Action {
   return isPast(next, secondsOf(next)) ? FREE : next;
 }
 
+/** The common attack of each weapon. */
+const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set(["swing", "shot", "cleave"]);
+
 function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): Player {
   const started = startMove(player, command, foes);
 
   // Whoever goes on striking keeps the pace of the combo, and walks inside its steps.
   const { kind } = player.action;
-  const isStriking = (kind === "swing" || kind === "shot") && command.wants.includes("swing");
+  const isStriking = COMBO_ACTIONS.has(kind) && command.wants.includes("swing");
   const isLeaving =
     started === player &&
     !isStriking &&
@@ -151,7 +167,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
   const command = followLock(asked, foes);
   const started = startOrLeave(player, command, foes);
   const { heading, speed, way = heading } = intentOf(started, command, foes);
-  const meters = speed * STEP_SECONDS;
+  const meters = isHeldInPlace(started) ? 0 : speed * STEP_SECONDS;
   const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
   const place = THROUGH_FOES.has(started.action.kind)
     ? ahead
@@ -169,10 +185,14 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     action: nextAction(started.action),
     waits: countDown(started.waits),
     combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
-    health: recoverHealth(started),
+    health: recoverHealth(started) - (drainIn(started)?.damage ?? 0),
     safeSteps: Math.max(started.safeSteps - 1, 0),
     breathlessSteps: Math.max(started.breathlessSteps - 1, 0),
     stamina: recoverStamina(started),
     windedSteps: Math.max(started.windedSteps - 1, 0),
+    unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
+    night: stepNight(started),
+    ailment: stepAilment(started.ailment),
+    resistSteps: Math.max(started.resistSteps - 1, 0),
   };
 }

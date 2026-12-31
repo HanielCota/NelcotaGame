@@ -1,4 +1,4 @@
-import type { Action } from "@nelcota/game";
+import { type Action, isStatue } from "@nelcota/game";
 import type { Texture } from "three";
 import { step, texture, uniform, uv, vec2 } from "three/tsl";
 import type { Node, TextureNode } from "three/webgpu";
@@ -22,6 +22,10 @@ const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "sunShot",
   "iceVolley",
   "frostLeap",
+  "cleave",
+  "axeThrow",
+  "batPounce",
+  "nightfall",
 ]);
 
 /** The mouth does not close between two strikes in a row. */
@@ -64,15 +68,22 @@ export class Face {
     this.pain = PAIN_LASTS;
   }
 
-  update({ action }: Pose, seconds: number): void {
+  update(pose: Pose, seconds: number): void {
+    const { action } = pose;
+
     this.seconds += seconds;
     this.pain -= seconds;
     this.effort = EFFORTS.has(action.kind) ? EFFORT_LASTS : this.effort - seconds;
-    this.shown.value = this.faceNow(action.kind);
+    this.shown.value = this.faceNow(pose);
   }
 
-  private faceNow(kind: Action["kind"]): number {
-    if (kind === "fallen" || this.pain > 0) {
+  private faceNow(pose: Pose): number {
+    // Caught by surprise, and with no time to close the mouth.
+    if (isStatue(pose)) {
+      return FACES.effort;
+    }
+
+    if (pose.action.kind === "fallen" || pose.ailment?.kind === "dazed" || this.pain > 0) {
       return FACES.closed;
     }
 

@@ -1,4 +1,5 @@
 import {
+  type Blessing,
   type Called,
   type Command,
   type Dummy,
@@ -21,15 +22,33 @@ export const ME = "me";
 
 const JUMP_METERS = 4;
 
+/** Seconds since each of these started. */
+interface Clocks {
+  actionSeconds: number;
+  /** 0 when there is none. */
+  ailmentSeconds: number;
+}
+
 /** What everybody sees of somebody. */
-type Look = Pick<Player, "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health">;
+type Look = Pick<
+  Player,
+  | "hero"
+  | "outfit"
+  | "x"
+  | "z"
+  | "heading"
+  | "speed"
+  | "action"
+  | "health"
+  | "unarmedSteps"
+  | "night"
+  | "ailment"
+>;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
-  Pick<Player, "waits" | "power" | "drinks" | "stamina"> & {
-    /** Seconds since the action started. */
-    actionSeconds: number;
-  };
+  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts"> &
+  Clocks;
 
 /** Somebody else of the same room. */
 export interface MatchFriend extends Look {
@@ -39,7 +58,7 @@ export interface MatchFriend extends Look {
   readonly isAway: boolean;
 }
 
-export type ShownFriend = MatchFriend & { actionSeconds: number };
+export type ShownFriend = MatchFriend & Clocks;
 
 /** The skills on their way, with the seconds since each one was called. */
 type ShownCalled = {
@@ -67,6 +86,8 @@ export interface PlayedMatch {
   readonly isShared: boolean;
   travel: (place: PlaceName) => void;
   /** Lets this time pass and tells how everything is now. */
+  /** Asks for one of the blessings that are offered. The answer comes with the next states. */
+  bless: (blessing: Blessing) => void;
   advance: (command: Command, seconds: number) => ShownMatch;
 }
 
@@ -107,8 +128,8 @@ function lookBetween<Any extends Look>({
   after,
   share,
   lag,
-}: Between<Look> & { after: Any }): Any & { actionSeconds: number } {
-  const { action } = after;
+}: Between<Look> & { after: Any }): Any & Clocks {
+  const { action, ailment } = after;
 
   return {
     ...after,
@@ -116,6 +137,7 @@ function lookBetween<Any extends Look>({
     heading: turnTowards(before.heading, after.heading, share),
     speed: lerp(before.speed, after.speed, share),
     actionSeconds: action.kind === "free" ? 0 : secondsAt(action.steps, lag),
+    ailmentSeconds: ailment === null ? 0 : secondsAt(ailment.steps, lag),
   };
 }
 
@@ -165,6 +187,8 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
  */
 export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" | "events"> {
   const { before, after, share, lag } = moment;
+  // The list of enemies keeps its order and its size during a phase, and each phase has its own.
+  const enemiesBefore = before.phase === after.phase ? before.enemies : [];
 
   return {
     friends: after.friends.map((friend) =>
@@ -179,14 +203,13 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
       ...dummy,
       strikeSeconds: secondsAt(dummy.strikeSteps, lag),
     })),
-    // The list of enemies never changes its order or its size.
-    enemies: after.enemies.map((enemy, index) =>
-      enemyBetween(before.enemies[index], enemy, moment),
-    ),
+    enemies: after.enemies.map((enemy, index) => enemyBetween(enemiesBefore[index], enemy, moment)),
     whirlwinds: calledBetween(before.whirlwinds, after.whirlwinds, moment),
     fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
     arrows: calledBetween(before.arrows, after.arrows, moment),
     arrowRains: calledBetween(before.arrowRains, after.arrowRains, moment),
+    thrownAxes: calledBetween(before.thrownAxes, after.thrownAxes, moment),
+    batFlocks: calledBetween(before.batFlocks, after.batFlocks, moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),

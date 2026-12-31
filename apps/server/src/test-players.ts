@@ -30,6 +30,8 @@ export const TEST_PLAYERS: Players = {
 /** For the tests where nobody knows anybody. The ones about friends use a real database. */
 export const NO_FRIENDSHIPS: Friendships = {
   list: () => [],
+  close: () => undefined,
+  renew: () => undefined,
   areFriends: () => false,
   ask: () => ({ problem: "noAccount" }),
   accept: () => false,
@@ -41,14 +43,18 @@ export const NO_WALLETS: Wallets = { read: () => 0, pay: () => new Map() };
 
 /** For the tests where nobody has coins to make anything better. */
 export const NO_UPGRADES: Upgrades = {
-  read: () => ({ swordswoman: NO_LEVELS, iceArcher: NO_LEVELS }),
+  read: () => ({ swordswoman: NO_LEVELS, iceArcher: NO_LEVELS, vampireMaid: NO_LEVELS }),
   readHero: () => NO_LEVELS,
   buy: () => "tooExpensive",
 };
 
 /** For the tests where nobody has coins to buy anything. */
 export const NO_SHOP: Shop = {
-  read: () => ({ drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } }),
+  read: () => ({
+    drinks: 0,
+    outfits: [],
+    worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+  }),
   serve: () => "tooExpensive",
   drink: () => null,
 };

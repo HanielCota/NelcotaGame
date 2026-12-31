@@ -18,8 +18,8 @@ import { Rooms } from "./rooms/rooms";
 import { createSocketState, SOCKETS, type SocketState, type Visitor } from "./sockets";
 
 /**
- * Who plays alone also has a room. One person costs 0.02 ms per step and four cost 0.05 ms, so all
- * the rooms together leave most of a core free.
+ * Who plays alone also has a room. In a fight one person costs 0.035 ms per step and four cost
+ * 0.06 ms, so all the rooms full take about a third of a fast core, and their messages a tenth more.
  */
 const MOST_ROOMS = 100;
 const MOST_IN_ROOMS = MOST_ROOMS * MAX_PLAYERS * 2; // a lost one stays for a while

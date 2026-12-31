@@ -7,7 +7,7 @@ import {
   MIN_USERNAME,
   readUsername,
 } from "@nelcota/protocol";
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
@@ -73,6 +73,41 @@ function describeFailure(details: readonly unknown[]): string {
 interface AccountOptions extends Pick<AccountSettings, "address" | "secret"> {
   /** While the game is developed, the page comes from another port of the same machine. */
   access: PageAccess;
+  /** This account has other values now, or was deleted. */
+  onChange: (id: string) => void;
+}
+
+type TellChange = AccountOptions["onChange"];
+
+/** Better Auth waits for an answer of each one that it calls. */
+function tellChange(onChange: TellChange): (user: { id: string }) => Promise<void> {
+  return ({ id }) => {
+    onChange(id);
+
+    return Promise.resolve();
+  };
+}
+
+/** What happens around each change of the accounts in the database. */
+function createHooks(onChange: TellChange, invalidate: () => Promise<void>) {
+  return {
+    user: {
+      delete: { after: invalidate },
+      create: { before: (user) => Promise.resolve(checkNewUser(user)) },
+      update: {
+        before: (change) => Promise.resolve(checkUserChange(change)),
+        after: tellChange(onChange),
+      },
+    },
+    session: {
+      delete: { after: invalidate },
+      create: {
+        // Nothing uses the address and the browser of the person, so they are not kept.
+        before: (session) =>
+          Promise.resolve({ data: { ...session, ipAddress: null, userAgent: null } }),
+      },
+    },
+  } satisfies BetterAuthOptions["databaseHooks"];
 }
 
 const USERNAME_OPTIONS = {
@@ -83,7 +118,7 @@ const USERNAME_OPTIONS = {
 
 function configureAuth(
   database: AccountsDatabase,
-  { address, secret, access }: AccountOptions,
+  { address, secret, access, onChange }: AccountOptions,
   invalidate: () => Promise<void>,
 ) {
   return betterAuth({
@@ -106,7 +141,7 @@ function configureAuth(
     },
     user: {
       changeEmail: { enabled: true, updateEmailWithoutVerification: true },
-      deleteUser: { enabled: true },
+      deleteUser: { enabled: true, afterDelete: tellChange(onChange) },
     },
     hooks: { before: askForPassword },
     plugins: [username(USERNAME_OPTIONS)],
@@ -121,21 +156,7 @@ function configureAuth(
       ipAddress: { ipAddressHeaders: [ADDRESS_HEADER] },
       disableOriginCheck: false, // in a test it would be off by itself
     },
-    databaseHooks: {
-      user: {
-        delete: { after: invalidate },
-        create: { before: (user) => Promise.resolve(checkNewUser(user)) },
-        update: { before: (change) => Promise.resolve(checkUserChange(change)) },
-      },
-      session: {
-        delete: { after: invalidate },
-        create: {
-          // Nothing uses the address and the browser of the person, so they are not kept.
-          before: (session) =>
-            Promise.resolve({ data: { ...session, ipAddress: null, userAgent: null } }),
-        },
-      },
-    },
+    databaseHooks: createHooks(onChange, invalidate),
   });
 }
 

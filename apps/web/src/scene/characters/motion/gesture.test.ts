@@ -12,7 +12,17 @@ const FALLEN: Action = { kind: "fallen", steps: 0 };
 const DODGE: Action = { kind: "dodge", steps: 0 };
 
 function doing(action: Action, speed = 0): Pose {
-  return { hero: "swordswoman", x: 0, z: 0, heading: 0, speed, action, actionSeconds: 0 };
+  return {
+    hero: "swordswoman",
+    x: 0,
+    z: 0,
+    heading: 0,
+    speed,
+    action,
+    actionSeconds: 0,
+    ailment: null,
+    ailmentSeconds: 0,
+  };
 }
 
 /** What is shown in each of the next pictures. */

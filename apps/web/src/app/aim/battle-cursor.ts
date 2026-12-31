@@ -1,9 +1,10 @@
-import { canAttackReach } from "@nelcota/game";
+import { canAttackReach, type Command, foeOfAttack } from "@nelcota/game";
 
 import type { MouseSpot } from "../../input/mouse";
 import type { Aimed } from "../../scene/shown-fight";
 import { type Body, findBodyAt, rememberAim } from "../../scene/view/aim";
 import type { GameCamera } from "../../scene/view/camera";
+import type { ShownPlayer } from "../match/shown-match";
 
 type Attacker = Parameters<typeof canAttackReach>[0];
 
@@ -20,6 +21,20 @@ function wordFor(aimed: Aimed | null): string {
   }
 
   return aimed.isInReach ? "near" : "far";
+}
+
+/**
+ * Who the attack would turn to by itself, so the person sees it before attacking. Null when it would
+ * go to nobody.
+ */
+export function findHelped(
+  player: Parameters<typeof foeOfAttack>[0] & Pick<ShownPlayer, "action">,
+  command: Command,
+  foes: readonly Body[],
+): Aimed | null {
+  const foe = player.action.kind === "fallen" ? null : foeOfAttack(player, command, foes);
+
+  return foe === null ? null : { id: foe.id, isInReach: true };
 }
 
 /**

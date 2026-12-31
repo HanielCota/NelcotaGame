@@ -42,10 +42,12 @@ export function startTestServer({
 }: TestServerOptions = {}): TestServer {
   const database = openDatabase(MEMORY, MIGRATIONS);
   const access = isPageElsewhere ? { developmentPort: null } : { origin: address };
+  const friendships = createFriendships(database);
   const accounts = createAccounts(database, {
     address,
     secret: "only-for-the-tests-of-the-accounts",
     access,
+    onChange: friendships.renew,
   });
   const players = createAccountPlayers(accounts, database);
   const wallets = createWallets(database);
@@ -61,7 +63,7 @@ export function startTestServer({
       access,
     ),
     players,
-    friendships: createFriendships(database),
+    friendships,
     wallets,
     upgrades,
     shop,

@@ -89,7 +89,7 @@ test("the ones that nobody touched blow up by themselves", () => {
 test("they go away in peace with the one who left them", () => {
   const horde = mined();
 
-  horde.hurt(ID, { strike: "swing", damage: 10_000, from: FIELD });
+  horde.hurt(ID, { who: "ana", strike: "swing", damage: 10_000, from: FIELD });
 
   expect(blasts(run(horde, 1, [firstOf(horde)]))).toEqual([]);
   expect(horde.mines).toEqual([]);

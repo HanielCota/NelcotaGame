@@ -1,6 +1,14 @@
 import type { GroundPoint } from "../../geometry/shapes";
 import type { Player } from "../../players/player";
 import { isNow } from "../action";
+import { type BatFlock, isCallingBats, landBatBite, stepBatFlock } from "../axe/bat-flock";
+import {
+  type FlyingAxe,
+  isThrowingAxe,
+  stepThrownAxe,
+  throwAxe,
+  type ThrownAxe,
+} from "../axe/thrown-axe";
 import { type ArrowRain, landArrowRain, stepArrowRain } from "../bow/arrow-rain";
 import {
   type Arrow,
@@ -29,6 +37,8 @@ export interface Called {
   readonly fallingSwords: readonly FallingSword[];
   readonly arrows: readonly Arrow[];
   readonly arrowRains: readonly ArrowRain[];
+  readonly thrownAxes: readonly ThrownAxe[];
+  readonly batFlocks: readonly BatFlock[];
 }
 
 /** What all of them have in common. */
@@ -39,7 +49,7 @@ interface CalledSkill extends GroundPoint {
 
 /** The same change for everything that was called, whatever it is. */
 export function changeCalled(
-  { whirlwinds, fallingSwords, arrows, arrowRains }: Called,
+  { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks }: Called,
   change: <Skill extends CalledSkill>(skills: readonly Skill[]) => readonly Skill[],
 ): Called {
   return {
@@ -47,6 +57,8 @@ export function changeCalled(
     fallingSwords: change(fallingSwords),
     arrows: change(arrows),
     arrowRains: change(arrowRains),
+    thrownAxes: change(thrownAxes),
+    batFlocks: change(batFlocks),
   };
 }
 
@@ -59,6 +71,8 @@ export interface Field {
   /** Moves who is inside the wind with it. Without an after, the wind is over. */
   readonly blow: (before: Whirlwind, after: Whirlwind | null) => void;
   readonly land: (owner: string, strike: Strike) => void;
+  /** Where somebody stands, or null when they left the match or fell. */
+  readonly findOwner: (id: string) => GroundPoint | null;
 }
 
 /** Every skill that is on its way in a match. */
@@ -67,6 +81,8 @@ export class CalledSkills implements Called {
   fallingSwords: readonly FallingSword[] = [];
   arrows: readonly FlyingArrow[] = [];
   arrowRains: readonly ArrowRain[] = [];
+  thrownAxes: readonly FlyingAxe[] = [];
+  batFlocks: readonly BatFlock[] = [];
   private readonly createId: () => string;
   private readonly chance: () => number;
 
@@ -89,6 +105,14 @@ export class CalledSkills implements Called {
 
     if (action.kind === "arrowRain" && isNow(action, RAIN_SHOT.releasesAt)) {
       this.arrowRains = [...this.arrowRains, this.dropOn(action.target, owner)];
+    }
+
+    if (isThrowingAxe(player)) {
+      this.thrownAxes = [...this.thrownAxes, throwAxe(this.createId(), owner, player)];
+    }
+
+    if (isCallingBats(player)) {
+      this.batFlocks = [...this.batFlocks, this.dropOn(player, owner)];
     }
 
     const shot = releasedArrow(player);
@@ -115,10 +139,15 @@ export class CalledSkills implements Called {
     this.arrowRains = this.arrowRains.map(stepArrowRain).filter((rain) => rain !== null);
     this.landAll(this.arrowRains, landArrowRain, field);
     this.moveArrows(field);
+    this.moveAxes(field);
+    this.batFlocks = this.batFlocks
+      .map((flock) => stepBatFlock(flock, field.findOwner(flock.owner)))
+      .filter((flock) => flock !== null);
+    this.landAll(this.batFlocks, landBatBite, field);
   }
 
-  /** What falls from the sky on a place. */
-  private dropOn({ x, z }: GroundPoint, owner: string): FallingSword & ArrowRain {
+  /** What starts on a place, and stays there or follows its owner. */
+  private dropOn({ x, z }: GroundPoint, owner: string): FallingSword & ArrowRain & BatFlock {
     return { id: this.createId(), owner, x, z, steps: 0 };
   }
 
@@ -170,5 +199,24 @@ export class CalledSkills implements Called {
     }
 
     this.arrows = flying;
+  }
+
+  private moveAxes(field: Field): void {
+    const flying: FlyingAxe[] = [];
+
+    for (const before of this.thrownAxes) {
+      const owner = field.findOwner(before.owner);
+      const { axe, strike } = stepThrownAxe(before, owner, field.readFoes());
+
+      if (strike !== null) {
+        field.land(before.owner, strike);
+      }
+
+      if (axe !== null) {
+        flying.push(axe);
+      }
+    }
+
+    this.thrownAxes = flying;
   }
 }

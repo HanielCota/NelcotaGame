@@ -1,25 +1,24 @@
-import {
-  type GroundPoint,
-  HEROES,
-  type HeroKind,
-  metersBetween,
-  type OutfitName,
-} from "@nelcota/game";
+import { type GroundPoint, HEROES, type HeroKind, metersBetween, type Player } from "@nelcota/game";
 import { Group } from "three";
 
 import type { StrikeEffect } from "../strikes/strike-effect";
 import { createStrikes } from "../strikes/strikes";
+import { type AilmentView, createAilmentViewMaker } from "./ailments/ailment-view";
 import type { CreateCharacter } from "./cast";
 import type { Character } from "./character";
 import type { Pose } from "./pose";
 
 /** Somebody who plays, at the moment of the picture. */
-export type ShownPerson = Pose & { id: string; outfit: OutfitName | null };
+export type ShownPerson = Pose &
+  Pick<Player, "outfit" | "unarmedSteps"> & {
+    id: string;
+  };
 
 interface Figure {
   hero: HeroKind;
   character: Character;
   strikes: StrikeEffect;
+  ailment: AilmentView;
   object: Group;
 }
 
@@ -57,13 +56,15 @@ export function createPeople(createCharacter: CreateCharacter): People {
   const object = new Group();
   const figures = new Map<string, Figure>();
   const free: Figure[] = [];
+  const createAilmentView = createAilmentViewMaker();
 
   function createFigure(hero: HeroKind): Figure {
     const character = createCharacter(hero);
-    const strikes = createStrikes(character.swords);
-    const figure = { hero, character, strikes, object: new Group() };
+    const strikes = createStrikes(hero, character.blades);
+    const ailment = createAilmentView();
+    const figure = { hero, character, strikes, ailment, object: new Group() };
 
-    figure.object.add(character.object, strikes.object);
+    figure.object.add(character.object, strikes.object, ailment.object);
     object.add(figure.object);
 
     return figure;
@@ -106,6 +107,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
         figure.character.wear(outfit);
         figure.character.show(person, seconds, closestTo(person, dangers));
         figure.strikes.show(person, seconds);
+        figure.ailment.show(person, seconds);
       }
     },
     cheer() {

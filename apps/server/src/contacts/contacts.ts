@@ -82,6 +82,7 @@ export class Contacts {
 
     if (person?.links.size === 0) {
       this.present.delete(who);
+      this.friendships.close(who);
     }
   }
 

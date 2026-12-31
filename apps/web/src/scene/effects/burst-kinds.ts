@@ -1,3 +1,5 @@
+import type { AilmentKind } from "@nelcota/game";
+
 import type { Burst } from "./bursts";
 
 const DUST = ["#f1dfb8", "#e0c392", "#caa06e"] as const;
@@ -10,6 +12,7 @@ const STEEL = ["#ffffff", "#ffe9a8", "#ffc535", "#f08a1c"] as const;
 const FIRE = ["#fff2a8", "#ffb52e", "#ff5a1f"] as const;
 const JUICE = ["#ffc42e", "#f58a1f", "#ea4a2a"] as const;
 const GREEN_JUICE = ["#d6e04a", "#a9cc3a", "#74a72c"] as const;
+const BLOOD = ["#ff4a55", "#d81f35", "#9c0f28"] as const;
 const CURE = ["#ffffff", "#ff9db0", "#f0445a"] as const;
 const SHELL = ["#a08a7c", "#7d6a60", "#c2ad9d"] as const;
 const ROCK = ["#9aa3b8", "#7b8399", "#c3cad8"] as const;
@@ -18,6 +21,9 @@ const COINS = ["#fff3b0", "#ffd23d", "#ffb01f"] as const;
 const THORNS = ["#c6f03a", "#8ccf2f", "#c869e6"] as const;
 const RED_LEAVES = ["#d3283a", "#a3182c", "#f2702f"] as const;
 const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
+
+const BLEEDING = ["#ff4a5f", "#d8163a", "#8f0f2c"] as const;
+const NIGHT = ["#c2183f", "#7a1033", "#3a1330"] as const;
 
 /** What each thing throws around. */
 export const BURSTS = {
@@ -44,6 +50,42 @@ export const BURSTS = {
     rise: 1.2,
     size: 0.28,
     seconds: 0.8,
+  },
+  blood: {
+    shape: "puff",
+    tones: BLOOD,
+    count: 9,
+    speed: 4.6,
+    rise: 0.9,
+    size: 0.085,
+    seconds: 0.5,
+  },
+  bloodDrops: {
+    shape: "puff",
+    tones: BLOOD,
+    count: 3,
+    speed: 2.4,
+    rise: 0.8,
+    size: 0.07,
+    seconds: 0.4,
+  },
+  nightLeaves: {
+    shape: "petal",
+    tones: NIGHT,
+    count: 12,
+    speed: 4.4,
+    rise: 0.9,
+    size: 0.26,
+    seconds: 0.8,
+  },
+  manyNightLeaves: {
+    shape: "petal",
+    tones: NIGHT,
+    count: 30,
+    speed: 7.5,
+    rise: 1,
+    size: 0.3,
+    seconds: 1.2,
   },
   startDust: {
     shape: "puff",
@@ -128,6 +170,15 @@ export const BURSTS = {
     size: 0.09,
     seconds: 0.45,
   },
+  bleeding: {
+    shape: "puff",
+    tones: BLEEDING,
+    count: 8,
+    speed: 3.6,
+    rise: 1,
+    size: 0.09,
+    seconds: 0.5,
+  },
   manyLeaves: {
     shape: "petal",
     tones: LEAVES,
@@ -147,6 +198,16 @@ export const BURSTS = {
     seconds: 0.7,
   },
   flames: { shape: "puff", tones: FIRE, count: 30, speed: 7, rise: 0.6, size: 0.3, seconds: 0.55 },
+  fewFlames: {
+    shape: "puff",
+    tones: FIRE,
+    count: 5,
+    speed: 2,
+    rise: 1.4,
+    size: 0.15,
+    seconds: 0.5,
+  },
+  gift: { shape: "glint", tones: COINS, count: 24, speed: 4, rise: 1.8, size: 0.3, seconds: 1.1 },
   embers: {
     shape: "spark",
     tones: FIRE,
@@ -222,3 +283,19 @@ export const BURSTS = {
     seconds: 1.3,
   },
 } as const satisfies Record<string, Burst>;
+
+/** When something of a boss gets to somebody. */
+export const AILMENT_BURSTS: Readonly<Record<AilmentKind, Burst>> = {
+  rooted: BURSTS.thorns,
+  frozen: BURSTS.manyGlints,
+  gilded: BURSTS.coins,
+  dazed: BURSTS.rocks,
+  poisoned: BURSTS.greenJuice,
+  bleeding: BURSTS.bleeding,
+};
+
+/** What held the whole body comes apart at its end. */
+export const ENDED_AILMENT_BURSTS: Partial<Readonly<Record<AilmentKind, Burst>>> = {
+  frozen: BURSTS.manyIceShards,
+  gilded: BURSTS.coins,
+};

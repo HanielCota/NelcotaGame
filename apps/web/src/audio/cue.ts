@@ -1,0 +1,28 @@
+import type { Enemy, GroundPoint, MatchEvent, Phase, Player } from "@nelcota/game";
+
+import type { EffectName } from "./mixer/sound-files";
+
+/** One sound to play now. Without a spot, it comes from the person of the page. */
+export interface Cue {
+  readonly name: EffectName;
+  readonly spot?: GroundPoint;
+  /** Over the usual volume of the sound. */
+  readonly share?: number;
+  readonly waitSeconds?: number;
+}
+
+/** What is heard of somebody. */
+export type HeardBody = Pick<Player, "x" | "z" | "speed" | "action"> & {
+  /** Since the action started. */
+  readonly actionSeconds: number;
+};
+
+/** What is heard of a match between two pictures. */
+export interface HeardMatch {
+  readonly player: HeardBody;
+  readonly friends: readonly (HeardBody & { readonly id: string })[];
+  readonly enemies: readonly Enemy[];
+  readonly events: readonly MatchEvent[];
+  readonly phase: Phase;
+  readonly defeatedBosses: readonly string[];
+}

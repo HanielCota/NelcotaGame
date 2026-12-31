@@ -2,6 +2,8 @@ import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
+import { isAxeAction } from "./axe/axe-action";
+import { landAxeBlow } from "./axe/axe-strikes";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
@@ -19,12 +21,21 @@ export type StrikeKind =
   | "skySword"
   | ArrowKind
   | "iceRain"
-  | "frostNova";
+  | "frostNova"
+  | "cleave"
+  | "reap"
+  | "thrownAxe"
+  | "batPounce"
+  | "batBite"
+  | "nightfall"
+  | "bleeding"
+  | "ember"
+  | "thunder";
 
 /** What a blow does besides its damage. */
 interface StrikeEffect {
-  /** The button behind it, whose level makes it stronger. */
-  readonly move: UpgradedMove;
+  /** The button behind it, whose level makes it stronger. Null for what comes from a blessing. */
+  readonly move: UpgradedMove | null;
   /** Meters per second that it gives to who takes it. The wind carries instead of pushing. */
   readonly push: number;
   /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
@@ -35,9 +46,28 @@ interface StrikeEffect {
   readonly freezeSeconds: number;
   /** What spends the power, and the second answer of a guard, do not fill it. */
   readonly givesPower: boolean;
+  /** It hurts and does nothing else: who takes it does not even notice. */
+  readonly isQuiet: boolean;
+  /** It opens a wound that goes on hurting. */
+  readonly bleeds: boolean;
+  /** For how long it leaves somebody dizzy. Never a boss. */
+  readonly dizzySeconds: number;
+  /** In the night of the bat, it gives health back to who gave it. */
+  readonly feeds: boolean;
 }
 
-const STEEL = { isLight: false, chillSeconds: 0, freezeSeconds: 0, givesPower: true } as const;
+const STEEL = {
+  isLight: false,
+  chillSeconds: 0,
+  freezeSeconds: 0,
+  givesPower: true,
+  isQuiet: false,
+  bleeds: false,
+  dizzySeconds: 0,
+  feeds: false,
+} as const;
+
+const AXE = { ...STEEL, feeds: true } as const;
 
 export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   swing: { ...STEEL, move: "swing", push: 4, isLight: true },
@@ -53,6 +83,23 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   winterArrow: { ...STEEL, move: "skySword", push: 14, chillSeconds: 3, givesPower: false },
   iceRain: { ...STEEL, move: "whirlwind", push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
   frostNova: { ...STEEL, move: "parry", push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
+  cleave: { ...AXE, move: "swing", push: 4.5, isLight: true },
+  reap: { ...AXE, move: "swing", push: 10 },
+  thrownAxe: { ...AXE, move: "whirlwind", push: 2, bleeds: true },
+  batPounce: { ...AXE, move: "dash", push: 3, dizzySeconds: 0.8 },
+  batBite: { ...STEEL, move: "parry", push: 0, isLight: true, isQuiet: true },
+  nightfall: { ...STEEL, move: "skySword", push: 12, givesPower: false },
+  // It grows with the throw that opens it.
+  bleeding: {
+    ...STEEL,
+    move: "whirlwind",
+    push: 0,
+    isLight: true,
+    isQuiet: true,
+    givesPower: false,
+  },
+  ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
+  thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
 
 /** A blade that reached its place in this step, with who was there. */
@@ -162,9 +209,22 @@ export function landStrike(
       : null;
   }
 
+  if (isAxeAction(action)) {
+    return landAxeBlow(player, action, foes);
+  }
+
   if (action.kind === "frostLeap") {
     return landFrost(player, action, foes);
   }
 
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;
+}
+
+/** What a strike adds to the strongest skill of who gave it. */
+export function powerFrom(strike: Strike): number {
+  if (!STRIKE_EFFECTS[strike.kind].givesPower) {
+    return 0;
+  }
+
+  return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
 }

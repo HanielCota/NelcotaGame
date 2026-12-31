@@ -14,7 +14,7 @@ function startIceVolley(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimShot(player, command, foes),
     action: { kind: "iceVolley", steps: 0 },
-    waits: { ...player.waits, dash: waitSteps(player.levels, "dash", ICE_VOLLEY.wait) },
+    waits: { ...player.waits, dash: waitSteps(player, "dash", ICE_VOLLEY.wait) },
   };
 }
 
@@ -23,7 +23,7 @@ function startFrostLeap(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimShot(player, command, foes),
     action: { kind: "frostLeap", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player.levels, "parry", FROST_LEAP.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, "parry", FROST_LEAP.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(FROST_LEAP.safeSeconds)),
   };
 }

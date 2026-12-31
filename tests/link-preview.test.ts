@@ -135,3 +135,73 @@ test("a strange host does not break the page nor enter it as code", async () => 
   expect(broken).not.toContain(`a"><script>`);
   expect(odd).toStartWith("HTTP/1.1 200");
 });
+
+async function readLinks(invite: URL): Promise<(rel: string) => URL> {
+  const links = new Map<string, string>();
+
+  await new HTMLRewriter()
+    .on("link[rel]", {
+      element(link) {
+        links.set(link.getAttribute("rel") ?? "", link.getAttribute("href") ?? "");
+      },
+    })
+    .transform(await fetch(invite, { signal: AbortSignal.timeout(5000) }))
+    .text();
+
+  return (rel) => {
+    const href = links.get(rel);
+
+    if (href === undefined || href === "") {
+      throw new Error(`Missing link for ${rel}.`);
+    }
+
+    return new URL(href, invite);
+  };
+}
+
+test("installing from a room starts at home with the game icons", async () => {
+  const invite = new URL("/?sala=ABCDEFGH", server.url);
+  const link = await readLinks(invite);
+  const manifest = await fetch(link("manifest"), { signal: AbortSignal.timeout(5000) });
+
+  expect(manifest.headers.get("content-type")).toStartWith("application/manifest+json");
+  expect(await manifest.json()).toMatchObject({
+    name: "Caju Bravo",
+    id: "/",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    icons: [192, 512].map((size) => ({
+      src: `/icon-${size}.png`,
+      sizes: `${size}x${size}`,
+      type: "image/png",
+    })),
+  });
+
+  await Promise.all([
+    checkIcon(link("apple-touch-icon"), 180),
+    checkIcon(new URL("/icon-192.png", invite), 192),
+    checkIcon(new URL("/icon-512.png", invite), 512),
+  ]);
+});
+
+async function checkIcon(address: URL, size: number): Promise<void> {
+  const image = await fetch(address, { signal: AbortSignal.timeout(5000) });
+
+  expect(image.headers.get("content-type")).toStartWith("image/png");
+  expect(await new Bun.Image(await image.bytes()).metadata()).toMatchObject({
+    width: size,
+    height: size,
+    format: "png",
+  });
+}
+
+test("the browser can check for a new worker at the same address", async () => {
+  const worker = await fetch(new URL("/worker.js", server.url), {
+    signal: AbortSignal.timeout(5000),
+  });
+
+  expect(worker.status).toBe(200);
+  expect(worker.headers.get("content-type")).toContain("javascript");
+  expect(worker.headers.get("cache-control")).toBe("no-cache");
+});

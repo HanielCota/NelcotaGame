@@ -2,13 +2,15 @@ import { describe, expect, test } from "bun:test";
 
 import { type GroundPoint, headingTo, pointAhead } from "../../geometry/shapes";
 import { type Command, STANDING } from "../../players/command";
-import { placePlayer } from "../../players/player";
+import type { HeroKind } from "../../players/hero";
+import { placePlayer, type Player } from "../../players/player";
 import { stepPlayer } from "../../players/step-player";
 import { stepsIn } from "../../time";
+import { SHOTS } from "../bow/bow-skills";
 import type { Foe } from "../foe";
 import { SWINGS } from "../skills";
 import { landStrike } from "../strikes";
-import { aimDash, aimPlace, aimShot, aimSkill, aimSwing, canAttackReach } from "./aim";
+import { aimDash, aimPlace, aimShot, aimSkill, aimSwing, canAttackReach, foeOfAttack } from "./aim";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
 
@@ -94,4 +96,102 @@ describe("who walks away from a foe and points with nothing", () => {
       headingTo(HERE, ahead),
     );
   });
+});
+
+function foeOn(id: string, heading: number, meters: number): Foe {
+  return { id, radius: 0.4, ...pointAhead(HERE, heading, meters) };
+}
+
+function heroOf(hero: HeroKind): Player {
+  return placePlayer(HERE, { hero });
+}
+
+describe("a pointer that is almost on somebody", () => {
+  test.each(["swordswoman", "iceArcher"] as const)("is enough for the attack of the %s", (hero) => {
+    const wanted = foeOn("wanted", 0.6, 3);
+    const closer = foeOn("closer", 0, 1.8);
+    const beside = pointAhead(wanted, 0.6 + Math.PI / 2, 1.5);
+    const command: Command = { ...STANDING, target: beside };
+
+    expect(foeOfAttack(heroOf(hero), command, [closer, wanted])?.id).toBe("wanted");
+  });
+
+  test("still shoots at the ground when nobody is close to it", () => {
+    const foe = foeOn("foe", 0.6, 6);
+    const target = pointAhead(HERE, 0, 6);
+
+    expect(foeOfAttack(heroOf("iceArcher"), { ...STANDING, target }, [foe])).toBeNull();
+    expect(aimShot(placePlayer(HERE), { ...STANDING, target }, [foe])).toBeCloseTo(0);
+  });
+});
+
+describe("a pointer that is far from everybody", () => {
+  const target = pointAhead(HERE, 0, 10);
+
+  test("sends the swing to who is in its direction, and not to who is a little closer", () => {
+    const ahead = foeOn("ahead", 0.05, 2.6);
+    const aside = foeOn("aside", 1, 1.8);
+
+    expect(
+      aimSwing(placePlayer(HERE), { ...STANDING, target }, [aside, ahead]).heading,
+    ).toBeCloseTo(0.05);
+  });
+
+  test("sends the shot to who is in its line, and not to who is closer beside it", () => {
+    const ahead = foeOn("ahead", 0.01, 7);
+    const aside = foeOn("aside", 0.13, 5);
+
+    expect(aimShot(placePlayer(HERE), { ...STANDING, target }, [aside, ahead])).toBeCloseTo(0.01);
+  });
+
+  test("still defends from who is much closer", () => {
+    const ahead = foeOn("ahead", 0.05, 3.6);
+    const aside = foeOn("aside", 0.6, 1);
+
+    expect(
+      aimSwing(placePlayer(HERE), { ...STANDING, target }, [ahead, aside]).heading,
+    ).toBeCloseTo(0.6);
+  });
+});
+
+describe("who an attack goes to", () => {
+  test("is who the swing turns to, or nobody", () => {
+    const player = heroOf("swordswoman");
+    const near = foeOn("near", 0.4, 2);
+    const command: Command = { ...STANDING, target: pointAhead(HERE, 0, 8) };
+
+    expect(foeOfAttack(player, command, [near])?.id).toBe("near");
+    expect(foeOfAttack(player, command, [foeOn("far", 0.4, 8)])).toBeNull();
+    expect(foeOfAttack(player, command, [])).toBeNull();
+  });
+
+  test("is only who the aim is locked on, and only when the attack gets there", () => {
+    const player = heroOf("swordswoman");
+    const near = foeOn("near", 0, 1.5);
+    const command: Command = { ...STANDING, lockedOn: "locked" };
+
+    expect(foeOfAttack(player, command, [near, foeOn("locked", 1, 3)])?.id).toBe("locked");
+    expect(foeOfAttack(player, command, [near, foeOn("locked", 1, 9)])).toBeNull();
+  });
+});
+
+test("who shoots standing still follows a foe that walks, until the arrow leaves", () => {
+  const command: Command = { ...STANDING, target: pointAhead(HERE, 0, 6), wants: ["swing"] };
+  const before = foeOn("foe", 0, 6);
+  const after = { ...before, x: before.x + 0.8 };
+  const drawn = stepPlayer(heroOf("iceArcher"), command, [before]);
+  const followed = stepPlayer(drawn, { ...command, wants: [] }, [after]);
+
+  expect(drawn.heading).toBeCloseTo(0);
+  expect(followed.heading).toBeCloseTo(headingTo(HERE, after));
+  expect(followed.speed).toBe(0);
+
+  let shot = followed;
+
+  for (let step = 0; step < stepsIn(SHOTS[0].releasesAt); step += 1) {
+    shot = stepPlayer(shot, { ...command, wants: [] }, [after]);
+  }
+
+  // The arrow is already gone, and the body rests as it was.
+  expect(stepPlayer(shot, { ...command, wants: [] }, [before]).heading).toBeCloseTo(shot.heading);
 });

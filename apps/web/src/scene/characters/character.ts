@@ -3,12 +3,14 @@ import {
   floorHeightAt,
   type GroundPoint,
   type HeroKind,
+  isStatue,
   type OutfitName,
   RUN_METERS_PER_SECOND,
   turnBetween,
 } from "@nelcota/game";
 import { type AnimationClip, type Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 
+import { createBodyTint } from "./ailments/body-tint";
 import { createClothes } from "./clothes";
 import { Face } from "./face";
 import { Gait } from "./motion/gait";
@@ -17,7 +19,7 @@ import { HERO_MOVES } from "./motion/moves";
 import { Sway } from "./motion/sway";
 import type { Pose } from "./pose";
 import { paintSkin } from "./skin";
-import type { HeldSword } from "./weapons/sword";
+import type { HeldBlade } from "./weapons/sword";
 
 const SCALE = 1.4; // taller than the doors would ask, because the camera is far
 const CLIMB_PER_SECOND = 18; // up a plank without a jump
@@ -37,6 +39,10 @@ const FLINCH_BEND = 0.34;
 const BEND_CHANGE_PER_SECOND = 26;
 const FLINCH_FADE_PER_SECOND = 7;
 
+/** Who is dazed goes from one side to the other, in radians per second and in radians. */
+const REELS = 5.5;
+const REEL_LEAN = 0.2;
+
 /** A turn bigger than this in one picture is a new aim, and the body goes there instead of jumping. */
 const JUMP_RADIANS = 0.35;
 const AIM_PER_SECOND = 30;
@@ -47,15 +53,15 @@ const CATCH_UP_PER_SECOND = 14;
 /** What a body holds. */
 export interface Weapons {
   /** The blades that leave a trail when they cut. */
-  swords: HeldSword[];
-  /** What moves in them, after the body. */
-  show?: () => void;
+  blades: HeldBlade[];
+  /** What moves or disappears in them, after the body. */
+  show?: (pose: Pose) => void;
 }
 
 /** Someone who moves by themselves. */
 export interface Character {
   object: Group;
-  swords: HeldSword[];
+  blades: HeldBlade[];
   /** Null for the clothes that the hero always had. */
   wear: (outfit: OutfitName | null) => void;
   /** The eyes follow the danger, if there is any. */
@@ -154,6 +160,7 @@ class Footing {
     const heading = this.aim.turn(pose.heading, seconds);
     const turn = turnBetween(rotation.y, heading);
     const lean = pose.action.kind === "free" ? leanOf(turn, pose.speed, seconds) : 0;
+    const reel = pose.ailment?.kind === "dazed" ? Math.sin(pose.ailmentSeconds * REELS) : 0;
     const bend = this.surge.follow(pose, seconds) - this.flinched;
 
     this.flinched *= 1 - approach(FLINCH_FADE_PER_SECOND, seconds);
@@ -161,7 +168,7 @@ class Footing {
     rotation.set(
       MathUtils.damp(rotation.x, bend, BEND_CHANGE_PER_SECOND, seconds),
       heading,
-      MathUtils.damp(rotation.z, lean, LEAN_CHANGE_PER_SECOND, seconds),
+      MathUtils.damp(rotation.z, lean + reel * REEL_LEAN, LEAN_CHANGE_PER_SECOND, seconds),
     );
   }
 }
@@ -188,8 +195,11 @@ export function createCharacter({ hero, object, animations, weapons }: Character
   });
 
   const face = new Face();
+  const tint = createBodyTint();
 
-  const [usual] = skins.map((skin) => paintSkin(skin, face)).filter((picture) => picture !== null);
+  const [usual] = skins
+    .map((skin) => paintSkin(skin, (picture) => tint.recolor(face.paint(picture))))
+    .filter((picture) => picture !== null);
 
   if (usual === undefined) {
     throw new Error(`The body of the hero "${hero}" has no picture.`);
@@ -205,7 +215,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
 
   return {
     object,
-    swords: weapons.swords,
+    blades: weapons.blades,
     wear: createClothes(usual, (picture) => {
       face.repaint(picture);
     }),
@@ -213,11 +223,18 @@ export function createCharacter({ hero, object, animations, weapons }: Character
       const late = bite.move(seconds);
 
       footing.stand(pose, seconds);
+      tint.follow(pose.ailment?.kind ?? null, seconds);
+      face.update(pose, seconds);
+
+      // A statue stays in the middle of whatever it was doing.
+      if (isStatue(pose)) {
+        return;
+      }
+
       gait.update({ ...pose, actionSeconds: Math.max(pose.actionSeconds - late, 0) }, seconds);
       gaze.update(pose, danger, seconds);
-      weapons.show?.();
+      weapons.show?.(pose);
       sway.update(pose, seconds);
-      face.update(pose, seconds);
     },
     bite(seconds) {
       bite.start(seconds);

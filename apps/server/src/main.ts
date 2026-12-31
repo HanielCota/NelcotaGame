@@ -29,7 +29,12 @@ const settings = readSettings(Bun.env, isPublished);
 const access = isPublished ? { origin: settings.address } : { developmentPort: "4180" };
 const page = values.page === undefined ? {} : await readPage(values.page, settings.address);
 const database = openDatabase(settings.file, `${import.meta.dir}/migrations`);
-const accounts = createAccounts(database, { ...settings, access });
+const friendships = createFriendships(database);
+const accounts = createAccounts(database, {
+  ...settings,
+  access,
+  onChange: friendships.renew,
+});
 const players = createAccountPlayers(accounts, database);
 const wallets = createWallets(database);
 const upgrades = createUpgrades(database);
@@ -49,7 +54,7 @@ const server = startServer({
     access,
   ),
   players,
-  friendships: createFriendships(database),
+  friendships,
   wallets,
   upgrades,
   shop,

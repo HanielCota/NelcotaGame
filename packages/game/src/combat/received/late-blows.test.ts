@@ -5,6 +5,7 @@ import { cleanDelay, LateBlows, MOST_LATE_STEPS } from "./late-blows";
 const BLOW = {
   foe: { id: "enemy-0-0", x: 0, z: 0, radius: 1 },
   damage: 10,
+  ailment: null,
   reaches: () => true,
 };
 
