@@ -34,6 +34,8 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     push: { x: 0, z: 0 },
     isAngry: false,
     chillSteps: 0,
+    bleedSteps: 0,
+    woundedBy: null,
     lastAttack: null,
     attacksDone: 0,
     perch: PERCH,

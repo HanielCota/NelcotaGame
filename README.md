@@ -21,10 +21,11 @@ A 3D action RPG with an anime look, for up to four people, right in the browser.
 
 Defeat four mini bosses, bring down the **Cajuzão**, king of the cashews, and do it again at sunset and under the moon. Each phase hits harder than the last.
 
-|                                                                                                   | Hero           | Style                                                    |
-| :-----------------------------------------------------------------------------------------------: | -------------- | -------------------------------------------------------- |
-|  <img src="apps/web/assets/portraits/heroine.webp" alt="Portrait of the swordswoman" width="72">  | **Espadachim** | Fights up close: whirlwind, dash, guard and a sky sword  |
-| <img src="apps/web/assets/portraits/ice-archer.webp" alt="Portrait of the ice archer" width="72"> | **Arqueira**   | Fights from far: slows, freezes and leaps out of trouble |
+|                                                                                                              | Hero           | Style                                                                           |
+| :----------------------------------------------------------------------------------------------------------: | -------------- | ------------------------------------------------------------------------------- |
+|    <img src="apps/web/assets/portraits/heroes/heroine.webp" alt="Portrait of the swordswoman" width="72">    | **Espadachim** | Fights up close: whirlwind, dash, guard and a sky sword                         |
+|   <img src="apps/web/assets/portraits/heroes/ice-archer.webp" alt="Portrait of the ice archer" width="72">   | **Arqueira**   | Fights from far: slows, freezes and leaps out of trouble                        |
+| <img src="apps/web/assets/portraits/heroes/vampire-maid.webp" alt="Portrait of the vampire maid" width="72"> | **Dália**      | A giant axe that comes back, wounds that bleed, two bats and a night that heals |
 
 Run with <kbd>WASD</kbd>, aim with the mouse, attack with the left button, roll with <kbd>Space</kbd> and use the skills with the right button, <kbd>Q</kbd>, <kbd>E</kbd> and <kbd>R</kbd>. It also plays on phones and gamepads.
 

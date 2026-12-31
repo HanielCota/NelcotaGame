@@ -1,4 +1,3 @@
-import { clamp } from "../geometry/blend";
 import type { Command } from "../players/command";
 import type { HeroKind } from "../players/hero";
 import { hasFullPower, type Player } from "../players/player";
@@ -6,39 +5,24 @@ import { isAbleTo } from "../players/vitals/ailments";
 import { hasStaminaFor, spendStamina } from "../players/vitals/stamina";
 import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
-import { aimDash, aimGuard, aimPlace, aimSkill, aimSwing, headingTowards } from "./aiming/aim";
+import { aimDash, aimGuard, aimPlace, aimSkill, headingTowards } from "./aiming/aim";
+import { AXE_MOVES } from "./axe/axe-starts";
 import { ICE_MOVES } from "./bow/ice-starts";
 import type { Foe } from "./foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
 import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
+import { stepIntoSwing } from "./stride";
 import { waitSteps } from "./upgrades";
 
 /** Where a swing wants the skin of its target: far enough for the whole blade. */
 const BEST_GAP = 1;
 
-/** The step of a swing grows this much, at most, to reach somebody. */
-const EXTRA_STRIDE = 1.1;
-
-/** The step of a swing grows this much, at most, when the person walks to where it cuts. */
-const WALKING_STRIDE = 0.6;
-
 const LAST_SWING: ComboStep = 2;
-
-/** Meters that the walk adds to a swing. Walking to the side or away adds nothing. */
-function walkingStride(command: Command, heading: number): number {
-  const { x, z } = command.walk;
-
-  return WALKING_STRIDE * Math.max(x * Math.sin(heading) + z * Math.cos(heading), 0);
-}
 
 function startSwing(player: Player, command: Command, foes: readonly Foe[]): Player {
   const combo = player.combo.steps > 0 ? player.combo.next : 0;
   const { stride, seconds } = SWINGS[combo];
-  const { heading, gap } = aimSwing(player, command, foes);
-  const meters =
-    gap === null
-      ? stride + walkingStride(command, heading)
-      : clamp(gap - BEST_GAP, 0, stride + EXTRA_STRIDE);
+  const { heading, meters } = stepIntoSwing(player, command, foes, { stride, bestGap: BEST_GAP });
 
   return {
     ...player,
@@ -119,6 +103,7 @@ const SWORD_MOVES: readonly Move[] = [
 const MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
   iceArcher: ICE_MOVES,
+  vampireMaid: AXE_MOVES,
 };
 
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */

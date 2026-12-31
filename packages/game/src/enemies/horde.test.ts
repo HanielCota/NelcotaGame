@@ -143,7 +143,7 @@ test("a strong blow hurts, pushes away and breaks the attack that was coming", (
   run(horde, 0.2, [from]);
 
   expect(firstOf(horde).action.kind).toBe("windup");
-  expect(horde.hurt("enemy-0-0", { strike: "spin", damage: 22, from })).toBeNull();
+  expect(horde.hurt("enemy-0-0", { who: "ana", strike: "spin", damage: 22, from })).toBeNull();
 
   run(horde, 0.1, [from]);
 
@@ -156,7 +156,7 @@ test("a strong blow hurts, pushes away and breaks the attack that was coming", (
 
 test("a common cut stops who walks, but not who is already about to attack", () => {
   const from = pointAhead(FIELD, 0, 2);
-  const blow = { strike: "swing", damage: 10, from } as const;
+  const blow = { who: "ana", strike: "swing", damage: 10, from } as const;
   const walking = new Horde([standing("cashew")]);
   const warning = new Horde([standing("cashew")]);
 
@@ -174,6 +174,7 @@ test("a common cut stops who walks, but not who is already about to attack", () 
 test("the last blow defeats it once, and then nothing reaches it", () => {
   const horde = new Horde([standing("greenNut")]);
   const blow = {
+    who: "ana",
     strike: "dash",
     damage: ENEMIES.greenNut.health,
     from: pointAhead(FIELD, 0, 2),
@@ -188,7 +189,9 @@ test("a blow on who is not an enemy changes nothing", () => {
   const horde = new Horde([standing("cashew")]);
   const before = horde.enemies;
 
-  expect(horde.hurt("dummy-0", { strike: "swing", damage: 10, from: FIELD })).toBeNull();
+  expect(
+    horde.hurt("dummy-0", { who: "ana", strike: "swing", damage: 10, from: FIELD }),
+  ).toBeNull();
   expect(horde.enemies).toBe(before);
 });
 
@@ -303,7 +306,9 @@ test("a bomb that falls to a blow before the end of its fuse does not blow up", 
   run(horde, 0.3, [prey]);
 
   expect(firstOf(horde).action.kind).toBe("windup");
-  expect(horde.hurt("enemy-0-0", { strike: "swing", damage: 45, from: prey })).not.toBeNull();
+  expect(
+    horde.hurt("enemy-0-0", { who: "ana", strike: "swing", damage: 45, from: prey }),
+  ).not.toBeNull();
   expect(run(horde, 3, [prey])).toEqual([]);
 });
 
@@ -312,7 +317,7 @@ test("a strong blow puts out the fuse, which has to burn again from the start", 
   const prey = pointAhead(FIELD, 0, 1);
 
   run(horde, ATTACKS.explosion.windupSeconds - 0.1, [prey]);
-  horde.hurt("enemy-0-0", { strike: "spin", damage: 22, from: prey });
+  horde.hurt("enemy-0-0", { who: "ana", strike: "spin", damage: 22, from: prey });
 
   expect(run(horde, 0.5, [prey])).toEqual([]);
   expect(firstOf(horde).health).toBe(ENEMIES.bombCashew.health - 22);

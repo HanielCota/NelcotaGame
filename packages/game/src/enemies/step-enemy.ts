@@ -382,8 +382,8 @@ function heightAfterFall({ height, action }: Enemy): number {
   return Math.max(height - AIR_GRAVITY * action.steps * STEP_SECONDS ** 2, 0);
 }
 
-/** Falls when the ice caught it in the air, and leaves the ice only on the ground. */
-function thaw(enemy: Enemy, { seconds }: ActionOf<"frozen">): Enemy {
+/** Falls like a stone when the blow caught it in the air, and comes back to itself only on the ground. */
+function recover(enemy: Enemy, { seconds }: ActionOf<"frozen" | "dizzy">): Enemy {
   const height = heightAfterFall(enemy);
 
   return height === 0 ? pause({ ...enemy, height }, seconds) : { ...enemy, height };
@@ -441,7 +441,8 @@ function endure(enemy: Enemy, action: WaitingAction, preys: readonly Prey[]): En
     case "lifted":
       return floatInWind(enemy, action);
     case "frozen":
-      return thaw(enemy, action);
+    case "dizzy":
+      return recover(enemy, action);
     case "dying":
       return die(enemy);
     case "gone":
@@ -496,7 +497,8 @@ function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
 export function stepEnemy(before: Enemy, around: Around): Outcome {
   const slid = slide(before, around.others);
   const chillSteps = Math.max(slid.chillSteps - 1, 0);
+  const bleedSteps = Math.max(slid.bleedSteps - 1, 0);
   const action = { ...slid.action, steps: slid.action.steps + 1 };
 
-  return act({ ...slid, chillSteps, action }, around);
+  return act({ ...slid, chillSteps, bleedSteps, action }, around);
 }

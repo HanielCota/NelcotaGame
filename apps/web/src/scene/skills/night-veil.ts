@@ -1,5 +1,5 @@
-import { FALLING_SWORD, SKY_SWORD, smoothstep as stepOf, SUN_SHOT } from "@nelcota/game";
-import { Mesh, PlaneGeometry, Vector3 } from "three";
+import { FALLING_SWORD, NIGHTFALL, SKY_SWORD, smoothstep as stepOf, SUN_SHOT } from "@nelcota/game";
+import { Color, Mesh, PlaneGeometry, Vector3 } from "three";
 import {
   cameraProjectionMatrix,
   cameraViewMatrix,
@@ -19,6 +19,9 @@ import type { ShownSword } from "./sky-sword";
 
 const DARKEN_SECONDS = 0.32;
 const CLEAR_SECONDS = 0.8;
+
+const BLUE_NIGHT = new Color("#14204a");
+const RED_NIGHT = new Color("#3a0a26");
 
 /** The sword of a match that runs far from this page arrives a little after the gesture. */
 export const LATE_SECONDS = 0.4;
@@ -48,6 +51,12 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
     );
   }
 
+  if (action.kind === "nightfall") {
+    const { landsAt, seconds } = NIGHTFALL;
+
+    return stepOf(actionSeconds, 0, DARKEN_SECONDS) * (1 - stepOf(actionSeconds, landsAt, seconds));
+  }
+
   const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;
 
   return isWaiting ? stepOf(actionSeconds, 0, DARKEN_SECONDS) : 0;
@@ -56,6 +65,7 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
 /** The day turns into night over everything but the body, so the light of the skill stands out. */
 export function createNightVeil(): NightVeil {
   const amount = uniform(0);
+  const tone = uniform(BLUE_NIGHT.clone());
   const body = uniform(new Vector3());
   const corner = positionGeometry.xy;
   const wide = vec2(screenSize.x.div(screenSize.y), 1);
@@ -67,7 +77,7 @@ export function createNightVeil(): NightVeil {
     new PlaneGeometry(2, 2),
     createGlowPaint({
       depthTest: false,
-      color: "#14204a",
+      colorNode: tone,
       opacityNode: night.mul(mix(0.35, 1, smoothstep(0.25, 1.2, away))).mul(amount),
     }),
   );
@@ -81,6 +91,7 @@ export function createNightVeil(): NightVeil {
     object,
     show(pose, swords) {
       amount.value = darknessOf(pose, swords);
+      tone.value.copy(pose.action.kind === "nightfall" ? RED_NIGHT : BLUE_NIGHT);
       body.value.set(pose.x, 1, pose.z);
       object.visible = amount.value > 0;
     },

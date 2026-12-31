@@ -29,7 +29,7 @@ const JOIN = {
 const NOTHING: Goods = {
   drinks: 0,
   outfits: [],
-  worn: { swordswoman: null, iceArcher: null },
+  worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
 };
 
 let server: TestServer;
@@ -89,7 +89,10 @@ describe("the clothes", () => {
   test("are paid once, put on at once and changed for nothing", async () => {
     const ana = await signUpWith(1600);
     const pitanga = { ...NOTHING, outfits: ["pitanga"] };
-    const worn = { ...pitanga, worn: { swordswoman: null, iceArcher: "pitanga" } };
+    const worn = {
+      ...pitanga,
+      worn: { swordswoman: null, iceArcher: "pitanga", vampireMaid: null },
+    };
 
     expect(await order(ana, PITANGA)).toEqual({ coins: 1000, goods: worn });
     expect(await order(ana, PITANGA)).toEqual({ coins: 1000, goods: worn });

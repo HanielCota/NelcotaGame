@@ -21,8 +21,12 @@ const NOTHING_CHOSEN = {
   musicVolume: null,
   soundVolume: null,
 };
-const NO_GOODS = { drinks: 0, outfits: [], worn: { swordswoman: null, iceArcher: null } };
-const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
+const NO_GOODS = {
+  drinks: 0,
+  outfits: [],
+  worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+};
+const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS, vampireMaid: NO_LEVELS };
 
 describe("what was kept about somebody", () => {
   test("is nothing in the beginning, and a wrong choice does not spoil the others", () => {

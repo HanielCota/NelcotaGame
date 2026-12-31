@@ -1,4 +1,10 @@
-import type { Action, Ailment, HeroKind } from "@nelcota/game";
+import type { Action, Ailment, HeroKind, Player } from "@nelcota/game";
+
+/** What left a body for a moment and flies around, so nobody sees it in two places. */
+export interface Away {
+  axe: boolean;
+  bats: boolean;
+}
 
 /** Where somebody is and what they are doing now, between two steps of the match. */
 export interface Pose {
@@ -12,6 +18,9 @@ export interface Pose {
   action: Action;
   /** Seconds since the action started. */
   actionSeconds: number;
+  /** The night that gives health back, or null. Who only shows themselves has none. */
+  night?: Player["night"];
+  away?: Away;
   /** What a blow of a boss left on them. */
   ailment: Ailment | null;
   /** Seconds since they got it. */

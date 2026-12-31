@@ -1,10 +1,4 @@
-import {
-  type GroundPoint,
-  HEROES,
-  type HeroKind,
-  metersBetween,
-  type OutfitName,
-} from "@nelcota/game";
+import { type GroundPoint, HEROES, type HeroKind, metersBetween, type Player } from "@nelcota/game";
 import { Group } from "three";
 
 import type { StrikeEffect } from "../strikes/strike-effect";
@@ -15,7 +9,10 @@ import type { Character } from "./character";
 import type { Pose } from "./pose";
 
 /** Somebody who plays, at the moment of the picture. */
-export type ShownPerson = Pose & { id: string; outfit: OutfitName | null };
+export type ShownPerson = Pose &
+  Pick<Player, "outfit" | "unarmedSteps"> & {
+    id: string;
+  };
 
 interface Figure {
   hero: HeroKind;
@@ -63,7 +60,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
 
   function createFigure(hero: HeroKind): Figure {
     const character = createCharacter(hero);
-    const strikes = createStrikes(character.swords);
+    const strikes = createStrikes(hero, character.blades);
     const ailment = createAilmentView();
     const figure = { hero, character, strikes, ailment, object: new Group() };
 

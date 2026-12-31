@@ -73,7 +73,7 @@ function createPerson(result: VictoryResult, isMe: boolean): HTMLElement {
   plate.className = "plate";
   plate.append(
     createPart("h3", nickname),
-    createPart("p", isMe ? `Você, ${role.toLowerCase()}` : role, "role"),
+    createPart("p", isMe ? `Você: ${role}` : role, "role"),
     createNumbers(result),
   );
   person.dataset["wears"] = hero;

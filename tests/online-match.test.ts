@@ -350,3 +350,48 @@ test.each(NETWORKS)("a match alone, on %s, goes on from where the menu stopped i
   expect(biggestStride(places)).toBeLessThan(RUN_STRIDE * 1.5);
   expect(places.at(-1)).not.toMatchObject({ x: places[0]?.x });
 });
+
+test.each(NETWORKS)(
+  "the axe and the bats of a maid, on %s, are the same for everybody",
+  (_, delay) => {
+    const room = new Room("ABCDEFGH");
+    const ana = new RemotePage(room, delay, "ranch", "vampireMaid");
+    const bia = new RemotePage(room, delay, "ranch");
+    const together = (
+      commandAt: (step: number) => Command,
+    ): { page: RemotePage; commandAt: typeof commandAt }[] => [
+      { page: ana, commandAt },
+      { page: bia, commandAt: stand },
+    ];
+
+    play(room, together(stand), 1);
+    play(room, together(pressAt("whirlwind", 0)), 2);
+    play(room, together(pressAt("parry", 0)), 2);
+    play(room, together(pressAt("dash", 0)), 2);
+
+    const quiet = ana.pictures.length;
+
+    play(room, together(pressAt("swing", 0)), 1);
+
+    const own = ana.pictures.map(({ player }) => player);
+    const seen = bia.pictures.flatMap(({ friends }) => friends);
+    const axesOf = ({ pictures }: RemotePage): Set<string> =>
+      new Set(pictures.flatMap(({ thrownAxes }) => thrownAxes.map(({ id }) => id)));
+    const flocksOf = ({ pictures }: RemotePage): Set<string> =>
+      new Set(pictures.flatMap(({ batFlocks }) => batFlocks.map(({ id }) => id)));
+
+    for (const move of ["axeThrow", "batCall", "batPounce", "cleave"] as const) {
+      expect(own.map(({ action }) => action.kind)).toContain(move);
+      expect(seen.map(({ action }) => action.kind)).toContain(move);
+    }
+
+    expect(own.slice(quiet).some(({ action }) => action.kind === "cleave")).toBe(true);
+    expect(axesOf(ana).size).toBe(1);
+    expect(axesOf(bia).size).toBe(1);
+    expect(flocksOf(ana).size).toBe(1);
+    expect(flocksOf(bia).size).toBe(1);
+    expect(biggestStride(own)).toBeLessThan(RUN_STRIDE * 4); // the pounce itself is faster than a run
+    expect(hitsOf(ana)).not.toBeEmpty();
+    expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
+  },
+);

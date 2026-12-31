@@ -1,3 +1,4 @@
+import { isDripping } from "../combat/axe/bleeding";
 import type { Whirlwind } from "../combat/called/whirlwind";
 import type { GroundPoint } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
@@ -76,6 +77,11 @@ export class Horde {
   /** Who a blade can reach now. */
   readTargets(): Enemy[] {
     return this.enemies.filter(isInReach);
+  }
+
+  /** Whose wound hurts in the step that comes now. */
+  readDripping(): Enemy[] {
+    return this.enemies.filter((enemy) => isDripping(enemy) && isInReach(enemy));
   }
 
   /** Who the wind does not lift, and stays around instead. */

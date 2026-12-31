@@ -1,6 +1,7 @@
 import type {
   Arrow,
   ArrowRain,
+  BatFlock,
   BossKind,
   Called,
   Dummy,
@@ -14,6 +15,7 @@ import type {
   Phase,
   Player,
   Tally,
+  ThrownAxe,
   Want,
   Whirlwind,
 } from "@nelcota/game";
@@ -73,7 +75,17 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<
   Player,
-  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health" | "ailment"
+  | "hero"
+  | "outfit"
+  | "x"
+  | "z"
+  | "heading"
+  | "speed"
+  | "action"
+  | "health"
+  | "unarmedSteps"
+  | "night"
+  | "ailment"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -84,7 +96,16 @@ export type Friend = Pick<
 /** What changes in an enemy. The rest is the same in every match of a phase, so the page already has it. */
 export type SeenEnemy = Pick<
   Enemy,
-  "id" | "x" | "z" | "height" | "heading" | "health" | "isAngry" | "chillSteps" | "action"
+  | "id"
+  | "x"
+  | "z"
+  | "height"
+  | "heading"
+  | "health"
+  | "isAngry"
+  | "chillSteps"
+  | "bleedSteps"
+  | "action"
 >;
 
 export type SeenDummy = Pick<Dummy, "id" | "strikeSteps">;
@@ -119,6 +140,8 @@ export interface Result extends Tally {
   readonly outfit: OutfitName | null;
 }
 
+const night = v.strictObject({ steps, heals: amount });
+
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
@@ -143,6 +166,8 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   breathlessSteps: steps,
   stamina: amount,
   windedSteps: steps,
+  unarmedSteps: steps,
+  night,
   ailment,
   resistSteps: steps,
 });
@@ -157,6 +182,8 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   speed: amount,
   action,
   health: amount,
+  unarmedSteps: steps,
+  night,
   ailment,
   isAway: v.boolean(),
 });
@@ -169,6 +196,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   health: amount,
   isAngry: v.boolean(),
   chillSteps: steps,
+  bleedSteps: steps,
   action: enemyAction,
 });
 
@@ -204,6 +232,21 @@ const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
   isSteady: v.boolean(),
 });
 
+const thrownAxe: v.GenericSchema<unknown, ThrownAxe> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  heading: amount,
+  steps,
+});
+
+const batFlock: v.GenericSchema<unknown, BatFlock> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
 
 const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
@@ -227,6 +270,8 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   fallingSwords: listOf(fallingSword, MAX_THINGS),
   arrows: listOf(arrow, MAX_THINGS),
   arrowRains: listOf(arrowRain, MAX_THINGS),
+  thrownAxes: listOf(thrownAxe, MAX_THINGS),
+  batFlocks: listOf(batFlock, MAX_THINGS),
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),

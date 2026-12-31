@@ -1,4 +1,12 @@
-import { type Action, ICE_VOLLEY, RAIN_SHOT, SHOTS, SUN_SHOT, WHIRLWIND } from "@nelcota/game";
+import {
+  type Action,
+  AXE_THROW,
+  ICE_VOLLEY,
+  RAIN_SHOT,
+  SHOTS,
+  SUN_SHOT,
+  WHIRLWIND,
+} from "@nelcota/game";
 
 import type { Cue, HeardBody } from "./cue";
 
@@ -13,6 +21,11 @@ type SteadyKind = Exclude<Action["kind"], "swing" | "shot">;
 /** What each move sounds like, from its start. Null for what makes no sound of its own. */
 const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   free: null,
+  cleave: { name: "swing" },
+  axeThrow: { name: "swingSpin", waitSeconds: AXE_THROW.releasesAt },
+  batPounce: { name: "dash" },
+  batCall: { name: "whirlwind" },
+  nightfall: { name: "skyCall" },
   fallen: null,
   dodge: { name: "roll" },
   whirlwind: { name: "whirlwind", waitSeconds: WHIRLWIND.releasesAt },

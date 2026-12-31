@@ -1,5 +1,6 @@
 import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
+import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
@@ -19,6 +20,13 @@ export interface Waits {
 /** What everybody starts with, and never has more than. */
 export const FULL_HEALTH = 100;
 export const FULL_STAMINA = 100;
+
+/** The damage that makes the strongest skill of each hero ready. */
+export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
+  swordswoman: SKY_SWORD.damageToFill,
+  iceArcher: SKY_SWORD.damageToFill,
+  vampireMaid: NIGHTFALL.damageToFill,
+};
 
 /** What somebody bought before a match. */
 export interface Kit {
@@ -49,7 +57,7 @@ export interface Player extends Build {
   readonly action: Action;
   readonly waits: Waits;
   /**
-   * The damage gathered for the strongest skill, from 0 to `SKY_SWORD.damageToFill`. Always a whole
+   * The damage gathered for the strongest skill, from 0 to `POWER_TO_FILL`. Always a whole
    * number: shares such as 11/160 added one by one may stop at 0.9999999999999999, never full.
    */
   readonly power: number;
@@ -65,6 +73,9 @@ export interface Player extends Build {
   readonly stamina: number;
   /** Steps until the stamina starts to come back. */
   readonly windedSteps: number;
+  /** Steps until the axe that somebody threw is in their hands again. */
+  readonly unarmedSteps: number;
+  readonly night: Night;
   /** What a blow of a boss left on them. Never two at once. */
   readonly ailment: Ailment | null;
   /** Steps in which no other one gets to them. */
@@ -98,13 +109,20 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     breathlessSteps: 0,
     stamina: FULL_STAMINA,
     windedSteps: 0,
+    unarmedSteps: 0,
+    night: NO_NIGHT,
     ailment: null,
     resistSteps: 0,
   };
 }
 
-export function hasFullPower({ power }: Pick<Player, "power">): boolean {
-  return power >= SKY_SWORD.damageToFill;
+export function hasFullPower({ hero, power }: Pick<Player, "hero" | "power">): boolean {
+  return power >= POWER_TO_FILL[hero];
+}
+
+/** The player with more of the power that the blows gather. */
+export function gainPower(player: Player, more: number): Player {
+  return { ...player, power: Math.min(player.power + more, POWER_TO_FILL[player.hero]) };
 }
 
 export function isDodging({ action }: Player): boolean {

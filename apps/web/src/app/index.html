@@ -65,7 +65,7 @@
         </span>
         <div class="runner">
           <span class="ring">
-            <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+            <img src="../../assets/portraits/heroes/heroine.webp" width="192" height="192" alt="" />
           </span>
         </div>
       </div>
@@ -98,7 +98,7 @@
         <button id="account-button" class="in-bar" type="button" title="Sua conta" hidden>
           <img
             data-hero-face
-            src="../../assets/portraits/heroine.webp"
+            src="../../assets/portraits/heroes/heroine.webp"
             width="192"
             height="192"
             alt=""
@@ -354,13 +354,28 @@
           <legend>Jogar com</legend>
           <label>
             <input id="hero-swordswoman" type="radio" name="hero" />
-            <img src="../../assets/portraits/heroine.webp" width="192" height="192" alt="" />
+            <img src="../../assets/portraits/heroes/heroine.webp" width="192" height="192" alt="" />
             <span>Espadachim</span>
           </label>
           <label>
             <input id="hero-iceArcher" type="radio" name="hero" />
-            <img src="../../assets/portraits/ice-archer.webp" width="192" height="192" alt="" />
+            <img
+              src="../../assets/portraits/heroes/ice-archer.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
             <span>Arqueira</span>
+          </label>
+          <label>
+            <input id="hero-vampireMaid" type="radio" name="hero" />
+            <img
+              src="../../assets/portraits/heroes/vampire-maid.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span>Dália</span>
           </label>
         </fieldset>
       </div>
@@ -388,7 +403,7 @@
             <label>
               <input id="upgrade-hero-swordswoman" type="radio" name="upgrade-hero" />
               <img
-                src="../../assets/portraits/heroine.webp"
+                src="../../assets/portraits/heroes/heroine.webp"
                 width="192"
                 height="192"
                 alt="Espadachim"
@@ -397,10 +412,19 @@
             <label>
               <input id="upgrade-hero-iceArcher" type="radio" name="upgrade-hero" />
               <img
-                src="../../assets/portraits/ice-archer.webp"
+                src="../../assets/portraits/heroes/ice-archer.webp"
                 width="192"
                 height="192"
                 alt="Arqueira"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-vampireMaid" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/vampire-maid.webp"
+                width="192"
+                height="192"
+                alt="Dália"
               />
             </label>
           </div>
@@ -1052,7 +1076,7 @@
         <span class="ring">
           <img
             data-hero-face
-            src="../../assets/portraits/heroine.webp"
+            src="../../assets/portraits/heroes/heroine.webp"
             width="192"
             height="192"
             alt=""
@@ -1329,6 +1353,23 @@
                   alt=""
                 />
                 Salto Glacial para saltar para trás e congelar quem chegou perto.</span
+              >
+            </span>
+            <span data-hero="vampireMaid" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para chamar dois morcegos, que mordem quem chega perto.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Revoada para chamar dois morcegos, que mordem quem chega perto.</span
               >
             </span>
           </p>
@@ -1923,6 +1964,10 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Dália:</strong> uma nova heroína, com um machado que vai e volta e dois
+              morcegos.
+            </li>
             <li>
               <strong>Instalar jogo:</strong> agora dá para instalar o Caju Bravo no celular e no
               computador.

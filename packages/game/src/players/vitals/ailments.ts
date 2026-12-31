@@ -59,6 +59,7 @@ const HURRY_METERS_PER_SECOND = 2.5;
 const LEAPS: Readonly<Record<HeroKind, ReadonlySet<Want>>> = {
   swordswoman: new Set(["dodge", "dash"]),
   iceArcher: new Set(["dodge", "parry"]),
+  vampireMaid: new Set(["dodge", "dash"]),
 };
 
 type Sufferer = Pick<Player, "ailment">;

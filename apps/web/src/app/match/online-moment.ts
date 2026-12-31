@@ -59,6 +59,13 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   volleyArrow: true,
   winterArrow: true,
   iceRain: true,
+  cleave: false,
+  reap: false,
+  thrownAxe: true,
+  batPounce: false,
+  batBite: true,
+  nightfall: false,
+  bleeding: true,
   frostNova: false, // the ice stays, but it opens under the feet
   ember: true, // both are on the body of a foe, which is drawn in the past
   thunder: true,

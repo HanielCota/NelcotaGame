@@ -32,7 +32,17 @@ interface Clocks {
 /** What everybody sees of somebody. */
 type Look = Pick<
   Player,
-  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health" | "ailment"
+  | "hero"
+  | "outfit"
+  | "x"
+  | "z"
+  | "heading"
+  | "speed"
+  | "action"
+  | "health"
+  | "unarmedSteps"
+  | "night"
+  | "ailment"
 >;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
@@ -198,6 +208,8 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
     arrows: calledBetween(before.arrows, after.arrows, moment),
     arrowRains: calledBetween(before.arrowRains, after.arrowRains, moment),
+    thrownAxes: calledBetween(before.thrownAxes, after.thrownAxes, moment),
+    batFlocks: calledBetween(before.batFlocks, after.batFlocks, moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),

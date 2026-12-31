@@ -58,7 +58,7 @@ export type MatchEvent =
     })
   /** The poison or a cut took this much health. */
   | (GroundPoint & Drain & { readonly kind: "drained"; readonly who: string })
-  /** Somebody took a heart from the ground, and has this much more health. */
+  /** A heart from the ground, or a blow in the night of the bat, gave somebody this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
   /** Somebody drank one of theirs, and has this much more health. */
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })

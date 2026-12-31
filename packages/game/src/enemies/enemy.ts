@@ -204,6 +204,8 @@ export type EnemyAction =
   | (Underway & { readonly kind: "lifted"; readonly climb: number })
   /** Inside the ice, where it does nothing for this long. In the air it falls first. */
   | (Underway & { readonly kind: "frozen"; readonly seconds: number })
+  /** Sees stars and does nothing for this long. In the air it falls first. */
+  | (Underway & { readonly kind: "dizzy"; readonly seconds: number })
   | (Underway & { readonly kind: "dying" })
   /** Defeated, until a new fruit grows in its place. */
   | (Underway & { readonly kind: "gone" });
@@ -230,6 +232,10 @@ export interface Enemy extends Foe {
   readonly isAngry: boolean;
   /** Steps in which the cold still makes it slow. */
   readonly chillSteps: number;
+  /** Steps in which its wound still hurts. */
+  readonly bleedSteps: number;
+  /** Who opened the wound, or null when there is none. */
+  readonly woundedBy: string | null;
   /** What it did before, so a boss does not repeat itself. */
   readonly lastAttack: AttackKind | null;
   /** The repeats of an attack are part of it. */
@@ -339,6 +345,7 @@ const WITHIN_REACH: Record<EnemyAction["kind"], boolean> = {
   roar: true,
   lifted: true,
   frozen: true,
+  dizzy: true,
   dying: false,
   gone: false,
 };
@@ -367,6 +374,8 @@ export function hangEnemy(
     | "push"
     | "isAngry"
     | "chillSteps"
+    | "bleedSteps"
+    | "woundedBy"
     | "lastAttack"
     | "attacksDone"
     | "action"
@@ -385,6 +394,8 @@ export function hangEnemy(
     push: { x: 0, z: 0 },
     isAngry: false,
     chillSteps: 0,
+    bleedSteps: 0,
+    woundedBy: null,
     lastAttack: null,
     attacksDone: 0,
     action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },

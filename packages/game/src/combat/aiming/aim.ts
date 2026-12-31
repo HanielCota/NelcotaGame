@@ -150,6 +150,7 @@ export function aimSwing(player: Body, command: Command, foes: readonly Foe[]): 
 const ATTACK_METERS: Record<HeroKind, number> = {
   swordswoman: SWING_HELP.meters,
   iceArcher: SHOT_HELP.meters,
+  vampireMaid: SWING_HELP.meters,
 };
 
 /** If an attack that starts now would get to the foe. */
@@ -181,6 +182,7 @@ type FindFoe = (player: Body, command: Command, foes: readonly Foe[]) => Foe | u
 const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   swordswoman: foeOfSwing,
   iceArcher: foeOfShot,
+  vampireMaid: foeOfSwing,
 };
 
 /** Who a common attack that starts now would get to, or null when it would go to nobody. */

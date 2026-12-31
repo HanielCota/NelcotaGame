@@ -9,6 +9,8 @@ const TIPS = [
   "Com a Arqueira, pare para atirar: a flecha vai reta e tira mais vida.",
   "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
   "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
+  "Com a Dália, acerte o Arremesso antes: o terceiro golpe dói mais em quem está sangrando.",
+  "Na Noite da Morcega, cada golpe da Dália que acerta devolve vida.",
   "A Flecha Polar dói mais em quem está congelado.",
   "O Caju Bomba corre até você e explode. Derrube-o antes, ou role para longe.",
   "O círculo roxo no chão é a área do chefe. Quem sai dele deixa o chefe recuperar vida.",

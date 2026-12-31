@@ -19,7 +19,7 @@ import { HERO_MOVES } from "./motion/moves";
 import { Sway } from "./motion/sway";
 import type { Pose } from "./pose";
 import { paintSkin } from "./skin";
-import type { HeldSword } from "./weapons/sword";
+import type { HeldBlade } from "./weapons/sword";
 
 const SCALE = 1.4; // taller than the doors would ask, because the camera is far
 const CLIMB_PER_SECOND = 18; // up a plank without a jump
@@ -53,15 +53,15 @@ const CATCH_UP_PER_SECOND = 14;
 /** What a body holds. */
 export interface Weapons {
   /** The blades that leave a trail when they cut. */
-  swords: HeldSword[];
-  /** What moves in them, after the body. */
-  show?: () => void;
+  blades: HeldBlade[];
+  /** What moves or disappears in them, after the body. */
+  show?: (pose: Pose) => void;
 }
 
 /** Someone who moves by themselves. */
 export interface Character {
   object: Group;
-  swords: HeldSword[];
+  blades: HeldBlade[];
   /** Null for the clothes that the hero always had. */
   wear: (outfit: OutfitName | null) => void;
   /** The eyes follow the danger, if there is any. */
@@ -215,7 +215,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
 
   return {
     object,
-    swords: weapons.swords,
+    blades: weapons.blades,
     wear: createClothes(usual, (picture) => {
       face.repaint(picture);
     }),
@@ -233,7 +233,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
 
       gait.update({ ...pose, actionSeconds: Math.max(pose.actionSeconds - late, 0) }, seconds);
       gaze.update(pose, danger, seconds);
-      weapons.show?.();
+      weapons.show?.(pose);
       sway.update(pose, seconds);
     },
     bite(seconds) {

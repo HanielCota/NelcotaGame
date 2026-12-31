@@ -6,9 +6,11 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import iceBowUrl from "../../../assets/models/characters/ice-bow.glb";
+import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import { type Character, createCharacter, type Weapons } from "./character";
+import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
 import { type HoldBow, loadBow } from "./weapons/bow";
-import { type Hand, type HeldSword, loadSword } from "./weapons/sword";
+import { type Hand, type HeldBlade, loadSword } from "./weapons/sword";
 
 /** Marks inside the model, in the palms, where the swords go. */
 const GRIPS: Record<Hand, string> = { left: "leftGrip", right: "rightGrip" };
@@ -27,7 +29,7 @@ async function loadBody(url: string): Promise<BodyModel> {
   return { scene, animations };
 }
 
-function putSword(body: Object3D, { object, hand }: HeldSword): void {
+function putSword(body: Object3D, { object, hand }: HeldBlade): void {
   const grip = body.getObjectByName(GRIPS[hand]);
 
   if (grip === undefined) {
@@ -37,34 +39,41 @@ function putSword(body: Object3D, { object, hand }: HeldSword): void {
   grip.add(object);
 }
 
-function holdSwords(body: Object3D, createSword: (hand: Hand) => HeldSword): Weapons {
-  const swords = [createSword("left"), createSword("right")];
+function holdSwords(body: Object3D, createSword: (hand: Hand) => HeldBlade): Weapons {
+  const blades = [createSword("left"), createSword("right")];
 
-  for (const sword of swords) {
+  for (const sword of blades) {
     putSword(body, sword);
   }
 
-  return { swords };
+  return { blades };
 }
 
 function holdOnlyBow(body: Object3D, holdBow: HoldBow): Weapons {
   const { show } = holdBow(body);
 
-  return { swords: [], show };
+  return { blades: [], show };
 }
 
 /** Loads everybody that people may play with. */
 export async function loadCast(): Promise<CreateCharacter> {
-  const [heroine, iceArcher, createSword, holdBow] = await Promise.all([
+  const [heroine, iceArcher, vampireMaid, createSword, holdBow, createAxe] = await Promise.all([
     loadBody(heroineUrl),
     loadBody(iceArcherUrl),
+    loadBody(vampireMaidUrl),
     loadSword(),
     loadBow(iceBowUrl),
+    loadBatAxe(),
   ]);
-  const models: Record<HeroKind, BodyModel> = { swordswoman: heroine, iceArcher };
+  const models: Record<HeroKind, BodyModel> = {
+    swordswoman: heroine,
+    iceArcher,
+    vampireMaid,
+  };
   const arms: Record<HeroKind, (body: Object3D) => Weapons> = {
     swordswoman: (body) => holdSwords(body, createSword),
     iceArcher: (body) => holdOnlyBow(body, holdBow),
+    vampireMaid: (body) => holdBatAxe(body, createAxe()),
   };
 
   return (hero) => {

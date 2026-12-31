@@ -201,6 +201,20 @@ function stagger({ actionSeconds }: ShownEnemy): Stance {
   };
 }
 
+/** The world turns around it. The two waves never meet, so it always looks about to fall. */
+function reel(enemy: ShownEnemy, time: number): Stance {
+  const pace = time * 9 + rhythmOf(enemy);
+
+  return {
+    ...STANDING,
+    stretch: 0.95,
+    tilt: Math.cos(pace * 0.7) * 0.16,
+    sway: Math.sin(pace) * 0.24,
+    steps: Math.sin(pace * 1.3) * 0.4,
+    fists: 0.25,
+  };
+}
+
 function struggle(enemy: ShownEnemy, time: number): Stance {
   const effort = Math.sin(time * 17 + rhythmOf(enemy));
 
@@ -243,6 +257,7 @@ const STANCES: Record<EnemyAction["kind"], Show> = {
   hurt: stagger,
   lifted: struggle,
   frozen: freeze,
+  dizzy: reel,
   roar,
   dying: die,
   gone: () => ({ ...STANDING, size: 0 }),

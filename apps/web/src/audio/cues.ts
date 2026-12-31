@@ -44,6 +44,13 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   frostNova: null,
   ember: null, // it hurts again and again
   thunder: null,
+  cleave: { name: "hit", share: 1 },
+  reap: { name: "hit", share: 1 },
+  thrownAxe: { name: "hit", share: 0.8 },
+  batPounce: { name: "hit", share: 1 },
+  batBite: { name: "hit", share: 0.35 },
+  nightfall: { name: "hit", share: 0.6 },
+  bleeding: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
