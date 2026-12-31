@@ -30,6 +30,8 @@ export type ShownMine = Mine & {
 export interface ComingBlow {
   readonly shape: Shape;
   readonly moment: MarkMoment;
+  /** Where it comes from, only when a rock in its way stops it. */
+  readonly stoppedFrom?: GroundPoint;
 }
 
 /** Something that an enemy threw, on its way to the ground. */
@@ -138,8 +140,7 @@ function blowsIn(enemy: ShownEnemy, zones: readonly Zone[]): ComingBlow[] {
 
   const moment = { seconds, warning: warningSeconds(action.attack, enemy) };
   const runs = new Set(zones.map(({ run }) => run).filter(isRun));
-
-  return [
+  const blows = [
     ...zones.filter(({ run }) => run === null).flatMap((zone) => blowOf(zone, moment)),
     ...[...runs].flatMap((run) =>
       blowOfRun(
@@ -149,6 +150,10 @@ function blowsIn(enemy: ShownEnemy, zones: readonly Zone[]): ComingBlow[] {
       ),
     ),
   ];
+
+  return "stopsAtRocks" in ATTACKS[action.attack]
+    ? blows.map((blow) => ({ ...blow, stoppedFrom: { x: enemy.x, z: enemy.z } }))
+    : blows;
 }
 
 /** Every mark that the attack of an enemy has on the ground now. */

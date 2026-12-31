@@ -143,6 +143,7 @@ The three stones that stay after his rain are in the way of everybody, him too. 
 
 With half of his health comes his great moment. He leaps to the middle of his place, what was on the ground breaks, and three new rocks fall 7 meters around him, no matter how many people are there. Then he gathers strength for almost 5 seconds, or 4 from the second phase on, and a wave runs over the whole circle of the fight. Who has a rock between them and him is safe, and two people fit behind each one. It takes 80% of all the health of anybody else, and 90% from the second phase on, so it never kills who is whole. A roll or a guard at the right moment also avoids it, as any other blow.
 
+- **The ground tells where it is safe.** The mark covers the whole place, except behind each rock. That clean part is exactly where the wave does not hurt.
 - **Nobody can prevent it.** Nothing hurts him from the leap to the wave, and before the first one no blow takes his last point of health.
 - **It has a price.** The wave breaks the rocks, and he is tired for 4 seconds: he does nothing, and every blow takes half as much again.
 - **It comes back.** After he rests he fights for 20 seconds, and it is time for another one, for as long as the fight lasts.

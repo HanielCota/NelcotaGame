@@ -149,3 +149,12 @@ test("a slide that comes back has one mark for each way", () => {
   expect(blowsOf(doing({ kind: "attack", ...slide }, 0.5))).toHaveLength(2);
   expect(blowsOf(doing({ kind: "attack", ...slide }, 0.95))).toHaveLength(1);
 });
+
+test("only the wave that a rock stops says where it comes from", () => {
+  const wave = { ...NUT_RAIN, attack: "shockwave" } as const;
+  const waves = blowsOf(doing({ kind: "windup", ...wave }, 1));
+  const nuts = blowsOf(doing({ kind: "windup", ...NUT_RAIN }, 0.3));
+
+  expect(waves.map(({ stoppedFrom }) => stoppedFrom)).toEqual([FROM]);
+  expect(nuts.filter(({ stoppedFrom }) => stoppedFrom !== undefined)).toEqual([]);
+});

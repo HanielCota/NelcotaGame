@@ -1,4 +1,4 @@
-import { ROCK } from "@nelcota/game";
+import { ROCK, type Rock } from "@nelcota/game";
 import { Group } from "three";
 
 import { Pool } from "../../drawing/pool";
@@ -34,6 +34,9 @@ export async function loadAttackView(): Promise<AttackView> {
   const echoes = createAttackEchoes();
   const roots = createRootStrikes();
 
+  /** The wave breaks the rocks when it lands, and its light still spares who was behind them. */
+  let shelters: readonly Rock[] = [];
+
   object.add(roots.object);
 
   return {
@@ -47,8 +50,9 @@ export async function loadAttackView(): Promise<AttackView> {
       ];
 
       roots.show([...ending.map(({ enemy }) => enemy), ...enemies]);
-      marks.show(blows, (mark, { shape, moment }) => {
-        mark.show(shape, moment);
+      shelters = rocks.length === 0 ? shelters : rocks;
+      marks.show(blows, (mark, { shape, moment, stoppedFrom: from }) => {
+        mark.show(shape, moment, from === undefined ? from : { from, rocks: shelters });
       });
       nuts.show(enemies.flatMap(flyingFrom), (nut, flying) => {
         nut.show(flying);
