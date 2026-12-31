@@ -1,5 +1,5 @@
-import { type AttackTraits, headingOf, land, pointsAround, STILL } from "./attack";
-import { circle, lane, ring, slice } from "./shape";
+import { type AttackTraits, headingOf, land, pointsAround, STILL } from "../attack";
+import { circle, lane, ring, slice } from "../shape";
 
 const THORN_SLICES = 7;
 const THORN_STEP = 0.36;

@@ -1,6 +1,6 @@
-import { pointAhead } from "../../geometry/shapes";
-import { type AttackTraits, headingOf, land, pointsAround, runOver, STILL } from "./attack";
-import { circle, lane, ring, slice } from "./shape";
+import { pointAhead } from "../../../geometry/shapes";
+import { type AttackTraits, headingOf, land, pointsAround, runOver, STILL } from "../attack";
+import { circle, lane, ring, slice } from "../shape";
 
 const QUAKE_LANDINGS = [0.45, 1.3, 2.15];
 const RUSH_SECONDS = 0.7;

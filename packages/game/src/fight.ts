@@ -24,7 +24,8 @@ import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
 import { createChance } from "./geometry/chance";
 import { distanceToArea, type GroundPoint } from "./geometry/shapes";
-import { type PlaceName, RANCH } from "./map/places";
+import { isHome, landOf } from "./map/lands/lands";
+import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
 import { PhaseProgress } from "./phase-progress";
@@ -68,7 +69,7 @@ export class Fight {
   private horde: Horde;
   progress: PhaseProgress;
   called: CalledSkills;
-  dummies: Dummy[] = placeDummies();
+  dummies: Dummy[];
   hearts: FallenHearts;
   /** What each person did until the match was won. Null before that. */
   results: ReadonlyMap<string, Tally> | null = null;
@@ -96,6 +97,7 @@ export class Fight {
   constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
     this.progress = new PhaseProgress(phase);
     this.horde = horde;
+    this.dummies = placeDummies(phase);
     this.chance = createChance(seed);
     this.called = this.callNothing();
     this.hearts = this.dropNothing();
@@ -156,7 +158,13 @@ export class Fight {
   arrive(id: string, place: PlaceName, { hero, levels, outfit, drinks, gifts }: Build): Player {
     const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
 
-    return placePlayer(arriveAt(place, others), { hero, levels, outfit, drinks, gifts });
+    return placePlayer(arriveAt(place, landOf(this.progress.phase), others), {
+      hero,
+      levels,
+      outfit,
+      drinks,
+      gifts,
+    });
   }
 
   /** Somebody who was not in the match enters it, and chooses as much as who saw its beginning. */
@@ -387,7 +395,7 @@ export class Fight {
     this.tallies.addToAll({ coins });
 
     if (this.progress.count(enemy)) {
-      this.horde.callKing();
+      this.horde.callLast();
     }
 
     // After the last king there is nobody left to use it on.
@@ -420,10 +428,11 @@ export class Fight {
     }
   }
 
-  /** Everybody starts it at the ranch, whole again, even who had fallen. Only the power stays. */
+  /** Everybody starts it at home, whole again, even who had fallen. Only the power stays. */
   private startPhase(phase: Phase): void {
     this.progress = new PhaseProgress(phase);
     this.horde = new Horde(growEnemies(phase));
+    this.dummies = placeDummies(phase);
     this.called = this.callNothing();
     this.hearts = this.dropNothing();
     this.miracles.putOut();
@@ -468,7 +477,7 @@ export class Fight {
   /** The ranch is home: no cashew goes after who is there. */
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
     const preys = [...this.players]
-      .filter(([, player]) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0)
+      .filter(([, player]) => !isFallen(player) && !isHome(player))
       .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
     for (const deed of this.horde.step(preys)) {

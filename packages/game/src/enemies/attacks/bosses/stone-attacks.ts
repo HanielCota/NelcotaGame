@@ -1,6 +1,6 @@
-import { pointAhead } from "../../geometry/shapes";
-import { type AttackTraits, headingOf, land, runOver, STILL } from "./attack";
-import { circle, ring, slice } from "./shape";
+import { pointAhead } from "../../../geometry/shapes";
+import { type AttackTraits, headingOf, land, runOver, STILL } from "../attack";
+import { circle, ring, slice } from "../shape";
 
 const QUAKE_LANDINGS = [0.4, 1.25, 2.1];
 const QUAKE_METERS = [2.8, 4.9, 7.2];

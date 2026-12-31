@@ -1,5 +1,5 @@
-/** A match goes through them in order. Each one changes the scenery and makes every enemy stronger. */
-export const PHASES = [1, 2, 3] as const;
+/** A match goes through them in order. Each one changes the scenery or the whole map, and is harder. */
+export const PHASES = [1, 2, 3, 4, 5] as const;
 
 export type Phase = (typeof PHASES)[number];
 

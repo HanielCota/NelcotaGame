@@ -1,6 +1,6 @@
-import { pointAhead } from "../../geometry/shapes";
-import { type AttackTraits, headingOf, land, runOver, STILL } from "./attack";
-import { circle, ring, slice } from "./shape";
+import { pointAhead } from "../../../geometry/shapes";
+import { type AttackTraits, headingOf, land, runOver, STILL } from "../attack";
+import { circle, ring, slice } from "../shape";
 
 const SLIDE_SECONDS = 0.6;
 const SLIDE_BACK_AT = 1;

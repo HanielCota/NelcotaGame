@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
 
-import { placeMiniBosses } from "../enemies/bosses";
+import { hangLastBoss, placeMiniBosses } from "../enemies/bosses";
 import type { GroundPoint } from "../geometry/shapes";
 import { BANDSTAND, CAMPFIRE } from "../map/landmarks";
-import { PLACES } from "../map/places";
+import { landOf } from "../map/lands/lands";
+import { PHASES } from "../phase";
 import { BODY_RADIUS } from "./body";
 import { hasFloor } from "./floor";
 import { isInsideSolid, pushOut, stopsArrow } from "./solids";
@@ -55,9 +56,10 @@ function walkFrom({ x, z }: GroundPoint): Set<string> {
   return reached;
 }
 
-test("everybody walks from the ranch to every place and to every mini boss", () => {
-  const reached = walkFrom(PLACES.ranch);
-  const goals = [...Object.values(PLACES), ...placeMiniBosses(1)];
+test.each(PHASES)("in the phase %i everybody walks from home to every place and boss", (phase) => {
+  const { places } = landOf(phase);
+  const reached = walkFrom(places.ranch);
+  const goals = [...Object.values(places), ...placeMiniBosses(phase), hangLastBoss(phase).home];
 
   expect(goals.filter((goal) => !reached.has(keyOf(goal)))).toEqual([]);
 });

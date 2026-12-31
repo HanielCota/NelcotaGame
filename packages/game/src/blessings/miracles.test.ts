@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { MINI_BOSSES } from "../enemies/bosses";
+import { bossesOf } from "../enemies/bosses";
 import type { EnemyKind } from "../enemies/traits";
 import type { Fight } from "../fight";
 import { type Phase, PHASE_REST_SECONDS } from "../phase";
@@ -52,7 +52,7 @@ describe("a boss that falls", () => {
   });
 
   test("offers nothing when nobody is left to fight", () => {
-    const fight = meetWeakBoss("kingCashew", 3);
+    const fight = meetWeakBoss("fireSerpent", 5);
 
     run(fight, SWING_STEPS, ["swing"]);
 
@@ -106,7 +106,7 @@ describe("the choice", () => {
     const fight = meet([], having("fury"));
 
     fight.place("ana", { ...placePlayer(HERE, { gifts: having("fury") }), health: 0 });
-    fight.progress.defeatedBosses = [...MINI_BOSSES, "kingCashew"];
+    fight.progress.defeatedBosses = bossesOf(1);
     run(fight, stepsIn(PHASE_REST_SECONDS));
 
     expect(fight.progress.phase).toBe(2);

@@ -1,4 +1,4 @@
-import { findBoss, MINI_BOSSES } from "./enemies/bosses";
+import { findBoss, isLastBoss, ROSTERS } from "./enemies/bosses";
 import type { BossKind, EnemyKind } from "./enemies/traits";
 import { nextPhase, type Phase, PHASE_REST_SECONDS, VICTORY_REST_SECONDS } from "./phase";
 import { stepsIn } from "./time";
@@ -8,11 +8,15 @@ export class PhaseProgress {
   readonly phase: Phase;
   /** Each boss counts once for everybody, even after it comes back. */
   defeatedBosses: readonly BossKind[] = [];
-  /** Steps since the king was defeated. */
+  /** Steps since the last boss was defeated. */
   private restedSteps = 0;
 
   constructor(phase: Phase) {
     this.phase = phase;
+  }
+
+  private get hasFallenLast(): boolean {
+    return this.defeatedBosses.some(isLastBoss);
   }
 
   /** The last king fell, and everybody already saw it. */
@@ -22,7 +26,7 @@ export class PhaseProgress {
 
   /** The last king of the match fell, and there is nobody left to fight. */
   get isDecided(): boolean {
-    return nextPhase(this.phase) === null && this.defeatedBosses.includes("kingCashew");
+    return nextPhase(this.phase) === null && this.hasFallenLast;
   }
 
   /** True when this one was missing, and the king has nobody else to wait for. */
@@ -35,12 +39,12 @@ export class PhaseProgress {
 
     this.defeatedBosses = [...this.defeatedBosses, boss];
 
-    return MINI_BOSSES.every((mini) => this.defeatedBosses.includes(mini));
+    return ROSTERS[this.phase].minis.every((mini) => this.defeatedBosses.includes(mini));
   }
 
   /** Lets one step pass. Gives the next phase when it is time for it, and null until then. */
   step(): Phase | null {
-    if (!this.defeatedBosses.includes("kingCashew")) {
+    if (!this.hasFallenLast) {
       return null;
     }
 

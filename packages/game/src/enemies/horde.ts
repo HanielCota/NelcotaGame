@@ -7,7 +7,7 @@ import type { Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
-import { hangKing, hideKing, placeMiniBosses } from "./bosses";
+import { hangLastBoss, hideLastBoss, isLastBoss, placeMiniBosses } from "./bosses";
 import {
   type Blast,
   damageOf,
@@ -78,7 +78,7 @@ function mendEnemy(enemy: Enemy, healings: readonly Healing[]): Enemy {
 export function growEnemies(phase: Phase): Enemy[] {
   const fruits = placeEnemies(phase).map((enemy) => ({ ...enemy, action: RIPE }));
 
-  return [...fruits, ...placeMiniBosses(phase), hideKing(phase)];
+  return [...fruits, ...placeMiniBosses(phase), hideLastBoss(phase)];
 }
 
 /** Every enemy of a phase, in the trees and on the ground. */
@@ -105,11 +105,11 @@ export class Horde {
     this.replace((enemy) => faceParty(enemy, party));
   }
 
-  /** The king grows in his tree. He comes only once. */
-  callKing(): void {
+  /** The last boss of the phase appears over the arena. It comes only once. */
+  callLast(): void {
     this.replace((enemy) =>
-      enemy.kind === "kingCashew" && enemy.action.kind === "gone" && enemy.health > 0
-        ? faceParty(hangKing(enemy.phase), this.party)
+      isLastBoss(enemy.kind) && enemy.action.kind === "gone" && enemy.health > 0
+        ? faceParty(hangLastBoss(enemy.phase), this.party)
         : enemy,
     );
   }

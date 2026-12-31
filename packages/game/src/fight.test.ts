@@ -4,7 +4,7 @@ import { FALLING_SWORD } from "./combat/called/falling-sword";
 import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { ATTACKS } from "./enemies/attacks/attacks";
-import { hideKing, MINI_BOSSES } from "./enemies/bosses";
+import { hideLastBoss, ROSTERS } from "./enemies/bosses";
 import { damageOf, type Enemy, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { ENEMIES, type EnemyKind } from "./enemies/traits";
@@ -517,9 +517,9 @@ test("the defeat of the king counts too", () => {
 
 test("the king comes only after the last of the four mini bosses", () => {
   const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
-  const fight = new Fight(1, new Horde([enemy, hideKing(1)]));
+  const fight = new Fight(1, new Horde([enemy, hideLastBoss(1)]));
 
-  fight.progress.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
+  fight.progress.defeatedBosses = ROSTERS[1].minis.filter((kind) => kind !== "queenNut");
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
 
   expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
@@ -527,7 +527,7 @@ test("the king comes only after the last of the four mini bosses", () => {
   fight.wish("ana", ask("swing", { target: enemy }));
   run(fight, 1);
 
-  expect(fight.progress.defeatedBosses).toHaveLength(MINI_BOSSES.length);
+  expect(fight.progress.defeatedBosses).toHaveLength(ROSTERS[1].minis.length);
   expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });
 

@@ -80,7 +80,7 @@ export {
 } from "./enemies/attacks/shape";
 export type { Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
-export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
+export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
 export {
   approach,
@@ -132,6 +132,15 @@ export {
   SUNFLOWERS,
   YELLOW_IPES,
 } from "./map/plants";
+export {
+  type Land,
+  LAND_NAMES,
+  type LandName,
+  middleOfLand,
+  type ThingKind,
+} from "./map/lands/land";
+export { isHome, landAt, landOf, LANDS } from "./map/lands/lands";
+export { thingsOf } from "./map/lands/wild";
 export { scatter, type Spot } from "./map/scatter";
 export { type Slab, SLABS, SUN_SLAB_RADIUS } from "./map/stone-circle";
 export {

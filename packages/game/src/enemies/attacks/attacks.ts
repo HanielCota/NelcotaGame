@@ -1,12 +1,16 @@
 import { clamp, lerp } from "../../geometry/blend";
 import type { GroundPoint } from "../../geometry/shapes";
 import type { Aim, AttackTraits, Motion, Zone } from "./attack";
+import { CACTUS_ATTACKS } from "./bosses/cactus-attacks";
+import { COCONUT_ATTACKS } from "./bosses/coconut-attacks";
+import { CRAB_ATTACKS } from "./bosses/crab-attacks";
+import { GOLD_ATTACKS } from "./bosses/gold-attacks";
+import { KING_ATTACKS } from "./bosses/king-attacks";
+import { MUD_ATTACKS } from "./bosses/mud-attacks";
+import { QUEEN_ATTACKS } from "./bosses/queen-attacks";
+import { SERPENT_ATTACKS } from "./bosses/serpent-attacks";
+import { STONE_ATTACKS } from "./bosses/stone-attacks";
 import { FRUIT_ATTACKS } from "./fruit-attacks";
-import { GOLD_ATTACKS } from "./gold-attacks";
-import { KING_ATTACKS } from "./king-attacks";
-import { MUD_ATTACKS } from "./mud-attacks";
-import { QUEEN_ATTACKS } from "./queen-attacks";
-import { STONE_ATTACKS } from "./stone-attacks";
 
 const KNOWN = {
   ...FRUIT_ATTACKS,
@@ -15,6 +19,10 @@ const KNOWN = {
   ...GOLD_ATTACKS,
   ...QUEEN_ATTACKS,
   ...KING_ATTACKS,
+  ...CRAB_ATTACKS,
+  ...COCONUT_ATTACKS,
+  ...CACTUS_ATTACKS,
+  ...SERPENT_ATTACKS,
 } as const;
 
 export type AttackKind = keyof typeof KNOWN;

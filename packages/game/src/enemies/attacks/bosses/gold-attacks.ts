@@ -1,6 +1,6 @@
-import { type GroundPoint, pointAhead } from "../../geometry/shapes";
-import { type Aim, type AttackTraits, headingOf, land, runOver, STILL } from "./attack";
-import { circle, lane, ring } from "./shape";
+import { type GroundPoint, pointAhead } from "../../../geometry/shapes";
+import { type Aim, type AttackTraits, headingOf, land, runOver, STILL } from "../attack";
+import { circle, lane, ring } from "../shape";
 
 const DASH_SECONDS = 0.38;
 

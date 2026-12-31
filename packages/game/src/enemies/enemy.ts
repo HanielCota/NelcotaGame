@@ -12,6 +12,9 @@ const STRENGTH = {
   1: { health: 1, damage: 1, speed: 1 },
   2: { health: 1.4, damage: 1.2, speed: 1.08 },
   3: { health: 1.75, damage: 1.4, speed: 1.15 },
+  // No faster than this: who sprints always gets away.
+  4: { health: 2, damage: 1.5, speed: 1.15 },
+  5: { health: 2.3, damage: 1.6, speed: 1.15 },
 } as const satisfies Record<Phase, { health: number; damage: number; speed: number }>;
 
 /** How many people an enemy faces, which makes it stronger. */
@@ -54,7 +57,7 @@ const ANGRY_WARNING = 0.75;
 const ANGRY_REST = 0.75;
 
 /** How many attacks a boss does before it rests, and how many more when it is angry. */
-const ATTACKS_IN_A_ROW = { 1: 2, 2: 2, 3: 3 } as const satisfies Record<Phase, number>;
+const ATTACKS_IN_A_ROW = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 3 } as const satisfies Record<Phase, number>;
 const ANGRY_ATTACKS_MORE = 1;
 
 /** Who is cold walks with this share of its speed, and rests for this many times longer. */
