@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { type Gifts, NO_GIFTS } from "../../../blessings/blessings";
 import type { Enemy } from "../../../enemies/enemy";
 import type { EnemyKind } from "../../../enemies/traits";
 import { metersBetween } from "../../../geometry/shapes";
@@ -16,7 +17,7 @@ import {
   run,
   standAt,
 } from "../../eclipse/test-mage";
-import { BOSS_LEVITATION, LEVITATION } from "../gravity-skills";
+import { BOSS_LEVITATION, GRAVITY, LEVITATION } from "../gravity-skills";
 import { cashewAt, keep, meetNiri } from "../test-niri";
 
 /** To the south of him, where nothing stands. */
@@ -245,13 +246,6 @@ describe("the end of a levitation", () => {
     expect(playerOf(fight).waits.whirlwind).toBe(0);
   });
 
-  test("gives power while he holds an enemy", () => {
-    const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)]);
-
-    keep(fight, 2, { wants: ["whirlwind"], target: SOUTH });
-    expect(playerOf(fight).power).toBeGreaterThan(15);
-  });
-
   test("takes nobody through a wall, and hurts more who is thrown at it", () => {
     const house = { x: -11.6, z: 30.2 };
     const fight = meetNiri([cashewAt(house.x, house.z + 7)]);
@@ -265,6 +259,47 @@ describe("the end of a levitation", () => {
 
     expect(hit).toMatchObject({ foe: "enemy-0", damage: 130 });
     expect(fitsBody(enemyOf(fight), 0.35)).toBe(true);
+  });
+});
+
+describe("the power of a levitation", () => {
+  test.each([
+    [0, 1],
+    [1, 1.2],
+    [2, 1.4],
+    [3, 1.6],
+  ])("gives more power with %d of the guiding star", (stars, share) => {
+    const powerWith = (taken: Gifts["taken"]): number => {
+      const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)], { gifts: { ...NO_GIFTS, taken } });
+
+      keep(fight, 2, { wants: ["whirlwind"], target: SOUTH });
+
+      return playerOf(fight).power;
+    };
+
+    const usual = powerWith([]);
+
+    expect(powerWith(Array.from({ length: stars }, () => "star" as const))).toBe(
+      Math.round(usual * share),
+    );
+  });
+
+  test("leaves a boss weak only for a moment", () => {
+    const fight = meetNiri([bossAt(SOUTH.x, SOUTH.z)]);
+
+    keep(fight, 1, { wants: ["whirlwind"], target: SOUTH });
+    expect(enemyOf(fight).weakSteps).toBeGreaterThan(0);
+    keep(fight, 0.5, { wants: ["whirlwind"], target: SOUTH });
+    keep(fight, GRAVITY.bossWeakSeconds + 1, {});
+
+    expect(enemyOf(fight).weakSteps).toBe(0);
+  });
+
+  test("gives power while he holds an enemy", () => {
+    const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)]);
+
+    keep(fight, 2, { wants: ["whirlwind"], target: SOUTH });
+    expect(playerOf(fight).power).toBeGreaterThan(15);
   });
 });
 

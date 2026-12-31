@@ -147,7 +147,7 @@ test(
     const seen = await view.evaluate(`(() => {
       const look = () => ({ isOpen: ${IS_OPEN}, isLobbyHidden: document.getElementById("lobby").hidden, focus: ${FOCUS} });
 
-      window.lastSocket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ kind: "waiting", room: { seats: [${seat}, null, null, null], canStart: true } }) }));
+      window.lastSocket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ kind: "waiting", match: 1, room: { seats: [${seat}, null, null, null], canStart: true } }) }));
 
       const gathered = look();
 

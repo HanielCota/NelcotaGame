@@ -5,6 +5,7 @@ import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
 import { createRenderer } from "./renderer";
 import { type Setting, weatherOf } from "./weather";
+import { whileShownToAnyLens } from "./whole-view";
 
 interface Drawing {
   /** The browser shrinks the extra pixels, which smooths what MSAA alone cannot: very thin lines. */
@@ -44,39 +45,16 @@ interface DrawingSession {
   close: () => Promise<void>;
 }
 
-/** Everything, also what the lens does not see from where it starts. Gives how to undo it. */
-function showToAnyLens(scene: Scene): () => void {
-  const culled: Object3D[] = [];
-
-  scene.traverse((part) => {
-    if (part.frustumCulled) {
-      part.frustumCulled = false;
-      culled.push(part);
-    }
-  });
-
-  return () => {
-    for (const part of culled) {
-      part.frustumCulled = true;
-    }
-  };
-}
-
-/** Restore normal culling even if the graphics card fails to prepare the scene. */
 async function prepareScene(
   renderer: Awaited<ReturnType<typeof createRenderer>>,
   scene: Scene,
   { camera, onProgress }: GameView,
 ): Promise<void> {
-  const hideAgain = showToAnyLens(scene);
-
-  try {
-    await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
+  await whileShownToAnyLens(scene, () =>
+    renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
       onProgress(loaded / total);
-    });
-  } finally {
-    hideAgain();
-  }
+    }),
+  );
 }
 
 /** The rest of the scene decides the paints of a land too, because its light falls on them. */
@@ -86,7 +64,7 @@ function createPreparer(
   { lens }: GameView["camera"],
 ): PreparePaints {
   return async (land) => {
-    await renderer.compileAsync(land, lens, scene);
+    await whileShownToAnyLens(land, () => renderer.compileAsync(land, lens, scene));
   };
 }
 

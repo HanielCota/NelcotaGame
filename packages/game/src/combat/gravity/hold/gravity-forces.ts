@@ -11,7 +11,7 @@ import {
   isCollapsing,
   landCrush,
   type OpenCollapse,
-  spotOf,
+  spotsOf,
   stepCollapse,
 } from "./collapse";
 import { roomNear } from "./landing";
@@ -51,7 +51,7 @@ export class GravityForces {
 
       this.collapses = [
         ...this.collapses,
-        { id: this.createId(), owner, x, z, steps: 0, floating },
+        { id: this.createId(), owner, x, z, steps: 0, floating, crash: null },
       ];
     }
 
@@ -143,7 +143,7 @@ export class GravityForces {
     field.readCrowd().weaken([foe.id], weakStepsOf(foe));
 
     if (grasp.flight === null && grasp.steps % GRAVITY.stepsPerPower === 0) {
-      field.gather(grasp.owner, 1);
+      field.gather(grasp.owner, { power: 1, before: grasp.steps / GRAVITY.stepsPerPower - 1 });
     }
   }
 
@@ -160,12 +160,12 @@ export class GravityForces {
 
       const foes = new Map(field.readFoes().map((foe) => [foe.id, foe]));
 
-      for (const one of collapse.floating) {
-        field.readCrowd().float(one.foe, spotOf(one, collapse, action));
-        field.readCrowd().weaken([one.foe], weakStepsOf(foes.get(one.foe)));
+      for (const { foe, ...spot } of spotsOf(collapse)) {
+        field.readCrowd().float(foe, spot);
+        field.readCrowd().weaken([foe], weakStepsOf(foes.get(foe)));
       }
 
-      const strike = landCrush(collapse, action, field.readFoes());
+      const strike = landCrush(collapse, field.readFoes());
 
       if (strike === null) {
         open.push(collapse);

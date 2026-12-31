@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { metersBetween } from "../../geometry/shapes";
+import type { Fight } from "../../fight";
+import { metersBetween, pointAhead } from "../../geometry/shapes";
+import { hasFloor } from "../../movement/floor";
+import { STANDING } from "../../players/command";
 import { placePlayer } from "../../players/player";
 import { STEPS_PER_SECOND } from "../../time";
 import {
@@ -11,6 +14,7 @@ import {
   hold,
   playerOf,
   press,
+  run,
   standAt,
 } from "../eclipse/test-mage";
 import { REPULSION } from "./gravity-skills";
@@ -21,6 +25,13 @@ const ONE_STEP = 1 / STEPS_PER_SECOND;
 const SOUTH = { x: HERE.x, z: HERE.z + 4 };
 const LANDING = { x: HERE.x + 5, z: HERE.z + 3 };
 const REST = { action: { kind: "rest", steps: -999 } } as const;
+
+/** For how long she has been bringing somebody down, or null. */
+function crushSteps(fight: Fight): number | null {
+  const { action } = playerOf(fight);
+
+  return action.kind === "crush" ? action.steps : null;
+}
 
 describe("the arcane shots", () => {
   test("hurt 9, 9 and 18, and the third pushes for two meters", () => {
@@ -106,6 +117,33 @@ describe("the collapse", () => {
     expect(enemyOf(fight).height).toBeGreaterThan(1.5);
     keep(fight, 0.4, { wants: ["swing"], target: SOUTH });
     expect(enemyOf(fight)).toMatchObject({ height: 0, action: { kind: "dizzy" } });
+  });
+});
+
+describe("the end of the collapse", () => {
+  test("still ends on the ground when he falls in the middle of it", () => {
+    // From one side of the lagoon to the other, over water where nobody can walk.
+    const [shore, other] = [{ x: -44, z: 12 }, pointAhead({ x: -44, z: 12 }, 0.8, 8)];
+    const caster = pointAhead(shore, 0.8, -2);
+    const fight = meetNiri([cashewAt(shore.x, shore.z)], { ...FULL, ...caster });
+
+    keep(fight, 1.5, { wants: ["skySword"], target: shore });
+    fight.wish("ana", { ...STANDING, target: other, wants: ["swing"] });
+
+    while (crushSteps(fight) !== 10) {
+      fight.step();
+    }
+
+    fight.players.set("ana", {
+      ...playerOf(fight),
+      health: 0,
+      action: { kind: "fallen", steps: 0 },
+    });
+    expect(hasFloor(enemyOf(fight))).toBe(false);
+    run(fight, 1);
+
+    expect(hasFloor(enemyOf(fight))).toBe(true);
+    expect(metersBetween(enemyOf(fight), other)).toBeLessThan(1.5);
   });
 
   test("needs all the power", () => {

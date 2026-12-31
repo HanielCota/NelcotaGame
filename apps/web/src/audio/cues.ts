@@ -161,17 +161,18 @@ function cuesOfHit({ strike, x, z }: EventOf<"hit">, enemy: EnemyKind | null): C
   return [{ ...sound, name: isHeavy ? "bossHit" : sound.name, spot: { x, z } }];
 }
 
-function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">): Cue[] {
-  const coin: Cue = { name: "coin", waitSeconds: COIN_WAIT_SECONDS };
+function cuesOfDefeat({ enemy, coins, x, z }: EventOf<"defeated">): Cue[] {
+  // The guests of the ritual give no coins.
+  const coin: Cue[] = coins === 0 ? [] : [{ name: "coin", waitSeconds: COIN_WAIT_SECONDS }];
 
   if (!ENEMIES[enemy].isBoss) {
-    return [{ name: "cashewDefeated", spot: { x, z } }, coin];
+    return [{ name: "cashewDefeated", spot: { x, z } }, ...coin];
   }
 
   return [
     { name: "bossDefeated", spot: { x, z } },
     { name: "questDone", waitSeconds: NEWS_WAIT_SECONDS },
-    coin,
+    ...coin,
   ];
 }
 

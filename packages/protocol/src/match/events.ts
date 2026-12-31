@@ -1,7 +1,18 @@
 import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } from "@nelcota/game";
 import * as v from "valibot";
 
-import { ailmentKind, amount, blessing, coins, exactly, id, listOf, place, point } from "../values";
+import {
+  ailmentKind,
+  amount,
+  blessing,
+  coins,
+  exactly,
+  foeHealth,
+  id,
+  listOf,
+  place,
+  point,
+} from "../values";
 import { attackKind } from "./actions";
 
 const MOVES = [
@@ -162,7 +173,7 @@ export const matchEvent = exactly<MatchEvent>()(
       foe: id,
       ...place,
     }),
-    v.strictObject({ kind: v.literal("mended"), foe: id, health: amount, ...place }),
+    v.strictObject({ kind: v.literal("mended"), foe: id, health: foeHealth, ...place }),
     v.strictObject({
       kind: v.literal("blast"),
       foe: id,

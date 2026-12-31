@@ -10,6 +10,7 @@ import { createFences } from "../props/fence";
 import { createFurniture } from "../props/furniture";
 import { createEarth, createGround } from "../terrain/ground";
 import type { GroundPaint } from "../terrain/ground-color";
+import { prepareHeightField } from "../terrain/height-field";
 import { readTerrain, type TerrainHere } from "../terrain/terrain-mask";
 import { type GroundTile, tilesOfGround } from "../terrain/tiles";
 import { createCashewTrees } from "../trees/cashew-tree";
@@ -51,6 +52,9 @@ export async function createLandBase(
   paintGround: (here: TerrainHere) => GroundPaint,
 ): Promise<{ group: Group; paint: GroundPaint }> {
   const tiles = tilesOfGround(land.middle);
+
+  await prepareHeightField(land.name);
+
   const [terrain, pattern, furniture, trees] = await Promise.all([
     readTerrain(land.middle),
     loadWaterPattern(),

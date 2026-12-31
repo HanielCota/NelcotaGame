@@ -34,13 +34,21 @@ interface Floating extends GroundPoint {
   readonly hold: number;
   /** From the pointer to its own place in the air. */
   readonly seat: GroundPoint;
-  /** Where it falls. Null while he still chooses. */
-  readonly landing: GroundPoint | null;
+}
+
+/** All of them on their way down. From here on it no longer depends on who threw them. */
+interface Crash {
+  readonly target: GroundPoint;
+  readonly steps: number;
+  /** Where each one falls, in the order of who floats. */
+  readonly landings: readonly GroundPoint[];
 }
 
 /** What only the match has to know about it. */
 export interface OpenCollapse extends Collapse {
   readonly floating: readonly Floating[];
+  /** Null while he still chooses the place. */
+  readonly crash: Crash | null;
 }
 
 export function isCollapsing({ action }: Pick<Player, "action">): boolean {
@@ -64,7 +72,6 @@ export function floatingAround(caster: GroundPoint, foes: readonly Foe[]): Float
         index * SEAT_TURN,
         index === 0 ? 0 : Math.sqrt(index) * SEAT_METERS + (all[0]?.radius ?? 0),
       ),
-      landing: null,
     }));
 }
 
@@ -72,14 +79,19 @@ function placeIn(target: GroundPoint, { seat, body }: Floating): GroundPoint {
   return roamOf(body, { x: target.x + seat.x, z: target.z + seat.z });
 }
 
-/** One step of it, with what its owner does now. Null when nobody holds them anymore. */
+/** One step of it, with what its owner does now. Null when he let go of them before the end. */
 export function stepCollapse(before: OpenCollapse, action: Action | null): OpenCollapse | null {
+  const { floating, crash } = before;
   const collapse = { ...before, steps: before.steps + 1 };
+
+  if (crash !== null) {
+    return { ...collapse, crash: { ...crash, steps: crash.steps + 1 } };
+  }
 
   if (action?.kind === "collapse") {
     return {
       ...collapse,
-      floating: collapse.floating.map((one) => ({
+      floating: floating.map((one) => ({
         ...one,
         ...glide(one, placeIn(action.target, one), isBossFoe(one.body) ? GLIDE.boss : GLIDE.light),
       })),
@@ -90,44 +102,38 @@ export function stepCollapse(before: OpenCollapse, action: Action | null): OpenC
     return null;
   }
 
-  return {
-    ...collapse,
-    floating: collapse.floating.map((one) => ({
-      ...one,
-      landing: one.landing ?? landingOf(one, placeIn(action.target, one), feetOf(one.body)).place,
-    })),
-  };
+  const { target, steps } = action;
+  const landings = floating.map(
+    (one) => landingOf(one, placeIn(target, one), feetOf(one.body)).place,
+  );
+
+  return { ...collapse, crash: { target, steps, landings } };
 }
 
-/** Where somebody is now: they rise slowly, and fall all at once. */
-export function spotOf(floating: Floating, { steps }: Collapse, action: Action | null): Perch {
-  const { x, z, hold, landing } = floating;
-  const height = hold * smoothstep(steps * STEP_SECONDS, 0, COLLAPSE.risesFor);
+/** Where each one is now: they rise slowly, and fall all at once. */
+export function spotsOf({ floating, steps, crash }: OpenCollapse): (Perch & { foe: string })[] {
+  const climb = smoothstep(steps * STEP_SECONDS, 0, COLLAPSE.risesFor);
+  const share = crash === null ? 0 : Math.min(crash.steps / stepsIn(CRUSH.landsAt), 1) ** 2;
 
-  if (landing === null || action?.kind !== "crush") {
-    return { x, z, height };
-  }
+  return floating.map(({ foe, x, z, hold }, index) => {
+    const landing = crash?.landings[index] ?? { x, z };
 
-  const share = Math.min(action.steps / stepsIn(CRUSH.landsAt), 1) ** 2;
-
-  return {
-    x: lerp(x, landing.x, share),
-    z: lerp(z, landing.z, share),
-    height: height * (1 - share),
-  };
+    return {
+      foe,
+      x: lerp(x, landing.x, share),
+      z: lerp(z, landing.z, share),
+      height: hold * climb * (1 - share),
+    };
+  });
 }
 
 /** Everybody hits the ground together, and so does who was already under them. */
-export function landCrush(
-  { floating }: OpenCollapse,
-  action: Action | null,
-  foes: readonly Foe[],
-): Strike | null {
-  if (action?.kind !== "crush" || !isNow(action, CRUSH.landsAt)) {
+export function landCrush({ floating, crash }: OpenCollapse, foes: readonly Foe[]): Strike | null {
+  if (crash === null || !isNow(crash, CRUSH.landsAt)) {
     return null;
   }
 
-  const { x, z } = action.target;
+  const { x, z } = crash.target;
   const here = { x, z };
   const thrown = new Set(floating.map(({ foe }) => foe));
 

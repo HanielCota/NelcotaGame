@@ -77,13 +77,16 @@ interface Makers {
   createTree: CreateTree;
 }
 
+/** Of one volley, so the first one does not build its arrows in the middle of the fight. */
+const ARROWS_IN_THE_AIR = 9;
+
 /** The arrows of ice, the darts and the fires in the air, each kind with its own drawing. */
 function createFlights(
   parent: Group,
   orbOf: (owner: string) => Object3D | null,
 ): (arrows: ShownFight["arrows"], seconds: number) => void {
   const echoes = createArrowEchoes();
-  const arrows = new Pool(parent, createIceArrowMaker());
+  const arrows = new Pool(parent, createIceArrowMaker(), ARROWS_IN_THE_AIR);
   const showSpells = createSpellFlights(parent, orbOf);
 
   return (flying, seconds) => {

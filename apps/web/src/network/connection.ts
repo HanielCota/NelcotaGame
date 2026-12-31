@@ -38,7 +38,8 @@ export interface ConnectionListener {
   /** The place in the room, for the first time or after coming back. */
   onWelcome: (welcome: Welcome) => void;
   /** Who is in the room, while the match did not start. */
-  onWaiting: (room: WaitingRoom) => void;
+  /** The number is of the match that the room waits for. */
+  onWaiting: (room: WaitingRoom, match: number) => void;
   onState: (state: MatchState) => void;
   /** The match was won, and this is what each one did. */
   onWon: (results: readonly Result[]) => void;
@@ -183,7 +184,7 @@ class RoomConnection implements Connection {
         this.listener.onWelcome(message);
         break;
       case "waiting":
-        this.listener.onWaiting(message.room);
+        this.listener.onWaiting(message.room, message.match);
         break;
       case "state":
         this.listener.onState(message.state);

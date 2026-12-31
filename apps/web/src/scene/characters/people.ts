@@ -1,6 +1,7 @@
 import { type GroundPoint, HEROES, type HeroKind, metersBetween, type Player } from "@nelcota/game";
 import { Group } from "three";
 
+import { restWhileHidden } from "../drawing/rest-while-hidden";
 import type { StrikeEffect } from "../strikes/strike-effect";
 import { createStrikes } from "../strikes/strikes";
 import { type AilmentView, createAilmentViewMaker } from "./ailments/ailment-view";
@@ -65,7 +66,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
     const figure = { hero, character, strikes, ailment, object: new Group() };
 
     figure.object.add(character.object, strikes.object, ailment.object);
-    object.add(figure.object);
+    object.add(restWhileHidden(figure.object));
 
     return figure;
   }

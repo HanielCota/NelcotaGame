@@ -190,7 +190,7 @@ export {
 } from "./map/lands/land";
 export { isHome, landAt, landOf, LANDS } from "./map/lands/lands";
 export { landmarksOf, thingsOf } from "./map/lands/wild";
-export { scatter, type Spot } from "./map/scatter";
+export { scatter, scatterByRow, type Spot } from "./map/scatter";
 export { type Slab, SLABS, SUN_SLAB_RADIUS } from "./map/stone-circle";
 export {
   distanceToDeck,

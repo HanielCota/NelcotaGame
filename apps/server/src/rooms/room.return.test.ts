@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 
-import { createMatch, stepsIn } from "@nelcota/game";
+import { createMatch, type MatchEvent, stepsIn } from "@nelcota/game";
 import { AWAY_SECONDS } from "@nelcota/protocol";
 
 import { Room } from "./room";
@@ -63,12 +63,30 @@ test("expects nobody after it ended", () => {
   room.closePage(enter("ana"));
   advance(1);
   room.leave(bia);
+  room.close();
 
   expect([room.isOver, room.expects("ana")]).toEqual([true, false]);
 });
 
-test("opening the page again gives nobody a new life in the match", () => {
+test("still waits for who is opening the page when the last one here says goodbye", () => {
+  const bia = enter("bia");
+
+  room.closePage(enter("ana"));
+  advance(stepsIn(1));
+  room.leave(bia);
+  advance(stepsIn(AWAY_SECONDS - 1) - 1);
+
+  expect([room.isOver, room.expects("ana")]).toEqual([false, true]);
+
+  advance(1);
+
+  expect(room.isOver).toBe(true);
+});
+
+/** What the match hears about each one who enters again, and a way to pay them. */
+function openPaying(): { traces: unknown[]; pay: (...names: string[]) => void } {
   const traces: unknown[] = [];
+  const paid: MatchEvent[] = [];
 
   room = new Room("ABCDEFGH", {
     createMatch() {
@@ -76,6 +94,7 @@ test("opening the page again gives nobody a new life in the match", () => {
 
       return {
         ...match,
+        step: () => [...match.step(), ...paid.splice(0)],
         recall(id, trace) {
           traces.push(trace);
           match.recall(id, trace);
@@ -84,6 +103,31 @@ test("opening the page again gives nobody a new life in the match", () => {
     },
   });
 
+  return {
+    traces,
+    pay(...names) {
+      paid.push(...names.map((who) => ({ kind: "paid", who, coins: 90 }) as const));
+      room.advance();
+    },
+  };
+}
+
+test("an account that was paid in one window finds nothing to receive in the other", () => {
+  const { traces, pay } = openPaying();
+  const first = enter("ana");
+  const second = enter("ana");
+
+  room.receive(second, { kind: "ready", isReady: true });
+  room.receive(first, { kind: "start" });
+  room.closePage(second);
+  pay(first.id);
+  enter("ana");
+
+  expect(traces).toEqual([null]);
+});
+
+test("opening the page again gives nobody a new life in the match", () => {
+  const { traces } = openPaying();
   const bia = enter("bia");
   const ana = enter("ana");
 

@@ -86,7 +86,7 @@ describe("the waiting room", () => {
     isAway: false,
   };
   const say = (seats: unknown[]): string =>
-    JSON.stringify({ kind: "waiting", room: { seats, canStart: true } });
+    JSON.stringify({ kind: "waiting", match: 0, room: { seats, canStart: true } });
 
   test("has every place, even the empty ones", () => {
     expect(readServerMessage(say([ana, null, null, null]))).not.toBeNull();

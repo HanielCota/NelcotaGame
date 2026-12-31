@@ -9,6 +9,7 @@ import {
   isEnemy,
   isInReach,
   mostHealthOf,
+  nextPhase,
   type Phase,
   type Player,
   POWER_TO_FILL,
@@ -57,6 +58,8 @@ const FRIEND_METERS = 2.7;
 type ShowPart = (match: ShownMatch) => void;
 
 export interface Hud {
+  /** A small part of the first map, on each picture before a match. */
+  prepare: () => void;
   /** Somebody has just entered a match. */
   start: () => void;
   /** The seconds are the ones since the last picture. */
@@ -226,6 +229,7 @@ function findCanvas(id: string): HTMLCanvasElement {
 }
 
 interface MapParts {
+  prepare: () => void;
   start: () => void;
   show: (match: ShownMatch, goal: GroundPoint | null, watched: ShownFriend | null) => void;
 }
@@ -239,6 +243,9 @@ function createMapParts(): MapParts {
   let phase: Phase | null = null;
 
   return {
+    prepare() {
+      picture.prepare(1);
+    },
     start() {
       phase = null;
     },
@@ -252,6 +259,8 @@ function createMapParts(): MapParts {
         picture.paint(now);
         worldMap.start(now);
       }
+
+      picture.prepare(nextPhase(now) ?? now);
 
       const others = friends.filter((friend) => friend !== watched);
       const view = {
@@ -286,6 +295,7 @@ export function createHud(
   const showWatched = createWatchLine(onTurn);
 
   return {
+    prepare: map.prepare,
     start() {
       foes.start();
       combo.start();

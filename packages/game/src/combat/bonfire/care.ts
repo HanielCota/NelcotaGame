@@ -27,7 +27,7 @@ export class Care {
   /** Counts it for who cared, and brings their strongest move closer. */
   credit(who: string, health: number, events: MatchEvent[]): void {
     this.tallies.add(who, { care: health });
-    gatherPower(this.players, who, health * POWER_OF_CARE, events);
+    gatherPower(this.players, who, { power: health * POWER_OF_CARE }, events);
   }
 
   /** The embers that took a blow count for who gave them, and set who struck on fire. */

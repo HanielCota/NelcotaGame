@@ -1,11 +1,11 @@
 import type { HeroKind, OutfitName, PlaceName } from "@nelcota/game";
-import type { ServerMessage } from "@nelcota/protocol";
+import type { SentMessage } from "@nelcota/protocol";
 
 import type { Inbox } from "../inbox";
 
 /** The way to the page of somebody. */
 export interface Link {
-  send: (message: ServerMessage) => void;
+  send: (message: SentMessage) => void;
   close: (reason?: "notAllowed") => void;
 }
 

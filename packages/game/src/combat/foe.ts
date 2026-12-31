@@ -42,6 +42,13 @@ export function pushFromFoes(
       continue;
     }
 
+    const reach = bodyRadius + foe.radius;
+
+    // Almost everybody is too far to touch, and this is cheaper than the exact distance.
+    if (Math.abs(foe.x - spot.x) > reach || Math.abs(foe.z - spot.z) > reach) {
+      continue;
+    }
+
     const depth = bodyRadius - gapTo(spot, foe);
 
     if (depth > 0) {

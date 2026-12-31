@@ -1,4 +1,4 @@
-import type { GroundPoint } from "../geometry/shapes";
+import { type GroundPoint, lengthOf } from "../geometry/shapes";
 import { hasFloor } from "./floor";
 import { isInsideSolid, pushOut } from "./solids";
 
@@ -39,7 +39,7 @@ export function moveBody(
   meters: GroundPoint,
   radius = BODY_RADIUS,
 ): GroundPoint {
-  const length = Math.hypot(meters.x, meters.z);
+  const length = lengthOf(meters.x, meters.z);
 
   if (length === 0) {
     return { x, z };

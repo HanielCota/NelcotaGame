@@ -1,6 +1,12 @@
 import { clamp } from "../../geometry/blend";
 import { createChance } from "../../geometry/chance";
-import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
+import {
+  type GroundPoint,
+  headingTo,
+  lengthOf,
+  metersBetween,
+  pointAhead,
+} from "../../geometry/shapes";
 import { fitsBody, moveBody } from "../../movement/body";
 import { STEPS_PER_SECOND } from "../../time";
 import { type AttackKind, ATTACKS, isWithin } from "./attacks";
@@ -59,7 +65,7 @@ function foresee(attack: AttackKind, { x, z }: Aimer, prey: Prey): GroundPoint {
   const { windupSeconds, zones } = ATTACKS[attack];
   const landings = zones({ from: { x, z }, target: prey }).map(({ landsAt }) => landsAt);
   const seconds = windupSeconds + Math.min(...landings);
-  const ahead = Math.min(Math.hypot(pace.x, pace.z) * seconds * LEAD_SHARE, FARTHEST_LEAD);
+  const ahead = Math.min(lengthOf(pace.x, pace.z) * seconds * LEAD_SHARE, FARTHEST_LEAD);
   const way = pointAhead({ x: 0, z: 0 }, headingTo({ x: 0, z: 0 }, pace), ahead);
 
   return moveBody(prey, way);

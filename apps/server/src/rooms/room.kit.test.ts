@@ -1,15 +1,15 @@
 import { expect, test } from "bun:test";
 
 import { createMatch, type Match, NO_KIT, type OutfitName, type TakeDrink } from "@nelcota/game";
-import type { ServerMessage } from "@nelcota/protocol";
+import type { SentMessage } from "@nelcota/protocol";
 
 import { Room } from "./room";
 import type { Link, Seat } from "./seats/seat";
 
 class FakePage implements Link {
-  readonly messages: ServerMessage[] = [];
+  readonly messages: SentMessage[] = [];
 
-  send(message: ServerMessage): void {
+  send(message: SentMessage): void {
     this.messages.push(message);
   }
 
