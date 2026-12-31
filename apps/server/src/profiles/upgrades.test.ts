@@ -12,6 +12,7 @@ import {
 } from "../accounts/test-accounts";
 import { TestPage } from "../test-page";
 import { preference, upgrade, wallet } from "./tables";
+import { createUpgrades } from "./upgrades";
 import { createWallets } from "./wallets";
 
 const DASH = { hero: "iceArcher", move: "dash", level: 1 } as const;
@@ -26,14 +27,23 @@ afterEach(async () => {
   await server.stop();
 });
 
-/** Somebody with an account and with these coins. */
-async function signUpWith(coins: number, name = "Ana"): Promise<TestVisitor> {
-  const visitor = await signUp(server, name);
+function idOf(name: string): string {
   const account = server.database.$client
     .query<{ id: string }, [string]>("select id from user where name = ?")
     .get(name);
 
-  createWallets(server.database).pay(new Map([[account?.id ?? "", coins]]));
+  if (account === null) {
+    throw new Error("Missing account");
+  }
+
+  return account.id;
+}
+
+/** Somebody with an account and with these coins. */
+async function signUpWith(coins: number, name = "Ana"): Promise<TestVisitor> {
+  const visitor = await signUp(server, name);
+
+  createWallets(server.database).pay(new Map([[idOf(name), coins]]));
 
   return visitor;
 }
@@ -63,6 +73,23 @@ async function buy({ cookie }: TestVisitor, wanted: unknown): Promise<unknown> {
     ? { status: answer.status, code: /"code":"(\w+)"/.exec(text)?.[1] }
     : { status: answer.status, coins: profile.coins, levels: profile.levels.iceArcher };
 }
+
+test("obsolete moves cannot crowd a paid move out of the profile or the match", async () => {
+  const ana = await signUpWith(200);
+  const database = server.database.$client;
+
+  for (let index = 0; index < 16; index += 1) {
+    database.run(
+      "insert into upgrade (user_id, hero, move, level) select id, 'iceArcher', ?, 1 from user where name = 'Ana'",
+      [`archived-${index}`],
+    );
+  }
+
+  const levels = { ...NO_LEVELS, dash: 1 };
+
+  expect(await buy(ana, DASH)).toMatchObject({ levels });
+  expect(createUpgrades(server.database).readHero(idOf("Ana"), "iceArcher")).toEqual(levels);
+});
 
 describe("an upgrade", () => {
   test("costs its price, one level after the other, and only for that hero", async () => {

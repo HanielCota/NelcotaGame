@@ -11,6 +11,8 @@ export interface Settings {
   readonly hasNumbers: boolean;
   /** The cursor of the mouse is easier to find. */
   readonly hasBigCursor: boolean;
+  readonly hasFps: boolean;
+  readonly hasPing: boolean;
   /** How big what is over the match is, in percent. */
   readonly hudSize: number;
   readonly quality: Quality;
@@ -27,6 +29,8 @@ export const DEFAULT_SETTINGS: Settings = {
   hasShake: true,
   hasNumbers: true,
   hasBigCursor: false,
+  hasFps: false,
+  hasPing: false,
   hudSize: 100,
   quality: "high",
   musicVolume: 60,
@@ -39,6 +43,8 @@ export function completeSettings(chosen: ChosenSettings, wantsLessMovement: bool
     hasShake: chosen.hasShake ?? !wantsLessMovement,
     hasNumbers: chosen.hasNumbers ?? DEFAULT_SETTINGS.hasNumbers,
     hasBigCursor: chosen.hasBigCursor ?? DEFAULT_SETTINGS.hasBigCursor,
+    hasFps: chosen.hasFps ?? DEFAULT_SETTINGS.hasFps,
+    hasPing: chosen.hasPing ?? DEFAULT_SETTINGS.hasPing,
     hudSize: chosen.hudSize ?? DEFAULT_SETTINGS.hudSize,
     quality: chosen.quality ?? DEFAULT_SETTINGS.quality,
     musicVolume: chosen.musicVolume ?? DEFAULT_SETTINGS.musicVolume,

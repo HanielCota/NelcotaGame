@@ -246,6 +246,8 @@ test(
       "Cursor grande",
       "Leve",
       "Média",
+      "Mostrar FPS",
+      "Mostrar ping",
       "Números de dano",
       "Tela cheia",
       "Tremor da câmera",

@@ -43,6 +43,11 @@ function startOf(phase: Phase, party: PartySize): Surroundings {
   const start = createMatch(phase).readSurroundings();
   const enemies = start.enemies.map((enemy) => faceParty(enemy, party));
 
+  // States share the unchanged bodies, so a later picture cannot edit an earlier one.
+  for (const body of [...start.dummies, ...enemies]) {
+    Object.freeze(body);
+  }
+
   lastStart = { phase, party, surroundings: { ...start, enemies } };
 
   return lastStart.surroundings;
@@ -92,7 +97,11 @@ function complete<Any extends { readonly id: string }>(
 ): Any[] {
   const news = new Map(seen.map((one) => [one.id, one]));
 
-  return known.map((one) => ({ ...one, ...news.get(one.id) }));
+  return known.map((one) => {
+    const change = news.get(one.id);
+
+    return change === undefined ? one : { ...one, ...change };
+  });
 }
 
 /** Everybody that a blow can reach, in the same order of the match. */

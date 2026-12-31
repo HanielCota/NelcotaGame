@@ -2,10 +2,22 @@ import { expect, test } from "bun:test";
 
 import { placeMiniBosses } from "../enemies/bosses";
 import type { GroundPoint } from "../geometry/shapes";
+import { BANDSTAND, CAMPFIRE } from "../map/landmarks";
 import { PLACES } from "../map/places";
 import { BODY_RADIUS } from "./body";
 import { hasFloor } from "./floor";
-import { isInsideSolid } from "./solids";
+import { isInsideSolid, pushOut, stopsArrow } from "./solids";
+
+test("a body reaches across cells, while arrows only stop at tall obstacles", () => {
+  const beside = { x: BANDSTAND.x - 3.2, z: BANDSTAND.z };
+
+  expect(isInsideSolid(beside, BODY_RADIUS)).toBe(true);
+  expect(pushOut(beside, BODY_RADIUS).x).toBeCloseTo(BANDSTAND.x - 3 - BODY_RADIUS);
+  expect(stopsArrow(beside)).toBe(false);
+  expect(stopsArrow(BANDSTAND)).toBe(true);
+  expect(stopsArrow(CAMPFIRE)).toBe(false);
+  expect(isInsideSolid(CAMPFIRE, BODY_RADIUS)).toBe(true);
+});
 
 const STEP_METERS = 0.5;
 const SIDES = [

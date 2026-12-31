@@ -133,7 +133,48 @@ const SOLIDS: Solid[] = [
   ),
 ].filter(({ place }) => Math.hypot(place.x, place.z) < WALK_RADIUS + 6);
 
-const TALL_SOLIDS = SOLIDS.filter(({ isLow }) => !isLow);
+const CELL_METERS = 5;
+const MAX_BODY_RADIUS = 2;
+const EMPTY: Solid[] = [];
+
+function cell(meters: number): number {
+  return Math.floor(meters / CELL_METERS);
+}
+
+/** The map never moves. Include each obstacle in every cell a body could touch it from. */
+function indexSolids(): Map<number, Map<number, Solid[]>> {
+  const columns = new Map<number, Map<number, Solid[]>>();
+
+  for (const solid of SOLIDS) {
+    const { x, z, radius } = solid.around;
+    const reach = radius + MAX_BODY_RADIUS;
+
+    for (let column = cell(x - reach); column <= cell(x + reach); column += 1) {
+      const rows = columns.get(column) ?? new Map<number, Solid[]>();
+
+      columns.set(column, rows);
+
+      for (let row = cell(z - reach); row <= cell(z + reach); row += 1) {
+        const group = rows.get(row) ?? [];
+
+        group.push(solid);
+        rows.set(row, group);
+      }
+    }
+  }
+
+  return columns;
+}
+
+const COLUMNS = indexSolids();
+
+function nearby({ x, z }: GroundPoint, radius: number): Solid[] {
+  if (radius > MAX_BODY_RADIUS) {
+    return SOLIDS;
+  }
+
+  return COLUMNS.get(cell(x))?.get(cell(z)) ?? EMPTY;
+}
 
 /** The way out for a point inside a box: through the side that is nearer. */
 function throughNearestSide(x: number, z: number, deep: GroundPoint): GroundPoint {
@@ -144,7 +185,7 @@ function throughNearestSide(x: number, z: number, deep: GroundPoint): GroundPoin
   return { x: 0, z: z < 0 ? -deep.z : deep.z };
 }
 
-/** Every step asks this about the whole map, so it creates nothing. */
+/** Reject the remaining distant obstacles before turning into their local coordinates. */
 function isFar({ around }: Solid, body: GroundPoint, bodyRadius: number): boolean {
   const awayX = body.x - around.x;
   const awayZ = body.z - around.z;
@@ -190,12 +231,25 @@ function wayOut(solid: Solid, body: GroundPoint, bodyRadius: number): GroundPoin
 /** Moves a body out of what it touches. It slides along walls because only the depth is undone. */
 export function pushOut(body: GroundPoint, bodyRadius: number): GroundPoint {
   let spot = body;
+  let group = nearby(spot, bodyRadius);
 
-  for (const solid of SOLIDS) {
+  for (let index = 0; index < group.length; index += 1) {
+    const solid = group[index];
+
+    if (solid === undefined) {
+      continue;
+    }
+
     const out = wayOut(solid, spot, bodyRadius);
 
     if (out !== null) {
       spot = { x: spot.x + out.x, z: spot.z + out.z };
+
+      // A push across a cell boundary must continue in the original order, even at a corner.
+      if (group !== SOLIDS && nearby(spot, bodyRadius) !== group) {
+        group = SOLIDS;
+        index = group.indexOf(solid);
+      }
     }
   }
 
@@ -205,10 +259,12 @@ export function pushOut(body: GroundPoint, bodyRadius: number): GroundPoint {
 const TOUCH_METERS = 0.001; // a body right beside a wall is not inside it
 
 export function isInsideSolid(body: GroundPoint, bodyRadius: number): boolean {
-  return SOLIDS.some((solid) => wayOut(solid, body, bodyRadius - TOUCH_METERS) !== null);
+  return nearby(body, bodyRadius).some(
+    (solid) => wayOut(solid, body, bodyRadius - TOUCH_METERS) !== null,
+  );
 }
 
 /** If something tall is where an arrow is. */
 export function stopsArrow(place: GroundPoint): boolean {
-  return TALL_SOLIDS.some((solid) => wayOut(solid, place, 0) !== null);
+  return nearby(place, 0).some((solid) => !solid.isLow && wayOut(solid, place, 0) !== null);
 }

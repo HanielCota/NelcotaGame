@@ -189,6 +189,9 @@ export const ENEMY_LIFE = {
   roaring: 1.1,
 } as const;
 
+/** Only fruit present at the start of a phase shares this action. Regrowth has its own clock. */
+export const RIPE = Object.freeze({ kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const);
+
 /** With half of its health, a mini boss warns and rests for this share of the time. */
 const ANGRY_WARNING = 0.75;
 const ANGRY_REST = 0.75;

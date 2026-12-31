@@ -4,6 +4,7 @@ import {
   type Command,
   type Dummy,
   type Enemy,
+  ENEMY_LIFE,
   type GroundPoint,
   type Heart,
   lerp,
@@ -11,6 +12,7 @@ import {
   metersBetween,
   type Mine,
   type Player,
+  RIPE,
   STEP_SECONDS,
   type Surroundings,
   turnTowards,
@@ -143,11 +145,28 @@ export function playerBetween(moment: Between<Player>): ShownPlayer {
   return lookBetween(moment);
 }
 
+/** A fruit that has never moved has the same pose in every snapshot of its phase. */
+const onBranch = new WeakMap<Enemy, ShownMatch["enemies"][number]>();
+
 function enemyBetween(
   before: Enemy | undefined,
   after: Enemy,
   { share, lag }: Between<World>,
 ): ShownMatch["enemies"][number] {
+  if (before === after && after.action === RIPE) {
+    const shown = onBranch.get(after);
+
+    if (shown !== undefined) {
+      return shown;
+    }
+
+    const ripe = Object.freeze({ ...after, actionSeconds: ENEMY_LIFE.growing });
+
+    onBranch.set(after, ripe);
+
+    return ripe;
+  }
+
   // A new fruit appears on its branch, without flying from where the last one died.
   const from = before === undefined || before.action.kind === "gone" ? after : before;
   const { x, z } = placeBetween(from, after, share);
@@ -158,7 +177,7 @@ function enemyBetween(
     z,
     height: lerp(from.height, after.height, share),
     heading: turnTowards(from.heading, after.heading, share),
-    actionSeconds: secondsAt(after.action.steps, lag),
+    actionSeconds: after.action === RIPE ? ENEMY_LIFE.growing : secondsAt(after.action.steps, lag),
   };
 }
 

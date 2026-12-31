@@ -24,7 +24,7 @@ export interface GameView {
   objects: Object3D[];
   camera: GameCamera;
   /** Called before each frame is drawn. */
-  onFrame: (seconds: number) => void;
+  onFrame: (seconds: number, nowMs: number) => void;
   /** Nothing is drawn under a screen that covers all of it. */
   isCovered: () => boolean;
   /** How much to draw. Read before each frame, because the person may change it. */
@@ -118,7 +118,7 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
       applyQuality();
     }
 
-    onFrame(seconds);
+    onFrame(seconds, now);
 
     if (isReady && isCovered()) {
       return;

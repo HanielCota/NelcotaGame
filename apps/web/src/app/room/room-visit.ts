@@ -25,7 +25,7 @@ interface VisitListener {
   /** The room is open, for the first time or after the connection came back. */
   onWelcome: () => void;
   onWaiting: (room: WaitingRoom, seat: Seat) => void;
-  onMatch: (match: PlayedMatch) => void;
+  onMatch: (match: PlayedMatch, readPing: Connection["readPing"]) => void;
   onCompany: (company: Company) => void;
   /** Once for each match that is won. */
   onWon: (results: readonly Result[], you: string) => void;
@@ -193,7 +193,7 @@ export class RoomVisit {
         this.send(message);
       },
     );
-    this.listener.onMatch(inside.match);
+    this.listener.onMatch(inside.match, this.connection.readPing);
   }
 
   private describeCompany(invite: string, people: number): Company {

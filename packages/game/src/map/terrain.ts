@@ -109,7 +109,8 @@ function pathAt(x: number, z: number): number {
   return roughen(path, TRAIL_EDGE, x, z);
 }
 
-function waterAt(x: number, z: number): number {
+/** Meters to the water, without computing the trails or ground colors. */
+export function waterAt(x: number, z: number): number {
   const still = distanceToPools(LAGOON, x, z);
   const running = distanceToLines(tracedBrooks, x, z);
   const lagoon = roughen(still, LAGOON_EDGE, x, z);
