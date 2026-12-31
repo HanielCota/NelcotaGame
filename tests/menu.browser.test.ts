@@ -215,20 +215,14 @@ test(
     );
     const isChecked = (id: string): string => `document.getElementById("${id}").checked`;
 
-    const { promise: reopened, resolve } = Promise.withResolvers<void>();
-
-    view.onNavigated = () => {
-      resolve();
-    };
-
-    // The page reloads in the same moment as the clicks. Asking it anything in between would fail.
-    await view.evaluate(`void setTimeout(() => {
+    // The page itself clicks, while it leaves. A question on its way during a reload fails or gets no
+    // answer, and onNavigated comes before the new page has anything. Only reload() waits for it all.
+    await view.evaluate(`void addEventListener("beforeunload", () => {
       ${click("setting-numbers")};
       ${click("setting-shake")};
       ${click("setting-cursor")};
-      location.reload();
-    }, 100)`);
-    await reopened;
+    })`);
+    await view.reload();
     await waitUntil(view, IS_READY);
 
     expect(await view.evaluate(isChecked("setting-numbers"))).toBe(false);
