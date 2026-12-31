@@ -395,3 +395,49 @@ test.each(NETWORKS)(
     expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
   },
 );
+
+test.each(NETWORKS)(
+  "the moons and the crystals of a mage, on %s, are the same for everybody",
+  (_, delay) => {
+    const room = new Room("ABCDEFGH");
+    const ana = new RemotePage(room, delay, "ranch", "eclipseMage");
+    const bia = new RemotePage(room, delay, "ranch");
+    const playBoth = (commandAt: (step: number) => Command, seconds: number): void => {
+      play(
+        room,
+        [
+          { page: ana, commandAt },
+          { page: bia, commandAt: stand },
+        ],
+        seconds,
+      );
+    };
+
+    playBoth(stand, 1);
+    playBoth(pressAt("whirlwind", 0), 1);
+    playBoth(pressAt("dash", 0), 2);
+    playBoth(pressAt("parry", 0), 1);
+    playBoth(pressAt("swing", 0), 1);
+
+    const own = ana.pictures.map(({ player }) => player);
+    const seen = bia.pictures.flatMap(({ friends }) => friends);
+    const fieldsOf = ({ pictures }: RemotePage): Set<string> =>
+      new Set(pictures.flatMap(({ lunarFields }) => lunarFields.map(({ id }) => id)));
+    const crystalsOf = ({ pictures }: RemotePage): Set<string> =>
+      new Set(
+        pictures.flatMap(({ arrows }) =>
+          arrows.filter(({ kind }) => kind === "starCrystal").map(({ id }) => id),
+        ),
+      );
+
+    for (const move of ["lunarSeal", "constellation", "umbralStep", "astralDart"] as const) {
+      expect(own.map(({ action }) => action.kind)).toContain(move);
+      expect(seen.map(({ action }) => action.kind)).toContain(move);
+    }
+
+    expect(fieldsOf(ana).size).toBe(1);
+    expect(fieldsOf(bia).size).toBe(1);
+    expect(crystalsOf(ana).size).toBe(5);
+    expect(crystalsOf(bia).size).toBe(5);
+  },
+);

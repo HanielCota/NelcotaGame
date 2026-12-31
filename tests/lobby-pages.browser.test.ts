@@ -110,11 +110,11 @@ test(
 test.each([
   ["to-home", "#mission, #nearby", [13, 13, 13, 13, 14]],
   ["to-play", ".way .words, #phases li", [13, 13, 13, 13, 16]],
-  ["to-heroes", "#hero-title, #hero-choice label", [15, 15, 15, 15, 15]],
+  ["to-heroes", "#hero-title, #hero-choice label", [16, 16, 16, 16, 16]],
   [
     "to-upgrades",
     "#upgrades h2, #upgrade-moves label, #upgrade-hero label, #upgrade-offer",
-    [20, 20, 20, 20, 20],
+    [21, 21, 21, 21, 21],
   ],
   ["to-shop", "#offer h2, #buy, #goods label", [17, 17, 17, 17, 17]],
 ] as const)(

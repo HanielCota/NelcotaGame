@@ -49,11 +49,17 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
       swordswoman: NO_LEVELS,
       iceArcher: { ...NO_LEVELS, dash: 1 },
       vampireMaid: NO_LEVELS,
+      eclipseMage: NO_LEVELS,
     },
     goods: {
       drinks: 2,
       outfits: ["pitanga" as const],
-      worn: { swordswoman: null, iceArcher: "pitanga" as const, vampireMaid: null },
+      worn: {
+        swordswoman: null,
+        iceArcher: "pitanga" as const,
+        vampireMaid: null,
+        eclipseMage: null,
+      },
     },
   };
   const heard: string[] = [];

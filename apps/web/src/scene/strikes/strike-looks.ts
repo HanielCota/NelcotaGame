@@ -35,6 +35,8 @@ interface StrikeLook {
   impact: Impact | null;
   /** The snowflake that opens where a blow of ice hits, in meters. Null when it is not one. */
   snowflake: number | null;
+  /** The star of four points that opens where the moon or the eclipse hits, in meters. */
+  star: number | null;
   /** A blade that wounds, or only drops, for what hurts again and again. */
   wound: "deep" | "drops" | null;
 }
@@ -52,6 +54,7 @@ const PLAIN: StrikeLook = {
   landingFlash: null,
   impact: null,
   snowflake: null,
+  star: null,
   wound: null,
 };
 
@@ -63,6 +66,11 @@ const CHIPS: readonly Splash[] = [
 const FREEZING: readonly Splash[] = [
   { burst: BURSTS.manyIceShards, height: 0.5 },
   { burst: BURSTS.manyGlints, height: 0.6 },
+];
+
+const STAR_CHIPS: readonly Splash[] = [
+  { burst: BURSTS.starShards, height: 1.35 },
+  { burst: BURSTS.starDust, height: 1.35 },
 ];
 
 /** Everything about the look of each blow, so a new one is a new line here and nothing is forgotten. */
@@ -159,6 +167,22 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     landingShake: 0.9,
   },
   bleeding: { ...PLAIN, wound: "drops" },
+  astralDart: {
+    ...PLAIN,
+    landing: STAR_CHIPS,
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
+    star: 1,
+  },
+  starCrystal: { ...PLAIN, landing: STAR_CHIPS, star: 0.85 },
+  lunarSeal: { ...PLAIN, landing: [{ burst: BURSTS.moonDust, height: 0.3 }], landingShake: 0.2 },
+  // It hurts again and again, so each blow is almost only the light at the end of the beam.
+  eclipseBeam: {
+    ...PLAIN,
+    landing: [{ burst: BURSTS.starDust, height: 1.6 }],
+    landingShake: 0.14,
+    star: 0.6,
+  },
+  eclipseBurst: { ...PLAIN, landingShake: 0.5, star: 2.1 },
   ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
   thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

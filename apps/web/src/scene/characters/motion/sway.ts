@@ -1,4 +1,4 @@
-import { type HeroKind, turnBetween } from "@nelcota/game";
+import { type HeroKind, TOTAL_ECLIPSE, turnBetween } from "@nelcota/game";
 import { Euler, MathUtils, type Object3D, Quaternion, Vector3 } from "three";
 
 import { moveSpring, type Spring } from "../../drawing/motion/spring";
@@ -34,6 +34,7 @@ const HANGING: Record<HeroKind, readonly Hanging[]> = {
   swordswoman: TAILS_AND_COAT,
   iceArcher: TAILS_AND_COAT,
   vampireMaid: LONG_HAIR_AND_SKIRT,
+  eclipseMage: LONG_HAIR_AND_SKIRT,
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */
@@ -77,6 +78,18 @@ interface Tail extends Hanging {
 }
 
 const IDENTITY = new Quaternion();
+
+/** The beam blows as strong as a run this fast, in meters per second. */
+const BEAM_WIND = 13;
+
+/** The wind on the body, which comes from running or from the light that leaves its hand. */
+function windOn({ speed, action, actionSeconds }: Pose): number {
+  const { firesAt, implodesAt } = TOTAL_ECLIPSE;
+  const isBeamOut =
+    action.kind === "totalEclipse" && actionSeconds >= firesAt && actionSeconds < implodesAt;
+
+  return isBeamOut ? BEAM_WIND : speed;
+}
 
 function findLink(body: Object3D, bone: string, index: number): Link {
   const node = body.getObjectByName(bone);
@@ -136,13 +149,14 @@ export class Sway {
   }
 
   /** After the animation of the body, because the hair starts where the head is now. */
-  update({ speed, action }: Pose, seconds: number): void {
+  update(pose: Pose, seconds: number): void {
     if (seconds <= 0) {
       return;
     }
 
     const turned = turnBetween(this.heading, this.body.rotation.y);
-    const isRolling = action.kind === "dodge";
+    const isRolling = pose.action.kind === "dodge";
+    const wind = windOn(pose);
 
     this.heading = this.body.rotation.y;
     this.seconds += seconds;
@@ -163,14 +177,14 @@ export class Sway {
         HOLD_CHANGE_PER_SECOND,
         seconds,
       );
-      this.moveSprings(tail, speed, turning, seconds);
+      this.moveSprings(tail, wind, turning, seconds);
       this.hang(tail);
     }
   }
 
   /** The body moves the first link, and each link moves the next one a little later. */
-  private moveSprings(tail: Tail, speed: number, turning: number, seconds: number): void {
-    let lift = Math.min(speed * tail.lift, HIGHEST_LIFT) + this.breezeAt(0, speed);
+  private moveSprings(tail: Tail, wind: number, turning: number, seconds: number): void {
+    let lift = Math.min(wind * tail.lift, HIGHEST_LIFT) + this.breezeAt(0, wind);
     let sideways = MathUtils.clamp(turning * tail.throw, -FARTHEST_THROW, FARTHEST_THROW);
 
     moveSpring(tail.root.lifted, lift, { pull: tail.root.pull, brake: BRAKE_SHARE }, seconds);
@@ -181,7 +195,7 @@ export class Sway {
     tail.links.forEach(({ lifted, thrown, pull }, index) => {
       moveSpring(
         lifted,
-        lift * TIP_LIFT + this.breezeAt(index + 1, speed),
+        lift * TIP_LIFT + this.breezeAt(index + 1, wind),
         { pull, brake: BRAKE_SHARE },
         seconds,
       );

@@ -1,9 +1,12 @@
 import { isFrozen } from "../../enemies/enemy";
-import { type GroundPoint, pointAhead } from "../../geometry/shapes";
+import { approach, turnTowards } from "../../geometry/blend";
+import { type GroundPoint, headingTo, pointAhead } from "../../geometry/shapes";
 import { stopsArrow } from "../../movement/solids";
 import type { Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import { type Action, isNow } from "../action";
+import { type Crystal, releasedCrystal } from "../eclipse/crystals";
+import { DART } from "../eclipse/eclipse-skills";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import type { Strike } from "../strikes";
 import { type ArrowKind, ARROWS } from "./arrow-kinds";
@@ -12,6 +15,9 @@ import { ICE_SHOTS, ICE_VOLLEY, SHATTER } from "./ice-skills";
 
 /** It leaves the bow this far ahead of the body. */
 const BIRTH_METERS = 0.5;
+
+/** How fast a crystal turns to who it follows. */
+const FOLLOW_PER_SECOND = 14;
 
 /** The force of an arrow comes from this far behind it. */
 const FORCE_METERS = 1;
@@ -33,10 +39,12 @@ export interface FlyingArrow extends Arrow {
   /** The names of who it already hit. */
   readonly struck: readonly string[];
   readonly damage: number;
+  /** The name of who it follows, and goes around everybody else to get to. Null for most of them. */
+  readonly prey: string | null;
 }
 
 /** What leaves the string, and to where. */
-export type Shot = Pick<Arrow, "kind" | "heading">;
+export type Shot = Pick<FlyingArrow, "kind" | "heading" | "prey">;
 
 /** Each arrow of a volley goes a little to one side, always the same one for the same arrow. */
 const VOLLEY_WAVE = 2.4;
@@ -56,28 +64,40 @@ function releasedKind(action: Action): ArrowKind | null {
       return isNow(action, SHOTS[action.combo].releasesAt) ? ICE_SHOTS[action.combo] : null;
     case "sunShot":
       return isNow(action, SUN_SHOT.releasesAt) ? "winterArrow" : null;
+    case "astralDart":
+      return isNow(action, DART.releasesAt) ? "astralDart" : null;
     default:
       return null;
   }
 }
 
+function crystalShot(crystal: Crystal | null): Shot | null {
+  return crystal === null ? null : { kind: "starCrystal", ...crystal };
+}
+
 /** The arrow that leaves the string in this step, or null. */
-export function releasedArrow({ action, heading }: Player): Shot | null {
+export function releasedArrow(player: Player, foes: readonly Foe[]): Shot | null {
+  const { action, heading } = player;
+
+  if (action.kind === "constellation") {
+    return crystalShot(releasedCrystal(player, foes));
+  }
+
   if (action.kind === "iceVolley") {
     const turn = volleyTurn(action.steps);
 
-    return turn === null ? null : { kind: "volleyArrow", heading: heading + turn };
+    return turn === null ? null : { kind: "volleyArrow", heading: heading + turn, prey: null };
   }
 
   const kind = releasedKind(action);
 
-  return kind === null ? null : { kind, heading };
+  return kind === null ? null : { kind, heading, prey: null };
 }
 
 export function shootArrow(
   id: string,
   owner: string,
-  { kind, heading }: Shot,
+  { kind, heading, prey }: Shot,
   shooter: GroundPoint,
 ): FlyingArrow {
   return {
@@ -90,6 +110,7 @@ export function shootArrow(
     isSteady: false,
     struck: [],
     damage: ARROWS[kind].damage,
+    prey,
   };
 }
 
@@ -147,14 +168,33 @@ export interface ArrowStep {
   readonly strike: Strike | null;
 }
 
+/** A crystal turns to who it follows. When they are gone, it goes on as a common arrow. */
+function followPrey(arrow: FlyingArrow, foes: readonly Foe[]): FlyingArrow {
+  if (arrow.prey === null) {
+    return arrow;
+  }
+
+  const prey = foes.find(({ id }) => id === arrow.prey);
+
+  if (prey === undefined) {
+    return { ...arrow, prey: null };
+  }
+
+  const turn = approach(FOLLOW_PER_SECOND, STEP_SECONDS);
+
+  return { ...arrow, heading: turnTowards(arrow.heading, headingTo(arrow, prey), turn) };
+}
+
 /** Moves an arrow by one step. */
-export function stepArrow(arrow: FlyingArrow, foes: readonly Foe[]): ArrowStep {
-  const { kind, heading, struck } = arrow;
+export function stepArrow(before: FlyingArrow, foes: readonly Foe[]): ArrowStep {
+  const arrow = followPrey(before, foes);
+  const { kind, heading, struck, prey } = arrow;
   const { metersPerSecond, meters, halfWidth, isPiercing } = ARROWS[kind];
   const steps = arrow.steps + 1;
   const from = { x: arrow.x, z: arrow.z };
   const to = pointAhead(from, heading, metersPerSecond * STEP_SECONDS);
   const reached = foes
+    .filter(({ id }) => prey === null || id === prey)
     .filter((foe) => !struck.includes(foe.id) && gapToWay(from, to, foe) <= halfWidth)
     .toSorted((one, other) => gapTo(from, one) - gapTo(from, other));
   const hit = isPiercing ? reached : reached.slice(0, 1);

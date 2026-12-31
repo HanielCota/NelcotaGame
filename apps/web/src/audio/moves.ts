@@ -3,6 +3,7 @@ import {
   AXE_THROW,
   ICE_VOLLEY,
   RAIN_SHOT,
+  SEAL_CALL,
   SHOTS,
   SUN_SHOT,
   WHIRLWIND,
@@ -37,6 +38,11 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   arrowRain: { name: "iceShot", waitSeconds: RAIN_SHOT.releasesAt },
   iceVolley: { name: "iceVolley", waitSeconds: ICE_VOLLEY.startsAt },
   sunShot: { name: "polarShot", waitSeconds: SUN_SHOT.releasesAt },
+  astralDart: { name: "starShot" },
+  lunarSeal: { name: "moonCall", waitSeconds: SEAL_CALL.callsAt },
+  constellation: { name: "starVolley" },
+  umbralStep: { name: "shadowStep" },
+  totalEclipse: { name: "totalEclipse" },
 };
 
 function cueOf(action: Action): Cue | null {

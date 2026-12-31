@@ -9,10 +9,9 @@ import { createMatch } from "../match";
 import type { MatchEvent } from "../match-event";
 import { STANDING, type Want } from "../players/command";
 import { HEROES, type HeroKind } from "../players/hero";
-import { type Build, NO_KIT, placePlayer } from "../players/player";
+import { type Build, NO_KIT, placePlayer, POWER_TO_FILL } from "../players/player";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import { MOVE_NUMBERS } from "./move-numbers";
-import { SKY_SWORD } from "./skills";
 import {
   damageWith,
   NO_LEVELS,
@@ -30,7 +29,7 @@ function train(build: Partial<Build>, meters = 1.6): Fight {
   const fight = new Fight(1, new Horde([]));
   const player = placePlayer(pointAhead(STRAW, Math.PI, meters), build);
 
-  fight.place("ana", { ...player, power: SKY_SWORD.damageToFill });
+  fight.place("ana", { ...player, power: POWER_TO_FILL[player.hero] });
 
   return fight;
 }
@@ -84,7 +83,14 @@ describe("a level", () => {
   });
 });
 
-const HERO_MOVES = HEROES.flatMap((hero) => UPGRADED_MOVES.map((move) => [hero, move] as const));
+/** With what each one hurts. The mage has two that hurt nobody. */
+const HERO_MOVES = HEROES.flatMap((hero) =>
+  UPGRADED_MOVES.flatMap((move) => {
+    const { damage } = MOVE_NUMBERS[hero][move];
+
+    return damage === null ? [] : [[hero, move, damage] as const];
+  }),
+);
 
 describe("in the match", () => {
   // The guard needs a blow to answer, and the last arrow of the combo needs the first two.
@@ -94,8 +100,7 @@ describe("in the match", () => {
     ),
   )(
     "the %s gives half as much damage more with the best %s, and the other moves stay as they were",
-    (hero: HeroKind, move) => {
-      const usual = MOVE_NUMBERS[hero][move].damage;
+    (hero: HeroKind, move, usual) => {
       const steady = blowOf({ hero }, move) / usual;
 
       expect(blowOf({ hero, levels: { ...NO_LEVELS, [move]: TOP_LEVEL } }, move)).toBeCloseTo(
@@ -114,6 +119,9 @@ describe("in the match", () => {
     ["iceArcher", "dash"],
     ["iceArcher", "whirlwind"],
     ["iceArcher", "parry"],
+    ["eclipseMage", "dash"],
+    ["eclipseMage", "whirlwind"],
+    ["eclipseMage", "parry"],
   ] as const)("the %s waits less for a better %s", (hero, move) => {
     const wait = Number(MOVE_NUMBERS[hero][move].wait);
 

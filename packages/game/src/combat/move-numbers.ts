@@ -8,12 +8,16 @@ import { RAIN_SHOT } from "./bow/bow-skills";
 import { FROST_LEAP, ICE_VOLLEY } from "./bow/ice-skills";
 import { FALLING_SWORD } from "./called/falling-sword";
 import { WIND } from "./called/whirlwind";
+import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse/eclipse-skills";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
 export interface MoveNumbers {
-  /** Of its strongest blow, without what a guard gives back and without a frozen enemy. */
-  readonly damage: number;
+  /**
+   * Of its strongest blow, without what a guard gives back and without a frozen enemy. Null for
+   * what hurts nobody.
+   */
+  readonly damage: number | null;
   /** In seconds. Null for what has no wait. */
   readonly wait: number | null;
 }
@@ -41,5 +45,12 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       dash: { damage: BAT_POUNCE.damage, wait: BAT_POUNCE.wait },
       parry: { damage: BAT_FLOCK.damage, wait: BAT_CALL.wait },
       skySword: { damage: NIGHTFALL.damage, wait: null },
+    },
+    eclipseMage: {
+      swing: { damage: ARROWS.astralDart.damage, wait: null },
+      whirlwind: { damage: null, wait: SEAL_CALL.wait },
+      dash: { damage: ARROWS.starCrystal.damage, wait: CONSTELLATION.wait },
+      parry: { damage: null, wait: UMBRAL_STEP.wait },
+      skySword: { damage: TOTAL_ECLIPSE.burstDamage, wait: null },
     },
   };

@@ -73,7 +73,12 @@ const preferences = v.object({
 export type Preferences = v.InferOutput<typeof preferences>;
 
 /** The levels of each hero. */
-const heroLevels = v.strictObject({ swordswoman: levels, iceArcher: levels, vampireMaid: levels });
+const heroLevels = v.strictObject({
+  swordswoman: levels,
+  iceArcher: levels,
+  vampireMaid: levels,
+  eclipseMage: levels,
+});
 
 export type HeroLevels = v.InferOutput<typeof heroLevels>;
 
@@ -90,7 +95,12 @@ export type UpgradeOrder = v.InferOutput<typeof upgradeOrder>;
 const goods = v.strictObject({
   drinks,
   outfits: listOf(outfitName, OUTFITS.length),
-  worn: v.strictObject({ swordswoman: outfit, iceArcher: outfit, vampireMaid: outfit }),
+  worn: v.strictObject({
+    swordswoman: outfit,
+    iceArcher: outfit,
+    vampireMaid: outfit,
+    eclipseMage: outfit,
+  }),
 });
 
 export type Goods = v.InferOutput<typeof goods>;

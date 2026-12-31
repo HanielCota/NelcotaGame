@@ -20,7 +20,12 @@ function foeAt(id: string, meters: number, aside = 0): Foe {
 /** Lets an arrow fly until its end. */
 function fly(kind: ArrowKind, from: GroundPoint, foes: readonly Foe[]): Strike[] {
   const strikes: Strike[] = [];
-  let arrow: FlyingArrow | null = shootArrow("arrow-1", "ana", { kind, heading: 0 }, from);
+  let arrow: FlyingArrow | null = shootArrow(
+    "arrow-1",
+    "ana",
+    { kind, heading: 0, prey: null },
+    from,
+  );
 
   for (let step = 0; arrow !== null; step += 1) {
     if (step > stepsIn(2)) {

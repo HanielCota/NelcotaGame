@@ -29,6 +29,9 @@ export type StrikeKind =
   | "batBite"
   | "nightfall"
   | "bleeding"
+  | "lunarSeal"
+  | "eclipseBeam"
+  | "eclipseBurst"
   | "ember"
   | "thunder";
 
@@ -69,6 +72,8 @@ const STEEL = {
 
 const AXE = { ...STEEL, feeds: true } as const;
 
+const SPELL = { ...STEEL, givesPower: false } as const;
+
 export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   swing: { ...STEEL, move: "swing", push: 4, isLight: true },
   spin: { ...STEEL, move: "swing", push: 9 },
@@ -98,6 +103,12 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
     isQuiet: true,
     givesPower: false,
   },
+  // Time fills the power of the mage, and not her blows.
+  astralDart: { ...SPELL, move: "swing", push: 2, isLight: true },
+  lunarSeal: { ...SPELL, move: "whirlwind", push: 0, isLight: true, isQuiet: true },
+  starCrystal: { ...SPELL, move: "dash", push: 1.5, isLight: true },
+  eclipseBeam: { ...SPELL, move: "skySword", push: 1 },
+  eclipseBurst: { ...SPELL, move: "skySword", push: 9 },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
   thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };

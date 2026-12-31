@@ -19,6 +19,16 @@ import {
   stepArrow,
 } from "../bow/arrows";
 import { RAIN_SHOT } from "../bow/bow-skills";
+import {
+  calledField,
+  caughtBy,
+  closeMoons,
+  type LunarField,
+  type OpenField,
+  stepLunarField,
+} from "../eclipse/lunar-field";
+import { NEW_SEAL, type Seal } from "../eclipse/moon-seal";
+import { type Eclipse, firedEclipse, stepEclipse } from "../eclipse/total-eclipse";
 import type { Foe } from "../foe";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
@@ -39,6 +49,7 @@ export interface Called {
   readonly arrowRains: readonly ArrowRain[];
   readonly thrownAxes: readonly ThrownAxe[];
   readonly batFlocks: readonly BatFlock[];
+  readonly lunarFields: readonly LunarField[];
 }
 
 /** What all of them have in common. */
@@ -49,7 +60,7 @@ interface CalledSkill extends GroundPoint {
 
 /** The same change for everything that was called, whatever it is. */
 export function changeCalled(
-  { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks }: Called,
+  { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks, lunarFields }: Called,
   change: <Skill extends CalledSkill>(skills: readonly Skill[]) => readonly Skill[],
 ): Called {
   return {
@@ -59,6 +70,7 @@ export function changeCalled(
     arrowRains: change(arrowRains),
     thrownAxes: change(thrownAxes),
     batFlocks: change(batFlocks),
+    lunarFields: change(lunarFields),
   };
 }
 
@@ -71,8 +83,12 @@ export interface Field {
   /** Moves who is inside the wind with it. Without an after, the wind is over. */
   readonly blow: (before: Whirlwind, after: Whirlwind | null) => void;
   readonly land: (owner: string, strike: Strike) => void;
-  /** Where somebody stands, or null when they left the match or fell. */
-  readonly findOwner: (id: string) => GroundPoint | null;
+  /** Leaves a seal on who has these names. */
+  readonly seal: (foes: readonly string[], seal: Seal) => void;
+  /** Holds the feet of who has these names, only in this step. */
+  readonly slow: (foes: readonly string[]) => void;
+  /** Null when they left the match or fell. */
+  readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action"> | null;
 }
 
 /** Every skill that is on its way in a match. */
@@ -83,6 +99,9 @@ export class CalledSkills implements Called {
   arrowRains: readonly ArrowRain[] = [];
   thrownAxes: readonly FlyingAxe[] = [];
   batFlocks: readonly BatFlock[] = [];
+  lunarFields: readonly OpenField[] = [];
+  /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
+  private eclipses: readonly Eclipse[] = [];
   private readonly createId: () => string;
   private readonly chance: () => number;
 
@@ -91,8 +110,23 @@ export class CalledSkills implements Called {
     this.chance = chance;
   }
 
+  /** Only what a page has to draw. */
+  read(): Called {
+    const { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks } = this;
+
+    return {
+      whirlwinds,
+      fallingSwords,
+      arrows,
+      arrowRains,
+      thrownAxes,
+      batFlocks,
+      lunarFields: this.lunarFields,
+    };
+  }
+
   /** What leaves the body of somebody in this step of their action. */
-  call(owner: string, player: Player): void {
+  call(owner: string, player: Player, foes: readonly Foe[]): void {
     const { action } = player;
 
     if (action.kind === "whirlwind" && isNow(action, WHIRLWIND.releasesAt)) {
@@ -115,12 +149,27 @@ export class CalledSkills implements Called {
       this.batFlocks = [...this.batFlocks, this.dropOn(player, owner)];
     }
 
-    const shot = releasedArrow(player);
+    this.callEclipse(owner, player);
+
+    const shot = releasedArrow(player, foes);
 
     if (shot !== null) {
       const straight = shootArrow(this.createId(), owner, shot, player);
 
       this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
+    }
+  }
+
+  private callEclipse(owner: string, player: Player): void {
+    const place = calledField(player);
+    const eclipse = firedEclipse(owner, player);
+
+    if (place !== null) {
+      this.lunarFields = [...this.lunarFields, { ...this.dropOn(place, owner), sealed: [] }];
+    }
+
+    if (eclipse !== null) {
+      this.eclipses = [...this.eclipses, eclipse];
     }
   }
 
@@ -144,6 +193,8 @@ export class CalledSkills implements Called {
       .map((flock) => stepBatFlock(flock, field.findOwner(flock.owner)))
       .filter((flock) => flock !== null);
     this.landAll(this.batFlocks, landBatBite, field);
+    this.moveFields(field);
+    this.moveEclipses(field);
   }
 
   /** What starts on a place, and stays there or follows its owner. */
@@ -199,6 +250,43 @@ export class CalledSkills implements Called {
     }
 
     this.arrows = flying;
+  }
+
+  /** Each circle seals each one only once, and slows them for as long as they stay. */
+  private moveFields(field: Field): void {
+    const moved = this.lunarFields.map(stepLunarField).filter((open) => open !== null);
+
+    this.landAll(moved, closeMoons, field);
+    this.lunarFields = moved.map((open) => {
+      const caught = caughtBy(open, field.readFoes()).map(({ id }) => id);
+      const fresh = caught.filter((id) => !open.sealed.includes(id));
+
+      field.slow(caught);
+      field.seal(fresh, NEW_SEAL);
+
+      return { ...open, sealed: [...open.sealed, ...fresh] };
+    });
+  }
+
+  private moveEclipses(field: Field): void {
+    const shining: Eclipse[] = [];
+
+    for (const before of this.eclipses) {
+      const isHeld = field.findOwner(before.owner)?.action.kind === "totalEclipse";
+      const { eclipse, strike, caught, burstsIn } = stepEclipse(before, isHeld, field.readFoes());
+
+      field.seal(caught, { kind: "eclipse", steps: burstsIn });
+
+      if (strike !== null) {
+        field.land(before.owner, strike);
+      }
+
+      if (eclipse !== null) {
+        shining.push(eclipse);
+      }
+    }
+
+    this.eclipses = shining;
   }
 
   private moveAxes(field: Field): void {

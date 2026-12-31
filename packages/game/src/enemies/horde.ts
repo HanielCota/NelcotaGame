@@ -1,5 +1,6 @@
 import { isDripping } from "../combat/axe/bleeding";
 import type { Whirlwind } from "../combat/called/whirlwind";
+import { type Seal, sealAfter } from "../combat/eclipse/moon-seal";
 import type { GroundPoint } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
@@ -15,6 +16,9 @@ import { stepEnemy } from "./step-enemy";
 
 /** A mine needs this much free ground around it. */
 const MINE_FEET = 0.3;
+
+/** The step that comes takes one away before the enemy walks. */
+const SLOW_STEPS = 2;
 
 /** Something that an enemy did in one step, for who draws it, plays its sound or gets hurt by it. */
 export type EnemyDeed =
@@ -120,6 +124,15 @@ export class Horde {
     return hurt.health === 0 ? hurt : null;
   }
 
+  seal(ids: readonly string[], seal: Seal): void {
+    this.change(ids, (enemy) => ({ ...enemy, seal: sealAfter(enemy.seal, seal) }));
+  }
+
+  /** Only in the step that comes. */
+  slow(ids: readonly string[]): void {
+    this.change(ids, (enemy) => ({ ...enemy, slowSteps: SLOW_STEPS }));
+  }
+
   /** Moves who is inside the wind with it. Without an after, the wind is over and lets them go. */
   blow(before: Whirlwind, after: Whirlwind | null): void {
     this.replace((enemy) => {
@@ -189,6 +202,13 @@ export class Horde {
       shape: circle({ x, z }, MINE.radius),
       damage: Math.round(this.damageOf(foe) * MINE.share),
     }));
+  }
+
+  /** Who is not an enemy, such as a dummy, is ignored. */
+  private change(ids: readonly string[], change: (enemy: Enemy) => Enemy): void {
+    if (ids.length > 0) {
+      this.replace((enemy) => (ids.includes(enemy.id) ? change(enemy) : enemy));
+    }
   }
 
   private replace(change: (enemy: Enemy) => Enemy): void {

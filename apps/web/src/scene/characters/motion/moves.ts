@@ -45,14 +45,29 @@ const AXE_MOVES = [
   "cheer",
 ] as const;
 
-export type Move =
-  (typeof SWORD_MOVES)[number] | (typeof ICE_MOVES)[number] | (typeof AXE_MOVES)[number];
+const ECLIPSE_MOVES = [
+  "dodge",
+  "fall",
+  "astralDart",
+  "lunarSeal",
+  "constellation",
+  "umbralStep",
+  "umbralBack",
+  "totalEclipse",
+  "rise",
+  "cheer",
+] as const;
+
+export type Move = (
+  typeof SWORD_MOVES | typeof ICE_MOVES | typeof AXE_MOVES | typeof ECLIPSE_MOVES
+)[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
 export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
   iceArcher: ICE_MOVES,
   vampireMaid: AXE_MOVES,
+  eclipseMage: ECLIPSE_MOVES,
 };
 
 export interface PlayedMove {
@@ -88,6 +103,8 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
       return { move: COMBO_CLEAVES[action.combo], seconds };
     case "sunShot":
       return { move: "shotStrong", seconds };
+    case "umbralStep":
+      return { move: action.isBack ? "umbralBack" : "umbralStep", seconds };
     case "fallen":
       return { move: "fall", seconds };
     case "counter":

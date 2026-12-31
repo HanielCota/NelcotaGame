@@ -8,6 +8,7 @@ import { canCut, canSwing } from "./action";
 import { aimDash, aimGuard, aimPlace, aimSkill, headingTowards } from "./aiming/aim";
 import { AXE_MOVES } from "./axe/axe-starts";
 import { ICE_MOVES } from "./bow/ice-starts";
+import { ECLIPSE_MOVES } from "./eclipse/eclipse-starts";
 import type { Foe } from "./foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
 import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
@@ -104,6 +105,7 @@ const MOVES: Record<HeroKind, readonly Move[]> = {
   swordswoman: SWORD_MOVES,
   iceArcher: ICE_MOVES,
   vampireMaid: AXE_MOVES,
+  eclipseMage: ECLIPSE_MOVES,
 };
 
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */

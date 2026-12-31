@@ -60,7 +60,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
 
   function createFigure(hero: HeroKind): Figure {
     const character = createCharacter(hero);
-    const strikes = createStrikes(hero, character.blades);
+    const strikes = createStrikes(hero, character);
     const ailment = createAilmentView();
     const figure = { hero, character, strikes, ailment, object: new Group() };
 

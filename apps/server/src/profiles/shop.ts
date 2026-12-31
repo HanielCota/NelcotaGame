@@ -154,6 +154,7 @@ export function createShop(database: AccountsDatabase): Shop {
           swordswoman: wornBy("swordswoman"),
           iceArcher: wornBy("iceArcher"),
           vampireMaid: wornBy("vampireMaid"),
+          eclipseMage: wornBy("eclipseMage"),
         },
       };
     },

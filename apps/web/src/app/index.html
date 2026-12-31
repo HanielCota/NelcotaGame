@@ -377,6 +377,16 @@
             />
             <span>Dália</span>
           </label>
+          <label>
+            <input id="hero-eclipseMage" type="radio" name="hero" />
+            <img
+              src="../../assets/portraits/heroes/eclipse-mage.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span>Maga</span>
+          </label>
         </fieldset>
       </div>
       <div id="upgrades" hidden>
@@ -425,6 +435,15 @@
                 width="192"
                 height="192"
                 alt="Dália"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-eclipseMage" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/eclipse-mage.webp"
+                width="192"
+                height="192"
+                alt="Maga do Eclipse"
               />
             </label>
           </div>
@@ -1372,6 +1391,24 @@
                 Revoada para chamar dois morcegos, que mordem quem chega perto.</span
               >
             </span>
+            <span data-hero="eclipseMage" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para deslizar para longe. Por um instante, nada acerta
+                você.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Passo Umbral para deslizar para longe. Por um instante, nada acerta você.</span
+              >
+            </span>
           </p>
           <p id="step-special" hidden>
             <span class="for-keys"
@@ -1964,6 +2001,10 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Maga do Eclipse:</strong> uma nova heroína, que marca os inimigos com a lua e
+              solta um feixe de luz da mão.
+            </li>
             <li>
               <strong>Dália:</strong> uma nova heroína, com um machado que vai e volta e dois
               morcegos.

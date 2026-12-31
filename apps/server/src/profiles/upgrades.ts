@@ -38,6 +38,7 @@ export function createUpgrades(database: AccountsDatabase): Upgrades {
         swordswoman: readHero(player, "swordswoman"),
         iceArcher: readHero(player, "iceArcher"),
         vampireMaid: readHero(player, "vampireMaid"),
+        eclipseMage: readHero(player, "eclipseMage"),
       };
     },
     buy: (player, { hero, move, level }) =>

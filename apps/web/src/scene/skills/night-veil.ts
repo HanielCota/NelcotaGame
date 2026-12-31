@@ -1,4 +1,12 @@
-import { FALLING_SWORD, NIGHTFALL, SKY_SWORD, smoothstep as stepOf, SUN_SHOT } from "@nelcota/game";
+import {
+  type Action,
+  FALLING_SWORD,
+  NIGHTFALL,
+  SKY_SWORD,
+  smoothstep as stepOf,
+  SUN_SHOT,
+  TOTAL_ECLIPSE,
+} from "@nelcota/game";
 import { Color, Mesh, PlaneGeometry, Vector3 } from "three";
 import {
   cameraProjectionMatrix,
@@ -22,6 +30,15 @@ const CLEAR_SECONDS = 0.8;
 
 const BLUE_NIGHT = new Color("#14204a");
 const RED_NIGHT = new Color("#3a0a26");
+const VIOLET_NIGHT = new Color("#241046");
+
+const NIGHTS: Partial<Readonly<Record<Action["kind"], Color>>> = {
+  nightfall: RED_NIGHT,
+  totalEclipse: VIOLET_NIGHT,
+};
+
+/** The beam lasts longer than the others, so who fights is seen better in this night. */
+const ECLIPSE_DARKNESS = 0.72;
 
 /** The sword of a match that runs far from this page arrives a little after the gesture. */
 export const LATE_SECONDS = 0.4;
@@ -55,6 +72,16 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
     const { landsAt, seconds } = NIGHTFALL;
 
     return stepOf(actionSeconds, 0, DARKEN_SECONDS) * (1 - stepOf(actionSeconds, landsAt, seconds));
+  }
+
+  if (action.kind === "totalEclipse") {
+    const { growsAt, implodesAt, seconds } = TOTAL_ECLIPSE;
+
+    return (
+      ECLIPSE_DARKNESS *
+      stepOf(actionSeconds, 0, growsAt) *
+      (1 - stepOf(actionSeconds, implodesAt, seconds))
+    );
   }
 
   const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;
@@ -91,7 +118,7 @@ export function createNightVeil(): NightVeil {
     object,
     show(pose, swords) {
       amount.value = darknessOf(pose, swords);
-      tone.value.copy(pose.action.kind === "nightfall" ? RED_NIGHT : BLUE_NIGHT);
+      tone.value.copy(NIGHTS[pose.action.kind] ?? BLUE_NIGHT);
       body.value.set(pose.x, 1, pose.z);
       object.visible = amount.value > 0;
     },

@@ -4,6 +4,7 @@ import {
   changeCalled,
   type Enemy,
   type GroundPoint,
+  type LunarField,
   type Match,
   type MatchEvent,
   metersBetween,
@@ -56,6 +57,7 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
   const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
+  const { slowSteps, seal } = enemy;
 
   return {
     id,
@@ -67,6 +69,8 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     isAngry,
     chillSteps,
     bleedSteps,
+    slowSteps,
+    seal,
     action,
   };
 }
@@ -100,6 +104,10 @@ function describeArrow({ id, owner, kind, x, z, heading, steps, isSteady }: Arro
 
 function describeAxe({ id, owner, x, z, heading, steps }: ThrownAxe): ThrownAxe {
   return { id, owner, x: round(x), z: round(z), heading: round(heading), steps };
+}
+
+function describeField({ id, owner, x, z, steps }: LunarField): LunarField {
+  return { id, owner, x: round(x), z: round(z), steps };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -138,6 +146,7 @@ export function lookAround(
     ...seen,
     arrows: seen.arrows.map(describeArrow),
     thrownAxes: seen.thrownAxes.map(describeAxe),
+    lunarFields: seen.lunarFields.map(describeField),
     mines: mines.filter((mine) => isNear(mine, player)),
     hearts: hearts.filter((heart) => isNear(heart, player)),
     phase,

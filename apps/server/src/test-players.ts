@@ -43,7 +43,12 @@ export const NO_WALLETS: Wallets = { read: () => 0, pay: () => new Map() };
 
 /** For the tests where nobody has coins to make anything better. */
 export const NO_UPGRADES: Upgrades = {
-  read: () => ({ swordswoman: NO_LEVELS, iceArcher: NO_LEVELS, vampireMaid: NO_LEVELS }),
+  read: () => ({
+    swordswoman: NO_LEVELS,
+    iceArcher: NO_LEVELS,
+    vampireMaid: NO_LEVELS,
+    eclipseMage: NO_LEVELS,
+  }),
   readHero: () => NO_LEVELS,
   buy: () => "tooExpensive",
 };
@@ -53,7 +58,7 @@ export const NO_SHOP: Shop = {
   read: () => ({
     drinks: 0,
     outfits: [],
-    worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+    worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
   }),
   serve: () => "tooExpensive",
   drink: () => null,

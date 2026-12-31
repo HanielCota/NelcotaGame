@@ -1,3 +1,4 @@
+import type { Seal } from "../combat/eclipse/moon-seal";
 import type { Foe } from "../combat/foe";
 import type { GroundPoint } from "../geometry/shapes";
 import type { Phase } from "../phase";
@@ -182,6 +183,9 @@ const ANGRY_ATTACKS_MORE = 1;
 const CHILLED_PACE = 0.5;
 const CHILLED_REST = 1.5;
 
+/** Inside the circle of the moons. The cold is slower, and they do not add up. */
+const SLOWED_PACE = 0.7;
+
 /** What an enemy is doing. Only one thing at a time. */
 export type EnemyAction =
   /** Still a fruit on its branch. */
@@ -232,6 +236,9 @@ export interface Enemy extends Foe {
   readonly isAngry: boolean;
   /** Steps in which the cold still makes it slow. */
   readonly chillSteps: number;
+  /** Steps in which the moons still hold its feet. */
+  readonly slowSteps: number;
+  readonly seal: Seal | null;
   /** Steps in which its wound still hurts. */
   readonly bleedSteps: number;
   /** Who opened the wound, or null when there is none. */
@@ -298,13 +305,20 @@ export function dyingSecondsOf(kind: EnemyKind): number {
   return ENEMIES[kind].isBoss ? ENEMY_LIFE.bossDying : ENEMY_LIFE.dying;
 }
 
+/** The share of its speed that is left. */
+function paceOf({ chillSteps, slowSteps }: Pick<Enemy, "chillSteps" | "slowSteps">): number {
+  if (chillSteps > 0) {
+    return CHILLED_PACE;
+  }
+
+  return slowSteps > 0 ? SLOWED_PACE : 1;
+}
+
 /** Meters per second that it walks now. */
-export function speedOf({
-  kind,
-  phase,
-  chillSteps,
-}: Pick<Enemy, "kind" | "phase" | "chillSteps">): number {
-  return ENEMIES[kind].speed * STRENGTH[phase].speed * (chillSteps > 0 ? CHILLED_PACE : 1);
+export function speedOf(enemy: Pick<Enemy, "kind" | "phase" | "chillSteps" | "slowSteps">): number {
+  const { kind, phase } = enemy;
+
+  return ENEMIES[kind].speed * STRENGTH[phase].speed * paceOf(enemy);
 }
 
 /** What an enemy does from the first mark on the ground to the last blow. */
@@ -374,6 +388,8 @@ export function hangEnemy(
     | "push"
     | "isAngry"
     | "chillSteps"
+    | "slowSteps"
+    | "seal"
     | "bleedSteps"
     | "woundedBy"
     | "lastAttack"
@@ -394,6 +410,8 @@ export function hangEnemy(
     push: { x: 0, z: 0 },
     isAngry: false,
     chillSteps: 0,
+    slowSteps: 0,
+    seal: null,
     bleedSteps: 0,
     woundedBy: null,
     lastAttack: null,

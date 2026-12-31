@@ -3,6 +3,7 @@ import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import { type ActiveAction, elapsedOf } from "./action";
 import { BAT_POUNCE, CLEAVES } from "./axe/axe-skills";
 import { FROST_LEAP } from "./bow/ice-skills";
+import { UMBRAL_STEP } from "./eclipse/eclipse-skills";
 import { COUNTER, DASH, DODGE, SWINGS } from "./skills";
 
 /** The roll starts fast and loses more than half of its speed until the end. */
@@ -23,6 +24,11 @@ export function dashTravel(elapsed: number): number {
   return 1 - (1 - share ** 1.4) ** 3;
 }
 
+/** It leaves at full speed, and slows down until it stops. */
+function slidMeters(elapsed: number): number {
+  return UMBRAL_STEP.meters * (1 - (1 - clamp(elapsed / UMBRAL_STEP.slidesFor, 0, 1)) ** 2);
+}
+
 /** How far a body went since its action started. Less than 0 is backwards. */
 function metersAt(action: ActiveAction, elapsed: number): number {
   switch (action.kind) {
@@ -40,6 +46,8 @@ function metersAt(action: ActiveAction, elapsed: number): number {
       return action.meters * smoothstep(elapsed, 0, CLEAVES[action.combo].landsAt);
     case "batPounce":
       return action.meters * smoothstep(elapsed, BAT_POUNCE.leavesAt, BAT_POUNCE.landsAt);
+    case "umbralStep":
+      return action.isBack ? -slidMeters(elapsed) : slidMeters(elapsed);
     default:
       return 0;
   }

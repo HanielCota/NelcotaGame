@@ -114,6 +114,17 @@ describe("a place", () => {
   });
 });
 
+test("the moons sound when they close, and the small eclipses once for all of them", () => {
+  const names = (["lunarSeal", "eclipseBurst", "eclipseBeam"] as const).map((strike) =>
+    namesOf({ kind: "landed", who: ME, strike, from: HERE, to: HERE }),
+  );
+
+  expect(names).toEqual([["moonClose"], ["eclipseBurst"], []]);
+  expect(namesOf(hit("eclipseBeam", "a dummy"))).toEqual([]);
+  expect(namesOf(hit("eclipseBurst", "a dummy"))).toEqual([]);
+  expect(namesOf(hit("astralDart", "a dummy"))).toEqual(["starHit"]);
+});
+
 test("a blessing sounds when it is chosen, and the lightning once for everybody that it hits", () => {
   expect(namesOf({ kind: "blessed", who: ME, blessing: "thunder", ...HERE })).toEqual(["blessed"]);
   expect(namesOf({ kind: "landed", who: ME, strike: "thunder", from: HERE, to: HERE })).toEqual([

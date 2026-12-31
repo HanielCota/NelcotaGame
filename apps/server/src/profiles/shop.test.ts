@@ -29,7 +29,7 @@ const JOIN = {
 const NOTHING: Goods = {
   drinks: 0,
   outfits: [],
-  worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+  worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
 };
 
 let server: TestServer;
@@ -91,7 +91,7 @@ describe("the clothes", () => {
     const pitanga = { ...NOTHING, outfits: ["pitanga"] };
     const worn = {
       ...pitanga,
-      worn: { swordswoman: null, iceArcher: "pitanga", vampireMaid: null },
+      worn: { swordswoman: null, iceArcher: "pitanga", vampireMaid: null, eclipseMage: null },
     };
 
     expect(await order(ana, PITANGA)).toEqual({ coins: 1000, goods: worn });

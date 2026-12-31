@@ -63,6 +63,11 @@
   translate: -56%;
 }
 
+#spots [data-wears="eclipseMage"] img {
+  top: -3%;
+  translate: -53%;
+}
+
 #spots .plate {
   position: absolute;
   inset: auto 0 14.5%;
