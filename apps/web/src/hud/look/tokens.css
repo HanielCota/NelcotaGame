@@ -1,10 +1,12 @@
-/* Bright blue, navy and one yellow. The other colors tell how rare a thing is. */
+/* The painted places give the color. Over them: navy, white and one yellow. The other colors tell how rare a thing is. */
 :root {
   --navy: #0d1650;
   --navy-2: #17237a;
   --navy-3: #263aa8;
   --navy-4: #2f56ee;
-  --glass: rgb(9 15 66 / 80%); /* a panel that lets the light behind it through */
+  --ink: #0a1040; /* the outline of the painted heroes */
+  --well: #080f45; /* where something is written or chosen */
+  --glass: rgb(14 22 88 / 88%); /* a panel over a place or over the match */
   --snow: #fff;
   --soft: #bccaff;
   --line: rgb(255 255 255 / 18%); /* between things of the same window */
@@ -24,7 +26,9 @@
   --legendary: #f28b1c;
   --hero: #c5406b; /* each hero brings another one */
   --light: radial-gradient(58% 72% at 50% 44%, #55cbff, #2b74ff 40%, #3b27c0 74%, #190f66);
-  --lean: skewX(-8deg); /* of everything that can be pressed */
+  --round: 28px; /* of a panel. What is inside takes the space between them from it */
+  --round-small: 16px;
+  --pill: 999px;
   --edge: 12px; /* from the window to the HUD */
   --hud-size: 1; /* chosen in the menu, which writes another one */
 

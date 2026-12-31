@@ -32,7 +32,7 @@
 
 #gift h2 {
   padding: 4px 8px 0;
-  font: italic 900 1.5rem/1 var(--display);
+  font: 900 1.5rem/1 var(--display);
   text-transform: uppercase;
 }
 
@@ -48,8 +48,9 @@
   isolation: isolate;
   min-height: 54px;
   margin: 0;
-  padding: 8px 18px 9px 60px;
+  padding: 9px 20px 10px 62px;
   border: 0;
+  border-radius: 24px;
   background: none;
   color: var(--snow);
   font: 500 0.9375rem/1.2 var(--font);
@@ -66,8 +67,8 @@
   inset: 0;
   z-index: -1;
   border: 3px solid var(--rarity);
+  border-radius: 24px;
   background: var(--paint);
-  transform: var(--lean);
 }
 
 .blessing .icon {
@@ -77,7 +78,8 @@
   width: 36px;
   height: 36px;
   box-sizing: border-box;
-  padding: 6px;
+  padding: 7px;
+  border-radius: 50%;
   background: var(--rarity);
   color: var(--snow);
   translate: 0 -50%;
@@ -86,7 +88,7 @@
 .blessing .name {
   display: block;
   margin-bottom: 3px;
-  font: italic 900 1.25rem/1 var(--display);
+  font: 900 1.25rem/1 var(--display);
   text-transform: uppercase;
 }
 
@@ -102,7 +104,8 @@
 .blessing kbd {
   position: absolute;
   top: -6px;
-  right: 0;
+  right: 14px;
+  background: var(--navy);
 }
 
 .blessing:active {
@@ -144,6 +147,7 @@
   box-sizing: border-box;
   padding: 5px;
   border: 2px solid var(--navy);
+  border-radius: 50%;
   background: var(--rarity);
   color: var(--snow);
 }
@@ -152,7 +156,8 @@
   position: absolute;
   right: -3px;
   bottom: -5px;
-  min-width: 15px;
+  min-width: 16px;
+  border-radius: var(--pill);
   background: var(--navy);
   font-size: 0.875rem;
   font-weight: 800;
@@ -166,7 +171,7 @@
 }
 
 /* The hits in a row go up, between the friends and the cards. */
-@media (min-width: 761px) and (min-height: 481px) and (max-height: 840px) {
+@media (min-width: 761px) and (min-height: 481px) and (max-height: 940px) {
   #hud:has(#gift:not([hidden])) #combo {
     top: calc(var(--from-top) + 156px);
   }

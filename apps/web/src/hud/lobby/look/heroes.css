@@ -1,26 +1,36 @@
-/* The heroes: the one that is chosen in front of a light of its color, its moves, and the faces of all of them. */
+/* The heroes: the one that is chosen in front of a disc of its color, its moves, and the faces of all of them. */
 
 #heroes {
   --rail: calc(176 * var(--u));
 
-  background: radial-gradient(
-    46% 74% at 52% 46%,
-    color-mix(in srgb, var(--hero), #fff 34%),
-    var(--hero) 46%,
-    color-mix(in srgb, var(--hero), #190f66 62%) 78%,
-    #190f66
+  background: linear-gradient(
+    color-mix(in srgb, var(--hero), #fff 6%),
+    color-mix(in srgb, var(--hero), var(--ink) 62%)
   );
 }
 
 #heroes .sheet {
   position: absolute;
-  inset: 0 0 var(--rail);
+  inset: 0;
   overflow: hidden;
+}
+
+#heroes .sheet::before {
+  content: "";
+  position: absolute;
+  top: calc(150 * var(--u));
+  left: 52%;
+  width: calc(860 * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hero), #fff 34%);
+  box-shadow: 0 0 0 calc(70 * var(--u)) color-mix(in srgb, var(--hero), #fff 14%);
+  translate: -50%;
 }
 
 #heroes .mine {
   position: absolute;
-  top: calc(20 * var(--u));
+  top: calc(104 * var(--u));
   left: 50%;
   width: auto;
   height: calc(1080 * var(--u));
@@ -29,7 +39,7 @@
 
 #hero-words {
   position: absolute;
-  top: calc(110 * var(--u));
+  top: calc(var(--bar) + 84 * var(--u));
   left: max(var(--side), env(safe-area-inset-left));
   width: calc(660 * var(--u));
   font-size: max(1rem, calc(23 * var(--u)));
@@ -37,10 +47,9 @@
 }
 
 #hero-words h2 {
-  font-style: italic;
-  margin: 0 0 calc(24 * var(--u)) calc(-5 * var(--u));
-  font-size: calc(150 * var(--u));
-  line-height: 0.86;
+  margin: 0 0 calc(28 * var(--u));
+  font-size: calc(136 * var(--u));
+  line-height: 0.9;
 }
 
 #hero-words p {
@@ -49,16 +58,16 @@
 
 #hero-moves {
   position: absolute;
-  top: calc(44 * var(--u));
+  top: calc(var(--bar) + 16 * var(--u));
   right: max(var(--side), env(safe-area-inset-right));
-  width: max(330px, calc(480 * var(--u)));
+  width: max(340px, calc(560 * var(--u)));
   box-sizing: border-box;
-  padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(16 * var(--u));
+  padding: calc(26 * var(--u)) calc(32 * var(--u)) calc(18 * var(--u));
+  border-radius: max(var(--round), calc(44 * var(--u)));
   background: var(--glass);
 }
 
 #hero-moves > h2 {
-  font-style: italic;
   margin-bottom: calc(6 * var(--u));
   font-size: max(1.5rem, calc(34 * var(--u)));
 }
@@ -74,7 +83,7 @@
   grid-template-columns: max(48px, calc(76 * var(--u))) minmax(0, 1fr) auto;
   gap: 0 max(12px, calc(20 * var(--u)));
   align-items: center;
-  padding: calc(11 * var(--u)) 0;
+  padding: calc(8 * var(--u)) 0;
 }
 
 #hero-moves img {
@@ -98,22 +107,22 @@
   grid-column: 2 / 4;
   align-self: start;
   font-size: max(0.9375rem, calc(18 * var(--u)));
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 #hero-choice {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  bottom: max(calc(32 * var(--u)), env(safe-area-inset-bottom));
+  left: max(var(--side), env(safe-area-inset-left));
+  z-index: 1;
   display: flex;
-  gap: calc(12 * var(--u));
+  gap: calc(14 * var(--u));
   align-items: center;
-  height: var(--rail);
   box-sizing: border-box;
   margin: 0;
-  padding: 0 max(var(--side), env(safe-area-inset-left));
+  padding: calc(16 * var(--u)) calc(26 * var(--u)) calc(14 * var(--u));
   border: 0;
+  border-radius: max(var(--round), calc(52 * var(--u)));
   min-width: 0; /* a fieldset does not get narrower than its content by itself */
   background: var(--glass);
 }
@@ -129,35 +138,37 @@
 
 #hero-choice label {
   position: relative;
-  width: max(72px, calc(119 * var(--u)));
+  display: grid;
+  gap: calc(8 * var(--u));
+  justify-items: center;
+  width: max(78px, calc(124 * var(--u)));
+  border-radius: 20px;
 }
 
 #hero-choice img {
   display: block;
   box-sizing: border-box;
-  border: 4px solid var(--epic);
-  width: 100%;
+  border: 4px solid var(--rim);
+  border-radius: 50%;
+  width: max(62px, calc(104 * var(--u)));
   height: auto;
 }
 
 #hero-choice span {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 4px 2px 2px;
-  background: var(--navy);
   color: var(--soft);
-  font: italic 900 max(1rem, calc(26 * var(--u))) / 1 var(--display);
+  font: 900 max(1rem, calc(25 * var(--u))) / 1 var(--display);
   text-align: center;
   text-transform: uppercase;
 }
 
-#hero-choice label:has(:checked) {
-  outline: 4px solid var(--sun);
+/* The ring is inside the picture, so the faces stay in place. */
+#hero-choice :checked ~ img {
+  border-color: var(--sun);
+  box-shadow: 0 0 0 3px var(--sun);
 }
 
 #hero-choice :checked ~ span {
-  background: var(--sun);
-  color: var(--navy);
+  color: var(--sun);
 }
 
 #hero-choice label:has(:focus-visible) {
@@ -173,6 +184,10 @@
   #hero-choice label:not(:has(:checked)):hover span {
     color: var(--snow);
   }
+
+  #hero-choice label:not(:has(:checked)):hover img {
+    border-color: var(--snow);
+  }
 }
 
 /* Upright: the hero under its name, and then the words and the moves, which scroll. */
@@ -182,8 +197,18 @@
   }
 
   #heroes .sheet {
+    inset: var(--bar) 0 var(--rail);
     overflow: hidden auto;
     overscroll-behavior: contain;
+    scrollbar-color: var(--rim) transparent;
+    scrollbar-width: thin;
+  }
+
+  #heroes .sheet::before {
+    top: 84px;
+    left: 50%;
+    width: min(78vw, 340px);
+    box-shadow: none;
   }
 
   #heroes .mine {
@@ -213,7 +238,8 @@
     bottom: 0;
     left: 0;
     max-width: none;
-    padding: 14px var(--side) 0;
+    padding: 18px 20px 0;
+    border-radius: 28px 28px 0 0;
     background: var(--navy);
   }
 
@@ -222,7 +248,8 @@
     top: 0;
     right: 0;
     width: auto;
-    padding: 16px var(--side) 8px;
+    padding: 16px 20px 8px;
+    border-radius: 0;
     background: var(--navy);
   }
 
@@ -231,9 +258,15 @@
   }
 
   #hero-choice {
+    right: 0;
+    bottom: 0;
+    left: 0;
     align-items: start;
-    min-width: 0; /* a fieldset is never narrower than what it holds, unless it is told so */
-    padding-top: 14px;
+    justify-content: center;
+    height: var(--rail);
+    padding: 14px var(--side) 0;
+    border-radius: 0;
+    background: var(--navy);
   }
 
   /* All of them fit on the narrowest phone. */
@@ -241,10 +274,19 @@
     flex: 0 1 88px;
     min-width: 0;
   }
+
+  #hero-choice img {
+    width: 100%;
+    max-width: 72px;
+  }
 }
 
 /* The names do not fit side by side, and the title already says the chosen one. */
 @media (max-width: 480px) {
+  #heroes {
+    --rail: 176px;
+  }
+
   #hero-choice span {
     width: 1px;
     height: 1px;
@@ -258,6 +300,17 @@
 @media (max-height: 480px) {
   #heroes {
     --rail: 74px;
+  }
+
+  #heroes .sheet {
+    inset: var(--bar) 0 var(--rail);
+  }
+
+  #heroes .sheet::before {
+    top: 22px;
+    left: 40%;
+    width: 250px;
+    box-shadow: none;
   }
 
   #heroes .mine {
@@ -286,17 +339,34 @@
     right: 0;
     bottom: 0;
     width: 330px;
-    padding: 12px 16px;
+    padding: 12px 20px;
+    border-radius: 24px 0 0 24px;
     overflow: auto;
     overscroll-behavior: contain;
+    scrollbar-color: var(--rim) transparent;
+    scrollbar-width: thin;
   }
 
   #hero-moves li {
     padding: 6px 0;
   }
 
+  #hero-choice {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--rail);
+    padding: 0 max(var(--side), env(safe-area-inset-left));
+    border-radius: 0;
+    background: var(--navy);
+  }
+
   #hero-choice label {
-    width: 58px;
+    width: 56px;
+  }
+
+  #hero-choice img {
+    width: 100%;
   }
 
   /* The name of the chosen one is over them, and a screen reader says both. */

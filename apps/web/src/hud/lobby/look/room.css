@@ -1,13 +1,15 @@
-/* The room: everybody side by side in the light, each one with their name under them. */
+/* The room: everybody side by side at the lagoon, each one in an arch of their color, with their name under them. */
 
 #spots {
   position: absolute;
-  top: calc(100 * var(--u));
+  --arch: calc(174 * var(--u)) calc(174 * var(--u)) calc(44 * var(--u)) calc(44 * var(--u));
+
+  top: calc(var(--bar) + 84 * var(--u));
   right: 0;
   left: 0;
   display: grid;
   grid-template-columns: repeat(4, calc(348 * var(--u)));
-  gap: calc(20 * var(--u));
+  gap: calc(28 * var(--u));
   justify-content: center;
   height: calc(690 * var(--u));
   margin: 0;
@@ -20,22 +22,22 @@
   min-width: 0;
 }
 
-/* The light of the color of the hero, which comes from the ground. */
+/* The niche, in the color of the hero. The head and the weapon go over it. */
 #spots li::before {
   content: "";
   position: absolute;
-  inset: 12% 0 14.5%;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--hero), #fff 15%));
-  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
-  opacity: 0.75;
+  inset: 0 0 14.5%;
+  box-sizing: border-box;
+  border: max(4px, calc(8 * var(--u))) solid var(--snow);
+  border-radius: var(--arch);
+  background: linear-gradient(color-mix(in srgb, var(--hero), #fff 40%), var(--hero) 75%);
+  box-shadow: 0 0 0 max(3px, calc(5 * var(--u))) var(--ink);
 }
 
 #spots li[data-free]::before {
-  inset: 0 0 14.5%;
   border: 3px dashed var(--rim);
-  background: rgb(9 15 66 / 55%);
-  clip-path: none;
-  opacity: 1;
+  background: rgb(14 22 88 / 72%);
+  box-shadow: none;
 }
 
 #spots .picture {
@@ -83,10 +85,11 @@
   inset: auto 0 14.5%;
   display: grid;
   align-content: center;
-  min-height: calc(98 * var(--u));
+  min-height: calc(110 * var(--u));
   box-sizing: border-box;
-  padding: 6px calc(22 * var(--u));
-  border-top: 5px solid var(--sky);
+  padding: 6px calc(28 * var(--u));
+  border: max(3px, calc(6 * var(--u))) solid var(--sky);
+  border-radius: calc(44 * var(--u));
   background: var(--navy);
   line-height: 1.2;
 }
@@ -94,7 +97,7 @@
 #spots .name {
   overflow: hidden;
   padding-right: calc(46 * var(--u));
-  font: italic 900 max(1.375rem, calc(46 * var(--u))) / 1 var(--display);
+  font: 900 max(1.375rem, calc(46 * var(--u))) / 1 var(--display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -129,16 +132,18 @@
   z-index: 1;
   padding: 0;
   border: 0;
+  border-radius: inherit;
   background: none;
 }
 
 #spots .rename::before {
   content: "";
   position: absolute;
-  top: -14px;
-  right: 0;
-  width: 28px;
-  height: 28px;
+  top: -18px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   background: var(--navy) url("../../../../assets/icons/pencil.svg") center / 15px no-repeat;
 }
 
@@ -161,25 +166,33 @@
   justify-items: center;
   padding: 0;
   border: 0;
+  border-radius: var(--arch);
   background: none;
   color: var(--snow);
-  font: italic 900 max(1.375rem, calc(46 * var(--u))) / 1 var(--display);
+  font: 900 max(1.375rem, calc(42 * var(--u))) / 1 var(--display);
   text-transform: uppercase;
 }
 
-/* A plus of two bars. */
+/* A plus of two bars, on a round button. */
 #spots .sign {
-  width: max(28px, calc(64 * var(--u)));
+  width: max(48px, calc(116 * var(--u)));
   aspect-ratio: 1;
+  border-radius: 50%;
   background:
-    linear-gradient(var(--sun) 0 0) center / 100% 20% no-repeat,
-    linear-gradient(var(--sun) 0 0) center / 20% 100% no-repeat;
+    linear-gradient(var(--snow) 0 0) center / 44% 10% no-repeat,
+    linear-gradient(var(--snow) 0 0) center / 10% 44% no-repeat,
+    var(--navy-4);
+  box-shadow:
+    inset 0 -4px 0 rgb(10 16 64 / 38%),
+    inset 0 2px 0 rgb(255 255 255 / 24%);
 }
 
 /* Two and two, between the bar and the buttons. */
 @media (max-width: 900px) and (min-height: 481px) {
   #spots {
-    top: 30px;
+    --arch: 90px 90px 22px 22px;
+
+    top: calc(var(--bar) + 24px);
     right: var(--side);
     bottom: 212px;
     left: var(--side);
@@ -198,8 +211,9 @@
   }
 
   #spots .plate {
-    min-height: 48px;
-    padding: 4px 10px;
+    min-height: 54px;
+    padding: 3px 14px;
+    border-radius: 22px;
   }
 
   #spots .name {
@@ -218,7 +232,9 @@
 /* Sideways. */
 @media (max-height: 480px) {
   #spots {
-    top: 20px;
+    --arch: 80px 80px 18px 18px;
+
+    top: calc(var(--bar) + 18px);
     bottom: 116px;
     grid-template-columns: repeat(4, minmax(0, 170px));
     gap: 10px;
@@ -236,8 +252,9 @@
   }
 
   #spots .plate {
-    min-height: 44px;
-    padding: 2px 10px;
+    min-height: 48px;
+    padding: 1px 12px;
+    border-radius: 18px;
   }
 
   #spots .name {

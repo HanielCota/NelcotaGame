@@ -38,3 +38,11 @@ test("more blood than there are threads, or somebody who left, breaks nothing", 
 
   expect(threads.show(BLOOD_FLIGHT_SECONDS, find)).toEqual(["ana", "gone"]);
 });
+
+// https://www.w3.org/TR/WGSL/#reserved-words
+test("no data of the threads has a name that WebGPU reserves, or it draws none of them", () => {
+  const names = Object.keys(new BloodThreads().object.geometry.attributes);
+
+  expect(names).toContain("to");
+  expect(names).not.toContain("from");
+});

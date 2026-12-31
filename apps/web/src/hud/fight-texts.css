@@ -16,7 +16,7 @@
 #fight-texts span {
   position: absolute;
   color: var(--snow);
-  font: italic 900 2rem/1 var(--display);
+  font: 900 2rem/1 var(--display);
   paint-order: stroke;
   -webkit-text-stroke: 5px var(--navy);
   font-variant-numeric: tabular-nums;

@@ -16,9 +16,13 @@
   color: inherit;
 }
 
+#open-map {
+  box-shadow: 0 0 0 3px var(--navy);
+}
+
 #open-map kbd {
-  top: 4px;
-  left: 4px;
+  top: 6px;
+  left: 6px;
 }
 
 @media (hover: hover) {
@@ -27,23 +31,28 @@
   }
 }
 
-/* The lower edge of the frame of the map. */
+/* A plate over the lower edge of the map. */
 #place {
+  position: relative;
   display: grid;
   place-content: center;
-  width: 100%;
-  min-height: 44px;
+  min-width: 60%;
+  max-width: 100%;
+  min-height: 34px;
   box-sizing: border-box;
-  margin: -3px 0 0; /* one line, and not two */
+  margin: -20px 0 0;
+  padding: 0 16px;
   border: 3px solid var(--snow);
+  border-radius: var(--pill);
   background: var(--navy);
+  box-shadow: 0 0 0 3px var(--navy);
   font: 700 1rem/1 var(--font);
   white-space: nowrap;
 }
 
 /* As big as the window lets a square be. */
 #world-map {
-  --side: min(100vw - 2 * var(--edge), 100dvh - 2 * var(--edge) - 66px, 760px);
+  --side: min(100vw - 2 * var(--edge), 100dvh - 2 * var(--edge) - 58px, 760px);
 
   width: var(--side);
   margin: auto;
@@ -53,8 +62,8 @@
 }
 
 #world-map header {
-  height: 60px;
-  padding: 0 10px 0 20px;
+  height: 64px;
+  padding: 0 12px 0 26px;
 }
 
 #world-map h2 {
@@ -79,8 +88,9 @@
 
 #world-map .sheet {
   position: relative;
-  margin: 0 8px 8px;
+  margin: 0 10px 10px;
   overflow: hidden;
+  border-radius: 24px;
 }
 
 #whole-map {

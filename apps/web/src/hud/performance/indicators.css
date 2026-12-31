@@ -4,7 +4,8 @@
   left: var(--from-left);
   display: flex;
   gap: 12px;
-  padding: 3px 8px;
+  padding: 3px 12px;
+  border-radius: var(--pill);
   background: var(--glass);
   color: var(--snow);
   font: 700 0.875rem/1.2 var(--font);

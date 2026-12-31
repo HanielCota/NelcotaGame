@@ -23,7 +23,8 @@
 
 #chat[data-open] {
   z-index: 1;
-  padding: 12px;
+  padding: 16px;
+  border-radius: 26px;
   background: rgb(13 22 80 / 94%);
   pointer-events: auto;
 }
@@ -59,8 +60,9 @@
   max-width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 4px 10px;
+  padding: 5px 14px;
   overflow: hidden; /* some letters pile marks far over the line */
+  border-radius: 16px;
   background: var(--glass);
   font-size: 1rem;
   font-weight: 600;
@@ -91,6 +93,7 @@
 /* Who opens the chat reads also what is already gone. */
 #chat[data-open] :is(li, #chat-note) {
   padding: 0;
+  border-radius: 0;
   background: none;
   opacity: 1 !important;
 }

@@ -1,9 +1,11 @@
-/* Everything that opens over the game is the same navy, lit from one corner. */
+/* Everything that opens over the game is the same navy, round and lit from above. */
 
 .window {
   box-sizing: border-box;
   border: 0;
-  background: linear-gradient(155deg, #2741c9, var(--navy-2) 30%, var(--navy) 70%);
+  border-radius: 32px;
+  background: linear-gradient(#24379f, var(--navy-2) 96px, var(--navy));
+  box-shadow: inset 0 0 0 3px rgb(143 163 247 / 32%);
   color: var(--snow);
   opacity: 0;
   pointer-events: none; /* while it goes away, the game under it already answers */
@@ -38,7 +40,6 @@
 }
 
 .window h2 {
-  font-style: italic;
   font-size: 2.25rem;
   line-height: 1;
 }
