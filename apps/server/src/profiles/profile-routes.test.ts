@@ -133,6 +133,15 @@ describe("the profile", () => {
   });
 });
 
+test("the account keeps the frame rate and ping switches independently", async () => {
+  const ana = await signUp(server);
+
+  await ask({ cookie: ana.cookie, change: { hasFps: true, hasPing: true } });
+  await ask({ cookie: ana.cookie, change: { hasPing: false } });
+
+  expect((await read(ana))?.preferences).toMatchObject({ hasFps: true, hasPing: false });
+});
+
 test("an old tab cannot save its choices after the browser changes accounts", async () => {
   const ana = await signUp(server);
   const bia = await signUp(server, "Bia");

@@ -1,0 +1,36 @@
+#indicators {
+  position: absolute;
+  top: var(--from-top);
+  left: var(--from-left);
+  display: flex;
+  gap: 12px;
+  padding: 3px 8px;
+  background: var(--glass);
+  color: var(--snow);
+  font: 700 0.875rem/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#fps {
+  color: var(--leaf-light);
+}
+
+/* Leave the top left corner free for the counter on each layout. */
+@media (min-width: 761px), (max-height: 480px) {
+  #hud:has(#indicators:not([hidden])) #party {
+    margin-top: 28px;
+  }
+}
+
+@media (max-height: 480px) {
+  #hud:has(#indicators:not([hidden])) #goal {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 760px) and (min-height: 481px) {
+  #hud:has(#indicators:not([hidden])) :is(#hero, #goal, #target, #gift) {
+    margin-top: 28px;
+  }
+}

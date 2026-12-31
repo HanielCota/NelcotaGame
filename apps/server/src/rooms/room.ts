@@ -224,6 +224,9 @@ export class Room {
   /** What does not fit the moment is ignored: the page may not know yet that the match started. */
   receive(seat: Seat, message: Exclude<PageMessage, { kind: "join" | "rename" }>): void {
     switch (message.kind) {
+      case "ping":
+        seat.link?.send({ kind: "pong", sequence: message.sequence });
+        break;
       case "choose":
         this.choose(seat, message.hero);
         break;
