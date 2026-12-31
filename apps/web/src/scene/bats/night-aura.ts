@@ -1,21 +1,10 @@
 import { floorHeightAt, STEP_SECONDS } from "@nelcota/game";
-import { CylinderGeometry, Group, MathUtils, Mesh, PlaneGeometry } from "three";
-import {
-  float,
-  floor,
-  fract,
-  hash,
-  mix,
-  positionGeometry,
-  smoothstep,
-  uniform,
-  uv,
-  vec2,
-} from "three/tsl";
+import { CylinderGeometry, Group, MathUtils, Mesh } from "three";
+import { float, floor, fract, hash, mix, smoothstep, uniform, uv, vec2 } from "three/tsl";
 import type { UniformNode } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
-import { brushNoise, createGlowPaint, onCircle, past, ring } from "../drawing/paint/brush";
+import { brushNoise, createGlowPaint, onCircle, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import type { StrikeEffect } from "../strikes/strike-effect";
 import { BLOOD } from "./blood-paint";
@@ -25,10 +14,6 @@ const FADE_PER_SECOND = 5;
 
 /** It gets weaker for this long before it ends, so nobody is surprised. */
 const WEAKENS_SECONDS = 1;
-
-/** Over the grass and the floor, or they would cut the circle. */
-const RING_HEIGHT = 0.08;
-const RING_METERS = 1.75;
 
 /** The sparks go up in columns, one in each. */
 const SPARK_COLUMNS = 16;
@@ -86,36 +71,11 @@ function createSparks(age: Amount, shown: Amount): Mesh {
   return object;
 }
 
-/** The circle of light under the boots. */
-function createCircle(shown: Amount): Mesh {
-  const far = positionGeometry.xy.length();
-  const line = ring(far, float(0.93), float(0.022));
-  const haze = smoothstep(0.35, 0.93, far).mul(past(far.oneMinus(), 0.05)).mul(0.3);
-  const object = new Mesh(
-    new PlaneGeometry(2, 2),
-    createGlowPaint({
-      colorNode: mix(paint(BLOOD.bright), paint(BLOOD.pale), line),
-      opacityNode: line.mul(0.95).max(haze).mul(shown),
-    }),
-  );
-
-  object.rotation.x = -Math.PI / 2;
-  object.position.y = RING_HEIGHT;
-  object.scale.setScalar(RING_METERS);
-  object.renderOrder = DRAW_ORDER.mark;
-
-  return object;
-}
-
 /** What is around her while the night gives health back for each blow. */
 export function createNightAura(): StrikeEffect {
   const age = uniform(0);
   const shown = uniform(0);
-  const object = new Group().add(
-    createCircle(shown),
-    createFlames(age, shown),
-    createSparks(age, shown),
-  );
+  const object = new Group().add(createFlames(age, shown), createSparks(age, shown));
 
   return {
     object,
