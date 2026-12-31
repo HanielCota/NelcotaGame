@@ -60,7 +60,7 @@ function createStrip(): InstancedBufferGeometry {
 
 /** The card alone moves the threads, from when each one left and from where to where it goes. */
 function createThreadPaint(clock: Node<"float">): ReturnType<typeof createGlowPaint> {
-  const from = attribute<"vec4">("from", "vec4");
+  const from = attribute<"vec4">("wound", "vec4"); // WebGPU reserves the word "from"
   const to = attribute<"vec4">("to", "vec4");
   const middle = attribute<"vec3">("middle", "vec3");
   const along = positionGeometry.x; // from its tail to its point
@@ -101,7 +101,7 @@ export class BloodThreads {
     this.from.array.fill(-LASTS); // nobody drinks yet
     this.to.setUsage(DynamicDrawUsage);
     this.middle.setUsage(DynamicDrawUsage);
-    strip.setAttribute("from", this.from);
+    strip.setAttribute("wound", this.from);
     strip.setAttribute("to", this.to);
     strip.setAttribute("middle", this.middle);
     this.object = new Mesh(strip, createThreadPaint(this.clock));
