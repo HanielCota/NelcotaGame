@@ -66,7 +66,7 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
 
   // The last blow takes only what was left.
   expect(results.get("ana")).toEqual({
-    damage: fullHealthOf(cashew),
+    damage: fullHealthOf({ ...cashew, party: 2 }),
     defeats: 1,
     falls: 0,
     coins,

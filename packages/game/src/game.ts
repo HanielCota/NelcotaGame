@@ -58,6 +58,7 @@ export {
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
+  faceParty,
   fullHealthOf,
   type EnemyKind,
   type MiniBossKind,
@@ -65,6 +66,8 @@ export {
   isEnemy,
   isInReach,
   isMarked,
+  type PartySize,
+  partySizeOf,
   RIPE,
   warningSeconds,
 } from "./enemies/enemy";

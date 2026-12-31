@@ -157,6 +157,25 @@ const STRENGTH = {
   3: { health: 1.75, damage: 1.4, speed: 1.15 },
 } as const satisfies Record<Phase, { health: number; damage: number; speed: number }>;
 
+/** How many people an enemy faces, which makes it stronger. */
+export type PartySize = 1 | 2 | 3 | 4;
+
+interface Toughness {
+  /** Everybody hits a boss together, so it needs much more. */
+  readonly bossHealth: number;
+  /** Who is in a group still meets many cashews alone. */
+  readonly fruitHealth: number;
+  readonly damage: number;
+}
+
+/** How many times the usual numbers of an enemy it has against so many people. */
+const TOUGHNESS: Record<PartySize, Toughness> = {
+  1: { bossHealth: 1, fruitHealth: 1, damage: 1 },
+  2: { bossHealth: 1.6, fruitHealth: 1.25, damage: 1.05 },
+  3: { bossHealth: 2.2, fruitHealth: 1.5, damage: 1.1 },
+  4: { bossHealth: 2.8, fruitHealth: 1.75, damage: 1.15 },
+};
+
 /** The other moments of the life of an enemy, in seconds. */
 export const ENEMY_LIFE = {
   /** The fruit opens again on its branch, before it can fall. */
@@ -222,6 +241,8 @@ export interface Enemy extends Foe {
   readonly kind: EnemyKind;
   /** The one where it was born, which makes it stronger. */
   readonly phase: Phase;
+  /** How many people are in the match now, which also makes it stronger. */
+  readonly party: PartySize;
   readonly perch: Perch;
   /** Where it falls, and where it comes back to when it gives up. */
   readonly home: GroundPoint;
@@ -255,13 +276,42 @@ export interface Blast {
 }
 
 type Born = Pick<Enemy, "kind" | "phase">;
+type Strength = Born & Pick<Enemy, "party">;
 
-export function fullHealthOf({ kind, phase }: Born): number {
-  return Math.round(ENEMIES[kind].health * STRENGTH[phase].health);
+export function fullHealthOf({ kind, phase, party }: Strength): number {
+  const { bossHealth, fruitHealth } = TOUGHNESS[party];
+  const { health, isBoss } = ENEMIES[kind];
+
+  return Math.round(health * STRENGTH[phase].health * (isBoss ? bossHealth : fruitHealth));
 }
 
-export function damageOf({ kind, phase }: Born): number {
-  return Math.round(ENEMIES[kind].damage * STRENGTH[phase].damage);
+export function damageOf({ kind, phase, party }: Strength): number {
+  return Math.round(ENEMIES[kind].damage * STRENGTH[phase].damage * TOUGHNESS[party].damage);
+}
+
+/** An empty match counts as one person, and a bigger one as the biggest group. */
+export function partySizeOf(people: number): PartySize {
+  if (people <= 1) {
+    return 1;
+  }
+
+  if (people === 2 || people === 3) {
+    return people;
+  }
+
+  return 4;
+}
+
+/** The same enemy against more or fewer people. It keeps the share of the health that it had. */
+export function faceParty(enemy: Enemy, party: PartySize): Enemy {
+  if (enemy.party === party) {
+    return enemy;
+  }
+
+  const [before, after] = [fullHealthOf(enemy), fullHealthOf({ ...enemy, party })];
+  const health = enemy.health === before ? after : (enemy.health / before) * after;
+
+  return { ...enemy, party, health };
 }
 
 /** How long the first marks of an attack warn before it leaves. */
@@ -370,6 +420,7 @@ export function isFrozen(foe: Foe): boolean {
 export function hangEnemy(
   enemy: Omit<
     Enemy,
+    | "party"
     | "x"
     | "z"
     | "height"
@@ -383,17 +434,20 @@ export function hangEnemy(
     | "attacksDone"
     | "action"
     | "radius"
-  >,
+  > &
+    Partial<Pick<Enemy, "party">>,
 ): Enemy {
-  const { x, z, height } = enemy.perch;
+  const { party = 1, perch } = enemy;
+  const { x, z, height } = perch;
 
   return {
     ...enemy,
+    party,
     x,
     z,
     height,
     radius: ENEMIES[enemy.kind].radius,
-    health: fullHealthOf(enemy),
+    health: fullHealthOf({ ...enemy, party }),
     push: { x: 0, z: 0 },
     isAngry: false,
     chillSteps: 0,
