@@ -30,6 +30,7 @@ import { createAiming } from "./aim/aiming";
 import { createBattleCursor, findHelped } from "./aim/battle-cursor";
 import { createFightTexts } from "./fight-texts";
 import { createHud } from "./hud";
+import { offerInstall } from "./install/offer";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
 import { followPlaceLinks } from "./place-links";
@@ -387,6 +388,10 @@ async function start(): Promise<void> {
     status.textContent = LOAD_ERROR;
     loading.fail();
   }
+}
+
+if (process.env.NODE_ENV === "production" && window.isSecureContext) {
+  offerInstall();
 }
 
 forgetOldChoices();

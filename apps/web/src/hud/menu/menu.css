@@ -437,6 +437,26 @@
   border-top: 1px solid var(--line);
 }
 
+#menu .install-intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+#menu .install-intro img {
+  border-radius: 16px;
+}
+
+#install-game {
+  width: 100%;
+  margin: 8px 0;
+}
+
+#install-steps strong {
+  color: var(--snow);
+}
+
 /* The updates. */
 
 #menu h4 {
@@ -509,6 +529,10 @@
     grid-row: 2;
     grid-template-rows: repeat(4, auto) 1fr;
     padding: 4px 20px 4px 22px;
+  }
+
+  #menu-home:has(#open-install:not([hidden])) {
+    grid-template-rows: repeat(5, auto) 1fr;
   }
 
   #menu-close {

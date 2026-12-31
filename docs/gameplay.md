@@ -279,7 +279,9 @@ The browser only lets a page make noise after a touch or a key, so the first scr
 
 Esc opens the menu, before and during a match. Alone, the match stops while it is open; with friends it goes on, and the menu says so. When a skill is being aimed or a window is open, Esc only closes that. In full screen the browser keeps the Esc to leave it, and leaving it also opens the menu.
 
-In a window at least 700 pixels wide, the settings, the controls and the updates open beside the list of the menu. In a narrower one, each page takes the whole menu, and Esc goes back one page. A press outside of the menu closes it.
+In a window at least 700 pixels wide, the settings, the controls, installation and the updates open beside the list of the menu. In a narrower one, each page takes the whole menu, and Esc goes back one page. A press outside of the menu closes it.
+
+On the published site, "Instalar jogo" offers the browser's installation prompt when available and instructions otherwise. The installed app hides that page. It still needs a connection to play.
 
 "Atualizações", the last page of the list and the quietest, tells what changed in the game, by day and with the newest first. Nothing calls attention to it: no window opens and no number shows up. Its lines are in `apps/web/src/app/index.html`, and a change that players notice adds one there, in the words of who plays.
 
