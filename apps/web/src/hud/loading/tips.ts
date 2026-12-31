@@ -8,7 +8,7 @@ const TIPS = [
   "Com a Espadachim, use o Furacão de novo para ele parar de girar.",
   "Com a Arqueira, pare para atirar: a flecha vai reta e tira mais vida.",
   "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
-  "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
+  "Com a Arqueira, a Nevasca congela todos os inimigos do lugar. Os chefes só ficam lentos.",
   "Com a Margot, os golpes de machado e os morcegos fazem sangrar. O Bote dói mais em quem já sangra.",
   "A Noite da Morcega libera a Revoada na hora. Chame os morcegos de novo: eles mordem com o dobro da força.",
   "Com a Maga do Eclipse, use o Selo Lunar antes: as chamas da Constelação Abissal seguem as marcas.",

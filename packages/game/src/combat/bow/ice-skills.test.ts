@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { hurtEnemy } from "../../enemies/blows";
-import { type Enemy, type EnemyAction, hangEnemy } from "../../enemies/enemy";
+import { type Enemy, type EnemyAction, hangEnemy, speedOf } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
 import { type EnemyKind } from "../../enemies/traits";
 import { Fight } from "../../fight";
@@ -204,16 +204,13 @@ describe("the rain of ice", () => {
     expect(enemyOf(fight).chillSteps).toBeGreaterThan(0);
   });
 
-  test("holds a boss for less time, and stops the attack that it was preparing", () => {
+  test("makes a boss slow, and does not hold it", () => {
     const fight = meet("stoneCashew", 4);
+    const hits = hitsOf(press(fight, "whirlwind", RAIN_LANDS, { target: enemyOf(fight) }));
 
-    press(fight, "whirlwind", RAIN_LANDS, { target: enemyOf(fight) });
-
-    expect(enemyOf(fight).action.kind).toBe("frozen");
-
-    run(fight, 1.05);
-
+    expect(hits.map(({ strike }) => strike)).toEqual(["iceRain"]);
     expect(enemyOf(fight).action.kind).not.toBe("frozen");
+    expect(enemyOf(fight).chillSteps).toBeGreaterThan(0);
   });
 
   test("does not reach who is outside of it", () => {
@@ -259,7 +256,7 @@ describe("the ice around an enemy", () => {
 
   test("breaks with the arrow of the winter, which hurts more", () => {
     const damageTo = (more: Partial<Enemy>): number | undefined => {
-      const fight = meet("stoneCashew", 5, more, SKY_SWORD.damageToFill);
+      const fight = meet("cashew", 5, { health: 500, ...more }, SKY_SWORD.damageToFill);
 
       return hitsOf(press(fight, "skySword", SUN_SHOT.seconds + 0.3))[0]?.damage;
     };
@@ -281,6 +278,25 @@ test("the leap freezes who came close, and goes away from them", () => {
   expect(Math.abs(turnBetween(headingTo(HERE, archer), headingTo(enemy, HERE)))).toBeLessThan(0.01);
   expect(archer.waits.parry).toBeGreaterThan(0);
 });
+
+test.each(["iceRain", "frostNova"] as const)(
+  "%s leaves a boss slow and going on with the attack that it was preparing",
+  (strike) => {
+    const windup: EnemyAction = {
+      kind: "windup",
+      steps: 5,
+      attack: "quake",
+      from: HERE,
+      target: HERE,
+      left: 0,
+    };
+    const boss = enemyOf(meet("stoneCashew", 4, { action: windup }));
+    const after = hurtEnemy(boss, { who: "ana", strike, damage: 1, from: HERE });
+
+    expect(after.action).toEqual(windup);
+    expect(speedOf(after)).toBeLessThan(speedOf(boss));
+  },
+);
 
 test.each([
   ["the ice holds who leaps over the field", "iceRain", HERE, "frozen"],
