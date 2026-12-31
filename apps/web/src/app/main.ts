@@ -23,6 +23,7 @@ import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
 import { loadFiles } from "../scene/files";
 import { createMeadow } from "../scene/meadow";
+import { createPets } from "../scene/pets/pets";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
 import { createWakes } from "../scene/water/wake";
@@ -345,6 +346,7 @@ async function start(): Promise<void> {
 
     let phase: Phase = 1;
     const wakes = createWakes();
+    const pets = createPets();
     const dress = createDress();
     const { meadow, createCharacter, createFightView } = await loadFiles(loadScene, (share) => {
       loading.show(share * FILES_SHARE);
@@ -357,7 +359,7 @@ async function start(): Promise<void> {
       dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
       wakes.show([{ ...shown.player, id: ME }, ...shown.friends], seconds);
-      sound.play(shown, seconds);
+      sound.play({ ...shown, laugh: pets.show(shown.player, seconds) }, seconds);
     }
 
     const lessons = createLessons(preferences);
@@ -365,7 +367,7 @@ async function start(): Promise<void> {
     const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
 
     await openGameView(box, {
-      objects: [meadow, fight.object, wakes.object],
+      objects: [meadow, fight.object, wakes.object, pets.object],
       camera,
       isCovered: () => room.stage.kind === "gathering",
       readQuality: () => menu.readSettings().quality,

@@ -164,7 +164,10 @@ function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
 
 /** What the events of a match sound like. The moves of the bodies are in `moves.ts`. */
 export function chooseCues(match: HeardMatch, me: string): Cue[] {
-  return match.events.flatMap((event) => cuesFor(event, match, me));
+  const cues = match.events.flatMap((event) => cuesFor(event, match, me));
+  const spot = match.laugh ?? null;
+
+  return spot === null ? cues : [...cues, { name: "riquinhoLaugh", spot }];
 }
 
 /** How a spot of the world is heard from where somebody is. The camera never turns, so the east is on the right. */
