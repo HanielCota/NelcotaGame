@@ -16,7 +16,7 @@ export const KING_TREE: GroundPoint = { x: 0, z: -58.5 };
 export const MARSH: GroundArea = { x: -24.4, z: -20, radiusX: 11.6, radiusZ: 8.8 };
 
 /** Pale dust, up to the wall that people cut. */
-export const QUARRY: GroundArea = disc(29.5, -11, 12.4);
+export const QUARRY: GroundArea = disc(32, 18.5, 12.4);
 
 /** Home: the house, the campfire, the stall and the training yard, up to the fences. */
 export const RANCH: GroundArea = disc(0, 37, 13);
@@ -25,10 +25,10 @@ export const RANCH: GroundArea = disc(0, 37, 13);
 export const PLACES = {
   ranch: { x: -0.8, z: 35.6 },
   crossroads: { x: -3, z: 5 },
-  bandstand: { x: 20.5, z: 17 },
+  bandstand: { x: 25.5, z: -2.9 },
   lagoon: { x: -26, z: 6.6 },
   marsh: { x: -24.5, z: -20 },
-  quarry: { x: 29, z: -11.5 },
+  quarry: { x: 26.5, z: 15 },
   stoneCircle: { x: 0, z: -38 },
 } as const satisfies Record<string, GroundPoint>;
 

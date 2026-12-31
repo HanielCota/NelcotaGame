@@ -43,10 +43,10 @@ export const MEADOW: Land = {
     queenNut: { x: -18.5, z: 19 },
     /** On the trail that goes from the marsh to the watermill. */
     mudCashew: { x: -41, z: -16 },
-    /** On the narrow trail from the quarry to the stone circle. */
+    /** On the narrow trail from the bandstand to the stone circle. */
     goldCashew: { x: 19.4, z: -30.6 },
-    /** On the dust of the quarry, by the way to the bandstand. */
-    stoneCashew: { x: 33.4, z: -2.8 },
+    /** In the middle of the dust of the quarry, with room for all of its fight. */
+    stoneCashew: { x: 33, z: 19.7 },
     /** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
     kingCashew: { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z - 5.5 },
   },
@@ -54,7 +54,7 @@ export const MEADOW: Land = {
     queenNut: { x: -21.7, z: 14.8 },
     mudCashew: { x: -45.9, z: -14 },
     goldCashew: { x: 20.4, z: -38.3 },
-    stoneCashew: { x: 29.9, z: 0.7 },
+    stoneCashew: { x: 37.2, z: 13.2 },
   },
   /** The end of a branch of the ancient tree. */
   lastPerch: { x: 4, z: -55.7, height: 7.4 },

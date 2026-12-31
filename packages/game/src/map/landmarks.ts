@@ -14,7 +14,7 @@ import { TRAINING_YARD } from "./training-yard";
 import { WATERFALL } from "./waters";
 
 export const HOUSE = { x: -11.6, z: 30.2 } as const satisfies Placement;
-export const BANDSTAND = { x: 20.5, z: 12.4 } as const satisfies Placement;
+export const BANDSTAND = { x: 25.5, z: -7.5 } as const satisfies Placement;
 /** Straight to the camera, which never turns: any other turn looks like a crooked bridge. */
 export const BRIDGE = {
   x: 1.7,
@@ -84,12 +84,12 @@ export const LANDMARKS = {
   blocks: {
     room: 1.5,
     places: [
-      { x: 30.6, z: -19.4, turn: 0.3 },
-      { x: 22.6, z: -14.8, turn: 1.3, scale: 0.9 },
+      { x: 33.1, z: 10.1, turn: 0.3 },
+      { x: 27.4, z: 12.8, turn: 1.3, scale: 0.9 },
     ],
   },
-  pickaxe: { room: 0.4, places: [{ x: 32.4, z: -18.9, turn: 0.9 }] },
-  hoist: { room: 1.5, places: [{ x: 36.6, z: -14.4, turn: 0.5 }] },
+  pickaxe: { room: 0.4, places: [{ x: 34.9, z: 10.6, turn: 0.9 }] },
+  hoist: { room: 1.5, places: [{ x: 40.2, z: 17.6, turn: 0.5 }] },
   // Its arrows point to the right, so it stands where a trail goes there.
   signpost: { room: 0.7, places: [{ x: 1.6, z: -2.9, turn: -0.1, scale: 1.2 }] },
   campfire: { room: 1.2, places: [CAMPFIRE] },
@@ -99,9 +99,9 @@ export const LANDMARKS = {
   bench: {
     room: 1,
     places: [
-      { x: 15.2, z: 10, turn: 0.9 },
-      { x: 24, z: 8.2, turn: -0.7 },
-      { x: 15.4, z: 17, turn: 2.4 },
+      { x: 21.2, z: -11.4, turn: 0.9 },
+      { x: 29, z: -11.7, turn: -0.7 },
+      { x: 20.4, z: -2.9, turn: 2.4 },
       { x: 4.6, z: 40.8, turn: -2.6 },
       { x: -14.2, z: 8.8, turn: TO_THE_LEFT },
     ],
@@ -138,7 +138,7 @@ export const LANDMARKS = {
       { x: -5.4, z: 12.6, turn: 1.8, scale: 1.1 },
       { x: 10.4, z: -11.2, turn: 5.6, scale: 0.9 },
       { x: -31.4, z: -30.8, turn: 0.1 },
-      { x: 23.4, z: 0.6, turn: 4.4, scale: 1.05 },
+      { x: 32.6, z: 0.4, turn: 4.4, scale: 1.05 },
     ],
   },
   rocks: {
@@ -151,9 +151,9 @@ export const LANDMARKS = {
       // On the outside of the bend, where the water left them.
       { x: 12.5, z: -27.2, turn: 1.2, scale: 0.9 },
       // What rolled from the wall of the quarry.
-      { x: 23.2, z: -21, turn: 1, scale: 1.1 },
-      { x: 41, z: -4.4, turn: 3, scale: 1.1 },
-      { x: 39.2, z: -3.7, turn: 5, scale: 0.7 },
+      { x: 27.6, z: 7.4, turn: 1, scale: 1.1 },
+      { x: 43.2, z: 24, turn: 3, scale: 1.1 },
+      { x: 41.4, z: 25, turn: 5, scale: 0.7 },
     ],
   },
 } satisfies Record<string, Landmark>;
