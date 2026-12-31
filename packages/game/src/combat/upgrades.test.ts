@@ -5,7 +5,6 @@ import { Horde } from "../enemies/horde";
 import { Fight } from "../fight";
 import { pointAhead } from "../geometry/shapes";
 import { DUMMY_SPOTS } from "../map/training-yard";
-import { createMatch } from "../match";
 import type { MatchEvent } from "../match-event";
 import { STANDING, type Want } from "../players/command";
 import { HEROES, type HeroKind } from "../players/hero";
@@ -135,14 +134,8 @@ describe("in the match", () => {
     expect(fight.players.get("ana")?.power).toBe(10);
   });
 
-  test("the levels stay after a trip, a fall and another phase", () => {
+  test("the levels stay after a fall", () => {
     const levels = { ...NO_LEVELS, dash: 3 };
-    const match = createMatch();
-
-    match.join("ana", "ranch", "iceArcher", { ...NO_KIT, levels });
-    match.travel("ana", "lagoon");
-    expect(match.findPlayer("ana")).toMatchObject({ hero: "iceArcher", levels });
-
     const fight = train({ hero: "iceArcher", levels });
     const fallen = { kind: "fallen", steps: stepsIn(10) } as const;
 

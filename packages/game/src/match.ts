@@ -7,7 +7,6 @@ import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import type { HeroKind } from "./players/hero";
 import { type Kit, NO_KIT, type Player } from "./players/player";
-import { isFallen } from "./players/vitals/health";
 import type { Tally } from "./tallies";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */
@@ -15,11 +14,6 @@ export interface Match {
   /** Without a kit, it is somebody who never bought anything. */
   join: (id: string, place: PlaceName, hero: HeroKind, kit?: Kit) => void;
   leave: (id: string) => void;
-  /**
-   * Takes somebody to another place of the map, standing. The trip does not heal, and who fell has
-   * to rise first.
-   */
-  travel: (id: string, place: PlaceName) => void;
   /** How many drinks somebody still has, when they also spend them somewhere else. */
   restock: (id: string, drinks: number) => void;
   /** Somebody chooses one of the blessings that they are offered. Any other one is ignored. */
@@ -66,24 +60,6 @@ export function createMatch(phase: Phase = 1, seed = 1, takeDrink?: TakeDrink): 
     },
     leave(id) {
       fight.remove(id);
-    },
-    travel(id, place) {
-      const player = requirePlayer(id);
-      const { health, breathlessSteps, stamina, windedSteps, ailment, resistSteps } = player;
-
-      if (isFallen(player)) {
-        return;
-      }
-
-      fight.place(id, {
-        ...fight.arrive(id, place, player),
-        health,
-        breathlessSteps,
-        stamina,
-        windedSteps,
-        ailment,
-        resistSteps,
-      });
     },
     restock(id, drinks) {
       fight.restock(id, drinks);

@@ -351,7 +351,6 @@ describe("the start of the match", () => {
     const ana = enter(room, page);
 
     room.receive(ana, { kind: "play", seen: NOW, commands: [EAST] });
-    room.receive(ana, { kind: "travel", place: "lagoon" });
     play(room, ana);
     advance(room, STEPS_PER_STATE);
 

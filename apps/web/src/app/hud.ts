@@ -30,7 +30,7 @@ import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
 import { createWorldMap } from "../hud/map/world-map";
 import { createMeter } from "../hud/meter";
-import { findPart } from "../hud/page";
+import { findPart, setText } from "../hud/page";
 import { createSkillBar } from "../hud/skill-bar";
 import type { ControlParts } from "../input/controls";
 import { sizeOf } from "../scene/enemies/enemy-looks";
@@ -182,36 +182,13 @@ interface MapParts {
   show: (match: ShownMatch, goal: Enemy | null) => void;
 }
 
-/**
- * The map of the surroundings, the whole one and the name of the place. The list of places closes
- * when one is chosen.
- */
+/** The map of the surroundings, the whole one and the name of the place. */
 function createMapParts(): MapParts {
-  const places = findPart("places");
   const here = findPart("here");
   const picture = createMapPicture();
   const drawMinimap = createMinimap(findCanvas("minimap"), picture.canvas);
   const worldMap = createWorldMap(findCanvas("whole-map"), picture.canvas);
   let phase: Phase | null = null;
-
-  /** Under the map, and in the list of where to travel. */
-  function showPlace(name: string): void {
-    if (here.textContent === name) {
-      return;
-    }
-
-    here.textContent = name;
-
-    for (const link of places.querySelectorAll("a")) {
-      link.ariaCurrent = link.textContent === name ? "location" : null;
-    }
-  }
-
-  places.addEventListener("click", ({ target }) => {
-    if (target instanceof HTMLAnchorElement) {
-      places.hidePopover();
-    }
-  });
 
   return {
     start() {
@@ -229,7 +206,7 @@ function createMapParts(): MapParts {
 
       drawMinimap(player, foes, friends, goal);
       worldMap.show({ player, foes, friends, goal });
-      showPlace(nameOfPlaceAt(player));
+      setText(here, nameOfPlaceAt(player));
     },
   };
 }

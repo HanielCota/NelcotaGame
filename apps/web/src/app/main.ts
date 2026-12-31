@@ -33,7 +33,6 @@ import { createHud } from "./hud";
 import { offerInstall } from "./install/offer";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
-import { followPlaceLinks } from "./place-links";
 import { forgetOldChoices } from "./profile/forget-old-choices";
 import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { Room, type Stage } from "./room/room";
@@ -226,11 +225,6 @@ function createInputs(
   }
 
   listenToMenuButton(openMenu, () => room.stage.kind === "playing");
-  followPlaceLinks(findPart("places"), (place) => {
-    if (room.stage.kind === "playing") {
-      room.stage.match.travel(place);
-    }
-  });
 
   return { menu, controls };
 }

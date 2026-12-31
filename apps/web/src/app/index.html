@@ -1165,35 +1165,7 @@
           <canvas id="minimap" width="288" height="288"></canvas>
           <kbd class="for-keys" aria-hidden="true">M</kbd>
         </button>
-        <button id="open-places" type="button" popovertarget="places">
-          <span class="for-readers">Viajar. Você está em:</span>
-          <span id="here"></span>
-          <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
-            <path d="M1.5 1.5 6 6l4.5-4.5" />
-          </svg>
-        </button>
-        <nav id="places" class="window" popover aria-labelledby="places-title">
-          <header>
-            <h2 id="places-title">Viajar para</h2>
-            <button
-              class="close"
-              type="button"
-              popovertarget="places"
-              popovertargetaction="hide"
-              aria-label="Fechar a lista de lugares"
-            >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <use href="#icon-cross" />
-              </svg>
-            </button>
-          </header>
-          <a href="#rancho">Rancho</a>
-          <a href="#coreto">Coreto</a>
-          <a href="#lagoa">Lagoa</a>
-          <a href="#brejo">Brejo</a>
-          <a href="#pedreira">Pedreira</a>
-          <a href="#roda-de-pedra">Roda de Pedra</a>
-        </nav>
+        <p id="place"><span class="for-readers">Você está em: </span><span id="here"></span></p>
         <button
           id="friends-button"
           class="button square"
@@ -1391,9 +1363,7 @@
               solte para usar.</span
             >
           </p>
-          <p id="step-leave" hidden>
-            Siga a seta dourada até o chefe, ou viaje pelo nome do lugar, embaixo do mapa.
-          </p>
+          <p id="step-leave" hidden>Siga a seta dourada até o chefe.</p>
         </div>
       </section>
       <p id="sprint" class="for-keys"><kbd>Shift</kbd> Correr</p>
@@ -1964,6 +1934,9 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Viagem rápida:</strong> saiu do jogo. Agora todos chegam aos lugares a pé.
+            </li>
             <li>
               <strong>Dália:</strong> uma nova heroína, com um machado que vai e volta e dois
               morcegos.

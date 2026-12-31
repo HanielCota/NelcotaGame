@@ -13,7 +13,6 @@ import { type Connection, connectToRoom, type Ending } from "../../network/conne
 import { findServer } from "../../network/server-address";
 import { OnlineMatch } from "../match/online-match";
 import type { PlayedMatch } from "../match/shown-match";
-import { readPlaceOfAddress } from "../place-links";
 import { writeRoomInAddress } from "./room-address";
 
 /** Who this person is in the room, and the address that brings friends to it. */
@@ -72,7 +71,7 @@ export class RoomVisit {
     this.destination = destination;
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch", hero: readHero(), isAlone },
+      { room, place: "ranch", hero: readHero(), isAlone },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);

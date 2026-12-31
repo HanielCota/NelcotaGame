@@ -94,7 +94,6 @@ const pageMessage = v.variant("kind", [
     seen: steps,
     commands: v.pipe(listOf(command, MAX_COMMANDS), v.minLength(1)),
   }),
-  v.strictObject({ kind: v.literal("travel"), place: placeName }),
   /** One of the blessings that the match offers to this person. */
   v.strictObject({ kind: v.literal("bless"), blessing }),
 ]);

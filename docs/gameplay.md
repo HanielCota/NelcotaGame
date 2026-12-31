@@ -110,7 +110,7 @@ Who opens the game for the first time also learns seven steps at the ranch, one 
 
 ## The blessings
 
-Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall, a trip and a new phase take nothing away. The same one again makes it stronger, up to the third level. The last Cajuzão offers none, because nobody is left to fight.
+Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall and a new phase take nothing away. The same one again makes it stronger, up to the third level. The last Cajuzão offers none, because nobody is left to fight.
 
 | Blessing           | What each level gives                                                             |
 | ------------------ | --------------------------------------------------------------------------------- |
@@ -131,7 +131,7 @@ The fire and the lightning are blows too, so the fury and the luck change them, 
 
 ## The stamina
 
-The yellow bar under the health is the stamina. It holds 100: a roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 26 per second, also in the middle of a fight. So three rolls in a row are possible, and after them one every two seconds. A button without enough stamina gets dark, and does nothing until there is enough. A trip on the map does not fill the bar.
+The yellow bar under the health is the stamina. It holds 100: a roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 26 per second, also in the middle of a fight. So three rolls in a row are possible, and after them one every two seconds. A button without enough stamina gets dark, and does nothing until there is enough.
 
 ## The coins
 
@@ -246,7 +246,6 @@ To see how long each picture takes, open the page of development with `?painel` 
 | Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                     |
 | Choose a blessing                   | 1, 2, 3 or a click       | Touch the card           | Cross: left, up, right |
 | Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                      |
-| Travel to another place             | The plate under the map  | The plate under the map  | Not available yet      |
 | Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet      |
 | Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet      |
 | Open the menu                       | Esc, or the gear         | The gear                 | Not available yet      |
