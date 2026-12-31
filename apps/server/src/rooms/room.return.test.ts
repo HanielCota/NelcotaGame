@@ -31,6 +31,25 @@ function advance(steps: number): void {
   }
 }
 
+test("a closed room cannot be revived by an old page or another visit", () => {
+  const seat = enter("ana");
+
+  room.receive(seat, { kind: "start" });
+  room.close();
+  room.closePage(seat);
+  room.advance();
+
+  expect(room.isOver).toBe(true);
+  expect(room.isPlaying).toBe(false);
+  expect(room.comeBack(seat, { send: () => undefined, close: () => undefined })).toBeNull();
+  expect(
+    room.enter(
+      { player: "bia", place: "ranch", hero: "swordswoman", nickname: "Bia" },
+      { send: () => undefined, close: () => undefined },
+    ),
+  ).toBeNull();
+});
+
 test("expects who is here, and nobody else", () => {
   enter("ana");
 
