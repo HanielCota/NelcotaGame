@@ -15,8 +15,7 @@ function isDown({ action }: Look): boolean {
   return action.kind === "fallen";
 }
 
-/** The bosses wait with their wounds while this is true. */
-export function isSomebodyDown({
+function isSomebodyDown({
   player,
   friends,
 }: {

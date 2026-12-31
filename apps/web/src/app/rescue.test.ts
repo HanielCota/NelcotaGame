@@ -2,9 +2,15 @@ import { expect, test } from "bun:test";
 
 import { altarOf, type Hope } from "@nelcota/game";
 
-import { type Falls, findAltar, findRescue, isSomebodyDown } from "./rescue";
+import { type Falls, findAltar, findRescue } from "./rescue";
 
-const HOPE: Hope = { rebirthsLeft: 2, vigilSteps: 7, isLost: false, losses: 0 };
+const HOPE: Hope = {
+  rebirthsLeft: 2,
+  vigilSteps: 7,
+  canBossesHeal: true,
+  isLost: false,
+  losses: 0,
+};
 const UP = { kind: "free" } as const;
 const DOWN = { kind: "fallen", steps: 90 } as const;
 
@@ -49,12 +55,4 @@ test.each([
 ])("the altar calls nobody when %s", (_, match) => {
   expect(findAltar(match)).toBeNull();
   expect(findRescue(match)).toBeNull();
-});
-
-test("somebody on the ground is anybody of the match", () => {
-  expect([fall(UP, [UP]), fall(DOWN, []), fall(UP, [DOWN])].map(isSomebodyDown)).toEqual([
-    false,
-    true,
-    true,
-  ]);
 });

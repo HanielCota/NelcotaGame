@@ -144,6 +144,11 @@ test(
     await showRescue(null);
 
     expect(await view.evaluate(TITLE)).toBe("Fase 1: derrote os chefes");
+
+    await showRescue(rescue);
+    await showRescue(null); // nobody sends to the altar who can no longer help
+
+    expect(await view.evaluate(NEWS)).toBe("");
   },
   TEST_MS,
 );

@@ -37,6 +37,8 @@ export class Rebirths {
   private readonly losses: number;
   /** For how many steps each person has been on the altar. */
   private vigils = new Map<string, number>();
+  /** For how many steps the bosses still keep their wounds. */
+  private truceSteps = 0;
   /** Steps since everybody was down. Null while somebody may still help. */
   private lostSteps: number | null = null;
 
@@ -49,14 +51,24 @@ export class Rebirths {
     return {
       rebirthsLeft: this.left,
       vigilSteps: Math.max(0, ...this.vigils.values()),
+      canBossesHeal: this.truceSteps === 0,
       isLost: this.lostSteps !== null,
       losses: this.losses,
     };
   }
 
+  /** One step of the wait of the bosses, which only starts to end when nobody is on the ground. */
+  holdBosses(players: Players): void {
+    const isSomebodyDown = [...players.values()].some(isFallen);
+
+    this.truceSteps = isSomebodyDown
+      ? stepsIn(ALTAR.truceSeconds)
+      : Math.max(this.truceSteps - 1, 0);
+  }
+
   /** Without friends in the match, who fell does not wait for anybody. */
   canRiseAlone(players: Players): boolean {
-    return players.size === 1 && this.left > 0;
+    return players.size === 1 && this.left > 0 && this.lostSteps === null;
   }
 
   spend(): void {

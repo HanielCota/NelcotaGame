@@ -19,7 +19,8 @@ export function createFallenWindow(
   });
 
   return (player, fall, isAlone) => {
-    const isWaiting = isAlone && fall.hope.rebirthsLeft > 0 && canRise(player);
+    const { rebirthsLeft, isLost } = fall.hope;
+    const isWaiting = isAlone && rebirthsLeft > 0 && !isLost && canRise(player);
 
     if (isWaiting === dialog.open) {
       return;

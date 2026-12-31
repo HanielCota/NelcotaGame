@@ -40,7 +40,7 @@ import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 import { createGuide, findGoal } from "./guide";
 import type { ShownMatch } from "./match/shown-match";
-import { findAltar, isSomebodyDown } from "./rescue";
+import { findAltar } from "./rescue";
 
 /** From the feet of an enemy to its bar: the body, which may be a big one, and a little air. */
 const BODY_METERS = 1.3;
@@ -128,7 +128,7 @@ function createFoeParts(
   return {
     start: targets.start,
     show(match, locked) {
-      const { events, enemies, player } = match;
+      const { events, enemies, player, hope } = match;
       const wounded = enemies.filter(
         (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
       );
@@ -136,9 +136,9 @@ function createFoeParts(
       const fought = targets.pick(events, enemies, player);
       const lockedEnemy = locked !== null && isEnemy(locked) ? locked : null;
 
-      const healing = isSomebodyDown(match)
-        ? [] // no boss gets its health back while somebody is on the ground
-        : wounded.filter((enemy) => watchOf(enemy) === "retreating");
+      const healing = hope.canBossesHeal
+        ? wounded.filter((enemy) => watchOf(enemy) === "retreating")
+        : [];
       // Who left the circle no longer sees the boss, and still has to know what it lost.
       const target = lockedEnemy ?? fought ?? healing[0] ?? null;
 

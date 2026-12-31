@@ -3,16 +3,19 @@ import { describe, expect, test } from "bun:test";
 import { ROSTERS } from "../enemies/bosses";
 import { fullHealthOf } from "../enemies/enemy";
 import { growEnemies, Horde } from "../enemies/horde";
+import { ENEMIES } from "../enemies/traits";
 import type { Fight } from "../fight";
+import { metersBetween } from "../geometry/shapes";
 import { isHome } from "../map/lands/lands";
 import { PLACES } from "../map/places";
-import { PHASE_LOST_SECONDS, PHASE_REST_SECONDS } from "../phase";
+import { PHASE_LOST_SECONDS, PHASE_REST_SECONDS, PHASES } from "../phase";
 import { placePlayer } from "../players/player";
+import { RUN_METERS_PER_SECOND } from "../players/step-player";
 import { drinkCajuina } from "../players/vitals/cajuina";
 import { hurtPlayer } from "../players/vitals/health";
 import { healPlayer } from "../players/vitals/hearts";
-import { ALTAR } from "./altar";
-import { fall, gather, playerOf, riseAlone, run, send, SUN } from "./rebirth-sample";
+import { ALTAR, altarOf } from "./altar";
+import { fall, gather, playerOf, riseAlone, run, send, SUN, whoRose } from "./rebirth-sample";
 
 test("alone, who fell stands on the altar when they ask for it, up to three times", () => {
   const fight = gather(["ana"]);
@@ -68,6 +71,20 @@ test("a phase starts again after everybody falls, also with rebirths left, and n
     expect(player).toMatchObject({ health: 100, rebirths: 0, action: { kind: "free" } });
     expect(isHome(player)).toBe(true);
   }
+});
+
+test("a lost phase stays lost when a friend leaves before it starts again", () => {
+  const fight = gather(["ana", "bia"]);
+
+  fall(fight, "ana");
+  fall(fight, "bia");
+  run(fight, 1);
+  fight.remove("bia");
+
+  expect(whoRose(riseAlone(fight))).toEqual([]);
+
+  run(fight, PHASE_LOST_SECONDS);
+  expect(fight.readSurroundings().hope).toMatchObject({ isLost: false, losses: 1 });
 });
 
 test("alone, a phase is lost only after the last rebirth", () => {
@@ -196,15 +213,44 @@ describe("a wounded boss that nobody fights", () => {
     expect(readShare()).toBeGreaterThan(before);
   });
 
-  test("does not heal while somebody waits to be born again", () => {
+  test("does not heal while somebody waits to be born again, nor while they run back to it", () => {
     const { fight, readShare } = leaveBoss(true);
     const before = readShare();
 
-    run(fight, 2);
-    expect(readShare()).toBeCloseTo(before, 5);
-
     send(fight, "bia", SUN);
-    run(fight, ALTAR.vigilSeconds + 1);
+    expect(whoRose(run(fight, ALTAR.vigilSeconds + 0.1))).toEqual(["ana"]);
+
+    run(fight, ALTAR.truceSeconds - 0.2);
+    expect(readShare()).toBeCloseTo(before, 5);
+    expect(fight.readSurroundings().hope.canBossesHeal).toBe(false);
+
+    run(fight, 1);
     expect(readShare()).toBeGreaterThan(before);
+    expect(fight.readSurroundings().hope.canBossesHeal).toBe(true);
+  });
+
+  test("waits for who plays alone too, while they decide and then run back", () => {
+    const { fight, readShare } = leaveBoss(true);
+    const before = readShare();
+
+    fight.remove("bia");
+    run(fight, 10);
+    expect(whoRose(riseAlone(fight))).toEqual(["ana"]);
+
+    run(fight, ALTAR.truceSeconds - 0.2);
+    expect(readShare()).toBeCloseTo(before, 5);
   });
 });
+
+test.each(PHASES)(
+  "in the phase %d the wounds of a boss wait for who runs from the altar",
+  (phase) => {
+    const farthest = Math.max(
+      ...growEnemies(phase)
+        .filter(({ kind }) => ENEMIES[kind].isBoss)
+        .map(({ home }) => metersBetween(altarOf(phase), home)),
+    );
+
+    expect(ALTAR.truceSeconds).toBeGreaterThan(farthest / RUN_METERS_PER_SECOND);
+  },
+);

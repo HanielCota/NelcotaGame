@@ -10,7 +10,13 @@ import {
   describeWait,
 } from "./rebirth-text";
 
-const HOPE: Hope = { rebirthsLeft: 3, vigilSteps: 0, isLost: false, losses: 0 };
+const HOPE: Hope = {
+  rebirthsLeft: 3,
+  vigilSteps: 0,
+  canBossesHeal: true,
+  isLost: false,
+  losses: 0,
+};
 
 describe("who plays alone", () => {
   test.each([

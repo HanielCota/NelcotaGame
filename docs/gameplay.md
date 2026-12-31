@@ -146,7 +146,7 @@ A mine waits on the ground for 9 seconds. It gets ready in 0.9 seconds, and afte
 
 ## The circle of a boss
 
-A boss fights inside a circle of 22 meters around its place. While the fight lasts, a purple line on the ground shows it. The boss goes after anybody inside the line, and gives up as soon as nobody is there, or when the last one enters the ranch or falls. Then it walks back and gets 15% of its health back per second, unless somebody of the match is on the ground: then it keeps its wounds, so going to the altar does not undo the fight. While it heals, the line is green, a plate over the boss says "Recuperando vida", and so does its health at the top of the screen, also for who no longer sees the boss. Who enters the circle again and comes within its sight brings it back to the fight.
+A boss fights inside a circle of 22 meters around its place. While the fight lasts, a purple line on the ground shows it. The boss goes after anybody inside the line, and gives up as soon as nobody is there, or when the last one enters the ranch or falls. Then it walks back and gets 15% of its health back per second, unless somebody of the match is on the ground: then it keeps its wounds, and for 15 seconds more after the last one stands again, so there is time to run back from the altar and going there does not undo the fight. While it heals, the line is green, a plate over the boss says "Recuperando vida", and so does its health at the top of the screen, also for who no longer sees the boss. Who enters the circle again and comes within its sight brings it back to the fight.
 
 A common cashew has no line. It forgets who is 18 meters from it, or 22 from its tree.
 

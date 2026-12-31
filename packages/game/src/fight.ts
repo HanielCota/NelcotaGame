@@ -484,9 +484,9 @@ export class Fight {
       .filter(([, player]) => !isFallen(player) && !isHome(player))
       .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
-    const isSomebodyDown = [...this.players.values()].some(isFallen);
+    this.rebirths.holdBosses(this.players);
 
-    for (const deed of this.horde.step(preys, !isSomebodyDown)) {
+    for (const deed of this.horde.step(preys, this.rebirths.read().canBossesHeal)) {
       this.events.push(deed);
 
       const enemy = deed.kind === "blast" ? this.horde.find(deed.foe) : undefined;

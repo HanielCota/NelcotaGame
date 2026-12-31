@@ -92,15 +92,13 @@ test("the page knows who may still come back, and hears only of its own coins", 
 
   expect(read({})).toMatchObject({
     state: {
-      hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false, losses: 0 },
+      hope: { rebirthsLeft: 3, vigilSteps: 0, canBossesHeal: true, isLost: false, losses: 0 },
       friends: [{ rebirths: 0 }],
       events: [paid[0]],
     },
   });
   expect(read({ rebirthsLeft: 0 })).not.toBeNull();
-  expect([{ rebirthsLeft: 4 }, { rebirthsLeft: -1 }, { losses: 0.5 }].map(read)).toEqual([
-    null,
-    null,
-    null,
-  ]);
+  expect(
+    [{ rebirthsLeft: 4 }, { rebirthsLeft: -1 }, { losses: 0.5 }, { canBossesHeal: 1 }].map(read),
+  ).toEqual([null, null, null, null]);
 });

@@ -90,18 +90,26 @@ function createBossRow(row: HTMLElement): (progress: Progress) => void {
 }
 
 /** Big words that go away by themselves. Whoever listens to the page hears them too. */
-function createNews(): (text: string) => void {
+function createNews(): { tell: (text: string) => void; takeBack: (text: string) => void } {
   const news = findPart("news");
 
   news.addEventListener("animationend", () => {
     news.replaceChildren();
   });
 
-  return (text) => {
-    const words = document.createElement("span");
+  return {
+    tell(text) {
+      const words = document.createElement("span");
 
-    words.textContent = text;
-    news.replaceChildren(words); // a new element starts the animation again
+      words.textContent = text;
+      news.replaceChildren(words); // a new element starts the animation again
+    },
+    /** Other news may already be in its place, and stay. */
+    takeBack(text) {
+      if (news.textContent === text) {
+        news.replaceChildren();
+      }
+    },
   };
 }
 
@@ -111,17 +119,22 @@ export function createGoal(): Goal {
   const count = findPart("goal-count");
   const next = findPart("goal-next");
   const showRow = createBossRow(findPart("bosses"));
-  const tell = createNews();
+  const { tell, takeBack } = createNews();
   let shown: Progress | null = null;
-  let isRescuing = false;
+  /** What was said about who is on the ground. Null while nobody needs help. */
+  let call: string | null = null;
 
-  /** Said once, when the first friend falls. */
+  /** Said once, when the first friend falls, and only while somebody can still help. */
   function showRescue(rescue: Rescue | null): void {
-    if (rescue !== null && !isRescuing) {
-      tell(`${describeRescue(rescue)}! Vá até o altar`);
+    if (rescue === null && call !== null) {
+      takeBack(call);
+      call = null;
     }
 
-    isRescuing = rescue !== null;
+    if (rescue !== null && call === null) {
+      call = `${describeRescue(rescue)}! Vá até o altar`;
+      tell(call);
+    }
   }
 
   function showProgress(progress: Progress): void {
@@ -143,7 +156,7 @@ export function createGoal(): Goal {
   return {
     start() {
       shown = null;
-      isRescuing = false;
+      call = null;
     },
     show({ phase, defeatedBosses, losses }, meters, rescue) {
       const progress = { phase, defeatedBosses, losses };

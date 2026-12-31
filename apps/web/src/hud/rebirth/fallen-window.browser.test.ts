@@ -121,3 +121,17 @@ test(
   },
   TEST_MS,
 );
+
+test(
+  "stays closed while a lost phase is about to start again",
+  async () => {
+    await using view = await openWindow();
+    const lost = { ...FALL, hope: { ...FALL.hope, isLost: true } };
+    const fallen = { action: { kind: "fallen", steps: 600 } };
+
+    await view.evaluate(`void show(${JSON.stringify(fallen)}, ${JSON.stringify(lost)}, true)`);
+
+    expect(await view.evaluate(IS_OPEN)).toBe(false);
+  },
+  TEST_MS,
+);

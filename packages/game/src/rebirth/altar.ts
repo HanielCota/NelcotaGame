@@ -12,6 +12,11 @@ export const ALTAR = {
   rebirthsPerPhase: 3,
   /** Nothing hurts who has just come back, because the last boss may be right there. */
   safeSeconds: 2,
+  /**
+   * The bosses keep their wounds for this long after the last one stands again. It is enough to run
+   * from the altar to the farthest boss, or going there would undo the fight.
+   */
+  truceSeconds: 15,
 } as const;
 
 export function altarOf(phase: Phase): GroundPoint {
@@ -25,6 +30,8 @@ export interface Hope {
   readonly rebirthsLeft: number;
   /** For how many steps somebody has been on the altar for who fell. 0 when nobody is. */
   readonly vigilSteps: number;
+  /** False while somebody is on the ground, and while they still run back to the fight. */
+  readonly canBossesHeal: boolean;
   /** Nobody is left to help, and the phase is about to start again. */
   readonly isLost: boolean;
   /** How many times this phase was lost. */

@@ -299,6 +299,7 @@ const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
 const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
   rebirthsLeft: rebirths,
   vigilSteps: steps,
+  canBossesHeal: v.boolean(),
   isLost: v.boolean(),
   losses: total,
 });

@@ -203,7 +203,7 @@ export class Horde {
     });
   }
 
-  /** A boss heals after a fight that everybody left, but not while somebody waits to be born again. */
+  /** A boss heals after a fight that everybody left, but not while the match holds it for who fell. */
   step(preys: readonly Prey[], canBossesHeal = true): EnemyDeed[] {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
