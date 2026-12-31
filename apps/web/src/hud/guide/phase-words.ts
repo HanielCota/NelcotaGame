@@ -12,6 +12,7 @@ const PHASE_WORDS: Readonly<Record<Phase, PhaseWords>> = {
   3: { article: "A", name: "Campina do Luar" },
   4: { article: "A", name: "Praia do Cajueiro" },
   5: { article: "O", name: "Sertão em Brasa" },
+  6: { article: "O", name: "Coração do Cajueiro" },
 };
 
 /** Where each one stands guard, in the names of the map. */
@@ -37,6 +38,7 @@ const GUARDED: Readonly<Record<LandName, Partial<Record<BossKind, string>>>> = {
     stoneCashew: "no Lajedo",
     fireSerpent: "no Terreiro de Fogo",
   },
+  heart: { cajuBravo: "no fundo da arena" },
 };
 
 export function describePhase(phase: Phase): string {
@@ -54,7 +56,20 @@ export function describeGuard(phase: Phase, boss: BossKind): string {
   return GUARDED[landOf(phase).name][boss] ?? "no mapa";
 }
 
-/** The altar is where the last boss of the phase fights. */
-export function describeAltar(phase: Phase): string {
-  return describeGuard(phase, ROSTERS[phase].last);
+/** Where who fell comes back, in the words of each sentence that needs it. */
+interface AltarWords {
+  /** Somebody is there. */
+  readonly at: string;
+  /** Somebody goes there. */
+  readonly to: string;
+  readonly where: string;
+}
+
+/** The altar is where the last boss of the phase fights. In the last phase, it is a fire at the edge. */
+export function describeAltar(phase: Phase): AltarWords {
+  if (landOf(phase).name === "heart") {
+    return { at: "na fogueira", to: "até a fogueira", where: "na beira da arena" };
+  }
+
+  return { at: "no altar", to: "até o altar", where: describeGuard(phase, ROSTERS[phase].last) };
 }

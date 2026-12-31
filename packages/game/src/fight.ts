@@ -20,6 +20,7 @@ import type { Enemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
+import { keepOffTrunk } from "./finale/trunk";
 import { createChance } from "./geometry/chance";
 import type { GroundPoint } from "./geometry/shapes";
 import { isHome, landOf } from "./map/lands/lands";
@@ -97,7 +98,7 @@ export class Fight {
 
   readSurroundings(): Surroundings {
     const { dummies, enemies } = this;
-    const { phase, defeatedBosses } = this.progress;
+    const { phase, defeatedBosses, finale } = this.progress;
 
     return {
       dummies,
@@ -108,6 +109,7 @@ export class Fight {
       phase,
       defeatedBosses,
       hope: this.rebirths.read(),
+      finale,
     };
   }
 
@@ -186,6 +188,7 @@ export class Fight {
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
     this.keepVigil();
+    this.moveFinale();
     this.movePhase();
 
     return this.events;
@@ -232,23 +235,15 @@ export class Fight {
   }
 
   private drink(who: string, before: Player, takeDrink?: TakeDrink): Player {
-    const player = drinkCajuina(before);
+    const player = drinkCajuina(before, takeDrink === undefined ? undefined : () => takeDrink(who));
+    const { x, z } = player;
+    const health = player.health - before.health;
 
-    if (player === before) {
-      return before;
+    if (health > 0) {
+      this.events.push({ kind: "drank", who, health, x, z });
     }
 
-    const drinks = takeDrink === undefined ? player.drinks : takeDrink(who);
-
-    if (drinks === null) {
-      return { ...before, drinks: 0 };
-    }
-
-    const { x, z, health } = player;
-
-    this.events.push({ kind: "drank", who, health: health - before.health, x, z });
-
-    return { ...player, drinks };
+    return player;
   }
 
   /** Everybody that a blade can reach now. */
@@ -291,11 +286,14 @@ export class Fight {
 
   /** Who fell starts again on the altar, with a little less health than before. */
   private beBornAgain(id: string, before: Build): void {
-    const build = { ...before, rebirths: before.rebirths + 1 };
+    this.rebirths.spend();
+    this.standOnAltar(id, { ...before, rebirths: before.rebirths + 1 });
+  }
+
+  private standOnAltar(id: string, build: Build): void {
     const player = this.appear(id, altarOf(this.progress.phase), build);
     const { x, z } = player;
 
-    this.rebirths.spend();
     this.place(id, { ...player, safeSteps: stepsIn(ALTAR.safeSeconds) });
     this.events.push({ kind: "rose", who: id, x, z });
   }
@@ -412,6 +410,25 @@ export class Fight {
     }
   }
 
+  /** Only the last phase has stages. */
+  private moveFinale(): void {
+    const standing = [...this.players.values()].filter((player) => !isFallen(player));
+    const stage = this.progress.stepFinale(standing);
+
+    keepOffTrunk(this.players, this.progress.finale);
+
+    if (stage === "waking") {
+      this.horde.callLast();
+    }
+
+    // Nobody misses the end on the ground. It costs no rebirth.
+    const risen = stage === "seed" ? [...this.players].filter(([, one]) => isFallen(one)) : [];
+
+    for (const [id, player] of risen) {
+      this.standOnAltar(id, player);
+    }
+  }
+
   private movePhase(): void {
     // Also who came back with coins after the last boss fell.
     if (this.progress.hasFallenLast) {
@@ -452,7 +469,7 @@ export class Fight {
 
   /** Everybody starts it at home, whole again, even who had fallen. Only the power stays. */
   private startPhase(phase: Phase, losses = 0): void {
-    this.progress = new PhaseProgress(phase);
+    this.progress = new PhaseProgress(phase, losses);
     this.horde = new Horde(growEnemies(phase));
     this.dummies = placeDummies(phase);
     this.called = this.callNothing();

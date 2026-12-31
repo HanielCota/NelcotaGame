@@ -2,14 +2,15 @@ import { expect, test } from "bun:test";
 
 import { bossesOf, type BossKind, type Phase, ROSTERS } from "@nelcota/game";
 
-import { describeNews, findNextBoss, type Progress, VICTORY_NEWS } from "./goal-text";
+import { VICTORY_NEWS } from "./finale-text";
+import { describeNews, describeRest, findNextBoss, type Progress } from "./goal-text";
 
 const { minis } = ROSTERS[1];
 
 const nameOf = (boss: string): string => boss;
 
 function after(defeatedBosses: readonly BossKind[], phase: Phase = 1): Progress {
-  return { phase, defeatedBosses, losses: 0 };
+  return { phase, defeatedBosses, losses: 0, finale: null };
 }
 
 test("the guide starts with the weakest boss and skips who was defeated in any order", () => {
@@ -37,14 +38,35 @@ test("the four defeats call the king, and without a defeat there is nothing to t
   expect(describeNews(after(minis), after(minis), nameOf)).toBeNull();
 });
 
-test("the defeat of the king opens the next phase, and in the last one it is the victory", () => {
+test("each big boss leaves a chestnut and opens the next phase", () => {
   expect(describeNews(after(minis), after(bossesOf(1)), nameOf)).toBe(
-    "kingCashew caiu! A Campina do Poente vem aí",
+    "kingCashew soltou a castanha! A Campina do Poente vem aí",
   );
   expect(describeNews(after(bossesOf(1)), after([], 2), nameOf)).toBe("Fase 2: Campina do Poente");
   expect(describeNews(after(ROSTERS[5].minis, 5), after(bossesOf(5), 5), nameOf)).toBe(
-    VICTORY_NEWS,
+    "fireSerpent soltou a castanha! O Coração do Cajueiro vem aí",
   );
+});
+
+test("the last phase tells his name, what to do with his chestnut and the victory", () => {
+  const at = (finale: Progress["finale"], bosses: readonly BossKind[] = []): Progress => ({
+    ...after(bosses, 6),
+    finale,
+  });
+
+  expect(describeNews(at("altar"), at("waking"), nameOf)).toBeNull();
+  expect(describeNews(at("waking"), at("named"), nameOf)).toBe("Caju Bravo");
+  expect(describeNews(at("fight"), at("seed", ["cajuBravo"]), nameOf)).toBe(
+    "cajuBravo caiu! Plante a castanha dele",
+  );
+  expect(describeNews(at("seed"), at("bloom"), nameOf)).toBe(VICTORY_NEWS);
+});
+
+test("while everybody rests, they know who took the chestnut", () => {
+  const rests = ([1, 2, 3, 4, 5] as const).map(describeRest);
+
+  expect(rests.map((text) => text.includes("Riquinho"))).toEqual([false, false, true, true, true]);
+  expect(rests[4]).toContain("tronco");
 });
 
 test("each phase has its own bosses, and a boss of another one is not waited for", () => {

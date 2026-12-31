@@ -61,6 +61,46 @@
   rotate: 45deg;
 }
 
+/* One from each big boss, in the color that it lights on the last altar. */
+#chestnuts {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+#chestnuts span {
+  width: 24px;
+  height: 24px;
+  background: var(--navy-3);
+  mask: url("../../../assets/icons/chestnut.svg") center / contain no-repeat;
+  scale: 0.8; /* smaller too, for who does not tell the colors */
+}
+
+#chestnuts [data-held] {
+  background: var(--nut);
+  scale: 1;
+}
+
+#chestnuts :nth-child(1) {
+  --nut: #ffd23f;
+}
+
+#chestnuts :nth-child(2) {
+  --nut: #ff8a2b;
+}
+
+#chestnuts :nth-child(3) {
+  --nut: #9a8cff;
+}
+
+#chestnuts :nth-child(4) {
+  --nut: #3fe0d0;
+}
+
+#chestnuts :nth-child(5) {
+  --nut: #ff4b3a;
+}
+
 /* Who may still come back, and the coins. */
 #goal .gains {
   display: flex;
@@ -127,6 +167,17 @@
   text-transform: uppercase;
   text-wrap: balance;
   animation: news 4.5s ease-out forwards;
+}
+
+/* Who wakes up in the last phase says only a name, under his own face. */
+#news:has([data-name]) {
+  top: 48%;
+}
+
+#news [data-name] {
+  padding: 22px 56px 16px;
+  color: var(--snow);
+  font-size: 6rem;
 }
 
 @keyframes news {
@@ -244,6 +295,11 @@
   #news span {
     padding: 12px 22px 10px;
     font-size: 1.75rem;
+  }
+
+  #news [data-name] {
+    padding: 14px 26px 10px;
+    font-size: 3.25rem;
   }
 
   #first-steps {

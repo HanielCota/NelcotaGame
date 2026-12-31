@@ -1,46 +1,60 @@
-import { bossesOf, type BossKind, isLastBoss, nextPhase, type Phase } from "@nelcota/game";
+import {
+  bossesOf,
+  type BossKind,
+  countChestnuts,
+  isLastBoss,
+  type Phase,
+  type Surroundings,
+} from "@nelcota/game";
 
 import { foeLookOf } from "../foes/foe-looks";
 import { findPart, setText } from "../page";
 import { describeHelp, describeRescue, type Rescue } from "../rebirth/rebirth-text";
-import { describeNews, findNextBoss, type Progress } from "./goal-text";
-import { describeGuard, describePhase } from "./phase-words";
+import { createChestnutRow } from "./chestnut-row";
+import {
+  describeFinale,
+  type GoalWords,
+  momentOf,
+  nameOfWaking,
+  type SeenFinale,
+} from "./finale-text";
+import { describeNews, describeRest, findNextBoss, type Progress } from "./goal-text";
+import { describeAltar, describeGuard, describePhase } from "./phase-words";
 
-const DONE_TITLE = "O sertão está livre";
-const DONE_TEXT = "Para jogar de novo, abra o menu e saia da partida.";
-const REST_TEXT = "A próxima fase já vai começar.";
+/** How far everybody is, as the match tells it. */
+export interface GoalMatch extends Pick<Surroundings, "phase" | "defeatedBosses"> {
+  /** How many times this phase already started again. */
+  readonly losses: number;
+  readonly finale: SeenFinale | null;
+}
 
 export interface Goal {
   /** Who has just entered a match hears the phase again. */
   start: () => void;
-  /** The meters go to the next boss. A friend on the ground comes before it. */
-  show: (progress: Progress, meters: number, rescue: Rescue | null) => void;
+  /** The meters go to the next boss, or to the altar. A friend on the ground comes before it. */
+  show: (match: GoalMatch, meters: number, rescue: Rescue | null) => void;
 }
 
-function titleOf(progress: Progress): string {
-  const { phase } = progress;
+function describeGoal(match: GoalMatch, meters: number): GoalWords {
+  const { phase, finale } = match;
+  const words = finale === null ? null : describeFinale(finale, meters);
 
-  const boss = findNextBoss(progress);
+  if (words !== null) {
+    return words;
+  }
+
+  const boss = findNextBoss(match);
 
   if (boss === null) {
-    return nextPhase(phase) === null ? DONE_TITLE : `Fase ${phase} vencida`;
+    return { title: `Fase ${phase} vencida`, text: describeRest(phase) };
   }
 
-  return isLastBoss(boss)
-    ? `Fase ${phase}: derrote o ${foeLookOf(boss, phase).name}`
-    : `Fase ${phase}: derrote os chefes`;
-}
+  const { name } = foeLookOf(boss, phase);
 
-function describeWay(progress: Progress, meters: number): string {
-  const boss = findNextBoss(progress);
-
-  if (boss !== null) {
-    const { name } = foeLookOf(boss, progress.phase);
-
-    return `${name}, ${describeGuard(progress.phase, boss)}: ${Math.round(meters)} m`;
-  }
-
-  return nextPhase(progress.phase) === null ? DONE_TEXT : REST_TEXT;
+  return {
+    title: `Fase ${phase}: derrote ${isLastBoss(boss) ? `o ${name}` : "os chefes"}`,
+    text: `${name}, ${describeGuard(phase, boss)}: ${Math.round(meters)} m`,
+  };
 }
 
 interface BossPicture {
@@ -101,6 +115,7 @@ function createNews(): (text: string) => void {
     const words = document.createElement("span");
 
     words.textContent = text;
+    words.toggleAttribute("data-name", text === nameOfWaking());
     news.replaceChildren(words); // a new element starts the animation again
   };
 }
@@ -111,14 +126,15 @@ export function createGoal(): Goal {
   const count = findPart("goal-count");
   const next = findPart("goal-next");
   const showRow = createBossRow(findPart("bosses"));
+  const showChestnuts = createChestnutRow();
   const tell = createNews();
   let shown: Progress | null = null;
   let isRescuing = false;
 
   /** Said once, when the first friend falls. */
-  function showRescue(rescue: Rescue | null): void {
+  function showRescue(rescue: Rescue | null, phase: Phase): void {
     if (rescue !== null && !isRescuing) {
-      tell(`${describeRescue(rescue)}! Vá até o altar`);
+      tell(`${describeRescue(rescue)}! Vá ${describeAltar(phase).to}`);
     }
 
     isRescuing = rescue !== null;
@@ -145,20 +161,25 @@ export function createGoal(): Goal {
       shown = null;
       isRescuing = false;
     },
-    show({ phase, defeatedBosses, losses }, meters, rescue) {
-      const progress = { phase, defeatedBosses, losses };
+    show(match, meters, rescue) {
+      const { phase, defeatedBosses, losses } = match;
+      const finale = match.finale === null ? null : momentOf(match.finale);
+      const progress = { phase, defeatedBosses, losses, finale };
+      const words = describeGoal(match, meters);
       const isNews =
         shown?.phase !== phase ||
         shown.losses !== losses ||
+        shown.finale !== finale ||
         shown.defeatedBosses.length !== defeatedBosses.length;
 
       if (isNews) {
         showProgress(progress);
       }
 
-      showRescue(rescue);
-      setText(title, rescue === null ? titleOf(progress) : describeRescue(rescue));
-      setText(next, rescue === null ? describeWay(progress, meters) : describeHelp(rescue));
+      showChestnuts(countChestnuts(match));
+      showRescue(rescue, phase);
+      setText(title, rescue === null ? words.title : describeRescue(rescue));
+      setText(next, rescue === null ? words.text : describeHelp(rescue));
     },
   };
 }

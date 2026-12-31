@@ -3,6 +3,7 @@ import {
   ATTACKS,
   ENEMIES,
   type EnemyKind,
+  headingTo,
   type Motion,
   smoothstep,
   warningSeconds,
@@ -55,6 +56,8 @@ const LEADS: Partial<Record<AttackKind, readonly number[]>> = {
   coinFan: [1, -1],
   coinBoard: [-1, 1],
   goldenCross: [1, -1],
+  wildFists: [1, -1],
+  wildRush: [1],
   clawSnap: [1, -1],
   crossedClaws: [1, -1],
 };
@@ -66,6 +69,10 @@ const SPITS = new Set<AttackKind>([
   "bubbleRain",
   "fireBreath",
   "blindingEyes",
+  "wildRays",
+  "wildBreath",
+  "wildEmbers",
+  "wildEyes",
 ]);
 
 function leadOf(attack: AttackKind, blow: number): number {
@@ -73,6 +80,10 @@ function leadOf(attack: AttackKind, blow: number): number {
 
   return leads?.[blow % leads.length] ?? 0;
 }
+
+/** How far the body goes to each side while an arm crosses the floor, in radians. */
+const SWEEP_TURN = 0.62;
+const PRESS_SECONDS = 0.18;
 
 /** Swells and shakes harder and harder. */
 function swell(share: number, time: number): Stance {
@@ -253,6 +264,28 @@ function strike(attack: AttackKind, seconds: number, landings: readonly number[]
   };
 }
 
+/**
+ * One arm goes down and stays on the floor while the blow runs under it. In a sweep, it goes from a
+ * side of the floor to the other one, with the body behind it.
+ */
+function pressFloor(seconds: number, landings: readonly number[], turn: number): Stance {
+  const first = Math.max(landings[0] ?? 0, PRESS_SECONDS);
+  const last = Math.max(landings.at(-1) ?? 0, first + PRESS_SECONDS);
+  const isDown = smoothstep(seconds, 0, first);
+  const isOver = smoothstep(seconds, last, last + PRESS_SECONDS);
+  const share = MathUtils.clamp(MathUtils.inverseLerp(first, last, seconds), 0, 1);
+
+  return {
+    ...STANDING,
+    turn: MathUtils.lerp(isDown, -1, share) * turn * (1 - isOver),
+    lead: turn < 0 ? -1 : 1,
+    fling: MathUtils.lerp(-1, 1, isDown) * (1 - isOver),
+    fists: MathUtils.lerp(0.75, 0, isOver),
+    bow: MathUtils.lerp(-0.18, 0.35, isDown) * (1 - isOver),
+    voice: 0.6 * (1 - isOver),
+  };
+}
+
 export function attackStance({ kind, action, actionSeconds }: ShownEnemy): Stance {
   if (ENEMIES[kind].explodes || action.kind !== "attack") {
     return { ...STANDING, size: 1 + SWOLLEN, fists: 1 };
@@ -272,6 +305,16 @@ export function attackStance({ kind, action, actionSeconds }: ShownEnemy): Stanc
       const landings = [...new Set(zones(action).map(({ landsAt }) => landsAt))].toSorted(
         (one, other) => one - other,
       );
+
+      if (attack === "wildRush") {
+        return pressFloor(actionSeconds, landings, 0);
+      }
+
+      if (attack === "wildSweep") {
+        const isFromLeft = headingTo(action.from, action.target) < 0;
+
+        return pressFloor(actionSeconds, landings, isFromLeft ? SWEEP_TURN : -SWEEP_TURN);
+      }
 
       return strike(attack, actionSeconds, landings);
     }

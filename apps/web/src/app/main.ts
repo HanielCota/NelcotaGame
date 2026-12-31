@@ -23,11 +23,13 @@ import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
 import { loadFiles } from "../scene/files";
+import { createFinaleView, type FinaleView, type ShownEnding } from "../scene/finale/finale-view";
 import { createMeadow } from "../scene/lands/meadow";
-import { Scenery, type Setting } from "../scene/lands/scenery";
+import { Scenery } from "../scene/lands/scenery";
 import { createPets } from "../scene/pets/pets";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
+import type { Setting } from "../scene/view/weather";
 import { createWakes } from "../scene/water/wake";
 import { createAiming } from "./aim/aiming";
 import { createBattleCursor, findHelped } from "./aim/battle-cursor";
@@ -260,14 +262,47 @@ async function loadScene(): Promise<{
   meadow: Awaited<ReturnType<typeof createMeadow>>;
   createCharacter: CreateCharacter;
   createFightView: Awaited<ReturnType<typeof loadFight>>;
+  ending: FinaleView;
 }> {
-  const [meadow, createCharacter, createFightView] = await Promise.all([
+  const [meadow, createCharacter, createFightView, ending] = await Promise.all([
     createMeadow(),
     loadCast(),
     loadFight(),
+    createFinaleView(),
   ]);
 
-  return { meadow, createCharacter, createFightView };
+  return { meadow, createCharacter, createFightView, ending };
+}
+
+/** The boss that ends the phase, also when it already fell. */
+function findLastBoss({ enemies }: ShownMatch): ShownMatch["enemies"][number] | undefined {
+  return enemies.find(({ kind }) => isLastBoss(kind));
+}
+
+/** Where the match is now. Every page counts the rest by itself, since the last boss fell. */
+function settingOf(shown: ShownMatch, before: Setting, seconds: number): Setting {
+  const { phase, finale, defeatedBosses } = shown;
+  const isResting = defeatedBosses.some((boss) => isLastBoss(boss));
+
+  return {
+    phase,
+    finale,
+    restSeconds: isResting ? (before.restSeconds ?? 0) + seconds : null,
+    part: findLastBoss(shown)?.part ?? 1,
+  };
+}
+
+/** What the chestnuts, the trees and the last phase need of the match. */
+function endingOf(shown: ShownMatch, setting: Setting): ShownEnding {
+  const { player } = shown;
+  const last = findLastBoss(shown);
+
+  return {
+    ...setting,
+    last: last ?? player,
+    eyes: player,
+    calling: last?.action.kind === "hanging" ? last.perch : null,
+  };
 }
 
 /** The first steps are shown until the account says that the person knows them. */
@@ -343,23 +378,22 @@ async function start(): Promise<void> {
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room, preferences);
 
-    let setting: Setting = { phase: 1, isResting: false };
+    let setting: Setting = { phase: 1, restSeconds: null, finale: null, part: 1 };
     const wakes = createWakes();
     const pets = createPets();
     const dress = createDress();
-    const { meadow, createCharacter, createFightView } = await loadFiles(loadScene, (share) => {
+    const files = await loadFiles(loadScene, (share) => {
       loading.show(share * FILES_SHARE);
     });
+    const { meadow, createCharacter, createFightView, ending } = files;
     const fight = createFightView({ me: ME, createCharacter, camera });
     const sound = createGameSound(menu.readSettings(), ME);
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
-      setting = {
-        phase: shown.phase,
-        isResting: shown.defeatedBosses.some((boss) => isLastBoss(boss)),
-      };
+      setting = settingOf(shown, setting, seconds);
       dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
+      ending.show(endingOf(shown, setting), seconds);
       wakes.show([{ ...shown.player, id: ME }, ...shown.friends], seconds);
       sound.play({ ...shown, laugh: pets.show(shown.player, seconds) }, seconds);
     }
@@ -369,7 +403,7 @@ async function start(): Promise<void> {
     const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
 
     await openGameView(box, {
-      objects: [fight.object, wakes.object, pets.object],
+      objects: [fight.object, ending.object, wakes.object, pets.object],
       scenery: new Scenery(meadow),
       camera,
       isCovered: () => room.stage.kind === "gathering",

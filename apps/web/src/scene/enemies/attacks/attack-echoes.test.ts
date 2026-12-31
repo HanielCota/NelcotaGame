@@ -15,6 +15,7 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     kind: "kingCashew",
     phase: 1,
     party: 1,
+    part: 1,
     ...HERE,
     radius: 1,
     height: 0,

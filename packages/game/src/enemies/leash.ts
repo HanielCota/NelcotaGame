@@ -13,8 +13,11 @@ const HOME_METERS = 1.5;
 /** Whether a boss is in a fight, or gave up and goes back to its place while it heals. */
 export type BossWatch = "fighting" | "retreating";
 
-export function isInsideLeash({ home }: Pick<Enemy, "home">, prey: GroundPoint): boolean {
-  return metersBetween(home, prey) <= LEASH_METERS;
+export function isInsideLeash(
+  { kind, home }: Pick<Enemy, "kind" | "home">,
+  prey: GroundPoint,
+): boolean {
+  return ENEMIES[kind].isRooted || metersBetween(home, prey) <= LEASH_METERS;
 }
 
 /**

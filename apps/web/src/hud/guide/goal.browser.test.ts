@@ -6,12 +6,14 @@ const PAGE = `<!doctype html>
   <ul id="bosses"></ul>
   <p id="goal-count"></p>
   <p id="goal-next"></p>
+  <div id="chestnuts"><span></span><span></span><span></span><span></span><span></span></div>
   <p id="news"></p>`;
 
 const NEWS = `document.getElementById("news").textContent`;
 const TITLE = `document.getElementById("goal-title").textContent`;
 const COUNT = `document.getElementById("goal-count").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
+const HELD = `document.querySelectorAll("#chestnuts [data-held]").length`;
 const PICTURES = `[...document.querySelectorAll("#bosses img")].map(({ alt }) => alt)`;
 
 let server: ReturnType<typeof Bun.serve>;
@@ -54,14 +56,14 @@ test(
     await using view = await openGoal();
 
     await view.evaluate(
-      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: [], losses: 0 }, 24.4, null))`,
+      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: [], losses: 0, finale: null }, 24.4, null))`,
     );
 
     expect(await view.evaluate(COUNT)).toBe("0/5");
     expect(await view.evaluate(NEXT)).toBe("Rainha Maturi, perto da Lagoa: 24 m");
 
     await view.evaluate(
-      `void goal.show({ phase: 1, defeatedBosses: ["queenNut"], losses: 0 }, 40, null)`,
+      `void goal.show({ phase: 1, defeatedBosses: ["queenNut"], losses: 0, finale: null }, 40, null)`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Rainha Maturi fora de combate! Faltam 3 chefes");
@@ -76,7 +78,7 @@ test(
     ]);
 
     await view.evaluate(
-      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew"], losses: 0 }, 50, null)`,
+      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew"], losses: 0, finale: null }, 50, null)`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Cajuzão acordou! Ele espera na Roda de Pedra");
@@ -84,12 +86,13 @@ test(
     expect(await view.evaluate(NEXT)).toBe("Cajuzão, na Roda de Pedra: 50 m");
 
     await view.evaluate(
-      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew", "kingCashew"], losses: 0 }, 0, null)`,
+      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew", "kingCashew"], losses: 0, finale: null }, 0, null)`,
     );
 
-    expect(await view.evaluate(NEWS)).toBe("Cajuzão caiu! A Campina do Poente vem aí");
+    expect(await view.evaluate(NEWS)).toBe("Cajuzão soltou a castanha! A Campina do Poente vem aí");
     expect(await view.evaluate(TITLE)).toBe("Fase 1 vencida");
-    expect(await view.evaluate(NEXT)).toBe("A próxima fase já vai começar.");
+    expect(await view.evaluate(HELD)).toBe(1);
+    expect(await view.evaluate(NEXT)).toBe("A castanha brilha, e o dia passa.");
   },
   TEST_MS,
 );
@@ -100,14 +103,14 @@ test(
     await using view = await openGoal();
 
     await view.evaluate(
-      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew"], losses: 0 }, 40, null))`,
+      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew"], losses: 0, finale: null }, 40, null))`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Fase 1: Campina do Orvalho");
     expect(await view.evaluate(NEXT)).toStartWith("Caju do Brejo");
 
     await view.evaluate(
-      `void (goal.start(), goal.show({ phase: 2, defeatedBosses: [], losses: 0 }, 24, null))`,
+      `void (goal.start(), goal.show({ phase: 2, defeatedBosses: [], losses: 0, finale: null }, 24, null))`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Fase 2: Campina do Poente");
@@ -122,7 +125,7 @@ test(
     await using view = await openGoal();
     const showRescue = async (rescue: object | null): Promise<void> => {
       await view.evaluate(
-        `void goal.show({ phase: 1, defeatedBosses: [], losses: 0 }, 24, ${JSON.stringify(rescue)})`,
+        `void goal.show({ phase: 1, defeatedBosses: [], losses: 0, finale: null }, 24, ${JSON.stringify(rescue)})`,
       );
     };
 

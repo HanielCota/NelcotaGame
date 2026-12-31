@@ -22,6 +22,9 @@ const ALL = BOSSES.flatMap((kind) =>
   ENEMIES[kind].attacks.map((attack): [BossKind, AttackKind] => [kind, attack]),
 );
 
+/** The one of the wall fights in parts, so its attacks have a test of their own. */
+const WALKERS = BOSSES.filter((kind) => !ENEMIES[kind].isRooted);
+
 /** Eyes take this long to understand a mark. */
 const REACTION_SECONDS = 0.3;
 
@@ -122,7 +125,7 @@ function attacksOf(kind: BossKind, seconds: number): AttackKind[] {
   }).flat();
 }
 
-test.each(BOSSES)("the %s never repeats an attack, and shows all of them in a fight", (kind) => {
+test.each(WALKERS)("the %s never repeats an attack, and shows all of them in a fight", (kind) => {
   const seen = attacksOf(kind, 120);
 
   expect(seen.filter((attack, index) => attack === seen[index - 1])).toEqual([]);

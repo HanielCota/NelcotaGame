@@ -10,7 +10,8 @@ import {
 interface LandNames {
   /** Between the places. */
   readonly open: string;
-  readonly places: Readonly<Record<PlaceName, string>>;
+  /** A place without a name is not on the map. */
+  readonly places: Readonly<Partial<Record<PlaceName, string>>>;
 }
 
 const NAMES: Readonly<Record<LandName, LandNames>> = {
@@ -50,7 +51,21 @@ const NAMES: Readonly<Record<LandName, LandNames>> = {
       stoneCircle: "Terreiro de Fogo",
     },
   },
+  heart: {
+    open: "Coração do Cajueiro",
+    places: { ranch: "Fogueira", crossroads: "Altar" },
+  },
 };
+
+const PLACE_ORDER = [
+  "ranch",
+  "crossroads",
+  "bandstand",
+  "lagoon",
+  "marsh",
+  "quarry",
+  "stoneCircle",
+] as const satisfies readonly PlaceName[];
 
 /** Farther than this from the middle of every place, somebody is between them. */
 const PLACE_METERS = 13;
@@ -64,15 +79,11 @@ export interface PlaceSpot {
 export function placeSpotsOf({ name: land, places }: Land): PlaceSpot[] {
   const names = NAMES[land].places;
 
-  return [
-    { name: names.ranch, spot: places.ranch },
-    { name: names.crossroads, spot: places.crossroads },
-    { name: names.bandstand, spot: places.bandstand },
-    { name: names.lagoon, spot: places.lagoon },
-    { name: names.marsh, spot: places.marsh },
-    { name: names.quarry, spot: places.quarry },
-    { name: names.stoneCircle, spot: places.stoneCircle },
-  ];
+  return PLACE_ORDER.flatMap((place) => {
+    const name = names[place];
+
+    return name === undefined ? [] : [{ name, spot: places[place] }];
+  });
 }
 
 const SPOTS = new Map<LandName, readonly PlaceSpot[]>();

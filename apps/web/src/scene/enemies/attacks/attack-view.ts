@@ -6,6 +6,7 @@ import type { ShownEnemy } from "../stance";
 import { createAttackEchoes } from "./attack-echoes";
 import { blowsOf, blowsOfEcho, blowsOfMine, flyingFrom, type ShownMine } from "./coming-blows";
 import { createMineMaker, type MineNut } from "./mine-nut";
+import { createRootStrikes } from "./root-strikes";
 import { createThornMaker, isShooting, type RoyalThorn } from "./royal-thorn";
 import { createNutMaker, type ThrownNut } from "./thrown-nut";
 
@@ -25,16 +26,21 @@ export function createAttackView(): AttackView {
   const thorns = new Pool<RoyalThorn>(object, createThornMaker());
   const traps = new Pool<MineNut>(object, createMineMaker());
   const echoes = createAttackEchoes();
+  const roots = createRootStrikes();
+
+  object.add(roots.object);
 
   return {
     object,
     show(enemies, mines, seconds) {
+      const ending = echoes.listen(enemies, seconds);
       const blows = [
-        ...echoes.listen(enemies, seconds).flatMap(blowsOfEcho),
+        ...ending.flatMap(blowsOfEcho),
         ...enemies.flatMap(blowsOf),
         ...mines.flatMap(blowsOfMine),
       ];
 
+      roots.show([...ending.map(({ enemy }) => enemy), ...enemies]);
       marks.show(blows, (mark, { shape, moment }) => {
         mark.show(shape, moment);
       });

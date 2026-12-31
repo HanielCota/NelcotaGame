@@ -1,9 +1,10 @@
 import { type Object3D, Scene } from "three";
 
-import type { PreparePaints, Scenery, Setting } from "../lands/scenery";
+import type { PreparePaints, Scenery } from "../lands/scenery";
 import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
 import { createRenderer } from "./renderer";
+import { type Setting, weatherOf } from "./weather";
 
 interface Drawing {
   /** The browser shrinks the extra pixels, which smooths what MSAA alone cannot: very thin lines. */
@@ -182,7 +183,7 @@ async function startDrawing(
 
     const setting = readSetting();
 
-    daylight.show(setting.phase);
+    daylight.show(setting.phase, weatherOf(setting), seconds);
     scenery.show(setting, prepare);
     daylight.sun.follow(camera.update(seconds), camera.distance);
 
@@ -204,7 +205,7 @@ async function startDrawing(
 
   try {
     sizing.fitToBox();
-    daylight.show(readSetting().phase);
+    daylight.show(readSetting().phase, weatherOf(readSetting()), 0);
     await prepareScene(renderer, scene, view);
     sizing.fitToBox();
     drawFrame(performance.now()); // the slowest picture, before anybody sees the game

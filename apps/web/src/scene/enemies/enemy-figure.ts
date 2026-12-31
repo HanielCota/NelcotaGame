@@ -20,6 +20,7 @@ import { createIceBlockMaker, type Hold, type IceBlock } from "../ice/ice-block"
 import { requireBone } from "./body/bone";
 import { BossJoints } from "./body/boss-joints";
 import { type Course, FruitLimbs, type Limbs, SMALLEST } from "./body/limbs";
+import { RootedJoints } from "./body/rooted-joints";
 import {
   createEnemyTint,
   enemyLookOf,
@@ -147,6 +148,17 @@ interface Extras {
   readonly headwear: Headwear;
 }
 
+function createLimbs(model: Object3D, kind: EnemyKind): Limbs {
+  if (kind === "cajuBravo") {
+    return new RootedJoints(model);
+  }
+
+  return isBoss(kind) ? new BossJoints(model, kind) : new FruitLimbs(model);
+}
+
+/** Who is stuck to the wall turns only a little, and the arms do the rest. */
+const ROOTED_TURN = 0.4;
+
 class Figure implements EnemyFigure {
   readonly object = new Group();
   readonly showHalo: EnemyFigure["showHalo"];
@@ -182,7 +194,7 @@ class Figure implements EnemyFigure {
     this.headwear = headwear;
     this.scale = sizeOf(kind);
     this.body = requireBone(model, "body");
-    this.limbs = isBoss(kind) ? new BossJoints(model, kind) : new FruitLimbs(model);
+    this.limbs = createLimbs(model, kind);
     this.paints = paintBody(model, this.tint);
 
     this.gear = createGear(kind);
@@ -344,7 +356,9 @@ class Figure implements EnemyFigure {
     const wide = 1 / Math.sqrt(tall); // the same amount of fruit in another shape
 
     this.object.position.set(x, floorHeightAt({ x, z }) + height + lift * this.scale, z);
-    this.object.rotation.set(this.shown.tilt, heading + turn, sway);
+    const facing = ENEMIES[this.kind].isRooted ? heading * ROOTED_TURN : heading;
+
+    this.object.rotation.set(this.shown.tilt, facing + turn, sway);
     this.object.scale.setScalar(Math.max(size, SMALLEST) * this.scale);
     this.spin.rotation.x = flip;
     this.body.scale.set(wide, tall, wide);

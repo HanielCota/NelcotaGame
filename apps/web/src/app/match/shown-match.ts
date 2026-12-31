@@ -5,6 +5,7 @@ import {
   type Dummy,
   type Enemy,
   ENEMY_LIFE,
+  type Finale,
   type GroundPoint,
   type Heart,
   lerp,
@@ -67,6 +68,8 @@ type ShownCalled = {
   [Kind in keyof Called]: readonly (Called[Kind][number] & { seconds: number })[];
 };
 
+export type ShownFinale = Finale & { readonly seconds: number };
+
 /** The whole match between two steps, and what happened since the last picture. */
 export interface ShownMatch extends ShownCalled {
   player: ShownPlayer;
@@ -80,6 +83,8 @@ export interface ShownMatch extends ShownCalled {
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
   hope: Surroundings["hope"];
+  /** `seconds` counts since its stage started. */
+  finale: ShownFinale | null;
   events: MatchEvent[];
 }
 
@@ -241,5 +246,9 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,
     hope: after.hope,
+    finale:
+      after.finale === null
+        ? null
+        : { ...after.finale, seconds: secondsAt(after.finale.steps, lag) },
   };
 }

@@ -6,13 +6,17 @@ import type { Enemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import type { EnemyKind } from "./enemies/traits";
 import { Fight } from "./fight";
+import { FINALE } from "./finale/finale";
 import { isHome } from "./map/lands/lands";
 import { PLACES } from "./map/places";
-import { PHASE_REST_SECONDS, PHASES, VICTORY_REST_SECONDS } from "./phase";
+import { PHASE_REST_SECONDS, PHASES } from "./phase";
 import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import { stepsIn } from "./time";
 
-const LAST = 5;
+const LAST = 6;
+
+/** From the last blow to the end, when nobody goes to the altar. */
+const FINALE_SECONDS = FINALE.seedSeconds + FINALE.bloomSeconds;
 
 const FALLEN: Action = { kind: "fallen", steps: 1 };
 
@@ -78,13 +82,13 @@ describe("the end of a phase", () => {
 });
 
 describe("the results of a match", () => {
-  test("come a little after the last king falls, and stay as they were", () => {
+  test("come when the tree has grown, and stay as they were", () => {
     const fight = new Fight(LAST, new Horde([]));
 
     fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
     fight.progress.defeatedBosses = BOSSES;
 
-    run(fight, VICTORY_REST_SECONDS - 0.5);
+    run(fight, FINALE_SECONDS - 0.5);
     expect(fight.results).toBeNull();
 
     run(fight, 0.6);
@@ -99,7 +103,7 @@ describe("the results of a match", () => {
     const fight = new Fight(2, new Horde([]));
 
     fight.progress.defeatedBosses = BOSSES;
-    run(fight, VICTORY_REST_SECONDS + 1);
+    run(fight, PHASE_REST_SECONDS + 1);
 
     expect(fight.results).toBeNull();
   });

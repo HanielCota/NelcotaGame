@@ -59,6 +59,17 @@ test("who stands knows who fell, where to go and for how long", () => {
   expect(describeHelp({ ...rescue, meters: 0, vigilSteps: 299 })).toEndWith("1 s");
 });
 
+test("in the last phase everybody comes back by the fire, and only the fight starts again", () => {
+  const lost = { ...HOPE, rebirthsLeft: 0, isLost: true };
+  const fall = { phase: 6, hero: "swordswoman", rebirths: 0 } as const;
+
+  expect(describeRise({ ...fall, hope: HOPE })).toStartWith("Você renasce na fogueira");
+  expect(describeWait({ ...fall, hope: lost }).text).toContain("as castanhas continuam");
+  expect(describeHelp({ phase: 6, names: ["Bia"], meters: 8, vigilSteps: 0 })).toBe(
+    "Vá até a fogueira, na beira da arena: 8 m",
+  );
+});
+
 test("the suns say their number", () => {
   expect([3, 1, 0].map(describeHope)).toEqual([
     "Sobram 3 renascimentos nesta fase",

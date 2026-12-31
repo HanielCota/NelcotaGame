@@ -56,6 +56,7 @@ const GROUPS: Readonly<Record<Phase, Groups>> = {
     ["shieldCashew", "thornNut", "bombCashew", "cashew", "thornNut", "greenNut"],
     ["rollerCashew", "bombCashew", "healerNut", "shieldCashew", "greenNut", "thornNut"],
   ],
+  6: [], // nobody else gets into the heart of the tree
 };
 
 /** The branches of a cashew tree, measured in its model. The fruits hang below their ends. */
@@ -131,7 +132,7 @@ function findLanding(
 function wildOrchardOf(phase: Phase): Placement[] {
   const { orchard, home } = landOf(phase);
 
-  return orchard.filter(({ x, z }) => distanceToArea(home, x, z) >= FAR_METERS);
+  return orchard.filter(({ x, z }) => home === null || distanceToArea(home, x, z) >= FAR_METERS);
 }
 
 /** Every fruit of the map that turns into an enemy, already grown on its branch. */

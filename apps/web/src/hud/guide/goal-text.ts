@@ -1,8 +1,15 @@
-import { bossesOf, type BossKind, isLastBoss, nextPhase, type Phase, ROSTERS } from "@nelcota/game";
+import {
+  bossesOf,
+  type BossKind,
+  isLastBoss,
+  landOf,
+  nextPhase,
+  type Phase,
+  ROSTERS,
+} from "@nelcota/game";
 
+import { describeFinaleNews, type FinaleMoment } from "./finale-text";
 import { describeArrival, describeGuard, describePhase } from "./phase-words";
-
-export const VICTORY_NEWS = "Vitória! O sertão está livre";
 
 /** How far everybody is in the match. */
 export interface Progress {
@@ -10,6 +17,8 @@ export interface Progress {
   readonly defeatedBosses: readonly BossKind[];
   /** How many times this phase already started again. */
   readonly losses: number;
+  /** Null in every phase but the last one. */
+  readonly finale: FinaleMoment | null;
 }
 
 /** Who the guide points to. Any order counts before the last one, but this one starts with the weakest. */
@@ -23,7 +32,22 @@ export function findNextBoss({
 function describeLastDefeat(phase: Phase, boss: string): string {
   const next = nextPhase(phase);
 
-  return next === null ? VICTORY_NEWS : `${boss} caiu! ${describeArrival(next)}`;
+  return next === null
+    ? `${boss} caiu! Plante a castanha dele`
+    : `${boss} soltou a castanha! ${describeArrival(next)}`;
+}
+
+/** What everybody sees while they rest, between the last boss of a phase and the next one. */
+export function describeRest(phase: Phase): string {
+  const next = nextPhase(phase);
+
+  if (next === null || landOf(next) === landOf(phase)) {
+    return "A castanha brilha, e o dia passa.";
+  }
+
+  return nextPhase(next) === null
+    ? "O Riquinho levou a castanha para um tronco. Atrás dele!"
+    : "O Riquinho levou a castanha. Atrás dele!";
 }
 
 /** What to tell everybody when the goal gets closer. Null when nothing changed. */
@@ -38,6 +62,14 @@ export function describeNews(
 
   if (after.losses > before.losses) {
     return `De novo! ${describePhase(after.phase)}`;
+  }
+
+  if (after.finale !== before.finale) {
+    const news = describeFinaleNews(after.finale);
+
+    if (news !== null) {
+      return news;
+    }
   }
 
   const latest = after.defeatedBosses.findLast((boss) => !before.defeatedBosses.includes(boss));

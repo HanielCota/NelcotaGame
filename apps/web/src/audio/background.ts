@@ -1,12 +1,9 @@
 import {
   distanceToArea,
   type GroundPoint,
+  isInsideLeash,
   landAt,
   type LandName,
-  LEASH_METERS,
-  metersBetween,
-  nextPhase,
-  ROSTERS,
   watchOf,
   waterAt,
 } from "@nelcota/game";
@@ -17,20 +14,15 @@ import type { AmbienceName, MusicName } from "./mixer/sound-files";
 /** From this far, the water is louder than the birds. */
 const WATER_METERS = 4;
 
-/** Null after the last king falls, when the tune of the victory plays alone. */
-export function chooseMusic({
-  phase,
-  defeatedBosses,
-  enemies,
-  player,
-}: HeardMatch): MusicName | null {
-  if (nextPhase(phase) === null && defeatedBosses.includes(ROSTERS[phase].last)) {
-    return null;
+/** The last phase only has the music of its fight. Before it and after it, the silence tells more. */
+export function chooseMusic({ finale, enemies, player }: HeardMatch): MusicName | null {
+  if (finale !== null) {
+    return finale.stage === "fight" ? "boss" : null;
   }
 
   // A friend may fight another boss at the other side of the map.
   const isInFight = enemies.some(
-    (enemy) => watchOf(enemy) === "fighting" && metersBetween(enemy.home, player) <= LEASH_METERS,
+    (enemy) => watchOf(enemy) === "fighting" && isInsideLeash(enemy, player),
   );
 
   return isInFight ? "boss" : "theme";
@@ -41,6 +33,7 @@ const ARENA_AMBIENCES: Readonly<Record<LandName, AmbienceName>> = {
   meadow: "stones",
   beach: "farm",
   backlands: "stones",
+  heart: "stones",
 };
 
 export function chooseAmbience(place: GroundPoint): AmbienceName {

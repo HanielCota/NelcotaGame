@@ -11,6 +11,7 @@ import mudCashewUrl from "../../../assets/models/enemies/mud-cashew.glb";
 import queenNutUrl from "../../../assets/models/enemies/queen-nut.glb";
 import stoneCashewUrl from "../../../assets/models/enemies/stone-cashew.glb";
 import { createCactusBody } from "./body/made/cactus";
+import { createCajuBravoBody } from "./body/made/caju-bravo";
 import { createCoconutKingBody } from "./body/made/coconut-king";
 import { createCrabBody } from "./body/made/crab";
 import { createSerpentBody } from "./body/made/serpent";
@@ -55,6 +56,7 @@ export const MODELS: Readonly<Record<ModelName, Model>> = {
   cactusCashew: { source: createCactusBody, horns: null },
   coconutKing: { source: createCoconutKingBody, horns: null },
   fireSerpent: { source: createSerpentBody, horns: null },
+  cajuBravo: { source: createCajuBravoBody, horns: null },
 };
 
 /** The models of the bosses have this height, and the game makes each one as tall as it should be. */
@@ -69,6 +71,7 @@ const BOSS_METERS: Record<BossKind, number> = {
   kingCashew: 4.8,
   coconutKing: 4.9,
   fireSerpent: 4.9,
+  cajuBravo: 9.6,
 };
 
 /** The first phase has the colors of the models, and the light of the others changes everybody. */
@@ -143,6 +146,7 @@ const LOOKS: Readonly<Record<Phase, Readonly<Partial<Record<EnemyKind, EnemyLook
     goldCashew: { saturation: 0.5, tint: "#ffb04a", light: 1.6 },
     stoneCashew: { saturation: 0.25, tint: "#ff8a5c", light: 1.7 },
   },
+  6: {},
 };
 
 export function enemyLookOf(kind: EnemyKind, phase: Phase): EnemyLook {

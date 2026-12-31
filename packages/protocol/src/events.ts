@@ -84,6 +84,7 @@ const BOSS_KINDS = [
   "kingCashew",
   "coconutKing",
   "fireSerpent",
+  "cajuBravo",
 ] as const;
 
 const enemyKind = exactly<EnemyKind>()(

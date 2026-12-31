@@ -10,6 +10,7 @@ import { MUD_ATTACKS } from "./bosses/mud-attacks";
 import { QUEEN_ATTACKS } from "./bosses/queen-attacks";
 import { SERPENT_ATTACKS } from "./bosses/serpent-attacks";
 import { STONE_ATTACKS } from "./bosses/stone-attacks";
+import { WILD_ATTACKS } from "./bosses/wild-attacks";
 import { FRUIT_ATTACKS } from "./fruit-attacks";
 
 const KNOWN = {
@@ -23,6 +24,7 @@ const KNOWN = {
   ...COCONUT_ATTACKS,
   ...CACTUS_ATTACKS,
   ...SERPENT_ATTACKS,
+  ...WILD_ATTACKS,
 } as const;
 
 export type AttackKind = keyof typeof KNOWN;

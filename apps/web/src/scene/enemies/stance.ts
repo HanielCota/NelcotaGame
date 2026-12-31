@@ -9,7 +9,7 @@ import {
 import { MathUtils } from "three";
 
 import { attackStance, SWOLLEN, warnStance } from "./attacks/attack-stance";
-import { catchBreath, fallDefeated, guard, walkAsBoss } from "./boss-stance";
+import { catchBreath, fallDefeated, guard, riseFromTheWall, walkAsBoss } from "./boss-stance";
 import { isBoss } from "./enemy-looks";
 import {
   hill,
@@ -249,6 +249,7 @@ const STANCES: Record<EnemyAction["kind"], Show> = {
   hanging: hang,
   falling: fall,
   waking: wake,
+  rising: ({ actionSeconds }, time) => riseFromTheWall(actionSeconds, time),
   calm: walk, // it may be on its way home
   chase: walk,
   windup: warnStance,

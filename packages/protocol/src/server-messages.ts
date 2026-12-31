@@ -7,6 +7,7 @@ import type {
   Dummy,
   Enemy,
   FallingSword,
+  Finale,
   Heart,
   HeroKind,
   Hope,
@@ -23,7 +24,7 @@ import type {
   Want,
   Whirlwind,
 } from "@nelcota/game";
-import { BOSSES, PHASES, WANTS } from "@nelcota/game";
+import { BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
@@ -109,6 +110,7 @@ export type SeenEnemy = Pick<
   | "heading"
   | "health"
   | "isAngry"
+  | "part"
   | "chillSteps"
   | "bleedSteps"
   | "burnSteps"
@@ -138,6 +140,7 @@ export interface MatchState extends Called {
   /** Everybody of the room defeats them together, near or far. */
   readonly defeatedBosses: readonly BossKind[];
   readonly hope: Hope;
+  readonly finale: Finale | null;
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
 }
@@ -217,6 +220,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   heading: amount,
   health: amount,
   isAngry: v.boolean(),
+  part: v.picklist([1, 2, 3]),
   chillSteps: steps,
   bleedSteps: steps,
   burnSteps: steps,
@@ -303,6 +307,11 @@ const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
   losses: total,
 });
 
+const finale: v.GenericSchema<unknown, Finale> = v.strictObject({
+  stage: v.picklist(FINALE_STAGES),
+  steps,
+});
+
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   step: steps,
   done: steps,
@@ -325,6 +334,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
   hope,
+  finale: v.nullable(finale),
   events: listOf(matchEvent, MAX_EVENTS),
 });
 

@@ -1,4 +1,4 @@
-import type { Enemy, GroundPoint, MatchEvent, Phase, Player } from "@nelcota/game";
+import type { Enemy, Finale, GroundPoint, MatchEvent, Phase, Player } from "@nelcota/game";
 
 import type { EffectName } from "./mixer/sound-files";
 
@@ -25,6 +25,7 @@ export interface HeardMatch {
   readonly events: readonly MatchEvent[];
   readonly phase: Phase;
   readonly defeatedBosses: readonly string[];
+  readonly finale: Finale | null;
   /** Where the bird of the ranch starts to laugh. It is not in the match, only in the page. */
   readonly laugh?: GroundPoint | null;
 }

@@ -17,6 +17,21 @@ const METERS_AWAY = 13;
 const METERS_AWAY_IN_CIRCLE = 21; // the last fight needs more room
 const EXTRA_METERS_UPRIGHT = 4;
 
+/**
+ * Inside the last tree the camera is farther, lower and looks to the north of who plays, because the
+ * giant behind that edge is as tall as a house.
+ */
+const HEART = {
+  metersAway: 35,
+  toCamera: new Vector3(0, 0.6, 0.8),
+  lead: 9.5,
+  /** On a phone held upright, his face would be under the health and the map. */
+  upright: { metersAway: 46, lead: 13 },
+  /** In meters from the middle of the floor. The camera never looks past it. */
+  farthestNorth: 11.5,
+} as const;
+const LEAD_PER_SECOND = 3;
+
 /** A window this narrow, compared with its height, is a phone held upright. */
 const UPRIGHT_ASPECT = 0.8;
 
@@ -45,6 +60,10 @@ export class GameCamera {
   private readonly shown = this.target.clone();
   /** Reused, because the mouse aims on every frame. */
   private readonly way = new Vector3();
+  /** Meters to the north of who is followed, for something there that matters as much as they do. */
+  private lead = 0;
+  /** What the lens looks at. */
+  private readonly focus = this.target.clone();
   private zoomed = 1;
   private away = METERS_AWAY;
   private trembling = 0;
@@ -86,6 +105,7 @@ export class GameCamera {
     this.follow(place);
     this.shown.copy(this.target);
     this.away = this.wantedDistance();
+    this.lead = this.wantedLead();
   }
 
   /** Trembles for a moment, from 0, nothing, to 1, a mountain that falls. */
@@ -122,11 +142,16 @@ export class GameCamera {
     this.shown.x = MathUtils.damp(this.shown.x, this.target.x, FOLLOW_PER_SECOND, seconds);
     this.shown.z = MathUtils.damp(this.shown.z, this.target.z, FOLLOW_PER_SECOND, seconds);
     this.away = MathUtils.damp(this.away, this.wantedDistance(), FOLLOW_PER_SECOND, seconds);
-    this.lens.position.copy(TO_CAMERA).multiplyScalar(this.away).add(this.shown);
-    this.lens.lookAt(this.shown);
+    this.lead = MathUtils.damp(this.lead, this.wantedLead(), LEAD_PER_SECOND, seconds);
+    this.focus.copy(this.shown).setZ(this.shown.z - this.lead);
+    this.lens.position
+      .copy(landAt(this.target).name === "heart" ? HEART.toCamera : TO_CAMERA)
+      .multiplyScalar(this.away)
+      .add(this.focus);
+    this.lens.lookAt(this.focus);
     this.tremble(seconds);
 
-    return this.shown;
+    return this.focus;
   }
 
   private tremble(seconds: number): void {
@@ -144,10 +169,32 @@ export class GameCamera {
     this.lens.translateY(Math.sin(this.seconds * along) * meters);
   }
 
+  private get isUpright(): boolean {
+    return this.lens.aspect < UPRIGHT_ASPECT;
+  }
+
+  private wantedLead(): number {
+    const { name, middle } = landAt(this.target);
+
+    if (name !== "heart") {
+      return 0;
+    }
+
+    const { lead } = this.isUpright ? HEART.upright : HEART;
+
+    return MathUtils.clamp(this.target.z - middle.z + HEART.farthestNorth, 0, lead);
+  }
+
   private wantedDistance(): number {
-    const fromCircle = metersBetween(landAt(this.target).arena, this.target);
+    const { arena, name } = landAt(this.target);
+
+    if (name === "heart") {
+      return (this.isUpright ? HEART.upright : HEART).metersAway * this.zoomed;
+    }
+
+    const extra = this.isUpright ? EXTRA_METERS_UPRIGHT : 0;
+    const fromCircle = metersBetween(arena, this.target);
     const inCircle = 1 - MathUtils.smoothstep(fromCircle, 8, 16);
-    const extra = this.lens.aspect < UPRIGHT_ASPECT ? EXTRA_METERS_UPRIGHT : 0;
 
     return (MathUtils.lerp(METERS_AWAY, METERS_AWAY_IN_CIRCLE, inCircle) + extra) * this.zoomed;
   }

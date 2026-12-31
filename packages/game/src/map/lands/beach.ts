@@ -1,4 +1,5 @@
 import { pointAhead } from "../../geometry/shapes";
+import { WALK_RADIUS } from "../places";
 import { GROVE } from "./beach-ground";
 import { frameOf, type Land, middleOfLand } from "./land";
 
@@ -17,8 +18,10 @@ const GROVE_PALMS = [2.35, 2.95, 3.55, 4.15, 4.75, 5.35, 5.95].map((heading, ind
 export const BEACH: Land = {
   name: "beach",
   middle: middleOfLand("beach"),
+  walkRadius: WALK_RADIUS,
   home: round(34, 15, 12.5),
   arena: GROVE,
+  altar: { x: GROVE.x, z: GROVE.z },
   places: {
     ranch: at(33.6, 15.6), // the village
     crossroads: at(-0.6, 9.4), // the coconut stand

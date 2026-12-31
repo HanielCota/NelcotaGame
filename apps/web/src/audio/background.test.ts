@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { LANDS, PLACES } from "@nelcota/game";
+import { FINALE_STAGES, type FinaleStage, LANDS, PLACES } from "@nelcota/game";
 
 import { chooseAmbience, chooseMusic } from "./background";
 import type { HeardMatch } from "./cue";
@@ -30,11 +30,12 @@ test("the music of the bosses plays only for who is in the fight", () => {
   expect(chooseMusic(createFight(40))).toBe("theme");
 });
 
-test("the last boss of the last phase leaves room for the tune of the victory, and the others do not", () => {
-  const end = createHeardMatch({ phase: 5, defeatedBosses: ["fireSerpent"] });
-  const rest = createHeardMatch({ phase: 3, defeatedBosses: ["kingCashew"] });
+test("the last phase is silent but for the music of its fight, and the rest of the others is not", () => {
+  const heart = (stage: FinaleStage) =>
+    chooseMusic(createHeardMatch({ phase: 6, finale: { stage, steps: 0 } }));
+  const rest = createHeardMatch({ phase: 5, defeatedBosses: ["fireSerpent"] });
 
-  expect(chooseMusic(end)).toBeNull();
+  expect(FINALE_STAGES.map(heart)).toEqual([null, null, "boss", null, null]);
   expect(chooseMusic(rest)).toBe("theme");
 });
 
@@ -53,4 +54,5 @@ test("the other lands have their own water and their own silence", () => {
   expect(chooseAmbience(beach.places.stoneCircle)).toBe("farm");
   expect(chooseAmbience(backlands.places.lagoon)).toBe("water");
   expect(chooseAmbience(backlands.places.stoneCircle)).toBe("stones");
+  expect(chooseAmbience(LANDS.heart.middle)).toBe("stones");
 });

@@ -1,5 +1,5 @@
 import { FENCE_POSTS, LANDMARKS } from "../landmarks";
-import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE } from "../places";
+import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE, WALK_RADIUS } from "../places";
 import { ORCHARD_TREES } from "../plants";
 import { CLEARINGS, TRAILS } from "../trails";
 import { DUMMY_SPOTS } from "../training-yard";
@@ -23,8 +23,10 @@ export const MEADOW_GROUND: LandGround = {
 export const MEADOW: Land = {
   name: "meadow",
   middle: middleOfLand("meadow"),
+  walkRadius: WALK_RADIUS,
   home: RANCH,
   arena: STONE_CIRCLE,
+  altar: { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z },
   places: PLACES,
   orchard: ORCHARD_TREES,
   landmarks: LANDMARKS,

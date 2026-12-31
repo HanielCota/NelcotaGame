@@ -5,6 +5,7 @@ import {
   FULL_HEALTHS,
   FULL_STAMINA,
   fullHealthOf,
+  type GroundPoint,
   isEnemy,
   isInReach,
   mostHealthOf,
@@ -192,7 +193,7 @@ function findCanvas(id: string): HTMLCanvasElement {
 
 interface MapParts {
   start: () => void;
-  show: (match: ShownMatch, goal: Enemy | null) => void;
+  show: (match: ShownMatch, goal: GroundPoint | null) => void;
 }
 
 /** The map of the surroundings, the whole one and the name of the place. */

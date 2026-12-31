@@ -1,6 +1,6 @@
 import {
   ALTAR,
-  type Enemy,
+  FINALE_ALTAR,
   floorHeightAt,
   type GroundPoint,
   headingTo,
@@ -33,18 +33,24 @@ const SPRINTING = SPRINT_METERS_PER_SECOND * 0.9;
 export interface Guide {
   /** Somebody has just entered a match. */
   start: () => void;
-  show: (match: ShownMatch, goal: Enemy | null) => void;
+  show: (match: ShownMatch, goal: GroundPoint | null) => void;
 }
 
-/** The next boss to defeat, wherever it is now. Null after the victory. */
-export function findGoal(match: ShownMatch): Enemy | null {
+/** The next boss to defeat, wherever it is now, or the altar of the last phase. Null with nowhere to go. */
+export function findGoal(match: ShownMatch): GroundPoint | null {
+  const stage = match.finale?.stage;
+
+  if (stage === "altar" || stage === "seed") {
+    return FINALE_ALTAR;
+  }
+
   const next = findNextBoss(match);
 
   return match.enemies.find(({ kind }) => kind === next) ?? null;
 }
 
 /** Where who plays has to walk to now. Null when they cannot walk, or have nowhere to go. */
-function findWay(match: ShownMatch, goal: Enemy | null): GroundPoint | null {
+function findWay(match: ShownMatch, goal: GroundPoint | null): GroundPoint | null {
   return match.player.action.kind === "fallen" ? null : (findAltar(match) ?? goal);
 }
 
@@ -91,12 +97,12 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
   return {
     start: goalPanel.start,
     show(match, goal) {
-      const { player, events, phase, defeatedBosses, hope } = match;
+      const { player, events, phase, defeatedBosses, finale, hope } = match;
       const rescue = findRescue(match);
       const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
       const meters = goal === null ? 0 : metersBetween(player, goal);
 
-      goalPanel.show({ phase, defeatedBosses, losses: hope.losses }, meters, rescue);
+      goalPanel.show({ phase, defeatedBosses, finale, losses: hope.losses }, meters, rescue);
       showHope(hope.rebirthsLeft);
       showPurse(player.purse);
       showWay(player, findWay(match, goal), rescue !== null);

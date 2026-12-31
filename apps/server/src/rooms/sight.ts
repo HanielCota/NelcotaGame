@@ -60,7 +60,7 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
   const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
-  const { burnSteps, slowSteps, seal } = enemy;
+  const { part, burnSteps, slowSteps, seal } = enemy;
 
   return {
     id,
@@ -70,6 +70,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     heading: round(heading),
     health: round(health),
     isAngry,
+    part,
     chillSteps,
     bleedSteps,
     burnSteps,
@@ -130,7 +131,7 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { phase, dummies, enemies, mines, hearts, defeatedBosses, hope, ...called } =
+  const { phase, dummies, enemies, mines, hearts, defeatedBosses, hope, finale, ...called } =
     match.readSurroundings();
   const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, player)));
 
@@ -158,6 +159,7 @@ export function lookAround(
     phase,
     defeatedBosses,
     hope,
+    finale,
     events: events.filter((event) => isSeen(event, me, player)),
   };
 }

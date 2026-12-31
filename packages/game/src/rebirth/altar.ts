@@ -3,7 +3,7 @@ import { landOf } from "../map/lands/lands";
 import { SUN_SLAB_RADIUS } from "../map/stone-circle";
 import type { Phase } from "../phase";
 
-/** Who fell is born again on the sun of the floor where the last fight happens. */
+/** Who fell is born again on a sun of the floor where the last fight happens. */
 export const ALTAR = {
   radius: SUN_SLAB_RADIUS,
   /** How long a friend stays on it, without being hurt, to bring somebody back. */
@@ -15,7 +15,7 @@ export const ALTAR = {
 } as const;
 
 export function altarOf(phase: Phase): GroundPoint {
-  const { x, z } = landOf(phase).arena;
+  const { x, z } = landOf(phase).altar;
 
   return { x, z };
 }

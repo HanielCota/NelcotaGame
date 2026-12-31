@@ -1,5 +1,8 @@
 import { INK } from "./map-picture";
 
+/** In meters. The giant of the last phase would cover the whole map. */
+export const BIGGEST_FOE = 2;
+
 const GOAL_COLOR = "#ffd34d";
 const ALTAR_COLOR = "#ff9d2e";
 const PLAYER_COLOR = "#fff6e0";
