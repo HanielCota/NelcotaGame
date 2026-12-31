@@ -134,3 +134,27 @@ test(
   },
   TEST_MS,
 );
+
+test(
+  "the middle button chooses who is closest to the mouse, even far from it, and then lets go",
+  async () => {
+    await using view = await openMatch("swordswoman");
+
+    const isChosen = `!document.getElementById("lock-mark").hidden`;
+    const ground = { x: 640, y: 200 }; // where nobody is
+    const pressMiddle = async (): Promise<void> => {
+      const middle = { ...ground, button: "middle", clickCount: 1 };
+
+      await view.cdp("Input.dispatchMouseEvent", { ...middle, type: "mousePressed", buttons: 4 });
+      await view.cdp("Input.dispatchMouseEvent", { ...middle, type: "mouseReleased", buttons: 0 });
+    };
+
+    expect(await view.evaluate(isChosen)).toBe(false);
+
+    await pressMiddle();
+    await waitUntil(view, isChosen);
+    await pressMiddle();
+    await waitUntil(view, `!(${isChosen})`);
+  },
+  TEST_MS,
+);

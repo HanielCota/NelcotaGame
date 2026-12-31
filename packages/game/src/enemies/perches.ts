@@ -18,13 +18,19 @@ import { isInsideSolid } from "../movement/solids";
 import type { Phase } from "../phase";
 import { ENEMIES, type Enemy, type EnemyKind, hangEnemy, type Perch } from "./enemy";
 
-/** Who grows together in one tree. The trees take these groups in turns. */
+/**
+ * Who grows together in one tree, in the order that they join it. The trees take these groups in
+ * turns.
+ */
 const GROUPS: readonly (readonly EnemyKind[])[] = [
-  ["cashew", "greenNut", "bombCashew"],
-  ["cashew", "cashew", "greenNut"],
-  ["cashew", "greenNut", "greenNut"],
-  ["greenNut", "bombCashew"],
+  ["cashew", "greenNut", "bombCashew", "greenNut", "cashew", "cashew"],
+  ["cashew", "cashew", "greenNut", "greenNut", "bombCashew", "greenNut"],
+  ["cashew", "greenNut", "greenNut", "cashew", "greenNut", "bombCashew"],
+  ["greenNut", "bombCashew", "cashew", "greenNut", "cashew", "greenNut"],
 ];
+
+/** How many of a group are in the tree. Each phase brings one more. */
+const FRUITS_IN_A_TREE = { 1: 4, 2: 5, 3: 6 } as const satisfies Record<Phase, number>;
 
 /** The branches of a cashew tree, measured in its model. The fruits hang below their ends. */
 const BRANCHES = [
@@ -43,7 +49,7 @@ const MOST_ASIDE = 0.42;
 
 const ATTEMPTS = 80;
 const NEAREST_LANDING = 0.7;
-const FARTHEST_LANDING = 2.2;
+const FARTHEST_LANDING = 2.8;
 
 /** Room between two bodies that land. */
 const LANDING_GAP = 0.4;
@@ -103,7 +109,8 @@ export function placeEnemies(phase: Phase): Enemy[] {
   return WILD_ORCHARD.flatMap((tree, treeIndex) => {
     const chance = createChance(treeIndex * 101 + 7);
     const landings: Landing[] = [];
-    const kinds = GROUPS[treeIndex % GROUPS.length] ?? [];
+    const group = GROUPS[treeIndex % GROUPS.length] ?? [];
+    const kinds = group.slice(0, FRUITS_IN_A_TREE[phase]);
 
     return kinds.flatMap((kind, index) => {
       const landing = findLanding(tree, ENEMIES[kind].radius, landings, chance);
