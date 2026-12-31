@@ -34,8 +34,13 @@ export interface GameView {
   readSetting: () => Setting;
   /** Called while the scene is prepared, with how much of it is ready, from 0 to 1. */
   onProgress: (share: number) => void;
-  /** Called when the graphics card stops answering, and nothing else will be drawn. */
-  onLost: () => void;
+  /** Called when the graphics card stops answering, and when the world is drawn again or cannot be. */
+  onRecovery: (state: "restoring" | "restored" | "failed") => void;
+}
+
+interface DrawingSession {
+  lost: Promise<void>;
+  close: () => Promise<void>;
 }
 
 /** Everything, also what the lens does not see from where it starts. Gives how to undo it. */
@@ -93,57 +98,85 @@ function fillScene(daylight: Daylight, { scenery, objects }: GameView): Scene {
   return scene;
 }
 
-/** Opens the 3D view inside a box of the page and keeps it drawing. */
-export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
-  const { scenery, camera, onFrame, isCovered, readQuality, readSetting } = view;
-  const renderer = await createRenderer(view.onLost);
-  const daylight = new Daylight();
-  const scene = fillScene(daylight, view);
-  const prepare = createPreparer(renderer, scene, camera);
-
-  let isReady = false;
-  let lastFrame = 0;
+/** Match the camera and buffer to the window, also after a zoom or a quality change. */
+function createSizing(
+  box: HTMLElement,
+  { camera, readQuality }: GameView,
+  renderer: Awaited<ReturnType<typeof createRenderer>>,
+  daylight: Daylight,
+): { fitToBox: () => void; check: () => void } {
   let pixelRatio = 0;
   let quality = readQuality();
 
   function fitToBox(): void {
     const { clientWidth: width, clientHeight: height } = box;
-    const { extraResolution, maxPixelRatio } = DRAWINGS[quality];
+
+    quality = readQuality();
+
+    const { extraResolution, maxPixelRatio, hasShadows } = DRAWINGS[quality];
+
+    daylight.sun.light.castShadow = hasShadows;
 
     // Without a size there is no picture, and the lens would divide by nothing.
     if (width === 0 || height === 0) {
       return;
     }
 
-    camera.fitTo(width, height);
+    const wasSized = pixelRatio !== 0;
+
     pixelRatio = globalThis.devicePixelRatio;
-    renderer.setPixelRatio(Math.min(pixelRatio * extraResolution, maxPixelRatio));
+
+    const ratio = Math.min(pixelRatio * extraResolution, maxPixelRatio);
+
+    // Setting even the same size clears the canvas, including on the observer's first call.
+    if (
+      wasSized &&
+      camera.picture.width === width &&
+      camera.picture.height === height &&
+      renderer.getPixelRatio() === ratio
+    ) {
+      return;
+    }
+
+    camera.fitTo(width, height);
+    renderer.setPixelRatio(ratio);
     renderer.setSize(width, height);
   }
 
-  function applyQuality(): void {
-    quality = readQuality();
-    daylight.sun.light.castShadow = DRAWINGS[quality].hasShadows;
-    fitToBox();
-  }
+  return {
+    fitToBox,
+    check() {
+      if (pixelRatio !== globalThis.devicePixelRatio || quality !== readQuality()) {
+        fitToBox();
+      }
+    },
+  };
+}
+
+async function startDrawing(
+  box: HTMLElement,
+  view: GameView,
+  isFallback: boolean,
+): Promise<DrawingSession> {
+  const { scenery, camera, onFrame, isCovered, readSetting } = view;
+  const lost = Promise.withResolvers<void>();
+  const renderer = await createRenderer(lost.resolve, isFallback);
+  const daylight = new Daylight();
+  const scene = fillScene(daylight, view);
+  const prepare = createPreparer(renderer, scene, camera);
+  const sizing = createSizing(box, view, renderer, daylight);
+  let lastFrame: number | null = null;
 
   function drawFrame(now: number): void {
-    const seconds = Math.min((now - lastFrame) / 1000, MAX_FRAME_SECONDS);
+    const elapsed = Math.max(0, now - (lastFrame ?? now));
+    const seconds = Math.min(elapsed / 1000, MAX_FRAME_SECONDS);
+    const isFirst = lastFrame === null;
 
     lastFrame = now;
-
-    // The window went to another screen, or the person changed the zoom of the page.
-    if (pixelRatio !== globalThis.devicePixelRatio) {
-      fitToBox();
-    }
-
-    if (quality !== readQuality()) {
-      applyQuality();
-    }
-
+    sizing.check();
     onFrame(seconds, now);
 
-    if (isReady && isCovered()) {
+    if (!isFirst && isCovered()) {
       return;
     }
 
@@ -152,23 +185,65 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
     daylight.show(setting.phase);
     scenery.show(setting, prepare);
     daylight.sun.follow(camera.update(seconds), camera.distance);
-    renderer.render(scene, camera.lens);
+
+    try {
+      renderer.render(scene, camera.lens);
+    } catch (error) {
+      console.error(error);
+      lost.resolve();
+    }
   }
 
-  applyQuality();
-  daylight.show(readSetting().phase);
+  const observer = new ResizeObserver(sizing.fitToBox);
+
+  async function close(): Promise<void> {
+    observer.disconnect();
+    renderer.domElement.remove();
+    await renderer.dispose();
+  }
 
   try {
+    sizing.fitToBox();
+    daylight.show(readSetting().phase);
     await prepareScene(renderer, scene, view);
-    fitToBox();
-    drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
-    isReady = true;
+    sizing.fitToBox();
+    drawFrame(performance.now()); // the slowest picture, before anybody sees the game
     await renderer.setAnimationLoop(drawFrame);
     box.append(renderer.domElement);
-    new ResizeObserver(fitToBox).observe(box);
+    observer.observe(box);
+
+    return { lost: lost.promise, close };
   } catch (error) {
-    await renderer.dispose();
+    await close();
 
     throw error;
   }
+}
+
+/** Replace only the drawing, keeping the same match, camera, models and controls. */
+async function recoverDrawing(
+  box: HTMLElement,
+  view: GameView,
+  first: DrawingSession,
+): Promise<void> {
+  await first.lost;
+  view.onRecovery("restoring");
+  await first.close();
+
+  const fallback = await startDrawing(box, view, true);
+
+  view.onRecovery("restored");
+  await fallback.lost;
+  view.onRecovery("failed");
+  await fallback.close();
+}
+
+/** Opens the 3D view inside a box of the page and keeps it drawing. */
+export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
+  const first = await startDrawing(box, view, false);
+
+  recoverDrawing(box, view, first).catch((error: unknown) => {
+    console.error(error);
+    view.onRecovery("failed");
+  });
 }

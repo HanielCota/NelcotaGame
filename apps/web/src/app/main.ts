@@ -41,7 +41,6 @@ import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { Room, type Stage } from "./room/room";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
-const LOST_ERROR = "A placa de vídeo parou de responder. Recarregue a página para voltar.";
 
 /** What the settings say about where the choices stay. */
 const KEEPING: Readonly<Record<Keeping, string>> = {
@@ -380,8 +379,9 @@ async function start(): Promise<void> {
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));
       },
-      onLost() {
-        status.textContent = LOST_ERROR;
+      onRecovery(state) {
+        controls.letGo();
+        loading.showRecovery(state);
       },
     });
     status.textContent = "";
