@@ -8,7 +8,8 @@
   justify-items: center;
   width: min(370px, 100% - var(--from-left) - var(--from-right));
   box-sizing: border-box;
-  padding: 14px 24px 16px;
+  padding: 18px 26px 22px;
+  border-radius: var(--round);
   background: rgb(13 22 80 / 94%);
   text-align: center;
 }
@@ -57,7 +58,7 @@
 #down h2 {
   margin: 0;
   color: var(--sun);
-  font: italic 900 2.25rem/1 var(--display);
+  font: 900 2.25rem/1 var(--display);
   text-transform: uppercase;
 }
 
@@ -96,7 +97,8 @@
 @media (max-height: 480px) {
   #down {
     width: 300px;
-    padding: 8px 16px 10px;
+    padding: 10px 18px 12px;
+    border-radius: 22px;
   }
 
   #down h2 {

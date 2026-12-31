@@ -31,7 +31,8 @@
   align-items: center;
   width: max-content;
   margin: -50px 0 0;
-  padding: 4px 10px 3px 8px;
+  padding: 4px 13px 3px 11px;
+  border-radius: var(--pill);
   background: var(--navy);
   color: var(--leaf-light);
   font-weight: 700;
@@ -52,7 +53,7 @@
 /* The same in the frame, for who has already left the boss out of the screen. */
 #target .state {
   position: absolute;
-  inset: 0 8px;
+  inset: 0 8px 0 18px;
   overflow: hidden;
   color: var(--snow);
   font: 700 0.9375rem/16px var(--font);
@@ -120,6 +121,7 @@
 }
 
 #target .ring {
+  z-index: 1;
   grid-row: 1 / -1;
   align-self: end;
   width: 64px;
@@ -132,6 +134,8 @@
 
 #target .meter {
   --fill: var(--guava);
+
+  margin: 0 0 6px -12px;
 }
 
 /* Sideways, between the goal and the buttons beside the map. */

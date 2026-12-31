@@ -14,14 +14,14 @@
   box-sizing: border-box;
   max-width: 100%;
   margin: -20px 0 3px 10px; /* it may go over its line, which stays as tall as the name */
-  padding: 4px 12px 9px;
+  padding: 4px 18px 10px;
   overflow: hidden;
+  border-radius: 16px;
   background: var(--navy);
   color: var(--snow);
-  font: italic 900 1.5rem/1.1 var(--display);
+  font: 900 1.5rem/1.1 var(--display);
   text-transform: uppercase;
   white-space: nowrap;
-  transform: var(--lean);
 }
 
 #ailment[data-ailment="none"] {
@@ -68,7 +68,8 @@
 
 @media (pointer: coarse), (max-height: 480px), (max-width: 760px) {
   #ailment {
-    padding: 1px 10px 6px;
+    padding: 1px 12px 6px;
+    border-radius: 10px;
     font-size: 1rem;
   }
 

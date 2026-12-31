@@ -3,7 +3,7 @@
 #lobby {
   --u: min(100vw / 1920, 100vh / 1080);
   --side: calc(56 * var(--u));
-  --bar: max(60px, calc(84 * var(--u)));
+  --bar: max(72px, calc(100 * var(--u)));
 
   position: absolute;
   inset: 0;
@@ -32,7 +32,7 @@
 }
 
 /* The dots of a printed comic, which fade towards the light. */
-:is(#lobby, #victory)::before {
+#lobby::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -40,18 +40,28 @@
   mask: radial-gradient(75% 90% at 50% 40%, transparent 45%, #000);
 }
 
-/* Behind who plays, the painted places are only a shade of the light. */
-:is(#home, #room, #upgrades, #shop) > .place,
-#loading .place {
-  opacity: 0.22;
-  mix-blend-mode: luminosity;
-}
-
-/* All of a page, under the bar. */
+/* The page takes the whole window, and the bar floats over it. */
 :is(#home, #ways, #room, #heroes, #upgrades, #shop) {
   position: absolute;
-  inset: var(--bar) 0 0;
+  inset: 0;
+  isolation: isolate; /* the bar and the buttons, which are outside, stay over it */
   overflow: hidden;
+}
+
+/* The painted place is in full color, darker where the panels are. */
+:is(#home, #room, #upgrades, #shop)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgb(10 16 64 / 55%), transparent 22%),
+    linear-gradient(transparent 55%, rgb(10 16 64 / 62%));
+  pointer-events: none;
+}
+
+:is(#home, #room, #upgrades, #shop) > :not(.place) {
+  z-index: 2;
 }
 
 #lobby :is(button, input):focus-visible {
@@ -69,7 +79,7 @@
   right: max(var(--side), env(safe-area-inset-right));
   bottom: max(var(--side), env(safe-area-inset-bottom));
   display: grid;
-  gap: calc(14 * var(--u));
+  gap: max(14px, calc(20 * var(--u)));
   width: max(280px, calc(400 * var(--u)));
 }
 
@@ -77,8 +87,23 @@
   display: grid;
   gap: 8px;
   align-content: center;
-  padding: max(10px, calc(16 * var(--u))) max(16px, calc(26 * var(--u)));
+  position: relative;
+  padding: max(10px, calc(16 * var(--u))) max(18px, calc(28 * var(--u)));
+  border-radius: max(20px, calc(32 * var(--u)));
   background: var(--glass);
+}
+
+/* Over the big button, what is said comes from it, as in a comic. */
+#lobby[data-page="home"] #lobby-news::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 26px;
+  height: 10px;
+  background: var(--glass);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  translate: -50%;
 }
 
 #lobby-text {
@@ -94,8 +119,24 @@
 
 /* The biggest thing of the screen that can be pressed. */
 #lobby-actions > #play {
-  min-height: max(64px, calc(124 * var(--u)));
-  font-size: max(2.25rem, calc(76 * var(--u)));
+  min-height: max(68px, calc(124 * var(--u)));
+  font-size: max(2.375rem, calc(78 * var(--u)));
+}
+
+/* Two words, for who has no account yet, still fit in one line. */
+#lobby:has(#to-account:not([hidden])) #lobby-actions > #play {
+  font-size: max(2rem, calc(60 * var(--u)));
+}
+
+#lobby-actions > #play::before {
+  box-shadow:
+    0 0 0 max(4px, calc(6 * var(--u))) var(--ink),
+    inset 0 calc(-12 * var(--u)) 0 var(--sun-dark),
+    inset 0 max(3px, calc(5 * var(--u))) 0 var(--sun-light);
+}
+
+#lobby-actions > #play:is(:active, [aria-disabled="true"])::before {
+  box-shadow: 0 0 0 max(4px, calc(6 * var(--u))) var(--ink);
 }
 
 /* In the room, side by side, under the flags. */
@@ -139,22 +180,18 @@
   height: calc(236 * var(--u));
 }
 
-#lobby[data-page="ways"] #lobby-news {
-  padding: 0;
-}
-
 /* A phone held upright: everything takes the whole width, one under the other. */
 @media (max-width: 900px) and (min-height: 481px) {
   #lobby {
     --side: 14px;
-    --bar: calc(104px + env(safe-area-inset-top));
+    --bar: calc(112px + env(safe-area-inset-top));
   }
 
   #lobby[data-page] #lobby-actions {
     bottom: max(14px, env(safe-area-inset-bottom));
     left: max(var(--side), env(safe-area-inset-left));
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 12px;
     width: auto;
     height: auto;
   }

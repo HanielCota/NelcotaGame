@@ -1,18 +1,23 @@
-/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. What is under the words is a piece of its own, so it leans and they stay in place. */
+/* What can be pressed and written in, in every window. The main one is yellow, and there is one of it. All of them are plump, as a ripe fruit: round at the ends, light on top and thick below. */
 
 :is(.button, .close) {
   position: relative;
   isolation: isolate;
+  border-radius: var(--pill); /* the ring of the focus follows it */
   background: none;
 }
 
+/* What is under the words is a piece of its own, so its thickness goes away when it is pressed. */
 :is(.button, .close)::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  border-radius: inherit;
   background: var(--paint);
-  transform: var(--lean);
+  box-shadow:
+    inset 0 -4px 0 rgb(10 16 64 / 38%),
+    inset 0 2px 0 rgb(255 255 255 / 24%);
 }
 
 .button {
@@ -25,11 +30,11 @@
   min-height: 48px;
   box-sizing: border-box;
   margin: 0;
-  padding: 0 20px 2px;
+  padding: 0 22px 4px;
   border: 0;
   color: var(--snow);
-  font: italic 900 1.375rem/1 var(--display);
-  letter-spacing: 0.02em;
+  font: 900 1.375rem/1 var(--display);
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   touch-action: manipulation;
   user-select: none;
@@ -40,7 +45,11 @@
   --paint: var(--navy-3);
 }
 
-/* The dark line under it is its thickness, which goes away when it is pressed. */
+:is(.button, .close):active::before {
+  box-shadow: none;
+}
+
+/* The outline of the painted heroes, so it also stands out over a place. */
 .button.main {
   --paint: var(--sun);
 
@@ -48,7 +57,10 @@
 }
 
 .button.main::before {
-  box-shadow: inset 0 -5px 0 var(--sun-dark);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 -6px 0 var(--sun-dark),
+    inset 0 3px 0 var(--sun-light);
 }
 
 .button.main:active {
@@ -62,7 +74,7 @@
 }
 
 .button.main:is(:active, [aria-disabled="true"])::before {
-  box-shadow: none;
+  box-shadow: 0 0 0 3px var(--ink);
 }
 
 .button.square {
@@ -79,6 +91,10 @@
   text-transform: none;
 }
 
+.button.quiet::before {
+  box-shadow: none;
+}
+
 /* What does not come back never looks like the next step. */
 .button.delete {
   color: var(--guava-light);
@@ -91,7 +107,9 @@
 }
 
 .button.main.delete::before {
-  box-shadow: inset 0 -5px 0 #9c1734;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 -6px 0 #9c1734;
 }
 
 @media (hover: hover) {
@@ -114,13 +132,9 @@
   }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .button.main::before {
-    transition: transform 120ms ease-out;
-  }
-
-  .button.main:not([aria-disabled="true"], :active):hover::before {
-    transform: var(--lean) scale(1.03, 1.06);
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .close):not([aria-disabled="true"]):active {
+    translate: 0 2px;
   }
 }
 
@@ -166,10 +180,10 @@
   min-width: 0;
   min-height: 48px;
   box-sizing: border-box;
-  padding: 0 14px;
+  padding: 0 18px;
   border: 2px solid var(--rim);
-  border-radius: 0;
-  background: #080f45;
+  border-radius: var(--round-small);
+  background: var(--well);
   color: var(--snow);
   font: 500 1.0625rem var(--font);
   text-overflow: ellipsis;
@@ -180,7 +194,8 @@
   outline-offset: 3px;
 }
 
-/* A yellow ring would melt into the yellow button. */
+/* A yellow ring would melt into the yellow button, and its own outline comes before the ring. */
 .button.main:focus-visible {
   outline-color: var(--snow);
+  outline-offset: 5px;
 }

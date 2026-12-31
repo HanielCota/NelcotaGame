@@ -69,7 +69,8 @@
 #contacts-list {
   margin: 0;
   padding: 0;
-  background: var(--navy-2);
+  border-radius: 20px;
+  background: var(--navy-3);
   list-style: none;
 }
 
@@ -85,7 +86,7 @@
   column-gap: 4px;
   min-height: 64px;
   box-sizing: border-box;
-  padding: 8px 4px 8px 14px;
+  padding: 8px 6px 8px 18px;
 }
 
 #contacts-list li + li {
@@ -154,10 +155,10 @@
   top: 26%;
   left: 50%;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   width: max-content;
   max-width: calc(100% - 24px);
-  padding: 20px 24px 24px;
+  padding: 22px 28px 26px;
   opacity: 1;
   pointer-events: auto;
   translate: -50%;
@@ -235,6 +236,14 @@
 
   #contacts-list .button.quiet {
     grid-column: 2;
+  }
+}
+
+/* The username needs more of the line than the button. */
+@media (max-width: 360px) {
+  #contacts form .button {
+    padding-inline: 12px;
+    font-size: 1.125rem;
   }
 }
 

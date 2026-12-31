@@ -1,15 +1,17 @@
-/* How to play: two big cards, each one a button, and the phases of a match under them. */
+/* How to play: two big cards, each one a button, and the phases of a match as a trail under them. */
 
 .way {
   position: absolute;
-  top: calc(44 * var(--u));
-  bottom: calc(250 * var(--u));
+  top: calc(var(--bar) + 22 * var(--u));
+  bottom: calc(262 * var(--u));
   overflow: hidden;
-  width: calc(50% - var(--side) - 12 * var(--u));
+  width: calc(50% - var(--side) - 14 * var(--u));
   box-sizing: border-box;
   padding: 0;
-  border: 5px solid var(--sky);
+  border: max(5px, calc(9 * var(--u))) solid var(--snow);
+  border-radius: max(32px, calc(64 * var(--u)));
   background: var(--navy);
+  box-shadow: 0 0 0 max(3px, calc(5 * var(--u))) var(--ink);
   color: var(--snow);
   text-align: left;
 }
@@ -20,26 +22,24 @@
 
 #play-together {
   right: var(--side);
-  border-color: var(--epic);
 }
 
 .way .words {
   position: absolute;
   inset: auto 0 0;
-  padding: calc(120 * var(--u)) calc(40 * var(--u)) calc(28 * var(--u));
-  background: linear-gradient(transparent, rgb(10 40 150 / 88%) 45%, #0b2590);
+  padding: calc(150 * var(--u)) calc(52 * var(--u)) calc(38 * var(--u));
+  background: linear-gradient(transparent, rgb(16 44 140 / 82%) 58%, #102c8c);
   font: 600 max(1rem, calc(23 * var(--u))) / 1.35 var(--font);
 }
 
 #play-together .words {
-  background: linear-gradient(transparent, rgb(74 22 150 / 88%) 45%, #45128f);
+  background: linear-gradient(transparent, rgb(82 26 108 / 82%) 58%, #521a6c);
 }
 
 .way .big {
   display: block;
-  margin-bottom: calc(8 * var(--u));
-  font-size: calc(128 * var(--u));
-  font-style: italic;
+  margin-bottom: calc(10 * var(--u));
+  font-size: calc(116 * var(--u));
 }
 
 .way > :is(.mine, .behind, .front) {
@@ -66,8 +66,8 @@
 }
 
 #lobby .way:focus-visible {
-  outline: 5px solid var(--snow);
-  outline-offset: 2px;
+  outline: 5px solid var(--sun);
+  outline-offset: 4px;
 }
 
 .way[aria-disabled="true"] .words {
@@ -81,6 +81,12 @@
 
   .way:not([aria-disabled="true"]):hover .big {
     color: var(--sun);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .way:not([aria-disabled="true"]):active {
+    scale: 0.985;
   }
 }
 
@@ -100,7 +106,6 @@
   left: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: calc(18 * var(--u));
   align-items: center;
   width: calc(100% - 2 * var(--side) - max(280px, 400 * var(--u)) - 40 * var(--u));
   height: calc(236 * var(--u));
@@ -110,26 +115,38 @@
 }
 
 #phases li {
+  --size: calc(132 * var(--u));
+
   position: relative;
-  height: calc(156 * var(--u));
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 3px solid var(--navy-4);
+  display: grid;
+  gap: calc(12 * var(--u));
+  justify-items: center;
+}
+
+/* The way from one phase to the next. */
+#phases li + li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--size) / 2 - 3px);
+  right: calc(50% + var(--size) / 2 + 12 * var(--u));
+  left: calc(-50% + var(--size) / 2 + 12 * var(--u));
+  height: 6px;
+  background: radial-gradient(circle, var(--snow) 3px, transparent 3.5px) center / 16px 6px round;
 }
 
 #phases img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  border: max(4px, calc(6 * var(--u))) solid var(--snow);
+  border-radius: 50%;
   object-fit: cover;
 }
 
 #phases span {
-  position: absolute;
-  inset: auto 0 0;
-  padding: calc(9 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
-  background: var(--navy-2);
-  font: italic 900 max(0.9375rem, calc(21 * var(--u))) / 1 var(--display);
+  font: 900 max(0.9375rem, calc(24 * var(--u))) / 1 var(--display);
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -141,16 +158,16 @@
     right: var(--side);
     left: var(--side);
     width: auto;
-    height: calc(50% - 50px);
+    height: calc((100% - var(--bar) - 112px) / 2);
   }
 
   .way {
-    top: 14px;
+    top: calc(var(--bar) + 10px);
     bottom: auto;
   }
 
   #play-together {
-    top: calc(50% - 26px);
+    top: calc(50% + var(--bar) / 2 - 32px);
   }
 
   #phases {
@@ -158,12 +175,12 @@
   }
 
   .way .words {
-    padding: 48px 18px 14px;
+    padding: 48px 24px 16px;
   }
 
   .way .big {
     margin-bottom: 2px;
-    font-size: 3.25rem;
+    font-size: 3rem;
   }
 
   .way > .mine {
@@ -191,8 +208,8 @@
 /* Sideways, without the phases. */
 @media (max-height: 480px) {
   .way {
-    top: 12px;
-    bottom: 76px;
+    top: calc(var(--bar) + 6px);
+    bottom: 68px;
     width: calc(50% - var(--side) - 5px);
   }
 
@@ -201,7 +218,7 @@
   }
 
   .way .words {
-    padding: 40px 16px 10px;
+    padding: 40px 22px 10px;
     line-height: 1.25;
   }
 
