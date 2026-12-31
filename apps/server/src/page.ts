@@ -15,6 +15,10 @@ const STABLE_NAMES = new Set(["worker.js", "icon-192.png", "icon-512.png"]);
 const KEEP_FOREVER = "public, max-age=31536000, immutable";
 const ALWAYS_ASK = "no-cache";
 
+/** Already compressed images and long audio tracks barely shrink, but each copy stays in memory. */
+const ENCODED_IMAGES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const LONG_AUDIO_BYTES = 100_000;
+
 /** The page loads only its own files. The models open their textures as blobs, and the styles bring the fonts and cursors inside them. */
 const PROTECTION = {
   "content-security-policy": [
@@ -62,8 +66,16 @@ interface Copy {
 async function prepareFile(path: string, name: string): Promise<Answer> {
   const file = Bun.file(path);
   const plain = await file.bytes();
-  const smallest = new Uint8Array(await compressSmallest(plain, SMALLEST));
   const headers = headersFor(file, STABLE_NAMES.has(name) ? ALWAYS_ASK : KEEP_FOREVER);
+
+  if (
+    ENCODED_IMAGES.has(file.type) ||
+    (file.type === "audio/mpeg" && plain.length >= LONG_AUDIO_BYTES)
+  ) {
+    return () => new Response(plain, { headers });
+  }
+
+  const smallest = new Uint8Array(await compressSmallest(plain, SMALLEST));
   const copies: Copy[] = [
     { encoding: "br", bytes: smallest },
     { encoding: "gzip", bytes: Bun.gzipSync(plain) },

@@ -1,12 +1,19 @@
 import { expect, test } from "bun:test";
 
-import { createMatch, type Phase } from "@nelcota/game";
+import { createMatch, ENEMY_LIFE, type Phase } from "@nelcota/game";
 
 import { type World, worldBetween } from "./shown-match";
 
 function worldOf(phase: Phase): World {
   return { ...createMatch(phase).readSurroundings(), friends: [] };
 }
+
+test("playing between states never makes a ripe fruit start growing again", () => {
+  const world = worldOf(1);
+  const { enemies } = worldBetween({ before: world, after: world, share: 0, lag: 3 });
+
+  expect(enemies[0]?.actionSeconds).toBe(ENEMY_LIFE.growing);
+});
 
 test("a new phase starts with each enemy in its own place, although it has more of them", () => {
   const [before, after] = [worldOf(1), worldOf(2)];

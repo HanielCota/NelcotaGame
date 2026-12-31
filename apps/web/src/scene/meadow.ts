@@ -80,5 +80,12 @@ export async function createMeadow(): Promise<Group> {
   meadow.add(createFire(), ...createSmoke(), createAir());
   meadow.add(createButterflies(choosePerches(SUNFLOWERS, beds)));
 
+  // The meadow stays at the world origin. Its wind, water and insects move in the shaders.
+  meadow.updateMatrixWorld(true);
+  meadow.traverse((part) => {
+    part.matrixAutoUpdate = false;
+    part.matrixWorldAutoUpdate = false;
+  });
+
   return meadow;
 }

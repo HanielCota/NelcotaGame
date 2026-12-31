@@ -11,7 +11,7 @@ import {
 } from "../geometry/shapes";
 import { RANCH } from "../map/places";
 import { ORCHARD_TREES } from "../map/plants";
-import { terrainAt } from "../map/terrain";
+import { waterAt } from "../map/terrain";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
@@ -62,7 +62,7 @@ interface Landing {
 
 function isFree(home: GroundPoint, radius: number, others: readonly Landing[]): boolean {
   return (
-    terrainAt(home.x, home.z).water > DRY_METERS &&
+    waterAt(home.x, home.z) > DRY_METERS &&
     hasFloor(home) &&
     !isInsideSolid(home, Math.max(radius, BODY_RADIUS)) &&
     others.every((other) => metersBetween(home, other.home) > radius * 2 + LANDING_GAP)

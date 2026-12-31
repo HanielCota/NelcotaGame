@@ -21,6 +21,7 @@ beforeAll(async () => {
   await Promise.all([
     Bun.write(`${folder}/index.html`, "<!doctype html><title>Campina</title>"),
     Bun.write(`${folder}/index-abc.js`, SCRIPT),
+    Bun.write(`${folder}/cover-abc.webp`, new Uint8Array(4096)),
   ]);
   server = startServer({
     hostname: "127.0.0.1",
@@ -66,6 +67,14 @@ test.each(["/package.json", "/..%2Fpackage.json", "/index.html/x"])(
     expect((await ask(path)).status).toBe(404);
   },
 );
+
+test("encoded images stay in their original format even when compression is accepted", async () => {
+  const answer = await ask("/cover-abc.webp", { "accept-encoding": "br, gzip" });
+
+  expect(answer.headers.get("content-encoding")).toBeNull();
+  expect(answer.headers.get("content-type")).toBe("image/webp");
+  expect(await answer.bytes()).toEqual(new Uint8Array(4096));
+});
 
 test("the health of the server still answers beside the page", async () => {
   expect(await (await ask("/health")).json()).toEqual({ rooms: 0 });

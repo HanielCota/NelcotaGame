@@ -3,12 +3,11 @@ import type { Whirlwind } from "../combat/called/whirlwind";
 import type { GroundPoint } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
-import { stepsIn } from "../time";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
 import { hangKing, hideKing, placeMiniBosses } from "./bosses";
-import { type Blast, damageOf, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
+import { type Blast, damageOf, ENEMIES, type Enemy, isInReach, RIPE } from "./enemy";
 import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
 import { stepEnemy } from "./step-enemy";
@@ -46,10 +45,7 @@ function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
 
 /** Who lives in the map when a phase starts. It is always the same for the same phase. */
 export function growEnemies(phase: Phase): Enemy[] {
-  const fruits = placeEnemies(phase).map((enemy) => ({
-    ...enemy,
-    action: { kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const, // already grown
-  }));
+  const fruits = placeEnemies(phase).map((enemy) => ({ ...enemy, action: RIPE }));
 
   return [...fruits, ...placeMiniBosses(phase), hideKing(phase)];
 }

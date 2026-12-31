@@ -1,4 +1,4 @@
-import { terrainAt } from "@nelcota/game";
+import { waterAt } from "@nelcota/game";
 
 /** Half of the ground that is drawn: bigger than the map, so the camera never sees its end. */
 export const GROUND_HALF_SIZE = 80;
@@ -19,7 +19,7 @@ export interface GroundTile {
 function touchesWater(startX: number, startZ: number): boolean {
   for (let across = 0; across <= TILE_METERS; across += PROBE_METERS) {
     for (let down = 0; down <= TILE_METERS; down += PROBE_METERS) {
-      if (terrainAt(startX + across, startZ + down).water < BANK_METERS + PROBE_METERS) {
+      if (waterAt(startX + across, startZ + down) < BANK_METERS + PROBE_METERS) {
         return true;
       }
     }

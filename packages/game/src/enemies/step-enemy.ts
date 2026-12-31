@@ -22,6 +22,7 @@ import {
   leadsAim,
   type Perch,
   restSeconds,
+  RIPE,
   speedOf,
   warningSeconds,
 } from "./enemy";
@@ -495,6 +496,10 @@ function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
 
 /** One step of 1/60 of a second of the life of an enemy. */
 export function stepEnemy(before: Enemy, around: Around): Outcome {
+  if (before.action === RIPE) {
+    return { enemy: hang(before, around.preys), ...NOTHING };
+  }
+
   const slid = slide(before, around.others);
   const chillSteps = Math.max(slid.chillSteps - 1, 0);
   const bleedSteps = Math.max(slid.bleedSteps - 1, 0);

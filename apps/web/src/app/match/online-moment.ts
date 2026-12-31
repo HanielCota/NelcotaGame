@@ -26,7 +26,18 @@ const starts = new Map<Phase, Surroundings>();
 
 /** The server says only what changed since the start of a phase, which is the same for everybody. */
 function startOf(phase: Phase): Surroundings {
-  const start = starts.get(phase) ?? createMatch(phase).readSurroundings();
+  const known = starts.get(phase);
+
+  if (known !== undefined) {
+    return known;
+  }
+
+  const start = createMatch(phase).readSurroundings();
+
+  // States share the unchanged bodies, so a later picture cannot edit an earlier one.
+  for (const body of [...start.dummies, ...start.enemies]) {
+    Object.freeze(body);
+  }
 
   starts.set(phase, start);
 
@@ -77,7 +88,11 @@ function complete<Any extends { readonly id: string }>(
 ): Any[] {
   const news = new Map(seen.map((one) => [one.id, one]));
 
-  return known.map((one) => ({ ...one, ...news.get(one.id) }));
+  return known.map((one) => {
+    const change = news.get(one.id);
+
+    return change === undefined ? one : { ...one, ...change };
+  });
 }
 
 /** Everybody that a blow can reach, in the same order of the match. */
