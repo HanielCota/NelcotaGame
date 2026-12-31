@@ -258,13 +258,17 @@ describe("the bats", () => {
     expect(fight.called.batFlocks).toEqual([]);
   });
 
-  test("bite two enemies when there are two, and nobody farther than 3 meters", () => {
+  test("bite two enemies when there are two, and nobody farther than 5 meters", () => {
     const near = [stand("enemy-0", "stoneCashew", 3), stand("enemy-1", "stoneCashew", -3)];
     const bitten = hitsOf(press(meet(near), "parry", 2), "batBite").map(({ foe }) => foe);
 
     expect(new Set(bitten)).toEqual(new Set(["enemy-0", "enemy-1"]));
 
-    const far = meet([stand("enemy-0", "stoneCashew", 5)]);
+    const edge = meet([stand("enemy-0", "stoneCashew", 5)]);
+
+    expect(hitsOf(press(edge, "parry", 1), "batBite")).not.toEqual([]);
+
+    const far = meet([stand("enemy-0", "stoneCashew", 7)]);
 
     expect(hitsOf(press(far, "parry", 7), "batBite")).toEqual([]);
   });

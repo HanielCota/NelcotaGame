@@ -20,7 +20,7 @@ interface FlockView {
   show: (flock: ShownFlock) => void;
 }
 
-const TURNS_PER_SECOND = 0.75;
+const TURNS_PER_SECOND = 0.5;
 const SCALE = 1.5;
 const COMES_IN = 0.35;
 const LEAVES_IN = 0.4;

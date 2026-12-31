@@ -205,7 +205,7 @@ Dália fights up close with an axe taller than her. These are her numbers withou
 | Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                              |
 | Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding              |
 | Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not         |
-| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 3 meters from her                      |
+| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her                      |
 | Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 6 seconds, each blow that lands gives back 3 of health, up to 30 |
 
 Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Dálias in the room. The blood does not fill the strongest move.
