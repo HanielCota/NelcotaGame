@@ -3,7 +3,7 @@ const LOAD_TIMEOUT_MS = 30_000;
 /** Returns null when a sound did not come. The game goes on without that one. */
 export type SoundLoader = (url: string) => Promise<AudioBuffer | null>;
 
-/** Each file is fetched once, no matter how many times it plays. */
+/** Share pending and decoded files. A later selection can retry a missing file. */
 export function createSoundLoader(context: BaseAudioContext): SoundLoader {
   const known = new Map<string, Promise<AudioBuffer | null>>();
 
@@ -24,7 +24,19 @@ export function createSoundLoader(context: BaseAudioContext): SoundLoader {
   }
 
   return (url) => {
-    const loading = known.get(url) ?? load(url);
+    const existing = known.get(url);
+
+    if (existing !== undefined) {
+      return existing;
+    }
+
+    const loading = load(url).then((buffer) => {
+      if (buffer === null) {
+        known.delete(url);
+      }
+
+      return buffer;
+    });
 
     known.set(url, loading);
 

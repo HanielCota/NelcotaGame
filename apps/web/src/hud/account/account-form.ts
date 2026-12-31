@@ -99,6 +99,17 @@ function addReveals(fields: Fields): () => void {
   };
 }
 
+function tell(problem: HTMLElement, fields: Fields, { text, field }: AccountTrouble): void {
+  const input = field === null ? undefined : fields.get(field);
+
+  setText(problem, text);
+
+  if (input !== undefined) {
+    input.ariaInvalid = "true";
+    input.focus();
+  }
+}
+
 /** One request at a time, and the trouble beside who can fix it. Gives the way to empty the form. */
 export function connectForm(
   page: string,
@@ -111,6 +122,7 @@ export function connectForm(
   const fields = findFields(form, limits);
   const hidePasswords = addReveals(fields);
   let isSending = false;
+  let revision = 0;
 
   function clear(): void {
     setText(problem, "");
@@ -120,18 +132,9 @@ export function connectForm(
     }
   }
 
-  function tell({ text, field }: AccountTrouble): void {
-    const input = field === null ? undefined : fields.get(field);
-
-    setText(problem, text);
-
-    if (input !== undefined) {
-      input.ariaInvalid = "true";
-      input.focus();
-    }
-  }
-
   async function submitOnce(): Promise<void> {
+    const asked = revision;
+
     isSending = true;
     submit.ariaDisabled = "true"; // it is never disabled, because it would lose the focus
     clear();
@@ -139,23 +142,33 @@ export function connectForm(
     try {
       const trouble = await send(readValues(fields));
 
+      if (revision !== asked) {
+        return;
+      }
+
       if (trouble === null) {
         onDone();
 
         return;
       }
 
-      tell(trouble);
+      tell(problem, fields, trouble);
     } catch (error) {
       console.error(error);
-      tell(LOST);
+
+      if (revision === asked) {
+        tell(problem, fields, LOST);
+      }
     } finally {
       isSending = false;
       submit.ariaDisabled = "false";
     }
   }
 
-  form.addEventListener("input", clear);
+  form.addEventListener("input", () => {
+    revision += 1;
+    clear();
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
 
@@ -165,6 +178,7 @@ export function connectForm(
   });
 
   return () => {
+    revision += 1;
     form.reset();
     clear();
     hidePasswords();

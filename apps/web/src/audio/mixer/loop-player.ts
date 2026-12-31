@@ -21,6 +21,7 @@ export function createLoopPlayer(
 ): (loop: Loop | null) => void {
   const fadeConstant = fadeSeconds / FADE_CONSTANTS;
   let wanted: Loop | null = null;
+  let revision = 0;
   let stopCurrent: (() => void) | null = null;
 
   function begin(buffer: AudioBuffer, { volume, loopSeconds }: Loop): void {
@@ -42,11 +43,11 @@ export function createLoopPlayer(
     };
   }
 
-  async function change(loop: Loop): Promise<void> {
+  async function change(loop: Loop, requested: number): Promise<void> {
     const buffer = await load(loop.url);
 
-    // Another one may have been chosen while this one was on its way.
-    if (buffer !== null && wanted === loop) {
+    // Choosing the same loop again may still be waiting on the first download.
+    if (buffer !== null && requested === revision) {
       begin(buffer, loop);
     }
   }
@@ -57,6 +58,7 @@ export function createLoopPlayer(
     }
 
     wanted = loop;
+    revision += 1;
     stopCurrent?.();
     stopCurrent = null;
 
@@ -64,6 +66,8 @@ export function createLoopPlayer(
       return;
     }
 
-    change(loop).catch((error: unknown) => console.warn("The loop could not start", error));
+    change(loop, revision).catch((error: unknown) =>
+      console.warn("The loop could not start", error),
+    );
   };
 }

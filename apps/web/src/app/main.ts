@@ -21,7 +21,7 @@ import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
-import { watchFiles } from "../scene/files";
+import { loadFiles } from "../scene/files";
 import { createMeadow } from "../scene/meadow";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
@@ -343,14 +343,12 @@ async function start(): Promise<void> {
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room, preferences);
 
-    watchFiles((share) => {
-      loading.show(share * FILES_SHARE);
-    });
-
     let phase: Phase = 1;
     const wakes = createWakes();
     const dress = createDress();
-    const { meadow, createCharacter, createFightView } = await loadScene();
+    const { meadow, createCharacter, createFightView } = await loadFiles(loadScene, (share) => {
+      loading.show(share * FILES_SHARE);
+    });
     const fight = createFightView({ me: ME, createCharacter, camera });
     const sound = createGameSound(menu.readSettings(), ME);
 
