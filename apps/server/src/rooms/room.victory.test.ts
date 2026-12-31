@@ -179,6 +179,18 @@ test("the next match of the same room starts from the beginning", () => {
   expect(ana.hear("won")).toEqual([]);
 });
 
+test("late lobby commands do not change the hero or readiness during a match", () => {
+  const room = new Room("ABCDEFGH");
+  const seat = enter(room, new FakePage(), "Ana");
+
+  room.receive(seat, { kind: "start" });
+  room.receive(seat, { kind: "choose", hero: "engraver" });
+  room.receive(seat, { kind: "ready", isReady: true });
+
+  expect(seat.hero).toBe("swordswoman");
+  expect(seat.isReady).toBe(false);
+});
+
 test("nobody ends a match that was not won", () => {
   const room = new Room("ABCDEFGH");
   const seat = enter(room, new FakePage(), "Ana");
