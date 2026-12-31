@@ -17,7 +17,7 @@
 }
 
 /* Leave the top left corner free for the counter on each layout. */
-@media (min-width: 761px), (max-height: 480px) {
+@media (min-width: 761px) and (min-height: 421px), (min-height: 421px) and (max-height: 480px) {
   #hud:has(#indicators:not([hidden])) #party {
     margin-top: 28px;
   }

@@ -72,23 +72,24 @@ export class PreferenceDesk {
       return;
     }
 
-    const fields = Object.keys(unsaved.change);
+    const busy = new Set([...unsaved.saving].flatMap((change) => Object.keys(change)));
+    const fields = Object.entries(unsaved.change);
+    const free = fields.filter(([field]) => !busy.has(field));
 
-    for (const pending of unsaved.saving) {
-      if (fields.some((field) => Object.hasOwn(pending, field))) {
-        return;
-      }
+    if (free.length > 0) {
+      const waiting = fields.filter(([field]) => busy.has(field));
+
+      unsaved.change = Object.fromEntries(free);
+      await this.keep(unsaved, Object.fromEntries(waiting));
     }
-
-    await this.keep(unsaved);
   }
 
   /** One change after the other, or an old choice could arrive last. What fails goes with the next one. */
-  private async keep(unsaved: Unsaved): Promise<void> {
+  private async keep(unsaved: Unsaved, waiting: PreferenceChange = {}): Promise<void> {
     const { change } = unsaved;
 
-    unsaved.change = {};
-    unsaved.queued = false;
+    unsaved.change = waiting;
+    unsaved.queued = Object.keys(waiting).length > 0;
     unsaved.saving.add(change);
 
     let isKept = false;

@@ -3,12 +3,12 @@ import { MAX_PLAYERS, type WaitingRoom } from "@nelcota/protocol";
 import type { Seat } from "./room";
 
 /** The number of each one is also where they stand while people gather. */
-export const SEAT_IDS = Array.from({ length: MAX_PLAYERS }, (_, index) => `player-${index + 1}`);
+export const SLOTS = Array.from({ length: MAX_PLAYERS }, (_, index) => index);
 
 /** Joining or leaving clears the previous room. With the same seats, only these fields can change. */
 export function isUnchanged(room: WaitingRoom, seats: Iterable<Seat>): boolean {
   for (const seat of seats) {
-    const previous = room.seats[SEAT_IDS.indexOf(seat.id)];
+    const previous = room.seats[seat.slot];
 
     if (
       previous?.nickname !== seat.nickname ||
@@ -29,14 +29,14 @@ export function describeSeats(
   seats: readonly Seat[],
   host: Seat | undefined,
 ): WaitingRoom["seats"] {
-  return SEAT_IDS.map((id) => {
-    const seat = seats.find((one) => one.id === id);
+  return SLOTS.map((slot) => {
+    const seat = seats.find((one) => one.slot === slot);
 
     if (seat === undefined) {
       return null;
     }
 
-    const { nickname, hero, outfit, isReady, link } = seat;
+    const { id, nickname, hero, outfit, isReady, link } = seat;
 
     return {
       id,

@@ -16,6 +16,29 @@ export class Payments {
     }
   }
 
+  /** No timer remains to retry after shutdown. Leave persistent failures for the next start. */
+  async finish(): Promise<void> {
+    for (const delay of [50, 150]) {
+      try {
+        this.settle();
+
+        return;
+      } catch {
+        // eslint-disable-next-line no-await-in-loop -- only retry after the previous write failed
+        await Bun.sleep(delay);
+      }
+    }
+
+    try {
+      this.settle();
+    } catch (error) {
+      this.wallets.defer(this.owed);
+      this.owed.clear();
+
+      throw error;
+    }
+  }
+
   /** Writes what is owed, and tells how many coins each one has now. If it fails, it stays owed. */
   settle(): ReadonlyMap<string, number> {
     if (this.owed.size === 0) {

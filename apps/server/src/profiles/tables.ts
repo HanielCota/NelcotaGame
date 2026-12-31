@@ -42,6 +42,12 @@ export const wallet = sqliteTable(
   ({ coins }) => [check("wallet_coins", sql`${coins} between 0 and ${sql.raw(String(MAX_COINS))}`)],
 );
 
+/** A failed final payment, claimed atomically the next time the server starts. */
+export const pendingPrize = sqliteTable("pending_prize", {
+  userId: owner(),
+  coins: integer("coins").notNull(),
+});
+
 /** The level of each move that somebody paid for. A move without a line was never better. */
 export const upgrade = sqliteTable(
   "upgrade",
@@ -79,6 +85,7 @@ export const bag = sqliteTable(
   {
     userId: owner(),
     drinks: integer("drinks").notNull(),
+    purchases: integer("purchases").notNull().default(0),
   },
   ({ drinks }) => [
     check("bag_drinks", sql`${drinks} between 0 and ${sql.raw(String(CAJUINA.most))}`),
