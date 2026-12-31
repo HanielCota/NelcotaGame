@@ -11,6 +11,7 @@ import { KING_TREE, QUARRY } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
 import { STANDING_STONES } from "./stone-circle";
 import { TRAINING_YARD } from "./training-yard";
+import { WATERFALL } from "./waters";
 
 export const HOUSE = { x: -11.6, z: 30.2 } as const satisfies Placement;
 export const BANDSTAND = { x: 20.5, z: 12.4 } as const satisfies Placement;
@@ -27,8 +28,26 @@ export const CAMPFIRE = { x: 2.4, z: 38 } as const satisfies Placement;
 const TO_THE_RIGHT = Math.PI / 2;
 const TO_THE_LEFT = -Math.PI / 2;
 
+/** The cliff around the waterfall, seen from its foot: meters to the right, and meters behind it. */
+const CLIFF = [
+  // The edge that the water falls from, lower than what is beside it.
+  { right: 0, behind: 1.72, side: 0, scale: 0.62 },
+  { right: -3, behind: 0.7, side: TO_THE_LEFT, scale: 0.7 },
+  { right: 3.05, behind: 0.6, side: Math.PI, scale: 0.74 },
+  { right: 5.9, behind: -0.6, side: TO_THE_LEFT, scale: 0.58 },
+  // The higher rock that the water comes out of.
+  { right: -2.6, behind: 4.2, side: 0, scale: 0.86 },
+  { right: 1.4, behind: 5, side: TO_THE_RIGHT, scale: 0.98 },
+  { right: 5.2, behind: 3.3, side: TO_THE_LEFT, scale: 0.84 },
+].map(({ right, behind, side, scale }) => {
+  const { heading } = WATERFALL;
+  const beside = pointAhead(WATERFALL, heading + TO_THE_RIGHT, right);
+
+  return { ...pointAhead(beside, heading, -behind), turn: heading + side, scale };
+});
+
 /** The wall of the quarry, from the north to the east, higher where the cut went deeper. No gap. */
-const WALL = [
+export const QUARRY_WALL = [
   { heading: 3.06, scale: 0.74, side: 0 },
   { heading: 2.8, scale: 0.8, side: TO_THE_LEFT },
   { heading: 2.5, scale: 0.94, side: 0 },
@@ -60,7 +79,7 @@ export const LANDMARKS = {
   log: { room: 1.6, places: [{ x: -32.4, y: -0.35, z: -20.6, turn: 0.5, scale: 0.75 }] },
   menhir: { room: 0.9, places: STANDING_STONES.filter((_, index) => index % 3 !== 1) },
   menhirBroken: { room: 1.1, places: STANDING_STONES.filter((_, index) => index % 3 === 1) },
-  ledge: { room: 2.9, places: WALL },
+  ledge: { room: 2.9, places: [...QUARRY_WALL, ...CLIFF] },
   // Cut at the wall, lifted by the hoist and left where the cart comes for them.
   blocks: {
     room: 1.5,
@@ -125,11 +144,12 @@ export const LANDMARKS = {
   rocks: {
     room: 1.2,
     places: [
-      // Around the spring, where the brook is born.
-      { x: 14.9, z: -28.5, turn: 0.4, scale: 1.3 },
-      { x: 12.5, z: -27.6, turn: 2.2, scale: 0.9 },
-      { x: 17.1, z: -27.3, turn: 4, scale: 1.05 },
-      { x: 17.5, z: -25, turn: 1.2, scale: 0.7 },
+      // What fell from the cliff, around the pool under the waterfall.
+      { x: 23.7, z: -31.2, turn: 0.4, scale: 1.1 },
+      { x: 29.4, z: -30.6, turn: 2.2, scale: 1.25 },
+      { x: 29, z: -28.8, turn: 4, scale: 0.75 },
+      // On the outside of the bend, where the water left them.
+      { x: 12.5, z: -27.2, turn: 1.2, scale: 0.9 },
       // What rolled from the wall of the quarry.
       { x: 23.2, z: -21, turn: 1, scale: 1.1 },
       { x: 41, z: -4.4, turn: 3, scale: 1.1 },

@@ -1,4 +1,5 @@
 import {
+  currentAt,
   disc,
   distanceToAreas,
   distanceToDeck,
@@ -23,6 +24,8 @@ const SMALLEST = 0.32;
 const BIGGEST = 1.05;
 const GAP_METERS = 0.16; // they float a little to each side and never touch
 const SHORE_GAP_METERS = 0.35;
+/** Where the water runs faster than this, from 0 to 1, no pad stays in its place. */
+const CALM = 0.3;
 const PIER_GAP_METERS = 0.45;
 
 const FLOWER_CHANCE = 0.42;
@@ -60,7 +63,9 @@ function floats(spot: Spot): boolean {
     return false;
   }
 
-  const isFree = built > radius && distanceToDeck(PIER, spot) > radius + PIER_GAP_METERS;
+  const current = currentAt(x, z);
+  const isCalm = Math.hypot(current.x, current.z) < CALM;
+  const isFree = isCalm && built > radius && distanceToDeck(PIER, spot) > radius + PIER_GAP_METERS;
 
   return isFree && metersToShore(terrainAt(x, z)) < -radius - SHORE_GAP_METERS;
 }

@@ -7,6 +7,7 @@ import {
   MARSH,
   STONE_CIRCLE,
   SUNFLOWERS,
+  WATERFALL,
 } from "@nelcota/game";
 import { Group, type Object3D } from "three";
 import { float, positionWorld } from "three/tsl";
@@ -42,6 +43,7 @@ import { createForest } from "../trees/forest";
 import { createKingTree } from "../trees/king-tree";
 import { createWater } from "../water/water";
 import { loadWaterPattern } from "../water/water-pattern";
+import { createWaterfall } from "../water/waterfall";
 import { holdStill } from "./hold-still";
 
 const WHOLE_MAP = disc(0, 0, MAP_RADIUS);
@@ -63,10 +65,12 @@ function createAir(): Group {
 /** Only the material needs the ground. Its texture can arrive while the map is being read. */
 async function createWetLand(
   tiles: GroundTile[],
-): Promise<{ terrain: TerrainMask; water: Object3D }> {
+): Promise<{ terrain: TerrainMask; water: Object3D[] }> {
   const [terrain, pattern] = await Promise.all([readTerrain(), loadWaterPattern()]);
 
-  return { terrain, water: createWater(tiles, terrain, pattern) };
+  const water = [createWater(tiles, terrain, pattern), createWaterfall(WATERFALL, pattern)];
+
+  return { terrain, water };
 }
 
 /** Everything of the Campina do Orvalho that is there before the players arrive. */
@@ -91,7 +95,7 @@ export async function createMeadow(): Promise<Group> {
   meadow.add(createPebbles(land.middle, FIELD_PEBBLES));
   meadow.add(...[grass, createFlowers(beds), createFallenLeaves(), createAir()].map(asDecoration));
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
-  meadow.add(createDecks(land), createFences(land), createPartyFlags(), water, ...models);
+  meadow.add(createDecks(land), createFences(land), createPartyFlags(), ...water, ...models);
   meadow.add(createFire(CAMPFIRE), ...createSmoke(HOUSE, CAMPFIRE));
   meadow.add(asDecoration(createButterflies(choosePerches(SUNFLOWERS, beds))));
 

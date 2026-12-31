@@ -3,7 +3,7 @@ import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE, WALK_RADIUS } fr
 import { ORCHARD_TREES } from "../plants";
 import { CLEARINGS, TRAILS } from "../trails";
 import { DUMMY_SPOTS } from "../training-yard";
-import { BOARDWALK, BROOK_POOLS, BROOKS, FORDS, LAGOON, PIER, PUDDLES } from "../waters";
+import { BOARDWALKS, BROOK_POOLS, BROOKS, FORDS, LAGOON, PIER, PUDDLES } from "../waters";
 import { type Land, type LandGround, middleOfLand } from "./land";
 
 export const MEADOW_GROUND: LandGround = {
@@ -32,7 +32,7 @@ export const MEADOW: Land = {
   landmarks: LANDMARKS,
   things: {},
   fences: FENCE_POSTS,
-  decks: [PIER, BOARDWALK],
+  decks: [PIER, ...BOARDWALKS],
   dummies: DUMMY_SPOTS,
   /**
    * Beside a side trail, and never where people arrive, so nobody starts this fight without choosing

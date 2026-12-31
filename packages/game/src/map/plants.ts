@@ -22,7 +22,7 @@ export const ORCHARD_TREES: Required<Pick<Placement, "x" | "z" | "turn" | "scale
 /** Trees that show with one color, seen from far, where each place is. */
 export const YELLOW_IPES: Placement[] = [
   { x: -14.6, z: 47.4 },
-  { x: 26.4, z: -32 },
+  { x: 32.8, z: -39.4 },
   { x: -15.6, z: -47 },
   { x: 19.8, z: -44 },
   { x: -41.6, z: 28.6 },

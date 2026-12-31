@@ -36,6 +36,8 @@ interface OutlineLook {
   share?: Node<"float">;
   /** Where the wind takes the shape, so its line goes along. */
   push?: Node<"vec3">;
+  /** For a shape that its own paint moves as a whole, such as a wheel. */
+  move?: (place: Node<"vec3">) => Node<"vec3">;
 }
 
 /** Paint for the bigger copy of a shape that shows only around its edge. */
@@ -43,6 +45,7 @@ export function createOutlinePaint({
   meters,
   share = float(1),
   push = vec3(0),
+  move = (place) => place,
 }: OutlineLook): MeshBasicNodeMaterial {
   // Pushed a little away from the camera, or it would leak where two parts of a shape cross.
   const outline = new MeshBasicNodeMaterial({
@@ -54,7 +57,7 @@ export function createOutlinePaint({
   });
   const width = metersPerPixel().mul(THINNEST_LINE_PIXELS).max(meters);
 
-  outline.positionNode = positionLocal.add(normalLocal.mul(width).mul(share)).add(push);
+  outline.positionNode = move(positionLocal.add(normalLocal.mul(width).mul(share)).add(push));
 
   return outline;
 }
