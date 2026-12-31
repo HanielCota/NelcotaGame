@@ -65,6 +65,8 @@ export class Room {
   readonly code: string;
   /** Null while people gather. */
   private match: Match | null = null;
+  /** How many matches ended here before the one that is played or waited for. */
+  private pastMatches = 0;
   private entrants = 0;
   private readonly seats = new Map<string, Seat>();
   private step = 0;
@@ -179,6 +181,8 @@ export class Room {
       this.tellEverybody(this.match);
     }
 
+    this.tellResults(seat);
+
     return seat;
   }
 
@@ -211,6 +215,11 @@ export class Room {
 
     if (trace !== null) {
       this.traces.set(player, trace);
+    }
+
+    // Somebody else may still be opening their page again.
+    if (this.seats.size === 0) {
+      this.emptySteps = Math.max(0, ...this.returning.values());
     }
   }
 
@@ -317,6 +326,7 @@ export class Room {
     this.news.push(...events);
 
     for (const [player, coins] of findPrizes(events, this.seats.values())) {
+      this.traces.delete(player); // what their other window left here was paid too
       this.onPrize(player, coins);
     }
 
@@ -359,6 +369,7 @@ export class Room {
     }
 
     this.match = null;
+    this.pastMatches += 1;
     this.results = null;
     this.news = [];
     this.told = null;
@@ -433,7 +444,7 @@ export class Room {
 
   private welcome({ id, ticket }: Seat, link: Link): void {
     this.told = null; // this page knows nothing yet
-    link.send({ kind: "welcome", room: this.code, ticket, you: id });
+    link.send({ kind: "welcome", room: this.code, ticket, you: id, match: this.pastMatches });
     this.talk?.recall(link);
   }
 
@@ -491,7 +502,7 @@ export class Room {
     this.told = room;
 
     for (const { link } of this.seats.values()) {
-      link?.send({ kind: "waiting", room });
+      link?.send({ kind: "waiting", match: this.pastMatches, room });
     }
   }
 

@@ -105,6 +105,8 @@ export class Horde {
   mines: readonly Mine[] = [];
   private minesLeft = 0;
   private party: PartySize = 1;
+  /** Who is in reach, for as long as the list of enemies is the same one. */
+  private reachable: { from: readonly Enemy[]; targets: readonly Enemy[] } | null = null;
 
   constructor(enemies: readonly Enemy[]) {
     this.enemies = enemies;
@@ -136,9 +138,13 @@ export class Horde {
     this.enemies = callGuests(this.enemies, this.party);
   }
 
-  /** Who a blade can reach now. */
-  readTargets(): Enemy[] {
-    return this.enemies.filter(isInReach);
+  /** Who a blade can reach now. Every player and every skill asks this many times in one step. */
+  readTargets(): readonly Enemy[] {
+    if (this.reachable?.from !== this.enemies) {
+      this.reachable = { from: this.enemies, targets: this.enemies.filter(isInReach) };
+    }
+
+    return this.reachable.targets;
   }
 
   /** Who the wind does not lift, and stays around instead. */

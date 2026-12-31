@@ -222,7 +222,7 @@ The suns under the goal tell how many returns are left. When somebody falls, eve
 
 **The phase is lost** when everybody is on the ground, or when who plays alone falls without any return left. Four seconds later it starts again from nothing: all the bosses and the barks of their trees are back, and the coins and the blessings of that phase are gone. What came from the other phases stays, and so does what is in the account. The three returns and the most health are whole again, as in a new phase. If the last boss falls in those four seconds, the phase is won.
 
-Leaving the match and coming back is not a way to stand up: the server remembers who was on the ground, their returns and their coins until the phase ends. The rules and the numbers are in `packages/game/src/rebirth`.
+Leaving the match and coming back is not a way to stand up or to heal: the server remembers who was on the ground, their health, their returns and their coins until the phase ends. The coins of a phase are paid once to each account, also with two windows open. The room waits up to two minutes for who is opening the page again, even when everybody else already left. The rules and the numbers are in `packages/game/src/rebirth`.
 
 ## The blessings
 
@@ -384,7 +384,7 @@ In `packages/game/src/balance` she stays under the average of the swordswoman, t
 
 On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies.
 
-Niri takes the weight of the enemies away and uses them as weapons. He is the hero with the most control over them, and he has 100 of health. He never touches the ground, so he makes no footsteps. These are his numbers without upgrades:
+Niri takes the weight of the enemies away and uses them as weapons. He is the hero with the most control over them, and he has 100 of health. He walks and runs as everybody else, and leaves the ground only in the Colapso Gravitacional. Small stones and lines of light go up around him all the time, faster while he uses his strong moves. They are only a drawing. These are his numbers without upgrades:
 
 | Move                  | Damage                                        | Wait                                       | More                                                                                                                                    |
 | --------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |

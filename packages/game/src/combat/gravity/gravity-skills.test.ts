@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { metersBetween } from "../../geometry/shapes";
+import { type Gifts, NO_GIFTS } from "../../blessings/blessings";
+import type { Fight } from "../../fight";
+import { metersBetween, pointAhead } from "../../geometry/shapes";
 import { PLACES } from "../../map/places";
+import { hasFloor } from "../../movement/floor";
+import { STANDING } from "../../players/command";
 import { placePlayer } from "../../players/player";
 import { STEPS_PER_SECOND } from "../../time";
 import {
@@ -16,7 +20,7 @@ import {
   run,
   standAt,
 } from "../eclipse/test-mage";
-import { LEVITATION, REPULSION } from "./gravity-skills";
+import { GRAVITY, LEVITATION, REPULSION } from "./gravity-skills";
 import { cashewAt, FULL, keep, meetNiri } from "./test-niri";
 
 const ONE_STEP = 1 / STEPS_PER_SECOND;
@@ -26,6 +30,13 @@ const LANDING = { x: HERE.x + 5, z: HERE.z + 3 };
 
 const totalOf = (hits: readonly { damage: number }[]): number =>
   hits.reduce((sum, { damage }) => sum + damage, 0);
+
+/** For how long she has been bringing somebody down, or null. */
+function crushSteps(fight: Fight): number | null {
+  const { action } = playerOf(fight);
+
+  return action.kind === "crush" ? action.steps : null;
+}
 
 describe("the arcane shots", () => {
   test("hurt 10, 10 and 18, and the third pushes for two meters", () => {
@@ -143,6 +154,27 @@ describe("the end of a levitation", () => {
     expect(playerOf(fight).waits.whirlwind).toBe(0);
   });
 
+  test.each([
+    [0, 1],
+    [1, 1.2],
+    [2, 1.4],
+    [3, 1.6],
+  ])("gives more power with %d of the guiding star", (stars, share) => {
+    const powerWith = (taken: Gifts["taken"]): number => {
+      const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)], { gifts: { ...NO_GIFTS, taken } });
+
+      keep(fight, 2, { wants: ["whirlwind"], isHolding: true, target: SOUTH });
+
+      return playerOf(fight).power;
+    };
+
+    const usual = powerWith([]);
+
+    expect(powerWith(Array.from({ length: stars }, () => "star" as const))).toBe(
+      Math.round(usual * share),
+    );
+  });
+
   test("gives power while he holds an enemy", () => {
     const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)]);
 
@@ -198,6 +230,15 @@ describe("what he throws when nobody floats", () => {
     const [hit] = hitsOf(keep(fight, 1, { target: SOUTH }), "hurl");
 
     expect(hit?.damage).toBeCloseTo(45 * 1.4);
+  });
+
+  test("a boss is no longer weak a moment after he lets go", () => {
+    const fight = meetNiri([standAt("enemy-0", "stoneCashew", SOUTH, {})]);
+
+    keep(fight, 1, { wants: ["whirlwind"], isHolding: true, target: SOUTH });
+    keep(fight, GRAVITY.bossWeakSeconds + 0.5, {});
+
+    expect(enemyOf(fight).weakSteps).toBe(0);
   });
 });
 
@@ -258,6 +299,31 @@ describe("the collapse", () => {
     expect(foesOf(keep(fight, 0.4, { wants: ["swing"], target: LANDING }), "collapse")).toEqual([
       "enemy-0",
     ]);
+  });
+
+  test("still ends on the ground when he falls in the middle of it", () => {
+    // From one side of the lagoon to the other, over water where nobody can walk.
+    const [shore, other] = [{ x: -44, z: 12 }, pointAhead({ x: -44, z: 12 }, 0.8, 8)];
+    const caster = pointAhead(shore, 0.8, -2);
+    const fight = meetNiri([cashewAt(shore.x, shore.z)], { ...FULL, ...caster });
+
+    keep(fight, 1.5, { wants: ["skySword"], target: other });
+    fight.wish("ana", { ...STANDING, target: other, wants: ["swing"] });
+
+    while (crushSteps(fight) !== 10) {
+      fight.step();
+    }
+
+    fight.players.set("ana", {
+      ...playerOf(fight),
+      health: 0,
+      action: { kind: "fallen", steps: 0 },
+    });
+    expect(hasFloor(enemyOf(fight))).toBe(false);
+    run(fight, 1);
+
+    expect(hasFloor(enemyOf(fight))).toBe(true);
+    expect(metersBetween(enemyOf(fight), other)).toBeLessThan(1.5);
   });
 
   test("needs all the power", () => {

@@ -12,7 +12,6 @@ function stepsIn10Seconds(changed: Partial<HeardBody>): number {
   const body: HeardBody = {
     x: 0,
     z: 0,
-    hero: "swordswoman",
     speed: RUN_METERS_PER_SECOND,
     action: { kind: "free" },
     actionSeconds: 0,
@@ -34,8 +33,4 @@ test("who sprints steps more often than who runs", () => {
 test("who stands still or rolls makes no steps", () => {
   expect(stepsIn10Seconds({ speed: 0 })).toBe(0);
   expect(stepsIn10Seconds({ action: { kind: "dodge", steps: 0 } })).toBe(0);
-});
-
-test("who floats makes no steps", () => {
-  expect(stepsIn10Seconds({ hero: "gravityMage" })).toBe(0);
 });

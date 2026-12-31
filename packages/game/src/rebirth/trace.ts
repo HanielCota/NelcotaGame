@@ -1,5 +1,5 @@
 import type { Phase } from "../phase";
-import { mostHealthOf, type Player } from "../players/player";
+import type { Player } from "../players/player";
 import { isFallen } from "../players/vitals/health";
 
 /** How somebody left a match. Going out and coming back is not a way to stand up again. */
@@ -29,6 +29,6 @@ export function followTrace(
     ...arrived,
     rebirths,
     purse,
-    health: Math.min(arrived.health, mostHealthOf(before)),
+    health: Math.min(arrived.health, before.health),
   };
 }

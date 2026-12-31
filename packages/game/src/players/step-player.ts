@@ -14,7 +14,7 @@ import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
 import { approach, turnTowards } from "../geometry/blend";
-import { headingTo, metersBetween } from "../geometry/shapes";
+import { headingTo, lengthOf, metersBetween } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
@@ -46,7 +46,7 @@ interface Intent extends Pick<Player, "heading" | "speed"> {
 function walkOf(player: Player, command: Command): Intent {
   const { heading, speed } = player;
   const effort =
-    Math.hypot(command.walk.x, command.walk.z) * paceOf(player) * (1 + shareOf(player, "breeze"));
+    lengthOf(command.walk.x, command.walk.z) * paceOf(player) * (1 + shareOf(player, "breeze"));
   const isSprinting = command.isSprinting && !isDazed(player);
   const wanted = effort * (isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
 
@@ -101,7 +101,7 @@ function strafe(
     return { heading, speed: 0 };
   }
 
-  const effort = Math.hypot(command.walk.x, command.walk.z) * paceOf(player);
+  const effort = lengthOf(command.walk.x, command.walk.z) * paceOf(player);
   const wanted = effort * metersPerSecond;
 
   return {

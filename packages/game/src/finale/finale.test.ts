@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { isInShape } from "../enemies/attacks/shape";
 import { BOSSES } from "../enemies/bosses";
 import { type Enemy, fullHealthOf } from "../enemies/enemy";
 import { Horde } from "../enemies/horde";
@@ -9,8 +10,10 @@ import { HEART } from "../map/lands/heart/heart";
 import type { MatchEvent } from "../match-event";
 import { BODY_RADIUS } from "../movement/body";
 import { PHASE_LOST_SECONDS, PHASE_REST_SECONDS } from "../phase";
+import { STANDING } from "../players/command";
 import { hearthOf } from "../rebirth/hearth";
 import { fall, HERO, playerOf, run, send, whoRose } from "../rebirth/rebirth-sample";
+import { stepsIn } from "../time";
 import { countChestnuts } from "./chestnuts";
 import { countFitted, FINALE, FINALE_ALTAR, type FinaleStage } from "./finale";
 
@@ -186,13 +189,19 @@ describe("who falls", () => {
   });
 });
 
+function standNear(fight: Fight, name: string, spot: GroundPoint): MatchEvent[] {
+  send(fight, name, spot);
+
+  return run(fight, FINALE.shrinkSeconds + 0.1);
+}
+
+function isUnderBlow(fight: Fight, name: string, events: readonly MatchEvent[]): boolean {
+  return events.some(
+    (event) => event.kind === "blast" && isInShape(event.shape, playerOf(fight, name)),
+  );
+}
+
 describe("the end", () => {
-  function standNear(fight: Fight, name: string, spot: GroundPoint): MatchEvent[] {
-    send(fight, name, spot);
-
-    return run(fight, FINALE.shrinkSeconds + 0.1);
-  }
-
   test("comes when somebody plants the seed on the altar, and only then the match is won", () => {
     const fight = wakeUp("ana");
 
@@ -218,7 +227,9 @@ describe("the end", () => {
 
     expect(stageOf(fight)).toBe("bloom");
   });
+});
 
+describe("the fall of the last boss", () => {
   test("brings back who was on the ground, without asking for a rebirth", () => {
     const fight = wakeUp("ana", "bia");
 
@@ -227,6 +238,40 @@ describe("the end", () => {
 
     expect(whoRose(run(fight, 0.1))).toEqual(["bia"]);
     expect(playerOf(fight, "bia")).toMatchObject({ rebirths: 0, action: { kind: "free" } });
+  });
+
+  test("takes who stood up out of the hands of the cats", () => {
+    const fight = wakeUp("ana", "bia");
+
+    send(fight, "bia", { x: hearthOf(LAST).x + 2, z: hearthOf(LAST).z - 12 });
+    fall(fight, "bia");
+    run(fight, 1);
+    expect(fight.readSurroundings().hope.haul?.who).toBe("bia");
+
+    defeat(fight);
+    run(fight, 0.1);
+    expect(fight.readSurroundings().hope.haul).toBeNull();
+  });
+
+  test("lets no blow that was on its way put anybody on the ground", () => {
+    const fight = wakeUp("ana", "bia");
+
+    for (const name of ["ana", "bia"]) {
+      fight.place(name, { ...playerOf(fight, name), safeSteps: stepsIn(600) });
+    }
+
+    // She sees the match a little in the past, so what has just landed hurts her only later.
+    fight.wish("bia", STANDING, 12);
+
+    while (!isUnderBlow(fight, "bia", fight.step())) {
+      fight.wish("bia", STANDING, 12);
+    }
+
+    fight.players.set("bia", { ...playerOf(fight, "bia"), health: 1, safeSteps: 0 });
+    defeat(fight);
+    run(fight, 1);
+
+    expect(playerOf(fight, "bia").action.kind).toBe("free");
   });
 
   test("leaves nobody inside the tree that grows", () => {

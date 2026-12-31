@@ -3,9 +3,9 @@ import { expect, test } from "bun:test";
 import { type Command, createMatch, type MatchEvent, STANDING, stepsIn } from "@nelcota/game";
 import {
   AWAY_SECONDS,
-  type MatchState,
   readServerMessage,
-  type ServerMessage,
+  type SentMessage,
+  type SentState,
 } from "@nelcota/protocol";
 
 import { Room } from "./room";
@@ -15,13 +15,13 @@ import { fight, NOW } from "./test-fighter";
 const ANA = { player: "ana", place: "crossroads", hero: "swordswoman", nickname: "Ana" } as const;
 
 class FakePage implements Link {
-  readonly messages: ServerMessage[] = [];
+  readonly messages: SentMessage[] = [];
 
-  get states(): MatchState[] {
+  get states(): SentState[] {
     return this.messages.flatMap((message) => (message.kind === "state" ? [message.state] : []));
   }
 
-  get lastState(): MatchState {
+  get lastState(): SentState {
     const state = this.states.at(-1);
 
     if (state === undefined) {
@@ -31,7 +31,7 @@ class FakePage implements Link {
     return state;
   }
 
-  send(message: ServerMessage): void {
+  send(message: SentMessage): void {
     const received = readServerMessage(JSON.stringify(message));
 
     if (received === null) {

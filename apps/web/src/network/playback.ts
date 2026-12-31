@@ -8,7 +8,7 @@ const JUMP_STEPS = 30;
 const FIX_PER_SECOND = 1.5;
 
 /** Two seconds. A page that nobody looks at keeps receiving, and nobody misses what it drops. */
-const MOST_STATES = 40;
+export const MOST_STATES = 40;
 
 interface Recorded {
   readonly step: number;

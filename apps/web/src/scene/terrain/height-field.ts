@@ -1,7 +1,8 @@
-import { groundHeightAt, type LandName, LANDS } from "@nelcota/game";
+import { groundHeightAt, type GroundPoint, type LandName, LANDS } from "@nelcota/game";
 import { DataTexture, FloatType, RedFormat } from "three";
 
-import { TILE_METERS, tilesOfGround } from "./tiles";
+import { doInPieces } from "../drawing/pause";
+import { type GroundTile, TILE_METERS, tilesOfGround } from "./tiles";
 
 /** The ground mesh asks for a height every 20 cm and for its slope 10 cm to either side. */
 export const POINTS_PER_METER = 10;
@@ -39,19 +40,20 @@ function createField(samples: Float32Array<ArrayBuffer>, { left, top, width, hei
   };
 }
 
-/** Only the banks and the water have any relief. Keep two dry samples around the edge. */
-function measureGround(name: LandName) {
-  const { middle } = LANDS[name];
-  const wet = tilesOfGround(middle).filter((tile) => tile.isWet);
+function wetTilesOf(name: LandName): GroundTile[] {
+  return tilesOfGround(LANDS[name].middle).filter((tile) => tile.isWet);
+}
 
+/** Only the banks and the water have any relief. Keep two dry samples around the edge. */
+function findPlace(wet: readonly GroundTile[], middle: GroundPoint): FieldPlace {
   // Without any water, all of it is as high as its middle.
   if (wet.length === 0) {
-    return createField(new Float32Array(SMALLEST_SIDE ** 2), {
+    return {
       left: middle.x * POINTS_PER_METER,
       top: middle.z * POINTS_PER_METER,
       width: SMALLEST_SIDE,
       height: SMALLEST_SIDE,
-    });
+    };
   }
 
   const xs = wet.map(({ x }) => x);
@@ -60,8 +62,16 @@ function measureGround(name: LandName) {
   const top = Math.min(...zs) * POINTS_PER_METER - 2;
   const width = (Math.max(...xs) + TILE_METERS) * POINTS_PER_METER - left + 3;
   const height = (Math.max(...zs) + TILE_METERS) * POINTS_PER_METER - top + 3;
-  const samples = new Float32Array(width * height);
 
+  return { left, top, width, height };
+}
+
+/** Fills the samples, and stops after each row of a tile for who cannot wait for all of them. */
+function* measureRows(
+  wet: readonly GroundTile[],
+  samples: Float32Array,
+  { left, top, width }: FieldPlace,
+): Generator<undefined> {
   for (const tile of wet) {
     const level = tile.isLevel ? groundHeightAt(tile.x, tile.z) : undefined;
 
@@ -72,25 +82,56 @@ function measureGround(name: LandName) {
         samples[(z - top) * width + x - left] =
           level ?? groundHeightAt(x / POINTS_PER_METER, z / POINTS_PER_METER);
       }
+
+      yield;
     }
   }
-
-  return createField(samples, { left, top, width, height });
 }
 
-const fields = new Map<LandName, ReturnType<typeof measureGround>>();
+type Field = ReturnType<typeof createField>;
 
-/** Measure each land once, when the first tile or skill in it is drawn. */
-export function heightField(name: LandName = "meadow"): ReturnType<typeof measureGround> {
+const fields = new Map<LandName, Field>();
+
+function startField(name: LandName): { rows: Iterable<undefined>; keep: () => Field } {
+  const wet = wetTilesOf(name);
+  const place = findPlace(wet, LANDS[name].middle);
+  const samples = new Float32Array(place.width * place.height);
+
+  return {
+    rows: measureRows(wet, samples, place),
+    keep() {
+      const field = fields.get(name) ?? createField(samples, place);
+
+      fields.set(name, field);
+
+      return field;
+    },
+  };
+}
+
+/** Measures a land a little at a time, before the first tile or skill in it is drawn. */
+export async function prepareHeightField(name: LandName): Promise<void> {
+  if (fields.has(name)) {
+    return;
+  }
+
+  const { rows, keep } = startField(name);
+
+  await doInPieces(rows);
+  keep();
+}
+
+/** Measures each land once. Who did not prepare it waits for all of it here. */
+export function heightField(name: LandName = "meadow"): Field {
   const known = fields.get(name);
 
   if (known !== undefined) {
     return known;
   }
 
-  const field = measureGround(name);
+  const { rows, keep } = startField(name);
 
-  fields.set(name, field);
+  Array.from(rows);
 
-  return field;
+  return keep();
 }

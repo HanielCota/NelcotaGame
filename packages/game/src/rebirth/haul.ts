@@ -2,7 +2,7 @@ import { wrapTurn } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import { moveBody } from "../movement/body";
 import type { Player } from "../players/player";
-import { canRise } from "../players/vitals/health";
+import { canRise, isFallen } from "../players/vitals/health";
 import { STEP_SECONDS, stepsIn } from "../time";
 import { bedAt, type Care, isBesideHearth } from "./hearth";
 
@@ -93,13 +93,20 @@ export class Haulers {
     }
   }
 
-  /** The same one, a step later. Null after the end, or when that person left the match. */
+  /** The same one, a step later. Null after the end, or when that person left the match or stood up. */
   private follow(players: ReadonlyMap<string, Player>): Care | null {
-    if (this.now === null || !players.has(this.now.who)) {
+    const body = this.now === null ? undefined : players.get(this.now.who);
+
+    if (this.now === null || body === undefined) {
       return null;
     }
 
     const steps = this.now.steps + 1;
+
+    // The end of the story raises everybody. After the bed there is no body in their hands anymore.
+    if (steps <= stepsIn(HAUL.laysAt) && !isFallen(body)) {
+      return null;
+    }
 
     return steps < stepsIn(HAUL.seconds) ? { ...this.now, steps } : null;
   }

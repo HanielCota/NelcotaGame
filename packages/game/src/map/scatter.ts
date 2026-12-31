@@ -27,13 +27,19 @@ export interface ScatterPlan {
 
 const COLUMNS = 4096; // more than any row of spots, so two spots never share a number
 
-/** Spreads things over the ground and keeps the ones that are accepted. */
-export function scatter({ squareMeters, key, within, accept }: ScatterPlan): Spot[] {
-  const spots: Spot[] = [];
+/** Spreads things over the ground, one row after the other, and keeps the ones that are accepted. */
+export function* scatterByRow({
+  squareMeters,
+  key,
+  within,
+  accept,
+}: ScatterPlan): Generator<Spot[]> {
   const rows = Math.floor((within.radiusZ * 2) / squareMeters);
   const columns = Math.floor((within.radiusX * 2) / squareMeters);
 
   for (let row = 0; row < rows; row += 1) {
+    const spots: Spot[] = [];
+
     for (let column = 0; column < columns; column += 1) {
       const chance = createChance(key * 7919 + row * COLUMNS + column);
       const acrossX = column + chance();
@@ -54,7 +60,12 @@ export function scatter({ squareMeters, key, within, accept }: ScatterPlan): Spo
         spots.push(spot);
       }
     }
-  }
 
-  return spots;
+    yield spots;
+  }
+}
+
+/** All the rows at once. */
+export function scatter(plan: ScatterPlan): Spot[] {
+  return [...scatterByRow(plan)].flat();
 }

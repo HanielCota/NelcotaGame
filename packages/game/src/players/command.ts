@@ -1,4 +1,4 @@
-import type { GroundPoint } from "../geometry/shapes";
+import { type GroundPoint, lengthOf } from "../geometry/shapes";
 import { metersFromMiddle } from "../map/lands/lands";
 import { MAP_RADIUS } from "../map/places";
 
@@ -36,7 +36,7 @@ export const STANDING: Command = {
 
 /** Nobody runs faster by asking for more, and what is not a number is the same as standing. */
 function cleanWalk({ x, z }: GroundPoint): GroundPoint {
-  const length = Math.hypot(x, z);
+  const length = lengthOf(x, z);
 
   if (!Number.isFinite(length)) {
     return STANDING.walk;

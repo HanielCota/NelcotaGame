@@ -66,6 +66,7 @@ export {
   UPGRADES_PATH,
 } from "./profile";
 export {
+  AT_REST,
   type Friend,
   type MatchState,
   MAX_PLAYERS,
@@ -76,6 +77,9 @@ export {
   type Result,
   type SeenDummy,
   type SeenEnemy,
+  type SentEnemy,
+  type SentMessage,
+  type SentState,
   type ServerMessage,
   STEPS_PER_STATE,
   type TalkLine,
