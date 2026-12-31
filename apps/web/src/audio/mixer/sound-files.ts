@@ -102,16 +102,16 @@ export const EFFECT_FILES = {
 export type EffectName = keyof typeof EFFECT_FILES;
 
 export const MUSIC_FILES = {
-  theme: { url: themeMusicUrl, volume: 0.5, loopSeconds: 87.273 },
-  boss: { url: bossMusicUrl, volume: 0.55, loopSeconds: 54.857 },
+  theme: { url: themeMusicUrl, volume: 0.5, loopSeconds: 61.08 },
+  boss: { url: bossMusicUrl, volume: 0.55, loopSeconds: 41.141 },
 } as const satisfies Record<string, LoopFile>;
 
 export type MusicName = keyof typeof MUSIC_FILES;
 
 export const AMBIENCE_FILES = {
-  farm: { url: farmUrl, volume: 0.3, loopSeconds: 24 },
-  water: { url: waterUrl, volume: 0.35, loopSeconds: 24 },
-  stones: { url: stonesUrl, volume: 0.4, loopSeconds: 24 },
+  farm: { url: farmUrl, volume: 0.3, loopSeconds: 20 },
+  water: { url: waterUrl, volume: 0.35, loopSeconds: 20 },
+  stones: { url: stonesUrl, volume: 0.4, loopSeconds: 20 },
 } as const satisfies Record<string, LoopFile>;
 
 export type AmbienceName = keyof typeof AMBIENCE_FILES;
