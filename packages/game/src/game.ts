@@ -199,7 +199,7 @@ export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
 export {
   FULL_HEALTH,
   FULL_HEALTHS,
-  FULL_STAMINA,
+  FULL_STAMINAS,
   type Kit,
   mostHealthOf,
   NO_KIT,

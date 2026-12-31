@@ -219,7 +219,7 @@ The fire and the lightning are blows too, so the fury and the luck change them, 
 
 ## The stamina
 
-The yellow bar under the health is the stamina. It holds 100: a roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 26 per second, also in the middle of a fight. So three rolls in a row are possible, and after them one every two seconds. A button without enough stamina gets dark, and does nothing until there is enough.
+The yellow bar under the health is the stamina. It holds 150 for who fights up close, the swordswoman and Margot, and 120 for who fights from far, the archer and the mage. A roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 30 per second, also in the middle of a fight. So five rolls in a row are possible up close and four from far, and after them one in less than two seconds. A button without enough stamina gets dark, and does nothing until there is enough.
 
 ## The coins
 
