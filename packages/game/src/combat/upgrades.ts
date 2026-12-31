@@ -1,3 +1,4 @@
+import { blessedWait, type Gifts } from "../blessings/blessings";
 import { stepsIn } from "../time";
 
 /** The buttons that get better with coins, each one on its own for each hero. The roll never does. */
@@ -31,9 +32,13 @@ export function waitWith(level: number, seconds: number): number {
   return (seconds * (100 - LESS_WAIT * level)) / 100;
 }
 
-/** The same, in steps, for who has these levels. */
-export function waitSteps(levels: Levels, move: UpgradedMove, seconds: number): number {
-  return stepsIn(waitWith(levels[move], seconds));
+/** The same, in steps, for somebody with these levels and gifts. */
+export function waitSteps(
+  player: { readonly levels: Levels; readonly gifts: Gifts },
+  move: UpgradedMove,
+  seconds: number,
+): number {
+  return stepsIn(blessedWait(player, waitWith(player.levels[move], seconds)));
 }
 
 /** The coins that this level costs to who has the one before it. Null when it does not exist. */

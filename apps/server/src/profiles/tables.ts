@@ -26,6 +26,9 @@ export const preference = sqliteTable("preference", {
   /** In percent. Who reads it checks if it is still one of the sizes. */
   hudSize: integer("hud_size"),
   quality: text("quality"),
+  /** In percent, as the size. */
+  musicVolume: integer("music_volume"),
+  soundVolume: integer("sound_volume"),
 });
 
 export const wallet = sqliteTable(

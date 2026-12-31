@@ -9,6 +9,8 @@ import {
   STANDING,
 } from "@nelcota/game";
 
+import { createGameSound, type GameSound } from "../audio/game-sound";
+import { createBlessings } from "../hud/blessings/blessings";
 import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
@@ -130,6 +132,7 @@ function createPlay(
   const showAim = createBattleCursor(box, camera, controls.readAim);
   const aiming = createAiming(box, camera, controls);
   let played: PlayedMatch | null = null;
+  const showBlessings = createBlessings((blessing) => played?.bless(blessing));
 
   return (match, seconds) => {
     if (match !== played) {
@@ -162,6 +165,7 @@ function createPlay(
     camera.goWith(player);
 
     hud.show(shown, locked, seconds);
+    showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
     showTexts(events, player, hasNumbers);
   };
 }
@@ -292,6 +296,39 @@ function openPreferences(profiles: ProfileLine): PreferenceDesk {
   return preferences;
 }
 
+interface FrameParts {
+  room: Pick<Room, "stage">;
+  menu: Menu;
+  controls: Controls;
+  sound: GameSound;
+  dress: ReturnType<typeof createDress>;
+}
+
+/** What each picture needs, in a match or in the screens before it. */
+function createFrames(
+  { room, menu, controls, sound, dress }: FrameParts,
+  clear: (isPlaying: boolean) => void,
+  play: ShowMatch,
+): (seconds: number) => void {
+  return (seconds) => {
+    const { stage } = room;
+
+    sound.setVolumes(menu.readSettings());
+    sound.setQuiet(menu.isOpen());
+    clear(stage.kind === "playing");
+
+    if (stage.kind === "playing") {
+      play(stage.match, seconds);
+
+      return;
+    }
+
+    sound.rest();
+    controls.takeWants(); // what was pressed before the match does not count in it
+    dress(stage.hero, stage.outfit);
+  };
+}
+
 async function start(): Promise<void> {
   const status = findPart("status");
   const loading = createLoadingScreen();
@@ -314,12 +351,14 @@ async function start(): Promise<void> {
     const dress = createDress();
     const { meadow, createCharacter, createFightView } = await loadScene();
     const fight = createFightView({ me: ME, createCharacter, camera });
+    const sound = createGameSound(menu.readSettings(), ME);
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
       ({ phase } = shown);
       dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
       wake.show(shown.player, seconds);
+      sound.play(shown, seconds);
     }
 
     const lessons = createLessons(preferences);
@@ -332,20 +371,7 @@ async function start(): Promise<void> {
       isCovered: () => room.stage.kind === "gathering",
       readQuality: () => menu.readSettings().quality,
       readPhase: () => phase,
-      onFrame(seconds) {
-        const { stage } = room;
-
-        clear(stage.kind === "playing");
-
-        if (stage.kind === "playing") {
-          play(stage.match, seconds);
-
-          return;
-        }
-
-        controls.takeWants(); // what was pressed before the match does not count in it
-        dress(stage.hero, stage.outfit);
-      },
+      onFrame: createFrames({ room, menu, controls, sound, dress }, clear, play),
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));
       },

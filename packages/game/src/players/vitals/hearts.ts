@@ -37,6 +37,6 @@ export function canTakeHeart(heart: Heart, player: Player): boolean {
   );
 }
 
-export function healPlayer(player: Player): Player {
-  return { ...player, health: Math.min(player.health + HEART.heals, FULL_HEALTH) };
+export function healPlayer(player: Player, health: number): Player {
+  return { ...player, health: Math.min(player.health + health, FULL_HEALTH) };
 }

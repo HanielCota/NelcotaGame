@@ -20,6 +20,11 @@ export class PhaseProgress {
     return nextPhase(this.phase) === null && this.restedSteps >= stepsIn(VICTORY_REST_SECONDS);
   }
 
+  /** The last king of the match fell, and there is nobody left to fight. */
+  get isDecided(): boolean {
+    return nextPhase(this.phase) === null && this.defeatedBosses.includes("kingCashew");
+  }
+
   /** True when this one was missing, and the king has nobody else to wait for. */
   count(enemy: EnemyKind): boolean {
     const boss = findBoss(enemy);

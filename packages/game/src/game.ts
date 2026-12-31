@@ -1,5 +1,15 @@
 /* The only file that the page and the server import. */
 
+export {
+  type Blessing,
+  BLESSING_NUMBERS,
+  BLESSINGS,
+  type Gifts,
+  levelIn,
+  NO_GIFTS,
+  TOP_BLESSING,
+} from "./blessings/blessings";
+export { OFFER_SIZE } from "./blessings/offers";
 export { type Action, type ActiveAction, canCut } from "./combat/action";
 export { canAttackReach, foeOfAttack } from "./combat/aiming/aim";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
@@ -59,6 +69,7 @@ export type { Motion, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
+export { createChance } from "./geometry/chance";
 export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";
 export {
   disc,

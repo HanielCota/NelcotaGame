@@ -24,7 +24,19 @@ import { action, enemyAction } from "./actions";
 import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
-import { amount, coins, drinks, id, levels, listOf, outfit, place, steps, total } from "./values";
+import {
+  amount,
+  coins,
+  drinks,
+  gifts,
+  id,
+  levels,
+  listOf,
+  outfit,
+  place,
+  steps,
+  total,
+} from "./values";
 
 /** Small groups play together. */
 export const MAX_PLAYERS = 4;
@@ -111,6 +123,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   levels,
   outfit,
   drinks,
+  gifts,
   ...place,
   heading: amount,
   speed: amount,
