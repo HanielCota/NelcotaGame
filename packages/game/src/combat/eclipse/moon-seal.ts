@@ -16,7 +16,7 @@ export const SHARDS = {
   /** Of a common enemy, which has only one and may be hit from any side. */
   damage: 14,
   /** Of a boss, in the order in which they break. */
-  bossDamage: [8, 12, 16, 30],
+  bossDamage: [8, 12, 16, 24],
   /** From the skin of who has them. */
   awayMeters: 0.45,
 } as const;

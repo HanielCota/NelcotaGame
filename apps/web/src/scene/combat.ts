@@ -1,13 +1,12 @@
-import { CONSTELLATION, type SkillReach, SKY_SWORD } from "@nelcota/game";
-import { Group } from "three";
+import { type SkillReach, SKY_SWORD } from "@nelcota/game";
+import { Group, type Object3D } from "three";
 
 import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
-import { createFlameShot, isFlame } from "./eclipse/abyss/flame-shot";
-import { createDartShotMaker, isDart } from "./eclipse/dart/dart-shot";
 import { createMoonCircle } from "./eclipse/moon-circle";
+import { createSpellFlights } from "./eclipse/orb/spell-flights";
 import { createUmbralRift } from "./eclipse/rift/umbral-rift";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
@@ -71,11 +70,13 @@ interface Makers {
 }
 
 /** The arrows of ice, the darts and the fires in the air, each kind with its own drawing. */
-function createFlights(parent: Group): (arrows: ShownFight["arrows"], seconds: number) => void {
+function createFlights(
+  parent: Group,
+  orbOf: (owner: string) => Object3D | null,
+): (arrows: ShownFight["arrows"], seconds: number) => void {
   const echoes = createArrowEchoes();
   const arrows = new Pool(parent, createIceArrowMaker());
-  const darts = new Pool(parent, createDartShotMaker());
-  const flames = new Pool(parent, createFlameShot, CONSTELLATION.crystals);
+  const showSpells = createSpellFlights(parent, orbOf);
 
   return (flying, seconds) => {
     const drawn = echoes.follow(flying, seconds);
@@ -83,12 +84,7 @@ function createFlights(parent: Group): (arrows: ShownFight["arrows"], seconds: n
     arrows.show(drawn.filter(isIce), (drawing, arrow) => {
       drawing.show(arrow);
     });
-    darts.show(drawn.filter(isDart), (drawing, dart) => {
-      drawing.show(dart);
-    });
-    flames.show(drawn.filter(isFlame), (drawing, flame) => {
-      drawing.show(flame);
-    });
+    showSpells(drawn);
   };
 }
 
@@ -120,7 +116,7 @@ function createFightView(
   const winds = new Pool(object, createWindFunnel);
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
-  const showFlights = createFlights(object);
+  const showFlights = createFlights(object, (owner) => reactions.orbOf(owner));
   const showGrounds = createEclipseGrounds(object);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);

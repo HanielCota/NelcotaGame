@@ -66,6 +66,7 @@ const strike = exactly<StrikeKind>()(
     "lastShard",
     "abyssFire",
     "riftPulse",
+    "riftImplosion",
     "eclipseBeam",
     "eclipseBurst",
     "ember",

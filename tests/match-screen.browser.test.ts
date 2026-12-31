@@ -205,7 +205,7 @@ test(
     await press(view, { code: "Enter", key: "Enter", text: "\r", windowsVirtualKeyCode: 13 });
     await waitUntil(view, `!${IS_FALLEN}`);
 
-    expect(await view.evaluate(HEALTH)).toBe(mostHealthOf({ rebirths: 1 }));
+    expect(await view.evaluate(HEALTH)).toBe(mostHealthOf({ hero: "swordswoman", rebirths: 1 }));
     // The page stands up at once, and the server says a moment later how many are left.
     await waitUntil(view, `${SPENT_SUNS} === 1`);
   },

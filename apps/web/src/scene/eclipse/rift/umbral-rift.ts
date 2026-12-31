@@ -14,7 +14,7 @@ const OPENS_SECONDS = 0.24;
 
 /** At its end everything goes in, for a moment there is nothing, and then the wave comes out. */
 const SHRINKS_SECONDS = 0.16;
-const WAVE_FROM = 0.21;
+const WAVE_FROM = UMBRAL_RIFT.implodesAfter;
 
 /** How many times each stone falls in it, for each second, and how much it turns meanwhile. */
 const FALLS_PER_SECOND = 0.55;

@@ -2,6 +2,7 @@ import { DARK_NOVA, type GroundPoint, type StrikeKind } from "@nelcota/game";
 import { Group } from "three";
 
 import type { Flash } from "../effects/flash";
+import { FLIGHT_HEIGHT } from "../ice/ice-arrow";
 import { createCrownFlash, createGroundWave, createStarFlash } from "./star-flash";
 
 const STARS = 10; // the five fires may hit together
@@ -63,9 +64,13 @@ export class EclipseEffects {
     this.stars.flash(place, { height: HIT_HEIGHT, size });
   }
 
-  /** Where a strike of the mage arrives. */
-  land(strike: StrikeKind, place: GroundPoint): void {
+  /** Where a strike of the mage arrives, with the size of the star of a shot that stops there. */
+  land(strike: StrikeKind, place: GroundPoint, star: number | null): void {
     const meters = WAVE_METERS[strike];
+
+    if (star !== null) {
+      this.stars.flash(place, { height: FLIGHT_HEIGHT, size: star });
+    }
 
     if (meters !== undefined) {
       this.waves.flash(place, { height: WAVE_HEIGHT, size: meters * PAST_THE_WAVE });
@@ -85,6 +90,6 @@ export class EclipseEffects {
   /** The small eclipse over somebody that breaks. */
   crown(place: GroundPoint): void {
     this.crowns.flash(place, { height: HIT_HEIGHT, size: 1.7 });
-    this.land("eclipseBurst", place);
+    this.land("eclipseBurst", place, null);
   }
 }

@@ -8,7 +8,7 @@ import {
   type MatchEvent,
   pointAhead,
 } from "@nelcota/game";
-import { Group } from "three";
+import { Group, type Object3D } from "three";
 
 import { createNightBurst } from "./bats/night-burst";
 import { createAilmentWatch } from "./characters/ailments/ended-ailments";
@@ -158,6 +158,11 @@ export class Reactions {
     this.eclipse.show(seconds);
   }
 
+  /** The sphere on the scepter of somebody, already where this picture has it. */
+  orbOf(who: string): Object3D | null {
+    return this.people.find(who)?.orb ?? null;
+  }
+
   aimAt(aimed: Aimed | null): void {
     const id = aimed?.id ?? null;
 
@@ -253,7 +258,7 @@ export class Reactions {
   }
 
   private land({ who, strike, from, to }: EventOf<"landed">): void {
-    const { trail, landing, landingFlash, landingShake } = STRIKE_LOOKS[strike];
+    const { trail, landing, landingFlash, landingStar, landingShake } = STRIKE_LOOKS[strike];
 
     if (trail !== null) {
       for (const share of trail.shares) {
@@ -273,7 +278,7 @@ export class Reactions {
       this.ice.freeze(to);
     }
 
-    this.eclipse.land(strike, to);
+    this.eclipse.land(strike, to, landingStar);
 
     if (strike === "nightfall") {
       this.nights[this.nextNight]?.burst(to);
@@ -320,7 +325,7 @@ export class Reactions {
 
   /** The light of ice or of the eclipse where a blow hits. Returns if there is any. */
   private shine({ strike, damage, x, z }: EventOf<"hit">): boolean {
-    const { snowflake, star } = STRIKE_LOOKS[strike];
+    const { snowflake, star, landingStar } = STRIKE_LOOKS[strike];
 
     if (snowflake !== null) {
       this.ice.flash({ x, z }, snowflake, damage);
@@ -339,7 +344,7 @@ export class Reactions {
       this.eclipse.crown({ x, z });
     }
 
-    return snowflake !== null || star !== null;
+    return snowflake !== null || star !== null || landingStar !== null;
   }
 
   private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {

@@ -1,13 +1,15 @@
-import { type ArrowKind, floorHeightAt } from "@nelcota/game";
-import { Group, Mesh, PlaneGeometry } from "three";
+import { type ArrowKind, ARROWS } from "@nelcota/game";
+import { Group, Mesh, PlaneGeometry, Vector3 } from "three";
 import { mix, smoothstep, uniform, uv, vec2 } from "three/tsl";
 import type { UniformNode } from "three/webgpu";
 
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
-import { type DrawnArrow, FLIGHT_HEIGHT, type FlyingArrow, tailShareOf } from "../../ice/ice-arrow";
+import type { DrawnArrow } from "../../ice/ice-arrow";
 import { ECLIPSE } from "../eclipse-paint";
+import { leadLeft } from "../orb/orb-births";
+import type { ShownSpell, SpellDrawing } from "../orb/spell-flights";
 import { createDartGemMaker } from "./dart-gem";
 
 /** What the scepter throws with the common attack. */
@@ -24,9 +26,6 @@ export const DART_LOOKS: Record<DartKind, DartLook> = {
   astralDart: { size: 1.1, tail: { meters: 2.2, width: 0.42 }, hasRing: false },
   strongDart: { size: 1.75, tail: { meters: 3.4, width: 0.8 }, hasRing: true },
 };
-
-/** It passes along the scepter first, so it is seen when it leaves the black sun. */
-const HIDDEN_SECONDS = 0.045;
 
 const TURNS_PER_SECOND = 1.6;
 const RING_TURNS_PER_SECOND = 2.4;
@@ -64,8 +63,20 @@ function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Me
   return tail;
 }
 
+/** From where it was a moment ago to where it is, which is how long its light is. */
+function wayOf({ arrow, birth }: ShownSpell<DartKind>, meters: number, way: Vector3): Vector3 {
+  const { metersPerSecond } = ARROWS[arrow.kind];
+  const age = arrow.seconds - birth.bornAt;
+  const past = Math.min(age, meters / metersPerSecond);
+  const flown = past * metersPerSecond;
+
+  return way
+    .set(Math.sin(arrow.heading) * flown, 0, Math.cos(arrow.heading) * flown)
+    .addScaledVector(birth.lead, leadLeft(age) - leadLeft(age - past));
+}
+
 /** Prepares what every dart shares. */
-export function createDartShotMaker(): () => FlyingArrow<DartKind> {
+export function createDartShotMaker(): () => SpellDrawing<DartKind> {
   const createGem = createDartGemMaker();
   const tailShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
 
@@ -74,17 +85,20 @@ export function createDartShotMaker(): () => FlyingArrow<DartKind> {
     const object = new Group();
     const { stone, ring } = createGem();
     const tail = createTail(tailShape, age);
+    const way = new Vector3();
 
+    object.rotation.order = "YXZ"; // it looks to its way, and then up or down
     object.add(stone, ring, tail);
 
     return {
       object,
       show(dart) {
-        const { kind, x, z, heading, stoppedSeconds } = dart;
-        const seconds = Math.max(dart.seconds - HIDDEN_SECONDS, 0);
+        const { arrow, birth, place } = dart;
+        const { kind, heading, seconds, stoppedSeconds } = arrow;
         const { size, tail: line, hasRing } = DART_LOOKS[kind];
+        const flown = wayOf(dart, line.meters, way).length();
+        const lost = (stoppedSeconds ?? 0) * ARROWS[kind].metersPerSecond;
 
-        object.visible = seconds > 0;
         age.value = seconds;
         stone.visible = stoppedSeconds === null;
         stone.scale.setScalar(size);
@@ -92,9 +106,10 @@ export function createDartShotMaker(): () => FlyingArrow<DartKind> {
         ring.visible = hasRing && stone.visible;
         ring.scale.setScalar(size * (1 + 0.1 * Math.sin(seconds * 30)));
         ring.rotation.set(RING_TILT, 0, seconds * RING_TURNS_PER_SECOND * Math.PI * 2, "ZXY");
-        tail.scale.set(line.width, 1, line.meters * tailShareOf({ ...dart, seconds }, line.meters));
-        object.position.set(x, floorHeightAt({ x, z }) + FLIGHT_HEIGHT, z);
-        object.rotation.y = heading;
+        tail.scale.set(line.width, 1, Math.max(flown - lost, 0.001));
+        object.position.copy(place).addScaledVector(birth.lead, leadLeft(seconds - birth.bornAt));
+        object.rotation.y = flown > 0 ? Math.atan2(way.x, way.z) : heading;
+        object.rotation.x = -Math.atan2(way.y, Math.hypot(way.x, way.z));
       },
     };
   };

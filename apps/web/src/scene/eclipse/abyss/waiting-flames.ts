@@ -18,7 +18,10 @@ const SIZE = 0.5;
 const GROW_SECONDS = 0.1;
 const LATE_SECONDS = 0.02;
 
-/** The five fires that turn around the scepter. Each one is gone when the real one leaves. */
+/** Right before it leaves, a fire goes into the sphere, and the real one comes out of there. */
+const ENTERS_SECONDS = 0.09;
+
+/** The five fires that turn around the scepter. The sphere drinks each one, and throws the real one. */
 export function createWaitingFlames(orb: Object3D): StrikeEffect {
   const age = uniform(0);
   const object = new Group();
@@ -42,12 +45,15 @@ export function createWaitingFlames(orb: Object3D): StrikeEffect {
     const born = index * LATE_SECONDS;
     const grown = smoothstep(actionSeconds, born, born + GROW_SECONDS);
     const settled = 1 - smoothstep(actionSeconds, 0, startsAt);
-    const angle = (index - (crystals - 1) / 2) * ARC.between - settled * ORBIT_RADIANS;
+    const leavesAt = startsAt + index * secondsPerCrystal;
+    const entered = smoothstep(actionSeconds, leavesAt - ENTERS_SECONDS, leavesAt);
+    const meters = ARC.meters * (1 - entered);
+    const angle = (index - (crystals - 1) / 2) * ARC.between - settled * ORBIT_RADIANS + entered;
 
-    flame.visible = actionSeconds < startsAt + index * secondsPerCrystal;
-    flame.scale.setScalar(Math.max(SIZE * grown, 0.001));
+    flame.visible = actionSeconds < leavesAt;
+    flame.scale.setScalar(Math.max(SIZE * grown * (1 - entered * 0.6), 0.001));
     flame.position
-      .set(Math.sin(angle) * ARC.meters, Math.cos(angle) * ARC.meters, 0.1)
+      .set(Math.sin(angle) * meters, Math.cos(angle) * meters, 0.1)
       .applyQuaternion(FACING_CAMERA)
       .add(middle);
   }

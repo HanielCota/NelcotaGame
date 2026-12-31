@@ -1,10 +1,4 @@
-import {
-  type ArrowKind,
-  ARROWS,
-  CONSTELLATION,
-  floorHeightAt,
-  smoothstep as stepOf,
-} from "@nelcota/game";
+import { type ArrowKind, ARROWS, CONSTELLATION } from "@nelcota/game";
 import { Group, Mesh, PlaneGeometry, Quaternion, Vector3 } from "three";
 import { float, mix, positionGeometry, sin, smoothstep, uniform, uv, vec2, vec3 } from "three/tsl";
 import type { Node, UniformNode } from "three/webgpu";
@@ -12,9 +6,11 @@ import type { Node, UniformNode } from "three/webgpu";
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
-import { type DrawnArrow, FLIGHT_HEIGHT, type FlyingArrow, tailShareOf } from "../../ice/ice-arrow";
+import type { DrawnArrow } from "../../ice/ice-arrow";
 import { FACING_CAMERA } from "../../view/camera";
 import { ECLIPSE, paintOver } from "../eclipse-paint";
+import { JOINS_SECONDS, leadLeft } from "../orb/orb-births";
+import type { SpellDrawing } from "../orb/spell-flights";
 import { createCorePaint } from "./abyss-paint";
 
 type FlameKind = Extract<ArrowKind, "starCrystal">;
@@ -29,13 +25,10 @@ export const FLAME_LOOKS = {
  */
 const CURVE = { seconds: 0.36, aside: 0.85, up: 0.7 } as const;
 
-/** They come from around the head of the scepter. */
-const BORN_ABOVE = 0.95;
-const COMES_DOWN_SECONDS = 0.26;
-
 const PIECES = 28;
 const TO_PICTURE = FACING_CAMERA.clone().invert();
 const AHEAD = new Vector3(0, 0, 1);
+const UP = new Vector3(0, 1, 0);
 
 export function isFlame(arrow: DrawnArrow): arrow is DrawnArrow & { kind: FlameKind } {
   return arrow.kind === "starCrystal";
@@ -59,25 +52,40 @@ interface TailLook {
   meters: UniformNode<"float", number>;
   aside: UniformNode<"float", number>;
   up: UniformNode<"float", number>;
+  /** From the way of the match to the sphere where it was born, turned as the tail is. */
+  lead: UniformNode<"vec3", Vector3>;
+}
+
+/** How old it was when it passed there. */
+function ageBehind({ age }: TailLook, behind: Node<"float">): Node<"float"> {
+  return age.sub(behind.div(ARROWS.starCrystal.metersPerSecond)).max(0);
 }
 
 /** How far from the straight way the fire was when it passed there. */
-function curveBehind({ age }: TailLook, behind: Node<"float">): Node<"float"> {
-  const then = age.sub(behind.div(ARROWS.starCrystal.metersPerSecond)).max(0);
-
+function curveBehind({ age }: TailLook, then: Node<"float">): Node<"float"> {
   return sin(then.div(CURVE.seconds).min(1).mul(Math.PI)).sub(
     sin(age.div(CURVE.seconds).min(1).mul(Math.PI)),
   );
 }
 
+/** How much closer to the sphere it was when it passed there, as `leadLeft` tells. */
+function leadBehind({ age }: TailLook, then: Node<"float">): Node<"float"> {
+  const leftAt = (time: Node<"float">): Node<"float"> =>
+    time.div(JOINS_SECONDS).min(1).oneMinus().pow2();
+
+  return leftAt(then).sub(leftAt(age));
+}
+
 /** A violet line, dark smoke around it and embers that stay behind. */
 function createTail(look: TailLook): Mesh {
-  const { age, meters, aside: toSide, up } = look;
+  const { age, meters, aside: toSide, up, lead } = look;
   const { width } = FLAME_LOOKS.starCrystal.tail;
   const place = uv(); // y goes from 0, at the fire, to 1, far behind
   const aside = place.x.sub(0.5).abs().mul(2);
   const behind = positionGeometry.z.negate().mul(meters);
-  const curve = curveBehind(look, behind);
+  const then = ageBehind(look, behind);
+  const curve = curveBehind(look, then);
+  const born = lead.mul(leadBehind(look, then));
   const smoke = brushNoise(vec2(place.x.mul(3), behind.mul(0.9).add(age.mul(-3))));
   const body = place.y.oneMinus().mul(0.9).sub(aside).add(smoke.sub(0.5).mul(0.9));
   const fire = place.y.oneMinus().mul(0.55).sub(aside).add(smoke.sub(0.5).mul(0.5));
@@ -98,7 +106,7 @@ function createTail(look: TailLook): Mesh {
         positionGeometry.x.mul(float(width)).add(curve.mul(toSide)),
         curve.mul(up),
         behind.negate(),
-      ),
+      ).add(born),
       colorNode: color,
       opacityNode: opacity,
     }),
@@ -118,9 +126,15 @@ function streamBack(turn: Quaternion, way: Vector3): Quaternion {
 }
 
 /** A fire of the abyss on its way to who has a seal. */
-export function createFlameShot(): FlyingArrow<FlameKind> {
+export function createFlameShot(): SpellDrawing<FlameKind> {
   const seed = uniform(0);
-  const look: TailLook = { age: uniform(0), meters: uniform(1), aside: uniform(0), up: uniform(0) };
+  const look: TailLook = {
+    age: uniform(0),
+    meters: uniform(1),
+    aside: uniform(0),
+    up: uniform(0),
+    lead: uniform(new Vector3()),
+  };
   const core = new Mesh(new PlaneGeometry(2, 2), createCorePaint({ age: look.age, seed }));
   const tail = createTail(look);
   const object = new Group().add(core, tail);
@@ -130,28 +144,30 @@ export function createFlameShot(): FlyingArrow<FlameKind> {
 
   return {
     object,
-    show(flame) {
-      const { id, x, z, heading, seconds, stoppedSeconds } = flame;
+    show({ arrow: flame, birth, place }) {
+      const { id, heading, stoppedSeconds } = flame;
+      const age = flame.seconds - birth.bornAt;
+      const speed = ARROWS.starCrystal.metersPerSecond;
+      const lost = (stoppedSeconds ?? 0) * speed;
       const { size, tail: line } = FLAME_LOOKS.starCrystal;
       const side = sideOf(id);
       const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
       const aside = side * CURVE.aside;
       const up = CURVE.up * (1 - Math.abs(side) * 0.6);
-      const curve = curveAt(seconds);
-      const above = BORN_ABOVE * (1 - stepOf(seconds, 0, COMES_DOWN_SECONDS)) + curve * up;
+      const curve = curveAt(age);
 
       seed.value = side * 5 + 20;
-      look.age.value = seconds;
-      look.meters.value = line.meters * tailShareOf(flame, line.meters);
+      look.age.value = age;
+      look.meters.value = Math.max(Math.min(age * speed, line.meters) - lost, 0.001);
       look.aside.value = aside;
       look.up.value = up;
       core.visible = stoppedSeconds === null;
       core.scale.setScalar(size);
-      object.position.set(
-        x + cos * aside * curve,
-        floorHeightAt({ x, z }) + FLIGHT_HEIGHT + above,
-        z - sin * aside * curve,
-      );
+      look.lead.value.copy(birth.lead).applyAxisAngle(UP, -heading);
+      object.position
+        .set(cos * aside * curve, curve * up, -sin * aside * curve)
+        .add(place)
+        .addScaledVector(birth.lead, leadLeft(age));
       tail.rotation.y = heading;
       streamBack(core.quaternion, way.set(sin, 0, cos));
     },

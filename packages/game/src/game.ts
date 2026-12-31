@@ -197,6 +197,7 @@ export { HEROES, type HeroKind } from "./players/hero";
 export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
 export {
   FULL_HEALTH,
+  FULL_HEALTHS,
   FULL_STAMINA,
   type Kit,
   mostHealthOf,

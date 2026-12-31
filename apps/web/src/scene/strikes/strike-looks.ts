@@ -37,6 +37,8 @@ interface StrikeLook {
   snowflake: number | null;
   /** The star of four points that opens where the moon or the eclipse hits, in meters. */
   star: number | null;
+  /** The same star, but where a shot stops: on the skin that it hits, or on a wall. */
+  landingStar: number | null;
   /** A blade that wounds, or only drops, for what hurts again and again. */
   wound: "deep" | "drops" | null;
 }
@@ -55,6 +57,7 @@ const PLAIN: StrikeLook = {
   impact: null,
   snowflake: null,
   star: null,
+  landingStar: null,
   wound: null,
 };
 
@@ -176,7 +179,7 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     ...PLAIN,
     landing: STAR_CHIPS,
     impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
-    star: 0.9,
+    landingStar: 0.9,
   },
   strongDart: {
     ...PLAIN,
@@ -186,7 +189,7 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     ],
     landingShake: 0.16,
     impact: { shake: SHAKE, biteSeconds: 0 },
-    star: 1.6,
+    landingStar: 1.6,
   },
   darkNova: PLAIN,
   shardBreak: { ...PLAIN, landing: [{ burst: BURSTS.starShards, height: 0.7 }] },
@@ -198,9 +201,17 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     ],
     landingShake: 0.4,
   },
-  starCrystal: { ...PLAIN, landing: ABYSS_CHIPS, star: 0.75 },
+  starCrystal: { ...PLAIN, landing: ABYSS_CHIPS, landingStar: 0.95 },
   abyssFire: { ...PLAIN, landing: [{ burst: BURSTS.abyssSparks, height: 1.1 }] },
   riftPulse: { ...PLAIN, landingShake: 0.12 },
+  riftImplosion: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.manyStarShards, height: 0.5 },
+      { burst: BURSTS.moonDust, height: 0.4 },
+    ],
+    landingShake: 0.35,
+  },
   lunarSeal: { ...PLAIN, landing: [{ burst: BURSTS.moonDust, height: 0.3 }], landingShake: 0.2 },
   // It hurts again and again, so each blow is almost only the light at the end of the beam.
   eclipseBeam: {

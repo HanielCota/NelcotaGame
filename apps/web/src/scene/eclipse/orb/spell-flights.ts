@@ -1,0 +1,52 @@
+import { type ArrowKind, CONSTELLATION, floorHeightAt } from "@nelcota/game";
+import { type Group, type Object3D, Vector3 } from "three";
+
+import { Pool } from "../../drawing/pool";
+import { type DrawnArrow, FLIGHT_HEIGHT } from "../../ice/ice-arrow";
+import { createFlameShot, isFlame } from "../abyss/flame-shot";
+import { createDartShotMaker, isDart } from "../dart/dart-shot";
+import { type OrbBirth, OrbBirths } from "./orb-births";
+
+/** A shot of the scepter at the moment of the picture. */
+export interface ShownSpell<Kind extends ArrowKind> {
+  readonly arrow: DrawnArrow & { readonly kind: Kind };
+  readonly birth: OrbBirth;
+  /** Where the match has it. */
+  readonly place: Vector3;
+}
+
+export interface SpellDrawing<Kind extends ArrowKind> {
+  object: Object3D;
+  show: (spell: ShownSpell<Kind>) => void;
+}
+
+/** The darts and the fires in the air, which leave the sphere of who threw them. */
+export function createSpellFlights(
+  parent: Group,
+  orbOf: (owner: string) => Object3D | null,
+): (arrows: readonly DrawnArrow[]) => void {
+  const births = new OrbBirths(orbOf);
+  const place = new Vector3();
+  const darts = new Pool(parent, createDartShotMaker());
+  const flames = new Pool(parent, createFlameShot, CONSTELLATION.crystals);
+
+  function spellOf<Kind extends ArrowKind>(
+    arrow: DrawnArrow & { readonly kind: Kind },
+  ): ShownSpell<Kind> {
+    const { x, z } = arrow;
+
+    place.set(x, floorHeightAt({ x, z }) + FLIGHT_HEIGHT, z);
+
+    return { arrow, birth: births.of(arrow, place), place };
+  }
+
+  return (arrows) => {
+    births.keep(arrows);
+    darts.show(arrows.filter(isDart), (drawing, dart) => {
+      drawing.show(spellOf(dart));
+    });
+    flames.show(arrows.filter(isFlame), (drawing, flame) => {
+      drawing.show(spellOf(flame));
+    });
+  };
+}

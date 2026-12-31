@@ -53,7 +53,7 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       // The circle hurts nobody, and the shards that it leaves do.
       whirlwind: { damage: SHARDS.bossDamage[3], wait: SEAL_CALL.wait },
       dash: { damage: ARROWS.starCrystal.damage, wait: CONSTELLATION.wait },
-      parry: { damage: UMBRAL_RIFT.damage, wait: UMBRAL_STEP.wait },
+      parry: { damage: UMBRAL_RIFT.implosionDamage, wait: UMBRAL_STEP.wait },
       skySword: { damage: TOTAL_ECLIPSE.burstDamage, wait: null },
     },
   };

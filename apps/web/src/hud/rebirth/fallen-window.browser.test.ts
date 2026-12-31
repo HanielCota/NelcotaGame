@@ -8,7 +8,12 @@ const PAGE = `<!doctype html>
   </body>`;
 
 /** Shows somebody who stands, or who fell this many steps ago. */
-const FALL = { phase: 1, rebirths: 0, hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false } };
+const FALL = {
+  phase: 1,
+  hero: "swordswoman",
+  rebirths: 0,
+  hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false },
+};
 const show = (action: object, isAlone = true, rebirthsLeft = 3): string =>
   `show(${JSON.stringify({ action })}, ${JSON.stringify({ ...FALL, hope: { ...FALL.hope, rebirthsLeft } })}, ${isAlone})`;
 const STANDING = show({ kind: "free" });
