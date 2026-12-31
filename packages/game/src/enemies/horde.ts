@@ -149,6 +149,11 @@ export class Horde {
   }
 
   private leaveMines({ id: foe }: Enemy, places: readonly GroundPoint[]): void {
+    // Every enemy asks this in every step, and almost none of them leaves something.
+    if (places.length === 0) {
+      return;
+    }
+
     const free = places.filter((place) => fitsBody(place, MINE_FEET));
 
     this.mines = [

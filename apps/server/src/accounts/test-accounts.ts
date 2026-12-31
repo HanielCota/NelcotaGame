@@ -41,10 +41,12 @@ export function startTestServer({
   readClock,
 }: TestServerOptions = {}): TestServer {
   const database = openDatabase(MEMORY, MIGRATIONS);
+  const friendships = createFriendships(database);
   const accounts = createAccounts(database, {
     address,
     secret: "only-for-the-tests-of-the-accounts",
     isPageElsewhere,
+    onChange: friendships.renew,
   });
   const players = createAccountPlayers(accounts, database);
   const wallets = createWallets(database);
@@ -59,7 +61,7 @@ export function startTestServer({
       isPageElsewhere,
     ),
     players,
-    friendships: createFriendships(database),
+    friendships,
     wallets,
     upgrades,
     shop,

@@ -49,7 +49,8 @@ test("the page is asked for again at each visit, even with an invite", async () 
 });
 
 test.each([
-  ["gzip, br", "gzip"],
+  ["gzip, deflate, br", "br"],
+  ["gzip, deflate", "gzip"],
   ["identity", null],
 ])("a file with its own name is kept, and who accepts %s gets it as %s", async (accepts, sent) => {
   const answer = await ask("/index-abc.js", { "accept-encoding": accepts });
