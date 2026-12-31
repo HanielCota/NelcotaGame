@@ -413,10 +413,14 @@ test(
   TEST_MS,
 );
 
-test.each(["void 0", click("skip-steps")])(
+// Earlier matches reserve seats for reconnecting accounts. Give each layout its own host.
+test.each([
+  ["void 0", "Lia"],
+  [click("skip-steps"), "Eva"],
+] as const)(
   "in every size, the friends of the party cover nothing and stay in the window, after: %s",
-  async (prepare) => {
-    await using view = await openGame();
+  async (prepare, host) => {
+    await using view = await openGame(pages.url.href, host);
     const invite = await openRoom(view);
     const friends = await Promise.all(
       ["WWWWWWWWWWWWWW", "Bia", "Caio"].map((name) => sendFriend(game, invite, name)),
