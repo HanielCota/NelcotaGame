@@ -10,6 +10,7 @@ import {
 } from "@nelcota/game";
 import { Group, type Object3D } from "three";
 
+import { BloodThreads } from "./bats/blood-threads";
 import { createNightBurst } from "./bats/night-burst";
 import { createAilmentWatch } from "./characters/ailments/ended-ailments";
 import type { CreateCharacter } from "./characters/cast";
@@ -104,6 +105,7 @@ export class Reactions {
     this.throw(burst, place, height);
   });
   private readonly eclipse = new EclipseEffects();
+  private readonly threads = new BloodThreads();
   private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
@@ -116,6 +118,7 @@ export class Reactions {
     this.object.add(
       this.ice.object,
       this.eclipse.object,
+      this.threads.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
     );
   }
@@ -156,6 +159,19 @@ export class Reactions {
     this.watch(fight.whirlwinds, fight.fallingSwords);
     this.ice.show(fight.arrows, enemies, seconds);
     this.eclipse.show(seconds);
+    this.feed(everybody, seconds);
+  }
+
+  /** The threads of blood go on, and who they reach shines. */
+  private feed(everybody: readonly ShownPerson[], seconds: number): void {
+    const reached = this.threads.show(
+      seconds,
+      (who) => everybody.find(({ id }) => id === who) ?? null,
+    );
+
+    for (const who of reached) {
+      this.people.find(who)?.feed();
+    }
   }
 
   /** The sphere on the scepter of somebody, already where this picture has it. */
@@ -227,6 +243,23 @@ export class Reactions {
 
     if (event.kind === "healed" || event.kind === "drank") {
       this.throw(BURSTS.cure, event, 0.9);
+    }
+
+    if (event.kind === "fed") {
+      this.drink(event);
+    }
+  }
+
+  /** With nobody around, the health of the night does not come from anywhere. */
+  private drink(event: EventOf<"fed">): void {
+    if (event.sources.length > 0) {
+      this.threads.fly(event);
+
+      return;
+    }
+
+    if (event.health > 0) {
+      this.people.find(event.who)?.feed();
     }
   }
 

@@ -27,6 +27,10 @@ const PULSE_SHARE = 0.5;
 const NEWS_WAIT_SECONDS = 0.9;
 const COIN_WAIT_SECONDS = 0.12;
 
+/** The blood takes this long to get to who drinks it, as in the drawing. */
+const BLOOD_WAIT_SECONDS = 0.45;
+const SMALL_DRINK_SHARE = 0.4;
+
 /** From here on, a sound comes from the side as much as it can. */
 const FULL_SIDE_METERS = 12;
 const WIDEST_SIDE = 0.7;
@@ -153,12 +157,26 @@ function isLoud(enemy: EnemyKind | null): boolean {
   return enemy !== null && (ENEMIES[enemy].isBoss || enemy === "bombCashew");
 }
 
+/** Who is already whole drinks without a sound. */
+function cuesOfDrink({ health, isOpening, sources, x, z }: EventOf<"fed">): Cue[] {
+  if (health === 0) {
+    return [];
+  }
+
+  const share = isOpening ? 1 : SMALL_DRINK_SHARE;
+  const waitSeconds = sources.length === 0 ? 0 : BLOOD_WAIT_SECONDS;
+
+  return [{ name: "heal", spot: { x, z }, share, waitSeconds }];
+}
+
 function cuesOfWho(event: MatchEvent, me: string): Cue[] {
   switch (event.kind) {
     case "deflected":
       return [{ name: event.isPerfect ? "deflectPerfect" : "deflect", spot: event }];
     case "hurt":
       return [{ name: "heroHurt", spot: event, share: event.who === me ? 1 : FRIEND_SHARE }];
+    case "fed":
+      return cuesOfDrink(event);
     case "powerFull":
       return event.who === me ? [{ name: "powerFull" }] : [];
     default:

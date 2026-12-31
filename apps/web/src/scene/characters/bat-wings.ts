@@ -19,8 +19,8 @@ import { createGlowPaint } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import type { Pose } from "./pose";
 
-/** Each wing is almost as tall as her while the night lasts. */
-const NIGHT_SCALE = 2.3;
+/** How many times bigger each wing is while the night lasts. */
+const NIGHT_SCALE = 1.7;
 const GROWS = { pull: 120, brake: 0.62 } as const;
 
 /** They start to open a little before the blow lands, and are back to their size when the night ends. */

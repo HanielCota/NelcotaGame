@@ -16,7 +16,7 @@ function isInFight(foe: Foe, player: GroundPoint): boolean {
 export interface TargetPicker {
   /** Forgets everybody, because the enemies of the next match have the same names. */
   start: () => void;
-  /** The last enemy that somebody hit, until it dies or stays behind. */
+  /** The last enemy that somebody hit, and not one that only still bleeds, until it dies or stays behind. */
   pick: <Any extends Foe>(
     events: readonly MatchEvent[],
     enemies: readonly Any[],
@@ -37,6 +37,7 @@ export function createTargetPicker(me: string): TargetPicker {
         if (
           event.kind === "hit" &&
           event.who === me &&
+          event.strike !== "bleeding" &&
           enemies.some(({ id }) => id === event.foe)
         ) {
           held = event.foe;

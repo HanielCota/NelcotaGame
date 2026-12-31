@@ -267,10 +267,10 @@ The page "Heróis" shows who can be played, with the art, the moves and the keys
 
 | Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      |
 | ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: darts, also while she walks. The third one is stronger |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, which leave who they hit bleeding           | Dardo Astral: darts, also while she walks. The third one is stronger |
 | Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação Abissal: five flames that look for the sealed ones       |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Ruptura Umbral: slides away and leaves a hole that pulls enemies     |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, and hurts more who bleeds     | Constelação Abissal: five flames that look for the sealed ones       |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close and leave them bleeding        | Ruptura Umbral: slides away and leaves a hole that pulls enemies     |
 | R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
@@ -279,19 +279,28 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Margot fights up close with an axe that she holds in both hands. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
+Margot fights up close with a giant axe. She strikes with both hands, stands with its point on the ground in one hand, and runs with the blades low behind her. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 
-| Move             | Damage                        | Wait                     | More                                                                  |
-| ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                               |
-| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding               |
-| Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not          |
-| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her                       |
-| Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 11 seconds, each blow that lands gives back 4 of health, up to 60 |
+| Move             | Damage                        | Wait                     | More                                                                                  |
+| ---------------- | ----------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| Atacar           | 16, 17 and 33                 | None                     | Every blow leaves who it hits bleeding                                                |
+| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding                               |
+| Bote             | 32, or 40 in who bleeds       | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not. The wound goes on       |
+| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her. Each bite leaves its victim bleeding |
+| Noite da Morcega | 50 around her                 | Fills with 200 of damage | A night of 8 seconds, which lets her call the bats again at once                      |
 
 Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Margots in the room. The blood does not fill the strongest move.
 
-While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move, but the bites and the blood give no health back in the night, and neither does the blow that opens it.
+While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move. Who calls the bats again sends the last two away, so nobody has more than two.
+
+The Noite da Morcega gives back 10 of health, and 5 more for each enemy that it hits, up to 20. While it lasts:
+
+- The bats and the blood hurt twice as much. Nothing else does.
+- All her blows, the bats and the blood give back 15% of the health that they take.
+- One night gives back up to 25 of health, together with the opening.
+- Nothing fills the next one before it ends.
+
+A thread of blood leaves each enemy that heals her, and the number shows when it arrives.
 
 The Maga do Eclipse fights from far. She puts a seal on the enemies, and the other moves look for the seals. She hurts more than the other heroes and has 75 of health, while they have 100. These are her numbers without upgrades:
 
