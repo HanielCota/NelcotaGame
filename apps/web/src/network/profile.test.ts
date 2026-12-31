@@ -52,6 +52,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
       eclipseMage: NO_LEVELS,
       bonfireMage: NO_LEVELS,
       gravityMage: NO_LEVELS,
+      leafSwordsman: NO_LEVELS,
     },
     goods: {
       drinks: 2,
@@ -64,6 +65,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
         eclipseMage: null,
         bonfireMage: null,
         gravityMage: null,
+        leafSwordsman: null,
       },
     },
   };

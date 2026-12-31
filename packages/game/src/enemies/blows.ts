@@ -3,7 +3,6 @@ import { BLAZE } from "../combat/bonfire/blaze";
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { WIND } from "../combat/called/whirlwind";
 import { ABYSS_FIRE } from "../combat/eclipse/crystals";
-import { UMBRAL_RIFT, type UmbralRift } from "../combat/eclipse/umbral-rift";
 import { gapTo } from "../combat/foe";
 import { isFall } from "../combat/gravity/weakness";
 import { STRIKE_EFFECTS, type StrikeKind } from "../combat/strikes";
@@ -19,6 +18,9 @@ import { ENEMIES } from "./traits";
 
 /** Of who falls from the air, a boss finds its feet in this share of the time. */
 const BOSS_DIZZY = 0.8;
+
+/** Strong enough to stop even a boss, once in a transformation. */
+const STUNS_BOSSES: ReadonlySet<StrikeKind> = new Set(["finalCut"]);
 
 /** The sword of the sky throws up everybody who has where to land. */
 const TOSS_CLIMB = 8;
@@ -79,7 +81,8 @@ function iceAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
 function dizzyAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
   const { isBoss } = ENEMIES[enemy.kind];
   const seconds = STRIKE_EFFECTS[strike].dizzySeconds * (isBoss ? BOSS_DIZZY : 1);
-  const isHeld = (isBoss && !isFall(enemy, strike)) || enemy.action.kind === "frozen";
+  const isUnmoved = isBoss && !isFall(enemy, strike) && !STUNS_BOSSES.has(strike);
+  const isHeld = isUnmoved || enemy.action.kind === "frozen";
 
   return seconds === 0 || isHeld || !canStandHere(enemy)
     ? null
@@ -133,7 +136,7 @@ export function setAblaze(enemy: Enemy, who: string): Enemy {
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
 export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   const { who, strike, damage } = blow;
-  const { chillSeconds, bleeds, burns, blazes } = STRIKE_EFFECTS[strike];
+  const { chillSeconds, slowSeconds, bleeds, burns, blazes } = STRIKE_EFFECTS[strike];
   const health = Math.max(enemy.health - damage, 0);
 
   if (health > 0 && isBlocked(enemy, blow)) {
@@ -147,6 +150,7 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
     health,
     push: pushAfter(enemy, action, blow),
     chillSteps: Math.max(enemy.chillSteps, stepsIn(chillSeconds)),
+    slowSteps: Math.max(enemy.slowSteps, stepsIn(slowSeconds)),
     bleedSteps: bleeds ? renewedWound(enemy.bleedSteps, BLEEDING) : enemy.bleedSteps,
     woundedBy: bleeds ? who : enemy.woundedBy,
     burnSteps: burns ? renewedWound(enemy.burnSteps, ABYSS_FIRE) : enemy.burnSteps,
@@ -177,18 +181,26 @@ export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
   return !ENEMIES[enemy.kind].isBoss && canStandHere(enemy) && gapTo(wind, enemy) <= WIND.reach;
 }
 
+/** How something brings who is around to its middle. */
+export interface Pull {
+  readonly reach: number;
+  readonly metersPerSecond: number;
+  /** Closer than this it pulls nobody. */
+  readonly closestMeters: number;
+}
+
 /** One step closer to the middle of the hole. A boss does not even move, nor who is in the air. */
-export function pullEnemy(enemy: Enemy, rift: UmbralRift): Enemy {
+export function pullEnemy(enemy: Enemy, hole: GroundPoint, pull: Pull): Enemy {
   const isHeavy = ENEMIES[enemy.kind].isBoss || enemy.height > 0 || !canStandHere(enemy);
-  const meters = metersBetween(enemy, rift);
-  const isInside = gapTo(rift, enemy) <= UMBRAL_RIFT.reach && meters > UMBRAL_RIFT.closestMeters;
+  const meters = metersBetween(enemy, hole);
+  const isInside = gapTo(hole, enemy) <= pull.reach && meters > pull.closestMeters;
 
   if (isHeavy || !isInside) {
     return enemy;
   }
 
-  const pulled = Math.min(UMBRAL_RIFT.metersPerSecond * STEP_SECONDS, meters);
-  const { x, z } = pointAhead({ x: 0, z: 0 }, headingTo(enemy, rift), pulled);
+  const pulled = Math.min(pull.metersPerSecond * STEP_SECONDS, meters);
+  const { x, z } = pointAhead({ x: 0, z: 0 }, headingTo(enemy, hole), pulled);
 
   return { ...enemy, ...moveBody(enemy, { x, z }, feetOf(enemy)) };
 }

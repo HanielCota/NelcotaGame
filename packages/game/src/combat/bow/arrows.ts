@@ -10,6 +10,8 @@ import { type Crystal, releasedCrystal } from "../eclipse/crystals";
 import { DART, DARTS } from "../eclipse/eclipse-skills";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import { ARCANE_SHOT, ARCANE_SHOTS } from "../gravity/gravity-skills";
+import { isLeafAction, type LeafAction, paced } from "../leaves/leaf-action";
+import { LEAF_WAVE, WHITE_RAY } from "../leaves/leaf-skills";
 import type { Strike } from "../strikes";
 import { type ArrowKind, ARROWS } from "./arrow-kinds";
 import { SHOTS, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
@@ -67,6 +69,18 @@ const SPELLS = {
   arcaneShot: { releasesAt: ARCANE_SHOT.releasesAt, kinds: ARCANE_SHOTS },
 } as const;
 
+/** What leaves the fingers or the blade of the swordsman of the leaves in this step, or null. */
+function releasedLeaf(action: LeafAction): ArrowKind | null {
+  switch (action.kind) {
+    case "whiteRay":
+      return isNow(action, WHITE_RAY.releasesAt) ? "whiteRay" : null;
+    case "leafVolley":
+      return isNow(action, paced(action, LEAF_WAVE.releasesAt)) ? action.shot : null;
+    default:
+      return null;
+  }
+}
+
 function releasedKind(action: Action): ArrowKind | null {
   switch (action.kind) {
     case "shot":
@@ -104,7 +118,7 @@ export function releasedArrow(player: Player, foes: readonly Foe[]): Shot | null
     return turn === null ? null : { kind: "volleyArrow", heading: heading + turn, prey: null };
   }
 
-  const kind = releasedKind(action);
+  const kind = isLeafAction(action) ? releasedLeaf(action) : releasedKind(action);
 
   return kind === null ? null : { kind, heading, prey: null };
 }

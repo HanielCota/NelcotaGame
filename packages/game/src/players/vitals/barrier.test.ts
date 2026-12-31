@@ -18,7 +18,7 @@ function strike(
   const player = { ...placePlayer(PLACES.stoneCircle), barrier, ...more };
 
   return {
-    after: takeBlow("ana", player, { foe: FOE, damage, ailment: "frozen" }, events),
+    after: takeBlow("ana", player, { foe: FOE, damage, ailment: "frozen", thrownTo: null }, events),
     events,
   };
 }

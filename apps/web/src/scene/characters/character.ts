@@ -4,6 +4,7 @@ import {
   type GroundPoint,
   type HeroKind,
   isStatue,
+  isTransformed,
   type OutfitName,
   RUN_METERS_PER_SECOND,
   turnBetween,
@@ -49,6 +50,10 @@ const AIM_PER_SECOND = 30;
 
 /** After a hit the blade stays in the target for a moment, and then runs to where it should be. */
 const CATCH_UP_PER_SECOND = 14;
+
+/** Who is stronger than the ground floats over it, in meters. */
+const FLOAT_METERS = 0.3;
+const FLOAT_CHANGE_PER_SECOND = 5;
 
 /** What a body holds in its hands or on its back. */
 export interface Weapons {
@@ -154,6 +159,8 @@ class Footing {
   private readonly aim = new Aim();
   private readonly surge = new Surge();
   private flinched = 0;
+  private floated = 0;
+  private ground = 0;
 
   constructor(object: Object3D) {
     this.object = object;
@@ -166,7 +173,8 @@ class Footing {
 
   stand(pose: Pose, seconds: number): void {
     const { position, rotation } = this.object;
-    const climb = floorHeightAt(pose) - position.y;
+    const climb = floorHeightAt(pose) - this.ground;
+    const height = isTransformed({ form: pose.form ?? null }) ? FLOAT_METERS : 0;
     const heading = this.aim.turn(pose.heading, seconds);
     const turn = turnBetween(rotation.y, heading);
     const lean = pose.action.kind === "free" ? leanOf(turn, pose.speed, seconds) : 0;
@@ -174,7 +182,9 @@ class Footing {
     const bend = this.surge.follow(pose, seconds) - this.flinched;
 
     this.flinched *= 1 - approach(FLINCH_FADE_PER_SECOND, seconds);
-    position.set(pose.x, position.y + climb * approach(CLIMB_PER_SECOND, seconds), pose.z);
+    this.ground += climb * approach(CLIMB_PER_SECOND, seconds);
+    this.floated = MathUtils.damp(this.floated, height, FLOAT_CHANGE_PER_SECOND, seconds);
+    position.set(pose.x, this.ground + this.floated, pose.z);
     rotation.set(
       MathUtils.damp(rotation.x, bend, BEND_CHANGE_PER_SECOND, seconds),
       heading,

@@ -1,7 +1,7 @@
 import { canFloat } from "../../../enemies/blows";
+import { isBossFoe } from "../../../enemies/bosses";
 import { type Enemy, isEnemy, type Perch } from "../../../enemies/enemy";
 import { LEASH_METERS } from "../../../enemies/leash";
-import { ENEMIES } from "../../../enemies/traits";
 import { approach, clamp, smoothstep } from "../../../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../../geometry/shapes";
 import { stopsArrow } from "../../../movement/solids";
@@ -24,10 +24,6 @@ export interface Carried extends Perch {
   /** The name of who floats, or null for something of the ground. */
   readonly foe: string | null;
   readonly steps: number;
-}
-
-export function isBossFoe(foe: Foe | undefined): foe is Enemy {
-  return foe !== undefined && isEnemy(foe) && ENEMIES[foe.kind].isBoss;
 }
 
 /** Who is weak is already in the air, or is a boss that has just come back from it. */

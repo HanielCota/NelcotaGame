@@ -43,6 +43,7 @@ import {
   landRift,
   openedRift,
   stepUmbralRift,
+  UMBRAL_RIFT,
   type UmbralRift,
 } from "../eclipse/umbral-rift";
 import type { Foe } from "../foe";
@@ -50,6 +51,13 @@ import { mirrorBlow } from "../gravity/arcane-mirror";
 import { ARCANE_MIRROR } from "../gravity/gravity-skills";
 import { GravityForces } from "../gravity/hold/gravity-forces";
 import type { Grasp } from "../gravity/hold/levitation-grasp";
+import {
+  closedSphere,
+  landSphere,
+  type LeafSphere,
+  SPHERE_PULL,
+  stepSphere,
+} from "../leaves/extermination";
 import type { LandedBlow } from "../received/late-blows";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
@@ -76,6 +84,7 @@ export interface Called {
   readonly hearths: readonly Hearth[];
   readonly lavaMeteors: readonly LavaMeteor[];
   readonly grasps: readonly Grasp[];
+  readonly leafSpheres: readonly LeafSphere[];
 }
 
 /** What all of them have in common. */
@@ -101,6 +110,7 @@ export function changeCalled(
     hearths: change(called.hearths),
     lavaMeteors: change(called.lavaMeteors),
     grasps: change(called.grasps),
+    leafSpheres: change(called.leafSpheres),
   };
 }
 
@@ -116,6 +126,7 @@ export class CalledSkills implements Called {
   umbralRifts: readonly UmbralRift[] = [];
   hearths: readonly Hearth[] = [];
   lavaMeteors: readonly LavaMeteor[] = [];
+  leafSpheres: readonly LeafSphere[] = [];
   /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
   private eclipses: readonly Eclipse[] = [];
   private readonly gravity: GravityForces;
@@ -148,6 +159,7 @@ export class CalledSkills implements Called {
       hearths: this.hearths,
       lavaMeteors: this.lavaMeteors,
       grasps: this.grasps,
+      leafSpheres: this.leafSpheres,
     };
   }
 
@@ -234,6 +246,7 @@ export class CalledSkills implements Called {
   private callFire(owner: string, player: Player): void {
     const hearth = calledHearth(player);
     const meteor = calledMeteor(player);
+    const sphere = closedSphere(player);
 
     if (hearth !== null) {
       this.hearths = [...this.hearths, this.dropOn(hearth, owner)];
@@ -241,6 +254,10 @@ export class CalledSkills implements Called {
 
     if (meteor !== null) {
       this.lavaMeteors = [...this.lavaMeteors, this.dropOn(meteor, owner)];
+    }
+
+    if (sphere !== null) {
+      this.leafSpheres = [...this.leafSpheres, this.dropOn(sphere, owner)];
     }
   }
 
@@ -271,6 +288,7 @@ export class CalledSkills implements Called {
     this.landAll(this.hearths, landHearth, field);
     this.lavaMeteors = this.lavaMeteors.map(stepLavaMeteor).filter((meteor) => meteor !== null);
     this.landAll(this.lavaMeteors, landLavaMeteor, field);
+    this.moveSpheres(field);
     this.gravity.step(field);
   }
 
@@ -278,7 +296,7 @@ export class CalledSkills implements Called {
   private dropOn(
     { x, z }: GroundPoint,
     owner: string,
-  ): FallingSword & ArrowRain & BatFlock & UmbralRift & Hearth & LavaMeteor {
+  ): FallingSword & ArrowRain & BatFlock & UmbralRift & Hearth & LavaMeteor & LeafSphere {
     return { id: this.createId(), owner, x, z, steps: 0 };
   }
 
@@ -362,10 +380,20 @@ export class CalledSkills implements Called {
     this.umbralRifts = this.umbralRifts.map(stepUmbralRift).filter((rift) => rift !== null);
 
     for (const rift of this.umbralRifts.filter(isPulling)) {
-      field.readCrowd().pull(rift);
+      field.readCrowd().pull(rift, UMBRAL_RIFT);
     }
 
     this.landAll(this.umbralRifts, landRift, field);
+  }
+
+  private moveSpheres(field: Field): void {
+    this.leafSpheres = this.leafSpheres.map(stepSphere).filter((sphere) => sphere !== null);
+
+    for (const sphere of this.leafSpheres) {
+      field.readCrowd().pull(sphere, SPHERE_PULL);
+    }
+
+    this.landAll(this.leafSpheres, landSphere, field);
   }
 
   /** Each circle seals each one only once, and slows them for as long as they stay. */

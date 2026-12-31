@@ -1,5 +1,6 @@
 import { hasStaminaFor, isAbleTo, type Player, POWER_TO_FILL, STEP_SECONDS } from "@nelcota/game";
 
+import { createLeafSign } from "./leaf-sign";
 import { findPart } from "./page";
 
 /** The button calls the eye once, when its skill is ready again. */
@@ -21,9 +22,13 @@ export interface SkillButtons {
   parry: HTMLElement;
   skySword: HTMLElement;
   drink: HTMLElement;
+  form: HTMLElement;
 }
 
-type Readiness = Pick<Player, "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment">;
+type Readiness = Pick<
+  Player,
+  "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment" | "form"
+>;
 
 interface SkillState {
   /** How much of the skill is ready, from 0 to 1. */
@@ -140,13 +145,14 @@ function createDrinkButton(button: HTMLElement): (steps: number, drinks: number)
 
 /** Shows on each button how much its skill still asks for. */
 export function createSkillBar(buttons: SkillButtons): (player: Readiness) => void {
-  const waiting = (["dodge", "whirlwind", "dash", "parry"] as const).map((skill) => ({
+  const waiting = (["dodge", "whirlwind", "dash", "parry", "form"] as const).map((skill) => ({
     skill,
     button: new SkillButton(buttons[skill]),
     read: readWait(),
   }));
   const skySword = new SkillButton(buttons.skySword);
 
+  const showLeaves = createLeafSign();
   const showDrinks = createDrinkButton(buttons.drink);
 
   return (player) => {
@@ -160,5 +166,6 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
     skySword.show(readPower({ power, hero }));
     skySword.tire(!isAbleTo(player, "skySword"));
     showDrinks(waits.drink, drinks);
+    showLeaves(player);
   };
 }

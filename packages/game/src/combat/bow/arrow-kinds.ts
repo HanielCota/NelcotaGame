@@ -11,7 +11,11 @@ export type ArrowKind =
   | "strongSpark"
   | "arcaneBolt"
   | "strongArcaneBolt"
-  | "mirrorBolt";
+  | "mirrorBolt"
+  | "whiteRay"
+  | "leafWave"
+  | "seaWave"
+  | "floatingBlade";
 
 interface ArrowLook {
   readonly metersPerSecond: number;
@@ -53,4 +57,9 @@ export const ARROWS = {
   },
   /** What the barrier gives back. Its damage is the one of the blow that it caught, twice. */
   mirrorBolt: { metersPerSecond: 28, meters: 16, halfWidth: 0.5, damage: 0, isPiercing: false },
+  whiteRay: { metersPerSecond: 75, meters: 15, halfWidth: 0.35, damage: 45, isPiercing: true },
+  /** Leaves one behind the other, as wide as a person. */
+  leafWave: { metersPerSecond: 22, meters: 11, halfWidth: 0.9, damage: 18, isPiercing: true },
+  seaWave: { metersPerSecond: 24, meters: 14, halfWidth: 1.7, damage: 35, isPiercing: true },
+  floatingBlade: { metersPerSecond: 34, meters: 16, halfWidth: 0.5, damage: 35, isPiercing: true },
 } as const satisfies Record<ArrowKind, ArrowLook>;

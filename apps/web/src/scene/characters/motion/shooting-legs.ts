@@ -1,4 +1,4 @@
-import { turnBetween } from "@nelcota/game";
+import { isTransformed, turnBetween } from "@nelcota/game";
 import {
   type AnimationClip,
   type Interpolant,
@@ -20,7 +20,14 @@ const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set([
   "spark",
   "arcaneShot",
   "levitation",
+  "leafVolley",
+  "leafControl",
 ]);
+
+/** Nobody walks in the air. */
+function isWalkingShot({ action, form }: Pose): boolean {
+  return WALKING_SHOTS.has(action.kind) && !isTransformed({ form: form ?? null });
+}
 
 const LEGS = ["UpLeg", "Leg", "Foot", "ToeBase"].flatMap((part) => [`Left${part}`, `Right${part}`]);
 
@@ -104,8 +111,9 @@ export class ShootingLegs {
   }
 
   /** Reads to where the feet go. Returns how fast the steps of the run pass, less than 0 backwards. */
-  follow({ x, z, heading, speed, action }: Pose, isChange: boolean, seconds: number): number {
-    const isWalking = WALKING_SHOTS.has(action.kind) && speed > STILL_SPEED;
+  follow(pose: Pose, isChange: boolean, seconds: number): number {
+    const { x, z, heading, speed } = pose;
+    const isWalking = isWalkingShot(pose) && speed > STILL_SPEED;
     const [east, south] = [x - this.last.x, z - this.last.z];
 
     this.last.set(x, 0, z);

@@ -45,6 +45,44 @@ export {
   REPULSION,
 } from "./combat/gravity/gravity-skills";
 export type { Mirror } from "./combat/gravity/arcane-mirror";
+export {
+  arenaSwords,
+  isTransformed,
+  type LeafForm,
+  type LeafStage,
+  LEAF_STAGES,
+  stageOf,
+} from "./combat/leaves/leaf-form";
+export type { LeafSphere } from "./combat/leaves/extermination";
+export { type LeafAction, type LeafShot, isLeafAction, paced } from "./combat/leaves/leaf-action";
+export {
+  AFTER_IMAGE,
+  CELESTIAL_BLAST,
+  CONJURED_SWORD,
+  CRUCIFIXION,
+  EMPEROR,
+  EXECUTION,
+  EXTERMINATION,
+  FINAL_CUT,
+  FLASH_STEP,
+  GARDEN,
+  IMPERIAL_GUARD,
+  IMPERIAL_STORM,
+  LEAF_CONTROL,
+  LEAF_RECALL,
+  LEAF_RELEASE,
+  LEAF_WAVE,
+  LIGHT_PRISON,
+  NOBLE_CUTS,
+  PRIDE,
+  REBUILD,
+  SENTENCE,
+  SPIRIT_DANCE,
+  SPIRIT_WALL,
+  SUPREME_RELEASE,
+  SWORD_ARENA,
+  WHITE_RAY,
+} from "./combat/leaves/leaf-skills";
 export { startsAtOnce } from "./combat/gravity/domain";
 export type { Carried } from "./combat/gravity/hold/carried";
 export {
@@ -84,7 +122,7 @@ export {
   type SkillReach,
 } from "./combat/aiming/skill-reach";
 export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
-export { MOVE_NUMBERS, type MoveNumbers } from "./combat/move-numbers";
+export { MOVE_NUMBERS, type MoveNumbers } from "./balance/move-numbers";
 export type { StrikeKind } from "./combat/strikes";
 export {
   damageWith,

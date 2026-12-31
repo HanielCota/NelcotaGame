@@ -4,6 +4,8 @@ import { type ActiveAction, elapsedOf } from "./action";
 import { BAT_POUNCE, CLEAVES } from "./axe/axe-skills";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { UMBRAL_STEP } from "./eclipse/eclipse-skills";
+import { type LeafLeap, paced } from "./leaves/leaf-action";
+import { EXECUTION, FLASH_STEP, NOBLE_CUTS, SPIRIT_DANCE } from "./leaves/leaf-skills";
 import { COUNTER, DASH, DODGE, SWINGS } from "./skills";
 
 /** The roll starts fast and loses more than half of its speed until the end. */
@@ -29,6 +31,33 @@ function slidMeters(elapsed: number): number {
   return UMBRAL_STEP.meters * (1 - (1 - clamp(elapsed / UMBRAL_STEP.slidesFor, 0, 1)) ** 2);
 }
 
+const LEAPS = { flashStep: FLASH_STEP, spiritDance: SPIRIT_DANCE, execution: EXECUTION } as const;
+
+/** Faster than the eye, from one place to the other. */
+function leaptMeters({ kind, meters }: LeafLeap, elapsed: number): number {
+  const { leavesAt, arrivesAt } = LEAPS[kind];
+
+  return meters * smoothstep(elapsed, leavesAt, arrivesAt);
+}
+
+/** The cuts of the katana go ahead as far as the target asks for. */
+function cutMeters(cut: Extract<ActiveAction, { kind: "nobleCut" }>, elapsed: number): number {
+  return cut.meters * smoothstep(elapsed, 0, paced(cut, NOBLE_CUTS[cut.combo].landsAt));
+}
+
+function leafMeters(action: ActiveAction, elapsed: number): number {
+  switch (action.kind) {
+    case "nobleCut":
+      return cutMeters(action, elapsed);
+    case "flashStep":
+    case "spiritDance":
+    case "execution":
+      return leaptMeters(action, elapsed);
+    default:
+      return 0;
+  }
+}
+
 /** How far a body went since its action started. Less than 0 is backwards. */
 function metersAt(action: ActiveAction, elapsed: number): number {
   switch (action.kind) {
@@ -49,7 +78,7 @@ function metersAt(action: ActiveAction, elapsed: number): number {
     case "umbralStep":
       return action.isBack ? -slidMeters(elapsed) : slidMeters(elapsed);
     default:
-      return 0;
+      return leafMeters(action, elapsed);
   }
 }
 

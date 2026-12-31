@@ -134,6 +134,18 @@ describe("a skill that needs no aim", () => {
     expect(presses.take()).toEqual([]);
   });
 
+  test("the swordsman of the leaves changes his stage and calls his leaves on the way down", () => {
+    const presses = new Presses();
+
+    presses.playWith("leafSwordsman");
+    presses.hold("form", "KeyV");
+    presses.hold("whirlwind", "mouse right");
+    presses.hold("dash", "KeyQ");
+
+    expect(presses.take()).toEqual(["form", "whirlwind"]);
+    expect(presses.readAimedSkill()).toBe("dash"); // a place still needs an aim
+  });
+
   test("the same button still aims for the other heroes", () => {
     const presses = new Presses();
 

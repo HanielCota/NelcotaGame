@@ -12,7 +12,7 @@ export interface Cue {
 }
 
 /** What is heard of somebody. */
-export type HeardBody = Pick<Player, "x" | "z" | "speed" | "action"> & {
+export type HeardBody = Pick<Player, "x" | "z" | "speed" | "action" | "form"> & {
   /** Since the action started. */
   readonly actionSeconds: number;
 };

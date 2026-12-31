@@ -1,4 +1,11 @@
-import { type Action, FINISH, type HeroKind } from "@nelcota/game";
+import {
+  type Action,
+  FINISH,
+  type HeroKind,
+  isLeafAction,
+  type LeafAction,
+  PRIDE,
+} from "@nelcota/game";
 
 import type { Pose } from "../pose";
 
@@ -87,6 +94,37 @@ const GRAVITY_MOVES = [
   "cheer",
 ] as const;
 
+const LEAF_MOVES = [
+  "dodge",
+  "fall",
+  "nobleRight",
+  "nobleLeft",
+  "nobleHigh",
+  "nobleSpin",
+  "whiteRay",
+  "lightPrison",
+  "flashStep",
+  "leafRelease",
+  "leafRebuild",
+  "leafWave",
+  "seaWave",
+  "floatingBlade",
+  "leafControl",
+  "leafRecall",
+  "celestialBlast",
+  "supremeRelease",
+  "extermination",
+  "execution",
+  "swordArena",
+  "conjuredCut",
+  "crucifixion",
+  "sentence",
+  "emperorRise",
+  "finalCut",
+  "rise",
+  "cheer",
+] as const;
+
 export type Move = (
   | typeof SWORD_MOVES
   | typeof ICE_MOVES
@@ -94,6 +132,7 @@ export type Move = (
   | typeof ECLIPSE_MOVES
   | typeof BONFIRE_MOVES
   | typeof GRAVITY_MOVES
+  | typeof LEAF_MOVES
 )[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
@@ -104,6 +143,7 @@ export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   eclipseMage: ECLIPSE_MOVES,
   bonfireMage: BONFIRE_MOVES,
   gravityMage: GRAVITY_MOVES,
+  leafSwordsman: LEAF_MOVES,
 };
 
 export interface PlayedMove {
@@ -112,7 +152,7 @@ export interface PlayedMove {
   seconds: number;
 }
 
-/** The three blows of each common attack. */
+/** The blows of each common attack. */
 const COMBOS = {
   swing: ["swingRight", "swingLeft", "spin"],
   shot: ["shotRight", "shotLow", "shotStrong"],
@@ -120,6 +160,7 @@ const COMBOS = {
   astralDart: ["astralDart", "astralDart", "strongDart"],
   spark: ["spark", "spark", "strongSpark"],
   arcaneShot: ["arcaneShot", "arcaneShot", "strongArcaneShot"],
+  nobleCut: ["nobleRight", "nobleLeft", "nobleHigh", "nobleSpin"],
 } as const satisfies Partial<Record<Action["kind"], readonly Move[]>>;
 
 /** A perfect answer turns around in the middle and strikes again. */
@@ -132,17 +173,44 @@ function answerOf(
     : { move: "counter", seconds };
 }
 
-/** The wand goes up once, and then only follows who floats, in a movement that ends where it starts. */
+/** What lasts for as long as the person wants: a start, and then a movement that ends where it starts. */
 const LEVITATION_LOOP = { startsAt: 0.5, seconds: 2.4 } as const;
+const CONTROL_LOOP = { startsAt: 0.3, seconds: 1.8 } as const;
 
-function levitationAt(seconds: number): number {
-  const { startsAt, seconds: whole } = LEVITATION_LOOP;
-
+function loopedAt(
+  seconds: number,
+  { startsAt, seconds: whole }: { readonly startsAt: number; readonly seconds: number },
+): number {
   return seconds < startsAt ? seconds : startsAt + ((seconds - startsAt) % whole);
+}
+
+/** The same animation, played faster by who nobody hurts for a while. */
+function hurried({ isQuick }: { readonly isQuick: boolean }, seconds: number): number {
+  return isQuick ? seconds * PRIDE.quickShare : seconds;
+}
+
+/** The swordsman of the leaves has some moves that are not one animation from start to end. */
+function leafMoveOf(action: LeafAction, seconds: number): PlayedMove {
+  switch (action.kind) {
+    case "nobleCut":
+      return { move: COMBOS.nobleCut[action.combo], seconds: hurried(action, seconds) };
+    case "leafControl":
+      return { move: "leafControl", seconds: loopedAt(seconds, CONTROL_LOOP) };
+    case "leafVolley":
+      return { move: action.shot, seconds: hurried(action, seconds) };
+    case "spiritDance":
+      return { move: "flashStep", seconds };
+    default:
+      return { move: action.kind, seconds };
+  }
 }
 
 /** Which animation shows the action of a body. Null while it only stands or runs. */
 export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | null {
+  if (isLeafAction(action)) {
+    return leafMoveOf(action, seconds);
+  }
+
   if ("combo" in action) {
     return { move: COMBOS[action.kind][action.combo], seconds };
   }
@@ -155,7 +223,7 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
     case "umbralStep":
       return { move: action.isBack ? "umbralBack" : "umbralStep", seconds };
     case "levitation":
-      return { move: "levitation", seconds: levitationAt(seconds) };
+      return { move: "levitation", seconds: loopedAt(seconds, LEVITATION_LOOP) };
     case "fallen":
       return { move: "fall", seconds };
     case "counter":

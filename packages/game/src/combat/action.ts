@@ -6,6 +6,7 @@ import { type BonfireAction, bonfireTimingOf, isBonfireAction } from "./bonfire/
 import { type BowAction, bowTimingOf, isBowAction } from "./bow/bow-action";
 import { type EclipseAction, eclipseTimingOf, isEclipseAction } from "./eclipse/eclipse-action";
 import { type GravityAction, gravityTimingOf, isGravityAction } from "./gravity/gravity-action";
+import { isLeafAction, type LeafAction, leafTimingOf } from "./leaves/leaf-action";
 import {
   type ComboStep,
   COUNTER,
@@ -46,6 +47,7 @@ export type Action =
   | EclipseAction
   | BonfireAction
   | GravityAction
+  | LeafAction
   /** The health is over. It only ends beside the campfire, when somebody helps. */
   | (Underway & { readonly kind: "fallen" });
 
@@ -54,7 +56,7 @@ export type ActiveAction = Exclude<Action, { kind: "free" }>;
 /** The ones that no bow, no axe and no magic are needed for. */
 type SwordAction = Exclude<
   ActiveAction,
-  BowAction | AxeAction | EclipseAction | BonfireAction | GravityAction
+  BowAction | AxeAction | EclipseAction | BonfireAction | GravityAction | LeafAction
 >;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
@@ -97,6 +99,26 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   arcaneMirror: "parry",
   collapse: "skySword",
   crush: null,
+  nobleCut: "swing",
+  leafVolley: "swing",
+  whiteRay: "whirlwind",
+  leafControl: "whirlwind",
+  leafRecall: "whirlwind",
+  conjuredCut: "whirlwind",
+  lightPrison: "dash",
+  celestialBlast: "dash",
+  extermination: "dash",
+  crucifixion: "dash",
+  flashStep: "parry",
+  execution: "parry",
+  spiritDance: "parry",
+  leafRelease: "form",
+  leafRebuild: "form",
+  swordArena: "form",
+  sentence: "form",
+  supremeRelease: "skySword",
+  emperorRise: "skySword",
+  finalCut: "skySword",
   counter: null,
   fallen: null,
 };
@@ -184,6 +206,10 @@ function timingOf(action: ActiveAction): MoveTiming {
 
   if (isGravityAction(action)) {
     return gravityTimingOf(action);
+  }
+
+  if (isLeafAction(action)) {
+    return leafTimingOf(action);
   }
 
   return isBowAction(action) ? bowTimingOf(action) : swordTimingOf(action);
