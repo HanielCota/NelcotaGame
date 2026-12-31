@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import type { Foe } from "../combat/foe";
 import { DODGE } from "../combat/skills";
 import { spacedPoints } from "../geometry/curve";
 import type { GroundPoint } from "../geometry/shapes";
@@ -13,8 +14,9 @@ import { floorHeightAt, hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
 import { STEPS_PER_SECOND } from "../time";
 import { cleanCommand, STANDING } from "./command";
-import { isDodging, placePlayer, type Player } from "./player";
+import { FULL_HEALTH, isDodging, placePlayer, type Player } from "./player";
 import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND, stepPlayer } from "./step-player";
+import { hurtPlayer } from "./vitals/health";
 
 const NOWHERE: GroundPoint = { x: 0, z: 0 };
 const EAST: GroundPoint = { x: 1, z: 0 };
@@ -301,4 +303,18 @@ describe("dodging", () => {
     expect(player.z).toBeCloseTo(PLACES.stoneCircle.z, 5);
     expect(player.x).toBeGreaterThan(PLACES.stoneCircle.x + 2.5);
   });
+});
+
+test("an enemy does not push who fell", () => {
+  const foe: Foe = {
+    id: "stoneCashew",
+    x: PLACES.crossroads.x + 0.3,
+    z: PLACES.crossroads.z,
+    radius: 1,
+  };
+  const fallen = hurtPlayer(placePlayer(PLACES.crossroads), FULL_HEALTH);
+
+  const after = stepPlayer(fallen, STANDING, [foe]);
+
+  expect(after).toMatchObject(PLACES.crossroads);
 });
