@@ -142,7 +142,7 @@ test("with half of its health it roars once, and then warns and rests for less t
 
   expect(run(horde, ENEMY_LIFE.roaring - 0.1, [prey])).toEqual([]);
   expect(run(horde, 6, [prey]).map(({ kind }) => kind)).not.toContain("enraged");
-  expect(warningSeconds("meteor", true)).toBeLessThan(warningSeconds("meteor", false));
+  expect(warningSeconds("quake", angry)).toBeLessThan(warningSeconds("quake", calm));
   expect(restSeconds(angry)).toBeLessThan(restSeconds(calm));
 });
 

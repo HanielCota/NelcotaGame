@@ -105,7 +105,7 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 
 | Boss             | Attacks                                                                                                                                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind; three cracks that run away from it; stones that fall far, with the safe place beside it                                                                                       |
+| Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind, and at once a roll over who they left dazed; three cracks that run away from it; stones that fall far, with the safe place beside it, and leave three rocks on the ground     |
 | Caju do Brejo    | Three leaps after somebody; a slide that comes back by the same way; mud to one side, to the other and to the middle; geysers in a spiral; a spin close to it and then far from it                                                                                                                     |
 | Caju Dourado     | A leap from very high with a ring after it; three dashes, each one aimed again; rows of coins and then the ways between them; a cross that turns; a board of coins, first one half and then the other                                                                                                  |
 | Rainha Maturi    | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                                                                                                                 |
@@ -136,6 +136,16 @@ How a boss thinks:
 - **It closes the distance.** It runs one and a half times faster after who is more than 6 meters away. Only the sprint always leaves it behind.
 - **It chooses.** The more people an attack would catch, the more often it comes. None is ever left out, so nobody knows the next one.
 - **It does not forget who is far.** One in three attacks goes to the person who is farthest, among the ones that it can reach, and the others go to who is closest.
+
+## The rocks and the great wave of the Caju de Pedra
+
+The three stones that stay after his rain are in the way of everybody, him too. There are never more than four: another one breaks the oldest. If he rolls into one, it breaks, the roll ends there and he sees stars for 2 seconds. They do not go away with time, only when they break, or when the fight ends.
+
+With half of his health comes his great moment. He leaps to the middle of his place, what was on the ground breaks, and three new rocks fall 7 meters around him, no matter how many people are there. Then he gathers strength for almost 5 seconds, or 4 from the second phase on, and a wave runs over the whole circle of the fight. Who has a rock between them and him is safe, and two people fit behind each one. It takes 80% of all the health of anybody else, and 90% from the second phase on, so it never kills who is whole. A roll or a guard at the right moment also avoids it, as any other blow.
+
+- **Nobody can prevent it.** Nothing hurts him from the leap to the wave, and before the first one no blow takes his last point of health.
+- **It has a price.** The wave breaks the rocks, and he is tired for 4 seconds: he does nothing, and every blow takes half as much again.
+- **It comes back.** After he rests he fights for 20 seconds, and it is time for another one, for as long as the fight lasts.
 
 ## What the bosses leave on a body
 

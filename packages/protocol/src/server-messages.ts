@@ -19,11 +19,12 @@ import type {
   Phase,
   Player,
   Rite,
+  Rock,
   Seal,
   Tally,
   Want,
 } from "@nelcota/game";
-import { BOSSES, FINALE_STAGES, FLIGHTS, LEAF_STAGES, PHASES, WANTS } from "@nelcota/game";
+import { BOSSES, FINALE_STAGES, FLIGHTS, LEAF_STAGES, PHASES, ROCK, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./match/actions";
@@ -160,6 +161,7 @@ export interface MatchState extends Called {
   /** Only who is near. Everybody else is at home, as in the start of the phase. */
   readonly enemies: readonly SeenEnemy[];
   readonly mines: readonly Mine[];
+  readonly rocks: readonly Rock[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
@@ -324,6 +326,14 @@ const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
   fuseSteps: v.nullable(steps),
 });
 
+const rock: v.GenericSchema<unknown, Rock> = v.strictObject({
+  id,
+  foe: id,
+  ...place,
+  radius: amount,
+  steps,
+});
+
 const care: v.GenericSchema<unknown, Care> = v.strictObject({ who: id, steps });
 
 const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
@@ -361,6 +371,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   enemies: listOf(seenEnemy, MAX_THINGS),
   ...called,
   mines: listOf(mine, MAX_THINGS),
+  rocks: listOf(rock, ROCK.most),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),

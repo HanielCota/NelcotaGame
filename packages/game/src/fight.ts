@@ -20,7 +20,6 @@ import { readPrey } from "./enemies/attacks/choose-attack";
 import { type Enemy, isEnemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
-import { BLOCKED_SHARE } from "./enemies/shield";
 import { advanceGoals } from "./finale/ending";
 import { createChance } from "./geometry/chance";
 import type { GroundPoint } from "./geometry/shapes";
@@ -115,6 +114,7 @@ export class Fight {
       enemies,
       ...this.called.read(),
       mines: this.horde.mines,
+      rocks: this.horde.rocks,
       hearts: this.hearts.now,
       phase,
       defeatedBosses,
@@ -227,7 +227,8 @@ export class Fight {
 
     const foes = this.readAims();
     const ready = presses.has("drink") ? this.drink(id, before, takeDrink) : before;
-    const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
+    const near = { foes, rocks: this.horde.rocks };
+    const { player, presses: left } = stepBody({ player: ready, presses }, held, near);
 
     this.players.set(id, player);
     this.wishes.leave(id, left);
@@ -336,13 +337,12 @@ export class Fight {
 
     for (const { foe, damage: usual } of strike.hits) {
       const { x, z } = foe;
-      const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
-      const share = isBlocked ? BLOCKED_SHARE : 1;
+      const share = this.horde.shareFelt(foe.id, { strike: kind, from });
       const damage = damageBy(this.players.get(who), kind, usual, this.chance) * share;
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
-      if (isBlocked) {
+      if (share < 1) {
         this.events.push({ kind: "blocked", foe: foe.id, x, z });
       }
 
@@ -483,10 +483,14 @@ export class Fight {
       .map(([id, player]) => {
         const bait = baitOf(player);
 
-        return bait === null ? readPrey(player, before.get(id) ?? player) : readPrey(bait, bait);
+        return bait === null
+          ? readPrey(player, before.get(id) ?? player, player.ailment?.kind)
+          : readPrey(bait, bait);
       });
 
     this.rebirths.holdBosses(this.players);
+
+    const { rocks } = this.horde;
 
     for (const deed of this.horde.step(preys, this.rebirths.read().canBossesHeal)) {
       this.events.push(deed);
@@ -494,7 +498,7 @@ export class Fight {
       const enemy = deed.kind === "blast" ? this.horde.find(deed.foe) : undefined;
 
       if (deed.kind === "blast" && enemy !== undefined) {
-        this.strikeAll(blowOfBlast(enemy, deed));
+        this.strikeAll(blowOfBlast(enemy, deed, rocks));
       }
     }
   }

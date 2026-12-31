@@ -4,7 +4,7 @@ import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
 import { callGuests, hideGuests, isGuest } from "../ritual/guests";
-import type { Mend } from "./attacks/attack";
+import type { LeftKind, Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import {
@@ -16,6 +16,7 @@ import {
   pullEnemy,
   releaseEnemy,
   setAblaze,
+  shareFelt,
   wrapEnemy,
 } from "./blows";
 import { hangLastBoss, hideLastBoss, isLastBoss, placeMiniBosses } from "./bosses";
@@ -30,14 +31,15 @@ import {
   partySizeOf,
   RIPE,
 } from "./enemy";
-import { stepEnemy } from "./mind/step-enemy";
+import { isOutburst } from "./mind/outburst";
+import { type Left, stepEnemy } from "./mind/step-enemy";
 import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
-import { isBlocked } from "./shield";
+import { holdsRocks, keepNewest, ROCK, type Rock } from "./rocks";
 import { ENEMIES } from "./traits";
 
-/** A mine needs this much free ground around it. */
-const MINE_FEET = 0.3;
+/** What is left on the ground needs this much room around it. */
+const FEET: Readonly<Record<LeftKind, number>> = { mine: 0.3, rock: ROCK.radius };
 
 /** The step that comes takes one away before the enemy walks. */
 const SLOW_STEPS = 2;
@@ -51,6 +53,8 @@ export type EnemyDeed =
   | (Blast & GroundPoint & { readonly kind: "blast"; readonly foe: string })
   /** A boss lost half of its health, and roars. */
   | (GroundPoint & { readonly kind: "enraged"; readonly foe: string })
+  /** A rock of the ground broke, by itself or under a blow. */
+  | (GroundPoint & { readonly kind: "rockBroken"; readonly foe: string })
   /** A healer gave this much health back to a friend. */
   | (GroundPoint & { readonly kind: "mended"; readonly foe: string; readonly health: number });
 
@@ -100,7 +104,8 @@ export class Horde {
   enemies: readonly Enemy[];
   /** What the bosses left on the ground. */
   mines: readonly Mine[] = [];
-  private minesLeft = 0;
+  rocks: readonly Rock[] = [];
+  private thingsLeft = 0;
   private party: PartySize = 1;
   /** Who is in reach, for as long as the list of enemies is the same one. */
   private reachable: { from: readonly Enemy[]; targets: readonly Enemy[] } | null = null;
@@ -165,11 +170,11 @@ export class Horde {
     return this.find(id)?.health ?? 0;
   }
 
-  /** If somebody stops this blow with a shield. */
-  isBlocking(id: string, blow: Pick<Blow, "strike" | "from">): boolean {
+  /** How much of this blow somebody feels. All of it for who is not an enemy, such as a dummy. */
+  shareFelt(id: string, blow: Pick<Blow, "strike" | "from">): number {
     const enemy = this.find(id);
 
-    return enemy !== undefined && isBlocked(enemy, blow);
+    return enemy === undefined ? 1 : shareFelt(enemy, blow);
   }
 
   /** Returns the enemy when this blow defeats it. Who is not an enemy, such as a dummy, is ignored. */
@@ -244,6 +249,7 @@ export class Horde {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
     const healings: Healing[] = [];
+    const { rocks } = this;
 
     this.replace((before) => {
       // No fruit grows in its place: it comes back only when the ritual calls it.
@@ -251,7 +257,8 @@ export class Horde {
         return before;
       }
 
-      const { enemy, blasts, mines, mend } = stepEnemy(before, { preys, others, canBossesHeal });
+      const around = { preys, others, rocks, canBossesHeal };
+      const { enemy, blasts, left, broken, mend } = stepEnemy(before, around);
       const deed = deedBetween(before, enemy);
 
       if (deed !== null) {
@@ -266,12 +273,21 @@ export class Horde {
         healings.push({ ...mend, x: enemy.x, z: enemy.z });
       }
 
-      this.leaveMines(enemy, mines);
+      // A great moment does not count on the rocks that were already there, and breaks them.
+      const isShaking = blasts.some(({ attack }) => attack !== null && isOutburst(enemy, attack));
+
+      this.breakRocks(isShaking ? rocks.filter(({ foe }) => foe === enemy.id) : broken);
+      this.leave(enemy, left);
 
       return enemy;
     });
 
-    return [...deeds, ...this.mendAll(healings), ...this.stepMines(preys)];
+    return [
+      ...deeds,
+      ...this.mendAll(healings),
+      ...this.stepMines(preys),
+      ...this.stepRocks(rocks),
+    ];
   }
 
   private mendAll(healings: readonly Healing[]): EnemyDeed[] {
@@ -295,22 +311,39 @@ export class Horde {
     return deeds;
   }
 
-  private leaveMines({ id: foe }: Enemy, places: readonly GroundPoint[]): void {
-    // Every enemy asks this in every step, and almost none of them leaves something.
-    if (places.length === 0) {
-      return;
+  private leave({ id: foe }: Enemy, left: readonly Left[]): void {
+    for (const { kind, x, z } of left) {
+      if (!fitsBody({ x, z }, FEET[kind])) {
+        continue;
+      }
+
+      this.thingsLeft += 1;
+
+      const thing = { id: `${kind}-${this.thingsLeft}`, foe, x, z, steps: 0 };
+
+      if (kind === "mine") {
+        this.mines = [...this.mines, { ...thing, fuseSteps: null }];
+        continue;
+      }
+
+      this.rocks = keepNewest([...this.rocks, { ...thing, radius: ROCK.radius }]);
     }
+  }
 
-    const free = places.filter((place) => fitsBody(place, MINE_FEET));
+  private breakRocks(broken: readonly Rock[]): void {
+    if (broken.length > 0) {
+      this.rocks = this.rocks.filter((rock) => !broken.includes(rock));
+    }
+  }
 
-    this.mines = [
-      ...this.mines,
-      ...free.map(({ x, z }) => {
-        this.minesLeft += 1;
+  /** Tells which rocks are not there any more since the start of the step. */
+  private stepRocks(before: readonly Rock[]): EnemyDeed[] {
+    const held = this.rocks.filter(({ foe }) => holdsRocks(this.find(foe)));
+    const gone = before.filter((rock) => !held.includes(rock));
 
-        return { id: `mine-${this.minesLeft}`, foe, x, z, steps: 0, fuseSteps: null };
-      }),
-    ];
+    this.rocks = held.map((rock) => ({ ...rock, steps: rock.steps + 1 }));
+
+    return gone.map(({ foe, x, z }) => ({ kind: "rockBroken", foe, x, z }));
   }
 
   /** The mines of who was defeated go away with them. */

@@ -106,13 +106,15 @@ function crouchOf(kind: EnemyKind, motion: Motion): number {
 }
 
 /** Gathers strength: who leaps goes down, who runs leans back, and the others take the arms back. */
-export function warnStance({ kind, action, actionSeconds, isAngry }: ShownEnemy, time: number) {
+export function warnStance(enemy: ShownEnemy, time: number) {
+  const { kind, action, actionSeconds } = enemy;
+
   if (action.kind !== "windup") {
     return STANDING;
   }
 
   const { attack } = action;
-  const share = MathUtils.clamp(actionSeconds / warningSeconds(attack, isAngry), 0, 1);
+  const share = MathUtils.clamp(actionSeconds / warningSeconds(attack, enemy), 0, 1);
 
   if (ENEMIES[kind].explodes) {
     return swell(share, time);
