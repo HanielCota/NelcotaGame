@@ -9,6 +9,7 @@ import type { MatchEvent } from "../../match-event";
 import { type Command, STANDING, type Want } from "../../players/command";
 import { FULL_HEALTH, placePlayer, type Player } from "../../players/player";
 import { stepPlayer } from "../../players/step-player";
+import { HAUL } from "../../rebirth/haul";
 import { stepsIn } from "../../time";
 import { SKY_SWORD } from "../skills";
 import { ARROWS } from "./arrow-kinds";
@@ -194,7 +195,7 @@ test("who falls rises as the same hero", () => {
   const fight = standBy(STRAW, 5);
 
   fight.place("ana", { ...archerOf(fight), health: 0, action: { kind: "fallen", steps: 600 } });
-  press(fight, "rise", 0.1);
+  run(fight, HAUL.laysAt + 0.1);
 
   expect(archerOf(fight).hero).toBe("iceArcher");
   expect(archerOf(fight).health).toBe(FULL_HEALTH - 10);

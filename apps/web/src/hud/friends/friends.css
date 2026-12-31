@@ -107,6 +107,19 @@
   height: 11px;
 }
 
+/* Who is on the ground. The name says it too, for who does not tell the colors. */
+#party [data-down] .ring:not(.role) {
+  background: var(--guava);
+}
+
+#party [data-down] .ring > img {
+  filter: grayscale(1);
+}
+
+:is(#party, #name-tags) [data-down] .title {
+  color: var(--guava-light);
+}
+
 #name-tags {
   position: absolute;
   inset: 0;

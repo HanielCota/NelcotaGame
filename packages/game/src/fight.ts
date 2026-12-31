@@ -1,6 +1,6 @@
 import { blessedDamage, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
-import { feedOwner } from "./combat/axe/bat-night";
+import { drinkBlood, strongerAtNight } from "./combat/axe/bat-night";
 import { Care } from "./combat/bonfire/care";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
@@ -17,10 +17,11 @@ import {
 import { damageWith } from "./combat/upgrades";
 import { dropsOn } from "./combat/wounds/drops";
 import { readPrey } from "./enemies/attacks/choose-attack";
-import type { Enemy } from "./enemies/enemy";
+import { type Enemy, isEnemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
+import { advanceGoals } from "./finale/ending";
 import { createChance } from "./geometry/chance";
 import type { GroundPoint } from "./geometry/shapes";
 import { isHome, landOf } from "./map/lands/lands";
@@ -37,10 +38,13 @@ import { gatherPower } from "./players/power";
 import { fillPurses, payPurses } from "./players/purse";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { FallenHearts } from "./players/vitals/fallen-hearts";
-import { canRise, isFallen } from "./players/vitals/health";
-import { ALTAR, altarOf } from "./rebirth/altar";
+import { isFallen } from "./players/vitals/health";
+import { REBIRTH } from "./rebirth/hearth";
 import { Rebirths } from "./rebirth/rebirths";
 import { followTrace, type Trace } from "./rebirth/trace";
+import { readOpenBarks } from "./ritual/bound-trees";
+import { isGuest } from "./ritual/guests";
+import { Ritual } from "./ritual/ritual";
 import type { Surroundings } from "./surroundings";
 import { Tallies, type Tally } from "./tallies";
 import { stepsIn } from "./time";
@@ -60,6 +64,7 @@ export class Fight {
   dummies: Dummy[];
   hearts: FallenHearts;
   private rebirths: Rebirths;
+  ritual: Ritual;
   /** What each person did until the match was won. Null before that. */
   results: ReadonlyMap<string, Tally> | null = null;
   private readonly miracles: Miracles;
@@ -69,7 +74,7 @@ export class Fight {
   private named = 0;
   private readonly chance: () => number;
   private readonly field: Field = {
-    readFoes: () => this.readFoes(),
+    readFoes: () => [...this.readFoes(), ...this.ritual.trees.readBarks()],
     readHeavy: () => [...this.dummies, ...this.horde.readHeavy()],
     readCrowd: () => this.horde, // another one comes with each phase
     land: (owner, strike) => {
@@ -87,9 +92,10 @@ export class Fight {
     this.horde = horde;
     this.dummies = placeDummies(phase);
     this.chance = createChance(seed);
-    this.called = this.callNothing();
-    this.hearts = this.dropNothing();
+    this.called = new CalledSkills(() => this.createId(), this.chance);
+    this.hearts = new FallenHearts(this.chance, () => this.createId());
     this.rebirths = new Rebirths(phase);
+    this.ritual = new Ritual(phase);
     this.miracles = new Miracles(this.players, this.chance);
   }
 
@@ -99,7 +105,7 @@ export class Fight {
 
   readSurroundings(): Surroundings {
     const { dummies, enemies } = this;
-    const { phase, defeatedBosses } = this.progress;
+    const { phase, defeatedBosses, finale } = this.progress;
 
     return {
       dummies,
@@ -109,7 +115,10 @@ export class Fight {
       hearts: this.hearts.now,
       phase,
       defeatedBosses,
+      trees: this.ritual.trees.now,
+      rite: this.ritual.read(),
       hope: this.rebirths.read(),
+      finale,
     };
   }
 
@@ -188,7 +197,9 @@ export class Fight {
     this.moveEnemies(before);
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
-    this.keepVigil();
+    this.helpFallen();
+
+    advanceGoals(this, this.horde, this.events);
     this.movePhase();
 
     return this.events;
@@ -211,13 +222,7 @@ export class Fight {
   private movePlayer(id: string, before: Player, takeDrink?: TakeDrink): void {
     const { held, presses } = this.wishes.of(id);
 
-    if (presses.has("rise") && canRise(before) && this.rebirths.canRiseAlone(this.players)) {
-      this.beBornAgain(id, before);
-
-      return;
-    }
-
-    const foes = this.readFoes();
+    const foes = this.readAims();
     const ready = presses.has("drink") ? this.drink(id, before, takeDrink) : before;
     const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
 
@@ -228,7 +233,8 @@ export class Fight {
     this.called.call(id, player, foes);
     this.care.cover(id, this.events);
 
-    const strike = landStrike(player, foes, this.blowAnsweredBy(player));
+    const reached = [...this.readFoes(), ...this.ritual.trees.readBarks()];
+    const strike = landStrike(player, reached, this.blowAnsweredBy(player));
 
     if (strike !== null) {
       this.land(id, strike);
@@ -236,28 +242,27 @@ export class Fight {
   }
 
   private drink(who: string, before: Player, takeDrink?: TakeDrink): Player {
-    const player = drinkCajuina(before);
+    const player = drinkCajuina(before, takeDrink === undefined ? undefined : () => takeDrink(who));
+    const { x, z } = player;
+    const health = player.health - before.health;
 
-    if (player === before) {
-      return before;
+    if (health > 0) {
+      this.events.push({ kind: "drank", who, health, x, z });
     }
 
-    const drinks = takeDrink === undefined ? player.drinks : takeDrink(who);
-
-    if (drinks === null) {
-      return { ...before, drinks: 0 };
-    }
-
-    const { x, z, health } = player;
-
-    this.events.push({ kind: "drank", who, health: health - before.health, x, z });
-
-    return { ...player, drinks };
+    return player;
   }
 
-  /** Everybody that a blade can reach now. */
+  /** Everybody that a blade can hurt now. */
   private readFoes(): Foe[] {
     return [...this.dummies, ...this.horde.readTargets()];
+  }
+
+  /** Who a move turns to: also the barks that somebody can already break. */
+  private readAims(): Foe[] {
+    const { phase, defeatedBosses } = this.progress;
+
+    return [...this.readFoes(), ...readOpenBarks(phase, this.ritual.trees.now, defeatedBosses)];
   }
 
   /** The damage of the blow that somebody is giving back, or 0. */
@@ -283,9 +288,9 @@ export class Fight {
     return placePlayer(arriveAt(middle, others), build);
   }
 
-  /** A friend who stays on the altar brings back who fell. */
-  private keepVigil(): void {
-    const id = this.rebirths.keepVigil(this.players, this.events);
+  /** Who fell is taken to the campfire, and stands again when a friend stays there with them. */
+  private helpFallen(): void {
+    const id = this.rebirths.step(this.players, this.events);
     const player = id === null ? undefined : this.players.get(id);
 
     if (id !== null && player !== undefined) {
@@ -293,23 +298,13 @@ export class Fight {
     }
   }
 
-  /** Who fell starts again on the altar, with a little less health than before. */
-  private beBornAgain(id: string, before: Build): void {
-    const build = { ...before, rebirths: before.rebirths + 1 };
-    const player = this.appear(id, altarOf(this.progress.phase), build);
-    const { x, z } = player;
+  /** Who fell stands right there, with a little less health than before. */
+  private beBornAgain(id: string, { x, z, ...before }: Player): void {
+    const born = placePlayer({ x, z }, { ...before, rebirths: before.rebirths + 1 });
 
-    this.rebirths.spend();
-    this.place(id, { ...player, safeSteps: stepsIn(ALTAR.safeSeconds) });
+    this.rebirths.spend(id);
+    this.place(id, { ...born, safeSteps: stepsIn(REBIRTH.safeSeconds) });
     this.events.push({ kind: "rose", who: id, x, z });
-  }
-
-  private callNothing(): CalledSkills {
-    return new CalledSkills(() => this.createId(), this.chance);
-  }
-
-  private dropNothing(): FallenHearts {
-    return new FallenHearts(this.chance, () => this.createId());
   }
 
   /** The name of something that appears during the match. */
@@ -319,12 +314,18 @@ export class Fight {
     return `skill-${this.named}`;
   }
 
-  private land(who: string, strike: Strike): void {
-    const { kind, from, to, hits } = strike;
+  private land(who: string, all: Strike): void {
+    const { kind, from, to } = all;
+
+    let caused = 0;
 
     this.events.push({ kind: "landed", who, strike: kind, from, to });
 
-    for (const { foe, damage: usual } of hits) {
+    // The barks take their share first, and nothing that comes after counts them.
+    const { defeatedBosses } = this.progress;
+    const strike = this.ritual.trees.receive(who, all, defeatedBosses, this.events);
+
+    for (const { foe, damage: usual } of strike.hits) {
       const { x, z } = foe;
       const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
       const damage = this.damageOf(who, kind, usual) * (isBlocked ? BLOCKED_SHARE : 1);
@@ -338,7 +339,10 @@ export class Fight {
       const before = this.horde.healthOf(foe.id);
       const defeated = this.horde.hurt(foe.id, { who, strike: kind, damage, from });
 
-      this.tallies.add(who, { damage: before - this.horde.healthOf(foe.id) });
+      const lost = before - this.horde.healthOf(foe.id);
+
+      this.tallies.add(who, { damage: lost });
+      caused += isEnemy(foe) ? lost : damage; // a dummy has no health to lose
 
       if (defeated !== null) {
         this.countDefeat(who, defeated);
@@ -347,7 +351,7 @@ export class Fight {
 
     // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
     gatherPower(this.players, who, powerFrom(strike), this.events);
-    feedOwner(this.players, who, strike, this.events);
+    drinkBlood(this.players, who, { strike, caused }, this.events);
 
     const answer = this.miracles.answer(who, strike, () => this.readFoes());
 
@@ -372,25 +376,22 @@ export class Fight {
       return usual;
     }
 
-    const damage = move === null ? usual : damageWith(player.levels[move], usual);
+    const now = strongerAtNight(player, kind, usual);
+    const damage = move === null ? now : damageWith(player.levels[move], now);
 
     return blessedDamage(player, damage, this.chance);
   }
 
-  private countDefeat(who: string, { id: foe, kind: enemy, height, phase, x, z }: Enemy): void {
-    const coins = prizeOf(enemy, phase);
-    const fallen = this.progress.defeatedBosses.length;
+  private countDefeat(who: string, defeated: Enemy): void {
+    const { id: foe, kind: enemy, height, phase, x, z } = defeated;
+    const coins = isGuest(defeated) ? 0 : prizeOf(enemy, phase);
 
     this.events.push({ kind: "defeated", who, foe, enemy, height, coins, x, z });
     this.tallies.add(who, { defeats: 1 });
     fillPurses(this.players, coins);
 
-    if (this.progress.count(enemy)) {
-      this.horde.callLast();
-    }
-
     // After the last king there is nobody left to use it on.
-    if (this.progress.defeatedBosses.length > fallen && !this.progress.isDecided) {
+    if (this.progress.count(enemy) && !this.progress.isDecided) {
       this.miracles.give();
     }
 
@@ -456,12 +457,13 @@ export class Fight {
 
   /** Everybody starts it at home, whole again, even who had fallen. Only the power stays. */
   private startPhase(phase: Phase, losses = 0): void {
-    this.progress = new PhaseProgress(phase);
+    this.progress = new PhaseProgress(phase, losses);
     this.horde = new Horde(growEnemies(phase));
     this.dummies = placeDummies(phase);
-    this.called = this.callNothing();
-    this.hearts = this.dropNothing();
+    this.called = new CalledSkills(() => this.createId(), this.chance);
+    this.hearts = new FallenHearts(this.chance, () => this.createId());
     this.rebirths = new Rebirths(phase, losses);
+    this.ritual = new Ritual(phase);
     this.miracles.putOut();
     this.miracles.keep();
 
@@ -482,25 +484,15 @@ export class Fight {
     }
   }
 
-  /** The embers that took a blow count for who gave them, and set who struck on fire. */
-  private thankOwner({ barrier }: Player, after: Player, striker: string): void {
-    const held = (barrier?.health ?? 0) - (after.barrier?.health ?? 0);
-
-    if (barrier !== null && held > 0) {
-      this.care.credit(barrier.owner, held, this.events);
-      this.horde.blaze(striker, barrier.owner);
-    }
-  }
-
   /** The ranch is home: no cashew goes after who is there. */
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
     const preys = [...this.players]
       .filter(([, player]) => !isFallen(player) && !isHome(player))
       .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
-    const isSomebodyDown = [...this.players.values()].some(isFallen);
+    this.rebirths.holdBosses(this.players);
 
-    for (const deed of this.horde.step(preys, !isSomebodyDown)) {
+    for (const deed of this.horde.step(preys, this.rebirths.read().canBossesHeal)) {
       this.events.push(deed);
 
       const enemy = deed.kind === "blast" ? this.horde.find(deed.foe) : undefined;
@@ -529,7 +521,8 @@ export class Fight {
 
       if (after !== player) {
         this.players.set(who, after);
-        this.thankOwner(player, after, blow.foe.id);
+        const hit = { striker: blow.foe.id, horde: this.horde };
+        this.care.thankOwner(player, after, hit, this.events);
       }
 
       if (!isFallen(player) && isFallen(after)) {

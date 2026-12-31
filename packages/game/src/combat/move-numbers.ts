@@ -19,8 +19,8 @@ import type { UpgradedMove } from "./upgrades";
 
 export interface MoveNumbers {
   /**
-   * Of its strongest blow, without what a guard gives back and without a frozen enemy. Null for
-   * what hurts nobody.
+   * Of its strongest blow, without what a guard gives back and without a frozen or bleeding
+   * enemy. Null for what hurts nobody.
    */
   readonly damage: number | null;
   /** The health that it gives to each person, or protects. Only for what cares for somebody. */

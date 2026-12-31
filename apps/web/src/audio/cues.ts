@@ -4,10 +4,9 @@ import {
   type EnemyKind,
   FALLING_SWORD,
   type GroundPoint,
-  isLastBoss,
   type MatchEvent,
   metersBetween,
-  nextPhase,
+  RITUAL,
   type StrikeKind,
 } from "@nelcota/game";
 
@@ -26,6 +25,12 @@ const PULSE_SHARE = 0.5;
 /** The boss falls first, and only then the band plays. */
 const NEWS_WAIT_SECONDS = 0.9;
 const COIN_WAIT_SECONDS = 0.12;
+
+/** Wood answers again and again, and is never as loud as somebody. */
+const BARK_SHARE = 0.6;
+/** The blood takes this long to get to who drinks it, as in the drawing. */
+const BLOOD_WAIT_SECONDS = 0.45;
+const SMALL_DRINK_SHARE = 0.4;
 
 /** From here on, a sound comes from the side as much as it can. */
 const FULL_SIDE_METERS = 12;
@@ -142,24 +147,56 @@ function cuesOfHit({ strike, x, z }: EventOf<"hit">, enemy: EnemyKind | null): C
   return [{ ...sound, name: isHeavy ? "bossHit" : sound.name, spot: { x, z } }];
 }
 
-function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">, { phase }: HeardMatch): Cue[] {
+function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">): Cue[] {
   const coin: Cue = { name: "coin", waitSeconds: COIN_WAIT_SECONDS };
 
   if (!ENEMIES[enemy].isBoss) {
     return [{ name: "cashewDefeated", spot: { x, z } }, coin];
   }
 
-  const isWon = isLastBoss(enemy) && nextPhase(phase) === null;
-
   return [
     { name: "bossDefeated", spot: { x, z } },
-    { name: isWon ? "victory" : "questDone", waitSeconds: NEWS_WAIT_SECONDS },
+    { name: "questDone", waitSeconds: NEWS_WAIT_SECONDS },
     coin,
   ];
 }
 
+/** The bound trees and the altar. Null for everything else. */
+function cuesOfRitual(event: MatchEvent): Cue[] | null {
+  switch (event.kind) {
+    case "barkStruck":
+      return [{ name: event.isCracked ? "hit" : "deflect", share: BARK_SHARE, spot: event }];
+    case "treeFreed":
+      return [
+        { name: "blast", spot: event },
+        { name: "blessed", spot: event },
+      ];
+    // The sun calls, the great tree shakes and, at the end, the last boss roars in it.
+    case "sunFilled":
+      return [
+        { name: "skyCall", spot: event },
+        { name: "branchShake", spot: event, waitSeconds: RITUAL.wakingSeconds / 2 },
+        { name: "bossAngry", spot: event, waitSeconds: RITUAL.wakingSeconds },
+      ];
+    default:
+      return null;
+  }
+}
+
 function isLoud(enemy: EnemyKind | null): boolean {
   return enemy !== null && (ENEMIES[enemy].isBoss || enemy === "bombCashew");
+}
+
+/** Who is already whole drinks without a sound. */
+function cuesOfDrink({ health, isOpening, sources, x, z }: EventOf<"fed">): Cue[] {
+  if (health === 0) {
+    return [];
+  }
+
+  const share = isOpening ? 1 : SMALL_DRINK_SHARE;
+  const waitSeconds = sources.length === 0 ? 0 : BLOOD_WAIT_SECONDS;
+
+  return [{ name: "heal", spot: { x, z }, share, waitSeconds }];
 }
 
 function cuesOfWho(event: MatchEvent, me: string): Cue[] {
@@ -168,6 +205,8 @@ function cuesOfWho(event: MatchEvent, me: string): Cue[] {
       return [{ name: event.isPerfect ? "deflectPerfect" : "deflect", spot: event }];
     case "hurt":
       return [{ name: "heroHurt", spot: event, share: event.who === me ? 1 : FRIEND_SHARE }];
+    case "fed":
+      return cuesOfDrink(event);
     case "powerFull":
       return event.who === me ? [{ name: "powerFull" }] : [];
     default:
@@ -185,6 +224,12 @@ function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
     return [{ name: PLACED_SOUNDS[event.kind], spot: event }];
   }
 
+  const ritual = cuesOfRitual(event);
+
+  if (ritual !== null) {
+    return ritual;
+  }
+
   const enemy = kindOf(event, match);
 
   switch (event.kind) {
@@ -193,7 +238,7 @@ function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
     case "hit":
       return cuesOfHit(event, enemy);
     case "defeated":
-      return cuesOfDefeat(event, match);
+      return cuesOfDefeat(event);
     case "blast":
       return [{ name: isLoud(enemy) ? "bossBlast" : "blast", spot: event }];
     default:

@@ -4,7 +4,7 @@ import { PLACES } from "../../map/places";
 import { stepsIn } from "../../time";
 import { STANDING, type Want } from "../command";
 import { HEROES } from "../hero";
-import { FULL_STAMINA, placePlayer, type Player } from "../player";
+import { FULL_STAMINAS, placePlayer, type Player } from "../player";
 import { stepPlayer } from "../step-player";
 import { STAMINA, STAMINA_COSTS } from "./stamina";
 
@@ -28,18 +28,31 @@ function countStarts(lived: readonly Player[], kind: Player["action"]["kind"]): 
 }
 
 describe("the stamina", () => {
-  test("three rolls in a row empty it, and the fourth one has to wait", () => {
-    const rested = placePlayer(PLACES.ranch);
+  test.each([
+    { hero: "swordswoman", rolls: 5 },
+    { hero: "vampireMaid", rolls: 5 },
+    { hero: "iceArcher", rolls: 4 },
+    { hero: "eclipseMage", rolls: 4 },
+    { hero: "bonfireMage", rolls: 4 },
+  ] as const)("$rolls rolls in a row empty the one of the $hero", ({ hero, rolls }) => {
+    const rested = placePlayer(PLACES.ranch, { hero });
 
-    expect(countStarts(insist(rested, ["dodge"], 1.6), "dodge")).toBe(3);
-    expect(countStarts(insist(rested, ["dodge"], 2.6), "dodge")).toBe(3);
+    // The time of a roll holds the first ones, and then the empty bar holds the next one.
+    expect(countStarts(insist(rested, ["dodge"], rolls * 0.75), "dodge")).toBe(rolls);
+    expect(countStarts(insist(rested, ["dodge"], rolls * 0.75 + 0.5), "dodge")).toBe(rolls);
   });
 
   test("who goes on asking still rolls again after a while", () => {
     const lived = insist(placePlayer(PLACES.ranch), ["dodge"], 10);
 
     expect(countStarts(lived, "dodge")).toBeGreaterThan(4);
-    expect(countStarts(lived, "dodge")).toBeLessThan(9); // without a cost they would be 13
+    expect(countStarts(lived, "dodge")).toBeLessThan(11); // without a cost they would be 13
+  });
+
+  test.each(HEROES)("the whole bar of the %s comes back with a rest, and never more", (hero) => {
+    const spent = { ...placePlayer(PLACES.ranch, { hero }), stamina: 0 };
+
+    expect(insist(spent, [], 10).at(-1)?.stamina).toBe(FULL_STAMINAS[hero]);
   });
 
   test("it comes back only after a moment without spending", () => {
@@ -49,7 +62,6 @@ describe("the stamina", () => {
     expect(rolled?.stamina).toBe(50 - STAMINA_COSTS.dodge);
     expect(rolled?.windedSteps).toBeGreaterThan(0);
     expect(insist(spent, [], 1).at(-1)?.stamina).toBeCloseTo(10 + STAMINA.perSecond);
-    expect(insist(spent, [], 60).at(-1)?.stamina).toBe(FULL_STAMINA);
   });
 
   test.each(

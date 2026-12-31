@@ -1,5 +1,8 @@
-/** A match goes through them in order. Each one changes the scenery or the whole map, and is harder. */
-export const PHASES = [1, 2, 3, 4, 5] as const;
+/**
+ * A match goes through them in order. Each one changes the scenery or the whole map, and is harder. The
+ * sixth one is only the last fight, in the heart of the cashew tree.
+ */
+export const PHASES = [1, 2, 3, 4, 5, 6] as const;
 
 export type Phase = (typeof PHASES)[number];
 
@@ -8,9 +11,6 @@ export const PHASE_REST_SECONDS = 8;
 
 /** After everybody falls, how long they see it before the phase starts again. */
 export const PHASE_LOST_SECONDS = 4;
-
-/** After the last king falls, how long everybody sees it before the results come. */
-export const VICTORY_REST_SECONDS = 4;
 
 /** Null after the last one. */
 export function nextPhase(phase: Phase): Phase | null {

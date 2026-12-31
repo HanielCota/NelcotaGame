@@ -25,8 +25,11 @@ const MOUTH = 0.42;
 const STEADY = 0.75;
 const CHIN_UP = 0.14;
 
+/** The one of the wall has joints of his own. */
+type WalkingBoss = Exclude<BossKind, "cajuBravo">;
+
 /** How much of that the neck of each one can do: the stone one has none, and the frog is almost all mouth. */
-const NECKS: Record<BossKind, number> = {
+const NECKS: Record<WalkingBoss, number> = {
   stoneCashew: 0.2,
   mudCashew: 0.5,
   goldCashew: 1,
@@ -92,7 +95,7 @@ export class BossJoints implements Limbs {
     thrown: still(),
   };
 
-  constructor(model: Object3D, kind: BossKind) {
+  constructor(model: Object3D, kind: WalkingBoss) {
     this.neck = NECKS[kind];
     this.chest = requireBone(model, "chest");
     this.head = requireBone(model, "head");

@@ -4,6 +4,7 @@ import { Group, type Object3D } from "three";
 import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
 import { createBonfireGrounds } from "./bonfire/bonfire-grounds";
+import type { ShownPerson } from "./characters/people";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
 import { createMoonCircle } from "./eclipse/moon-circle";
@@ -14,14 +15,16 @@ import { createEnemies, type Enemies } from "./enemies/enemies";
 import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
+import { createRescueLight, findRescues } from "./pets/rescue-light";
 import { type Feeling, Reactions } from "./reactions";
+import { type CreateTree, loadBoundTrees } from "./ritual/bound-tree";
+import { RitualView } from "./ritual/ritual-view";
 import type { Aimed, ShownFight } from "./shown-fight";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
 import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel } from "./skills/wind-funnel";
-import { createAltarLight } from "./stones/altar-light";
 
 /** Who the person points at, and what a skill would touch while they still aim it. */
 interface Aiming {
@@ -54,12 +57,14 @@ function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): Sh
 
 /** Loads what the fight needs. What it gives draws the fight of one person, and what everybody called around. */
 export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
-  const [createSkySword, createAxe, enemies] = await Promise.all([
+  const [createSkySword, createAxe, enemies, createTree] = await Promise.all([
     loadSkySword(),
     loadBatAxe(),
     createEnemies(),
+    loadBoundTrees(),
   ]);
-  const makers = { createSkySword, createThrownAxe: createThrownAxeMaker(createAxe) };
+  const createThrownAxe = createThrownAxeMaker(createAxe);
+  const makers = { createSkySword, createThrownAxe, createTree };
 
   return (feeling) => createFightView(feeling, enemies, makers);
 }
@@ -68,6 +73,7 @@ export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
 interface Makers {
   createSkySword: () => SkySword;
   createThrownAxe: () => FlyingAxe;
+  createTree: CreateTree;
 }
 
 /** The arrows of ice, the darts and the fires in the air, each kind with its own drawing. */
@@ -104,14 +110,50 @@ function createEclipseGrounds(parent: Group): (fight: ShownFight) => void {
   };
 }
 
+/** A light over each friend that somebody may help now. */
+function createRescueLights(
+  parent: Group,
+  me: string,
+): (fight: ShownFight, seconds: number) => void {
+  const lights = new Pool(parent, createRescueLight);
+  let age = 0;
+
+  return ({ player, friends, phase, hope }, seconds) => {
+    age += seconds;
+
+    const people = new Map<string, Omit<ShownPerson, "id">>([[me, player]]);
+
+    for (const friend of friends) {
+      people.set(friend.id, friend);
+    }
+
+    lights.show(findRescues({ phase, hope, people }, age), (drawing, rescue) => {
+      drawing.show(rescue);
+    });
+  };
+}
+
+/** The ritual throws its lights and shakes the camera as the rest of the fight does. */
+function createRitual(createTree: CreateTree, reactions: Reactions): RitualView {
+  return new RitualView(createTree, {
+    throwBurst(burst, place, height) {
+      reactions.throw(burst, place, height);
+    },
+    shake(strength) {
+      reactions.quake(strength);
+    },
+  });
+}
+
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
-  { createSkySword, createThrownAxe }: Makers,
+  { createSkySword, createThrownAxe, createTree }: Makers,
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
-  const altar = createAltarLight();
+  const ritual = createRitual(createTree, reactions);
+  const showRescues = createRescueLights(object, feeling.me);
   const veil = createNightVeil();
   const reaches = createReachView();
   const winds = new Pool(object, createWindFunnel);
@@ -125,43 +167,31 @@ function createFightView(
   const flocks = new Pool(object, createBatFlockMaker());
   const hearts = new Pool(object, createHeartMaker());
 
-  object.add(reactions.object, veil.object, reaches.object, altar.object);
+  object.add(reactions.object, ritual.object, veil.object, reaches.object);
 
   return {
     object,
     show(fight, { aimed, reach, foes }, seconds) {
       reactions.show(fight, seconds);
       reactions.aimAt(aimed);
-      altar.show(fight, seconds);
+      ritual.show(fight, seconds);
+      ritual.aimAt(aimed?.id ?? null);
+      showRescues(fight, seconds);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
         fight.player,
         fight.fallingSwords.filter(({ owner }) => owner === feeling.me),
       );
-      winds.show(fight.whirlwinds, (drawing, wind) => {
-        drawing.show(wind);
-      });
-      seals.show(sealsOf(fight, feeling.me), (drawing, seal) => {
-        drawing.show(seal);
-      });
-      swords.show(fight.fallingSwords, (drawing, sword) => {
-        drawing.show(sword);
-      });
+      winds.show(fight.whirlwinds, (drawing, wind) => drawing.show(wind));
+      seals.show(sealsOf(fight, feeling.me), (drawing, seal) => drawing.show(seal));
+      swords.show(fight.fallingSwords, (drawing, sword) => drawing.show(sword));
       showFlights(fight.arrows, seconds);
       showGrounds(fight);
       showBonfires(fight);
-      rains.show(fight.arrowRains, (drawing, rain) => {
-        drawing.show(rain);
-      });
-      axes.show(fight.thrownAxes, (drawing, axe) => {
-        drawing.show(axe);
-      });
-      flocks.show(fight.batFlocks, (drawing, flock) => {
-        drawing.show(flock);
-      });
-      hearts.show(fight.hearts, (drawing, heart) => {
-        drawing.show(heart);
-      });
+      rains.show(fight.arrowRains, (drawing, rain) => drawing.show(rain));
+      axes.show(fight.thrownAxes, (drawing, axe) => drawing.show(axe));
+      flocks.show(fight.batFlocks, (drawing, flock) => drawing.show(flock));
+      hearts.show(fight.hearts, (drawing, heart) => drawing.show(heart));
     },
   };
 }

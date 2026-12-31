@@ -19,7 +19,6 @@ export {
   BAT_POUNCE,
   CLEAVES,
   NIGHTFALL,
-  REAP_ON_BLEEDING,
 } from "./combat/axe/axe-skills";
 export { BAT_FLOCK, type BatFlock } from "./combat/axe/bat-flock";
 export { isAxeAway, THROWN_AXE, type ThrownAxe } from "./combat/axe/thrown-axe";
@@ -77,6 +76,7 @@ export {
 export { type Whirlwind, WIND } from "./combat/called/whirlwind";
 export {
   dyingSecondsOf,
+  type BossPart,
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
@@ -91,6 +91,7 @@ export {
   RIPE,
   warningSeconds,
 } from "./enemies/enemy";
+export type { Foe } from "./combat/foe";
 export { type BossKind, ENEMIES, type EnemyKind, type MiniBossKind } from "./enemies/traits";
 export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
 export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
@@ -105,7 +106,7 @@ export {
 export type { Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
-export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
+export { type BossWatch, isInsideLeash, LEASH_METERS, watchOf } from "./enemies/leash";
 export {
   approach,
   clamp,
@@ -178,6 +179,15 @@ export {
 } from "./map/terrain";
 export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
 export { WILD_TREES } from "./map/wild-trees";
+export { CHESTNUT_PHASES, countChestnuts } from "./finale/chestnuts";
+export {
+  countFitted,
+  type Finale,
+  FINALE,
+  FINALE_ALTAR,
+  FINALE_STAGES,
+  type FinaleStage,
+} from "./finale/finale";
 export type { Surroundings } from "./surroundings";
 export { createMatch, type Match } from "./match";
 export type { TakeDrink } from "./fight";
@@ -210,7 +220,7 @@ export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
 export {
   FULL_HEALTH,
   FULL_HEALTHS,
-  FULL_STAMINA,
+  FULL_STAMINAS,
   type Kit,
   mostHealthOf,
   NO_KIT,
@@ -219,8 +229,11 @@ export {
   POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
-export { ALTAR, altarOf, type Hope } from "./rebirth/altar";
+export { findLying, HAUL } from "./rebirth/haul";
+export { type Care, hearthOf, type Hope, REBIRTH } from "./rebirth/hearth";
 export type { Trace } from "./rebirth/trace";
+export { BARK, type BoundTree, readOpenBarks } from "./ritual/bound-trees";
+export { altarOf, isOnAltar, type Rite, RITUAL } from "./ritual/ritual";
 export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";
 export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

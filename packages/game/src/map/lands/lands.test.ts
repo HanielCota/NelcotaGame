@@ -3,14 +3,19 @@ import { describe, expect, test } from "bun:test";
 import { placeEnemies } from "../../enemies/perches";
 import { spacedPoints } from "../../geometry/curve";
 import { distanceToLine, traceLine } from "../../geometry/line";
-import { distanceToArea, metersBetween, type Placement } from "../../geometry/shapes";
+import {
+  distanceToArea,
+  type GroundPoint,
+  metersBetween,
+  type Placement,
+} from "../../geometry/shapes";
 import { MAP_RADIUS } from "../places";
 import { terrainAt } from "../terrain";
 import { BACKLANDS } from "./backlands";
 import { BACKLANDS_GROUND } from "./backlands-ground";
 import { BEACH } from "./beach";
 import { BEACH_GROUND } from "./beach-ground";
-import { LAND_NAMES, landNameAt, THING_KINDS } from "./land";
+import { type Land, LAND_NAMES, landNameAt, THING_KINDS } from "./land";
 import { LANDS, metersFromMiddle } from "./lands";
 import { thingsOf } from "./wild";
 
@@ -31,6 +36,10 @@ function thingsIn(name: "beach" | "backlands"): Thing[] {
     ),
     ...THING_KINDS.flatMap((kind) => thingsOf(land, kind).map((place) => ({ ...place, kind }))),
   ];
+}
+
+function metersToVillage({ x, z }: GroundPoint, { home }: Land): number {
+  return home === null ? Infinity : distanceToArea(home, x, z);
 }
 
 function isOnTheWay({ kind, x, z }: Thing): boolean {
@@ -68,7 +77,7 @@ describe.each([
   [BEACH, BEACH_GROUND, 4],
   [BACKLANDS, BACKLANDS_GROUND, 5],
 ] as const)("the $name", (land, ground, phase) => {
-  const { arena, fences, home, orchard } = land;
+  const { arena, fences, orchard } = land;
   const things = thingsIn(land.name === "beach" ? "beach" : "backlands");
 
   test("has no trail with something in the way", () => {
@@ -84,12 +93,12 @@ describe.each([
   });
 
   test("grows a whole group of cashews in each tree outside the village", () => {
-    const wild = orchard.filter(({ x, z }) => distanceToArea(home, x, z) >= 6);
+    const wild = orchard.filter((tree) => metersToVillage(tree, land) >= 6);
     const enemies = placeEnemies(phase);
 
     expect(wild.length).toBeGreaterThanOrEqual(11);
     expect(enemies.length).toBeGreaterThanOrEqual(wild.length * 5);
-    expect(enemies.filter(({ home: { x, z } }) => distanceToArea(home, x, z) < 0)).toEqual([]);
+    expect(enemies.filter(({ home }) => metersToVillage(home, land) < 0)).toEqual([]);
   });
 
   test("leaves the floor of the last fight free", () => {

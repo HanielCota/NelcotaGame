@@ -2,7 +2,7 @@ import { type GroundPoint, type Land, landOf, type Phase } from "@nelcota/game";
 
 import { findPart, setText } from "../page";
 import { CELLS, Exploration } from "./exploration";
-import { createMapMarks } from "./map-marks";
+import { BIGGEST_FOE, createMapMarks } from "./map-marks";
 import { openBrush, PICTURE_RADIUS } from "./map-picture";
 import { placeSpotsOf } from "./place-names";
 
@@ -33,8 +33,8 @@ export interface MapView {
   readonly foes: readonly Foe[];
   readonly friends: readonly GroundPoint[];
   readonly goal: GroundPoint | null;
-  /** Only while somebody on the ground may still come back. */
-  readonly altar: GroundPoint | null;
+  /** Where to help who fell. Null while nobody needs it. */
+  readonly rescue: GroundPoint | null;
 }
 
 export interface WorldMap {
@@ -94,13 +94,15 @@ function createNames(list: HTMLElement): Names {
 
   return {
     start(land) {
+      const radius = radiusOf(land);
+
       names = placeSpotsOf(land).map(({ name, spot }) => {
         const item = document.createElement("li");
 
         item.className = "title";
         item.textContent = name;
-        item.style.left = `${shareOf(spot.x - land.middle.x) * 100}%`;
-        item.style.top = `${shareOf(spot.z - land.middle.z) * 100}%`;
+        item.style.left = `${shareOf(spot.x - land.middle.x, radius) * 100}%`;
+        item.style.top = `${shareOf(spot.z - land.middle.z, radius) * 100}%`;
         item.hidden = true;
 
         return { item, spot };
@@ -115,9 +117,38 @@ function createNames(list: HTMLElement): Names {
   };
 }
 
-/** From the middle of the land to a share of the picture: from 0, the west or the north, to 1. */
-function shareOf(meters: number): number {
-  return (meters + PICTURE_RADIUS) / (PICTURE_RADIUS * 2);
+/** A small land would be a dot in the middle of the window, so the map comes closer to it. */
+const ROOM_AROUND = 1.6;
+
+/** From the middle of the window to its border, in meters. */
+function radiusOf({ walkRadius }: Land): number {
+  return Math.min(walkRadius * ROOM_AROUND, PICTURE_RADIUS);
+}
+
+/** From the middle of the land to a share of the window: from 0, the west or the north, to 1. */
+function shareOf(meters: number, radius: number): number {
+  return (meters + radius) / (radius * 2);
+}
+
+/** Where something is in a window with this many pixels on each side. */
+function placeIn(land: Land, { x, z }: GroundPoint, side: number): [x: number, y: number] {
+  const { middle } = land;
+  const radius = radiusOf(land);
+
+  return [shareOf(x - middle.x, radius) * side, shareOf(z - middle.z, radius) * side];
+}
+
+/** Fills the window with the middle of a drawing, and with only this share of it. */
+function drawLand(
+  brush: CanvasRenderingContext2D,
+  drawing: HTMLCanvasElement,
+  share: number,
+): void {
+  const { width, height } = brush.canvas;
+  const start = (drawing.width * (1 - share)) / 2;
+  const seen = drawing.width * share;
+
+  brush.drawImage(drawing, start, start, seen, seen, 0, 0, width, height);
 }
 
 /** The whole map in a window, which clears where the person of this page walks. */
@@ -130,22 +161,23 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
   const side = canvas.width;
   const marks = createMapMarks(brush, side / MARKS_PER_SIDE);
   let land = landOf(1);
-  let exploration = new Exploration(land.middle);
+  let exploration = new Exploration(land);
   let isFogOld = true;
 
-  function placeOf({ x, z }: GroundPoint): [x: number, y: number] {
-    const { middle } = land;
+  const placeOf = (point: GroundPoint): [x: number, y: number] => placeIn(land, point, side);
 
-    return [shareOf(x - middle.x) * side, shareOf(z - middle.z) * side];
-  }
+  function draw({ player, foes, friends, goal, rescue }: MapView): void {
+    for (const drawing of [picture, fog.picture]) {
+      drawLand(brush, drawing, radiusOf(land) / PICTURE_RADIUS);
+    }
 
-  function draw({ player, foes, friends, goal, altar }: MapView): void {
-    brush.drawImage(picture, 0, 0, side, side);
-    brush.drawImage(fog.picture, 0, 0, side, side);
     brush.fillStyle = FOE_COLOR;
 
     for (const foe of foes.filter((one) => exploration.isKnown(one))) {
-      marks.drawDot(...placeOf(foe), Math.max(foe.radius * DOT_PER_METER, SMALLEST_DOT));
+      marks.drawDot(
+        ...placeOf(foe),
+        Math.max(Math.min(foe.radius, BIGGEST_FOE) * DOT_PER_METER, SMALLEST_DOT),
+      );
     }
 
     brush.fillStyle = FRIEND_COLOR;
@@ -158,8 +190,8 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
       marks.drawGoal(...placeOf(goal));
     }
 
-    if (altar !== null) {
-      marks.drawAltar(...placeOf(altar));
+    if (rescue !== null) {
+      marks.drawRescue(...placeOf(rescue));
     }
 
     marks.drawPlayer(...placeOf(player), player.heading);
@@ -168,7 +200,7 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
   return {
     start(phase) {
       land = landOf(phase);
-      exploration = new Exploration(land.middle);
+      exploration = new Exploration(land);
       names.start(land);
     },
     show(view) {

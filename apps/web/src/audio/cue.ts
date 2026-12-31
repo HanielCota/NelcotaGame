@@ -1,4 +1,4 @@
-import type { Enemy, GroundPoint, MatchEvent, Phase, Player } from "@nelcota/game";
+import type { Enemy, Finale, GroundPoint, MatchEvent, Phase, Player } from "@nelcota/game";
 
 import type { EffectName } from "./mixer/sound-files";
 
@@ -20,11 +20,14 @@ export type HeardBody = Pick<Player, "x" | "z" | "speed" | "action"> & {
 /** What is heard of a match between two pictures. */
 export interface HeardMatch {
   readonly player: HeardBody;
+  /** From where the person listens, when it is not from their own body. */
+  readonly ear?: GroundPoint;
   readonly friends: readonly (HeardBody & { readonly id: string })[];
   readonly enemies: readonly Enemy[];
   readonly events: readonly MatchEvent[];
   readonly phase: Phase;
   readonly defeatedBosses: readonly string[];
-  /** Where the bird of the ranch starts to laugh. It is not in the match, only in the page. */
+  readonly finale: Finale | null;
+  /** Where Riquinho starts to laugh. It is not in the match, only in the page. */
   readonly laugh?: GroundPoint | null;
 }

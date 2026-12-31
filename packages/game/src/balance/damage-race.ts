@@ -156,7 +156,7 @@ function planOf(player: Player, boss: Enemy): Plan {
 
 /** Asking again for a move that still waits may call it back, as it happens with the whirlwind. */
 function isReady({ waits }: Player, want: Want): boolean {
-  const left: Readonly<Record<Want, number>> = { swing: 0, skySword: 0, rise: 0, ...waits };
+  const left: Readonly<Record<Want, number>> = { swing: 0, skySword: 0, ...waits };
 
   return left[want] === 0;
 }

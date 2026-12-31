@@ -1,7 +1,10 @@
 import { INK } from "./map-picture";
 
+/** In meters. The giant of the last phase would cover the whole map. */
+export const BIGGEST_FOE = 2;
+
 const GOAL_COLOR = "#ffd34d";
-const ALTAR_COLOR = "#ff9d2e";
+const RESCUE_COLOR = "#ff9d2e";
 const PLAYER_COLOR = "#fff6e0";
 
 /** The shapes, in hundredths of the map. The arrow points to the south, as a heading of 0. */
@@ -20,7 +23,7 @@ const DIAMOND = [
   [-7.4, 0],
 ] as const;
 
-/** A sun, as the one on the floor of the altar. */
+/** A sun, as the ones that count who may still come back. */
 const SUN_POINTS = 8;
 const SUN = Array.from({ length: SUN_POINTS * 2 }, (_, corner) => {
   const angle = (corner * Math.PI) / SUN_POINTS;
@@ -33,8 +36,8 @@ export interface MapMarks {
   /** With the color that the brush already has. */
   drawDot: (x: number, y: number, radius: number) => void;
   drawGoal: (x: number, y: number) => void;
-  /** Where who fell is born again. */
-  drawAltar: (x: number, y: number) => void;
+  /** Where a friend helps who fell. */
+  drawRescue: (x: number, y: number) => void;
   drawPlayer: (x: number, y: number, heading: number) => void;
 }
 
@@ -70,10 +73,10 @@ export function createMapMarks(brush: CanvasRenderingContext2D, unit: number): M
       drawShape(DIAMOND, GOAL_COLOR);
       brush.restore();
     },
-    drawAltar(x, y) {
+    drawRescue(x, y) {
       brush.save();
       brush.translate(x, y);
-      drawShape(SUN, ALTAR_COLOR);
+      drawShape(SUN, RESCUE_COLOR);
       brush.restore();
     },
     drawPlayer(x, y, heading) {

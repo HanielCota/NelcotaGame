@@ -1,4 +1,4 @@
-import { type BossKind, type LandName, landOf, type Phase, ROSTERS } from "@nelcota/game";
+import { type BossKind, type LandName, landOf, type Phase } from "@nelcota/game";
 
 /** How the player reads a phase, with the article that its name asks for. */
 interface PhaseWords {
@@ -12,6 +12,7 @@ const PHASE_WORDS: Readonly<Record<Phase, PhaseWords>> = {
   3: { article: "A", name: "Campina do Luar" },
   4: { article: "A", name: "Praia do Cajueiro" },
   5: { article: "O", name: "Sertão em Brasa" },
+  6: { article: "O", name: "Coração do Cajueiro" },
 };
 
 /** Where each one stands guard, in the names of the map. */
@@ -37,6 +38,7 @@ const GUARDED: Readonly<Record<LandName, Partial<Record<BossKind, string>>>> = {
     stoneCashew: "no Lajedo",
     fireSerpent: "no Terreiro de Fogo",
   },
+  heart: { cajuBravo: "no fundo da arena" },
 };
 
 export function describePhase(phase: Phase): string {
@@ -52,9 +54,4 @@ export function describeArrival(phase: Phase): string {
 
 export function describeGuard(phase: Phase, boss: BossKind): string {
   return GUARDED[landOf(phase).name][boss] ?? "no mapa";
-}
-
-/** The altar is where the last boss of the phase fights. */
-export function describeAltar(phase: Phase): string {
-  return describeGuard(phase, ROSTERS[phase].last);
 }

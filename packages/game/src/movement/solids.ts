@@ -85,6 +85,9 @@ const LOW: ReadonlySet<LandmarkKind | ThingKind> = new Set([
 
 const CASHEW_TRUNK = round(0.1, 0.2, 0.75);
 
+/** Of the small one that a boss holds. While its bark stands, the rules stop a body farther out. */
+const BOUND_TRUNK = round(0, 0, 0.5);
+
 /** The other trees, which only grow in the meadow. */
 const TRUNKS = [
   [[...YELLOW_IPES, ...PINK_IPES], round(0, 0, 0.45)],
@@ -150,6 +153,7 @@ function solidsOf(land: Land): Solid[] {
       ),
     ),
     ...land.orchard.map((place) => standSolid(place, CASHEW_TRUNK)),
+    ...Object.values(land.boundTrees).map((place) => standSolid(place, BOUND_TRUNK)),
     ...land.fences.flatMap((posts) =>
       posts.slice(1).map((end, index) => railOf(posts[index] ?? end, end)),
     ),

@@ -44,6 +44,7 @@ test(
     const bia = {
       nickname: "Bia",
       isAway: false,
+      isDown: false,
       hero: "swordswoman",
       share: 0.35,
       gone: 0.2,
@@ -52,6 +53,7 @@ test(
     const caio = {
       nickname: "Caio",
       isAway: false,
+      isDown: false,
       hero: "iceArcher",
       share: 1,
       gone: 0,
@@ -69,9 +71,11 @@ test(
       ["Caio", "Arqueira", "1.000", "0.000", "0.250"],
     ]);
 
-    await show([{ ...bia, share: 0 }]);
+    await show([{ ...bia, share: 0, isDown: true }]);
 
-    expect(await view.evaluate(LINES)).toEqual([["Bia", "Espadachim", "0.000", "0.200", "0.000"]]);
+    expect(await view.evaluate(LINES)).toEqual([
+      ["Bia caiu", "Espadachim", "0.000", "0.200", "0.000"],
+    ]);
   },
   TEST_MS,
 );

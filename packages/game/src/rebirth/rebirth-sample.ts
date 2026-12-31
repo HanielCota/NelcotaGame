@@ -3,12 +3,12 @@ import { Horde } from "../enemies/horde";
 import { Fight } from "../fight";
 import type { GroundPoint } from "../geometry/shapes";
 import type { MatchEvent } from "../match-event";
-import { STANDING } from "../players/command";
 import { NO_KIT, type Player } from "../players/player";
 import { stepsIn } from "../time";
-import { altarOf } from "./altar";
+import { HAUL } from "./haul";
+import { hearthOf, isBesideHearth } from "./hearth";
 
-export const SUN = altarOf(1);
+export const HEARTH = hearthOf(1);
 export const FALLEN: Action = { kind: "fallen", steps: stepsIn(2) };
 /** Who enters in these matches. */
 export const HERO = { hero: "swordswoman", ...NO_KIT } as const;
@@ -49,10 +49,15 @@ export function whoRose(events: readonly MatchEvent[]): string[] {
   return events.flatMap((event) => (event.kind === "rose" ? [event.who] : []));
 }
 
-/** Somebody alone falls and asks to stand again. */
-export function riseAlone(fight: Fight, id = "ana"): MatchEvent[] {
+/** Somebody falls, and the cats take them to the campfire. Alone, they stand as soon as they get there. */
+export function beCarried(fight: Fight, id = "ana"): MatchEvent[] {
   fall(fight, id);
-  fight.wish(id, { ...STANDING, wants: ["rise"] });
 
-  return fight.step();
+  return run(fight, HAUL.seconds + 0.1);
+}
+
+export function isInBed(fight: Fight, id: string): boolean {
+  const player = playerOf(fight, id);
+
+  return player.action.kind === "fallen" && isBesideHearth(HEARTH, player);
 }

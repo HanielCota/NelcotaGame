@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { Fight } from "../../fight";
 import type { MatchEvent } from "../../match-event";
+import { HAUL } from "../../rebirth/haul";
 import { stepsIn } from "../../time";
 import { STANDING } from "../command";
 import { FULL_HEALTH, placePlayer, type Player } from "../player";
@@ -93,8 +94,7 @@ describe("a cajuina", () => {
       health: 0,
       action: fallen,
     });
-    fight.wish("ana", { ...STANDING, wants: ["rise"] });
-    fight.step();
+    drinkFor(fight, HAUL.laysAt + 0.1);
 
     expect(fight.players.get("ana")).toMatchObject({
       drinks: 2,

@@ -13,7 +13,7 @@ export function fight({ player, enemies }: MatchState): Command {
     .toSorted((one, other) => metersBetween(player, one) - metersBetween(player, other));
 
   if (player.action.kind === "fallen" || foe === undefined) {
-    return { ...STANDING, wants: ["rise"] };
+    return STANDING;
   }
 
   const heading = headingTo(player, foe);

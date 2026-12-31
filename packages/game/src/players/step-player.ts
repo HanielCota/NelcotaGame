@@ -152,7 +152,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
   return { heading: turnTowards(heading, back, approach(FINISH_TURN_CHANGE, STEP_SECONDS)), speed };
 }
 
-/** Who runs or jumps through a foe is not stopped by it. Everybody else goes around. */
+/** No foe stops who runs or jumps through it, or moves who fell. Everybody else goes around. */
 const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "dash",
   "counter",
@@ -160,6 +160,7 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "frostLeap",
   "batPounce",
   "umbralStep",
+  "fallen",
 ]);
 
 function countDown(waits: Waits): Waits {
@@ -224,6 +225,8 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     ? ahead
     : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
 
+  const action = nextAction(started.action);
+
   // A wall takes the speed away. Being pushed out of a corner is not running, and gives none.
   const moved = Math.min(metersBetween(player, place) * STEPS_PER_SECOND, speed);
 
@@ -233,7 +236,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     z: place.z,
     heading,
     speed: moved < STILL_METERS_PER_SECOND ? 0 : moved,
-    action: nextAction(started.action),
+    action,
     waits: countDown(started.waits),
     combo: { ...started.combo, steps: Math.max(started.combo.steps - 1, 0) },
     health: recoverHealth(started) - (drainIn(started)?.damage ?? 0),
@@ -242,7 +245,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     stamina: recoverStamina(started),
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
-    night: stepNight(started),
+    night: stepNight({ action, night: started.night }),
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),

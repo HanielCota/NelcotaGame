@@ -118,6 +118,9 @@ async function listenUntil(address: string, last: string, onLast?: () => void): 
         onCoins(coins) {
           tell(`coins ${coins}`);
         },
+        onTalk(news) {
+          tell(news.kind);
+        },
         onTrouble() {
           tell("trouble");
         },

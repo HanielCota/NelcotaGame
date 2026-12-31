@@ -73,6 +73,8 @@ interface StrikeEffect {
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
   readonly feeds: boolean;
+  /** It is blood or teeth, which hurt more in the night of the bat. */
+  readonly growsAtNight: boolean;
 }
 
 const STEEL = {
@@ -86,8 +88,10 @@ const STEEL = {
   blazes: false,
   dizzySeconds: 0,
   feeds: false,
+  growsAtNight: false,
 } as const;
 
+/** What comes from Margot, but not the blow that opens her night. */
 const AXE = { ...STEEL, feeds: true } as const;
 
 const SPELL = { ...STEEL, givesPower: false } as const;
@@ -106,20 +110,29 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   winterArrow: { ...STEEL, move: "skySword", push: 14, chillSeconds: 3, givesPower: false },
   iceRain: { ...STEEL, move: "whirlwind", push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
   frostNova: { ...STEEL, move: "parry", push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
-  cleave: { ...AXE, move: "swing", push: 4.5, isLight: true },
-  reap: { ...AXE, move: "swing", push: 10 },
+  cleave: { ...AXE, move: "swing", push: 4.5, isLight: true, bleeds: true },
+  reap: { ...AXE, move: "swing", push: 10, bleeds: true },
   thrownAxe: { ...AXE, move: "whirlwind", push: 2, bleeds: true },
   batPounce: { ...AXE, move: "dash", push: 3, dizzySeconds: 0.8 },
-  batBite: { ...STEEL, move: "parry", push: 0, isLight: true, isQuiet: true },
+  batBite: {
+    ...AXE,
+    move: "parry",
+    push: 0,
+    isLight: true,
+    isQuiet: true,
+    bleeds: true,
+    growsAtNight: true,
+  },
   nightfall: { ...STEEL, move: "skySword", push: 12, givesPower: false },
-  // It grows with the throw that opens it.
+  // Whatever opens it, it grows with the throw.
   bleeding: {
-    ...STEEL,
+    ...AXE,
     move: "whirlwind",
     push: 0,
     isLight: true,
     isQuiet: true,
     givesPower: false,
+    growsAtNight: true,
   },
   // Time fills the power of the mage, and not her blows.
   astralDart: { ...SPELL, move: "swing", push: 2, isLight: true },

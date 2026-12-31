@@ -1,12 +1,12 @@
 import {
   type Command,
-  type Dummy,
-  type Enemy,
-  isInReach,
+  type Foe,
+  type GroundPoint,
   isLastBoss,
   reachOfSkill,
   type SkillReach,
   STANDING,
+  STEP_SECONDS,
 } from "@nelcota/game";
 
 import { createGameSound, type GameSound } from "../audio/game-sound";
@@ -23,22 +23,28 @@ import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
 import { loadFiles } from "../scene/files";
+import { createFinaleView, type FinaleView, type ShownEnding } from "../scene/finale/finale-view";
 import { createMeadow } from "../scene/lands/meadow";
-import { Scenery, type Setting } from "../scene/lands/scenery";
+import { Scenery } from "../scene/lands/scenery";
+import type { TakenBody } from "../scene/pets/carry";
 import { createPets } from "../scene/pets/pets";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
+import type { Setting } from "../scene/view/weather";
 import { createWakes } from "../scene/water/wake";
 import { createAiming } from "./aim/aiming";
 import { createBattleCursor, findHelped } from "./aim/battle-cursor";
 import { createFightTexts } from "./fight-texts";
+import { glanceAt } from "./glance";
 import { createHud } from "./hud";
 import { offerInstall } from "./install/offer";
+import { foesOf } from "./match/online-moment";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
 import { forgetOldChoices } from "./profile/forget-old-choices";
 import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { Room, type Stage } from "./room/room";
+import { Spectator } from "./spectator";
 
 const LOAD_ERROR = "Não foi possível abrir a campina. Recarregue a página para tentar de novo.";
 
@@ -65,7 +71,6 @@ function findButtons(): ControlParts["buttons"] {
     skySword: findPart("sky-sword"),
     parry: findPart("parry"),
     drink: findPart("drink"),
-    rise: findPart("rise"),
   };
 }
 
@@ -74,7 +79,7 @@ function findReach(
   { readAimedSkill }: Controls,
   player: ShownPlayer,
   command: Command,
-  foes: readonly (Dummy | Enemy)[],
+  foes: readonly Foe[],
 ): SkillReach | null {
   const skill = readAimedSkill();
 
@@ -83,6 +88,27 @@ function findReach(
   }
 
   return reachOfSkill(player, skill, command, foes);
+}
+
+/** Who the cats carry to the campfire now. */
+function findTaken({ player, friends, hope }: ShownMatch): TakenBody | null {
+  const { haul } = hope;
+
+  if (haul === null) {
+    return null;
+  }
+
+  const body = haul.who === ME ? player : friends.find(({ id }) => id === haul.who);
+
+  return body === undefined
+    ? null
+    : {
+        id: haul.who,
+        x: body.x,
+        z: body.z,
+        heading: body.heading,
+        seconds: haul.steps * STEP_SECONDS,
+      };
 }
 
 type ShowMatch = (match: PlayedMatch, seconds: number) => void;
@@ -95,7 +121,7 @@ function situationOf(stage: Stage): Situation {
   return stage.match.isShared ? "together" : "alone";
 }
 
-/** Asks for nothing while a window covers the game. Only who fell may still rise, over it. */
+/** Asks for nothing while a window covers the game. */
 function readCommand(
   controls: Controls,
   aim: Pick<Command, "target" | "lockedOn">,
@@ -104,7 +130,7 @@ function readCommand(
   const wants = controls.takeWants();
 
   if (isCovered) {
-    return { ...STANDING, wants: wants.filter((want) => want === "rise") };
+    return STANDING;
   }
 
   // The camera never turns, so the right of the screen is always the east.
@@ -129,7 +155,13 @@ function createPlay(
   buttons: ControlParts["buttons"],
   drawMatch: DrawMatch,
 ): ShowMatch {
-  const hud = createHud(ME, camera, buttons, lessons);
+  const spectator = new Spectator();
+  const hud = createHud(ME, camera, buttons, {
+    lessons,
+    onTurn(places) {
+      spectator.turn(places);
+    },
+  });
   const showTexts = createFightTexts(findPart("fight-texts"), camera, ME);
   const showAim = createBattleCursor(box, camera, controls.readAim);
   const aiming = createAiming(box, camera, controls);
@@ -153,22 +185,29 @@ function createPlay(
     const command = readCommand(controls, aiming.read(isCovered), isCovered);
     const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
-    const { player, dummies, enemies, events } = shown;
-    const foes = [...dummies, ...enemies.filter(isInReach)];
+    const { player, events } = shown;
+    const foes = foesOf(shown);
     const locked = aiming.follow(player, foes);
+    const watched = spectator.follow(shown, command.walk.x);
+    const eyes = watched ?? player;
 
-    drawMatch(shown, seconds, {
+    match.watch(watched?.id ?? null);
+    drawMatch(shown, eyes, seconds, {
       aimed: showAim(player, foes, locked, seconds) ?? findHelped(player, command, foes),
       reach: findReach(controls, player, command, foes),
       foes,
     });
     camera.isStill = !hasShake;
     camera.zoom(controls.takeZoom());
-    camera.goWith(player);
 
-    hud.show(shown, locked, seconds);
+    const glance = glanceAt(eyes, shown);
+
+    camera.widening = glance.widening;
+    camera.goWith(glance.eyes);
+
+    hud.show(shown, { locked, watched }, seconds);
     showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
-    showTexts(events, player, hasNumbers);
+    showTexts({ events, player, hasNumbers }, seconds);
   };
 }
 
@@ -219,6 +258,7 @@ function createInputs(
         findPart("world-map").togglePopover();
       }
     },
+    onChat: room.talk.write,
   });
 
   function openMenu(): void {
@@ -231,7 +271,8 @@ function createInputs(
   return { menu, controls };
 }
 
-type DrawMatch = (shown: ShownMatch, seconds: number, aim: FightAim) => void;
+/** The eyes are where the screen looks: at who plays or, on the ground, at a friend. */
+type DrawMatch = (shown: ShownMatch, eyes: GroundPoint, seconds: number, aim: FightAim) => void;
 
 /**
  * Takes away what is left of the last match, once, and puts the camera where the next one begins.
@@ -251,7 +292,7 @@ function createClearing(camera: GameCamera, drawMatch: DrawMatch): (isPlaying: b
 
     isClear = true;
     camera.jumpTo(still.player);
-    drawMatch(still, 0, NO_AIM);
+    drawMatch(still, still.player, 0, NO_AIM);
   };
 }
 
@@ -260,14 +301,47 @@ async function loadScene(): Promise<{
   meadow: Awaited<ReturnType<typeof createMeadow>>;
   createCharacter: CreateCharacter;
   createFightView: Awaited<ReturnType<typeof loadFight>>;
+  ending: FinaleView;
 }> {
-  const [meadow, createCharacter, createFightView] = await Promise.all([
+  const [meadow, createCharacter, createFightView, ending] = await Promise.all([
     createMeadow(),
     loadCast(),
     loadFight(),
+    createFinaleView(),
   ]);
 
-  return { meadow, createCharacter, createFightView };
+  return { meadow, createCharacter, createFightView, ending };
+}
+
+/** The boss that ends the phase, also when it already fell. */
+function findLastBoss({ enemies }: ShownMatch): ShownMatch["enemies"][number] | undefined {
+  return enemies.find(({ kind }) => isLastBoss(kind));
+}
+
+/** Where the match is now. Every page counts the rest by itself, since the last boss fell. */
+function settingOf(shown: ShownMatch, before: Setting, seconds: number): Setting {
+  const { phase, finale, defeatedBosses } = shown;
+  const isResting = defeatedBosses.some((boss) => isLastBoss(boss));
+
+  return {
+    phase,
+    finale,
+    restSeconds: isResting ? (before.restSeconds ?? 0) + seconds : null,
+    part: findLastBoss(shown)?.part ?? 1,
+  };
+}
+
+/** What the chestnuts, the trees and the last phase need of the match. */
+function endingOf(shown: ShownMatch, setting: Setting): ShownEnding {
+  const { player } = shown;
+  const last = findLastBoss(shown);
+
+  return {
+    ...setting,
+    last: last ?? player,
+    eyes: player,
+    calling: last?.action.kind === "hanging" ? last.perch : null,
+  };
 }
 
 /** The first steps are shown until the account says that the person knows them. */
@@ -343,33 +417,35 @@ async function start(): Promise<void> {
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room, preferences);
 
-    let setting: Setting = { phase: 1, isResting: false };
+    let setting: Setting = { phase: 1, restSeconds: null, finale: null, part: 1 };
     const wakes = createWakes();
     const pets = createPets();
     const dress = createDress();
-    const { meadow, createCharacter, createFightView } = await loadFiles(loadScene, (share) => {
+    const files = await loadFiles(loadScene, (share) => {
       loading.show(share * FILES_SHARE);
     });
+    const { meadow, createCharacter, createFightView, ending } = files;
     const fight = createFightView({ me: ME, createCharacter, camera });
     const sound = createGameSound(menu.readSettings(), ME);
 
-    function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
-      setting = {
-        phase: shown.phase,
-        isResting: shown.defeatedBosses.some((boss) => isLastBoss(boss)),
-      };
+    const drawMatch: DrawMatch = (shown, eyes, seconds, aim) => {
+      setting = settingOf(shown, setting, seconds);
       dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
+      ending.show(endingOf(shown, setting), seconds);
       wakes.show([{ ...shown.player, id: ME }, ...shown.friends], seconds);
-      sound.play({ ...shown, laugh: pets.show(shown.player, seconds) }, seconds);
-    }
+
+      const laugh = pets.show({ eyes, taken: findTaken(shown) }, seconds);
+
+      sound.play({ ...shown, ear: eyes, laugh }, seconds);
+    };
 
     const lessons = createLessons(preferences);
     const clear = createClearing(camera, drawMatch);
     const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
 
     await openGameView(box, {
-      objects: [fight.object, wakes.object, pets.object],
+      objects: [fight.object, ending.object, wakes.object, pets.object],
       scenery: new Scenery(meadow),
       camera,
       isCovered: () => room.stage.kind === "gathering",

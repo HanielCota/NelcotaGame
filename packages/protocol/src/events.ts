@@ -2,7 +2,7 @@ import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } fr
 import * as v from "valibot";
 
 import { attackKind } from "./actions";
-import { ailmentKind, amount, blessing, coins, exactly, id, place, point } from "./values";
+import { ailmentKind, amount, blessing, coins, exactly, id, listOf, place, point } from "./values";
 
 const MOVES = [
   "dodge",
@@ -96,6 +96,7 @@ const BOSS_KINDS = [
   "kingCashew",
   "coconutKing",
   "fireSerpent",
+  "cajuBravo",
 ] as const;
 
 const enemyKind = exactly<EnemyKind>()(
@@ -132,6 +133,9 @@ const shape = exactly<Shape>()(
     }),
   ]),
 );
+
+/** As many as the enemies and the dummies that a page may see. */
+const MAX_SOURCES = 400;
 
 /** What happened in the match, for who draws it. */
 export const matchEvent = exactly<MatchEvent>()(
@@ -193,7 +197,24 @@ export const matchEvent = exactly<MatchEvent>()(
       health: amount,
       ...place,
     }),
+    v.strictObject({
+      kind: v.literal("fed"),
+      who: id,
+      health: amount,
+      isOpening: v.boolean(),
+      sources: v.pipe(listOf(point, MAX_SOURCES), v.readonly()),
+      ...place,
+    }),
     v.strictObject({ kind: v.picklist(["fell", "rose"]), who: id, ...place }),
+    v.strictObject({
+      kind: v.literal("barkStruck"),
+      who: id,
+      boss: bossKind,
+      isCracked: v.boolean(),
+      ...place,
+    }),
+    v.strictObject({ kind: v.literal("treeFreed"), who: id, boss: bossKind, ...place }),
+    v.strictObject({ kind: v.literal("sunFilled"), ...place }),
     v.strictObject({ kind: v.literal("blessed"), who: id, blessing, ...place }),
     v.strictObject({ kind: v.literal("paid"), who: id, coins }),
     v.strictObject({ kind: v.literal("powerFull"), who: id }),

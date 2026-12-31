@@ -6,9 +6,54 @@ import { TILE_METERS, tilesOfGround } from "./tiles";
 /** The ground mesh asks for a height every 20 cm and for its slope 10 cm to either side. */
 export const POINTS_PER_METER = 10;
 
+/** What one point of the ground and its neighbors need, on each side. */
+const SMALLEST_SIDE = 4;
+
+interface FieldPlace {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+function createField(samples: Float32Array<ArrayBuffer>, { left, top, width, height }: FieldPlace) {
+  const map = new DataTexture(samples, width, height, RedFormat, FloatType);
+
+  map.needsUpdate = true;
+
+  return {
+    map,
+    left,
+    top,
+    width,
+    height,
+    at(x: number, z: number) {
+      const column = Math.round(x * POINTS_PER_METER) - left;
+      const row = Math.round(z * POINTS_PER_METER) - top;
+      if (column < 0 || column >= width || row < 0 || row >= height) {
+        return 0;
+      }
+
+      return samples[row * width + column] ?? 0;
+    },
+  };
+}
+
 /** Only the banks and the water have any relief. Keep two dry samples around the edge. */
 function measureGround(name: LandName) {
-  const wet = tilesOfGround(LANDS[name].middle).filter((tile) => tile.isWet);
+  const { middle } = LANDS[name];
+  const wet = tilesOfGround(middle).filter((tile) => tile.isWet);
+
+  // Without any water, all of it is as high as its middle.
+  if (wet.length === 0) {
+    return createField(new Float32Array(SMALLEST_SIDE ** 2), {
+      left: middle.x * POINTS_PER_METER,
+      top: middle.z * POINTS_PER_METER,
+      width: SMALLEST_SIDE,
+      height: SMALLEST_SIDE,
+    });
+  }
+
   const xs = wet.map(({ x }) => x);
   const zs = wet.map(({ z }) => z);
   const left = Math.min(...xs) * POINTS_PER_METER - 2;
@@ -30,25 +75,7 @@ function measureGround(name: LandName) {
     }
   }
 
-  const map = new DataTexture(samples, width, height, RedFormat, FloatType);
-  map.needsUpdate = true;
-
-  return {
-    map,
-    left,
-    top,
-    width,
-    height,
-    at(x: number, z: number) {
-      const column = Math.round(x * POINTS_PER_METER) - left;
-      const row = Math.round(z * POINTS_PER_METER) - top;
-      if (column < 0 || column >= width || row < 0 || row >= height) {
-        return 0;
-      }
-
-      return samples[row * width + column] ?? 0;
-    },
-  };
+  return createField(samples, { left, top, width, height });
 }
 
 const fields = new Map<LandName, ReturnType<typeof measureGround>>();

@@ -1,3 +1,4 @@
+import type { Horde } from "../../enemies/horde";
 import { metersBetween } from "../../geometry/shapes";
 import type { MatchEvent } from "../../match-event";
 import { mostHealthOf, type Player } from "../../players/player";
@@ -27,6 +28,21 @@ export class Care {
   credit(who: string, health: number, events: MatchEvent[]): void {
     this.tallies.add(who, { care: health });
     gatherPower(this.players, who, health * POWER_OF_CARE, events);
+  }
+
+  /** The embers that took a blow count for who gave them, and set who struck on fire. */
+  thankOwner(
+    { barrier }: Player,
+    after: Player,
+    hit: { striker: string; horde: Horde },
+    events: MatchEvent[],
+  ): void {
+    const held = (barrier?.health ?? 0) - (after.barrier?.health ?? 0);
+
+    if (barrier !== null && held > 0) {
+      this.credit(barrier.owner, held, events);
+      hit.horde.blaze(hit.striker, barrier.owner);
+    }
   }
 
   /** Covers everybody around who opens the cloak in this step. */

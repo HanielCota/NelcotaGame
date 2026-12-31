@@ -2,8 +2,7 @@ import { smoothstep } from "../geometry/blend";
 import type { GroundPoint, Placement } from "../geometry/shapes";
 import { BRIDGE } from "../map/landmarks";
 import { type LandName, landNameAt } from "../map/lands/land";
-import { LANDS, metersFromMiddle } from "../map/lands/lands";
-import { WALK_RADIUS } from "../map/places";
+import { landAt, LANDS, metersFromMiddle } from "../map/lands/lands";
 import { groundHeightAt } from "../map/terrain";
 import type { Deck } from "../map/waters";
 
@@ -43,6 +42,7 @@ const DECKS: Readonly<Record<LandName, readonly LaidDeck[]>> = {
   meadow: LANDS.meadow.decks.map(layDeck),
   beach: LANDS.beach.decks.map(layDeck),
   backlands: LANDS.backlands.decks.map(layDeck),
+  heart: LANDS.heart.decks.map(layDeck),
 };
 
 /** Where a point of the map is for someone who looks from inside a thing that stands on it. */
@@ -95,5 +95,8 @@ export function floorHeightAt(point: GroundPoint): number {
 
 /** If someone can stand there. What blocks the way above the ground is in solids.ts. */
 export function hasFloor(point: GroundPoint): boolean {
-  return metersFromMiddle(point) <= WALK_RADIUS && floorHeightAt(point) > -DEEPEST_STEP_METERS;
+  return (
+    metersFromMiddle(point) <= landAt(point).walkRadius &&
+    floorHeightAt(point) > -DEEPEST_STEP_METERS
+  );
 }

@@ -1,6 +1,6 @@
 # How the game works
 
-The game has three maps and five phases. The first map, the Campina, has a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight, and is the place of the first three phases. The Praia do Cajueiro is the place of the fourth, and the Sertão em Brasa of the fifth. Who plays is a swordswoman, an archer of the ice, a vampire maid, a mage of the eclipse or a mage of the bonfire, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and come back at the altar, as "Falling and coming back" tells. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
+The game has four maps and six phases. The first map, the Campina, has a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight, and is the place of the first three phases. The Praia do Cajueiro is the place of the fourth, and the Sertão em Brasa of the fifth. The last one is a single fight, inside the Coração do Cajueiro. Who plays is a swordswoman, an archer of the ice, a vampire maid, a mage of the eclipse or a mage of the bonfire, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and come back by the campfire, as "Falling and coming back" tells. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they stay down until the phase ends. After the four trees are free and the ritual ends, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
 
 ## The maps
 
@@ -11,7 +11,7 @@ Every place has a reason to be there, and the trails join them, so nobody has to
 - **The water** is born in a spring between rocks, south of the stone circle. The brook passes under the bridge, fills the pool of the marsh, leaves it on the other side and ends in the lagoon, where it turns the wheel of the mill. It never stops on the way, and turns from blue to green little by little. Blue water is too deep to walk in. The green pool is shallow, so everybody can cross it, with or without the planks.
 - **The marsh** is one field of black mud, wetter near the pool, with moss, reeds, palms and a fallen trunk that is sinking. No grass grows in it.
 - **The quarry** is open dust up to the foot of a wall without gaps. The blocks go from the wall to the hoist and then to the side of the trail.
-- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence. Riquinho, a small green bird, flies in a circle north of where everybody arrives and laughs at two cats, one all black and one black and white, who run after him, leap in turns and always miss. They are only drawn: nobody hits them, and each page has its own moment of the chase.
+- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence. Riquinho, a small green bird, flies in a circle north of where everybody arrives and laughs at two cats, one all black and one black and white, who run after him, leap in turns and always miss. The three also live in the villages of the beach and of the backlands. They are only drawn: nobody hits them, and each page has its own moment of the chase. When somebody falls they stop playing and go for the body.
 - **The stone circle** keeps all the slabs of the four ways to its middle. The others were lost in groups, near the border.
 - **The woods** close where no trail goes. Close to the trails the fields stay open, so no crown hides a fight.
 
@@ -34,6 +34,14 @@ The dry land at the end of the day, with cracks in the red earth, cactuses and t
 - **The Mandacarus** and the **Lajedo** are the places of the Caju Mandacaru and of the Caju do Lajedo.
 - **The Cinzas** never stopped burning: fire shows through the cracks of the black ground. It hurts nobody.
 - **The Terreiro de Fogo** is the floor of the last fight, between old stones. There the fire is only a faint light, so the marks of the attacks stay clear. The Boitatá sleeps on the great burning rock behind it.
+
+### The Coração do Cajueiro
+
+The inside of the oldest cashew tree: a round and dark floor of 14 meters, with the rings of the years in the wood and enormous roots around it. There is no village, no mini boss and no common cashew.
+
+- **The altar**, in the middle, has five holes, one for each chestnut.
+- **The fire**, at the south edge, is where people arrive and where who falls comes back.
+- **The Caju Bravo** lives behind the north edge, and never leaves it.
 
 ### How the maps are kept
 
@@ -81,7 +89,7 @@ The number goes from gray to green at 5 hits, blue at 15, purple at 30 and orang
 
 No boss is a cashew that grew. The four of the Campina and their king come from files. The Caju de Pedra is a stone giant with moss on its shoulders, 3 meters tall. The Caju do Brejo is a fat frog of mud under a leaf. The Caju Dourado is a gunman with a hat and a red scarf. The Rainha Maturi floats in a dress of leaves, and the Cajuzão is an old tree of 4.8 meters with a beard, antlers in flower and a red cape. In the second phase they burn and get horns, and in the third they are cold and get crystals. On the beach some of them come back with corals, and in the backlands with horns on fire, and new names.
 
-Four bosses are built in code, in `apps/web/src/scene/enemies/body/made`, from simple shapes that follow the same bones as the others. The Caju-Caranguejo is a crab with the seed of the cashew on its shell, and has two claws bigger than its face. The Caju Mandacaru is a cactus with the hat of an outlaw. The Rei do Coqueiral is as big as the Cajuzão, with a coconut for a head, a crown and a cape of palm leaves. The Boitatá is a snake of fire from an old Brazilian legend.
+Four bosses are built in code, in `apps/web/src/scene/enemies/body/made`, from simple shapes that follow the same bones as the others. The Caju-Caranguejo is a crab with the seed of the cashew on its shell, and has two claws bigger than its face. The Caju Mandacaru is a cactus with the hat of an outlaw. The Rei do Coqueiral is as big as the Cajuzão, with a coconut for a head, a crown and a cape of palm leaves. The Boitatá is a snake of fire from an old Brazilian legend. The Caju Bravo, of 9.6 meters, is an old fruit that grew out of the wall: his arms are two roots around the floor, with joints of their own in `rooted-joints.ts`.
 
 Each body bends in its own way: the stone one stomps, the frog hops, the golden one struts. The eyes stay on who plays when the body leans, the cape arrives late, and after an attack the boss bends and breathes hard, which is the time to hit it. A defeated boss falls on its back for a second and a half.
 
@@ -89,23 +97,24 @@ Each body bends in its own way: the stone one stomps, the frog hops, the golden 
 
 The legs of every enemy follow the ground that passes, and not the clock: who is cold walks slowly, who retreats steps backwards, and who stops stands still. The ice holds a body in the middle of what it was doing. A blow makes a common enemy stagger, and the last one throws it over its back.
 
-Who plays looks at the closest enemy that is awake, up to 9 meters away, throws the chest ahead to start a run and leans back to stop. Who is born again gets up on the altar, and everybody cheers when the Cajuzão falls. Both are only seen: any order ends them at once.
+Who plays looks at the closest enemy that is awake, up to 9 meters away, throws the chest ahead to start a run and leans back to stop. Who is born again gets up where they lie, beside the campfire, and everybody cheers when the Cajuzão falls. Both are only seen: any order ends them at once.
 
 ## The attacks of the bosses
 
 Each boss has five attacks or more, and never does the same one twice in a row. It picks one that reaches as far as somebody is, so staying close or far changes the fight. The mark on the ground has the shape of the blow and fills up until it lands, and then it shines for an instant. A charge has one long mark: it is full when the body leaves, and fades behind it. If the ice or the last blow stops an enemy in the middle, what had not landed goes away.
 
-| Boss             | Attacks                                                                                                                                                                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind; three cracks that run away from it; stones that fall far, with the safe place beside it                                                                                  |
-| Caju do Brejo    | Three leaps after somebody; a slide that comes back by the same way; mud to one side, to the other and to the middle; geysers in a spiral; a spin close to it and then far from it                                                                                                                |
-| Caju Dourado     | A leap from very high with a ring after it; three dashes, each one aimed again; rows of coins and then the ways between them; a cross that turns; a board of coins, first one half and then the other                                                                                             |
-| Rainha Maturi    | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                                                                                                            |
-| Cajuzão          | Jumps that shake the middle, the outside and the middle again; two leaps with rings; two runs; four rays that turn around him; two circles of mines; fists in front and then behind; a hail of cashews in a spiral                                                                                |
-| Caju-Caranguejo  | One claw and then the other; three runs, each one aimed again; bubbles around somebody and then on them; three waves that leave it, each one farther; two cuts that cross where somebody is                                                                                                       |
-| Caju Mandacaru   | Three lines of needles and then the ways between them; thorns close to it and then far; small cactuses in two circles, the one outside first; one arm in front and the other behind; two rolls with all its thorns                                                                                |
-| Rei do Coqueiral | Two rolls; coconuts that fall far and then closer; a leaf that turns around him; jumps that shake the outside, the middle and farther; roots in six ways and then in the six between them; two circles of mines; three leaps                                                                      |
-| Boitatá          | Fire from one side to the other; three runs across the yard; rings that close from the outside; embers that fall along the way of a snake; the light of its eyes, ahead and then to both sides; five rays and then the five between them; a dive on somebody, with six flames that fall around it |
+| Boss             | Attacks                                                                                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind; three cracks that run away from it; stones that fall far, with the safe place beside it                                                                                       |
+| Caju do Brejo    | Three leaps after somebody; a slide that comes back by the same way; mud to one side, to the other and to the middle; geysers in a spiral; a spin close to it and then far from it                                                                                                                     |
+| Caju Dourado     | A leap from very high with a ring after it; three dashes, each one aimed again; rows of coins and then the ways between them; a cross that turns; a board of coins, first one half and then the other                                                                                                  |
+| Rainha Maturi    | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                                                                                                                 |
+| Cajuzão          | Jumps that shake the middle, the outside and the middle again; two leaps with rings; two runs; four rays that turn around him; two circles of mines; fists in front and then behind; a hail of cashews in a spiral                                                                                     |
+| Caju-Caranguejo  | One claw and then the other; three runs, each one aimed again; bubbles around somebody and then on them; three waves that leave it, each one farther; two cuts that cross where somebody is                                                                                                            |
+| Caju Mandacaru   | Three lines of needles and then the ways between them; thorns close to it and then far; small cactuses in two circles, the one outside first; one arm in front and the other behind; two rolls with all its thorns                                                                                     |
+| Rei do Coqueiral | Two rolls; coconuts that fall far and then closer; a leaf that turns around him; jumps that shake the outside, the middle and farther; roots in six ways and then in the six between them; two circles of mines; three leaps                                                                           |
+| Boitatá          | Fire from one side to the other; three runs across the yard; rings that close from the outside; embers that fall along the way of a snake; the light of its eyes, ahead and then to both sides; five rays and then the five between them; a dive on somebody, with six flames that fall around it      |
+| Caju Bravo       | In gold, as the Cajuzão: a fist and the ring around it, roots along a way, five rays that turn, a hail of cashews. In green, as the Rei do Coqueiral: coconuts, an arm across the whole floor, roots in six ways, mines. In red, as the Boitatá: fire, rings that close, embers, the light of his eyes |
 
 | Boss             | Health | Damage | Speed   |
 | ---------------- | ------ | ------ | ------- |
@@ -118,6 +127,7 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 | Caju Mandacaru   | 540    | 32     | 2.9 m/s |
 | Rei do Coqueiral | 1200   | 40     | 3.2 m/s |
 | Boitatá          | 1250   | 40     | 3.9 m/s |
+| Caju Bravo       | 1700   | 40     | Rooted  |
 
 How a boss thinks:
 
@@ -146,13 +156,13 @@ A mine waits on the ground for 9 seconds. It gets ready in 0.9 seconds, and afte
 
 ## The circle of a boss
 
-A boss fights inside a circle of 22 meters around its place. While the fight lasts, a purple line on the ground shows it. The boss goes after anybody inside the line, and gives up as soon as nobody is there, or when the last one enters the ranch or falls. Then it walks back and gets 15% of its health back per second, unless somebody of the match is on the ground: then it keeps its wounds, so going to the altar does not undo the fight. While it heals, the line is green, a plate over the boss says "Recuperando vida", and so does its health at the top of the screen, also for who no longer sees the boss. Who enters the circle again and comes within its sight brings it back to the fight.
+A boss fights inside a circle of 22 meters around its place. While the fight lasts, a purple line on the ground shows it. The boss goes after anybody inside the line, and gives up as soon as nobody is there, or when the last one enters the ranch or falls. Then it walks back and gets 15% of its health back per second, unless somebody of the match is on the ground: then it keeps its wounds, and for 20 seconds more after the last one stands again, so there is time to run back from the village and going there does not undo the fight. While it heals, the line is green, a plate over the boss says "Recuperando vida", and so does its health at the top of the screen, also for who no longer sees the boss. Who enters the circle again and comes within its sight brings it back to the fight.
 
 A common cashew has no line. It forgets who is 18 meters from it, or 22 from its tree.
 
 ## The goal
 
-A match has five phases. In each one the four mini bosses fall first, in any order, and then the last boss: the Cajuzão in the first three, the Rei do Coqueiral on the beach and the Boitatá in the backlands. Eight seconds later everybody goes back to the ranch, or to the village of the next map, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. In these three the ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and there are more cashews in the trees. All the enemies get stronger: in the second phase 40% more health, 20% more damage and 8% more speed, in the third 75%, 40% and 15%, in the fourth 100%, 50% and 15%, and in the fifth 130%, 60% and 15%. Then come the Praia do Cajueiro and the Sertão em Brasa, each with a map, a new mini boss and a last boss of its own. They also get stronger with each person in the match, as the next table shows. The match is won when the Boitatá falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
+A match has six phases, and the last one is only the end of the story, told below. The other five are alike. In each one the four mini bosses fall first, in any order, their trees are freed, and the ritual of the altar calls the last boss: the Cajuzão in the first three, the Rei do Coqueiral on the beach and the Boitatá in the backlands. Eight seconds later everybody goes back to the ranch, or to the village of the next map, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. In these three the ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and there are more cashews in the trees. All the enemies get stronger: in the second phase 40% more health, 20% more damage and 8% more speed, in the third 75%, 40% and 15%, in the fourth 100%, 50% and 15%, and in the fifth 130%, 60% and 15%. Then come the Praia do Cajueiro and the Sertão em Brasa, each with a map, a new mini boss and a last boss of its own. They also get stronger with each person in the match, as the next table shows. The match is won when the last tree grows, after the Caju Bravo falls. A mini boss that fell stays down until the end of the phase. Under the health, the page shows who is missing and how far the next one is, starting with the weakest, or the tree or the altar that comes before it; a golden arrow around who plays and a diamond on the map point to it. Ten seconds after somebody plants his chestnut, the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
 
 | People | Health of a boss | Health of a cashew | Damage    |
 | ------ | ---------------- | ------------------ | --------- |
@@ -165,25 +175,58 @@ This changes as soon as somebody enters or leaves, and each enemy keeps the shar
 
 Who opens the game for the first time also learns seven steps at the ranch, one at a time: walk, sprint, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. Who plays with the fingers has only one speed, and no step about the sprint. With keys, a small plate over the skills always shows the Shift, and lights up while it works. "Pular dicas" skips the rest, and the account remembers it.
 
+### The five chestnuts
+
+The last boss of each phase leaves a chestnut when it falls. The group keeps it until the end, and the row under the goal shows the ones that it has, each one with its color. They are never lost, not even with a phase that starts again: the match knows them by the phase that it is in. The old tree of each map only shines and calls the last boss.
+
+In the eight seconds of rest nobody presses anything. When the next phase is in the same map, the chestnut shines and the day passes in front of everybody. When it is in another one, Riquinho takes the chestnut and flies away with the two cats behind him. After the Boitatá, he goes into the hole of a trunk.
+
+### The last phase
+
+| Stage  | What happens                                                                                         | How long                  |
+| ------ | ---------------------------------------------------------------------------------------------------- | ------------------------- |
+| Altar  | Somebody comes up to 2.6 meters from the middle, and the five chestnuts go in, each with its color   | 6.9 s after they arrive   |
+| Waking | Everything goes dark, two eyes open, the roots around the floor are his arms, and his name appears   | 6.5 s, and nobody is hurt |
+| Fight  | Three parts, at the whole health, at two thirds and at one third, each with four attacks and a color | Until he falls            |
+| Seed   | He shrinks to a chestnut, which flies to the altar and waits for somebody to come and plant it       | 3.2 to 16 s               |
+| Bloom  | The sun comes in, a cashew tree in flower grows, and Riquinho and the cats arrive                    | 10 s                      |
+
+Who falls comes back by the fire. When everybody falls, only the fight starts again, from the waking, with the chestnuts in their places. When he falls, who was on the ground stands up without spending a rebirth. The rules and the numbers are in `packages/game/src/finale`, and what everybody sees is in `apps/web/src/scene/finale`.
+
+## The bound trees and the ritual
+
+Each map is one single cashew tree, joined by its roots under the ground. The four mini bosses hold its strength, and without it the last boss does not wake up. The altar is the heart of the tree.
+
+- **The bound tree.** Beside each mini boss stands a small cashew tree without leaves, inside a bark with the face of the boss: stone, dry mud, gold, thorns, the shell of a crab or a cactus. While the boss lives, a blow on it only makes it shine.
+- **The bark breaks** after its boss falls. It loses its light, gets its first crack, and each blow opens it more, until it bursts. One person takes about 4 seconds with any hero, because a blow counts for the time since the last one of that person. Friends together are faster. A bark gives no coins, no strength for the strongest move and no combo, and wounds, fire and bats do nothing to it.
+- **The tree blooms** at once and stays like this until the phase ends. A golden line of light runs over the ground from it to the altar, and lights one quarter of the sun there. So everybody counts the missing ones by looking.
+- **The ritual.** With the four quarters, the sun pulses, a light rises from it, and the goal, the arrow and the map point there. The whole group on the sun takes 5 seconds, and 15 when somebody is missing. Who is on the ground counts as missing. When nobody is on it, it starts again from nothing.
+- **The guests.** From the second phase on, common cashews fall around the altar during the ritual, one second after it starts and then every 5 seconds: 2 at the same time for who is alone, and 4, 6 and 8 for two, three and four people. They give no coins.
+- **The last boss wakes up.** The light leaves the altar and runs to the great tree, which trembles and loses leaves for 3.6 seconds while the camera shows it. Then the boss appears and falls.
+
+A lost phase brings the four barks back, with their bosses. The rules are in `packages/game/src/ritual`, and the drawings in `apps/web/src/scene/ritual`.
+
 ## Falling and coming back
 
-Who falls stays on the ground until somebody brings them back at the altar: the sun on the floor where the last boss fights, which is the middle of the Roda de Pedra, of the Coqueiral and of the Terreiro de Fogo.
+Who falls is taken by the two cats and Riquinho to the campfire of the village where everybody starts. One second after the fall they appear beside the body, pull it along the ground, and three seconds later it lies beside the fire. There is only one of each, so they take one person at a time, from who fell first, and the others wait where they fell.
 
-- **With friends**, one of them stays on the altar for 5 seconds. A wound starts the time again, and who fell first comes back first. Another friend on the altar at the same time has their own time.
-- **Alone**, who falls comes back there with the button, without any wait. Who stays alone after the friends leave does the same.
-- **Three times per phase**, for the whole group. After that nobody else comes back in that phase.
+- **With friends**, one of them goes back to the village and stays beside who lies there for 5 seconds. A wound starts the time again. Who is beside two bodies helps the one who fell first, and two friends may help two people at the same time. Who was helped stands right there.
+- **Alone**, who falls stands as soon as the cats lay them beside the fire. Who stays alone after the friends leave does the same.
+- **Three returns** in each phase, of the whole group together.
 - **Each return takes 10 of the most health**, counting only the falls of that person: 90, 80 and then 70, or 65, 55 and 45 for the Maga do Eclipse, and 70, 60 and 50 for the Maga da Fogueira. The lost part of the bar has purple lines, and nothing fills it until the next phase.
-- For 2 seconds nothing hurts who has just come back, because the last boss may be right there.
+- **Nothing hurts** who has just stood up for 2 seconds.
 
-The suns under the goal tell how many returns are left. While somebody is on the ground, the altar shines, a ring on it fills with the time of the friend, and the goal, the arrow and a sun on the map point to it.
+While they are on the ground, a person watches the friends. First they see the cats take the body, and then the screen, the small map and the sounds follow a friend who stands. The left and the right, in any control, or the arrows on the screen change to another friend. When that friend falls, the next one takes the place. The server only sends what is around the watched friend to who is on the ground.
 
-**The phase is lost** when everybody is on the ground, or when who plays alone falls without any return left. Four seconds later it starts again from nothing: all the bosses are back, and the coins and the blessings of that phase are gone. What came from the other phases stays, and so does what is in the account. The three returns and the most health are whole again, as in a new phase. If the last boss falls in those four seconds, the phase is won.
+The suns under the goal tell how many returns are left. When somebody falls, everybody reads their name in the middle of the screen, the goal and the arrow point to the campfire, and the face of that friend turns gray. A light over the body beside the fire is seen from far away, with the circle where the friend has to stay and a ring that fills with their time.
+
+**The phase is lost** when everybody is on the ground, or when who plays alone falls without any return left. Four seconds later it starts again from nothing: all the bosses and the barks of their trees are back, and the coins and the blessings of that phase are gone. What came from the other phases stays, and so does what is in the account. The three returns and the most health are whole again, as in a new phase. If the last boss falls in those four seconds, the phase is won.
 
 Leaving the match and coming back is not a way to stand up: the server remembers who was on the ground, their returns and their coins until the phase ends. The rules and the numbers are in `packages/game/src/rebirth`.
 
 ## The blessings
 
-Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall and a new phase take nothing away, but a phase that is lost takes the ones of that phase. The same one again makes it stronger, up to the third level. The Boitatá offers none, because nobody is left to fight.
+Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall and a new phase take nothing away, but a phase that is lost takes the ones of that phase. The same one again makes it stronger, up to the third level. The Caju Bravo offers none, because nobody is left to fight.
 
 | Blessing           | What each level gives                                                             |
 | ------------------ | --------------------------------------------------------------------------------- |
@@ -204,30 +247,31 @@ The fire and the lightning are blows too, so the fury and the luck change them, 
 
 ## The stamina
 
-The yellow bar under the health is the stamina. It holds 100: a roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 26 per second, also in the middle of a fight. So three rolls in a row are possible, and after them one every two seconds. A button without enough stamina gets dark, and does nothing until there is enough.
+The yellow bar under the health is the stamina. It holds 150 for who fights up close, the swordswoman and Margot, and 120 for who fights from far, the archer and both mages. A roll takes 30, a skill 18, and the guard or the leap of the archer 15. Attacks, the sprint and the strongest move take nothing. It starts to come back 0.7 seconds after the last move that took from it, 30 per second, also in the middle of a fight. So five rolls in a row are possible up close and four from far, and after them one in less than two seconds. A button without enough stamina gets dark, and does nothing until there is enough.
 
 ## The coins
 
 Each enemy that is defeated gives coins to everybody who is in the match, whoever gave the last blow. They do not have to be picked up. The number rises from the enemy, and the total is under the goal of the match and at the top of the screens before it.
 
-| Defeated         | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 |
-| ---------------- | ------- | ------- | ------- | ------- | ------- |
-| Ripe cashew      | 2       | 4       | 6       | 8       | 10      |
-| Green cashew     | 3       | 6       | 9       | 12      | 15      |
-| Bomb             | 4       | 8       | 12      | 16      | 20      |
-| Roller           | 4       | 8       | 12      | 16      | 20      |
-| Thorns           | 4       | 8       | 12      | 16      | 20      |
-| Shield           | 5       | 10      | 15      | 20      | 25      |
-| Healer           | 6       | 12      | 18      | 24      | 30      |
-| Caju do Brejo    | 25      | 50      | 75      | 100     | -       |
-| Caju de Pedra    | 30      | 60      | 90      | -       | 150     |
-| Rainha Maturi    | 30      | 60      | 90      | 120     | 150     |
-| Caju-Caranguejo  | -       | -       | -       | 140     | -       |
-| Caju Dourado     | 40      | 80      | 120     | 160     | 200     |
-| Caju Mandacaru   | -       | -       | -       | -       | 200     |
-| Cajuzão          | 100     | 200     | 300     | -       | -       |
-| Rei do Coqueiral | -       | -       | -       | 440     | -       |
-| Boitatá          | -       | -       | -       | -       | 650     |
+| Defeated         | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |
+| ---------------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Ripe cashew      | 2       | 4       | 6       | 8       | 10      | -       |
+| Green cashew     | 3       | 6       | 9       | 12      | 15      | -       |
+| Bomb             | 4       | 8       | 12      | 16      | 20      | -       |
+| Roller           | 4       | 8       | 12      | 16      | 20      | -       |
+| Thorns           | 4       | 8       | 12      | 16      | 20      | -       |
+| Shield           | 5       | 10      | 15      | 20      | 25      | -       |
+| Healer           | 6       | 12      | 18      | 24      | 30      | -       |
+| Caju do Brejo    | 25      | 50      | 75      | 100     | -       | -       |
+| Caju de Pedra    | 30      | 60      | 90      | -       | 150     | -       |
+| Rainha Maturi    | 30      | 60      | 90      | 120     | 150     | -       |
+| Caju-Caranguejo  | -       | -       | -       | 140     | -       | -       |
+| Caju Dourado     | 40      | 80      | 120     | 160     | 200     | -       |
+| Caju Mandacaru   | -       | -       | -       | -       | 200     | -       |
+| Cajuzão          | 100     | 200     | 300     | -       | -       | -       |
+| Rei do Coqueiral | -       | -       | -       | 440     | -       | -       |
+| Boitatá          | -       | -       | -       | -       | 650     | -       |
+| Caju Bravo       | -       | -       | -       | -       | -       | 900     |
 
 Who fell or lost the connection for a moment receives them too. The coins of a phase wait beside the total, as "+45", and enter the account only when its last boss falls. Until then they are lost with the phase, or with who leaves the match, and the menu says so over "Sair da partida". Opening the page again in the same match keeps them. The server decides how many, and writes the ones that were paid in the account four times per second.
 
@@ -267,10 +311,10 @@ The page "Heróis" shows who can be played, with the art, the moves and the keys
 
 | Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      | Maga da Fogueira                                                                     |
 | ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, which leave who they hit bleeding           | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire |
 | Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              | Fogueira: a hearth that heals who is close and burns the enemies                     |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, and hurts more who bleeds     | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close and leave them bleeding        | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         |
 | R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      | Meteoro de Lava: a rock from the sky, which leaves lava on the ground                |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
@@ -279,19 +323,28 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Margot fights up close with an axe that she holds in both hands. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
+Margot fights up close with a giant axe. She strikes with both hands, stands with its point on the ground in one hand, and runs with the blades low behind her. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 
-| Move             | Damage                        | Wait                     | More                                                                  |
-| ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                               |
-| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding               |
-| Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not          |
-| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her                       |
-| Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 11 seconds, each blow that lands gives back 4 of health, up to 60 |
+| Move             | Damage                        | Wait                     | More                                                                                  |
+| ---------------- | ----------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| Atacar           | 16, 17 and 33                 | None                     | Every blow leaves who it hits bleeding                                                |
+| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding                               |
+| Bote             | 32, or 40 in who bleeds       | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not. The wound goes on       |
+| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her. Each bite leaves its victim bleeding |
+| Noite da Morcega | 50 around her                 | Fills with 200 of damage | A night of 8 seconds, which lets her call the bats again at once                      |
 
 Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Margots in the room. The blood does not fill the strongest move.
 
-While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move, but the bites and the blood give no health back in the night, and neither does the blow that opens it.
+While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move. Who calls the bats again sends the last two away, so nobody has more than two.
+
+The Noite da Morcega gives back 10 of health, and 5 more for each enemy that it hits, up to 20. While it lasts:
+
+- The bats and the blood hurt twice as much. Nothing else does.
+- All her blows, the bats and the blood give back 15% of the health that they take.
+- One night gives back up to 25 of health, together with the opening.
+- Nothing fills the next one before it ends.
+
+A thread of blood leaves each enemy that heals her, and the number shows when it arrives.
 
 The Maga do Eclipse fights from far. She puts a seal on the enemies, and the other moves look for the seals. She hurts more than the other heroes and has 75 of health, while they have 100. These are her numbers without upgrades:
 
@@ -343,6 +396,10 @@ The window "Amigos" also opens by its button at the top, and the first friends a
 
 The plate with the pencil, in the flag of each person in their own page, changes the name that the friends see. It has up to 14 letters, numbers, spaces and `. _ -`, and stays in the account.
 
+The people of a room can write to each other, from the waiting room until the end of the match. C, or the button with the balloon, opens the field, and Enter sends. Before the match the field stays open for the next line, and in the match it closes, so the hands go back to the fight. Esc, an empty line or a press outside also close it, and what was not sent waits in it. While somebody writes, the keys are letters and move nobody, but the match goes on.
+
+Each line shows up at the left for 10 seconds, and the open chat shows the last 50, also to who enters later or comes back. A line has up to 120 characters. The server says who wrote it, accepts five in a row and then one each two seconds, and gives the others back to the field. It keeps the lines only in its memory, never in the database or the log, and they end with the room. Who plays alone has no chat.
+
 The game server decides everything, also for who plays alone: the page sends only what each person asked for, and guesses its own body until the answer comes. Who loses the connection has two minutes to come back to the same place. A match alone waits for them, and also stops while the page is hidden.
 
 While the game is developed, the server lives in the same machine as the page, on port 4181. To play with somebody of the same network, run `bun run dev:network`, open the page by the address of the machine, such as `http://192.168.0.10:4180`, and send the invite from there.
@@ -351,25 +408,26 @@ To see how long each picture takes, open the page of development with `?painel` 
 
 ## Controls
 
-| To                                  | Keyboard and mouse       | Phone                    | Gamepad               |
-| ----------------------------------- | ------------------------ | ------------------------ | --------------------- |
-| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross   |
-| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                     |
-| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet     |
-| Sprint                              | Hold Shift               | Not available yet        | Hold LT               |
-| Roll                                | Space or K               | "Rolar"                  | A                     |
-| Whirlwind                           | Right button or L        | "Furacão"                | Y                     |
-| Dash that cuts                      | Q                        | "Investida"              | B                     |
-| Guard, or quick shots               | E                        | "Defesa"                 | RB                    |
-| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                    |
-| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                    |
-| Choose a blessing                   | 1, 2, 3 or a click       | Touch the card           | Cross: up, side, down |
-| Rise after a fall, alone            | "Renascer", Enter or Esc | "Renascer"               | A                     |
-| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet     |
-| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet     |
-| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet     |
-| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet     |
-| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet     |
+| To                                  | Keyboard and mouse      | Phone                                  | Gamepad               |
+| ----------------------------------- | ----------------------- | -------------------------------------- | --------------------- |
+| Walk                                | WASD or the arrows      | Hold the ground and drag               | Left stick or cross   |
+| Attack, held for the combo of three | Left button, J or Enter | "Atacar"                               | X                     |
+| Lock the aim on one foe             | Middle button or T      | Not available yet                      | Not available yet     |
+| Sprint                              | Hold Shift              | Not available yet                      | Hold LT               |
+| Roll                                | Space or K              | "Rolar"                                | A                     |
+| Whirlwind                           | Right button or L       | "Furacão"                              | Y                     |
+| Dash that cuts                      | Q                       | "Investida"                            | B                     |
+| Guard, or quick shots               | E                       | "Defesa"                               | RB                    |
+| Sky sword, filled by the blows      | R                       | "Espada do Céu"                        | RT                    |
+| Drink a cajuína, from the shop      | F                       | "Beber cajuína"                        | LB                    |
+| Choose a blessing                   | 1, 2, 3 or a click      | Touch the card                         | Cross: up, side, down |
+| Watch another friend, on the ground | A and D, or the arrows  | The stick, or the arrows on the screen | Left stick or cross   |
+| Invite friends, or leave the match  | "Amigos", under the map | "Amigos", under the map                | Not available yet     |
+| Call friends to a room              | "Convidar" or "Amigos"  | "Convidar" or "Amigos"                 | Not available yet     |
+| Write to the room                   | C, then Enter           | The balloon                            | Not available yet     |
+| Open the menu                       | Esc, or the gear        | The gear                               | Not available yet     |
+| Open the whole map, or close it     | M, or the small map     | The small map                          | Not available yet     |
+| Zoom                                | Wheel, or + and -       | Not available yet                      | Not available yet     |
 
 The mouse aims. An attack goes to the foe under it, or up to 1.2 meters from it. Farther than that, the attack turns by itself to who is near, and the direction of the mouse counts together with the distance. A light outline shows who the next attack would go to. The skills go exactly to the mouse. Without a mouse, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 

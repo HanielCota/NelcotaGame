@@ -1,6 +1,6 @@
 import { type GroundPoint, landAt, metersBetween } from "@nelcota/game";
 
-import { createMapMarks } from "./map-marks";
+import { BIGGEST_FOE, createMapMarks } from "./map-marks";
 import { openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
 import { MAP_TONES, toColor } from "./map-tones";
 import type { MapView } from "./world-map";
@@ -42,7 +42,7 @@ export function createMinimap(
     return [middle + (point.x - player.x) * near, middle + (point.z - player.z) * near];
   }
 
-  return ({ player, foes, friends, goal, altar }) => {
+  return ({ player, foes, friends, goal, rescue }) => {
     const { middle: heart, name } = landAt(player);
     const left = toPixels(player.x - heart.x - VIEW_RADIUS);
     const top = toPixels(player.z - heart.z - VIEW_RADIUS);
@@ -54,7 +54,7 @@ export function createMinimap(
 
     for (const foe of foes) {
       if (metersBetween(player, foe) < VIEW_RADIUS) {
-        const dot = Math.max(foe.radius * DOT_PER_METER, SMALLEST_DOT);
+        const dot = Math.max(Math.min(foe.radius, BIGGEST_FOE) * DOT_PER_METER, SMALLEST_DOT);
 
         marks.drawDot(
           middle + (foe.x - player.x) * scale,
@@ -74,8 +74,8 @@ export function createMinimap(
       marks.drawGoal(...placeOf(goal, player));
     }
 
-    if (altar !== null) {
-      marks.drawAltar(...placeOf(altar, player));
+    if (rescue !== null) {
+      marks.drawRescue(...placeOf(rescue, player));
     }
 
     marks.drawPlayer(middle, middle, player.heading);

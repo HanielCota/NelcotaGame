@@ -3,6 +3,7 @@ import type { GroundPoint } from "@nelcota/game";
 import { chooseAmbience, chooseMusic } from "./background";
 import type { Cue, HeardMatch } from "./cue";
 import { chooseCues, hearFrom } from "./cues";
+import { createFinaleEar } from "./finale-ear";
 import { createFootsteps } from "./footsteps";
 import { createMixer, type Mixer, type Volumes } from "./mixer/mixer";
 import { MoveEar } from "./moves";
@@ -69,6 +70,7 @@ function createMoveEars(me: string): (match: HeardMatch) => Cue[] {
 function connectGame(mixer: Mixer, me: string): GameSound {
   const hearMoves = createMoveEars(me);
   const hasStepped = createFootsteps();
+  const hearFinale = createFinaleEar();
   let isReadyForBoss = false;
 
   function play({ name, spot, share = 1, waitSeconds = 0 }: Cue, ear: GroundPoint): void {
@@ -85,10 +87,10 @@ function connectGame(mixer: Mixer, me: string): GameSound {
 
   return {
     play(match, seconds) {
-      const { player } = match;
+      const { player, ear = player } = match;
 
-      for (const cue of [...hearMoves(match), ...chooseCues(match, me)]) {
-        play(cue, player);
+      for (const cue of [...hearMoves(match), ...chooseCues(match, me), ...hearFinale(match)]) {
+        play(cue, ear);
       }
 
       if (hasStepped(player, seconds)) {
@@ -101,7 +103,7 @@ function connectGame(mixer: Mixer, me: string): GameSound {
       }
 
       mixer.playMusic(chooseMusic(match));
-      mixer.playAmbience(chooseAmbience(player));
+      mixer.playAmbience(chooseAmbience(ear));
     },
     rest() {
       mixer.playMusic("theme");

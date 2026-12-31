@@ -1,4 +1,4 @@
-import type { MatchEvent, Surroundings } from "@nelcota/game";
+import type { Finale, MatchEvent, Surroundings } from "@nelcota/game";
 
 import type { ShownFlock } from "./bats/bat-flock";
 import type { ShownAxe } from "./bats/thrown-axe";
@@ -12,9 +12,13 @@ import type { ShownMine } from "./enemies/attacks/coming-blows";
 import type { ShownEnemy } from "./enemies/stance";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
+import type { ShownRitual } from "./ritual/ritual-view";
 import type { ShownSword } from "./skills/sky-sword";
 import type { ShownWind } from "./skills/wind-funnel";
 import type { ShownDummy } from "./training/dummies";
+
+/** What happens in the last phase, with the seconds since its stage started. */
+export type ShownFinale = Finale & { readonly seconds: number };
 
 /** Everything of the fight at the moment of the picture. */
 export interface ShownFight {
@@ -35,8 +39,12 @@ export interface ShownFight {
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];
-  /** Who may still come back, which the altar shows. */
+  trees: Surroundings["trees"];
+  rite: ShownRitual["rite"];
+  /** Who may still come back, which the light over a fallen friend shows. */
   hope: Surroundings["hope"];
+  defeatedBosses: Surroundings["defeatedBosses"];
+  finale: ShownFinale | null;
   /** What happened since the last picture. */
   events: readonly MatchEvent[];
 }

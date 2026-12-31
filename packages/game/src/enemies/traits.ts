@@ -1,4 +1,5 @@
 import type { AttackKind } from "./attacks/attacks";
+import { WILD_PARTS } from "./attacks/bosses/wild-attacks";
 
 /**
  * Who grows in the trees. The ripe one leaps over people. The green one, a maturi, stays far and
@@ -17,8 +18,11 @@ export type FruitKind =
 export type MiniBossKind =
   "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut" | "crabCashew" | "cactusCashew";
 
-/** Who waits for the last fight of a phase: the king of the farm, the one of the grove and the serpent. */
-export type LastBossKind = "kingCashew" | "coconutKing" | "fireSerpent";
+/**
+ * Who waits for the last fight of a phase: the king of the farm, the one of the grove, the serpent and,
+ * inside the oldest tree, the wild cashew who made all the others.
+ */
+export type LastBossKind = "kingCashew" | "coconutKing" | "fireSerpent" | "cajuBravo";
 
 export type BossKind = MiniBossKind | LastBossKind;
 
@@ -37,7 +41,7 @@ export interface EnemyTraits {
   readonly restSeconds: number;
   /** Everything it knows how to do. The next one is chosen by how far somebody is. */
   readonly attacks: readonly AttackKind[];
-  /** After it is defeated, another one takes this long to come. */
+  /** After it is defeated, another one takes this long to come. A boss never does in the same phase. */
   readonly returnSeconds: number;
   /** Stops the common blows from its front while it stands ready. */
   readonly hasShield: boolean;
@@ -49,9 +53,11 @@ export interface EnemyTraits {
   readonly explodes: boolean;
   /** Stands still under the blows and the wind, and gets angry with half of its health. */
   readonly isBoss: boolean;
+  /** Grows out of the wall: it never walks, nothing pushes it, and it goes after everybody in its land. */
+  readonly isRooted: boolean;
 }
 
-const PLAIN = { hasShield: false, heals: false, turnPace: 8 } as const;
+const PLAIN = { hasShield: false, heals: false, turnPace: 8, isRooted: false } as const;
 
 /** What the fruits of the trees have in common. */
 const FRUIT = {
@@ -66,7 +72,7 @@ const BOSS = { ...PLAIN, comfort: 0, explodes: false, isBoss: true } as const;
 const LAST_BOSS = { ...BOSS, sight: 14, returnSeconds: Infinity } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
-const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: 180 } as const;
+const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: Infinity } as const;
 
 export const ENEMIES = {
   cashew: {
@@ -258,5 +264,18 @@ export const ENEMIES = {
       "fireStar",
       "fireDive",
     ],
+  },
+  /** Too big to miss a blow, so he needs much more health, and he fights in three parts. */
+  cajuBravo: {
+    ...LAST_BOSS,
+    isRooted: true,
+    turnPace: 2,
+    health: 1700,
+    radius: 5.5,
+    speed: 0,
+    sight: 40,
+    damage: 40,
+    restSeconds: 1.6,
+    attacks: [...WILD_PARTS[1], ...WILD_PARTS[2], ...WILD_PARTS[3]],
   },
 } as const satisfies Record<EnemyKind, EnemyTraits>;

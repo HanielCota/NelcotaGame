@@ -2,9 +2,10 @@ import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import type { MatchEvent } from "../match-event";
 import { type Phase, PHASE_LOST_SECONDS } from "../phase";
 import type { Player } from "../players/player";
-import { canRise, isFallen } from "../players/vitals/health";
+import { isFallen } from "../players/vitals/health";
 import { stepsIn } from "../time";
-import { ALTAR, altarOf, type Hope } from "./altar";
+import { findLying, Haulers } from "./haul";
+import { type Care, hearthOf, type Hope, REBIRTH } from "./hearth";
 
 type Players = ReadonlyMap<string, Player>;
 
@@ -17,72 +18,76 @@ function findHurt(events: readonly MatchEvent[]): Set<string> {
   );
 }
 
-/** Who has been on the ground for the longest comes back first. */
-function findFirstFallen(players: Players): string | null {
-  const [first] = [...players]
-    .flatMap(([id, player]) =>
-      player.action.kind === "fallen" && canRise(player)
-        ? [{ id, steps: player.action.steps }]
-        : [],
-    )
-    .toSorted((one, other) => other.steps - one.steps);
-
-  return first?.id ?? null;
-}
-
 /** Who may still come back in one try of a phase, and when nobody is left to try. */
 export class Rebirths {
-  private left: number = ALTAR.rebirthsPerPhase;
-  private readonly altar: GroundPoint;
-  private readonly losses: number;
-  /** For how many steps each person has been on the altar. */
-  private vigils = new Map<string, number>();
+  private left: number = REBIRTH.perPhase;
+  private readonly hearth: GroundPoint;
+  private readonly haulers: Haulers;
+  /** Who each person has been staying with, by the name of who stays. */
+  private vigils = new Map<string, Care>();
+  /** For how many steps the bosses still keep their wounds. */
+  private truceSteps = 0;
   /** Steps since everybody was down. Null while somebody may still help. */
   private lostSteps: number | null = null;
 
-  constructor(phase: Phase, losses = 0) {
-    this.altar = altarOf(phase);
-    this.losses = losses;
+  constructor(
+    phase: Phase,
+    private readonly losses = 0,
+  ) {
+    this.hearth = hearthOf(phase);
+    this.haulers = new Haulers(this.hearth);
   }
 
   read(): Hope {
+    const [vigil = null] = [...this.vigils.values()].toSorted(
+      (one, other) => other.steps - one.steps,
+    );
+
     return {
       rebirthsLeft: this.left,
-      vigilSteps: Math.max(0, ...this.vigils.values()),
+      haul: this.haulers.now,
+      vigil,
+      canBossesHeal: this.truceSteps === 0,
       isLost: this.lostSteps !== null,
       losses: this.losses,
     };
   }
 
-  /** Without friends in the match, who fell does not wait for anybody. */
-  canRiseAlone(players: Players): boolean {
-    return players.size === 1 && this.left > 0;
+  /** One step of the wait of the bosses, which only starts to end when nobody is on the ground. */
+  holdBosses(players: Players): void {
+    const isSomebodyDown = [...players.values()].some(isFallen);
+
+    this.truceSteps = isSomebodyDown
+      ? stepsIn(REBIRTH.truceSeconds)
+      : Math.max(this.truceSteps - 1, 0);
   }
 
-  spend(): void {
+  spend(who: string): void {
     this.left -= 1;
-    this.vigils.clear();
+    this.vigils = new Map([...this.vigils].filter(([, vigil]) => vigil.who !== who));
   }
 
-  /** One step of who stands on the altar. Gives who is born again now, or null. */
-  keepVigil(players: Players, events: readonly MatchEvent[]): string | null {
-    const fallen = this.left > 0 ? findFirstFallen(players) : null;
+  /** One step of who carries the bodies, which moves them, and of who stays with them. Gives who stands now. */
+  step(players: Map<string, Player>, events: readonly MatchEvent[]): string | null {
+    this.haulers.step(players);
 
-    if (fallen === null) {
+    if (this.left === 0) {
       this.vigils.clear();
 
       return null;
     }
 
-    const hurt = findHurt(events);
+    const lying = findLying(players, this.hearth, this.haulers.now);
 
-    this.vigils = new Map(
-      [...players]
-        .filter(([id, player]) => !isFallen(player) && !hurt.has(id) && this.isOnAltar(player))
-        .map(([id]) => [id, (this.vigils.get(id) ?? 0) + 1]),
-    );
+    if (this.canRiseAlone(players)) {
+      return lying[0]?.[0] ?? null;
+    }
 
-    return this.read().vigilSteps >= stepsIn(ALTAR.vigilSeconds) ? fallen : null;
+    this.keepVigils(players, lying, findHurt(events));
+
+    const { vigil } = this.read();
+
+    return vigil !== null && vigil.steps >= stepsIn(REBIRTH.vigilSeconds) ? vigil.who : null;
   }
 
   /** One step of the watch over everybody. True when it is time for the phase to start again. */
@@ -98,7 +103,32 @@ export class Rebirths {
     return this.lostSteps >= stepsIn(PHASE_LOST_SECONDS);
   }
 
-  private isOnAltar(player: GroundPoint): boolean {
-    return metersBetween(this.altar, player) <= ALTAR.radius;
+  /** Without friends in the match, who fell does not wait for anybody. */
+  private canRiseAlone(players: Players): boolean {
+    return players.size === 1 && this.left > 0 && this.lostSteps === null;
+  }
+
+  /** Who stays beside two bodies helps the one who fell first. */
+  private keepVigils(
+    players: Players,
+    lying: readonly (readonly [id: string, body: Player])[],
+    hurt: ReadonlySet<string>,
+  ): void {
+    const before = this.vigils;
+
+    this.vigils = new Map();
+
+    for (const [id, player] of players) {
+      const helped = lying.find(([, body]) => metersBetween(body, player) <= REBIRTH.reach);
+
+      if (helped === undefined || isFallen(player) || hurt.has(id)) {
+        continue;
+      }
+
+      const [who] = helped;
+      const vigil = before.get(id);
+
+      this.vigils.set(id, { who, steps: vigil?.who === who ? vigil.steps + 1 : 1 });
+    }
   }
 }

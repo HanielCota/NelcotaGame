@@ -39,7 +39,18 @@ export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
 const HEALTH_PER_REBIRTH = 10;
 
-export const FULL_STAMINA = 100;
+/** Who fights up close has to leave the blows more often, so they hold one roll more. */
+const CLOSE_STAMINA = 150;
+const FAR_STAMINA = 120;
+
+/** What each hero may spend in rolls and skills before a rest. */
+export const FULL_STAMINAS: Readonly<Record<HeroKind, number>> = {
+  swordswoman: CLOSE_STAMINA,
+  iceArcher: FAR_STAMINA,
+  vampireMaid: CLOSE_STAMINA,
+  eclipseMage: FAR_STAMINA,
+  bonfireMage: FAR_STAMINA,
+};
 
 /** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
 export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
@@ -95,7 +106,7 @@ export interface Player extends Build {
   readonly safeSteps: number;
   /** Steps until the health starts to come back. */
   readonly breathlessSteps: number;
-  /** What the roll and the skills spend, from 0 to `FULL_STAMINA`. */
+  /** What the roll and the skills spend, from 0 to the one of the hero in `FULL_STAMINAS`. */
   readonly stamina: number;
   /** Steps until the stamina starts to come back. */
   readonly windedSteps: number;
@@ -144,7 +155,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     health: mostHealthOf({ hero, rebirths }),
     safeSteps: 0,
     breathlessSteps: 0,
-    stamina: FULL_STAMINA,
+    stamina: FULL_STAMINAS[hero],
     windedSteps: 0,
     unarmedSteps: 0,
     night: NO_NIGHT,

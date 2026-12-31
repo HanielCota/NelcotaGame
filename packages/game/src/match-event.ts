@@ -2,7 +2,7 @@ import type { Blessing } from "./blessings/blessings";
 import type { MoveKind } from "./combat/action";
 import type { StrikeKind } from "./combat/strikes";
 import type { EnemyDeed } from "./enemies/horde";
-import type { EnemyKind } from "./enemies/traits";
+import type { BossKind, EnemyKind } from "./enemies/traits";
 import type { GroundPoint } from "./geometry/shapes";
 import type { AilmentKind, Drain } from "./players/vitals/ailments";
 
@@ -60,18 +60,40 @@ export type MatchEvent =
     })
   /** The poison or a cut took this much health. */
   | (GroundPoint & Drain & { readonly kind: "drained"; readonly who: string })
-  /** A heart from the ground, a blow in the night of the bat or a hearth gave somebody this much more health. */
+  /** A heart from the ground, a defeated enemy or a hearth gave somebody this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
   /** Embers cover somebody, and will take this much damage in their place. */
   | (GroundPoint & { readonly kind: "covered"; readonly who: string; readonly health: number })
   /** The embers took this much of a blow. What was left of it, if any, comes right after. */
   | (GroundPoint & { readonly kind: "absorbed"; readonly who: string; readonly health: number })
+  /** In the night of the bat, the blood of who took a blow goes to who gave it. It comes right after that blow. */
+  | (GroundPoint & {
+      readonly kind: "fed";
+      readonly who: string;
+      /** 0 when who opens the night is already whole. */
+      readonly health: number;
+      /** If it is the blow that opens the night. */
+      readonly isOpening: boolean;
+      /** Where each one who was hit is. */
+      readonly sources: readonly GroundPoint[];
+    })
   /** Somebody drank one of theirs, and has this much more health. */
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })
   /** The health of somebody is over. It comes right after the blow that ended it. */
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
-  /** Who fell stands again, on the altar. */
+  /** Who fell stands again, beside the campfire. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
+  /** A blow on the bark of a bound tree. While its boss lives, the bark only shines. */
+  | (GroundPoint & {
+      readonly kind: "barkStruck";
+      readonly who: string;
+      readonly boss: BossKind;
+      readonly isCracked: boolean;
+    })
+  /** The bark broke, and the tree lives again. It comes right after the blow that did it. */
+  | (GroundPoint & { readonly kind: "treeFreed"; readonly who: string; readonly boss: BossKind })
+  /** The sun of the altar is full, and the last boss wakes up. */
+  | (GroundPoint & { readonly kind: "sunFilled" })
   /** Somebody chose what a defeated boss gives. */
   | (GroundPoint & { readonly kind: "blessed"; readonly who: string; readonly blessing: Blessing })
   /** The last boss of the phase fell, and the coins of the phase are safe in the account of somebody. */

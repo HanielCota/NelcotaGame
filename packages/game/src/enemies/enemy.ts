@@ -16,6 +16,7 @@ const STRENGTH = {
   // No faster than this: who sprints always gets away.
   4: { health: 2, damage: 1.5, speed: 1.15 },
   5: { health: 2.3, damage: 1.6, speed: 1.15 },
+  6: { health: 2.5, damage: 1.6, speed: 1.15 },
 } as const satisfies Record<Phase, { health: number; damage: number; speed: number }>;
 
 /** How many people an enemy faces, which makes it stronger. */
@@ -46,8 +47,12 @@ export const ENEMY_LIFE = {
   dying: 0.5,
   /** A boss falls slowly, so everybody sees that it is over. */
   bossDying: 1.5,
+  /** The giant takes longer to become as small as a seed. */
+  rootedDying: 2.6,
   /** A mini boss gets angry, and leaves itself open while it roars. */
   roaring: 1.1,
+  /** The last enemy of all opens his eyes in the dark, and his arms leave the wall. */
+  rising: 6.5,
 } as const;
 
 /** Only fruit present at the start of a phase shares this action. Regrowth has its own clock. */
@@ -58,7 +63,10 @@ const ANGRY_WARNING = 0.75;
 const ANGRY_REST = 0.75;
 
 /** How many attacks a boss does before it rests, and how many more when it is angry. */
-const ATTACKS_IN_A_ROW = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 3 } as const satisfies Record<Phase, number>;
+const ATTACKS_IN_A_ROW = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 3, 6: 3 } as const satisfies Record<
+  Phase,
+  number
+>;
 const ANGRY_ATTACKS_MORE = 1;
 
 /** Who is cold walks with this share of its speed, and rests for this many times longer. */
@@ -92,9 +100,14 @@ export type EnemyAction =
   | (Underway & { readonly kind: "frozen"; readonly seconds: number })
   /** Sees stars and does nothing for this long. In the air it falls first. */
   | (Underway & { readonly kind: "dizzy"; readonly seconds: number })
+  /** Wakes up in front of everybody. Nobody hurts it yet, and it hurts nobody. */
+  | (Underway & { readonly kind: "rising" })
   | (Underway & { readonly kind: "dying" })
   /** Defeated, until a new fruit grows in its place. */
   | (Underway & { readonly kind: "gone" });
+
+/** The fight against the one of the wall has three, and each one has its own attacks. */
+export type BossPart = 1 | 2 | 3;
 
 /** The place of a fruit in a tree. With no height, it is where a mini boss stands. */
 export interface Perch extends GroundPoint {
@@ -118,6 +131,8 @@ export interface Enemy extends Foe {
   readonly push: GroundPoint;
   /** Only a mini boss gets angry, and it forgets that when it has all its health again. */
   readonly isAngry: boolean;
+  /** Where its fight is now. Who does not fight in parts is always in the first one. */
+  readonly part: BossPart;
   /** Steps in which the cold still makes it slow. */
   readonly chillSteps: number;
   /** Steps in which the moons still hold its feet. */
@@ -218,7 +233,13 @@ export function isRowOver({
 }
 
 export function dyingSecondsOf(kind: EnemyKind): number {
-  return ENEMIES[kind].isBoss ? ENEMY_LIFE.bossDying : ENEMY_LIFE.dying;
+  const { isBoss, isRooted } = ENEMIES[kind];
+
+  if (isRooted) {
+    return ENEMY_LIFE.rootedDying;
+  }
+
+  return isBoss ? ENEMY_LIFE.bossDying : ENEMY_LIFE.dying;
 }
 
 /** The share of its speed that is left. */
@@ -276,6 +297,7 @@ const WITHIN_REACH: Record<EnemyAction["kind"], boolean> = {
   lifted: true,
   frozen: true,
   dizzy: true,
+  rising: false,
   dying: false,
   gone: false,
 };
@@ -304,6 +326,7 @@ export function hangEnemy(
     | "health"
     | "push"
     | "isAngry"
+    | "part"
     | "chillSteps"
     | "slowSteps"
     | "seal"
@@ -333,6 +356,7 @@ export function hangEnemy(
     health: fullHealthOf({ ...enemy, party }),
     push: { x: 0, z: 0 },
     isAngry: false,
+    part: 1,
     chillSteps: 0,
     slowSteps: 0,
     seal: null,

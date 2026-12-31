@@ -4,6 +4,7 @@ import {
   MAX_PLAYERS,
   type PageMessage,
   type Result,
+  type TalkNews,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
@@ -30,6 +31,7 @@ interface VisitListener {
   /** Once for each match that is won. */
   onWon: (results: readonly Result[], you: string) => void;
   onCoins: (coins: number) => void;
+  onTalk: (news: TalkNews, you: string) => void;
   /** The connection fell, and it is already trying again. */
   onTrouble: (isPlaying: boolean) => void;
   /** Nothing else happens after this. */
@@ -88,6 +90,9 @@ export class RoomVisit {
         onCoins: (coins) => {
           this.listener.onCoins(coins);
         },
+        onTalk: (news) => {
+          this.listener.onTalk(news, this.inside?.you ?? "");
+        },
         onTrouble: () => {
           this.tellTrouble();
         },
@@ -104,8 +109,9 @@ export class RoomVisit {
     return this.opening.promise;
   }
 
-  send(message: PageMessage): void {
-    this.connection.send(message);
+  /** False when the connection is down. */
+  send(message: PageMessage): boolean {
+    return this.connection.send(message);
   }
 
   leave(): void {

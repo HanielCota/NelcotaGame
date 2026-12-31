@@ -1,4 +1,5 @@
 import { pointAhead } from "../../geometry/shapes";
+import { WALK_RADIUS } from "../places";
 import { FIRE_YARD, ROCK_FIELD } from "./backlands-ground";
 import { frameOf, type Land, middleOfLand } from "./land";
 
@@ -24,8 +25,10 @@ const FIRE_STONES = [0.55, 1.05, 2.1, 2.6, 3.7, 4.2, 5.25, 5.75].map((heading, i
 export const BACKLANDS: Land = {
   name: "backlands",
   middle: middleOfLand("backlands"),
+  walkRadius: WALK_RADIUS,
   home: round(-31, 27.6, 12.5),
   arena: FIRE_YARD,
+  altar: { x: FIRE_YARD.x, z: FIRE_YARD.z },
   places: {
     ranch: at(-30, 27.4), // the village
     crossroads: at(-0.6, 8), // the cross
@@ -140,6 +143,12 @@ export const BACKLANDS: Land = {
     goldCashew: at(37.6, -7),
     stoneCashew: at(-29, -26),
     fireSerpent: at(28, -28),
+  },
+  boundTrees: {
+    queenNut: at(3.9, 30.3),
+    cactusCashew: at(0.6, -23.5),
+    goldCashew: at(41.5, -13.7),
+    stoneCashew: at(-35.6, -26.9),
   },
   lastPerch: { ...at(28, -35.4), height: 5.2 },
 };

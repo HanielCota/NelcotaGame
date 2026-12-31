@@ -2,6 +2,7 @@ import {
   type Action,
   type Arrow,
   changeCalled,
+  ENEMIES,
   type Enemy,
   type GroundPoint,
   type LunarField,
@@ -18,7 +19,10 @@ import type { Friend, MatchState, SeenEnemy } from "@nelcota/protocol";
 const SIGHT_METERS = 34;
 
 /** Everything about one person that only their own page has to know. */
-type OwnState = Pick<MatchState, "step" | "done" | "early" | "events">;
+interface OwnState extends Pick<MatchState, "step" | "done" | "early" | "events"> {
+  /** The friend that they asked to follow. */
+  readonly watching?: string | null;
+}
 
 /** Who is in the room, and if their connection was lost. */
 export interface Presence {
@@ -52,15 +56,24 @@ function isSeen(event: MatchEvent, me: string, eyes: GroundPoint): boolean {
   }
 }
 
+function isBossGone({ kind, health }: Enemy): boolean {
+  return health === 0 && ENEMIES[kind].isBoss;
+}
+
 /** The camera shows the enemy or the branch where it would be hanging. */
 function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
+  // Who never comes back in the phase must not look awake at home, on the page of who comes from far.
+  if (isBossGone(enemy)) {
+    return true;
+  }
+
   // The page already has the initial fruit. A new one on the same branch still needs its own clock.
   return enemy.action !== RIPE && (isNear(enemy, eyes) || isNear(enemy.perch, eyes));
 }
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
   const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
-  const { burnSteps, blazeSteps, slowSteps, seal } = enemy;
+  const { part, burnSteps, blazeSteps, slowSteps, seal } = enemy;
 
   return {
     id,
@@ -70,6 +83,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     heading: round(heading),
     health: round(health),
     isAngry,
+    part,
     chillSteps,
     bleedSteps,
     burnSteps,
@@ -118,12 +132,21 @@ function describeField({ id, owner, x, z, steps }: LunarField): LunarField {
   return { id, owner, x: round(x), z: round(z), steps };
 }
 
+/** Only who is on the ground sees through the eyes of a friend. Any other name changes nothing. */
+function eyesOf(match: Match, player: Player, watching: string | null): Player {
+  if (watching === null || player.action.kind !== "fallen") {
+    return player;
+  }
+
+  return match.findPlayer(watching) ?? player;
+}
+
 /** What somebody sees of the match now. Null when they are not in it. */
 export function lookAround(
   match: Match,
   me: string,
   people: readonly Presence[],
-  { step, done, early, events }: OwnState,
+  { step, done, early, events, watching = null }: OwnState,
 ): MatchState | null {
   const body = match.findBody(me);
 
@@ -132,9 +155,21 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { phase, dummies, enemies, mines, hearts, defeatedBosses, hope, ...called } =
-    match.readSurroundings();
-  const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, player)));
+  const eyes = eyesOf(match, player, watching);
+  const {
+    phase,
+    dummies,
+    enemies,
+    mines,
+    hearts,
+    defeatedBosses,
+    trees,
+    rite,
+    hope,
+    finale,
+    ...called
+  } = match.readSurroundings();
+  const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, eyes)));
 
   return {
     step,
@@ -148,18 +183,21 @@ export function lookAround(
       return friend === undefined ? [] : [describeFriend(person, friend)];
     }),
     dummies: dummies
-      .filter((dummy) => isNear(dummy, player))
+      .filter((dummy) => isNear(dummy, eyes))
       .map(({ id, strikeSteps }) => ({ id, strikeSteps })),
-    enemies: enemies.filter((enemy) => isEnemySeen(enemy, player)).map(describeEnemy),
+    enemies: enemies.filter((enemy) => isEnemySeen(enemy, eyes)).map(describeEnemy),
     ...seen,
     arrows: seen.arrows.map(describeArrow),
     thrownAxes: seen.thrownAxes.map(describeAxe),
     lunarFields: seen.lunarFields.map(describeField),
-    mines: mines.filter((mine) => isNear(mine, player)),
-    hearts: hearts.filter((heart) => isNear(heart, player)),
+    mines: mines.filter((mine) => isNear(mine, eyes)),
+    hearts: hearts.filter((heart) => isNear(heart, eyes)),
     phase,
     defeatedBosses,
+    trees,
+    rite,
     hope,
-    events: events.filter((event) => isSeen(event, me, player)),
+    finale,
+    events: events.filter((event) => isSeen(event, me, eyes)),
   };
 }

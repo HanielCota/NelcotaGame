@@ -17,8 +17,12 @@ function isFree(spot: GroundPoint, others: readonly GroundPoint[]): boolean {
 }
 
 /** Where somebody appears in a place: beside who is already there, and not inside them. */
-export function arriveAt(middle: GroundPoint, others: readonly GroundPoint[]): GroundPoint {
-  const around = CIRCLES_METERS.flatMap((meters) =>
+export function arriveAt(
+  middle: GroundPoint,
+  others: readonly GroundPoint[],
+  circles: readonly number[] = CIRCLES_METERS,
+): GroundPoint {
+  const around = circles.flatMap((meters) =>
     HEADINGS.map((heading) => pointAhead(middle, heading, meters)),
   );
   const spots = [middle, ...around].filter(
