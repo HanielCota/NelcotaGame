@@ -18,6 +18,10 @@ const SHALLOW_BED_METERS = 0.36;
 const JOIN_METERS = 3;
 const FORD_END_METERS = 1.2;
 
+/** Where the mud or the dust ends, as `reachIn` counts it, and how much the waves move this border. */
+const SOIL_EDGE = { start: 0.75, end: 1.15, waves: 0.22 };
+const GOLD_EDGE = { start: 0.75, end: 1.25, waves: 0.12 };
+
 /** Where the ground starts to go down, in meters to the water, and where it stops. */
 const BANK = { start: 0.12, end: -1.1 };
 
@@ -46,6 +50,14 @@ const tracedFords = FORDS.map(traceLine);
 /** Slow and quick waves together, from about -1 to 1. Each key gives another drawing. */
 export function wavesAt(x: number, z: number, key: number): number {
   return noiseAt(x * 0.42, key * 7.3, z * 0.42) + noiseAt(x * 1.25, key * 3.1, z * 1.25) * 0.45;
+}
+
+/** No wave is higher: each corner of the noise pulls with two shares of at most 1. */
+const HIGHEST_WAVE = 2 * 1.45;
+
+/** So far that no wave brings the area here. Most of the map is, and there the waves are not made. */
+function isBeyond(reach: number, { end, waves }: typeof SOIL_EDGE): boolean {
+  return reach > end + HIGHEST_WAVE * waves;
 }
 
 /** The smaller of two distances, with a round corner where the two shapes meet. */
@@ -109,11 +121,29 @@ function waterAt(x: number, z: number): number {
 }
 
 function soilAt(x: number, z: number): number {
-  const waves = wavesAt(x * 0.8, z * 0.8, 4) * 0.22;
-  const mud = 1 - smoothstep(reachIn(MARSH, x, z) + waves, 0.75, 1.15);
-  const dust = 1 - smoothstep(reachIn(QUARRY, x, z) + waves, 0.75, 1.15);
+  const toMarsh = reachIn(MARSH, x, z);
+  const toQuarry = reachIn(QUARRY, x, z);
+
+  if (isBeyond(Math.min(toMarsh, toQuarry), SOIL_EDGE)) {
+    return 0;
+  }
+
+  const { start, end } = SOIL_EDGE;
+  const waves = wavesAt(x * 0.8, z * 0.8, 4) * SOIL_EDGE.waves;
+  const mud = 1 - smoothstep(toMarsh + waves, start, end);
+  const dust = 1 - smoothstep(toQuarry + waves, start, end);
 
   return mud - dust;
+}
+
+function goldAt(x: number, z: number): number {
+  const reach = reachIn(GOLDEN_GROUND, x, z);
+
+  if (isBeyond(reach, GOLD_EDGE)) {
+    return 0;
+  }
+
+  return 1 - smoothstep(reach + wavesAt(x, z, 5) * GOLD_EDGE.waves, GOLD_EDGE.start, GOLD_EDGE.end);
 }
 
 function shallowAt(x: number, z: number, soil: number): number {
@@ -122,12 +152,11 @@ function shallowAt(x: number, z: number, soil: number): number {
 
 export function terrainAt(x: number, z: number): TerrainPoint {
   const soil = soilAt(x, z);
-  const reach = reachIn(GOLDEN_GROUND, x, z) + wavesAt(x, z, 5) * 0.12;
 
   return {
     path: pathAt(x, z),
     water: waterAt(x, z),
-    gold: 1 - smoothstep(reach, 0.75, 1.25),
+    gold: goldAt(x, z),
     soil,
     shallow: shallowAt(x, z, soil),
   };

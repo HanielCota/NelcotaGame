@@ -28,7 +28,12 @@ const isPublished = values.page !== undefined;
 const settings = readSettings(Bun.env, isPublished);
 const page = values.page === undefined ? {} : await readPage(values.page);
 const database = openDatabase(settings.file, `${import.meta.dir}/migrations`);
-const accounts = createAccounts(database, { ...settings, isPageElsewhere: !isPublished });
+const friendships = createFriendships(database);
+const accounts = createAccounts(database, {
+  ...settings,
+  isPageElsewhere: !isPublished,
+  onChange: friendships.renew,
+});
 const players = createAccountPlayers(accounts, database);
 const wallets = createWallets(database);
 const upgrades = createUpgrades(database);
@@ -43,7 +48,7 @@ const server = startServer({
     !isPublished,
   ),
   players,
-  friendships: createFriendships(database),
+  friendships,
   wallets,
   upgrades,
   shop,

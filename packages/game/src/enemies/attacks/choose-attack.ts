@@ -3,14 +3,35 @@ import { createChance } from "../../geometry/chance";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
 import { fitsBody, moveBody } from "../../movement/body";
 import { type AttackKind, ATTACKS, isWithin } from "./attacks";
+import { isInShape } from "./shape";
+
+/** Somebody that an enemy may go after. */
+export interface Prey extends GroundPoint {
+  /** Meters per second that they walk now, to each side. Without it, they stand still. */
+  readonly pace?: GroundPoint;
+}
+
+/** How an enemy aims. */
+export interface Aimer extends GroundPoint {
+  /** The room that its feet need. */
+  readonly feet: number;
+  /** Aims at where somebody is going, and not at where they are. */
+  readonly leads: boolean;
+}
 
 /** What an enemy knows, and what it did before. */
-interface Chooser extends GroundPoint {
+interface Chooser extends Aimer {
   readonly attacks: readonly AttackKind[];
   readonly lastAttack: AttackKind | null;
   /** How many attacks it has already done. */
   readonly attacksDone: number;
 }
+
+/** Less than the whole way, so who stops or turns when the mark shows up still leaves it. */
+const LEAD_SHARE = 0.8;
+
+/** A roll or a sprint is over before the blow, so it never aims farther ahead than this. */
+const FARTHEST_LEAD = 4;
 
 /** A charge looks for something in its way this often. */
 const LOOK_METERS = 0.35;
@@ -19,19 +40,63 @@ const LOOK_METERS = 0.35;
 const PLACE_SEED = 97;
 const TURN_SEED = 7919;
 
+/** Where somebody will be when the first blow lands, if they go on as they are. */
+function foresee(attack: AttackKind, { leads, x, z }: Aimer, prey: Prey): GroundPoint {
+  const { pace } = prey;
+
+  if (!leads || pace === undefined) {
+    return { x: prey.x, z: prey.z };
+  }
+
+  const { windupSeconds, zones } = ATTACKS[attack];
+  const landings = zones({ from: { x, z }, target: prey }).map(({ landsAt }) => landsAt);
+  const seconds = windupSeconds + Math.min(...landings);
+  const ahead = Math.min(Math.hypot(pace.x, pace.z) * seconds * LEAD_SHARE, FARTHEST_LEAD);
+  const way = pointAhead({ x: 0, z: 0 }, headingTo({ x: 0, z: 0 }, pace), ahead);
+
+  return moveBody(prey, way);
+}
+
+/** How many people an attack against one of them would catch. A trap waits for whoever comes. */
+function countCaught(attack: AttackKind, enemy: Aimer, prey: Prey, preys: readonly Prey[]): number {
+  const from = { x: enemy.x, z: enemy.z };
+  const zones = ATTACKS[attack].zones({ from, target: targetOf(attack, enemy, prey) });
+
+  if (zones.some(({ isMine }) => isMine)) {
+    return 1;
+  }
+
+  return preys
+    .map((other) => foresee(attack, enemy, other))
+    .filter((place) => zones.some(({ shape }) => isInShape(shape, place))).length;
+}
+
 /**
- * One of the attacks that reach this far, and never the same one twice in a row for who knows more
- * than one. Null when none reaches.
+ * One of the attacks that reach somebody, and never the same one twice in a row for who knows more
+ * than one. The more people an attack would catch, the more it is chosen, but none is ever left out,
+ * so nobody knows what comes. Null when none reaches.
  */
-export function chooseAttack(enemy: Chooser, gap: number): AttackKind | null {
+export function chooseAttack(
+  enemy: Chooser,
+  prey: Prey,
+  preys: readonly Prey[] = [prey],
+): AttackKind | null {
   const { attacks, lastAttack, attacksDone, x, z } = enemy;
+  const gap = metersBetween(enemy, prey);
   const able = attacks.filter(
     (attack) => isWithin(attack, gap) && (attack !== lastAttack || attacks.length === 1),
   );
-  const seed = Math.round((x + z) * PLACE_SEED) + attacksDone * TURN_SEED;
-  const choice = Math.floor(createChance(seed)() * able.length);
 
-  return able[choice] ?? null;
+  if (able.length <= 1) {
+    return able[0] ?? null;
+  }
+
+  const tickets = able.flatMap((attack) =>
+    Array.from({ length: 1 + countCaught(attack, enemy, prey, preys) }, () => attack),
+  );
+  const seed = Math.round((x + z) * PLACE_SEED) + attacksDone * TURN_SEED;
+
+  return tickets[Math.floor(createChance(seed)() * tickets.length)] ?? null;
 }
 
 /** Straight ahead, until something is in the way. */
@@ -57,23 +122,20 @@ function runStraight(
 }
 
 /** Where an attack goes. The body only goes where it fits, and what is thrown flies over everything. */
-export function targetOf(
-  attack: AttackKind,
-  from: GroundPoint,
-  prey: GroundPoint,
-  feet: number,
-): GroundPoint {
+export function targetOf(attack: AttackKind, enemy: Aimer, prey: Prey): GroundPoint {
   const { motion } = ATTACKS[attack];
+  const { feet } = enemy;
+  const aim = foresee(attack, enemy, prey);
 
   if (motion.kind === "leap") {
-    return moveBody(from, { x: prey.x - from.x, z: prey.z - from.z }, feet);
+    return moveBody(enemy, { x: aim.x - enemy.x, z: aim.z - enemy.z }, feet);
   }
 
   if (motion.kind === "charge") {
-    const meters = clamp(metersBetween(from, prey) + motion.beyond, 0, motion.farthest);
+    const meters = clamp(metersBetween(enemy, aim) + motion.beyond, 0, motion.farthest);
 
-    return runStraight(from, headingTo(from, prey), meters, feet);
+    return runStraight(enemy, headingTo(enemy, aim), meters, feet);
   }
 
-  return { x: prey.x, z: prey.z };
+  return aim;
 }
