@@ -4,7 +4,6 @@ import {
   FLAME_LANE,
   HEARTH_CALL,
   ICE_VOLLEY,
-  MIRROR_RETURN,
   RAIN_SHOT,
   SEAL_CALL,
   SHOTS,
@@ -56,7 +55,6 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   hurl: { name: "swingSpin" },
   repulsion: { name: "shadowStep" },
   arcaneMirror: { name: "guard" },
-  mirrorReturn: { name: "starVolley", waitSeconds: MIRROR_RETURN.releasesAt },
   collapse: { name: "skyCall" },
   crush: { name: "moonClose" },
 };
@@ -77,6 +75,9 @@ function nameOf(action: Action): string {
   return "combo" in action ? `${action.kind} ${action.combo}` : action.kind;
 }
 
+/** A move seen for the first time this late is one that comes back, as the levitation after a roll. */
+const RESUMED_SECONDS = 0.6;
+
 /**
  * Hears when a body starts a move. It looks at the body and not at the events, because the page
  * moves its own person at once, and the events only come back from the server later.
@@ -92,7 +93,7 @@ export class MoveEar {
     this.name = name;
     this.seconds = actionSeconds;
 
-    if (!isNew) {
+    if (!isNew || actionSeconds > RESUMED_SECONDS) {
       return null;
     }
 

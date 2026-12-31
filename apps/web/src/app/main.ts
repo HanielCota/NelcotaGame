@@ -143,7 +143,6 @@ function readCommand(
   return {
     walk: { x: right, z: down },
     isSprinting: controls.isSprinting(),
-    isHolding: controls.isHolding(),
     ...aim,
     wants,
   };

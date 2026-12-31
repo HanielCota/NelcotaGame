@@ -48,7 +48,6 @@ const MOVES = [
   "hurl",
   "repulsion",
   "arcaneMirror",
-  "mirrorReturn",
   "collapse",
   "crush",
 ] as const;
@@ -103,7 +102,7 @@ const strike = exactly<StrikeKind>()(
     "lavaMeteor",
     "lava",
     "blaze",
-    "slam",
+    "bump",
     "hurl",
     "barrel",
     "repulsion",

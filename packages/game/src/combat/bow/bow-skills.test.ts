@@ -11,6 +11,7 @@ import { FULL_HEALTH, placePlayer, type Player } from "../../players/player";
 import { stepPlayer } from "../../players/step-player";
 import { HAUL } from "../../rebirth/haul";
 import { stepsIn } from "../../time";
+import { stand } from "../eclipse/test-mage";
 import { SKY_SWORD } from "../skills";
 import { ARROWS } from "./arrow-kinds";
 import type { FlyingArrow } from "./arrows";
@@ -62,7 +63,10 @@ function isHit(event: MatchEvent): event is EventOf<"hit"> {
 
 describe("the shots", () => {
   test("follow each other while the button is held, and the last one is the strongest", () => {
-    const fight = standBy(STRAW, 5);
+    const fight = new Fight(1, new Horde([stand(5)]));
+
+    fight.place("ana", placePlayer(HERE, { hero: "iceArcher" }));
+
     const seconds = SHOTS.reduce((sum, shot) => sum + shot.seconds, 0) + 0.1;
     const events = Array.from({ length: stepsIn(seconds) }, () => {
       fight.wish("ana", { ...STANDING, wants: ["swing"] });

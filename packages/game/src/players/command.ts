@@ -13,8 +13,6 @@ export interface Command {
   readonly walk: GroundPoint;
   /** Whoever walks goes faster while this is held. Alone it moves nobody. */
   readonly isSprinting: boolean;
-  /** The button of a move that lasts for as long as it is held is still down. */
-  readonly isHolding: boolean;
   /** The point of the ground under the mouse. Null when nothing points. */
   readonly target: GroundPoint | null;
   /**
@@ -28,7 +26,6 @@ export interface Command {
 export const STANDING: Command = {
   walk: { x: 0, z: 0 },
   isSprinting: false,
-  isHolding: false,
   target: null,
   lockedOn: null,
   wants: [],
@@ -55,12 +52,11 @@ function cleanTarget(target: GroundPoint | null): GroundPoint | null {
 }
 
 export function cleanCommand(command: Command): Command {
-  const { walk, isSprinting, isHolding, target, lockedOn, wants } = command;
+  const { walk, isSprinting, target, lockedOn, wants } = command;
 
   return {
     walk: cleanWalk(walk),
     isSprinting,
-    isHolding,
     target: cleanTarget(target),
     lockedOn,
     wants: WANTS.filter((want) => wants.includes(want)),

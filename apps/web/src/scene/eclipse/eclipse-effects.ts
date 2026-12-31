@@ -4,7 +4,6 @@ import {
   type GroundPoint,
   HURL,
   REPULSION,
-  SLAM,
   type StrikeKind,
 } from "@nelcota/game";
 import { Group } from "three";
@@ -32,7 +31,6 @@ const WAVE_METERS: Partial<Readonly<Record<StrikeKind, number>>> = {
   darkNova: DARK_NOVA.reach,
   lastShard: 1.8,
   eclipseBurst: 1.5,
-  slam: SLAM.reach * 1.5,
   hurl: HURL.reach,
   barrel: HURL.barrelReach,
   repulsion: REPULSION.reach,

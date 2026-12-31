@@ -48,7 +48,6 @@ const STEP_OF_MOVE: Readonly<Record<MoveKind, StepName | null>> = {
   // What only follows another move, and the strongest ones, which need more than a button.
   counter: null,
   hurl: null,
-  mirrorReturn: null,
   crush: null,
   skySword: null,
   sunShot: null,

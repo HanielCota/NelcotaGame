@@ -39,6 +39,9 @@ const POINTED_SHOT_HELP: Help = { ...SHOT_HELP, angle: 0.14, metersPerRadian: 20
  */
 const POINTED_METERS = 1.2;
 
+/** A skill that takes only one of them forgives more, because it is wasted on nobody. */
+const POINTED_SKILL_METERS = 2.6;
+
 /** With nobody near and nothing pointed, what comes from the sky falls this far ahead. */
 const PLACE_AHEAD = 4;
 
@@ -99,14 +102,14 @@ function pointedFoe(
   player: Body,
   foes: readonly Foe[],
   { target }: Command,
-  { meters }: Help,
+  { meters, slack = POINTED_METERS }: { meters: number; slack?: number },
 ): Foe | undefined {
   if (target === null) {
     return undefined;
   }
 
   return foes
-    .filter((foe) => gapTo(target, foe) <= POINTED_METERS && gapTo(player, foe) < meters)
+    .filter((foe) => gapTo(target, foe) <= slack && gapTo(player, foe) < meters)
     .toSorted((one, other) => gapTo(target, one) - gapTo(target, other))[0];
 }
 
@@ -276,7 +279,7 @@ export function aimFoe(
 
   return command.target === null
     ? foeWithoutPointer(player, near, command, help)
-    : pointedFoe(player, near, command, help);
+    : pointedFoe(player, near, command, { ...help, slack: POINTED_SKILL_METERS });
 }
 
 /** What comes from the sky needs a place, and not only a direction. */

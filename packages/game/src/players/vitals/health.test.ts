@@ -100,7 +100,6 @@ describe("who fell", () => {
     const after = live(fallen, 2, {
       walk: { x: 1, z: 0 },
       isSprinting: true,
-      isHolding: false,
       target: PLACES.ranch,
       lockedOn: null,
       wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry"],

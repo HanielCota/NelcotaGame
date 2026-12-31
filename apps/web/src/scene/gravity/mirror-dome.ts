@@ -1,5 +1,5 @@
 import { ARCANE_MIRROR, floorHeightAt, smoothstep as stepOf, STEP_SECONDS } from "@nelcota/game";
-import { Group, IcosahedronGeometry, InstancedMesh, Mesh, Object3D, SphereGeometry } from "three";
+import { Mesh, SphereGeometry } from "three";
 import {
   float,
   mix,
@@ -11,7 +11,7 @@ import {
   uniform,
   vec3,
 } from "three/tsl";
-import { MeshBasicNodeMaterial, type UniformNode } from "three/webgpu";
+import type { UniformNode } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint, past } from "../drawing/paint/brush";
@@ -26,9 +26,6 @@ const OPENS_SECONDS = 0.16;
 /** It blinks before it is gone. */
 const WARNS_SECONDS = 0.7;
 
-/** What it caught goes around inside it. */
-const ORBIT_METERS = 1.42;
-const SHOT_SIZE = 0.13;
 const FLASH_FADES_PER_SECOND = 4;
 
 function createDome(age: UniformNode<"float", number>, shine: UniformNode<"float", number>): Mesh {
@@ -57,27 +54,17 @@ function createDome(age: UniformNode<"float", number>, shine: UniformNode<"float
   return object;
 }
 
-/** The barrier around him, and everything that it caught until he gives it back. */
+/** The barrier around him. It shines for each blow that it gives back. */
 export function createMirrorDome(): StrikeEffect {
   const age = uniform(0);
   const shine = uniform(0);
   const dome = createDome(age, shine);
-  const shots = new InstancedMesh(
-    new IcosahedronGeometry(1, 0),
-    new MeshBasicNodeMaterial({ transparent: true, colorNode: paint(ECLIPSE.light) }),
-    ARCANE_MIRROR.most,
-  );
-  const object = new Group().add(dome, shots);
-  const each = new Object3D();
   let known = 0;
 
-  shots.renderOrder = DRAW_ORDER.front;
-  shots.frustumCulled = false;
-
   return {
-    object,
+    object: dome,
     show({ x, z, mirror }, seconds) {
-      object.visible = mirror !== undefined && mirror !== null;
+      dome.visible = mirror !== undefined && mirror !== null;
 
       if (mirror === undefined || mirror === null) {
         known = 0;
@@ -85,8 +72,8 @@ export function createMirrorDome(): StrikeEffect {
         return;
       }
 
-      const left = mirror.steps * STEP_SECONDS;
-      const caught = mirror.caught.length;
+      const { caught, steps } = mirror;
+      const left = steps * STEP_SECONDS;
       const opened = stepOf(ARCANE_MIRROR.lastsFor - left, 0, OPENS_SECONDS);
       const blink = left < WARNS_SECONDS ? 0.96 + 0.04 * Math.sin(left * 34) : 1;
 
@@ -94,25 +81,8 @@ export function createMirrorDome(): StrikeEffect {
       shine.value =
         caught > known ? 1 : Math.max(shine.value - seconds * FLASH_FADES_PER_SECOND, 0);
       known = caught;
-      object.position.set(x, floorHeightAt({ x, z }) + MIDDLE_HEIGHT, z);
+      dome.position.set(x, floorHeightAt({ x, z }) + MIDDLE_HEIGHT, z);
       dome.scale.setScalar(Math.max(RADIUS * opened * blink, 0.001));
-      shots.count = caught;
-
-      for (let index = 0; index < caught; index += 1) {
-        const angle = age.value * 3.4 + (index / caught) * Math.PI * 2;
-
-        each.position.set(
-          Math.sin(angle) * ORBIT_METERS,
-          Math.sin(angle * 2 + index) * 0.3,
-          Math.cos(angle) * ORBIT_METERS,
-        );
-        each.rotation.set(angle * 2, angle, 0);
-        each.scale.setScalar(SHOT_SIZE);
-        each.updateMatrix();
-        shots.setMatrixAt(index, each.matrix);
-      }
-
-      shots.instanceMatrix.needsUpdate = true;
     },
   };
 }

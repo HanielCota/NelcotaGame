@@ -5,7 +5,7 @@ import type { Fight } from "../../fight";
 import type { MatchEvent } from "../../match-event";
 import { FULL_HEALTH, placePlayer } from "../../players/player";
 import { hurtPlayer } from "../../players/vitals/health";
-import { enemyOf, HERE, hitsOf, playerOf, press, run } from "../eclipse/test-mage";
+import { HERE, hitsOf, playerOf, press, run } from "../eclipse/test-mage";
 import { ARCANE_MIRROR } from "./gravity-skills";
 import { cashewAt, meetNiri } from "./test-niri";
 
@@ -29,27 +29,33 @@ function guard(fight: Fight): MatchEvent[] {
 }
 
 describe("the arcane mirror", () => {
-  test("catches what an enemy throws, and gives it back with twice the damage", () => {
+  test("gives back by itself what an enemy throws, with twice the damage", () => {
+    const bare = meetNiri([thrower(HERE)]);
+
+    run(bare, 1);
+
+    const damage = FULL_HEALTH - playerOf(bare).health;
     const fight = meetNiri([thrower(HERE)]);
-
-    expect(caughtIn(guard(fight))).toHaveLength(1);
-    expect(playerOf(fight).health).toBe(FULL_HEALTH);
-
-    const damage = Number(playerOf(fight).mirror?.caught[0]);
+    const events = guard(fight);
 
     expect(damage).toBeGreaterThan(0);
-
-    const back = press(fight, "parry", 0.6, { target: enemyOf(fight) });
-
-    expect(hitsOf(back, "mirrorBolt")).toMatchObject([{ foe: "enemy-0", damage: damage * 2 }]);
-    expect(playerOf(fight).mirror).toBeNull();
+    expect(caughtIn(events)).toHaveLength(1);
+    expect(playerOf(fight).health).toBe(FULL_HEALTH);
+    expect(hitsOf(events, "mirrorBolt")).toMatchObject([{ foe: "enemy-0", damage: damage * 2 }]);
   });
 
-  test("without it the same throw hurts", () => {
-    const fight = meetNiri([thrower(HERE)]);
+  test("gives back the blow of who is close too", () => {
+    const from = { x: HERE.x, z: HERE.z + 2 };
+    const target = { x: HERE.x, z: HERE.z - 4 };
+    const fight = meetNiri([
+      cashewAt(from.x, from.z, {
+        action: { kind: "attack", attack: "shieldBash", steps: 0, from, target, left: 0 },
+      }),
+    ]);
+    const events = guard(fight);
 
-    run(fight, 1);
-    expect(playerOf(fight).health).toBeLessThan(FULL_HEALTH);
+    expect(playerOf(fight).health).toBe(FULL_HEALTH);
+    expect(hitsOf(events, "mirrorBolt")).toHaveLength(1);
   });
 
   test("keeps safe a friend who is behind it", () => {
@@ -71,12 +77,10 @@ describe("the arcane mirror", () => {
     expect(playerOf(fight).mirror).toBeNull();
   });
 
-  test("lasts 3 seconds, and the second press waits for something to give back", () => {
+  test("lasts 3 seconds", () => {
     const fight = meetNiri([]);
 
     guard(fight);
-    press(fight, "parry", 0.5);
-    expect(playerOf(fight).action.kind).toBe("free");
     expect(playerOf(fight).mirror).not.toBeNull();
     run(fight, ARCANE_MIRROR.lastsFor);
     expect(playerOf(fight).mirror).toBeNull();

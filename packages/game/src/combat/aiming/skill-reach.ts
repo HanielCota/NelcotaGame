@@ -24,10 +24,11 @@ import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE } from "../eclipse/eclipse-skil
 import { LUNAR_FIELD } from "../eclipse/lunar-field";
 import { beamWay, litBy } from "../eclipse/total-eclipse";
 import { type Foe, gapToWay } from "../foe";
-import { COLLAPSE, HURL, LEVITATION, REPULSION } from "../gravity/gravity-skills";
+import { COLLAPSE, LEVITATION, REPULSION } from "../gravity/gravity-skills";
+import { findLifted } from "../gravity/hold/lifted";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
-import { aimDash, aimFoe, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
+import { aimDash, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
 import { followLock } from "./lock";
 import { foesOnWay } from "./straight-way";
 
@@ -132,11 +133,18 @@ function aroundWay(halfWidth: number): FindWay {
 
 /** Who would float, or the place of what leaves the ground. */
 const levitationWay: FindWay = (caller, command, foes) => {
-  const foe = aimFoe(caller, command, foes, LEVITATION.sight);
-  const way = placeWay(HURL.coreRadius, LEVITATION.sight)(caller, command, foes);
-  const { x, z } = foe ?? way.to;
+  const { x, z, foe } = findLifted(caller, command, foes);
+  const place = { x, z };
 
-  return { ...way, from: { x, z }, to: { x, z }, caught: foe === undefined ? [] : [foe] };
+  return {
+    shape: "sky",
+    from: place,
+    to: place,
+    halfWidth: 1,
+    core: 0,
+    farthest: LEVITATION.sight,
+    caught: foes.filter(({ id }) => id === foe),
+  };
 };
 
 const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {

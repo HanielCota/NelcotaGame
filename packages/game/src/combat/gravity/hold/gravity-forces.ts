@@ -2,10 +2,10 @@ import { isEnemy } from "../../../enemies/enemy";
 import { feetOf } from "../../../enemies/mind/walk";
 import type { Player } from "../../../players/player";
 import { stepsIn } from "../../../time";
-import { isNow } from "../../action";
 import type { Field } from "../../called/field";
 import type { Foe } from "../../foe";
-import { GRAVITY, LEVITATION } from "../gravity-skills";
+import { GRAVITY } from "../gravity-skills";
+import { isBossFoe } from "./carried";
 import {
   floatingAround,
   isCollapsing,
@@ -14,16 +14,17 @@ import {
   spotsOf,
   stepCollapse,
 } from "./collapse";
-import { graspFor, hasLanded, type HeldGrasp, landGrasp, stepGrasp } from "./levitation-grasp";
+import { roomNear } from "./landing";
+import { hasLanded, type HeldGrasp, passGrasp, stepGrasp } from "./levitation-grasp";
 import { crashOf, type Flung, flungBy, stepFlung } from "./repulsion";
+import { throwableAt } from "./throwables";
 
 /** The step that comes takes one away before the enemy moves, and the blows of the next one still count. */
 const WEAK_STEPS = 2;
 
-function feetOfHeld(foes: readonly Foe[], id: string | null): number | undefined {
-  const foe = foes.find((one) => one.id === id);
-
-  return foe !== undefined && isEnemy(foe) ? feetOf(foe) : undefined;
+/** How long somebody is still weak after this step. A boss is not lifted again right after it comes down. */
+function weakStepsOf(foe: Foe | undefined): number {
+  return isBossFoe(foe) ? stepsIn(GRAVITY.bossWeakSeconds) : WEAK_STEPS;
 }
 
 /** Everything that the gravity mages hold in the air, or have just thrown. */
@@ -41,17 +42,9 @@ export class GravityForces {
 
   /** What starts in this step of the action of somebody. */
   call(owner: string, player: Player, foes: readonly Foe[]): void {
-    const { action, x, z } = player;
+    const { x, z } = player;
 
-    if (action.kind === "levitation" && isNow(action, LEVITATION.liftsAt)) {
-      const taken = this.grasps.map(({ foe }) => foe);
-      const held = graspFor(action, player, foes, { taken, chance: this.chance });
-
-      this.grasps = [
-        ...this.grasps,
-        { id: this.createId(), owner, steps: 0, height: 0, flight: null, ...held },
-      ];
-    }
+    this.hold(owner, player);
 
     if (isCollapsing(player)) {
       const floating = floatingAround(player, foes);
@@ -65,6 +58,34 @@ export class GravityForces {
     this.flung = [...this.flung, ...flungBy(owner, player, foes)];
   }
 
+  /** What has just left the ground in the hand of somebody. */
+  private hold(owner: string, { carried }: Player): void {
+    const isKnown = this.grasps.some((grasp) => grasp.owner === owner && grasp.flight === null);
+
+    if (carried === null || isKnown) {
+      return;
+    }
+
+    const { x, z, height, foe } = carried;
+    const thing = foe === null ? throwableAt(carried, this.chance) : null;
+
+    this.grasps = [
+      ...this.grasps,
+      {
+        id: this.createId(),
+        owner,
+        x,
+        z,
+        height,
+        foe,
+        thing,
+        steps: 0,
+        flight: null,
+        struck: new Map(),
+      },
+    ];
+  }
+
   step(field: Field): void {
     this.moveGrasps(field);
     this.moveCollapses(field);
@@ -75,18 +96,23 @@ export class GravityForces {
     const held: HeldGrasp[] = [];
 
     for (const before of this.grasps) {
-      const foes = field.readFoes();
-      const isGone = before.foe !== null && !foes.some(({ id }) => id === before.foe);
-      const action = field.findOwner(before.owner)?.action ?? null;
-      const grasp = isGone ? null : stepGrasp(before, action, feetOfHeld(foes, before.foe));
+      const foe = field.readFoes().find(({ id }) => id === before.foe);
 
-      if (grasp === null) {
+      if (before.foe !== null && foe === undefined) {
         continue;
       }
 
-      this.weigh(grasp, field);
+      const moved = stepGrasp(before, field.findOwner(before.owner), foe);
 
-      const strike = landGrasp(grasp, action, field.readFoes());
+      if (moved === null) {
+        this.release(before, foe, field);
+
+        continue;
+      }
+
+      this.weigh(moved, foe, field);
+
+      const { grasp, strike } = passGrasp(before, moved, field.readFoes());
 
       if (strike !== null) {
         field.land(grasp.owner, strike);
@@ -100,22 +126,24 @@ export class GravityForces {
     this.grasps = held;
   }
 
-  /** Who floats is weaker, and holding them gives power. A boss does not float, and is weak too. */
-  private weigh(grasp: HeldGrasp, field: Field): void {
-    const { foe, owner, steps, flight } = grasp;
-    const action = field.findOwner(owner)?.action;
+  /** Whoever nobody holds falls alone, but never into the water or inside a wall. */
+  private release({ x, z, height }: HeldGrasp, foe: Foe | undefined, field: Field): void {
+    if (foe !== undefined && isEnemy(foe)) {
+      field.readCrowd().float(foe.id, { ...roomNear({ x, z }, feetOf(foe)), height });
+    }
+  }
 
-    if (foe !== null) {
-      field.readCrowd().float(foe, grasp);
-      field.readCrowd().weaken([foe], WEAK_STEPS);
+  /** Who floats is weaker, and holding them gives power. */
+  private weigh(grasp: HeldGrasp, foe: Foe | undefined, field: Field): void {
+    if (foe === undefined) {
+      return;
     }
 
-    if (foe === null && action?.kind === "levitation" && action.foe !== null) {
-      field.readCrowd().weaken([action.foe], stepsIn(GRAVITY.bossWeakSeconds));
-    }
+    field.readCrowd().float(foe.id, grasp);
+    field.readCrowd().weaken([foe.id], weakStepsOf(foe));
 
-    if (foe !== null && flight === null && steps % GRAVITY.stepsPerPower === 0) {
-      field.gather(owner, { power: 1, before: steps / GRAVITY.stepsPerPower - 1 });
+    if (grasp.flight === null && grasp.steps % GRAVITY.stepsPerPower === 0) {
+      field.gather(grasp.owner, { power: 1, before: grasp.steps / GRAVITY.stepsPerPower - 1 });
     }
   }
 
@@ -130,13 +158,12 @@ export class GravityForces {
         continue;
       }
 
+      const foes = new Map(field.readFoes().map((foe) => [foe.id, foe]));
+
       for (const { foe, ...spot } of spotsOf(collapse)) {
         field.readCrowd().float(foe, spot);
+        field.readCrowd().weaken([foe], weakStepsOf(foes.get(foe)));
       }
-
-      const names = collapse.floating.map(({ foe }) => foe);
-
-      field.readCrowd().weaken(names, WEAK_STEPS);
 
       const strike = landCrush(collapse, field.readFoes());
 

@@ -6,6 +6,9 @@ import { ENEMIES } from "../traits";
 /** A boss gets angry when only this share of its health is left. */
 const ANGRY_SHARE = 0.5;
 
+/** Without its feet on the ground it waits to roar. */
+const HOLDS_ROAR: ReadonlySet<Enemy["action"]["kind"]> = new Set(["attack", "lifted", "rising"]);
+
 /** The part of a fight that this much health belongs to. */
 function partIn(enemy: Enemy): BossPart {
   const share = enemy.health / fullHealthOf(enemy);
@@ -41,7 +44,7 @@ function changeOf(enemy: Enemy): Pick<Enemy, "isAngry" | "part"> | null {
  */
 export function roarOf(enemy: Enemy): Enemy | null {
   const { kind, health, action } = enemy;
-  const isHeld = action.kind === "attack" || action.kind === "rising";
+  const isHeld = HOLDS_ROAR.has(action.kind);
 
   if (!ENEMIES[kind].isBoss || health === 0 || isHeld) {
     return null;

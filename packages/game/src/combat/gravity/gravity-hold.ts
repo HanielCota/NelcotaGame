@@ -1,73 +1,73 @@
-import { canFloat } from "../../enemies/blows";
-import { isEnemy } from "../../enemies/enemy";
 import type { Command } from "../../players/command";
 import type { Player } from "../../players/player";
-import { FREE, isPast } from "../action";
+import { isFallen } from "../../players/vitals/health";
+import { type Action, FREE, isPast } from "../action";
 import { aimPlace } from "../aiming/aim";
 import { followLock } from "../aiming/lock";
 import type { Foe } from "../foe";
-import { canSlam, type Levitation } from "./gravity-action";
-import { COLLAPSE, LEVITATION } from "./gravity-skills";
+import { COLLAPSE } from "./gravity-skills";
+import { startThrow } from "./gravity-starts";
+import { isTiring, stepCarried } from "./hold/carried";
 
-/** Where what floats falls if he lets go now. Who is in the air is no place to throw themselves at. */
-function aimThrow(player: Player, { foe: held }: Levitation, asked: Command, foes: readonly Foe[]) {
-  const foe = foes.find(({ id }) => id === held);
-  const isLight = foe !== undefined && isEnemy(foe) && canFloat(foe);
-  const others = isLight ? foes.filter((other) => other !== foe) : foes;
-
-  return aimPlace(player, followLock(asked, others), others, LEVITATION.farthest);
-}
-
-function stepLevitation(
+/** Everybody goes where he points, until he closes the hand. */
+function stepCollapsing(
   player: Player,
-  action: Levitation,
+  action: Extract<Action, { kind: "collapse" }>,
   asked: Command,
   foes: readonly Foe[],
 ): Player {
-  // A friend may defeat who was floating.
-  if (action.foe !== null && !foes.some(({ id }) => id === action.foe)) {
-    return { ...player, action: FREE };
-  }
-
-  const target = aimThrow(player, action, asked, foes);
-  const isOver =
-    isPast(action, LEVITATION.mostSeconds) ||
-    (!asked.isHolding && isPast(action, LEVITATION.leastSeconds));
-
-  if (isOver) {
-    return { ...player, action: { kind: "hurl", steps: 0, target } };
-  }
-
-  const isSlamming = asked.wants.includes("swing") && canSlam(action);
+  const target = aimPlace(player, followLock(asked, foes), foes, COLLAPSE.farthest);
+  const isAsked = asked.wants.includes("swing") && isPast(action, COLLAPSE.readyAt);
+  const isClosing = isAsked || isPast(action, COLLAPSE.closesAt);
 
   return {
     ...player,
-    action: isSlamming
-      ? { ...action, target, slams: action.slams + 1, slamAt: action.steps }
-      : { ...action, target },
+    action: isClosing ? { kind: "crush", steps: 0, target } : { ...action, target },
   };
 }
 
-/** What he still decides after a move of the gravity started: where it falls, and when. */
+/** With the hand empty, the wand stops following what floated. */
+function emptyHand(player: Player): Player {
+  return {
+    ...player,
+    carried: null,
+    action: player.action.kind === "levitation" ? FREE : player.action,
+  };
+}
+
+/** What he still decides after a move of the gravity started: where everything floats, and until when. */
 export function stepHold(player: Player, asked: Command, foes: readonly Foe[]): Player {
-  const { action } = player;
+  const { action, carried } = player;
 
-  if (action.kind === "levitation") {
-    return stepLevitation(player, action, asked, foes);
+  if (action.kind === "collapse") {
+    return stepCollapsing(player, action, asked, foes);
   }
 
-  if (action.kind !== "collapse") {
-    return player;
+  if (carried === null) {
+    return action.kind === "levitation" ? emptyHand(player) : player;
   }
 
-  const target = aimPlace(player, followLock(asked, foes), foes, COLLAPSE.farthest);
-  const isAsked = asked.wants.includes("swing") && isPast(action, COLLAPSE.readyAt);
+  const foe = foes.find(({ id }) => id === carried.foe);
+
+  // A friend may defeat who was floating.
+  if (isFallen(player) || (carried.foe !== null && foe === undefined)) {
+    return emptyHand(player);
+  }
+
+  // Who floats goes after the pointer, and not after itself.
+  const others = foes.filter((other) => other !== foe);
+  const command = followLock(asked, others);
+
+  if (action.kind === "levitation" && isTiring(carried, foe)) {
+    return startThrow(player, command, foes);
+  }
+
+  const next = stepCarried(carried, player, command, foe);
 
   return {
     ...player,
-    action:
-      isAsked || isPast(action, COLLAPSE.closesAt)
-        ? { kind: "crush", steps: 0, target }
-        : { ...action, target },
+    carried: next,
+    // Whatever he did meanwhile is over, and the wand goes back to what floats.
+    action: action.kind === "free" ? { kind: "levitation", steps: next.steps } : action,
   };
 }

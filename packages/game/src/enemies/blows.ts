@@ -5,6 +5,7 @@ import { WIND } from "../combat/called/whirlwind";
 import { ABYSS_FIRE } from "../combat/eclipse/crystals";
 import { UMBRAL_RIFT, type UmbralRift } from "../combat/eclipse/umbral-rift";
 import { gapTo } from "../combat/foe";
+import { isFall } from "../combat/gravity/weakness";
 import { STRIKE_EFFECTS, type StrikeKind } from "../combat/strikes";
 import { renewedWound } from "../combat/wounds/wound";
 import { approach, lerp, wrapTurn } from "../geometry/blend";
@@ -15,6 +16,9 @@ import type { Enemy, EnemyAction, Perch } from "./enemy";
 import { feetOf } from "./mind/walk";
 import { isBlocked } from "./shield";
 import { ENEMIES } from "./traits";
+
+/** Of who falls from the air, a boss finds its feet in this share of the time. */
+const BOSS_DIZZY = 0.8;
 
 /** The sword of the sky throws up everybody who has where to land. */
 const TOSS_CLIMB = 8;
@@ -73,8 +77,9 @@ function iceAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
 
 /** Null when this blow makes nobody dizzy. The ice already holds who is inside it. */
 function dizzyAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
-  const seconds = STRIKE_EFFECTS[strike].dizzySeconds;
-  const isHeld = ENEMIES[enemy.kind].isBoss || enemy.action.kind === "frozen";
+  const { isBoss } = ENEMIES[enemy.kind];
+  const seconds = STRIKE_EFFECTS[strike].dizzySeconds * (isBoss ? BOSS_DIZZY : 1);
+  const isHeld = (isBoss && !isFall(enemy, strike)) || enemy.action.kind === "frozen";
 
   return seconds === 0 || isHeld || !canStandHere(enemy)
     ? null
@@ -150,9 +155,9 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   };
 }
 
-/** Who the wand can take from the ground: not a boss, nor who is leaping over the water. */
+/** Who the wand can take from the ground: not who grows out of it, nor who is leaping over the water. */
 export function canFloat(enemy: Enemy): boolean {
-  return !ENEMIES[enemy.kind].isBoss && canStandHere(enemy);
+  return !ENEMIES[enemy.kind].isRooted && canStandHere(enemy);
 }
 
 /** Somebody without weight, exactly where the wand holds them. */
@@ -169,7 +174,7 @@ export function floatEnemy(enemy: Enemy, { x, z, height }: Perch): Enemy {
 
 /** The wind hurts a mini boss too, but does not lift it, nor who is leaping over the water. */
 export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
-  return canFloat(enemy) && gapTo(wind, enemy) <= WIND.reach;
+  return !ENEMIES[enemy.kind].isBoss && canStandHere(enemy) && gapTo(wind, enemy) <= WIND.reach;
 }
 
 /** One step closer to the middle of the hole. A boss does not even move, nor who is in the air. */

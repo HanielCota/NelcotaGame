@@ -112,7 +112,7 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   arcaneBolt: true,
   strongArcaneBolt: true,
   mirrorBolt: true,
-  slam: true, // it falls with who is drawn in the past
+  bump: true, // it goes with who is drawn in the past
   hurl: true,
   barrel: true,
   repulsion: false,

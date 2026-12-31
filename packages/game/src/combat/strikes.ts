@@ -1,3 +1,4 @@
+import { isEnemy } from "../enemies/enemy";
 import { turnBetween } from "../geometry/blend";
 import { type GroundPoint, headingTo } from "../geometry/shapes";
 import type { Player } from "../players/player";
@@ -45,7 +46,7 @@ export type StrikeKind =
   | "lavaMeteor"
   | "lava"
   | "blaze"
-  | "slam"
+  | "bump"
   | "hurl"
   | "barrel"
   | "repulsion"
@@ -76,7 +77,7 @@ interface StrikeEffect {
   readonly burns: boolean;
   /** It leaves the fire of the bonfire mage, which is another one. */
   readonly blazes: boolean;
-  /** For how long it leaves somebody dizzy. Never a boss. */
+  /** For how long it leaves somebody dizzy. A boss only when it falls from the air. */
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
   readonly feeds: boolean;
@@ -167,10 +168,10 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   // It slides for two meters.
   strongArcaneBolt: { ...STEEL, move: "swing", push: 18 },
   mirrorBolt: { ...STEEL, move: "parry", push: 5 },
-  slam: { ...STEEL, move: "whirlwind", push: 0 },
-  hurl: { ...STEEL, move: "whirlwind", push: 7 },
+  bump: { ...STEEL, move: "whirlwind", push: 13 },
+  hurl: { ...STEEL, move: "whirlwind", push: 14, dizzySeconds: 1.4 },
   barrel: { ...STEEL, move: "whirlwind", push: 12 },
-  repulsion: { ...STEEL, move: "dash", push: 46 },
+  repulsion: { ...STEEL, move: "dash", push: 52 },
   wallCrash: { ...STEEL, move: "dash", push: 0, dizzySeconds: 2 },
   collapse: { ...STEEL, move: "skySword", push: 0, dizzySeconds: 3, givesPower: false },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
@@ -323,11 +324,11 @@ export function landStrike(
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;
 }
 
-/** What a strike adds to the strongest skill of who gave it. */
+/** What a strike adds to the strongest skill of who gave it. A dummy gives nothing. */
 export function powerFrom(strike: Strike): number {
   if (!STRIKE_EFFECTS[strike.kind].givesPower) {
     return 0;
   }
 
-  return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
+  return strike.hits.reduce((sum, { foe, damage }) => sum + (isEnemy(foe) ? damage : 0), 0);
 }

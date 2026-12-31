@@ -122,7 +122,7 @@ export class ShootingLegs {
       ? Number(isWalking)
       : MathUtils.damp(this.share, Number(isWalking), CHANGE_PER_SECOND, seconds);
 
-    return this.way / STRIDE;
+    return isWalking ? this.way / STRIDE : 1;
   }
 
   /** After the animation of the shot, with the moment of the run. */

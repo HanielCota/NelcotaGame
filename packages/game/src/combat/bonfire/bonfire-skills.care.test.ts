@@ -2,14 +2,17 @@ import { describe, expect, test } from "bun:test";
 
 import { hangEnemy } from "../../enemies/enemy";
 import { pointAhead } from "../../geometry/shapes";
+import { DUMMY_SPOTS } from "../../map/training-yard";
 import { STANDING } from "../../players/command";
 import { stepsIn } from "../../time";
+import { DUMMY_STRIKE } from "../../training/dummies";
 import { enemyOf, HERE, hitsOf, press, run, stand } from "../eclipse/test-mage";
 import { NO_LEVELS } from "../upgrades";
 import { EMBER_CLOAK, HEARTH_CALL } from "./bonfire-skills";
 import { HEARTH } from "./hearth";
 import { eventsOf, gather, personOf } from "./test-bonfire";
 
+const [, , STRIKER] = DUMMY_SPOTS;
 const WHOLE_FIRE = HEARTH_CALL.callsAt + HEARTH.beats * HEARTH.secondsPerBeat + 0.1;
 const ALL = HEARTH.heals * HEARTH.beats;
 /** So that the breath of the field does not give any health back meanwhile. */
@@ -146,4 +149,13 @@ describe("the cloak of embers", () => {
     expect(personOf(fight, "bia")).toMatchObject({ health: 100 });
     expect(personOf(fight, "ana").power).toBeGreaterThanOrEqual(held / 2);
   });
+});
+
+test("the cloak of embers holds the blow of a dummy, which does not fill the strongest move", () => {
+  const barrier = { owner: "ana", health: 1000, steps: stepsIn(30) };
+  const fight = gather([], { ...pointAhead(STRIKER, 0, 1), barrier });
+  const events = run(fight, DUMMY_STRIKE.seconds);
+
+  expect(eventsOf(events, "absorbed")).toHaveLength(1);
+  expect(personOf(fight, "ana").power).toBe(0);
 });

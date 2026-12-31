@@ -37,5 +37,5 @@ export interface Field {
   /** Gives power to somebody who controls the enemies without hurting them. */
   readonly gather: (owner: string, gain: Gain) => void;
   /** Null when they left the match or fell. */
-  readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action"> | null;
+  readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action" | "carried"> | null;
 }

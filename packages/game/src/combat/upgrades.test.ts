@@ -11,6 +11,7 @@ import { HEROES, type HeroKind } from "../players/hero";
 import { type Build, NO_KIT, placePlayer, POWER_TO_FILL } from "../players/player";
 import { HAUL } from "../rebirth/haul";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
+import { HERE, stand } from "./eclipse/test-mage";
 import { MOVE_NUMBERS } from "./move-numbers";
 import {
   damageWith,
@@ -136,9 +137,9 @@ describe("in the match", () => {
   });
 
   test("a better blow does not fill the power sooner", () => {
-    const fight = train({ levels: TOP_LEVELS });
+    const fight = new Fight(1, new Horde([stand(2.5)]));
 
-    fight.place("ana", { ...placePlayer(pointAhead(STRAW, Math.PI, 1.6), { levels: TOP_LEVELS }) });
+    fight.place("ana", placePlayer(HERE, { levels: TOP_LEVELS }));
     run(fight, "swing", 0.3);
 
     expect(fight.players.get("ana")?.power).toBe(10);
