@@ -442,6 +442,11 @@
             <img src="../../assets/portraits/heroes/caetano.webp" width="192" height="192" alt="" />
             <span>Caetano</span>
           </label>
+          <label>
+            <input id="hero-stormRunner" type="radio" name="hero" />
+            <img src="../../assets/portraits/heroes/raizen.webp" width="192" height="192" alt="" />
+            <span>Raizen</span>
+          </label>
         </fieldset>
       </div>
       <div id="upgrades" hidden>
@@ -526,6 +531,15 @@
                 width="192"
                 height="192"
                 alt="Caetano"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-stormRunner" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/raizen.webp"
+                width="192"
+                height="192"
+                alt="Raizen"
               />
             </label>
           </div>
@@ -1584,6 +1598,33 @@
                 Passo Relâmpago: você aparece à frente sem levar dano.</span
               >
             </span>
+            <span data-hero="stormRunner" hidden>
+              <span class="for-keys"
+                >Lance uma adaga com o botão direito e aperte <kbd>E</kbd> para aparecer onde ela
+                está.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="whirlwind"
+                  src="../../assets/icons/swordswoman/whirlwind.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Adaga Dimensional e em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Salto Dimensional: você aparece onde a adaga está.</span
+              >
+            </span>
           </p>
           <p id="step-special" hidden>
             <span class="for-keys"
@@ -1612,7 +1653,7 @@
         <b id="stage-seconds"></b>
       </p>
       <section id="moves" aria-label="Golpes">
-        <button id="form" class="skill" type="button" data-hero="leafSwordsman" hidden>
+        <button id="form" class="skill" type="button" data-hero="leafSwordsman stormRunner" hidden>
           <span class="face ring">
             <img
               data-move-icon="form"
@@ -1654,6 +1695,7 @@
             ><span class="for-readers">Botão direito do mouse</span></kbd
           >
           <span class="name" data-move-name="whirlwind">Furacão</span>
+          <span id="dagger-count" class="count" hidden></span>
         </button>
         <button id="dash" class="skill" type="button">
           <span class="face ring">
@@ -2217,7 +2259,7 @@
                 <td><kbd>R</kbd> com o botão cheio</td>
                 <td><kbd>RT</kbd></td>
               </tr>
-              <tr data-hero="leafSwordsman" hidden>
+              <tr data-hero="leafSwordsman stormRunner" hidden>
                 <th scope="row">
                   <img
                     data-move-icon="form"
@@ -2348,6 +2390,11 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-31">31 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Raizen, o Relâmpago Celestial:</strong> um novo herói, que marca inimigos e
+              lugares com adagas e aparece onde elas estão. Segure o Q para carregar o Pião de
+              Trovão e, com a energia cheia, use o R para virar o Deus do Trovão por 20 segundos.
+            </li>
             <li>
               <strong>Niri, o Gravador:</strong> ele foi refeito do zero e largou a gravidade. Agora
               entalha feras de cordel com uma goiva gigante: a Onça agarra, o Boi Bravo atropela com

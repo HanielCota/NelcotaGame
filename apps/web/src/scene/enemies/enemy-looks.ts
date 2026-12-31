@@ -164,6 +164,9 @@ export function modelOf(kind: EnemyKind): ModelName {
   return isBoss(kind) ? kind : FRUIT_MODELS[kind];
 }
 
+/** How tall a fruit is before its size, in meters. */
+export const BODY_METERS = 1.25;
+
 /** How many times bigger than its model. A fruit fills the circle that the match uses. */
 export function sizeOf(kind: EnemyKind): number {
   return isBoss(kind)

@@ -1,4 +1,4 @@
-import { type Action, isStatue, stageOf } from "@nelcota/game";
+import { type Action, isAscended, isStatue, stageOf } from "@nelcota/game";
 import type { Texture } from "three";
 import { step, texture, uniform, uv, vec2 } from "three/tsl";
 import type { Node, TextureNode } from "three/webgpu";
@@ -36,6 +36,11 @@ const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "execution",
   "sentence",
   "celestialBlast",
+  "stormCut",
+  "daggerThrow",
+  "thunderTop",
+  "stormExecution",
+  "judgement",
 ]);
 
 /** The mouth does not close between two strikes in a row. */
@@ -47,6 +52,11 @@ const BLINKS = [
   { every: 3.7, lasts: 0.13 },
   { every: 8.3, lasts: 0.11 },
 ];
+
+/** The last sword and the supreme form. */
+function hasEyesOfLight({ form = null, storm = null }: Pose): boolean {
+  return stageOf({ form }) === "emperor" || isAscended({ storm });
+}
 
 /** Changes the face of a body that has more than one in its picture. */
 export class Face {
@@ -97,8 +107,8 @@ export class Face {
       return FACES.closed;
     }
 
-    // The eyes of who holds the last sword are only light. Nobody else has this face.
-    if (stageOf({ form: pose.form ?? null }) === "emperor") {
+    // The eyes of who has the strongest form are only light. Nobody else has this face.
+    if (hasEyesOfLight(pose)) {
       return FACES.golden;
     }
 

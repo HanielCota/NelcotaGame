@@ -1,7 +1,13 @@
-import { type Action, ATTACK_KINDS, type AttackKind, type EnemyAction } from "@nelcota/game";
+import {
+  type Action,
+  ATTACK_KINDS,
+  type AttackKind,
+  type EnemyAction,
+  STORM_EXECUTION,
+} from "@nelcota/game";
 import * as v from "valibot";
 
-import { amount, exactly, id, point, steps } from "../values";
+import { amount, exactly, id, listOf, point, steps } from "../values";
 
 export const action = exactly<Action>()(
   v.variant("kind", [
@@ -55,8 +61,30 @@ export const action = exactly<Action>()(
       meters: amount,
       foe: id,
     }),
+    v.strictObject({ kind: v.picklist(["daggerThrow", "topCall", "ascension"]), steps }),
     v.strictObject({
-      kind: v.literal("nobleCut"),
+      kind: v.literal("thunderTop"),
+      steps,
+      from: point,
+      stage: v.picklist([0, 1, 2]),
+      isJumped: v.boolean(),
+    }),
+    v.strictObject({
+      kind: v.literal("markJump"),
+      steps,
+      from: point,
+      target: point,
+      foe: v.nullable(id),
+    }),
+    v.strictObject({ kind: v.literal("stormReturn"), steps, from: point, target: point }),
+    v.strictObject({
+      kind: v.literal("stormExecution"),
+      steps,
+      foes: v.pipe(listOf(id, STORM_EXECUTION.mostTargets), v.readonly()),
+      isMassacre: v.boolean(),
+    }),
+    v.strictObject({
+      kind: v.picklist(["nobleCut", "stormCut"]),
       steps,
       combo: v.picklist([0, 1, 2, 3]),
       meters: amount,
@@ -88,6 +116,7 @@ export const action = exactly<Action>()(
         "extermination",
         "crucifixion",
         "sentence",
+        "judgement",
       ]),
       steps,
       target: point,

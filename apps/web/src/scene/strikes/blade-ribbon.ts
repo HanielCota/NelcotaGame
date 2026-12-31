@@ -14,6 +14,7 @@ import {
   NOBLE_CUTS,
   PAGE_FOLD,
   SKY_SWORD,
+  STORM_CUTS,
   SWINGS,
   WHIRLWIND,
 } from "@nelcota/game";
@@ -98,6 +99,10 @@ const CUTS: Partial<Record<Move, Cut>> = {
   conjuredCut: { start: 0.05, end: CONJURED_SWORD.landsAt + 0.1 },
   execution: { start: EXECUTION.arrivesAt + 0.03, end: EXECUTION.cutsAt[1] + 0.08 },
   finalCut: { start: FINAL_CUT.landsAt - 0.14, end: FINAL_CUT.landsAt + 0.08 },
+  stormRight: { start: 0.01, end: STORM_CUTS[0].landsAt * 2 },
+  stormLeft: { start: 0.01, end: STORM_CUTS[1].landsAt * 2 },
+  stormLow: { start: 0.01, end: STORM_CUTS[2].landsAt * 2 },
+  stormFinish: { start: 0.04, end: STORM_CUTS[3].landsAt * 1.6 },
   batPounce: { start: BAT_POUNCE.landsAt - 0.12, end: BAT_POUNCE.landsAt + 0.05 },
 };
 

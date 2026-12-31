@@ -14,6 +14,8 @@ import { type Foe, gapTo, gapToWay } from "./foe";
 import { isLeafAction } from "./leaves/leaf-action";
 import { landLeafBlow } from "./leaves/leaf-strikes";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
+import { isStormAction } from "./storm/storm-action";
+import { landStormBlow } from "./storm/storm-strikes";
 import type { UpgradedMove } from "./upgrades";
 
 /** Everything that hurts, by the name of its effect on the screen. */
@@ -68,6 +70,23 @@ export type StrikeKind =
   | "execution"
   | "sentence"
   | "finalCut"
+  | "stormCut"
+  | "stormFinish"
+  | "goldenCut"
+  | "markedDagger"
+  | "thunderTop"
+  | "heavyTop"
+  | "greatTop"
+  | "markJump"
+  | "absoluteJump"
+  | "stormReturn"
+  | "stormExecution"
+  | "stormBurst"
+  | "massacre"
+  | "stormAnswer"
+  | "stormCage"
+  | "judgementCut"
+  | "judgement"
   | "ember"
   | "thunder";
 
@@ -211,6 +230,25 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   execution: { ...STEEL, move: "parry", push: 3 },
   sentence: { ...STEEL, move: "skySword", push: 0, givesPower: false },
   finalCut: { ...STEEL, move: "skySword", push: 16, dizzySeconds: 3, givesPower: false },
+  stormCut: { ...STEEL, move: "swing", push: 3, isLight: true },
+  stormFinish: { ...STEEL, move: "swing", push: 7 },
+  goldenCut: { ...STEEL, move: "swing", push: 0, isLight: true, isQuiet: true },
+  markedDagger: { ...STEEL, move: "whirlwind", push: 2, isLight: true },
+  thunderTop: { ...STEEL, move: "dash", push: 8 },
+  // It slides for four meters.
+  heavyTop: { ...STEEL, move: "dash", push: 36 },
+  greatTop: { ...STEEL, move: "dash", push: 36 },
+  markJump: { ...STEEL, move: "parry", push: 1 },
+  absoluteJump: { ...STEEL, move: "parry", push: 4 },
+  stormReturn: { ...STEEL, move: "parry", push: 6 },
+  stormExecution: { ...STEEL, move: "parry", push: 0 },
+  stormBurst: { ...STEEL, move: "parry", push: 10 },
+  massacre: { ...STEEL, move: "parry", push: 0 },
+  stormAnswer: { ...STEEL, move: "parry", push: 5 },
+  // Without a push, or it would throw out who it holds.
+  stormCage: { ...HOLD, move: "whirlwind", isLight: true, isQuiet: true, slowSeconds: 0.6 },
+  judgementCut: { ...SPELL, move: "skySword", push: 0 },
+  judgement: { ...SPELL, move: "skySword", push: 16, dizzySeconds: 3 },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
   thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
@@ -326,6 +364,15 @@ function landFrost(
     : null;
 }
 
+/** The blows of the gouge itself. The beasts strike alone. */
+function landCarving(player: Player, action: Action, foes: readonly Foe[]): Strike | null {
+  if (action.kind === "gougeCut") {
+    return landGougeCut(player, action, foes);
+  }
+
+  return action.kind === "pageFold" ? landPageCut(player, foes) : null;
+}
+
 /** The blow that a player lands in this step, or null. The skills that fly alone are not here. */
 export function landStrike(
   player: Player,
@@ -350,6 +397,10 @@ export function landStrike(
     return landLeafBlow(player, action, foes);
   }
 
+  if (isStormAction(action)) {
+    return landStormBlow(player, action, foes);
+  }
+
   if (action.kind === "frostLeap") {
     return landFrost(player, action, foes);
   }
@@ -358,15 +409,11 @@ export function landStrike(
     return landFlameLane(player, foes);
   }
 
-  if (action.kind === "gougeCut") {
-    return landGougeCut(player, action, foes);
+  if (action.kind === "counter") {
+    return landCounter(player, action, foes, blowDamage);
   }
 
-  if (action.kind === "pageFold") {
-    return landPageCut(player, foes);
-  }
-
-  return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;
+  return landCarving(player, action, foes);
 }
 
 /** What a strike adds to the strongest skill of who gave it. A dummy gives nothing. */

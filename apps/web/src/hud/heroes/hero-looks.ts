@@ -50,6 +50,7 @@ import niriPortrait from "../../../assets/portraits/heroes/niri.webp";
 import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.webp";
 import type { HeroLook } from "./hero-look";
 import { LEAF_SWORDSMAN_LOOK } from "./leaf-looks";
+import { STORM_RUNNER_LOOK } from "./storm-looks";
 
 export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   swordswoman: {
@@ -312,4 +313,5 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     },
   },
   leafSwordsman: LEAF_SWORDSMAN_LOOK,
+  stormRunner: STORM_RUNNER_LOOK,
 };

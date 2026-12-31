@@ -31,6 +31,7 @@ import { dashReach, strongestReach, whirlwindReach } from "../leaves/leaf-reach"
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { aimDash, aimFoe, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
+import { daggerReach, judgementReach, topReach } from "./storm-reach";
 import { foesOnWay, wayToWall } from "./straight-way";
 
 /** The skills that go to a place, which a person may want to see before using them. */
@@ -58,7 +59,10 @@ export interface SkillReach {
   readonly foes: readonly string[];
 }
 
-export type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power" | "form">;
+export type Caller = Pick<
+  Player,
+  "hero" | "x" | "z" | "heading" | "waits" | "power" | "form" | "storm"
+>;
 
 interface Way extends Pick<
   SkillReach,
@@ -269,4 +273,10 @@ export const LEAF_PATHS: Readonly<Record<AimedSkill, FindWay>> = {
   dash: dashReach,
   whirlwind: whirlwindReach,
   skySword: strongestReach,
+};
+
+export const STORM_PATHS: Readonly<Record<AimedSkill, FindWay>> = {
+  dash: topReach,
+  whirlwind: daggerReach,
+  skySword: judgementReach,
 };

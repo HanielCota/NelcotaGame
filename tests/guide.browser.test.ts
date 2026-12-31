@@ -190,6 +190,7 @@ test(
 test.each([
   ["swordswoman", "Duda", 7],
   ["leafSwordsman", "Beto", 8],
+  ["stormRunner", "Rita", 8],
 ] as const)(
   "in every size, each skill for %s has room for a finger and covers no other",
   async (hero, name, count) => {

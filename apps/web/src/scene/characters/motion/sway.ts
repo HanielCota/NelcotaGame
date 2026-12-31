@@ -43,6 +43,12 @@ const LONG_HAIR_AND_CAPE: readonly Hanging[] = [
   { bones: ["cape", "capeMiddle", "capeTip"], lift: 0.07, throw: 0.045, hold: 0.45 },
 ];
 
+/** Short hair that only trembles, and the end of a sash over one leg. */
+const SHORT_HAIR_AND_SASH: readonly Hanging[] = [
+  { bones: ["hair"], lift: 0.018, throw: 0.014, hold: 0.92 },
+  { bones: ["sash", "sashMiddle", "sashTip"], lift: 0.03, throw: 0.03, hold: 0.85 },
+];
+
 const HANGING: Record<HeroKind, readonly Hanging[]> = {
   swordswoman: TAILS_AND_COAT,
   iceArcher: TAILS_AND_COAT,
@@ -51,6 +57,7 @@ const HANGING: Record<HeroKind, readonly Hanging[]> = {
   bonfireMage: LONG_HAIR_AND_SKIRT,
   engraver: LONG_COAT,
   leafSwordsman: LONG_HAIR_AND_CAPE,
+  stormRunner: SHORT_HAIR_AND_SASH,
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */

@@ -23,6 +23,7 @@ const NO_HERO_LEVELS = {
   bonfireMage: NO_LEVELS,
   engraver: NO_LEVELS,
   leafSwordsman: NO_LEVELS,
+  stormRunner: NO_LEVELS,
 };
 
 let server: TestServer;

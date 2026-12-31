@@ -1,6 +1,8 @@
 import {
   type Action,
+  ASCENSION,
   FALLING_SWORD,
+  JUDGEMENT,
   METEOR_CALL,
   NIGHTFALL,
   SKY_SWORD,
@@ -33,15 +35,21 @@ const BLUE_NIGHT = new Color("#14204a");
 const RED_NIGHT = new Color("#3a0a26");
 const VIOLET_NIGHT = new Color("#241046");
 const LAVA_NIGHT = new Color("#2c0d08");
+const STORM_NIGHT = new Color("#0d1230");
 
 const NIGHTS: Partial<Readonly<Record<Action["kind"], Color>>> = {
   nightfall: RED_NIGHT,
   totalEclipse: VIOLET_NIGHT,
   meteorCall: LAVA_NIGHT,
+  ascension: STORM_NIGHT,
+  judgement: STORM_NIGHT,
 };
 
 /** The beam lasts longer than the others, so who fights is seen better in this night. */
 const ECLIPSE_DARKNESS = 0.72;
+
+/** Before the light of the supreme form opens. */
+const ASCENSION_DARKNESS = 0.7;
 
 /** The sword of a match that runs far from this page arrives a little after the gesture. */
 export const LATE_SECONDS = 0.4;
@@ -54,6 +62,40 @@ export interface NightVeil {
   show: (pose: Pose, swords: readonly ShownSword[]) => void;
 }
 
+/** When a skill darkens the day and when the light comes back, in seconds of its action. */
+interface Dusk {
+  readonly darkness: number;
+  readonly darkBy: number;
+  readonly clearsFrom: number;
+  readonly clearBy: number;
+}
+
+const FULL = { darkness: 1, darkBy: DARKEN_SECONDS } as const;
+
+const DUSKS: Partial<Readonly<Record<Action["kind"], Dusk>>> = {
+  sunShot: {
+    darkness: 1,
+    darkBy: SUN_SHOT.releasesAt / 2,
+    clearsFrom: SUN_SHOT.releasesAt,
+    clearBy: SUN_SHOT.seconds,
+  },
+  nightfall: { ...FULL, clearsFrom: NIGHTFALL.landsAt, clearBy: NIGHTFALL.seconds },
+  totalEclipse: {
+    darkness: ECLIPSE_DARKNESS,
+    darkBy: TOTAL_ECLIPSE.growsAt,
+    clearsFrom: TOTAL_ECLIPSE.implodesAt,
+    clearBy: TOTAL_ECLIPSE.seconds,
+  },
+  meteorCall: { ...FULL, clearsFrom: METEOR_CALL.restsAt, clearBy: METEOR_CALL.seconds },
+  judgement: { ...FULL, clearsFrom: JUDGEMENT.burstsAt, clearBy: JUDGEMENT.seconds },
+  ascension: {
+    darkness: ASCENSION_DARKNESS,
+    darkBy: DARKEN_SECONDS,
+    clearsFrom: ASCENSION.opensAt,
+    clearBy: ASCENSION.seconds,
+  },
+};
+
 function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword[]): number {
   const [sword] = swords;
 
@@ -63,39 +105,23 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
     return 1 - stepOf(sword.seconds, landsAt, landsAt + CLEAR_SECONDS);
   }
 
-  if (action.kind === "sunShot") {
-    const { releasesAt, seconds } = SUN_SHOT;
+  if (action.kind === "skySword") {
+    const isWaiting = actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;
 
-    return (
-      stepOf(actionSeconds, 0, releasesAt / 2) * (1 - stepOf(actionSeconds, releasesAt, seconds))
-    );
+    return isWaiting ? stepOf(actionSeconds, 0, DARKEN_SECONDS) : 0;
   }
 
-  if (action.kind === "nightfall") {
-    const { landsAt, seconds } = NIGHTFALL;
+  const dusk = DUSKS[action.kind];
 
-    return stepOf(actionSeconds, 0, DARKEN_SECONDS) * (1 - stepOf(actionSeconds, landsAt, seconds));
+  if (dusk === undefined) {
+    return 0;
   }
 
-  if (action.kind === "totalEclipse") {
-    const { growsAt, implodesAt, seconds } = TOTAL_ECLIPSE;
+  const { darkness, darkBy, clearsFrom, clearBy } = dusk;
 
-    return (
-      ECLIPSE_DARKNESS *
-      stepOf(actionSeconds, 0, growsAt) *
-      (1 - stepOf(actionSeconds, implodesAt, seconds))
-    );
-  }
-
-  if (action.kind === "meteorCall") {
-    const { restsAt, seconds } = METEOR_CALL;
-
-    return stepOf(actionSeconds, 0, DARKEN_SECONDS) * (1 - stepOf(actionSeconds, restsAt, seconds));
-  }
-
-  const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;
-
-  return isWaiting ? stepOf(actionSeconds, 0, DARKEN_SECONDS) : 0;
+  return (
+    darkness * stepOf(actionSeconds, 0, darkBy) * (1 - stepOf(actionSeconds, clearsFrom, clearBy))
+  );
 }
 
 /** The day turns into night over everything but the body, so the light of the skill stands out. */

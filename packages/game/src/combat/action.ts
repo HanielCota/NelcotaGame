@@ -23,6 +23,7 @@ import {
   SWINGS,
   WHIRLWIND,
 } from "./skills";
+import { isStormAction, type StormAction, stormTimingOf } from "./storm/storm-action";
 
 /** What a body is doing. Only one thing at a time. */
 export type Action =
@@ -52,6 +53,7 @@ export type Action =
   | BonfireAction
   | EngravingAction
   | LeafAction
+  | StormAction
   /** The health is over. It only ends beside the campfire, when somebody helps. */
   | (Underway & { readonly kind: "fallen" });
 
@@ -60,7 +62,7 @@ export type ActiveAction = Exclude<Action, { kind: "free" }>;
 /** The ones that no bow, no axe and no magic are needed for. */
 type SwordAction = Exclude<
   ActiveAction,
-  BowAction | AxeAction | EclipseAction | BonfireAction | EngravingAction | LeafAction
+  BowAction | AxeAction | EclipseAction | BonfireAction | EngravingAction | LeafAction | StormAction
 >;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
@@ -121,6 +123,15 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   supremeRelease: "skySword",
   emperorRise: "skySword",
   finalCut: "skySword",
+  stormCut: "swing",
+  daggerThrow: "whirlwind",
+  topCall: "dash",
+  thunderTop: "dash",
+  markJump: "parry",
+  stormReturn: "dodge",
+  stormExecution: "form",
+  ascension: "skySword",
+  judgement: "skySword",
   counter: null,
   fallen: null,
 };
@@ -212,6 +223,10 @@ function timingOf(action: ActiveAction): MoveTiming {
 
   if (isLeafAction(action)) {
     return leafTimingOf(action);
+  }
+
+  if (isStormAction(action)) {
+    return stormTimingOf(action);
   }
 
   return isBowAction(action) ? bowTimingOf(action) : swordTimingOf(action);

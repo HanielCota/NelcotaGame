@@ -8,9 +8,11 @@ import engraverUrl from "../../../assets/models/characters/engraver.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import leafSwordsmanUrl from "../../../assets/models/characters/leaf-swordsman.glb";
+import stormRunnerUrl from "../../../assets/models/characters/storm-runner.glb";
 import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import iceBowUrl from "../../../assets/models/characters/weapons/ice-bow.glb";
 import { createModelLoader } from "../drawing/model";
+import { holdDagger, loadDagger } from "../storm/dagger";
 import { BatWings } from "./bat-wings";
 import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
@@ -78,9 +80,19 @@ function armMaid(body: Object3D, axe: Group): Weapons {
   };
 }
 
-/** Loads everybody that people may play with. */
-export async function loadCast(): Promise<CreateCharacter> {
-  const bodies = Promise.all([
+type Arm = (body: Group, animations: readonly AnimationClip[]) => Weapons;
+
+async function loadBodies(): Promise<Record<HeroKind, BodyModel>> {
+  const [
+    swordswoman,
+    iceArcher,
+    vampireMaid,
+    eclipseMage,
+    bonfireMage,
+    engraver,
+    leafSwordsman,
+    stormRunner,
+  ] = await Promise.all([
     loadBody(heroineUrl),
     loadBody(iceArcherUrl),
     loadBody(vampireMaidUrl),
@@ -88,8 +100,33 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBody(bonfireMageUrl),
     loadBody(engraverUrl),
     loadBody(leafSwordsmanUrl),
+    loadBody(stormRunnerUrl),
   ]);
-  const weapons = Promise.all([
+
+  return {
+    swordswoman,
+    iceArcher,
+    vampireMaid,
+    eclipseMage,
+    bonfireMage,
+    engraver,
+    leafSwordsman,
+    stormRunner,
+  };
+}
+
+/** How each hero holds what they fight with. */
+async function loadArms(): Promise<Record<HeroKind, Arm>> {
+  const [
+    createSword,
+    holdBow,
+    createAxe,
+    createScepter,
+    createStaff,
+    createGouge,
+    createKatana,
+    dagger,
+  ] = await Promise.all([
     loadSword(),
     loadBow(iceBowUrl),
     loadBatAxe(),
@@ -97,21 +134,10 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBonfireStaff(),
     loadGouge(),
     loadKatana(),
+    loadDagger(),
   ]);
-  const [heroine, iceArcher, vampireMaid, eclipseMage, bonfireMage, engraver, leafSwordsman] =
-    await bodies;
-  const [createSword, holdBow, createAxe, createScepter, createStaff, createGouge, createKatana] =
-    await weapons;
-  const models: Record<HeroKind, BodyModel> = {
-    swordswoman: heroine,
-    iceArcher,
-    vampireMaid,
-    eclipseMage,
-    bonfireMage,
-    engraver,
-    leafSwordsman,
-  };
-  const arms: Record<HeroKind, (body: Group) => Weapons> = {
+
+  return {
     swordswoman: (body) => holdSwords(body, createSword),
     iceArcher: (body) => holdOnlyBow(body, holdBow),
     vampireMaid: (body) => armMaid(body, createAxe()),
@@ -119,12 +145,18 @@ export async function loadCast(): Promise<CreateCharacter> {
     bonfireMage: (body) => holdBonfireStaff(body, createStaff()),
     engraver: (body) => holdGouge(body, createGouge()),
     leafSwordsman: (body) => holdKatana(body, createKatana()),
+    stormRunner: (body, animations) => holdDagger(body, dagger, animations),
   };
+}
+
+/** Loads everybody that people may play with. */
+export async function loadCast(): Promise<CreateCharacter> {
+  const [models, arms] = await Promise.all([loadBodies(), loadArms()]);
 
   return (hero) => {
     const { scene, animations } = models[hero];
     const object = new Group().add(clone(scene));
 
-    return createCharacter({ hero, object, animations, weapons: arms[hero](object) });
+    return createCharacter({ hero, object, animations, weapons: arms[hero](object, animations) });
   };
 }

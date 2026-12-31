@@ -90,7 +90,43 @@ export {
   SWORD_ARENA,
   WHITE_RAY,
 } from "./combat/leaves/leaf-skills";
-export { endsWithAttack, startsAtOnce } from "./combat/aiming/at-once";
+export { endsWithAttack, growsWhileHeld, startsAtOnce } from "./combat/aiming/at-once";
+export {
+  cutsOf,
+  executionCutAt,
+  isStormAction,
+  quickened,
+  type StormAction,
+} from "./combat/storm/storm-action";
+export {
+  CALM_STORM,
+  hasSpeed,
+  hasUseFor,
+  isAscended,
+  mostMarks,
+  type StormForm,
+} from "./combat/storm/storm-form";
+export { pointedMark } from "./combat/storm/storm-starts";
+export { DAGGER_FLIGHT, type StormMark, type Triangle } from "./combat/storm/storm-marks";
+export {
+  ABSOLUTE_JUMP,
+  ASCENSION,
+  DAGGER_FAN,
+  DIVINE_SPEED,
+  GREAT_TOP,
+  JUDGEMENT,
+  MARK,
+  MARK_JUMP,
+  MARKED_DAGGER,
+  MASSACRE,
+  STORM_CUTS,
+  STORM_EXECUTION,
+  STORM_RETURN,
+  THOUSAND_CUTS,
+  THUNDER_TOP,
+  TRIANGLE_CAGE,
+  UNTOUCHABLE,
+} from "./combat/storm/storm-skills";
 export { ABYSS_FIRE, isBurning } from "./combat/eclipse/crystals";
 export { beamWay } from "./combat/eclipse/total-eclipse";
 export {

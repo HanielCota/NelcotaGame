@@ -9,5 +9,10 @@ export function endsWithAttack(hero: HeroKind, want: Want): boolean {
 
 /** If this move of this hero does not wait for its button to go up. */
 export function startsAtOnce(hero: HeroKind, want: Want): boolean {
-  return HERO_COMBAT[hero].atOnce?.includes(want) ?? false;
+  return growsWhileHeld(hero, want) || HERO_COMBAT[hero].atOnce?.includes(want) === true;
+}
+
+/** A charged skill also needs to know when the button comes up. */
+export function growsWhileHeld(hero: HeroKind, want: Want): boolean {
+  return HERO_COMBAT[hero].charged === want;
 }

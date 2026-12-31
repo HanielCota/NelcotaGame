@@ -103,9 +103,25 @@ function describeEnemy(enemy: Enemy): SentEnemy {
   };
 }
 
+/** The daggers of a friend move in every step, and half a millimeter says nothing. */
+function describeStorm(storm: Player["storm"]): Player["storm"] {
+  return storm === null
+    ? null
+    : {
+        ...storm,
+        marks: storm.marks.map((mark) => ({
+          ...mark,
+          x: round(mark.x),
+          z: round(mark.z),
+          heading: round(mark.heading),
+          metersLeft: round(mark.metersLeft),
+        })),
+      };
+}
+
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
   const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
-  const { unarmedSteps, night, ailment, barrier, form } = player;
+  const { unarmedSteps, night, ailment, barrier, form, storm } = player;
   const action: Action = player.action;
 
   return {
@@ -125,6 +141,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     night,
     barrier,
     form,
+    storm: describeStorm(storm),
     isAway,
   };
 }

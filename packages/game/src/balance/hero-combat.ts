@@ -8,6 +8,7 @@ import {
   type FindWay,
   ICE_PATHS,
   LEAF_PATHS,
+  STORM_PATHS,
   SWORD_PATHS,
 } from "../combat/aiming/skill-paths";
 import { AXE_THROW, BAT_CALL, BAT_POUNCE, CLEAVES, NIGHTFALL } from "../combat/axe/axe-skills";
@@ -50,10 +51,20 @@ import {
 import { hurryLastCut, LEAF_MOVES } from "../combat/leaves/leaf-starts";
 import type { Move } from "../combat/moves";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "../combat/skills";
+import { DAGGER_FLIGHT } from "../combat/storm/storm-marks";
+import {
+  JUDGEMENT,
+  MARK_JUMP,
+  MARKED_DAGGER,
+  STORM_CUTS,
+  THUNDER_TOP,
+} from "../combat/storm/storm-skills";
+import { hurryTop, STORM_MOVES } from "../combat/storm/storm-starts";
 import { SWORD_MOVES } from "../combat/sword-starts";
 import type { UpgradedMove } from "../combat/upgrades";
-import type { Want } from "../players/command";
+import type { Command, Want } from "../players/command";
 import type { HeroKind } from "../players/hero";
+import type { Player } from "../players/player";
 
 export interface MoveNumbers {
   /**
@@ -74,11 +85,13 @@ interface Attack {
 
 interface HeroCombat {
   readonly moves: readonly Move[];
-  readonly prepare?: typeof hurryLastCut;
+  readonly prepare?: (player: Player, command: Command) => Command;
   readonly attack: Attack;
   readonly throwing?: Attack;
   readonly paths: Readonly<Record<AimedSkill, FindWay>>;
   readonly atOnce?: readonly Want[];
+  /** Start charging on press and fire on release. */
+  readonly charged?: AimedSkill;
   readonly endsWithAttack?: readonly Want[];
   readonly numbers: Readonly<Record<UpgradedMove, MoveNumbers>>;
 }
@@ -179,6 +192,22 @@ export const HERO_COMBAT: Readonly<Record<HeroKind, HeroCombat>> = {
       dash: { damage: EXTERMINATION.damage * EXTERMINATION.cuts, wait: LIGHT_PRISON.wait },
       parry: { damage: EXECUTION.damage, wait: FLASH_STEP.secondsPerCharge },
       skySword: { damage: FINAL_CUT.damage, wait: null },
+    },
+  },
+  stormRunner: {
+    moves: STORM_MOVES,
+    attack: { meters: SWING_METERS, find: foeOfSwing },
+    paths: STORM_PATHS,
+    prepare: hurryTop,
+    atOnce: ["form"],
+    charged: "dash",
+    // Usual form, except for the last blow which requires ascension.
+    numbers: {
+      swing: { damage: STORM_CUTS[3].damage, wait: null },
+      whirlwind: { damage: DAGGER_FLIGHT.damage, wait: MARKED_DAGGER.secondsPerCharge },
+      dash: { damage: THUNDER_TOP.stages[2].damage, wait: THUNDER_TOP.wait },
+      parry: { damage: MARK_JUMP.damage, wait: MARK_JUMP.wait },
+      skySword: { damage: JUDGEMENT.burstDamage + JUDGEMENT.cuts * JUDGEMENT.damage, wait: null },
     },
   },
 };

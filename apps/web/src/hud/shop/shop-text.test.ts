@@ -15,6 +15,7 @@ const NEW: ShopView = {
       bonfireMage: null,
       engraver: null,
       leafSwordsman: null,
+      stormRunner: null,
     },
   },
   coins: 599,
@@ -34,6 +35,7 @@ const DRESSED: ShopView = {
       bonfireMage: null,
       engraver: null,
       leafSwordsman: null,
+      stormRunner: null,
     },
   },
 };

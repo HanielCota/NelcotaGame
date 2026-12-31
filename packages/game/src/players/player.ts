@@ -4,6 +4,7 @@ import { type Action, FREE } from "../combat/action";
 import { type Night, NO_NIGHT } from "../combat/axe/axe-skills";
 import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
 import type { ComboStep } from "../combat/skills";
+import { CALM_STORM, type StormForm } from "../combat/storm/storm-form";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import type { HeroKind } from "./hero";
@@ -87,6 +88,8 @@ export interface Player extends Build {
   readonly barrier: Barrier | null;
   /** What the blade of the swordsman of the leaves is now. Null for everybody else. */
   readonly form: LeafForm | null;
+  /** Only Raizen maintains marks, jumps and ascension. */
+  readonly storm: StormForm | null;
 }
 
 /** The most health that somebody may have now. */
@@ -131,6 +134,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     resistSteps: 0,
     barrier: null,
     form: hero === "leafSwordsman" ? KATANA_FORM : null,
+    storm: hero === "stormRunner" ? CALM_STORM : null,
   };
 }
 

@@ -9,15 +9,12 @@ import {
 } from "three";
 
 import { FACING_CAMERA } from "../view/camera";
-import { sizeOf } from "./enemy-looks";
+import { BODY_METERS, sizeOf } from "./enemy-looks";
 import { Marks, MOST_MARKED } from "./marks";
 import type { ShownEnemy } from "./stance";
 
 const DROPS = 4;
 const STARS = 3;
-
-/** How tall a fruit is, in meters. */
-const BODY_METERS = 1.25;
 
 const FALL_SECONDS = 0.75;
 const STAR_TURNS_PER_SECOND = 0.8;

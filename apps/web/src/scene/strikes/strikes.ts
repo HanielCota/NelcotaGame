@@ -18,6 +18,11 @@ import { createFlashTrail } from "../imperial/form/flash-trail";
 import { createGoldenShell } from "../imperial/form/golden-shell";
 import { createSwordGarden } from "../imperial/form/sword-garden";
 import { createLeafCompany } from "../imperial/leaves/leaf-company";
+import { createJumpTrail } from "../storm/form/jump-trail";
+import { createLeftBehind } from "../storm/form/left-behind";
+import { createThunderAura } from "../storm/form/thunder-aura";
+import { createLastTop } from "../storm/judgement/last-top";
+import { createHandTop } from "../storm/top/hand-top";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
 import { createDashWind } from "./dash-wind";
@@ -28,37 +33,38 @@ import type { StrikeEffect } from "./strike-effect";
 export type Body = Pick<Character, "object" | "blades" | "palm" | "orb">;
 
 /** What goes with one hero even when they do nothing. */
-function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] {
-  if (hero === "vampireMaid") {
-    return [createBatPets(), createNightAura()];
-  }
-
-  if (hero === "bonfireMage" && orb !== null) {
-    return [createStaffLight(orb), createFlameLane(), createCloakWave()];
-  }
-
-  if (hero === "leafSwordsman") {
-    return [
-      createLeafCompany(),
-      createSwordGarden(),
-      createGoldenShell(),
-      createEmperorWings(),
-      createFlashTrail(),
-      createAfterImage(object),
-    ];
-  }
-
-  if (hero !== "eclipseMage" || palm === null || orb === null) {
-    return [];
-  }
-
-  return [
-    createVoidOrb(orb),
-    createWaitingFlames(orb),
-    createUmbralShadows(object),
-    createTotalEclipse(palm),
-  ];
-}
+const COMPANIES: Partial<Readonly<Record<HeroKind, (body: Body) => StrikeEffect[]>>> = {
+  vampireMaid: () => [createBatPets(), createNightAura()],
+  bonfireMage: ({ orb }) =>
+    orb === null ? [] : [createStaffLight(orb), createFlameLane(), createCloakWave()],
+  leafSwordsman: ({ object }) => [
+    createLeafCompany(),
+    createSwordGarden(),
+    createGoldenShell(),
+    createEmperorWings(),
+    createFlashTrail(),
+    createAfterImage(object),
+  ],
+  stormRunner: ({ object, palm }) =>
+    palm === null
+      ? []
+      : [
+          createHandTop(palm),
+          createJumpTrail(),
+          createLeftBehind(object),
+          createThunderAura(),
+          createLastTop(),
+        ],
+  eclipseMage: ({ object, palm, orb }) =>
+    palm === null || orb === null
+      ? []
+      : [
+          createVoidOrb(orb),
+          createWaitingFlames(orb),
+          createUmbralShadows(object),
+          createTotalEclipse(palm),
+        ],
+};
 
 /** Every light and wind that goes with the moves of one body. */
 export function createStrikes(hero: HeroKind, body: Body): StrikeEffect {
@@ -69,7 +75,7 @@ export function createStrikes(hero: HeroKind, body: Body): StrikeEffect {
     createDashWind(),
     createIceCircle(),
     createEmberShell(),
-    ...companyOf(hero, body),
+    ...(COMPANIES[hero]?.(body) ?? []),
   ];
   const object = new Group();
 
