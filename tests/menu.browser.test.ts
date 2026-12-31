@@ -148,6 +148,7 @@ test(
 
     await press(view, ESCAPE);
     await view.evaluate(click("open-settings"));
+    await view.evaluate(click("tab-screen"));
     await view.evaluate(`document.getElementById("setting-numbers").focus()`);
     await press(view, SPACE);
 
@@ -226,6 +227,7 @@ test(
 
     await press(view, ESCAPE);
     await view.evaluate(click("open-settings"));
+    await view.evaluate(click("tab-screen"));
     await view.evaluate(`document.getElementById("setting-hud-size").focus()`);
     await press(view, HOME);
 

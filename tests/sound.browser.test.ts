@@ -90,6 +90,7 @@ test(
 
     await press(view, "Escape", 27);
     await view.evaluate(click("open-settings"));
+    await view.evaluate(click("tab-sound"));
     await view.evaluate(`document.getElementById("setting-music").focus()`);
     await press(view, "Home", 36);
 
