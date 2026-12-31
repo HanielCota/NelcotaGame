@@ -49,6 +49,7 @@ type Look = Pick<
   | "ailment"
   | "barrier"
   | "form"
+  | "storm"
 >;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
@@ -138,6 +139,29 @@ function placeBetween(
   return { x: lerp(from.x, after.x, share), z: lerp(from.z, after.z, share) };
 }
 
+/** The daggers are fast, so they also fly between two steps. */
+function stormBetween(
+  before: Player["storm"],
+  after: Player["storm"],
+  share: number,
+): Player["storm"] {
+  if (before === null || after === null || after.marks.length === 0) {
+    return after;
+  }
+
+  return {
+    ...after,
+    marks: after.marks.map((mark) => ({
+      ...mark,
+      ...placeBetween(
+        before.marks.find(({ id }) => id === mark.id),
+        mark,
+        share,
+      ),
+    })),
+  };
+}
+
 function lookBetween<Any extends Look>({
   before,
   after,
@@ -151,6 +175,7 @@ function lookBetween<Any extends Look>({
     ...placeBetween(before, after, share),
     heading: turnTowards(before.heading, after.heading, share),
     speed: lerp(before.speed, after.speed, share),
+    storm: stormBetween(before.storm, after.storm, share),
     actionSeconds: action.kind === "free" ? 0 : secondsAt(action.steps, lag),
     ailmentSeconds: ailment === null ? 0 : secondsAt(ailment.steps, lag),
   };

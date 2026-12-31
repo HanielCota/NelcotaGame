@@ -1,6 +1,7 @@
 import {
   AIMED_SKILLS,
   type AimedSkill,
+  growsWhileHeld,
   type HeroKind,
   startsAtOnce,
   type Want,
@@ -23,7 +24,8 @@ function toAimedSkill(want: Want): AimedSkill | undefined {
  * What was asked for since the last picture, by any key, button or finger. The attack repeats while
  * something holds it. A skill that goes to a place is only used when it is released, so holding it
  * shows how far it goes, and a new press of the attack gives up on it. Everything else happens on
- * the way down, and so do the skills of a hero that need no aim.
+ * the way down, and so do the skills of a hero that need no aim. A skill that grows in the hand is
+ * asked for twice: when its button goes down, and when it goes up.
  */
 export class Presses {
   private readonly pressed = new Set<Want>();
@@ -32,6 +34,10 @@ export class Presses {
   private hero: HeroKind | null = null;
   private aimed: AimedPress | null = null;
   private pointedAt: AimedSkill | null = null;
+  /** The skill that grows in the hand while its button is down. */
+  private growing: AimedPress | null = null;
+  /** The end of a press that started after the last picture. It goes with the next one. */
+  private late: Want | null = null;
 
   /** The same button starts a skill at once for one hero, and only aims for another one. */
   playWith(hero: HeroKind): void {
@@ -49,6 +55,16 @@ export class Presses {
 
   /** Something went down, and `release` or `cancel` will tell when the same holder goes up. */
   hold(want: Want, holder: string): void {
+    if (this.hero !== null && growsWhileHeld(this.hero, want)) {
+      const skill = toAimedSkill(want);
+
+      this.aimed = null;
+      this.growing = skill === undefined ? null : { skill, holder };
+      this.press(want);
+
+      return;
+    }
+
     if (this.hero !== null && startsAtOnce(this.hero, want)) {
       this.aimed = null;
       this.holders.clear(); // an attack that was already held would end the skill at once
@@ -79,10 +95,27 @@ export class Presses {
   release(holder: string): void {
     this.holders.delete(holder);
 
+    if (this.growing?.holder === holder) {
+      this.letGo(this.growing.skill);
+    }
+
     if (this.aimed?.holder === holder) {
       this.pressed.add(this.aimed.skill);
       this.aimed = null;
     }
+  }
+
+  /** Both ends of a short press may be in the same picture, and the rules have to see two of them. */
+  private letGo(skill: AimedSkill): void {
+    this.growing = null;
+
+    if (this.pressed.has(skill)) {
+      this.late = skill;
+
+      return;
+    }
+
+    this.pressed.add(skill);
   }
 
   /** Lets it go without using the skill. */
@@ -103,9 +136,11 @@ export class Presses {
     return wasAiming;
   }
 
+  /** What already grows in the hand leaves it by itself after a while. */
   cancelAll(): void {
     this.holders.clear();
     this.aimed = null;
+    this.growing = null;
     this.pointedAt = null;
   }
 
@@ -116,7 +151,7 @@ export class Presses {
 
   /** The skill whose reach the person wants to see now. */
   readAimedSkill(): AimedSkill | null {
-    return this.aimed?.skill ?? this.pointedAt;
+    return this.aimed?.skill ?? this.growing?.skill ?? this.pointedAt;
   }
 
   take(): Want[] {
@@ -127,6 +162,11 @@ export class Presses {
     const taken = [...this.pressed];
 
     this.pressed.clear();
+
+    if (this.late !== null) {
+      this.pressed.add(this.late);
+      this.late = null;
+    }
 
     return taken;
   }

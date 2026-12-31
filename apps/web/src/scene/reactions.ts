@@ -29,7 +29,9 @@ import { IceEffects } from "./ice/ice-effects";
 import { ImperialEffects } from "./imperial/imperial-effects";
 import type { Aimed, ShownFight } from "./shown-fight";
 import type { ShownSword } from "./skills/sky-sword";
+import { StormEffects } from "./storm/blasts/storm-effects";
 import { createClashStar } from "./strikes/clash-star";
+import { DUSTY_MOVES } from "./strikes/dusty-moves";
 import { STRIKE_LOOKS } from "./strikes/strike-looks";
 import { createThunderBolt } from "./strikes/thunder-bolt";
 import { createDummies, type ShownDummy } from "./training/dummies";
@@ -52,27 +54,6 @@ const QUAKE_SHAKE = 0.45;
 const STARS = 4; // that may shine at the same time
 const NIGHTS = 4; // one for each person of a room
 const BOLTS = 3;
-const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
-  "dodge",
-  "dash",
-  "whirlwind",
-  "skySword",
-  "sunShot",
-  "iceVolley",
-  "batPounce",
-  "nightfall",
-  "umbralStep",
-  "totalEclipse",
-  "flameLane",
-  "meteorCall",
-  "repulsion",
-  "collapse",
-  "supremeRelease",
-  "swordArena",
-  "emperorRise",
-  "finalCut",
-]);
-
 /** What an enemy that looks for a fight does. The others do not call the eyes. */
 const DANGEROUS: ReadonlySet<ShownEnemy["action"]["kind"]> = new Set([
   "waking",
@@ -124,6 +105,7 @@ export class Reactions {
   private readonly threads = new BloodThreads();
   private readonly craters = new Craters();
   private readonly imperial = new ImperialEffects();
+  private readonly storm = new StormEffects();
   private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
@@ -139,6 +121,7 @@ export class Reactions {
       this.threads.object,
       this.craters.object,
       this.imperial.object,
+      this.storm.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
     );
   }
@@ -198,6 +181,7 @@ export class Reactions {
 
     this.craters.show(seconds);
     this.imperial.show(seconds);
+    this.storm.show(seconds);
   }
 
   /** The sphere on the scepter of somebody, already where this picture has it. */
@@ -353,6 +337,7 @@ export class Reactions {
     this.eclipse.land(strike, to, landingStar);
     this.leave(strike, to);
     this.imperial.land(strike, { from, to });
+    this.storm.land(strike, { from, to });
     this.feel(who, landingShake);
   }
 

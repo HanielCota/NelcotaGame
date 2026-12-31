@@ -1,10 +1,8 @@
 import {
   type Command,
-  type Foe,
   type GroundPoint,
+  isAscended,
   isLastBoss,
-  reachOfSkill,
-  type SkillReach,
   STANDING,
   STEP_SECONDS,
 } from "@nelcota/game";
@@ -21,7 +19,7 @@ import { type ControlParts, type Controls, listenToControls } from "../input/con
 import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
-import { type FightView, loadFight } from "../scene/combat";
+import { loadFight } from "../scene/combat";
 import { loadFiles } from "../scene/files";
 import { createFinaleView, type FinaleView, type ShownEnding } from "../scene/finale/finale-view";
 import { createMeadow } from "../scene/lands/meadow";
@@ -34,12 +32,13 @@ import type { Setting } from "../scene/view/weather";
 import { createWakes } from "../scene/water/wake";
 import { createAiming } from "./aim/aiming";
 import { createBattleCursor, findHelped } from "./aim/battle-cursor";
+import { type FightAim, NO_AIM, readFightAim } from "./aim/fight-aim";
 import { createFightTexts } from "./fight-texts";
 import { glanceAt } from "./glance";
 import { createHud } from "./hud";
 import { offerInstall } from "./install/offer";
 import { foesOf } from "./match/online-moment";
-import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
+import { ME, type PlayedMatch, type ShownMatch } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
 import { recovery } from "./monitoring/recovery";
 import { forgetOldChoices } from "./profile/forget-old-choices";
@@ -60,13 +59,12 @@ const KEEPING: Readonly<Record<Keeping, string>> = {
 const FILES_SHARE = 0.7;
 
 /** Who plays, as the buttons and the pictures of the page have to show them. */
-function dressedAs({ player: { hero, outfit, form } }: ShownMatch): Dressed {
-  return { hero, outfit, stage: form?.stage ?? "katana" };
+function dressedAs({ player }: ShownMatch): Dressed {
+  const { hero, outfit, form } = player;
+  const stormStage = isAscended(player) ? "thunderGod" : null;
+
+  return { hero, outfit, stage: form?.stage ?? stormStage };
 }
-
-type FightAim = Parameters<FightView["show"]>[1];
-
-const NO_AIM: FightAim = { aimed: null, reach: null, foes: [] };
 
 function findButtons(): ControlParts["buttons"] {
   return {
@@ -79,22 +77,6 @@ function findButtons(): ControlParts["buttons"] {
     drink: findPart("drink"),
     form: findPart("form"),
   };
-}
-
-/** What the skill that is being aimed would touch now. Who fell uses none. */
-function findReach(
-  { readAimedSkill }: Controls,
-  player: ShownPlayer,
-  command: Command,
-  foes: readonly Foe[],
-): SkillReach | null {
-  const skill = readAimedSkill();
-
-  if (skill === null || player.action.kind === "fallen") {
-    return null;
-  }
-
-  return reachOfSkill(player, skill, command, foes);
 }
 
 /** Who the cats carry to the campfire now. */
@@ -210,9 +192,8 @@ function createPlay(
     controls.playWith(player.hero);
     match.watch(watched?.id ?? null);
     drawMatch(shown, eyes, seconds, {
+      ...readFightAim(controls, player, command, foes),
       aimed: showAim(player, foes, locked, seconds) ?? findHelped(player, command, foes),
-      reach: findReach(controls, player, command, foes),
-      foes,
     });
     camera.isStill = !hasShake;
     camera.zoom(controls.takeZoom());

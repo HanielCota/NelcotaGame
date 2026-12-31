@@ -1,6 +1,14 @@
-import { hasStaminaFor, isAbleTo, type Player, POWER_TO_FILL, STEP_SECONDS } from "@nelcota/game";
+import {
+  hasStaminaFor,
+  hasUseFor,
+  isAbleTo,
+  type Player,
+  POWER_TO_FILL,
+  STEP_SECONDS,
+  type Want,
+} from "@nelcota/game";
 
-import { createLeafSign } from "./leaf-sign";
+import { createFormSign } from "./form-sign";
 import { findPart } from "./page";
 
 /** The button calls the eye once, when its skill is ready again. */
@@ -27,7 +35,7 @@ export interface SkillButtons {
 
 type Readiness = Pick<
   Player,
-  "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment" | "form"
+  "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment" | "form" | "storm"
 >;
 
 interface SkillState {
@@ -125,6 +133,21 @@ function readPower({ power, hero }: Pick<Player, "power" | "hero">): SkillState 
   return { share, text: share >= 1 ? "" : `${Math.floor(share * 100)}%`, isNews: true };
 }
 
+/** If the button would do nothing now, even with its wait over. */
+function isUseless(
+  player: Readiness,
+  skill: Exclude<Want, "skySword" | "drink" | "swing">,
+): boolean {
+  // What is already in the hand was paid by the press that called it.
+  const isPaid = skill === "dash" && player.storm !== null && player.storm.topSteps !== null;
+
+  return (
+    !(isPaid || hasStaminaFor(player, skill)) ||
+    !isAbleTo(player, skill) ||
+    !hasUseFor(player, skill)
+  );
+}
+
 /** The drinks of the bag. Without any there is no button. */
 function createDrinkButton(button: HTMLElement): (steps: number, drinks: number) => void {
   const face = new SkillButton(button);
@@ -152,7 +175,7 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
   }));
   const skySword = new SkillButton(buttons.skySword);
 
-  const showLeaves = createLeafSign();
+  const showForm = createFormSign();
   const showDrinks = createDrinkButton(buttons.drink);
 
   return (player) => {
@@ -160,12 +183,12 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
 
     for (const { skill, button, read } of waiting) {
       button.show(read(waits[skill]));
-      button.tire(!hasStaminaFor(player, skill) || !isAbleTo(player, skill));
+      button.tire(isUseless(player, skill));
     }
 
     skySword.show(readPower({ power, hero }));
     skySword.tire(!isAbleTo(player, "skySword"));
     showDrinks(waits.drink, drinks);
-    showLeaves(player);
+    showForm(player);
   };
 }

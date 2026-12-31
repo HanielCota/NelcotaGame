@@ -105,6 +105,23 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   execution: { name: "hit", share: 1 },
   sentence: { name: "hit", share: 0.7 },
   finalCut: null,
+  stormCut: { name: "hit", share: 0.9 },
+  stormFinish: { name: "hit", share: 1 },
+  goldenCut: { name: "starHit", share: 0.35 },
+  markedDagger: { name: "starHit", share: 0.9 },
+  thunderTop: { name: "hit", share: 1 },
+  heavyTop: { name: "hit", share: 1 },
+  greatTop: null, // it sounds where it lands
+  markJump: { name: "hit", share: 1 },
+  absoluteJump: null,
+  stormReturn: null,
+  stormExecution: { name: "hit", share: 1 },
+  stormBurst: null,
+  massacre: { name: "hit", share: 0.8 },
+  stormAnswer: { name: "counterCut", share: 0.8 },
+  stormCage: { name: "starHit", share: 0.3 }, // twice in each second
+  judgementCut: { name: "starHit", share: 0.3 }, // twenty times in one second
+  judgement: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
@@ -147,6 +164,13 @@ const LANDING_SOUNDS: Partial<Readonly<Record<StrikeKind, Pick<Cue, "name" | "sh
   celestialBlast: { name: "eclipseBurst", share: 0.7 },
   sentence: { name: "skyLand", share: 0.4 },
   finalCut: { name: "bossBlast" },
+  thunderTop: { name: "thunder", share: 0.45 },
+  heavyTop: { name: "thunder", share: 0.8 },
+  greatTop: { name: "bossBlast" },
+  absoluteJump: { name: "thunder", share: 0.4 },
+  stormReturn: { name: "thunder", share: 0.5 },
+  stormBurst: { name: "thunder", share: 0.7 },
+  judgement: { name: "bossBlast" },
 };
 
 function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {

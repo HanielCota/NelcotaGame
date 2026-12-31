@@ -5,6 +5,31 @@ import type { HeroMove } from "./hero-look";
 import { HERO_LOOKS } from "./hero-looks";
 import { STAGE_LOOKS, type StageMove } from "./leaf-looks";
 import { artOf } from "./outfit-looks";
+import { STORM_STAGE_MOVES, type StormStage } from "./storm-looks";
+
+/** What somebody who changes in the middle of a fight is now. */
+type Stage = LeafStage | StormStage;
+
+/** Before the fight, he is what he usually is. */
+const FIRST_STAGES: Partial<Readonly<Record<HeroKind, Stage>>> = {
+  leafSwordsman: "katana",
+  stormRunner: "storm",
+};
+
+const STAGE_MOVES: Readonly<Record<Stage, Readonly<Record<string, StageMove>>>> = {
+  katana: STAGE_LOOKS.katana.moves,
+  leaves: STAGE_LOOKS.leaves.moves,
+  garden: STAGE_LOOKS.garden.moves,
+  arena: STAGE_LOOKS.arena.moves,
+  emperor: STAGE_LOOKS.emperor.moves,
+  ...STORM_STAGE_MOVES,
+};
+
+/** The stages that somebody may go through, whose pictures have to be ready. */
+const STAGES_OF: Partial<Readonly<Record<HeroKind, readonly Stage[]>>> = {
+  leafSwordsman: ["katana", "leaves", "garden", "arena", "emperor"],
+  stormRunner: ["storm", "thunderGod"],
+};
 
 const MOVES: readonly HeroMove[] = ["swing", "whirlwind", "dash", "parry", "skySword"];
 
@@ -35,9 +60,9 @@ function showMove(move: string, { name, icon }: StageMove): void {
 }
 
 /** The pictures of every stage, already here, so no button is empty while he changes. */
-function loadStages(): HTMLImageElement[] {
-  return Object.values(STAGE_LOOKS).flatMap(({ moves }) =>
-    Object.values(moves).map(({ icon }) => {
+function loadStages(stages: readonly Stage[]): HTMLImageElement[] {
+  return stages.flatMap((stage) =>
+    Object.values(STAGE_MOVES[stage]).map(({ icon }) => {
       const picture = new Image();
 
       picture.src = icon;
@@ -47,9 +72,9 @@ function loadStages(): HTMLImageElement[] {
   );
 }
 
-/** Who changes in the middle of a fight changes what the buttons say. Before it, he has his katana. */
-function createStageDress(): (stage: LeafStage) => void {
-  let worn: LeafStage | null = null;
+/** Who changes in the middle of a fight changes what the buttons say. */
+function createStageDress(stages: readonly Stage[]): (stage: Stage) => void {
+  let worn: Stage | null = null;
   let pictures: readonly HTMLImageElement[] = [];
 
   return (stage) => {
@@ -58,12 +83,12 @@ function createStageDress(): (stage: LeafStage) => void {
     }
 
     if (pictures.length === 0) {
-      pictures = loadStages();
+      pictures = loadStages(stages);
     }
 
     worn = stage;
 
-    for (const [move, look] of Object.entries(STAGE_LOOKS[stage].moves)) {
+    for (const [move, look] of Object.entries(STAGE_MOVES[stage])) {
       showMove(move, look);
     }
   };
@@ -73,24 +98,24 @@ function createStageDress(): (stage: LeafStage) => void {
 export interface Dressed {
   readonly hero: HeroKind;
   readonly outfit: OutfitName | null;
-  /** What the blade of the swordsman of the leaves is now. */
-  readonly stage?: LeafStage;
+  /** Only for who changes in the middle of a fight. */
+  readonly stage?: Stage | null;
 }
 
 /**
  * Puts the face, the names, the color and the pictures of a hero in the page. `data-move-name`,
  * `data-move-about` and `data-move-icon` say which move a part is about, and `data-hero` keeps a
- * part for one hero.
+ * part for one hero, or for more with spaces between them.
  */
 export function createDress(): (dressed: Dressed) => void {
   const power = findPart("power");
   let worn: HeroKind | null = null;
   let drawn = "";
-  let showStage = createStageDress();
+  let showStage = createStageDress([]);
 
   function wear(hero: HeroKind): void {
     worn = hero;
-    showStage = createStageDress(); // the buttons were of somebody else
+    showStage = createStageDress(STAGES_OF[hero] ?? []); // the buttons were of somebody else
 
     const { role, about, portrait, color, moves } = HERO_LOOKS[hero];
 
@@ -106,11 +131,11 @@ export function createDress(): (dressed: Dressed) => void {
     }
 
     for (const part of document.querySelectorAll<HTMLElement>("[data-hero]")) {
-      part.hidden = part.dataset["hero"] !== hero;
+      part.hidden = part.dataset["hero"]?.split(" ").includes(hero) !== true;
     }
   }
 
-  return ({ hero, outfit, stage = "katana" }) => {
+  return ({ hero, outfit, stage = null }) => {
     const art = artOf(hero, outfit);
 
     if (art !== drawn) {
@@ -122,8 +147,10 @@ export function createDress(): (dressed: Dressed) => void {
       wear(hero);
     }
 
-    if (hero === "leafSwordsman") {
-      showStage(stage);
+    const now = stage ?? FIRST_STAGES[hero];
+
+    if (now !== undefined) {
+      showStage(now);
     }
   };
 }

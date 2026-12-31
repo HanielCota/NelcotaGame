@@ -20,6 +20,7 @@ import { HERO_MOVES } from "./motion/moves";
 import { Sway } from "./motion/sway";
 import type { Pose } from "./pose";
 import { paintSkin } from "./skin";
+import { createStormHair } from "./storm-hair";
 import type { HeldBlade } from "./weapons/sword";
 
 const SCALE = 1.4; // taller than the doors would ask, because the camera is far
@@ -205,7 +206,7 @@ interface CharacterParts {
   weapons: Weapons;
 }
 
-export function createCharacter({ hero, object, animations, weapons }: CharacterParts): Character {
+function findSkins(object: Object3D): SkinnedMesh[] {
   const skins: SkinnedMesh[] = [];
 
   object.traverse((part) => {
@@ -214,11 +215,22 @@ export function createCharacter({ hero, object, animations, weapons }: Character
     }
   });
 
+  return skins;
+}
+
+export function createCharacter({ hero, object, animations, weapons }: CharacterParts): Character {
   const face = new Face();
   const tint = createBodyTint();
+  const hair = createStormHair(hero);
 
-  const [usual] = skins
-    .map((skin) => paintSkin(skin, (picture) => tint.recolor(face.paint(picture))))
+  const [usual] = findSkins(object)
+    .map((skin) =>
+      paintSkin(skin, (picture) => {
+        const color = face.paint(picture);
+
+        return tint.recolor(hair?.recolor(color) ?? color);
+      }),
+    )
     .filter((picture) => picture !== null);
 
   if (usual === undefined) {
@@ -246,6 +258,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
 
       footing.stand(pose, seconds);
       tint.follow(pose.ailment?.kind ?? null, seconds);
+      hair?.follow(pose, seconds);
       face.update(pose, seconds);
 
       // A statue stays in the middle of whatever it was doing.

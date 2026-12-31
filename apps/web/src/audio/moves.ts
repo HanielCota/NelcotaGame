@@ -5,6 +5,7 @@ import {
   FLAME_LANE,
   HEARTH_CALL,
   ICE_VOLLEY,
+  MARKED_DAGGER,
   RAIN_SHOT,
   SEAL_CALL,
   SHOTS,
@@ -81,6 +82,15 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   swordArena: { name: "skyCall" },
   sentence: { name: "skyCall" },
   emperorRise: { name: "skyCall" },
+  stormCut: { name: "swing" },
+  daggerThrow: { name: "starShot", waitSeconds: MARKED_DAGGER.releasesAt },
+  topCall: { name: "moonCall", share: 0.7 },
+  thunderTop: { name: "dash" },
+  markJump: { name: "shadowStep" },
+  stormReturn: { name: "shadowStep" },
+  stormExecution: { name: "shadowStep" },
+  ascension: { name: "skyCall" },
+  judgement: { name: "skyCall" },
   finalCut: { name: "dash", waitSeconds: FINAL_CUT.landsAt - FINAL_CUT_GATHERS },
 };
 
@@ -89,7 +99,7 @@ function cueOf(action: Action): Cue | null {
     return { name: action.combo === LAST_COMBO ? "swingSpin" : "swing" };
   }
 
-  if (action.kind === "nobleCut" && action.combo > LAST_COMBO) {
+  if ((action.kind === "nobleCut" || action.kind === "stormCut") && action.combo > LAST_COMBO) {
     return { name: "swingSpin" };
   }
 

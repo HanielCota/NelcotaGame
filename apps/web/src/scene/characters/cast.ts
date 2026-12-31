@@ -8,6 +8,7 @@ import gravityMageUrl from "../../../assets/models/characters/gravity-mage.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import leafSwordsmanUrl from "../../../assets/models/characters/leaf-swordsman.glb";
+import stormRunnerUrl from "../../../assets/models/characters/storm-runner.glb";
 import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import iceBowUrl from "../../../assets/models/characters/weapons/ice-bow.glb";
 import { createModelLoader } from "../drawing/model";
@@ -16,6 +17,7 @@ import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
 import { holdBonfireStaff, loadBonfireStaff } from "./weapons/bonfire-staff";
 import { type HoldBow, loadBow } from "./weapons/bow";
+import { holdDagger, loadDagger } from "./weapons/dagger";
 import { holdKatana, loadKatana } from "./weapons/katana";
 import { holdScepter, loadScepter } from "./weapons/scepter";
 import { type Hand, type HeldBlade, loadSword } from "./weapons/sword";
@@ -78,9 +80,19 @@ function armMaid(body: Object3D, axe: Group): Weapons {
   };
 }
 
-/** Loads everybody that people may play with. */
-export async function loadCast(): Promise<CreateCharacter> {
-  const bodies = Promise.all([
+type Arm = (body: Object3D, animations: readonly AnimationClip[]) => Weapons;
+
+async function loadBodies(): Promise<Record<HeroKind, BodyModel>> {
+  const [
+    swordswoman,
+    iceArcher,
+    vampireMaid,
+    eclipseMage,
+    bonfireMage,
+    gravityMage,
+    leafSwordsman,
+    stormRunner,
+  ] = await Promise.all([
     loadBody(heroineUrl),
     loadBody(iceArcherUrl),
     loadBody(vampireMaidUrl),
@@ -88,8 +100,33 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBody(bonfireMageUrl),
     loadBody(gravityMageUrl),
     loadBody(leafSwordsmanUrl),
+    loadBody(stormRunnerUrl),
   ]);
-  const weapons = Promise.all([
+
+  return {
+    swordswoman,
+    iceArcher,
+    vampireMaid,
+    eclipseMage,
+    bonfireMage,
+    gravityMage,
+    leafSwordsman,
+    stormRunner,
+  };
+}
+
+/** How each hero holds what they fight with. */
+async function loadArms(): Promise<Record<HeroKind, Arm>> {
+  const [
+    createSword,
+    holdBow,
+    createAxe,
+    createScepter,
+    createStaff,
+    createWand,
+    createKatana,
+    dagger,
+  ] = await Promise.all([
     loadSword(),
     loadBow(iceBowUrl),
     loadBatAxe(),
@@ -97,21 +134,10 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBonfireStaff(),
     loadWand(),
     loadKatana(),
+    loadDagger(),
   ]);
-  const [heroine, iceArcher, vampireMaid, eclipseMage, bonfireMage, gravityMage, leafSwordsman] =
-    await bodies;
-  const [createSword, holdBow, createAxe, createScepter, createStaff, createWand, createKatana] =
-    await weapons;
-  const models: Record<HeroKind, BodyModel> = {
-    swordswoman: heroine,
-    iceArcher,
-    vampireMaid,
-    eclipseMage,
-    bonfireMage,
-    gravityMage,
-    leafSwordsman,
-  };
-  const arms: Record<HeroKind, (body: Object3D) => Weapons> = {
+
+  return {
     swordswoman: (body) => holdSwords(body, createSword),
     iceArcher: (body) => holdOnlyBow(body, holdBow),
     vampireMaid: (body) => armMaid(body, createAxe()),
@@ -119,12 +145,18 @@ export async function loadCast(): Promise<CreateCharacter> {
     bonfireMage: (body) => holdBonfireStaff(body, createStaff()),
     gravityMage: (body) => holdWand(body, createWand()),
     leafSwordsman: (body) => holdKatana(body, createKatana()),
+    stormRunner: (body, animations) => holdDagger(body, dagger, animations),
   };
+}
+
+/** Loads everybody that people may play with. */
+export async function loadCast(): Promise<CreateCharacter> {
+  const [models, arms] = await Promise.all([loadBodies(), loadArms()]);
 
   return (hero) => {
     const { scene, animations } = models[hero];
     const object = new Group().add(clone(scene));
 
-    return createCharacter({ hero, object, animations, weapons: arms[hero](object) });
+    return createCharacter({ hero, object, animations, weapons: arms[hero](object, animations) });
   };
 }
