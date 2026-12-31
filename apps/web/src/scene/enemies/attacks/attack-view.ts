@@ -1,3 +1,4 @@
+import { ROCK } from "@nelcota/game";
 import { Group } from "three";
 
 import { Pool } from "../../drawing/pool";
@@ -5,7 +6,7 @@ import type { ShownFight } from "../../shown-fight";
 import { createDangerMark, type DangerMark } from "../../training/danger-mark";
 import type { ShownEnemy } from "../stance";
 import { createAttackEchoes } from "./attack-echoes";
-import { type BossRock, createRockMaker, layRock } from "./boss-rock";
+import { type BossRock, layRock, loadRockMaker } from "./boss-rock";
 import { blowsOf, blowsOfEcho, blowsOfMine, fallingRocksOf, flyingFrom } from "./coming-blows";
 import { createMineMaker, type MineNut } from "./mine-nut";
 import { createRootStrikes } from "./root-strikes";
@@ -23,13 +24,13 @@ export interface AttackView {
 }
 
 /** What the attacks put on the ground and in the air, besides the bodies. */
-export function createAttackView(): AttackView {
+export async function loadAttackView(): Promise<AttackView> {
   const object = new Group();
   const marks = new Pool<DangerMark>(object, createDangerMark, READY_MARKS);
   const nuts = new Pool<ThrownNut>(object, createNutMaker());
   const thorns = new Pool<RoyalThorn>(object, createThornMaker());
   const traps = new Pool<MineNut>(object, createMineMaker());
-  const stones = new Pool<BossRock>(object, createRockMaker());
+  const stones = new Pool<BossRock>(object, await loadRockMaker(), ROCK.most);
   const echoes = createAttackEchoes();
   const roots = createRootStrikes();
 

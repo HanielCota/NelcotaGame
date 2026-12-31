@@ -8,7 +8,6 @@ import {
   MINE,
   type Mine,
   PARRY,
-  ROCK,
   type Run,
   type Shape,
   warningSeconds,
@@ -221,8 +220,6 @@ export function fallingRocksOf(enemy: ShownEnemy): ShownRock[] {
       const left = landsAt - seconds;
       const height = (left / FALL_SECONDS) * SKY_METERS;
 
-      return left <= 0 || left > FALL_SECONDS
-        ? []
-        : [{ ...middleOf(shape), radius: ROCK.radius, height }];
+      return left <= 0 || left > FALL_SECONDS ? [] : [{ ...middleOf(shape), height }];
     });
 }

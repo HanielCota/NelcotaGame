@@ -13,7 +13,7 @@ import { BODY_FIRES, createBurnMarks } from "../eclipse/abyss/burn-marks";
 import { createSealMarks } from "../eclipse/seal/seal-marks";
 import type { ShownFight } from "../shown-fight";
 import { createAilmentMarks } from "./ailment-marks";
-import { createAttackView } from "./attacks/attack-view";
+import { loadAttackView } from "./attacks/attack-view";
 import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
 import type { ShownEnemy } from "./stance";
@@ -65,13 +65,12 @@ function watchedBy(enemy: ShownEnemy, canHeal: boolean): WatchedBoss[] {
 
 /** The living cashews: in the trees, on the ground and in the air. */
 export async function createEnemies(): Promise<Enemies> {
-  const create = await loadEnemyFigures();
+  const [create, attacks] = await Promise.all([loadEnemyFigures(), loadAttackView()]);
   const object = new Group();
   const figures = KINDS.map((kind) => ({
     kind,
     pool: new NamedPool(object, () => create(kind), MOST[kind] ?? 1),
   }));
-  const attacks = createAttackView();
   const marks = [createAilmentMarks(), createSealMarks(), ...BODY_FIRES.map(createBurnMarks)];
   const areas = new NamedPool<BossArea>(object, createBossArea);
   const drawn = new Map<string, EnemyFigure>();

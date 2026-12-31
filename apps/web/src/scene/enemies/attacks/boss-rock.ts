@@ -1,23 +1,20 @@
 import { floorHeightAt, type GroundPoint, type Rock } from "@nelcota/game";
-import { Group, IcosahedronGeometry, MathUtils, Matrix4, Vector3 } from "three";
+import { Group, Matrix4 } from "three";
 
+import rocksUrl from "../../../../assets/models/stones/rocks.glb";
 import { createInstances } from "../../drawing/instances";
+import { loadModel } from "../../drawing/model";
 import { createOutlines } from "../../drawing/paint/outline";
 import { createToonPaint } from "../../drawing/paint/toon";
 
-const STONE = "#8f8578";
-
-/** Taller than a person, so everybody sees that it covers them. */
-const TALL = 1.35;
-
-/** How much of it is under the ground, compared with its radius. */
-const SUNKEN = 0.75;
+/** The same rock of the quarry, as wide as the body that it stops and taller than who hides behind it. */
+const SCALE = 1.25;
+const TALL = 1.7;
 
 const HERE = [new Matrix4()];
 
 /** A rock of the match, or one that still falls. */
 export interface ShownRock extends GroundPoint {
-  readonly radius: number;
   /** In meters, above where it stays. */
   readonly height: number;
 }
@@ -27,46 +24,26 @@ export interface BossRock {
   show: (rock: ShownRock) => void;
 }
 
-export function layRock({ x, z, radius }: Rock): ShownRock {
-  return { x, z, radius, height: 0 };
+export function layRock({ x, z }: Rock): ShownRock {
+  return { x, z, height: 0 };
 }
 
-function createStone(): IcosahedronGeometry {
-  const stone = new IcosahedronGeometry(1, 1);
-  const corners = stone.getAttribute("position");
-  const corner = new Vector3();
-
-  for (let index = 0; index < corners.count; index += 1) {
-    corner.fromBufferAttribute(corners, index);
-
-    // The same corner belongs to many triangles, so its place decides how much it moves.
-    const place = Math.round((corner.x * 7 + corner.y * 13 + corner.z * 29) * 100);
-
-    corner.multiplyScalar(0.9 + MathUtils.seededRandom(place + 4000) * 0.2);
-    corners.setXYZ(index, corner.x, corner.y * TALL + SUNKEN, corner.z);
-  }
-
-  stone.computeVertexNormals();
-
-  return stone;
-}
-
-/** What the stone boss brings down from the sky, as wide as the body that it stops. */
-export function createRockMaker(): () => BossRock {
-  const geometry = createStone();
-  const material = createToonPaint({ color: STONE });
+/** What the stone boss brings down from the sky. */
+export async function loadRockMaker(): Promise<() => BossRock> {
+  const { geometry, map } = await loadModel(rocksUrl);
+  const material = createToonPaint({ map });
 
   return () => {
     const object = new Group();
 
     object.add(createOutlines(geometry, HERE), createInstances({ geometry, material }, HERE));
+    object.scale.set(SCALE, TALL, SCALE);
 
     return {
       object,
-      show({ x, z, radius, height }) {
+      show({ x, z, height }) {
         object.position.set(x, floorHeightAt({ x, z }) + height, z);
         object.rotation.y = x * 3 + z; // no two of them lie in the same way
-        object.scale.setScalar(radius);
       },
     };
   };
