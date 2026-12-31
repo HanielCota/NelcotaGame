@@ -1,52 +1,68 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
-import { LANDMARKS, metersBetween } from "@nelcota/game";
+import { LANDMARKS, metersBetween, PLACES } from "@nelcota/game";
 
-import { birdAt, catAt, laughAt, leapAt, LOOP_SECONDS } from "./chase";
+import { birdAt, catAt, CHASE_MIDDLE, laughAt, leapAt, LOOP_SECONDS } from "./chase";
 
 const MOMENTS = Array.from({ length: 360 }, (_, index) => (index / 360) * LOOP_SECONDS);
 
-/** The back of the cat is this high, and her paws reach a little more. */
+/** The back of a cat is this high, and its paws reach a little more. */
 const CAT_METERS = 0.9;
 
-test("the cat never catches the bird, but almost does", () => {
-  const gaps = MOMENTS.map((moment) => {
-    const [bird, cat] = [birdAt(moment), catAt(moment)];
+describe.each(["black", "tuxedo"] as const)("the %s cat", (cat) => {
+  test("never catches the bird, but almost does", () => {
+    const gaps = MOMENTS.map((moment) => {
+      const [bird, hunter] = [birdAt(moment), catAt(moment, cat)];
 
-    return Math.hypot(metersBetween(bird, cat), bird.height - cat.height - CAT_METERS);
+      return Math.hypot(metersBetween(bird, hunter), bird.height - hunter.height - CAT_METERS);
+    });
+
+    expect(Math.min(...gaps)).toBeGreaterThan(0.3);
+    expect(Math.min(...gaps)).toBeLessThan(0.7);
   });
 
-  expect(Math.min(...gaps)).toBeGreaterThan(0.3);
-  expect(Math.min(...gaps)).toBeLessThan(0.7);
+  test("leaps once in each round", () => {
+    const changes = MOMENTS.map(
+      (moment) =>
+        Math.sign(leapAt(moment, cat)) - Math.sign(leapAt(moment - LOOP_SECONDS / 360, cat)),
+    );
+
+    expect(changes.filter((change) => change === 1)).toHaveLength(1);
+  });
+
+  test("runs into nothing of the ranch, nor over who arrives", () => {
+    const things = Object.values(LANDMARKS).flatMap(({ room, places }) =>
+      places.map((place) => ({ room, place })),
+    );
+    const crossed = [...things, { room: 0.4, place: PLACES.ranch }].filter(({ room, place }) =>
+      MOMENTS.some((moment) => metersBetween(catAt(moment, cat), place) < room),
+    );
+
+    expect(crossed).toEqual([]);
+  });
+
+  test("comes back to its start without a jump", () => {
+    expect(metersBetween(catAt(0, cat), catAt(LOOP_SECONDS, cat))).toBeCloseTo(0);
+  });
 });
 
-test("she leaps once in each direction, and he laughs only after it", () => {
-  const changes = MOMENTS.map(
-    (moment) => Math.sign(leapAt(moment)) - Math.sign(leapAt(moment - LOOP_SECONDS / 360)),
+test("the cats leap in turns and never run through each other", () => {
+  const gaps = MOMENTS.map((moment) =>
+    metersBetween(catAt(moment, "black"), catAt(moment, "tuxedo")),
   );
 
-  expect(changes.filter((change) => change === 1)).toHaveLength(2);
+  expect(
+    MOMENTS.filter((moment) => leapAt(moment, "black") * leapAt(moment, "tuxedo") > 0),
+  ).toEqual([]);
+  expect(Math.min(...gaps)).toBeGreaterThan(0.5);
+});
+
+test("the bird flies in a circle, and laughs only after each leap", () => {
+  const radii = MOMENTS.map((moment) => metersBetween(CHASE_MIDDLE, birdAt(moment)));
+
+  expect(Math.max(...radii) - Math.min(...radii)).toBeCloseTo(0);
   expect(laughAt(0)).toBe(0);
   expect(laughAt(LOOP_SECONDS / 4)).toBe(1);
   expect(laughAt(LOOP_SECONDS / 2)).toBe(0);
-});
-
-test("the way goes from side to side and comes back to its start without a jump", () => {
-  const sides = MOMENTS.map((moment) => birdAt(moment).x);
-
-  expect(Math.max(...sides)).toBeGreaterThan(3);
-  expect(Math.min(...sides)).toBeLessThan(-3);
-  expect(metersBetween(catAt(0), catAt(LOOP_SECONDS))).toBeCloseTo(0);
-  expect(metersBetween(birdAt(0), birdAt(LOOP_SECONDS))).toBeCloseTo(0);
-});
-
-test("the cat runs into nothing of the ranch", () => {
-  const things = Object.values(LANDMARKS).flatMap(({ room, places }) =>
-    places.map((place) => ({ room, place })),
-  );
-  const crossed = things.filter(({ room, place }) =>
-    MOMENTS.some((moment) => metersBetween(catAt(moment), place) < room),
-  );
-
-  expect(crossed).toEqual([]);
+  expect(laughAt((LOOP_SECONDS * 3) / 4)).toBe(1);
 });

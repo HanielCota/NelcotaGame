@@ -3,12 +3,12 @@ import { type BufferGeometry, ConeGeometry, Group, SphereGeometry, TorusGeometry
 import { dye } from "../drawing/dye";
 import { createPart } from "./pet-part";
 
-const FEATHERS = "#ffd21f";
-const BELLY = "#fff0a3";
-const WING = "#f5a80c";
+const FEATHERS = "#35c75f";
+const BELLY = "#e4f7a0";
+const WING = "#12935a";
 const BEAK = "#ff7a1a";
 const MOUTH = "#c22a3a";
-const CHEEK = "#ff9466";
+const CHEEK = "#ffa27a";
 const INK = "#3b2618";
 
 const FLAPS_PER_SECOND = 6;
@@ -17,6 +17,9 @@ const FLAP = 0.8;
 const LAUGHS_PER_SECOND = 4.5;
 const OPEN_BEAK = 0.75;
 const HEAD_BACK = 0.4;
+
+/** Into the circle that he flies. */
+const LEAN = -0.25;
 
 export interface Bird {
   readonly object: Group;
@@ -90,7 +93,7 @@ function createWing(side: 1 | -1): BufferGeometry[] {
   ];
 }
 
-/** Riquinho, a small yellow bird that finds everything funny. */
+/** Riquinho, a small green bird that finds everything funny. */
 export function createBird(): Bird {
   const head = createPart(createHead(), [0, 0.13, 0.13]);
   const jaw = createPart(createJaw(), [0, 0.06, 0.17]);
@@ -110,7 +113,7 @@ export function createBird(): Bird {
       right.rotation.z = -flap;
       jaw.rotation.x = giggle * OPEN_BEAK;
       head.rotation.x = -laugh * HEAD_BACK + giggle * 0.2;
-      object.rotation.x = -laugh * 0.35 + giggle * 0.12;
+      object.rotation.set(-laugh * 0.35 + giggle * 0.12, 0, LEAN);
     },
   };
 }
