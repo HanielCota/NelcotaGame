@@ -141,7 +141,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     },
   },
   vampireMaid: {
-    role: "Dália",
+    role: "Margot",
     icon: vampireMaidIcon,
     portrait: vampireMaidPortrait,
     art: vampireMaidArt,

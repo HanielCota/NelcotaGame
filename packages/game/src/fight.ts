@@ -1,9 +1,10 @@
-import { blessedDamage, blessedPower, type Blessing } from "./blessings/blessings";
+import { blessedDamage, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
 import { feedOwner } from "./combat/axe/bat-night";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
-import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
+import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
+import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { takeBlow } from "./combat/received/take-blow";
 import {
   landStrike,
@@ -14,47 +15,35 @@ import {
 } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
 import { dropsOn } from "./combat/wounds/drops";
-import { ATTACKS } from "./enemies/attacks/attacks";
 import { readPrey } from "./enemies/attacks/choose-attack";
-import { isInShape } from "./enemies/attacks/shape";
 import type { Enemy } from "./enemies/enemy";
-import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
+import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
 import { createChance } from "./geometry/chance";
-import { distanceToArea, type GroundPoint } from "./geometry/shapes";
-import { type PlaceName, RANCH } from "./map/places";
+import type { GroundPoint } from "./geometry/shapes";
+import { isHome, landOf } from "./map/lands/lands";
+import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
 import { PhaseProgress } from "./phase-progress";
 import { arriveAt } from "./players/arrival";
-import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
-import { type Command, STANDING } from "./players/command";
-import { type Build, gainPower, hasFullPower, placePlayer, type Player } from "./players/player";
+import { type Body, stepBody, Wishes } from "./players/body";
+import type { Command } from "./players/command";
+import { type Build, type Kit, placePlayer, type Player } from "./players/player";
 import { newsOf } from "./players/player-news";
+import { gatherPower } from "./players/power";
+import { fillPurses, payPurses } from "./players/purse";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { FallenHearts } from "./players/vitals/fallen-hearts";
 import { canRise, isFallen } from "./players/vitals/health";
+import { ALTAR, altarOf } from "./rebirth/altar";
+import { Rebirths } from "./rebirth/rebirths";
+import { followTrace, type Trace } from "./rebirth/trace";
 import type { Surroundings } from "./surroundings";
 import { Tallies, type Tally } from "./tallies";
-import {
-  type Dummy,
-  DUMMY_STRIKE,
-  isHitByDummy,
-  isStriking,
-  placeDummies,
-  stepDummy,
-} from "./training/dummies";
-
-/** What somebody wants, and for how many steps each press still counts. */
-interface Wish {
-  readonly held: Held;
-  /** How many steps in the past they see the match. */
-  readonly delay: number;
-  readonly presses: Presses;
-}
-
-const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };
+import { stepsIn } from "./time";
+import { type Dummy, DUMMY_STRIKE, isStriking, placeDummies, stepDummy } from "./training/dummies";
 
 /** Null when another seat already used the last drink. */
 export type TakeDrink = (id: string) => number | null;
@@ -62,13 +51,14 @@ export type TakeDrink = (id: string) => number | null;
 /** The players and what happens to them. It keeps the order of a step, and each part does its own work. */
 export class Fight {
   readonly players = new Map<string, Player>();
-  private readonly wishes = new Map<string, Wish>();
+  private readonly wishes = new Wishes();
   private readonly blows = new LateBlows();
   private horde: Horde;
   progress: PhaseProgress;
   called: CalledSkills;
-  dummies: Dummy[] = placeDummies();
+  dummies: Dummy[];
   hearts: FallenHearts;
+  private rebirths: Rebirths;
   /** What each person did until the match was won. Null before that. */
   results: ReadonlyMap<string, Tally> | null = null;
   private readonly miracles: Miracles;
@@ -79,26 +69,9 @@ export class Fight {
   private readonly field: Field = {
     readFoes: () => this.readFoes(),
     readHeavy: () => [...this.dummies, ...this.horde.readHeavy()],
-    blow: (before, after) => {
-      this.horde.blow(before, after);
-    },
+    readCrowd: () => this.horde, // another one comes with each phase
     land: (owner, strike) => {
       this.land(owner, strike);
-    },
-    seal: (foes) => {
-      this.horde.seal(foes);
-    },
-    doom: (foes, steps) => {
-      this.horde.doom(foes, steps);
-    },
-    breakShard: (foe, side) => {
-      this.horde.breakShard(foe, side);
-    },
-    pull: (rift) => {
-      this.horde.pull(rift);
-    },
-    slow: (foes) => {
-      this.horde.slow(foes);
     },
     findOwner: (id) => {
       const owner = this.players.get(id);
@@ -110,9 +83,11 @@ export class Fight {
   constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
     this.progress = new PhaseProgress(phase);
     this.horde = horde;
+    this.dummies = placeDummies(phase);
     this.chance = createChance(seed);
     this.called = this.callNothing();
     this.hearts = this.dropNothing();
+    this.rebirths = new Rebirths(phase);
     this.miracles = new Miracles(this.players, this.chance);
   }
 
@@ -132,20 +107,15 @@ export class Fight {
       hearts: this.hearts.now,
       phase,
       defeatedBosses,
+      hope: this.rebirths.read(),
     };
   }
 
   /** The command must be clean. The delay says how many steps in the past they see the match. */
-  wish(id: string, { wants, ...held }: Command, delay = 0): void {
-    const { presses } = this.wishes.get(id) ?? NO_WISH;
+  wish(id: string, command: Command, delay = 0): void {
+    this.wishes.add(id, command, delay);
 
-    this.wishes.set(id, {
-      held,
-      delay: cleanDelay(delay),
-      presses: rememberWants(presses, wants),
-    });
-
-    if (wants.includes("whirlwind")) {
+    if (command.wants.includes("whirlwind")) {
       this.called.calm(id);
     }
   }
@@ -153,39 +123,49 @@ export class Fight {
   readBody(id: string): Body | undefined {
     const player = this.players.get(id);
 
-    if (player === undefined) {
-      return undefined;
-    }
-
-    return { player, presses: (this.wishes.get(id) ?? NO_WISH).presses };
+    return player === undefined ? undefined : { player, presses: this.wishes.of(id).presses };
   }
 
   /** Somebody who has just arrived in a place, beside who is already there. */
-  arrive(id: string, place: PlaceName, { hero, levels, outfit, drinks, gifts }: Build): Player {
-    const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
-
-    return placePlayer(arriveAt(place, others), { hero, levels, outfit, drinks, gifts });
+  arrive(id: string, place: PlaceName, build: Build): Player {
+    return this.appear(id, landOf(this.progress.phase).places[place], build);
   }
 
   /** Somebody who was not in the match enters it, and chooses as much as who saw its beginning. */
-  enter(id: string, place: PlaceName, build: Omit<Build, "gifts">): void {
+  enter(id: string, place: PlaceName, build: Kit & Pick<Build, "hero">): void {
+    const gifts = this.miracles.welcome();
+
     this.tallies.start(id);
-    this.place(id, this.arrive(id, place, { ...build, gifts: this.miracles.welcome() }));
+    this.place(id, this.arrive(id, place, { ...build, gifts, rebirths: 0, purse: 0 }));
+  }
+
+  /** Who has just entered may have been here before, and is not better now than when they left. */
+  recall(id: string, trace: Trace | null): void {
+    const player = this.players.get(id);
+
+    if (player !== undefined && trace !== null) {
+      this.place(id, followTrace(player, trace, this.now));
+    }
   }
 
   /** Puts somebody in the match, or in another place of it, with no wish left. */
   place(id: string, player: Player): void {
     this.players.set(id, player);
-    this.wishes.delete(id);
+    this.wishes.forget(id);
     this.blows.forget(id);
   }
 
-  remove(id: string): void {
+  /** Tells how they were. Null when they were not in the match. */
+  remove(id: string): Trace | null {
+    const player = this.players.get(id);
+
     this.players.delete(id);
     this.tallies.forget(id);
     this.miracles.forget(id);
-    this.wishes.delete(id);
+    this.wishes.forget(id);
     this.blows.forget(id);
+
+    return player === undefined ? null : { ...this.now, player };
   }
 
   step(takeDrink?: TakeDrink): MatchEvent[] {
@@ -205,6 +185,7 @@ export class Fight {
     this.moveEnemies(before);
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
+    this.keepVigil();
     this.movePhase();
 
     return this.events;
@@ -225,11 +206,10 @@ export class Fight {
   }
 
   private movePlayer(id: string, before: Player, takeDrink?: TakeDrink): void {
-    const wish = this.wishes.get(id) ?? NO_WISH;
-    const { held, presses } = wish;
+    const { held, presses } = this.wishes.of(id);
 
-    if (presses.has("rise") && canRise(before)) {
-      this.rise(id, before);
+    if (presses.has("rise") && canRise(before) && this.rebirths.canRiseAlone(this.players)) {
+      this.beBornAgain(id, before);
 
       return;
     }
@@ -239,7 +219,7 @@ export class Fight {
     const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
 
     this.players.set(id, player);
-    this.wishes.set(id, { ...wish, presses: left });
+    this.wishes.leave(id, left);
 
     this.events.push(...newsOf(id, ready, player));
     this.called.call(id, player, foes);
@@ -289,12 +269,34 @@ export class Fight {
     return isDummy ? DUMMY_STRIKE.damage : this.horde.damageOf(giver);
   }
 
-  /** Who fell starts again at the ranch, as if they had just arrived. */
-  private rise(id: string, build: Build): void {
-    const player = this.arrive(id, "ranch", build);
+  private get now(): Omit<Trace, "player"> {
+    return { phase: this.progress.phase, losses: this.rebirths.read().losses };
+  }
+
+  private appear(id: string, middle: GroundPoint, build: Build): Player {
+    const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
+
+    return placePlayer(arriveAt(middle, others), build);
+  }
+
+  /** A friend who stays on the altar brings back who fell. */
+  private keepVigil(): void {
+    const id = this.rebirths.keepVigil(this.players, this.events);
+    const player = id === null ? undefined : this.players.get(id);
+
+    if (id !== null && player !== undefined) {
+      this.beBornAgain(id, player);
+    }
+  }
+
+  /** Who fell starts again on the altar, with a little less health than before. */
+  private beBornAgain(id: string, before: Build): void {
+    const build = { ...before, rebirths: before.rebirths + 1 };
+    const player = this.appear(id, altarOf(this.progress.phase), build);
     const { x, z } = player;
 
-    this.place(id, player);
+    this.rebirths.spend();
+    this.place(id, { ...player, safeSteps: stepsIn(ALTAR.safeSeconds) });
     this.events.push({ kind: "rose", who: id, x, z });
   }
 
@@ -340,7 +342,7 @@ export class Fight {
     }
 
     // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
-    this.gatherPower(who, powerFrom(strike));
+    gatherPower(this.players, who, powerFrom(strike), this.events);
     feedOwner(this.players, who, strike, this.events);
 
     const answer = this.miracles.answer(who, strike, () => this.readFoes());
@@ -377,10 +379,10 @@ export class Fight {
 
     this.events.push({ kind: "defeated", who, foe, enemy, height, coins, x, z });
     this.tallies.add(who, { defeats: 1 });
-    this.tallies.addToAll({ coins });
+    fillPurses(this.players, coins);
 
     if (this.progress.count(enemy)) {
-      this.horde.callKing();
+      this.horde.callLast();
     }
 
     // After the last king there is nobody left to use it on.
@@ -392,6 +394,17 @@ export class Fight {
     this.hearts.drop({ x, z });
   }
 
+  /** The coins of the phase only count when its last boss falls. */
+  private pay(): void {
+    const paid = payPurses(this.players);
+
+    for (const { who, coins } of paid) {
+      this.tallies.add(who, { coins });
+    }
+
+    this.events.push(...paid);
+  }
+
   /** What the fires of the embers hurt in this step. */
   private burn(): void {
     for (const { who, strike } of this.miracles.burn(this.readFoes())) {
@@ -400,10 +413,21 @@ export class Fight {
   }
 
   private movePhase(): void {
+    // Also who came back with coins after the last boss fell.
+    if (this.progress.hasFallenLast) {
+      this.pay();
+    }
+
     const next = this.progress.step();
 
     if (next !== null) {
       this.startPhase(next);
+
+      return;
+    }
+
+    if (!this.progress.hasFallenLast && this.rebirths.isOver(this.players)) {
+      this.startAgain();
 
       return;
     }
@@ -413,33 +437,34 @@ export class Fight {
     }
   }
 
-  /** Everybody starts it at the ranch, whole again, even who had fallen. Only the power stays. */
-  private startPhase(phase: Phase): void {
-    this.progress = new PhaseProgress(phase);
-    this.horde = new Horde(growEnemies(phase));
-    this.called = this.callNothing();
-    this.hearts = this.dropNothing();
-    this.miracles.putOut();
+  /** Everybody fell. What they won in the phase is gone, and what they had before it stays. */
+  private startAgain(): void {
+    const { phase, losses } = this.now;
+
+    this.miracles.loseLatest();
 
     for (const [id, player] of this.players) {
-      this.place(id, { ...this.arrive(id, "ranch", player), power: player.power });
+      this.players.set(id, { ...player, power: 0 });
     }
+
+    this.startPhase(phase, losses + 1);
   }
 
-  private gatherPower(who: string, more: number): void {
-    const player = this.players.get(who);
+  /** Everybody starts it at home, whole again, even who had fallen. Only the power stays. */
+  private startPhase(phase: Phase, losses = 0): void {
+    this.progress = new PhaseProgress(phase);
+    this.horde = new Horde(growEnemies(phase));
+    this.dummies = placeDummies(phase);
+    this.called = this.callNothing();
+    this.hearts = this.dropNothing();
+    this.rebirths = new Rebirths(phase, losses);
+    this.miracles.putOut();
+    this.miracles.keep();
 
-    // Who left the match may still have a wind blowing in it.
-    if (player === undefined || more === 0 || hasFullPower(player)) {
-      return;
-    }
+    for (const [id, player] of this.players) {
+      const build = { ...player, rebirths: 0, purse: 0 };
 
-    const stronger = gainPower(player, blessedPower(player, more));
-
-    this.players.set(who, stronger);
-
-    if (hasFullPower(stronger)) {
-      this.events.push({ kind: "powerFull", who });
+      this.place(id, { ...this.arrive(id, "ranch", build), power: player.power });
     }
   }
 
@@ -449,40 +474,26 @@ export class Fight {
     this.dummies = this.dummies.map((dummy) => stepDummy(dummy, bodies));
 
     for (const dummy of this.dummies.filter(isStriking)) {
-      this.strikeAll({
-        foe: dummy,
-        damage: DUMMY_STRIKE.damage,
-        ailment: null,
-        reaches: (body) => isHitByDummy(dummy, body),
-      });
+      this.strikeAll(blowOfDummy(dummy));
     }
   }
 
   /** The ranch is home: no cashew goes after who is there. */
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
     const preys = [...this.players]
-      .filter(([, player]) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0)
+      .filter(([, player]) => !isFallen(player) && !isHome(player))
       .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
-    for (const deed of this.horde.step(preys)) {
+    const isSomebodyDown = [...this.players.values()].some(isFallen);
+
+    for (const deed of this.horde.step(preys, !isSomebodyDown)) {
       this.events.push(deed);
 
-      if (deed.kind === "blast") {
-        this.takeBlast(deed);
+      const enemy = deed.kind === "blast" ? this.horde.find(deed.foe) : undefined;
+
+      if (deed.kind === "blast" && enemy !== undefined) {
+        this.strikeAll(blowOfBlast(enemy, deed));
       }
-    }
-  }
-
-  private takeBlast(blast: Extract<EnemyDeed, { kind: "blast" }>): void {
-    const enemy = this.horde.find(blast.foe);
-
-    if (enemy !== undefined) {
-      this.strikeAll({
-        foe: enemy,
-        damage: blast.damage,
-        ailment: blast.attack === null ? null : (ATTACKS[blast.attack].ailment ?? null),
-        reaches: (body) => isInShape(blast.shape, body),
-      });
     }
   }
 
@@ -493,9 +504,7 @@ export class Fight {
   }
 
   private landBlows(): void {
-    for (const { who, reaches, ...blow } of this.blows.take(
-      (id) => this.wishes.get(id)?.delay ?? 0,
-    )) {
+    for (const { who, reaches, ...blow } of this.blows.take((id) => this.wishes.of(id).delay)) {
       const player = this.players.get(who);
 
       if (player === undefined || this.progress.isWon || !reaches(player)) {

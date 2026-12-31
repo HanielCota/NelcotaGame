@@ -7,6 +7,7 @@ import {
   fullHealthOf,
   isEnemy,
   isInReach,
+  mostHealthOf,
   type Phase,
   POWER_TO_FILL,
   watchOf,
@@ -15,7 +16,6 @@ import {
 import { createAilmentPlate } from "../hud/ailment/ailment-plate";
 import { createComboSign } from "../hud/combo/combo-sign";
 import { createComboCounter } from "../hud/combo/count-combo";
-import { createFallenWindow } from "../hud/fallen-window";
 import type { ScreenPoint } from "../hud/floating-texts";
 import { createFoeBars } from "../hud/foes/foe-bars";
 import { createLockMark, type LockPlace } from "../hud/foes/lock-mark";
@@ -31,13 +31,16 @@ import { nameOfPlaceAt } from "../hud/map/place-names";
 import { createWorldMap } from "../hud/map/world-map";
 import { createMeter } from "../hud/meter";
 import { findPart, setText } from "../hud/page";
+import { createFallNotice } from "../hud/rebirth/fall-notice";
+import { createFallenWindow } from "../hud/rebirth/fallen-window";
 import { createSkillBar } from "../hud/skill-bar";
 import type { ControlParts } from "../input/controls";
 import { sizeOf } from "../scene/enemies/enemy-looks";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 import { createGuide, findGoal } from "./guide";
-import type { ShownMatch, ShownPlayer } from "./match/shown-match";
+import type { ShownMatch } from "./match/shown-match";
+import { findAltar, isSomebodyDown } from "./rescue";
 
 /** From the feet of an enemy to its bar: the body, which may be a big one, and a little air. */
 const BODY_METERS = 1.3;
@@ -59,7 +62,7 @@ export interface Hud {
 }
 
 /** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and the window of who fell. */
-function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlayer) => void {
+function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
   const fallen = findPart("fallen");
 
   if (!(fallen instanceof HTMLDialogElement)) {
@@ -73,13 +76,19 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
   const showSkills = createSkillBar(buttons);
   const showFallen = createFallenWindow(fallen, buttons.rise);
 
-  return (player) => {
-    health.show(player.health, FULL_HEALTH);
+  const showNotice = createFallNotice();
+
+  return ({ player, friends, phase, hope }) => {
+    const fall = { phase, hope, rebirths: player.rebirths };
+    const isAlone = friends.length === 0;
+
+    health.show(player.health, FULL_HEALTH, mostHealthOf(player));
     power.show(player.power, POWER_TO_FILL[player.hero]);
     stamina.show(player.stamina, FULL_STAMINA);
     showAilment(player);
     showSkills(player);
-    showFallen(player);
+    showFallen(player, fall, isAlone);
+    showNotice(player, fall, isAlone);
   };
 }
 
@@ -118,7 +127,8 @@ function createFoeParts(
 
   return {
     start: targets.start,
-    show({ events, enemies, player }, locked) {
+    show(match, locked) {
+      const { events, enemies, player } = match;
       const wounded = enemies.filter(
         (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
       );
@@ -126,7 +136,9 @@ function createFoeParts(
       const fought = targets.pick(events, enemies, player);
       const lockedEnemy = locked !== null && isEnemy(locked) ? locked : null;
 
-      const healing = wounded.filter((enemy) => watchOf(enemy) === "retreating");
+      const healing = isSomebodyDown(match)
+        ? [] // no boss gets its health back while somebody is on the ground
+        : wounded.filter((enemy) => watchOf(enemy) === "retreating");
       // Who left the circle no longer sees the boss, and still has to know what it lost.
       const target = lockedEnemy ?? fought ?? healing[0] ?? null;
 
@@ -153,12 +165,13 @@ function createFriendParts(camera: GameCamera): ShowPart {
   const showParty = createParty(findPart("party"));
 
   return ({ friends }) => {
-    const shown = friends.map(({ id, nickname, isAway, hero, health, x, z }) => ({
+    const shown = friends.map(({ id, nickname, isAway, hero, health, rebirths, x, z }) => ({
       id,
       nickname,
       isAway,
       hero,
       share: health / FULL_HEALTH,
+      gone: 1 - mostHealthOf({ rebirths }) / FULL_HEALTH,
       place: placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }),
     }));
 
@@ -194,18 +207,21 @@ function createMapParts(): MapParts {
     start() {
       phase = null;
     },
-    show({ phase: now, player, enemies, friends }, goal) {
+    show(match, goal) {
+      const { phase: now, player, enemies, friends } = match;
       const foes = enemies.filter(isInReach);
 
       // Another scenery, to discover from the beginning.
       if (now !== phase) {
         phase = now;
         picture.paint(now);
-        worldMap.start();
+        worldMap.start(now);
       }
 
-      drawMinimap(player, foes, friends, goal);
-      worldMap.show({ player, foes, friends, goal });
+      const view = { player, foes, friends, goal, altar: findAltar(match) };
+
+      drawMinimap(view);
+      worldMap.show(view);
       setText(here, nameOfPlaceAt(player));
     },
   };
@@ -236,7 +252,7 @@ export function createHud(
     show(match, locked, seconds) {
       const goal = findGoal(match);
 
-      showPlayer(match.player);
+      showPlayer(match);
       foes.show(match, locked);
       showCombo(combo.count(match.events, seconds));
       showFriends(match);

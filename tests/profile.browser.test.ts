@@ -1,11 +1,12 @@
 import { afterAll, expect, test } from "bun:test";
 
 import { signUp, startTestServer } from "../apps/server/src/accounts/test-accounts";
-import { winCoins } from "../apps/server/src/rooms/test-fighter";
+import { fillPurse } from "../apps/server/src/rooms/test-fighter";
 import { TestPage } from "../apps/server/src/test-page";
 import page from "../apps/web/src/app/index.html";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
 import { PROFILE_PATH } from "../packages/protocol/src/protocol";
+import { watchFights } from "./test-fight";
 import { cookieOf, findGame, openAs, setCookie } from "./test-game";
 import { click, textOf } from "./test-view";
 
@@ -41,6 +42,8 @@ const CHOICES = `["hero-iceArcher", "setting-shake", "setting-numbers", "quality
 test(
   "the coins that somebody won are in the room and in the match, and new ones are counted",
   async () => {
+    using fights = watchFights();
+
     const ana = await signUp(game, "Ana");
 
     await using match = new TestPage(game.url, ana);
@@ -54,7 +57,9 @@ test(
       isAlone: true,
     });
     await match.next("coins"); // what they had before
-    await winCoins(match);
+    await fillPurse(match);
+    fights.endPhase();
+    await match.next("coins");
     match.close();
     await match.closed;
 

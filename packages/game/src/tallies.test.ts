@@ -5,16 +5,22 @@ import { type Enemy, fullHealthOf, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { Fight } from "./fight";
-import { pointAhead } from "./geometry/shapes";
-import { PLACES } from "./map/places";
-import { DUMMY_SPOTS } from "./map/training-yard";
+import { type GroundPoint, pointAhead } from "./geometry/shapes";
+import { LANDS } from "./map/lands/lands";
+import type { DummySpot } from "./map/training-yard";
 import { VICTORY_REST_SECONDS } from "./phase";
 import { STANDING } from "./players/command";
 import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import type { Tally } from "./tallies";
 import { stepsIn } from "./time";
 
-const HERE = PLACES.stoneCircle;
+/** The last phase is the only one that ends in results. */
+const { dummies, places } = LANDS.backlands;
+const HERE = places.stoneCircle;
+
+function dummyOf(wanted: DummySpot["kind"]): GroundPoint {
+  return dummies.find(({ kind }) => kind === wanted) ?? HERE;
+}
 
 /** A cashew of the last phase, on its feet in front of somebody in the stone circle. */
 function standCashew(): Enemy {
@@ -22,7 +28,7 @@ function standCashew(): Enemy {
   const fruit = hangEnemy({
     id: "enemy",
     kind: "cashew",
-    phase: 3,
+    phase: 5,
     home,
     perch: { ...home, height: 2 },
     heading: 0,
@@ -50,7 +56,7 @@ function finish(fight: Fight): ReadonlyMap<string, Tally> {
 
 test("the damage and the defeat are of who struck, and the coins are of everybody", () => {
   const cashew = standCashew();
-  const fight = new Fight(3, new Horde([cashew]));
+  const fight = new Fight(5, new Horde([cashew]));
 
   fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
   fight.enter("bia", "ranch", { hero: "iceArcher", ...NO_KIT });
@@ -62,7 +68,7 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
   }
 
   const results = finish(fight);
-  const coins = prizeOf("cashew", 3);
+  const coins = prizeOf("cashew", 5);
 
   // The last blow takes only what was left.
   expect(results.get("ana")).toEqual({
@@ -75,8 +81,8 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
 });
 
 test("the dummies of the ranch give no damage to the results", () => {
-  const [straw] = DUMMY_SPOTS;
-  const fight = new Fight(3, new Horde([]));
+  const straw = dummyOf("straw");
+  const fight = new Fight(5, new Horde([]));
 
   fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
   fight.place("ana", placePlayer(pointAhead(straw, Math.PI, 1.6)));
@@ -87,8 +93,8 @@ test("the dummies of the ranch give no damage to the results", () => {
 });
 
 test("each fall counts, and going to another place does not forget it", () => {
-  const [, , striker] = DUMMY_SPOTS;
-  const fight = new Fight(3, new Horde([]));
+  const striker = dummyOf("striker");
+  const fight = new Fight(5, new Horde([]));
 
   fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
   fight.place("ana", { ...placePlayer(pointAhead(striker, 0, 1.4)), health: 1 });

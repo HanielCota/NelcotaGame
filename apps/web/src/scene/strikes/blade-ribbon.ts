@@ -18,7 +18,7 @@ import type { BladeTrail, Hand, HeldBlade } from "../characters/weapons/sword";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
-import { SmoothPiece } from "../drawing/smooth-piece";
+import { SmoothPiece } from "../drawing/shapes/smooth-piece";
 import type { StrikeEffect } from "./strike-effect";
 
 const RIBBON_SECONDS = 0.26;

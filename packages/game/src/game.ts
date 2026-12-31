@@ -93,7 +93,7 @@ export {
 } from "./enemies/attacks/shape";
 export type { Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
-export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
+export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
 export {
   approach,
@@ -145,6 +145,15 @@ export {
   SUNFLOWERS,
   YELLOW_IPES,
 } from "./map/plants";
+export {
+  type Land,
+  LAND_NAMES,
+  type LandName,
+  middleOfLand,
+  type ThingKind,
+} from "./map/lands/land";
+export { isHome, landAt, landOf, LANDS } from "./map/lands/lands";
+export { landmarksOf, thingsOf } from "./map/lands/wild";
 export { scatter, type Spot } from "./map/scatter";
 export { type Slab, SLABS, SUN_SLAB_RADIUS } from "./map/stone-circle";
 export {
@@ -162,7 +171,7 @@ export { createMatch, type Match } from "./match";
 export type { TakeDrink } from "./fight";
 export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
-export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
+export { nextPhase, type Phase, PHASE_LOST_SECONDS, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export {
   type Ailment,
@@ -183,12 +192,15 @@ export {
   FULL_HEALTH,
   FULL_STAMINA,
   type Kit,
+  mostHealthOf,
   NO_KIT,
   type Player,
   placePlayer,
   POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
+export { ALTAR, altarOf, type Hope } from "./rebirth/altar";
+export type { Trace } from "./rebirth/trace";
 export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";
 export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

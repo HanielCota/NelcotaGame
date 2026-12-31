@@ -99,7 +99,7 @@ describe("a cajuina", () => {
     expect(fight.players.get("ana")).toMatchObject({
       drinks: 2,
       outfit: "mandacaru",
-      health: FULL_HEALTH,
+      health: FULL_HEALTH - 10,
     });
   });
 });

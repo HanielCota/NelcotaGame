@@ -84,15 +84,10 @@ export function changeCalled(
   };
 }
 
-/** Who the skills meet on their way. */
-export interface Field {
-  /** Everybody that a blow can reach now. One blow may change it for the next one. */
-  readonly readFoes: () => readonly Foe[];
-  /** Who the wind does not lift, and stays around instead. */
-  readonly readHeavy: () => readonly Foe[];
+/** What a skill does to many enemies at once, besides hurting them. */
+interface Crowd {
   /** Moves who is inside the wind with it. Without an after, the wind is over. */
   readonly blow: (before: Whirlwind, after: Whirlwind | null) => void;
-  readonly land: (owner: string, strike: Strike) => void;
   /** Leaves a new seal on who has these names. */
   readonly seal: (foes: readonly string[]) => void;
   /** Turns their seals into small eclipses, which break in this many steps. */
@@ -103,6 +98,16 @@ export interface Field {
   readonly pull: (rift: UmbralRift) => void;
   /** Holds the feet of who has these names, only in this step. */
   readonly slow: (foes: readonly string[]) => void;
+}
+
+/** Who the skills meet on their way. */
+export interface Field {
+  /** Everybody that a blow can reach now. One blow may change it for the next one. */
+  readonly readFoes: () => readonly Foe[];
+  /** Who the wind does not lift, and stays around instead. */
+  readonly readHeavy: () => readonly Foe[];
+  readonly readCrowd: () => Crowd;
+  readonly land: (owner: string, strike: Strike) => void;
   /** Null when they left the match or fell. */
   readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action"> | null;
 }
@@ -229,7 +234,7 @@ export class CalledSkills implements Called {
     return { id: this.createId(), owner, x, z, steps: 0 };
   }
 
-  private moveWinds({ readHeavy, blow }: Field): void {
+  private moveWinds({ readHeavy, readCrowd }: Field): void {
     if (this.whirlwinds.length === 0) {
       return;
     }
@@ -240,7 +245,7 @@ export class CalledSkills implements Called {
       .map((wind) => {
         const next = stepWhirlwind(wind, heavy);
 
-        blow(wind, next);
+        readCrowd().blow(wind, next);
 
         return next;
       })
@@ -293,7 +298,7 @@ export class CalledSkills implements Called {
       const broken = shardBrokenBy(strike, foe);
 
       if (broken !== null) {
-        field.breakShard(foe.id, broken.side);
+        field.readCrowd().breakShard(foe.id, broken.side);
         field.land(owner, broken.strike);
       }
     }
@@ -309,7 +314,7 @@ export class CalledSkills implements Called {
     this.umbralRifts = this.umbralRifts.map(stepUmbralRift).filter((rift) => rift !== null);
 
     for (const rift of this.umbralRifts.filter(isPulling)) {
-      field.pull(rift);
+      field.readCrowd().pull(rift);
     }
 
     this.landAll(this.umbralRifts, landRiftPulse, field);
@@ -324,8 +329,8 @@ export class CalledSkills implements Called {
       const caught = caughtBy(open, field.readFoes()).map(({ id }) => id);
       const fresh = caught.filter((id) => !open.sealed.includes(id));
 
-      field.slow(caught);
-      field.seal(fresh);
+      field.readCrowd().slow(caught);
+      field.readCrowd().seal(fresh);
 
       return { ...open, sealed: [...open.sealed, ...fresh] };
     });
@@ -338,7 +343,7 @@ export class CalledSkills implements Called {
       const isHeld = field.findOwner(before.owner)?.action.kind === "totalEclipse";
       const { eclipse, strike, caught, burstsIn } = stepEclipse(before, isHeld, field.readFoes());
 
-      field.doom(caught, burstsIn);
+      field.readCrowd().doom(caught, burstsIn);
 
       if (strike !== null) {
         field.land(before.owner, strike);

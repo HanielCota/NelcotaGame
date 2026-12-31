@@ -99,8 +99,8 @@
   bottom: 0;
   left: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(28 * var(--u));
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(18 * var(--u));
   align-items: center;
   width: calc(100% - 2 * var(--side) - max(280px, 400 * var(--u)) - 40 * var(--u));
   height: calc(236 * var(--u));
@@ -127,9 +127,9 @@
 #phases span {
   position: absolute;
   inset: auto 0 0;
-  padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u));
+  padding: calc(9 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
   background: var(--navy-2);
-  font: italic 900 max(1.0625rem, calc(28 * var(--u))) / 1 var(--display);
+  font: italic 900 max(0.9375rem, calc(21 * var(--u))) / 1 var(--display);
   text-transform: uppercase;
 }
 

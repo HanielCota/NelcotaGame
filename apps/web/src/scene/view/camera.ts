@@ -1,4 +1,4 @@
-import { type GroundPoint, metersBetween, PLACES, STONE_CIRCLE } from "@nelcota/game";
+import { type GroundPoint, landAt, metersBetween, PLACES } from "@nelcota/game";
 import { MathUtils, PerspectiveCamera, Quaternion, Vector3 } from "three";
 
 /** From who walks to the camera: high and a little to the south. */
@@ -145,7 +145,7 @@ export class GameCamera {
   }
 
   private wantedDistance(): number {
-    const fromCircle = metersBetween(STONE_CIRCLE, this.target);
+    const fromCircle = metersBetween(landAt(this.target).arena, this.target);
     const inCircle = 1 - MathUtils.smoothstep(fromCircle, 8, 16);
     const extra = this.lens.aspect < UPRIGHT_ASPECT ? EXTRA_METERS_UPRIGHT : 0;
 

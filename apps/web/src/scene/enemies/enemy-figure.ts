@@ -9,6 +9,7 @@ import {
 import { type Bone, Color, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { attribute, texture } from "three/tsl";
 import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
@@ -21,7 +22,7 @@ import { BossJoints } from "./body/boss-joints";
 import { type Course, FruitLimbs, type Limbs, SMALLEST } from "./body/limbs";
 import {
   createEnemyTint,
-  ENEMY_LOOKS,
+  enemyLookOf,
   type EnemyTint,
   isBoss,
   modelOf,
@@ -128,9 +129,10 @@ function paintBody(body: Object3D, tint: EnemyTint): MeshToonNodeMaterial[] {
       throw new Error(`The part "${skin.name}" of an enemy has no toon paint.`);
     }
 
-    if (material.map !== null) {
-      material.colorNode = tint.recolor(material.map);
-    }
+    // The bodies that are built here have their colors in the corners, and not in a picture.
+    material.colorNode = tint.recolor(
+      material.map === null ? attribute<"vec3">("color", "vec3") : texture(material.map).rgb,
+    );
 
     material.emissive.copy(FLASH_COLOR);
     material.emissiveIntensity = 0;
@@ -265,7 +267,7 @@ class Figure implements EnemyFigure {
 
   private wear(phase: Phase): void {
     this.phase = phase;
-    this.tint.wear(ENEMY_LOOKS[phase][this.kind]);
+    this.tint.wear(enemyLookOf(this.kind, phase));
     this.headwear.wear(phase);
   }
 
@@ -355,8 +357,9 @@ export async function loadEnemyFigures(): Promise<(kind: EnemyKind) => EnemyFigu
   const createIceBlock = createIceBlockMaker();
   const parts = new Map(
     await Promise.all(
-      Object.entries(MODELS).map(async ([name, { url, horns }]) => {
-        const { scene } = await loader.loadAsync(url);
+      Object.entries(MODELS).map(async ([name, { source, horns }]) => {
+        const scene =
+          typeof source === "string" ? (await loader.loadAsync(source)).scene : source();
 
         return [name, { scene, createHeadwear: createHeadwearMaker(horns) }] as const;
       }),

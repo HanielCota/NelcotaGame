@@ -1,24 +1,18 @@
-import { mix, mx_noise_float, positionWorld, smoothstep, vec2, vec3 } from "three/tsl";
+import { mix, smoothstep, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
 
 import { paint } from "../drawing/paint/paint";
 import { seasonMeadow } from "../drawing/season";
+import { brush, crumbs, patches, smallPatches, stroke } from "./strokes";
 import type { TerrainHere } from "./terrain-mask";
-
-const place = positionWorld.xz;
-
-// Slow waves for the big patches of paint, fast ones to break the edges.
-const patches = mx_noise_float(place.mul(0.17));
-const smallPatches = mx_noise_float(place.mul(0.55).add(31));
-// Long and thin, like the marks of a brush that goes from side to side.
-const brush = mx_noise_float(place.mul(vec2(0.9, 2.6)).add(57));
-const crumbs = mx_noise_float(place.mul(4.2).add(12));
 
 export interface GroundPaint {
   /** Grass or golden leaves: what the tufts of grass also take as their color. */
   meadow: Node<"vec3">;
   /** The whole ground: meadow, trails and the earth on the banks. */
   ground: Node<"vec3">;
+  /** The light of what still burns under it. */
+  glow?: Node<"vec3">;
 }
 
 interface Soil {
@@ -26,11 +20,6 @@ interface Soil {
   dust: Node<"float">;
   /** 1 on the black mud of the marsh. */
   mud: Node<"float">;
-}
-
-/** A border as sharp as a brush stroke, without becoming a staircase. */
-function stroke(value: Node<"float">, edge: number, softness = 0.05): Node<"float"> {
-  return smoothstep(edge - softness, edge + softness, value);
 }
 
 /** The same thing in the three soils of the map. */
@@ -41,7 +30,8 @@ function paintSoil(
   return mix(mix(paint(colors.earth), paint(colors.dust), dust), paint(colors.mud), mud);
 }
 
-function paintGrass({ mud }: Soil): Node<"vec3"> {
+/** The green of the farm. */
+export function paintGrass({ mud }: Pick<Soil, "mud">): Node<"vec3"> {
   const middle = mix(paint("#8db83c"), paint("#a2c646"), stroke(patches, 0.12, 0.03));
   const painted = mix(paint("#78a637"), middle, stroke(patches, -0.22, 0.03));
   const lit = mix(painted, paint("#b3d052"), stroke(smallPatches, 0.42, 0.02).mul(0.35));
@@ -70,7 +60,7 @@ function paintTrail(edge: Node<"float">, soil: Soil): Node<"vec3"> {
 }
 
 /** Mud is darker the closer it is to the water, with moss on it and rain in the marks of the feet. */
-function paintMud(water: Node<"float">): Node<"vec3"> {
+export function paintMud(water: Node<"float">): Node<"vec3"> {
   const fromWater = water.add(smallPatches.mul(0.7));
   const damp = mix(paint("#4d3a29"), paint("#66503a"), stroke(fromWater, 0.85, 0.06));
   const dry = mix(damp, paint("#7b6249"), stroke(fromWater.add(patches.mul(1.6)), 2.5, 0.06));

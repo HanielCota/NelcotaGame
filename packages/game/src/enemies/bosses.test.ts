@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import { callWhirlwind, stepWhirlwind } from "../combat/called/whirlwind";
-import { distanceToArea, type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
-import { PLACES, RANCH } from "../map/places";
+import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
+import { isHome, landOf } from "../map/lands/lands";
+import { PLACES } from "../map/places";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
@@ -12,7 +13,7 @@ import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "../players/step
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import type { AttackKind } from "./attacks/attacks";
 import { chooseAttack, type Prey } from "./attacks/choose-attack";
-import { BOSSES, hangKing, hideKing, placeMiniBosses } from "./bosses";
+import { BOSSES, bossesOf, hangLastBoss, hideLastBoss, placeMiniBosses } from "./bosses";
 import { type Enemy, ENEMY_LIFE, hangEnemy, restSeconds, warningSeconds } from "./enemy";
 import { type EnemyDeed, Horde } from "./horde";
 import { placeEnemies } from "./perches";
@@ -50,38 +51,43 @@ function only(horde: Horde): Enemy {
   return enemy;
 }
 
-test.each(placeMiniBosses(1))(
-  "the $kind stands on free ground, awake and with all its health",
+test.each(PHASES.flatMap(placeMiniBosses))(
+  "the $kind of the phase $phase stands on free ground, awake and with all its health",
   (boss) => {
     expect(hasFloor(boss.home)).toBe(true);
     expect(isInsideSolid(boss.home, boss.radius)).toBe(false);
-    expect(distanceToArea(RANCH, boss.x, boss.z)).toBeGreaterThan(0);
+    expect(isHome(boss)).toBe(false);
     expect(boss).toMatchObject({ height: 0, action: { kind: "calm" }, isAngry: false });
-    expect(boss.health).toBe(ENEMIES[boss.kind].health);
+    expect(boss.health).toBeGreaterThanOrEqual(ENEMIES[boss.kind].health);
   },
 );
 
-test.each(placeMiniBosses(1))(
-  "the $kind does not notice who has just arrived in a place",
+test.each(PHASES.flatMap(placeMiniBosses))(
+  "the $kind of the phase $phase does not notice who has just arrived in a place",
   (boss) => {
-    const nearest = Math.min(...Object.values(PLACES).map((place) => metersBetween(place, boss)));
+    const nearest = Math.min(
+      ...Object.values(landOf(boss.phase).places).map((place) => metersBetween(place, boss)),
+    );
 
     expect(nearest).toBeGreaterThan(ENEMIES[boss.kind].sight);
   },
 );
 
-test("no cashew falls on a mini boss, and no two mini bosses fight together", () => {
-  const bosses = placeMiniBosses(1);
-  const gaps = bosses.flatMap((boss) =>
-    placeEnemies(1).map(({ home, radius }) => metersBetween(home, boss) - radius - boss.radius),
-  );
-  const apart = bosses.flatMap((one) =>
-    bosses.filter((other) => other !== one).map((other) => metersBetween(one, other)),
-  );
+test.each(PHASES)(
+  "in the phase %i no cashew falls on a mini boss, and no two fight together",
+  (phase) => {
+    const bosses = placeMiniBosses(phase);
+    const gaps = bosses.flatMap((boss) =>
+      placeEnemies(1).map(({ home, radius }) => metersBetween(home, boss) - radius - boss.radius),
+    );
+    const apart = bosses.flatMap((one) =>
+      bosses.filter((other) => other !== one).map((other) => metersBetween(one, other)),
+    );
 
-  expect(Math.min(...gaps)).toBeGreaterThan(0);
-  expect(Math.min(...apart)).toBeGreaterThan(20);
-});
+    expect(Math.min(...gaps)).toBeGreaterThan(0);
+    expect(Math.min(...apart)).toBeGreaterThan(20);
+  },
+);
 
 test("a mini boss waits until somebody comes close, and then attacks", () => {
   const horde = new Horde(placeMiniBosses(1).slice(0, 1));
@@ -287,19 +293,28 @@ describe("a boss that goes after somebody", () => {
   });
 });
 
-describe("the king", () => {
+test("every boss of the game stands in some phase", () => {
+  expect(new Set(PHASES.flatMap(bossesOf))).toEqual(new Set(BOSSES));
+});
+
+describe("the last boss", () => {
   const steps = stepsIn(ENEMY_LIFE.growing);
 
-  test("lands on free ground, away from who has just arrived at the stone circle", () => {
-    const { home, radius } = hangKing(1);
+  test.each(PHASES)(
+    "of the phase %i lands on free ground, away from who has just arrived",
+    (phase) => {
+      const { home, radius } = hangLastBoss(phase);
 
-    expect(hasFloor(home)).toBe(true);
-    expect(isInsideSolid(home, radius)).toBe(false);
-    expect(metersBetween(home, PLACES.stoneCircle)).toBeGreaterThan(radius + BODY_RADIUS + 1);
-  });
+      expect(hasFloor(home)).toBe(true);
+      expect(isInsideSolid(home, radius)).toBe(false);
+      expect(metersBetween(home, landOf(phase).places.stoneCircle)).toBeGreaterThan(
+        radius + BODY_RADIUS + 1,
+      );
+    },
+  );
 
   test("does not come by himself, no matter how long the match is", () => {
-    const horde = new Horde([hideKing(1)]);
+    const horde = new Horde([hideLastBoss(1)]);
 
     run(horde, 400, []);
 
@@ -307,9 +322,9 @@ describe("the king", () => {
   });
 
   test("called, he waits in his tree and falls when somebody enters the circle", () => {
-    const horde = new Horde([hideKing(1)]);
+    const horde = new Horde([hideLastBoss(1)]);
 
-    horde.callKing();
+    horde.callLast();
     run(horde, 5, [PLACES.lagoon]);
 
     expect(only(horde)).toMatchObject({ action: { kind: "hanging" } });
@@ -321,16 +336,16 @@ describe("the king", () => {
   });
 
   test("a second call does not bring back who already came", () => {
-    const horde = new Horde([{ ...hangKing(1), health: 10, action: { kind: "chase", steps } }]);
+    const horde = new Horde([{ ...hangLastBoss(1), health: 10, action: { kind: "chase", steps } }]);
 
-    horde.callKing();
+    horde.callLast();
 
     expect(only(horde)).toMatchObject({ health: 10, action: { kind: "chase" } });
   });
 
-  test("is stronger than every mini boss", () => {
-    const { health, damage } = ENEMIES.kingCashew;
-    const others = placeMiniBosses(1).map(({ kind }) => ENEMIES[kind]);
+  test.each(PHASES)("of the phase %i is stronger than every mini boss", (phase) => {
+    const { health, damage } = ENEMIES[hangLastBoss(phase).kind];
+    const others = placeMiniBosses(phase).map(({ kind }) => ENEMIES[kind]);
 
     expect(health).toBeGreaterThan(Math.max(...others.map((other) => other.health)));
     expect(damage).toBeGreaterThan(Math.max(...others.map((other) => other.damage)));

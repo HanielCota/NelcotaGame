@@ -4,7 +4,7 @@ import { FALLING_SWORD } from "./combat/called/falling-sword";
 import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { ATTACKS } from "./enemies/attacks/attacks";
-import { hideKing, MINI_BOSSES } from "./enemies/bosses";
+import { hideLastBoss, ROSTERS } from "./enemies/bosses";
 import { damageOf, type Enemy, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { ENEMIES, type EnemyKind } from "./enemies/traits";
@@ -235,7 +235,7 @@ test("a dummy that only stands beside somebody makes them fall in the end, even 
   expect(kindsOf(run(standBy(STRIKER, 2), 60)).filter((kind) => kind === "fell")).toHaveLength(1);
 });
 
-test("who fell rises at the ranch, with full health, only when they ask for it", () => {
+test("who fell alone rises on the altar, with a little less health, only when they ask for it", () => {
   const fight = standBy(STRIKER, 2);
 
   weaken(fight, 1);
@@ -246,11 +246,11 @@ test("who fell rises at the ranch, with full health, only when they ask for it",
 
   fight.wish("ana", ask("rise"));
 
-  expect(run(fight, 0.5)).toEqual([{ kind: "rose", who: "ana", ...PLACES.ranch }]);
-  expect(fight.players.get("ana")).toMatchObject({ health: FULL_HEALTH, action: { kind: "free" } });
+  expect(kindsOf(run(fight, 0.5))).toEqual(["rose"]);
+  expect(fight.players.get("ana")).toMatchObject({ health: 90, action: { kind: "free" } });
 });
 
-test("who stands does not go to the ranch by asking to rise", () => {
+test("who stands does not go to the altar by asking to rise", () => {
   const fight = standBy(STRAW, 9);
   const before = fight.players.get("ana");
 
@@ -517,9 +517,9 @@ test("the defeat of the king counts too", () => {
 
 test("the king comes only after the last of the four mini bosses", () => {
   const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
-  const fight = new Fight(1, new Horde([enemy, hideKing(1)]));
+  const fight = new Fight(1, new Horde([enemy, hideLastBoss(1)]));
 
-  fight.progress.defeatedBosses = MINI_BOSSES.filter((kind) => kind !== "queenNut");
+  fight.progress.defeatedBosses = ROSTERS[1].minis.filter((kind) => kind !== "queenNut");
   fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
 
   expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
@@ -527,7 +527,7 @@ test("the king comes only after the last of the four mini bosses", () => {
   fight.wish("ana", ask("swing", { target: enemy }));
   run(fight, 1);
 
-  expect(fight.progress.defeatedBosses).toHaveLength(MINI_BOSSES.length);
+  expect(fight.progress.defeatedBosses).toHaveLength(ROSTERS[1].minis.length);
   expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });
 

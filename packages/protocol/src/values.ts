@@ -1,6 +1,7 @@
 import {
   type Ailment,
   AILMENT_KINDS,
+  ALTAR,
   BLESSINGS,
   CAJUINA,
   type Gifts,
@@ -55,6 +56,14 @@ export const outfit = v.nullable(outfitName);
 
 /** How many there are in a bag. */
 export const drinks = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(CAJUINA.most));
+
+/** Of one person, or the ones that are left for everybody. */
+export const rebirths = v.pipe(
+  v.number(),
+  v.safeInteger(),
+  v.minValue(0),
+  v.maxValue(ALTAR.rebirthsPerPhase),
+);
 
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 

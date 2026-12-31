@@ -43,6 +43,7 @@ function isSeen(event: MatchEvent, me: string, eyes: GroundPoint): boolean {
 
   switch (event.kind) {
     case "powerFull":
+    case "paid":
       return false; // only its owner cares
     case "landed":
       return isNear(event.to, eyes);
@@ -79,7 +80,8 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
 }
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
-  const { hero, outfit, x, z, heading, speed, health, unarmedSteps, night, ailment } = player;
+  const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
+  const { unarmedSteps, night, ailment } = player;
   const action: Action = player.action;
 
   return {
@@ -92,6 +94,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     heading: round(heading),
     speed: round(speed),
     health: round(health),
+    rebirths,
     ailment,
     action,
     unarmedSteps,
@@ -127,7 +130,7 @@ export function lookAround(
   }
 
   const { player, presses } = body;
-  const { phase, dummies, enemies, mines, hearts, defeatedBosses, ...called } =
+  const { phase, dummies, enemies, mines, hearts, defeatedBosses, hope, ...called } =
     match.readSurroundings();
   const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, player)));
 
@@ -154,6 +157,7 @@ export function lookAround(
     hearts: hearts.filter((heart) => isNear(heart, player)),
     phase,
     defeatedBosses,
+    hope,
     events: events.filter((event) => isSeen(event, me, player)),
   };
 }

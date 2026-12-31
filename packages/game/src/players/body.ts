@@ -1,7 +1,8 @@
 import { wantOf } from "../combat/action";
 import type { Foe } from "../combat/foe";
+import { cleanDelay } from "../combat/received/late-blows";
 import { stepsIn } from "../time";
-import { cleanCommand, type Command, type Want } from "./command";
+import { cleanCommand, type Command, STANDING, type Want } from "./command";
 import type { Player } from "./player";
 import { stepPlayer } from "./step-player";
 
@@ -56,4 +57,39 @@ export function guessStep({ player, presses }: Body, command: Command, foes: rea
   const { wants, ...held } = cleanCommand(command);
 
   return stepBody({ player, presses: rememberWants(presses, wants) }, held, foes);
+}
+
+/** What somebody wants, and for how many steps each press still counts. */
+interface Wish {
+  readonly held: Held;
+  /** How many steps in the past they see the match. */
+  readonly delay: number;
+  readonly presses: Presses;
+}
+
+const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };
+
+/** What each person of a match wants now. */
+export class Wishes {
+  private readonly wishes = new Map<string, Wish>();
+
+  of(id: string): Wish {
+    return this.wishes.get(id) ?? NO_WISH;
+  }
+
+  /** The delay says how many steps in the past they see the match. */
+  add(id: string, { wants, ...held }: Command, delay: number): void {
+    const presses = rememberWants(this.of(id).presses, wants);
+
+    this.wishes.set(id, { held, delay: cleanDelay(delay), presses });
+  }
+
+  /** The presses that did not become a move yet. */
+  leave(id: string, presses: Presses): void {
+    this.wishes.set(id, { ...this.of(id), presses });
+  }
+
+  forget(id: string): void {
+    this.wishes.delete(id);
+  }
 }

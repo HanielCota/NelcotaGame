@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "files": {
+    "apps/web/src/app/app.browser.test.ts": 19636,
+    "apps/web/src/hud/ailment/ailment-plate.browser.test.ts": 681,
+    "apps/web/src/hud/fallen-window.browser.test.ts": 792,
+    "apps/web/src/hud/foes/retreat-signs.browser.test.ts": 739,
+    "apps/web/src/hud/friends/party.browser.test.ts": 88,
+    "apps/web/src/hud/guide/goal.browser.test.ts": 213,
+    "apps/web/src/input/mouse.browser.test.ts": 110,
+    "apps/web/src/input/zoom.browser.test.ts": 108,
+    "tests/account-changes.browser.test.ts": 19461,
+    "tests/account.browser.test.ts": 38342,
+    "tests/battle-cursor.browser.test.ts": 29676,
+    "tests/blessings.browser.test.ts": 29021,
+    "tests/contacts.browser.test.ts": 38918,
+    "tests/controls.browser.test.ts": 1470,
+    "tests/guide.browser.test.ts": 47401,
+    "tests/late-answers.browser.test.ts": 308,
+    "tests/lobby-pages.browser.test.ts": 29941,
+    "tests/match-screen.browser.test.ts": 72791,
+    "tests/menu.browser.test.ts": 94200,
+    "tests/multiplayer.browser.test.ts": 128853,
+    "tests/profile.browser.test.ts": 26211,
+    "tests/shop.browser.test.ts": 55614,
+    "tests/sound.browser.test.ts": 17995,
+    "tests/upgrades.browser.test.ts": 23050,
+    "tests/victory.browser.test.ts": 32397,
+    "tests/windows.browser.test.ts": 24803
+  }
+}

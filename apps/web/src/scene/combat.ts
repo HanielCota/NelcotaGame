@@ -21,6 +21,7 @@ import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel } from "./skills/wind-funnel";
+import { createAltarLight } from "./stones/altar-light";
 
 /** Who the person points at, and what a skill would touch while they still aim it. */
 interface Aiming {
@@ -113,6 +114,7 @@ function createFightView(
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
+  const altar = createAltarLight();
   const veil = createNightVeil();
   const reaches = createReachView();
   const winds = new Pool(object, createWindFunnel);
@@ -125,13 +127,14 @@ function createFightView(
   const flocks = new Pool(object, createBatFlockMaker());
   const hearts = new Pool(object, createHeartMaker());
 
-  object.add(reactions.object, veil.object, reaches.object);
+  object.add(reactions.object, veil.object, reaches.object, altar.object);
 
   return {
     object,
     show(fight, { aimed, reach, foes }, seconds) {
       reactions.show(fight, seconds);
       reactions.aimAt(aimed);
+      altar.show(fight, seconds);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
         fight.player,

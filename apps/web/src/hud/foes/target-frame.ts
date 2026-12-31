@@ -2,7 +2,7 @@ import { type Enemy, fullHealthOf } from "@nelcota/game";
 
 import { createMeter } from "../meter";
 import { findPart, setText } from "../page";
-import { FOE_LOOKS } from "./foe-looks";
+import { foeLookOf } from "./foe-looks";
 
 function findPicture(frame: HTMLElement): HTMLImageElement {
   const picture = frame.querySelector("img");
@@ -58,7 +58,7 @@ export function createTargetFrame(): (
       return;
     }
 
-    const look = FOE_LOOKS[target.phase][target.kind];
+    const look = foeLookOf(target.kind, target.phase);
 
     shown = key;
     frame.hidden = false;

@@ -10,7 +10,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-import { dye } from "../drawing/dye";
+import { dye } from "../drawing/shapes/dye";
 import { WOOD_COLOR } from "../props/wood";
 
 const STRAW = "#e2b34f";

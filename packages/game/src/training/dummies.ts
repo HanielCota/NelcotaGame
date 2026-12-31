@@ -1,10 +1,12 @@
 import type { Foe } from "../combat/foe";
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
-import { DUMMY_SPOTS } from "../map/training-yard";
+import { landOf } from "../map/lands/lands";
+import type { DummySpot } from "../map/training-yard";
+import type { Phase } from "../phase";
 import { stepsIn } from "../time";
 
 /** One waits for the blows. The other gives them back, to train the guard. */
-export type DummyKind = "straw" | "striker";
+export type DummyKind = DummySpot["kind"];
 
 export interface Dummy extends Foe {
   readonly kind: DummyKind;
@@ -23,8 +25,8 @@ export const DUMMY_STRIKE = {
 
 const DUMMY_RADIUS = 0.42;
 
-export function placeDummies(): Dummy[] {
-  return DUMMY_SPOTS.map(({ kind, x, z }, index) => ({
+export function placeDummies(phase: Phase): Dummy[] {
+  return landOf(phase).dummies.map(({ kind, x, z }, index) => ({
     id: `dummy-${index}`,
     kind,
     x,

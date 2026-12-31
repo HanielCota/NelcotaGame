@@ -9,8 +9,8 @@ const TIPS = [
   "Com a Arqueira, pare para atirar: a flecha vai reta e tira mais vida.",
   "Às vezes um inimigo derruba um coração. Passe por cima dele para recuperar vida.",
   "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
-  "Com a Dália, acerte o Arremesso antes: o terceiro golpe dói mais em quem está sangrando.",
-  "Na Noite da Morcega, cada golpe da Dália que acerta devolve vida.",
+  "Com a Margot, acerte o Arremesso antes: o terceiro golpe dói mais em quem está sangrando.",
+  "Na Noite da Morcega, cada golpe da Margot que acerta devolve vida.",
   "Com a Maga do Eclipse, use o Selo Lunar antes: as chamas da Constelação Abissal seguem as marcas.",
   "Os chefes marcados pela Maga do Eclipse têm quatro fragmentos. Dê a volta para quebrar todos.",
   "O Eclipse Total detona todas as marcas que o feixe tocar.",
@@ -19,6 +19,11 @@ const TIPS = [
   "O círculo roxo no chão é a área do chefe. Quem sai dele deixa o chefe recuperar vida.",
   "Rolar e usar habilidades gasta fôlego, a barra amarela. Bater e correr não gastam.",
   "Cada golpe que acerta enche o golpe mais forte de todos.",
+  "O altar é o sol no chão, onde fica o último chefe. É lá que quem cai renasce.",
+  "Um amigo caiu? Fique 5 segundos no altar, sem levar dano, para ele voltar.",
+  "São 3 renascimentos por fase, do grupo todo. Cada volta tira 10 da vida máxima até a fase acabar.",
+  "As moedas da fase entram na conta quando o último chefe dela cair.",
+  "Enquanto alguém está caído, nenhum chefe recupera vida.",
 ] as const;
 
 /** The seconds of the clock choose it, so that who comes back often reads another. */

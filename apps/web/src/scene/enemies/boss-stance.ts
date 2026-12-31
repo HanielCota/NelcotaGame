@@ -15,13 +15,20 @@ interface Walk {
   readonly bounce: number;
 }
 
-/** The stone one stomps, the frog hops, the golden one struts, the queen floats and the king marches. */
+/**
+ * The stone one stomps, the frog hops, the golden one struts, the queen floats, the crab runs on its
+ * points, the cactus rocks from side to side, the kings march and the serpent slides.
+ */
 const WALKS: Record<BossKind, Walk> = {
   stoneCashew: { pace: 2.6, lift: 0.06, sway: 0.11, tilt: 0.1, stride: 0.9, bounce: 0.03 },
   mudCashew: { pace: 1.5, lift: 0.4, sway: 0.03, tilt: 0.1, stride: 0.35, bounce: 0.2 },
   goldCashew: { pace: 2.7, lift: 0.06, sway: 0.05, tilt: 0.2, stride: 1, bounce: 0.03 },
   queenNut: { pace: 1, lift: 0.05, sway: 0.05, tilt: 0.12, stride: 0.3, bounce: 0.02 },
+  crabCashew: { pace: 3.6, lift: 0.03, sway: 0.05, tilt: 0.04, stride: 0.55, bounce: 0.03 },
+  cactusCashew: { pace: 2.4, lift: 0.07, sway: 0.16, tilt: 0.08, stride: 0.8, bounce: 0.04 },
   kingCashew: { pace: 1.9, lift: 0.05, sway: 0.08, tilt: 0.12, stride: 0.9, bounce: 0.03 },
+  coconutKing: { pace: 1.9, lift: 0.06, sway: 0.1, tilt: 0.12, stride: 0.9, bounce: 0.04 },
+  fireSerpent: { pace: 1.3, lift: 0.02, sway: 0.09, tilt: 0.16, stride: 0.5, bounce: 0.05 },
 };
 
 const FALLEN_TILT = -1.42;
@@ -32,7 +39,11 @@ const BACKS: Record<BossKind, number> = {
   mudCashew: 0.34,
   goldCashew: 0.1,
   queenNut: 0.2,
+  crabCashew: 0.3,
+  cactusCashew: 0.2,
   kingCashew: 0.24,
+  coconutKing: 0.26,
+  fireSerpent: 0.34,
 };
 
 export function walkAsBoss(kind: BossKind, meters: number): Stance {

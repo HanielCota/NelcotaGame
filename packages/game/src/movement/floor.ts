@@ -1,9 +1,11 @@
 import { smoothstep } from "../geometry/blend";
 import type { GroundPoint, Placement } from "../geometry/shapes";
 import { BRIDGE } from "../map/landmarks";
+import { type LandName, landNameAt } from "../map/lands/land";
+import { LANDS, metersFromMiddle } from "../map/lands/lands";
 import { WALK_RADIUS } from "../map/places";
 import { groundHeightAt } from "../map/terrain";
-import { BOARDWALK, type Deck, PIER } from "../map/waters";
+import type { Deck } from "../map/waters";
 
 /** The feet stay this far from the edge of the planks. */
 const EDGE_METERS = 0.25;
@@ -37,7 +39,11 @@ function layDeck({ from, to, halfWidth, height }: Deck): LaidDeck {
   };
 }
 
-const DECKS = [PIER, BOARDWALK].map(layDeck);
+const DECKS: Readonly<Record<LandName, readonly LaidDeck[]>> = {
+  meadow: LANDS.meadow.decks.map(layDeck),
+  beach: LANDS.beach.decks.map(layDeck),
+  backlands: LANDS.backlands.decks.map(layDeck),
+};
 
 /** Where a point of the map is for someone who looks from inside a thing that stands on it. */
 export function seenFrom({ x, z, turn = 0 }: Placement, point: GroundPoint): GroundPoint {
@@ -80,7 +86,7 @@ function bridgeHeightAt(point: GroundPoint): number {
 export function floorHeightAt(point: GroundPoint): number {
   let highest = Math.max(groundHeightAt(point.x, point.z), bridgeHeightAt(point));
 
-  for (const deck of DECKS) {
+  for (const deck of DECKS[landNameAt(point.x)]) {
     highest = Math.max(highest, deckHeightAt(deck, point));
   }
 
@@ -89,5 +95,5 @@ export function floorHeightAt(point: GroundPoint): number {
 
 /** If someone can stand there. What blocks the way above the ground is in solids.ts. */
 export function hasFloor(point: GroundPoint): boolean {
-  return Math.hypot(point.x, point.z) <= WALK_RADIUS && floorHeightAt(point) > -DEEPEST_STEP_METERS;
+  return metersFromMiddle(point) <= WALK_RADIUS && floorHeightAt(point) > -DEEPEST_STEP_METERS;
 }

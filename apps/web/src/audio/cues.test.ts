@@ -55,9 +55,10 @@ describe("a defeat", () => {
     expect(namesOf(defeat("queenNut"))).toEqual(["bossDefeated", "questDone", "coin"]);
   });
 
-  test("is the victory only with the king of the last phase", () => {
-    expect(namesOf(defeat("kingCashew"), 2)).toContain("questDone");
-    expect(namesOf(defeat("kingCashew"), 3)).toEqual(["bossDefeated", "victory", "coin"]);
+  test("is the victory only with the last boss of the last phase", () => {
+    expect(namesOf(defeat("kingCashew"), 3)).toContain("questDone");
+    expect(namesOf(defeat("coconutKing"), 4)).toContain("questDone");
+    expect(namesOf(defeat("fireSerpent"), 5)).toEqual(["bossDefeated", "victory", "coin"]);
   });
 });
 
