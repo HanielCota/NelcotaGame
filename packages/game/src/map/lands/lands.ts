@@ -1,4 +1,4 @@
-import { distanceToArea, type GroundPoint } from "../../geometry/shapes";
+import { distanceToArea, type GroundPoint, lengthOf } from "../../geometry/shapes";
 import type { Phase } from "../../phase";
 import { BACKLANDS } from "./backlands";
 import { BEACH } from "./beach";
@@ -35,7 +35,7 @@ export function landAt({ x }: GroundPoint): Land {
 export function metersFromMiddle(point: GroundPoint): number {
   const { middle } = landAt(point);
 
-  return Math.hypot(point.x - middle.x, point.z - middle.z);
+  return lengthOf(point.x - middle.x, point.z - middle.z);
 }
 
 /** If the point is where everybody rests and no enemy comes. */
