@@ -4,6 +4,7 @@ import type { UmbralRift } from "../combat/eclipse/umbral-rift";
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
+import { callGuests, hideGuests, isGuest } from "../ritual/guests";
 import type { Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
@@ -82,7 +83,7 @@ function mendEnemy(enemy: Enemy, healings: readonly Healing[]): Enemy {
 export function growEnemies(phase: Phase): Enemy[] {
   const fruits = placeEnemies(phase).map((enemy) => ({ ...enemy, action: RIPE }));
 
-  return [...fruits, ...placeMiniBosses(phase), hideLastBoss(phase)];
+  return [...fruits, ...hideGuests(phase), ...placeMiniBosses(phase), hideLastBoss(phase)];
 }
 
 /** Every enemy of a phase, in the trees and on the ground. */
@@ -116,6 +117,11 @@ export class Horde {
         ? faceParty(hangLastBoss(enemy.phase), this.party)
         : enemy,
     );
+  }
+
+  /** The ritual brings common cashews around the altar, more of them to a bigger group. */
+  callGuests(): void {
+    this.enemies = callGuests(this.enemies, this.party);
   }
 
   /** Who a blade can reach now. */
@@ -210,6 +216,11 @@ export class Horde {
     const healings: Healing[] = [];
 
     this.replace((before) => {
+      // No fruit grows in its place: it comes back only when the ritual calls it.
+      if (isGuest(before) && before.action.kind === "gone") {
+        return before;
+      }
+
       const { enemy, blasts, mines, mend } = stepEnemy(before, { preys, others, canBossesHeal });
       const deed = deedBetween(before, enemy);
 

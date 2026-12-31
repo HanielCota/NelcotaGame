@@ -1,24 +1,28 @@
 import {
-  type Enemy,
+  altarOf,
   floorHeightAt,
   type GroundPoint,
   headingTo,
   isHome,
+  isOnAltar,
+  landOf,
   metersBetween,
   pointAhead,
   REBIRTH,
+  RITUAL,
   SPRINT_METERS_PER_SECOND,
+  stepsIn,
 } from "@nelcota/game";
 
 import { createPurse } from "../hud/coins/coin-counter";
 import { createFirstSteps, type Lessons } from "../hud/guide/first-steps-panel";
 import { createGoal } from "../hud/guide/goal";
-import { findNextBoss } from "../hud/guide/goal-text";
+import { findNextGoal, type LastSleep, type Progress, type SunCount } from "../hud/guide/goal-text";
 import { findPart } from "../hud/page";
 import { createHopeRow } from "../hud/rebirth/hope-row";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
-import type { ShownMatch } from "./match/shown-match";
+import type { ShownFriend, ShownMatch } from "./match/shown-match";
 import { findRescue, findRescuePlace } from "./rescue";
 
 /** From who plays to the arrow, on the ground. */
@@ -34,18 +38,67 @@ export interface Guide {
   /** Somebody has just entered a match. */
   start: () => void;
   /** The eyes are where the screen looks: at who plays or, on the ground, at a friend. */
-  show: (match: ShownMatch, goal: Enemy | null, eyes: GroundPoint) => void;
+  show: (match: ShownMatch, goal: GroundPoint | null, eyes: GroundPoint) => void;
 }
 
-/** The next boss to defeat, wherever it is now. Null after the victory. */
-export function findGoal(match: ShownMatch): Enemy | null {
-  const next = findNextBoss(match);
+/** How far the match is, for the guide. */
+function readProgress({
+  phase,
+  defeatedBosses,
+  trees,
+  rite,
+  hope,
+}: Pick<ShownMatch, "phase" | "defeatedBosses" | "trees" | "rite" | "hope">): Progress {
+  return {
+    phase,
+    defeatedBosses,
+    freedTrees: trees.filter(({ bark }) => bark === 0).map(({ boss }) => boss),
+    sleep: sleepAt(rite),
+    losses: hope.losses,
+  };
+}
 
-  return match.enemies.find(({ kind }) => kind === next) ?? null;
+function sleepAt({ wakingSteps }: ShownMatch["rite"]): LastSleep {
+  if (wakingSteps === null) {
+    return "asleep";
+  }
+
+  return wakingSteps < stepsIn(RITUAL.wakingSeconds) ? "waking" : "awake";
+}
+
+/** The next boss, wherever it is now, its tree or the altar. Null after the victory. */
+export function findGoal(match: ShownMatch): GroundPoint | null {
+  const { phase, enemies } = match;
+  const next = findNextGoal(readProgress(match));
+
+  if (next === null) {
+    return null;
+  }
+
+  if (next.kind === "altar" || next.kind === "waking") {
+    return altarOf(phase);
+  }
+
+  return next.kind === "bark"
+    ? (landOf(phase).boundTrees[next.boss] ?? null)
+    : (enemies.find(({ kind }) => kind === next.boss) ?? null);
+}
+
+/** Who is on the sun and who is missing, as the rules count them. */
+function countSun({ phase, rite, player, friends }: ShownMatch): SunCount {
+  const altar = altarOf(phase);
+  const isPresent = (body: ShownMatch["player"] | ShownFriend): boolean =>
+    body.action.kind !== "fallen" && isOnAltar(altar, body);
+
+  return {
+    share: rite.share,
+    isOnSun: isPresent(player),
+    missing: friends.filter((friend) => !isPresent(friend)).map(({ nickname }) => nickname),
+  };
 }
 
 /** Where who plays has to walk to now. Null when they cannot walk, or have nowhere to go. */
-function findWay(match: ShownMatch, goal: Enemy | null): GroundPoint | null {
+function findWay(match: ShownMatch, goal: GroundPoint | null): GroundPoint | null {
   return match.player.action.kind === "fallen" ? null : (findRescuePlace(match) ?? goal);
 }
 
@@ -92,12 +145,12 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
   return {
     start: goalPanel.start,
     show(match, goal, eyes) {
-      const { player, events, phase, defeatedBosses, hope } = match;
+      const { player, events, hope } = match;
       const rescue = findRescue(match);
       const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
       const meters = goal === null ? 0 : metersBetween(eyes, goal);
 
-      goalPanel.show({ phase, defeatedBosses, losses: hope.losses }, meters, rescue);
+      goalPanel.show(readProgress(match), { meters, sun: countSun(match), rescue });
       showHope(hope.rebirthsLeft);
       showPurse(player.purse);
       showWay(player, findWay(match, goal), rescue !== null);

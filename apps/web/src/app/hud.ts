@@ -1,9 +1,9 @@
 import {
-  type Dummy,
   type Enemy,
   floorHeightAt,
+  type Foe,
   FULL_HEALTHS,
-  FULL_STAMINA,
+  FULL_STAMINAS,
   fullHealthOf,
   type GroundPoint,
   isEnemy,
@@ -47,7 +47,7 @@ import { findFallStage, findRescuePlace } from "./rescue";
 const BODY_METERS = 1.3;
 const AIR_METERS = 0.8;
 
-/** From the feet to the head of a dummy. */
+/** From the feet to the head of a dummy, and the most of the bark of a tree. */
 const DUMMY_METERS = 1.7;
 
 /** From the feet of a friend to their name. */
@@ -65,7 +65,7 @@ export interface Hud {
 /** What this page looks at. */
 interface Sight {
   /** The foe that the aim is locked on. */
-  readonly locked: Dummy | Enemy | null;
+  readonly locked: Foe | null;
   /** The friend that who fell follows. Null for the own body. */
   readonly watched: ShownFriend | null;
 }
@@ -91,7 +91,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
 
     health.show(player.health, FULL_HEALTHS[player.hero], mostHealthOf(player));
     power.show(player.power, POWER_TO_FILL[player.hero]);
-    stamina.show(player.stamina, FULL_STAMINA);
+    stamina.show(player.stamina, FULL_STAMINAS[player.hero]);
     showAilment(player);
     showSkills(player);
     showNotice(
@@ -101,7 +101,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
 }
 
 /** Around the body of who the aim is locked on. */
-function placeLock(camera: GameCamera, foe: Dummy | Enemy): LockPlace {
+function placeLock(camera: GameCamera, foe: Foe): LockPlace {
   const { x, z } = foe;
   const meters = isEnemy(foe) ? BODY_METERS * sizeOf(foe.kind) : DUMMY_METERS;
   const feet = floorHeightAt(foe) + (isEnemy(foe) ? foe.height : 0);
@@ -128,7 +128,7 @@ function createFoeParts(
   camera: GameCamera,
 ): {
   start: () => void;
-  show: (match: ShownMatch, locked: Dummy | Enemy | null, eyes: GroundPoint) => void;
+  show: (match: ShownMatch, locked: Foe | null, eyes: GroundPoint) => void;
 } {
   const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
@@ -203,7 +203,7 @@ function findCanvas(id: string): HTMLCanvasElement {
 
 interface MapParts {
   start: () => void;
-  show: (match: ShownMatch, goal: Enemy | null, watched: ShownFriend | null) => void;
+  show: (match: ShownMatch, goal: GroundPoint | null, watched: ShownFriend | null) => void;
 }
 
 /** The map of the surroundings, the whole one and the name of the place. */

@@ -4,6 +4,7 @@ import { startTestServer } from "../apps/server/src/accounts/test-accounts";
 import { bag } from "../apps/server/src/profiles/tables";
 import page from "../apps/web/src/app/index.html";
 import { waitUntil } from "../apps/web/src/app/test-page";
+import { watchFights } from "./test-fight";
 import { accountOf, cookieOf, openAs } from "./test-game";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
@@ -24,6 +25,7 @@ const COUNT = `document.getElementById("step-count").textContent`;
 const SHOWN = `[...document.querySelectorAll("#steps p:not([hidden])")].map(({ id }) => id).join()`;
 const STEPS_HIDDEN = `document.getElementById("first-steps").hidden`;
 const HINT_IS_ON = `document.getElementById("sprint").dataset.on === "true"`;
+const TITLE = `document.getElementById("goal-title").textContent`;
 const NEWS = `document.getElementById("news").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
 
@@ -108,6 +110,26 @@ test(
 
     expect(await view.evaluate(STEPS_HIDDEN)).toBe(true);
     expect(await view.evaluate(NEWS)).toBe("Fase 1: Campina do Orvalho");
+  },
+  TEST_MS,
+);
+
+test(
+  "the four free trees send to the altar, and who stands on its sun calls the last boss",
+  async () => {
+    await using view = await openGame("Davi");
+    using fights = watchFights();
+
+    await play(view);
+    fights.freeTrees();
+    await waitUntil(view, `${TITLE} === "Suba no sol do altar"`);
+
+    expect(await view.evaluate(NEXT)).toMatch(/^Sol do altar, na Roda de Pedra: \d+ m$/);
+
+    fights.moveTo("player-1", "stoneCircle");
+    await waitUntil(view, `${NEXT}.startsWith("Fique no sol")`);
+    await waitUntil(view, `${TITLE} === "Cajuzão está acordando"`);
+    await waitUntil(view, `${TITLE} === "Fase 1: derrote o Cajuzão"`);
   },
   TEST_MS,
 );

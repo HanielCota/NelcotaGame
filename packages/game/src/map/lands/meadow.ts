@@ -48,6 +48,12 @@ export const MEADOW: Land = {
     /** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
     kingCashew: { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z - 5.5 },
   },
+  boundTrees: {
+    queenNut: { x: -21.7, z: 14.8 },
+    mudCashew: { x: -45.9, z: -14 },
+    goldCashew: { x: 20.4, z: -38.3 },
+    stoneCashew: { x: 29.9, z: 0.7 },
+  },
   /** The end of a branch of the ancient tree. */
   lastPerch: { x: 4, z: -55.7, height: 7.4 },
 };

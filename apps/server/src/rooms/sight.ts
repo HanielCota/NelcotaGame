@@ -2,6 +2,7 @@ import {
   type Action,
   type Arrow,
   changeCalled,
+  ENEMIES,
   type Enemy,
   type GroundPoint,
   type LunarField,
@@ -55,8 +56,17 @@ function isSeen(event: MatchEvent, me: string, eyes: GroundPoint): boolean {
   }
 }
 
+function isBossGone({ kind, health }: Enemy): boolean {
+  return health === 0 && ENEMIES[kind].isBoss;
+}
+
 /** The camera shows the enemy or the branch where it would be hanging. */
 function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
+  // Who never comes back in the phase must not look awake at home, on the page of who comes from far.
+  if (isBossGone(enemy)) {
+    return true;
+  }
+
   // The page already has the initial fruit. A new one on the same branch still needs its own clock.
   return enemy.action !== RIPE && (isNear(enemy, eyes) || isNear(enemy.perch, eyes));
 }
@@ -143,7 +153,7 @@ export function lookAround(
 
   const { player, presses } = body;
   const eyes = eyesOf(match, player, watching);
-  const { phase, dummies, enemies, mines, hearts, defeatedBosses, hope, ...called } =
+  const { phase, dummies, enemies, mines, hearts, defeatedBosses, trees, rite, hope, ...called } =
     match.readSurroundings();
   const seen = changeCalled(called, (skills) => skills.filter((skill) => isNear(skill, eyes)));
 
@@ -170,6 +180,8 @@ export function lookAround(
     hearts: hearts.filter((heart) => isNear(heart, eyes)),
     phase,
     defeatedBosses,
+    trees,
+    rite,
     hope,
     events: events.filter((event) => isSeen(event, me, eyes)),
   };

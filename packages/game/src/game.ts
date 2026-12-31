@@ -80,6 +80,7 @@ export {
   RIPE,
   warningSeconds,
 } from "./enemies/enemy";
+export type { Foe } from "./combat/foe";
 export { type BossKind, ENEMIES, type EnemyKind, type MiniBossKind } from "./enemies/traits";
 export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
 export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
@@ -198,7 +199,7 @@ export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
 export {
   FULL_HEALTH,
   FULL_HEALTHS,
-  FULL_STAMINA,
+  FULL_STAMINAS,
   type Kit,
   mostHealthOf,
   NO_KIT,
@@ -210,6 +211,8 @@ export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-
 export { findLying, HAUL } from "./rebirth/haul";
 export { type Care, hearthOf, type Hope, REBIRTH } from "./rebirth/hearth";
 export type { Trace } from "./rebirth/trace";
+export { BARK, type BoundTree, readOpenBarks } from "./ritual/bound-trees";
+export { altarOf, isOnAltar, type Rite, RITUAL } from "./ritual/ritual";
 export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";
 export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

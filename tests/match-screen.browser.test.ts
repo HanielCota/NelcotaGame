@@ -202,7 +202,8 @@ test(
 
     expect(await view.evaluate(HEALTH)).toBe(0);
 
-    expect(await view.evaluate(DOWN_TEXT)).toContain("Você levanta com 90 de vida");
+    // The words come when the fall ends, a moment after the last of the health.
+    await waitUntil(view, `${DOWN_TEXT}.includes("Você levanta com 90 de vida")`);
 
     await waitUntil(view, `${DOWN_TEXT} === ""`);
 
