@@ -140,7 +140,8 @@ test(
     await waitUntil(view, `!${IS_FALLEN}`);
 
     expect(await view.evaluate(HEALTH)).toBe(mostHealthOf({ rebirths: 1 }));
-    expect(await view.evaluate(SPENT_SUNS)).toBe(1);
+    // The page stands up at once, and the server says a moment later how many are left.
+    await waitUntil(view, `${SPENT_SUNS} === 1`);
   },
   TEST_MS,
 );
