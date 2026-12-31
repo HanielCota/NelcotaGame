@@ -1,6 +1,7 @@
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
+import { stepNight } from "../combat/axe/bat-night";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
@@ -109,6 +110,7 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "counter",
   "dodge",
   "frostLeap",
+  "batPounce",
 ]);
 
 function countDown(waits: Waits): Waits {
@@ -131,12 +133,15 @@ function nextAction(action: Action): Action {
   return isPast(next, secondsOf(next)) ? FREE : next;
 }
 
+/** The common attack of each weapon. */
+const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set(["swing", "shot", "cleave"]);
+
 function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): Player {
   const started = startMove(player, command, foes);
 
   // Whoever goes on striking keeps the pace of the combo, and walks inside its steps.
   const { kind } = player.action;
-  const isStriking = (kind === "swing" || kind === "shot") && command.wants.includes("swing");
+  const isStriking = COMBO_ACTIONS.has(kind) && command.wants.includes("swing");
   const isLeaving =
     started === player &&
     !isStriking &&
@@ -174,5 +179,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     breathlessSteps: Math.max(started.breathlessSteps - 1, 0),
     stamina: recoverStamina(started),
     windedSteps: Math.max(started.windedSteps - 1, 0),
+    unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
+    night: stepNight(started),
   };
 }

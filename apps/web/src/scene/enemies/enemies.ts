@@ -9,6 +9,7 @@ import { Group } from "three";
 
 import { NamedPool } from "../drawing/pool";
 import type { ShownFight } from "../shown-fight";
+import { createAilmentMarks } from "./ailment-marks";
 import { createAttackView } from "./attacks/attack-view";
 import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
@@ -59,11 +60,12 @@ export async function createEnemies(): Promise<Enemies> {
     kingCashew: new NamedPool(object, () => create("kingCashew")),
   };
   const attacks = createAttackView();
+  const ailments = createAilmentMarks();
   const areas = new NamedPool<BossArea>(object, createBossArea);
   const drawn = new Map<string, EnemyFigure>();
   let time = 0;
 
-  object.add(attacks.object);
+  object.add(attacks.object, ailments.object);
 
   return {
     object,
@@ -89,6 +91,7 @@ export async function createEnemies(): Promise<Enemies> {
         area.show(home, watch, seconds);
       });
       attacks.show(seen, mines);
+      ailments.show(seen, time);
     },
     hit(id) {
       drawn.get(id)?.hit();

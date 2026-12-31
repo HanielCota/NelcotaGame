@@ -35,6 +35,8 @@ interface StrikeLook {
   impact: Impact | null;
   /** The snowflake that opens where a blow of ice hits, in meters. Null when it is not one. */
   snowflake: number | null;
+  /** A blade that wounds, or only drops, for what hurts again and again. */
+  wound: "deep" | "drops" | null;
 }
 
 const SHAKE = 0.3;
@@ -50,6 +52,7 @@ const PLAIN: StrikeLook = {
   landingFlash: null,
   impact: null,
   snowflake: null,
+  wound: null,
 };
 
 const CHIPS: readonly Splash[] = [
@@ -127,4 +130,33 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   },
   iceRain: { ...PLAIN, landing: FREEZING, landingShake: 0.5 },
   frostNova: { ...PLAIN, landing: FREEZING, landingShake: 0.45 },
+  cleave: { ...PLAIN, impact: { shake: LIGHT_SHAKE, biteSeconds: 0.055 } },
+  reap: {
+    ...PLAIN,
+    landing: [{ burst: BURSTS.spinDust, height: 0.12 }],
+    landingShake: 0.2,
+    impact: { shake: SHAKE, biteSeconds: 0.08 },
+    wound: "deep",
+  },
+  thrownAxe: { ...PLAIN, impact: { shake: LIGHT_SHAKE, biteSeconds: 0 }, wound: "deep" },
+  batPounce: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.skyDust, height: 0.2 },
+      { burst: BURSTS.nightLeaves, height: 0.7 },
+    ],
+    landingShake: 0.6,
+    landingFlash: { height: 0.6, size: 2.2, turn: 0.4 },
+    impact: { shake: SHAKE, biteSeconds: 0.07 },
+  },
+  batBite: { ...PLAIN, wound: "drops" },
+  nightfall: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.manyNightLeaves, height: 0.6 },
+      { burst: BURSTS.blood, height: 0.4 },
+    ],
+    landingShake: 0.9,
+  },
+  bleeding: { ...PLAIN, wound: "drops" },
 };

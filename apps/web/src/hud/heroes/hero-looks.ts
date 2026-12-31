@@ -2,6 +2,7 @@ import type { HeroKind } from "@nelcota/game";
 
 import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
 import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
+import vampireMaidArt from "../../../assets/heroes/vampire-maid.webp";
 import iceArcherIcon from "../../../assets/icons/ice-archer.svg";
 import frostLeap from "../../../assets/icons/ice-archer/frost-leap.webp";
 import iceRain from "../../../assets/icons/ice-archer/ice-rain.webp";
@@ -14,8 +15,15 @@ import parry from "../../../assets/icons/swordswoman/parry.webp";
 import skySword from "../../../assets/icons/swordswoman/sky-sword.webp";
 import swing from "../../../assets/icons/swordswoman/swing.webp";
 import whirlwind from "../../../assets/icons/swordswoman/whirlwind.webp";
-import swordswomanPortrait from "../../../assets/portraits/heroine.webp";
-import iceArcherPortrait from "../../../assets/portraits/ice-archer.webp";
+import vampireMaidIcon from "../../../assets/icons/vampire-maid.svg";
+import axeThrow from "../../../assets/icons/vampire-maid/axe-throw.webp";
+import batCall from "../../../assets/icons/vampire-maid/bat-call.webp";
+import batPounce from "../../../assets/icons/vampire-maid/bat-pounce.webp";
+import cleave from "../../../assets/icons/vampire-maid/cleave.webp";
+import nightfall from "../../../assets/icons/vampire-maid/nightfall.webp";
+import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
+import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
+import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.webp";
 
 /** The buttons that do something else with each hero. Everybody rolls in the same way. */
 export type HeroMove = "swing" | "whirlwind" | "dash" | "parry" | "skySword";
@@ -121,6 +129,47 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
         about: "Uma flecha larga, que dói mais em quem está congelado.",
         icon: winterArrow,
         blow: "Dano",
+      },
+    },
+  },
+  vampireMaid: {
+    role: "Dália",
+    icon: vampireMaidIcon,
+    portrait: vampireMaidPortrait,
+    art: vampireMaidArt,
+    color: "#8a2140",
+    about:
+      "Uma vampira com um machado enorme. Faz os inimigos sangrarem e recupera vida enquanto bate.",
+    moves: {
+      swing: {
+        name: "Atacar",
+        about: "Três golpes de machado. O terceiro dói mais em quem está sangrando.",
+        icon: cleave,
+        blow: "Dano do último golpe",
+      },
+      whirlwind: {
+        name: "Arremesso",
+        about: "O machado vai e volta, corta duas vezes e faz sangrar.",
+        icon: axeThrow,
+        blow: "Dano na ida e na volta",
+      },
+      dash: {
+        name: "Bote",
+        about: "Salta em cima dos inimigos e deixa todos tontos, menos os chefes.",
+        icon: batPounce,
+        blow: "Dano",
+      },
+      parry: {
+        name: "Revoada",
+        about: "Dois morcegos voam em volta dela e mordem quem chega perto.",
+        icon: batCall,
+        blow: "Dano das mordidas",
+      },
+      skySword: {
+        name: "Noite da Morcega",
+        about: "Fere quem está em volta. Por um tempo, cada golpe que acerta devolve vida.",
+        icon: nightfall,
+        blow: "Dano em volta",
       },
     },
   },

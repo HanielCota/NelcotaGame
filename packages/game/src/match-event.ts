@@ -48,7 +48,7 @@ export type MatchEvent =
       readonly isPerfect: boolean;
     })
   | (GroundPoint & { readonly kind: "hurt"; readonly who: string; readonly damage: number })
-  /** Somebody took a heart from the ground, and has this much more health. */
+  /** A heart from the ground, or a blow in the night of the bat, gave somebody this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
   /** Somebody drank one of theirs, and has this much more health. */
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })

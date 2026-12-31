@@ -17,6 +17,11 @@ const MOVES = [
   "sunShot",
   "iceVolley",
   "frostLeap",
+  "cleave",
+  "axeThrow",
+  "batPounce",
+  "batCall",
+  "nightfall",
 ] as const;
 
 const ARROW_KINDS = ["iceArrow", "strongIceArrow", "volleyArrow", "winterArrow"] as const;
@@ -35,6 +40,13 @@ const strike = exactly<StrikeKind>()(
     ...ARROW_KINDS,
     "iceRain",
     "frostNova",
+    "cleave",
+    "reap",
+    "thrownAxe",
+    "batPounce",
+    "batBite",
+    "nightfall",
+    "bleeding",
   ]),
 );
 

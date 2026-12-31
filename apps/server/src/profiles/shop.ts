@@ -150,7 +150,11 @@ export function createShop(database: AccountsDatabase): Shop {
       return {
         drinks: readDrinks(database, player),
         outfits: outfits.map(({ name }) => name),
-        worn: { swordswoman: wornBy("swordswoman"), iceArcher: wornBy("iceArcher") },
+        worn: {
+          swordswoman: wornBy("swordswoman"),
+          iceArcher: wornBy("iceArcher"),
+          vampireMaid: wornBy("vampireMaid"),
+        },
       };
     },
     serve: (player, order) =>

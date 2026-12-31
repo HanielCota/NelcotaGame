@@ -1,5 +1,7 @@
 import type { MatchEvent } from "@nelcota/game";
 
+import type { ShownFlock } from "./bats/bat-flock";
+import type { ShownAxe } from "./bats/thrown-axe";
 import type { ShownPerson } from "./characters/people";
 import type { ShownHeart } from "./effects/heart";
 import type { ShownMine } from "./enemies/attacks/coming-blows";
@@ -20,6 +22,8 @@ export interface ShownFight {
   fallingSwords: readonly ShownSword[];
   arrows: readonly ShownArrow[];
   arrowRains: readonly ShownRain[];
+  thrownAxes: readonly ShownAxe[];
+  batFlocks: readonly ShownFlock[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   /** What happened since the last picture. */

@@ -1,6 +1,9 @@
 import { type SkillReach, SKY_SWORD } from "@nelcota/game";
 import { Group } from "three";
 
+import { createBatFlockMaker } from "./bats/bat-flock";
+import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
+import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
@@ -45,15 +48,26 @@ function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): Sh
 
 /** Loads what the fight needs. What it gives draws the fight of one person, and what everybody called around. */
 export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
-  const [createSkySword, enemies] = await Promise.all([loadSkySword(), createEnemies()]);
+  const [createSkySword, createAxe, enemies] = await Promise.all([
+    loadSkySword(),
+    loadBatAxe(),
+    createEnemies(),
+  ]);
+  const makers = { createSkySword, createThrownAxe: createThrownAxeMaker(createAxe) };
 
-  return (feeling) => createFightView(feeling, enemies, createSkySword);
+  return (feeling) => createFightView(feeling, enemies, makers);
+}
+
+/** What comes from a file. */
+interface Makers {
+  createSkySword: () => SkySword;
+  createThrownAxe: () => FlyingAxe;
 }
 
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
-  createSkySword: () => SkySword,
+  { createSkySword, createThrownAxe }: Makers,
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
@@ -64,6 +78,8 @@ function createFightView(
   const swords = new Pool(object, createSkySword);
   const arrows = new Pool(object, createIceArrowMaker());
   const rains = new Pool(object, createBlizzard);
+  const axes = new Pool(object, createThrownAxe);
+  const flocks = new Pool(object, createBatFlockMaker());
   const hearts = new Pool(object, createHeartMaker());
 
   object.add(reactions.object, veil.object, reaches.object);
@@ -92,6 +108,12 @@ function createFightView(
       });
       rains.show(fight.arrowRains, (drawing, rain) => {
         drawing.show(rain);
+      });
+      axes.show(fight.thrownAxes, (drawing, axe) => {
+        drawing.show(axe);
+      });
+      flocks.show(fight.batFlocks, (drawing, flock) => {
+        drawing.show(flock);
       });
       hearts.show(fight.hearts, (drawing, heart) => {
         drawing.show(heart);

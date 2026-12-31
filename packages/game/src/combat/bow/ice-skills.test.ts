@@ -293,7 +293,7 @@ test.each([
     action: { kind: "attack", steps: 1, attack: "pounce", from: place, target: HERE, left: 0 },
   };
 
-  expect(hurtEnemy(leaping, { strike, damage: 1, from: place }).action.kind).toBe(kind);
+  expect(hurtEnemy(leaping, { who: "ana", strike, damage: 1, from: place }).action.kind).toBe(kind);
 });
 
 test.each<[AimedSkill, number]>([

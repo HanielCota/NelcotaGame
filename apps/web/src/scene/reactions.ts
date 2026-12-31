@@ -3,13 +3,16 @@ import {
   floorHeightAt,
   type GroundPoint,
   headingTo,
+  isAxeAway,
   type MatchEvent,
   pointAhead,
 } from "@nelcota/game";
 import { Group } from "three";
 
+import { createNightBurst } from "./bats/night-burst";
 import type { CreateCharacter } from "./characters/cast";
-import { createPeople, type People } from "./characters/people";
+import { createPeople, type People, type ShownPerson } from "./characters/people";
+import type { Away } from "./characters/pose";
 import { colorHalos } from "./drawing/paint/halo";
 import { BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
@@ -37,6 +40,7 @@ export interface Feeling {
 const QUAKE_SHAKE = 0.45;
 
 const STARS = 4; // that may shine at the same time
+const NIGHTS = 4; // one for each person of a room
 const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "dodge",
   "dash",
@@ -44,6 +48,8 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "skySword",
   "sunShot",
   "iceVolley",
+  "batPounce",
+  "nightfall",
 ]);
 
 /** What an enemy that looks for a fight does. The others do not call the eyes. */
@@ -66,6 +72,13 @@ function between(from: GroundPoint, to: GroundPoint, share: number): GroundPoint
   return { x: from.x + (to.x - from.x) * share, z: from.z + (to.z - from.z) * share };
 }
 
+/** Her hands lose the axe before the world of the server shows it in the air. */
+function awayOf(person: ShownPerson, { thrownAxes, batFlocks }: ShownFight): Away {
+  const isOwner = ({ owner }: { owner: string }): boolean => owner === person.id;
+
+  return { axe: isAxeAway(person) || thrownAxes.some(isOwner), bats: batFlocks.some(isOwner) };
+}
+
 /** The sparks, petals, lights and shakes that answer what happens in the match. */
 export class Reactions {
   readonly object = new Group();
@@ -76,6 +89,8 @@ export class Reactions {
   private readonly bursts = createBursts();
   private readonly stars = Array.from({ length: STARS }, createClashStar);
   private nextStar = 0;
+  private readonly nights = Array.from({ length: NIGHTS }, createNightBurst);
+  private nextNight = 0;
   private readonly ice = new IceEffects((burst, place, height) => {
     this.throw(burst, place, height);
   });
@@ -88,6 +103,7 @@ export class Reactions {
     this.enemies = enemies;
     this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.people.object);
     this.object.add(this.ice.object, ...this.stars.map((star) => star.object));
+    this.object.add(...this.nights.map((night) => night.object));
   }
 
   show(fight: ShownFight, seconds: number): void {
@@ -95,13 +111,18 @@ export class Reactions {
 
     const dangers = enemies.filter(({ action }) => DANGEROUS.has(action.kind));
 
-    this.people.show([{ ...player, id: this.feeling.me }, ...friends], dangers, seconds);
+    const people = [{ ...player, id: this.feeling.me }, ...friends].map((person) => ({
+      ...person,
+      away: awayOf(person, fight),
+    }));
+
+    this.people.show(people, dangers, seconds);
     this.dummies.show(dummies, seconds);
     this.enemies.show(fight, seconds);
     this.bursts.show(seconds);
 
-    for (const star of this.stars) {
-      star.show(seconds);
+    for (const light of [...this.stars, ...this.nights]) {
+      light.show(seconds);
     }
 
     for (const event of events) {
@@ -203,13 +224,24 @@ export class Reactions {
       this.ice.freeze(to);
     }
 
+    if (strike === "nightfall") {
+      this.nights[this.nextNight]?.burst(to);
+      this.nextNight = (this.nextNight + 1) % NIGHTS;
+    }
+
     this.feel(who, landingShake);
   }
 
   private hit({ who, strike, foe, damage, from, x, z }: EventOf<"hit">): void {
-    const { impact, snowflake } = STRIKE_LOOKS[strike];
+    const { impact, snowflake, wound } = STRIKE_LOOKS[strike];
 
-    this.enemies.hit(foe);
+    if (wound !== "drops") {
+      this.enemies.hit(foe);
+    }
+
+    if (wound !== null) {
+      this.throw(wound === "deep" ? BURSTS.blood : BURSTS.bloodDrops, { x, z }, 1);
+    }
 
     if (this.dummies.hit(foe, from, damage)) {
       this.throw(BURSTS.straw, { x, z }, 1.1);

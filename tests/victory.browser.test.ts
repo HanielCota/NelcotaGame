@@ -76,7 +76,7 @@ test(
       await view.evaluate(
         `[...document.querySelectorAll("#victory-people :is(h3, .role, dt, dd)")].map((part) => part.textContent)`,
       ),
-    ).toEqual(["Ana", "Você, espadachim", "Dano", "12.480", "Inimigos", "41", "Quedas", "1"]);
+    ).toEqual(["Ana", "Você: Espadachim", "Dano", "12.480", "Inimigos", "41", "Quedas", "1"]);
 
     const before = await view.evaluate("(window.wonSocket = window.lastSocket, true)");
 

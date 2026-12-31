@@ -1,3 +1,4 @@
+import { renewedBleeding } from "../combat/axe/bleeding";
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { WIND } from "../combat/called/whirlwind";
 import { gapTo } from "../combat/foe";
@@ -27,6 +28,8 @@ const WIND_THROW = 9;
 const HOLD_METERS = [1.5, 2.3, 3.1] as const;
 
 export interface Blow {
+  /** The name of who gave it. */
+  readonly who: string;
   readonly strike: StrikeKind;
   readonly damage: number;
   /** Where the force comes from. */
@@ -37,12 +40,13 @@ function pushedFrom(from: GroundPoint, enemy: GroundPoint, force: number): Groun
   return pointAhead({ x: 0, z: 0 }, headingTo(from, enemy), force);
 }
 
-/** Who is in the air has nowhere to stop, and the ice holds who is inside it. */
+/** Who is in the air has nowhere to stop, and nothing wakes up who is in the ice or dizzy. */
 function keepsGoing({ kind }: EnemyAction, strike: StrikeKind): boolean {
   return (
     kind === "attack" ||
     kind === "lifted" ||
     kind === "frozen" ||
+    kind === "dizzy" ||
     (kind === "windup" && STRIKE_EFFECTS[strike].isLight)
   );
 }
@@ -61,6 +65,16 @@ function iceAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
   return seconds > left && canStandHere(enemy) ? { kind: "frozen", steps: 0, seconds } : null;
 }
 
+/** Null when this blow makes nobody dizzy. The ice already holds who is inside it. */
+function dizzyAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
+  const seconds = STRIKE_EFFECTS[strike].dizzySeconds;
+  const isHeld = ENEMIES[enemy.kind].isBoss || enemy.action.kind === "frozen";
+
+  return seconds === 0 || isHeld || !canStandHere(enemy)
+    ? null
+    : { kind: "dizzy", steps: 0, seconds };
+}
+
 function actionAfter(enemy: Enemy, health: number, strike: StrikeKind): EnemyAction {
   const { action, kind } = enemy;
 
@@ -68,10 +82,14 @@ function actionAfter(enemy: Enemy, health: number, strike: StrikeKind): EnemyAct
     return { kind: "dying", steps: 0 };
   }
 
-  const ice = iceAfter(enemy, strike);
+  if (STRIKE_EFFECTS[strike].isQuiet) {
+    return action;
+  }
 
-  if (ice !== null) {
-    return ice;
+  const stopped = iceAfter(enemy, strike) ?? dizzyAfter(enemy, strike);
+
+  if (stopped !== null) {
+    return stopped;
   }
 
   if (ENEMIES[kind].isBoss) {
@@ -86,8 +104,8 @@ function actionAfter(enemy: Enemy, health: number, strike: StrikeKind): EnemyAct
 }
 
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
-export function hurtEnemy(enemy: Enemy, { strike, damage, from }: Blow): Enemy {
-  const { push, chillSeconds } = STRIKE_EFFECTS[strike];
+export function hurtEnemy(enemy: Enemy, { who, strike, damage, from }: Blow): Enemy {
+  const { push, chillSeconds, bleeds, isQuiet } = STRIKE_EFFECTS[strike];
   const health = Math.max(enemy.health - damage, 0);
   const action = actionAfter(enemy, health, strike);
   const isStill = ENEMIES[enemy.kind].isBoss || action.kind === "frozen";
@@ -95,8 +113,10 @@ export function hurtEnemy(enemy: Enemy, { strike, damage, from }: Blow): Enemy {
   return {
     ...enemy,
     health,
-    push: pushedFrom(from, enemy, isStill ? 0 : push),
+    push: isQuiet ? enemy.push : pushedFrom(from, enemy, isStill ? 0 : push),
     chillSteps: Math.max(enemy.chillSteps, stepsIn(chillSeconds)),
+    bleedSteps: bleeds ? renewedBleeding(enemy.bleedSteps) : enemy.bleedSteps,
+    woundedBy: bleeds ? who : enemy.woundedBy,
     action,
   };
 }

@@ -2,6 +2,17 @@
 
 export { type Action, type ActiveAction, canCut } from "./combat/action";
 export { canAttackReach } from "./combat/aiming/aim";
+export {
+  BAT_NIGHT,
+  AXE_THROW,
+  BAT_CALL,
+  BAT_POUNCE,
+  CLEAVES,
+  NIGHTFALL,
+  REAP_ON_BLEEDING,
+} from "./combat/axe/axe-skills";
+export { BAT_FLOCK, type BatFlock } from "./combat/axe/bat-flock";
+export { isAxeAway, THROWN_AXE, type ThrownAxe } from "./combat/axe/thrown-axe";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
 export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";
 export type { Arrow } from "./combat/bow/arrows";
@@ -46,6 +57,7 @@ export {
   isMarked,
   warningSeconds,
 } from "./enemies/enemy";
+export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
 export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
 export {
   type Arc,
@@ -130,6 +142,7 @@ export {
   NO_KIT,
   type Player,
   placePlayer,
+  POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
 export type { Tally } from "./tallies";

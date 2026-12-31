@@ -22,6 +22,8 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     push: FROM,
     isAngry: false,
     chillSteps: 0,
+    bleedSteps: 0,
+    woundedBy: null,
     lastAttack: null,
     attacksDone: 0,
     perch: PERCH,

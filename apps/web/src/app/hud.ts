@@ -8,7 +8,7 @@ import {
   isEnemy,
   isInReach,
   type Phase,
-  SKY_SWORD,
+  POWER_TO_FILL,
   watchOf,
 } from "@nelcota/game";
 
@@ -71,7 +71,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
 
   return (player) => {
     health.show(player.health, FULL_HEALTH);
-    power.show(player.power, SKY_SWORD.damageToFill);
+    power.show(player.power, POWER_TO_FILL[player.hero]);
     stamina.show(player.stamina, FULL_STAMINA);
     showSkills(player);
     showFallen(player);

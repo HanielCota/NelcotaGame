@@ -1,10 +1,11 @@
 import type { Action, MoveKind } from "./combat/action";
+import { feedOnBlow } from "./combat/axe/bat-night";
+import { BLEEDING } from "./combat/axe/bleeding";
 import { type Called, CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { deflect } from "./combat/received/parry";
-import { SKY_SWORD } from "./combat/skills";
-import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
+import { landStrike, powerFrom, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
 import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
@@ -20,7 +21,7 @@ import { PhaseProgress } from "./phase-progress";
 import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
-import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
+import { type Build, gainPower, hasFullPower, placePlayer, type Player } from "./players/player";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/vitals/hearts";
@@ -65,14 +66,6 @@ function startedMove(action: Action): MoveKind | null {
   return action.steps === 1 ? action.kind : null;
 }
 
-function powerFrom(strike: Strike): number {
-  if (!STRIKE_EFFECTS[strike.kind].givesPower) {
-    return 0;
-  }
-
-  return strike.hits.reduce((sum, { damage }) => sum + damage, 0);
-}
-
 /** The players and what happens to them. It keeps the order of a step, and each part does its own work. */
 export class Fight {
   readonly players = new Map<string, Player>();
@@ -98,6 +91,11 @@ export class Fight {
     land: (owner, strike) => {
       this.land(owner, strike);
     },
+    findOwner: (id) => {
+      const owner = this.players.get(id);
+
+      return owner === undefined || isFallen(owner) ? null : owner;
+    },
   };
 
   constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
@@ -113,7 +111,7 @@ export class Fight {
 
   readSurroundings(): Surroundings {
     const { dummies, enemies, hearts } = this;
-    const { whirlwinds, fallingSwords, arrows, arrowRains } = this.called;
+    const { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks } = this.called;
     const { phase, defeatedBosses } = this.progress;
 
     return {
@@ -123,6 +121,8 @@ export class Fight {
       fallingSwords,
       arrows,
       arrowRains,
+      thrownAxes,
+      batFlocks,
       mines: this.horde.mines,
       hearts,
       phase,
@@ -190,6 +190,7 @@ export class Fight {
     }
 
     this.called.step(this.field);
+    this.dripWounds();
     this.moveDummies();
     this.moveEnemies();
     this.landBlows();
@@ -308,7 +309,7 @@ export class Fight {
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
       const before = this.horde.healthOf(foe.id);
-      const defeated = this.horde.hurt(foe.id, { strike: kind, damage, from });
+      const defeated = this.horde.hurt(foe.id, { who, strike: kind, damage, from });
 
       this.tallies.add(who, { damage: before - this.horde.healthOf(foe.id) });
 
@@ -330,6 +331,39 @@ export class Fight {
 
     // The usual damage, so that the power is always a whole number and no hero fills it sooner.
     this.gatherPower(who, powerFrom(strike));
+    this.feed(who, strike);
+  }
+
+  /** In the night of the bat, a blow that hits somebody gives health back. */
+  private feed(who: string, { kind, hits }: Strike): void {
+    const player = this.players.get(who);
+
+    if (player === undefined || hits.length === 0 || !STRIKE_EFFECTS[kind].feeds) {
+      return;
+    }
+
+    const fed = feedOnBlow(player);
+
+    if (fed !== player) {
+      this.heal(who, player, fed);
+    }
+  }
+
+  private heal(who: string, { health, x, z }: Player, healed: Player): void {
+    this.players.set(who, healed);
+    this.events.push({ kind: "healed", who, health: healed.health - health, x, z });
+  }
+
+  /** The wounds hurt by themselves, for who opened them. */
+  private dripWounds(): void {
+    for (const foe of this.horde.readDripping()) {
+      const here = { x: foe.x, z: foe.z };
+      const hits = [{ foe, damage: BLEEDING.damagePerSecond }];
+
+      if (foe.woundedBy !== null) {
+        this.land(foe.woundedBy, { kind: "bleeding", from: here, to: here, hits });
+      }
+    }
   }
 
   private dropHeart({ x, z }: GroundPoint): void {
@@ -354,11 +388,8 @@ export class Fight {
     }
 
     const [who, player] = taker;
-    const healed = healPlayer(player);
-    const { x, z } = player;
 
-    this.players.set(who, healed);
-    this.events.push({ kind: "healed", who, health: healed.health - player.health, x, z });
+    this.heal(who, player, healPlayer(player));
 
     return true;
   }
@@ -397,7 +428,7 @@ export class Fight {
       return;
     }
 
-    const stronger = { ...player, power: Math.min(player.power + more, SKY_SWORD.damageToFill) };
+    const stronger = gainPower(player, more);
 
     this.players.set(who, stronger);
 

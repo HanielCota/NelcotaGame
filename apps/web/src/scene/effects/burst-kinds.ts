@@ -19,6 +19,9 @@ const THORNS = ["#c6f03a", "#8ccf2f", "#c869e6"] as const;
 const RED_LEAVES = ["#d3283a", "#a3182c", "#f2702f"] as const;
 const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 
+const BLOOD = ["#ff4a5f", "#d8163a", "#8f0f2c"] as const;
+const NIGHT = ["#c2183f", "#7a1033", "#3a1330"] as const;
+
 /** What each thing throws around. */
 export const BURSTS = {
   /** A blow of a boss lands in many places at once, so each place throws only a few pieces. */
@@ -44,6 +47,42 @@ export const BURSTS = {
     rise: 1.2,
     size: 0.28,
     seconds: 0.8,
+  },
+  blood: {
+    shape: "puff",
+    tones: BLOOD,
+    count: 9,
+    speed: 4.6,
+    rise: 0.9,
+    size: 0.085,
+    seconds: 0.5,
+  },
+  bloodDrops: {
+    shape: "puff",
+    tones: BLOOD,
+    count: 3,
+    speed: 2.4,
+    rise: 0.8,
+    size: 0.07,
+    seconds: 0.4,
+  },
+  nightLeaves: {
+    shape: "petal",
+    tones: NIGHT,
+    count: 12,
+    speed: 4.4,
+    rise: 0.9,
+    size: 0.26,
+    seconds: 0.8,
+  },
+  manyNightLeaves: {
+    shape: "petal",
+    tones: NIGHT,
+    count: 30,
+    speed: 7.5,
+    rise: 1,
+    size: 0.3,
+    seconds: 1.2,
   },
   startDust: {
     shape: "puff",

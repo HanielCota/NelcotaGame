@@ -1,11 +1,20 @@
-import { COUNTER, DASH, FINISH, SKY_SWORD, SWINGS, WHIRLWIND } from "@nelcota/game";
+import {
+  BAT_POUNCE,
+  CLEAVES,
+  COUNTER,
+  DASH,
+  FINISH,
+  SKY_SWORD,
+  SWINGS,
+  WHIRLWIND,
+} from "@nelcota/game";
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh, Vector3 } from "three";
 import { attribute, mix, smoothstep, uniform, vec2, vec3 } from "three/tsl";
 import type { UniformNode } from "three/webgpu";
 
 import { type Move, moveOf } from "../characters/motion/moves";
 import type { Pose } from "../characters/pose";
-import type { Hand, HeldSword } from "../characters/weapons/sword";
+import type { BladeTrail, Hand, HeldBlade } from "../characters/weapons/sword";
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
@@ -30,10 +39,6 @@ const STARTS_THIN_METERS = 1.5;
 
 /** After the cut, the other end closes in this time, like a brush that leaves the paper. */
 const CLOSING_SECONDS = 0.09;
-
-/** Where the edge starts and ends, in the drawing of the sword. */
-const BLADE_START = new Vector3(0, 0.3, 0.03);
-const BLADE_END = new Vector3(0, 0.98, -0.07);
 
 interface Sample {
   base: Vector3;
@@ -65,6 +70,10 @@ const CUTS: Partial<Record<Move, Cut>> = {
   skySword: { start: SKY_SWORD.landsAt - 0.12, end: SKY_SWORD.landsAt + 0.03 },
   counter: { start: COUNTER.leavesAt + 0.05, end: COUNTER.cutsAt + 0.1, hand: "right" },
   finish: { start: 0.03, end: FINISH.landsAt - FINISH.turnsAt + 0.04 },
+  cleaveRight: { start: 0.04, end: CLEAVES[0].landsAt * 1.9 },
+  cleaveLeft: { start: 0.04, end: CLEAVES[1].landsAt * 1.9 },
+  reap: { start: 0.06, end: CLEAVES[2].landsAt + 0.14 },
+  batPounce: { start: BAT_POUNCE.landsAt - 0.12, end: BAT_POUNCE.landsAt + 0.05 },
 };
 
 /** The move in which this hand cuts now. */
@@ -176,7 +185,10 @@ interface Ending {
   closed: UniformNode<"float", number>;
 }
 
-function createRibbonPaint(ending: Ending): ReturnType<typeof createGlowPaint> {
+function createRibbonPaint(
+  ending: Ending,
+  [dark, middle, light]: BladeTrail["colors"],
+): ReturnType<typeof createGlowPaint> {
   const brush = attribute<"vec3">("brush", "vec3");
   const across = brush.x;
   const age = brush.z;
@@ -188,20 +200,20 @@ function createRibbonPaint(ending: Ending): ReturnType<typeof createGlowPaint> {
   const edge = across
     .sub(mix(0.32, 1.12, age).add(birth.max(death).mul(0.75)))
     .sub(hair.sub(0.5).mul(0.5).mul(age.mul(age).oneMinus()));
-  const blue = mix(paint("#2b69b3"), paint("#6fc3f7"), past(edge, 0.04));
-  const light = mix(blue, paint("#d8f2ff"), past(edge, 0.24));
+  const shade = mix(paint(dark), paint(middle), past(edge, 0.04));
+  const stroke = mix(shade, paint(light), past(edge, 0.24));
 
   return createGlowPaint({
-    colorNode: mix(light, vec3(1), past(across, 0.92)),
+    colorNode: mix(stroke, vec3(1), past(across, 0.92)),
     opacityNode: past(edge, 0).mul(smoothstep(0.6, 1, age).oneMinus()),
   });
 }
 
 /** The way that a real blade went, as a stroke that frays and lets go from the oldest end. */
-export function createBladeRibbon({ object: sword, hand }: HeldSword): StrikeEffect {
+export function createBladeRibbon({ object: weapon, hand, trail }: HeldBlade): StrikeEffect {
   const shape = createShape();
   const ending: Ending = { distance: uniform(0), closed: uniform(0) };
-  const object = new Mesh(shape, createRibbonPaint(ending));
+  const object = new Mesh(shape, createRibbonPaint(ending, trail.colors));
   const samples: Sample[] = []; // the oldest one first
   let cutting: Move | null = null;
 
@@ -209,8 +221,8 @@ export function createBladeRibbon({ object: sword, hand }: HeldSword): StrikeEff
   object.renderOrder = DRAW_ORDER.effect;
 
   function sampleBlade(isNewCut: boolean): void {
-    base.copy(BLADE_START).applyMatrix4(sword.matrixWorld);
-    tip.copy(BLADE_END).applyMatrix4(sword.matrixWorld);
+    base.copy(trail.start).applyMatrix4(weapon.matrixWorld);
+    tip.copy(trail.end).applyMatrix4(weapon.matrixWorld);
 
     const last = samples.at(-1);
     const gap = last === undefined ? 0 : last.tip.distanceTo(tip);

@@ -1,4 +1,4 @@
-import { hasStaminaFor, type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
+import { hasStaminaFor, type Player, POWER_TO_FILL, STEP_SECONDS } from "@nelcota/game";
 
 import { findPart } from "./page";
 
@@ -23,7 +23,7 @@ export interface SkillButtons {
   drink: HTMLElement;
 }
 
-type Readiness = Pick<Player, "waits" | "power" | "drinks" | "stamina">;
+type Readiness = Pick<Player, "hero" | "waits" | "power" | "drinks" | "stamina">;
 
 interface SkillState {
   /** How much of the skill is ready, from 0 to 1. */
@@ -114,8 +114,8 @@ function readWait(): (steps: number) => SkillState {
   };
 }
 
-function readPower(power: number): SkillState {
-  const share = power / SKY_SWORD.damageToFill;
+function readPower({ power, hero }: Pick<Player, "power" | "hero">): SkillState {
+  const share = power / POWER_TO_FILL[hero];
 
   return { share, text: share >= 1 ? "" : `${Math.floor(share * 100)}%`, isNews: true };
 }
@@ -149,13 +149,13 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
 
   const showDrinks = createDrinkButton(buttons.drink);
 
-  return ({ waits, power, drinks, stamina }) => {
+  return ({ hero, waits, power, drinks, stamina }) => {
     for (const { skill, button, read } of waiting) {
       button.show(read(waits[skill]));
       button.tire(!hasStaminaFor({ stamina }, skill));
     }
 
-    skySword.show(readPower(power));
+    skySword.show(readPower({ power, hero }));
     showDrinks(waits.drink, drinks);
   };
 }

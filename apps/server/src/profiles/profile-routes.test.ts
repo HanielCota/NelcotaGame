@@ -15,7 +15,7 @@ import { preference, wallet } from "./tables";
 import { createWallets } from "./wallets";
 
 const NOTHING_CHOSEN = readPreferences();
-const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS };
+const NO_HERO_LEVELS = { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS, vampireMaid: NO_LEVELS };
 
 let server: TestServer;
 

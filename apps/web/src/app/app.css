@@ -53,6 +53,9 @@ body {
   --ice: url("../../assets/cursors/usual/aim/ice.svg") 1 1;
   --ice-far: url("../../assets/cursors/usual/aim/ice-far.svg") 1 1;
   --ice-strike: url("../../assets/cursors/usual/aim/ice-strike.svg") 1 1;
+  --axe: url("../../assets/cursors/usual/aim/axe.svg") 1 1;
+  --axe-far: url("../../assets/cursors/usual/aim/axe-far.svg") 1 1;
+  --axe-strike: url("../../assets/cursors/usual/aim/axe-strike.svg") 1 1;
 }
 
 :root[data-cursor="big"] {
@@ -67,6 +70,9 @@ body {
   --ice: url("../../assets/cursors/big/aim/ice.svg") 2 2;
   --ice-far: url("../../assets/cursors/big/aim/ice-far.svg") 2 2;
   --ice-strike: url("../../assets/cursors/big/aim/ice-strike.svg") 2 2;
+  --axe: url("../../assets/cursors/big/aim/axe.svg") 2 2;
+  --axe-far: url("../../assets/cursors/big/aim/axe-far.svg") 2 2;
+  --axe-strike: url("../../assets/cursors/big/aim/axe-strike.svg") 2 2;
 }
 
 /* Who asks the system for more contrast keeps the cursor chosen there. */
@@ -106,6 +112,12 @@ body {
     --near: var(--ice);
     --far: var(--ice-far);
     --strike: var(--ice-strike);
+  }
+
+  #game[data-hero="vampireMaid"] {
+    --near: var(--axe);
+    --far: var(--axe-far);
+    --strike: var(--axe-strike);
   }
 
   #game[data-aim="far"] {

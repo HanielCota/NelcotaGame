@@ -20,6 +20,8 @@ function quiet(phase: Phase): MatchState {
     fallingSwords: [],
     arrows: [],
     arrowRains: [],
+    thrownAxes: [],
+    batFlocks: [],
     mines: [],
     hearts: [],
     phase,

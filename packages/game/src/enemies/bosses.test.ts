@@ -99,7 +99,7 @@ test("a blow hurts a mini boss without pushing it or breaking its attack", () =>
   const prey = pointAhead(FIELD, 0, 3);
 
   run(horde, 0.2, [prey]);
-  horde.hurt(ID, { strike: "skySword", damage: 50, from: prey });
+  horde.hurt(ID, { who: "ana", strike: "skySword", damage: 50, from: prey });
   horde.step([prey]);
 
   expect(only(horde)).toMatchObject({
@@ -125,7 +125,7 @@ test("with half of its health it roars once, and then warns and rests for less t
   const horde = guard("goldCashew");
   const calm = only(horde);
   const prey = pointAhead(FIELD, 0, 3);
-  const blow = { strike: "swing", from: prey } as const;
+  const blow = { who: "ana", strike: "swing", from: prey } as const;
 
   horde.hurt(ID, { ...blow, damage: health / 2 - 1 });
 
