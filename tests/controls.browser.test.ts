@@ -1,5 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 
+import { buttonId } from "../apps/web/src/hud/page";
+import { ACTIONS } from "../apps/web/src/input/bindings";
+
 const TEST_MS = 20_000;
 let server: ReturnType<typeof Bun.serve> | undefined;
 
@@ -13,14 +16,7 @@ const PAGE = `<!doctype html>
   <body style="margin: 0">
     <div id="box" style="height: 400px"></div>
     <div id="stick" hidden></div>
-    <button id="swing">Atacar</button>
-    <button id="dodge">Esquivar</button>
-    <button id="whirlwind">Furacão</button>
-    <button id="dash">Investida</button>
-    <button id="skySword">Espada do Céu</button>
-    <button id="parry">Defesa</button>
-    <button id="drink">Beber cajuína</button>
-    <button id="form">Trocar de estágio</button>
+    ${ACTIONS.map(({ want }) => `<button id="${buttonId(want)}" data-want="${want}">${want}</button>`).join("")}
   </body>`;
 
 /** Opens an empty page that has a box to drag and the functions of one of our files. */
@@ -63,9 +59,7 @@ const LISTEN = `void (
     onMenu: () => (globalThis.menus = (globalThis.menus ?? 0) + 1),
     onMap: () => {},
     onChat: () => (globalThis.chats = (globalThis.chats ?? 0) + 1),
-    buttons: Object.fromEntries(
-      [...document.querySelectorAll("button")].map((button) => [button.id, button]),
-    ),
+    findButton: (want) => document.querySelector('[data-want="' + want + '"]'),
   })
 )`;
 

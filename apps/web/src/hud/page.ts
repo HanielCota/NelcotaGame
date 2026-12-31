@@ -1,3 +1,13 @@
+import type { Want } from "@nelcota/game";
+
+export function buttonId(want: Want): string {
+  return want === "skySword" ? "sky-sword" : want;
+}
+
+export function findButton(want: Want): HTMLElement {
+  return findPart(buttonId(want));
+}
+
 /** A part of the page that the game cannot do without. */
 export function findPart(id: string): HTMLElement {
   const part = document.getElementById(id);

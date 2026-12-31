@@ -2,11 +2,11 @@ import type { Enemy } from "../../enemies/enemy";
 import type { Fight } from "../../fight";
 import type { MatchEvent } from "../../match-event";
 import { type Command, STANDING } from "../../players/command";
-import { FULL_HEALTH, type Player, POWER_TO_FILL } from "../../players/player";
+import { FULL_HEALTH, HERO_STATS, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { HERE, meet, standAt } from "../eclipse/test-mage";
 
-export const FULL = { power: POWER_TO_FILL.engraver };
+export const FULL = { power: HERO_STATS.engraver.power };
 /** To the south of him, where nothing stands. */
 export const SOUTH = { x: HERE.x, z: HERE.z + 4 };
 /** It rests for so long that it does nothing in a test. */

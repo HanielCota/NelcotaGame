@@ -11,7 +11,7 @@ export {
 } from "./blessings/blessings";
 export { OFFER_SIZE } from "./blessings/offers";
 export { type Action, type ActiveAction, canCut } from "./combat/action";
-export { canAttackReach, foeOfAttack } from "./combat/aiming/aim";
+export { canAttackReach, foeOfAttack } from "./combat/aiming/attack";
 export {
   BAT_NIGHT,
   AXE_THROW,
@@ -119,7 +119,7 @@ export {
   type SkillReach,
 } from "./combat/aiming/skill-reach";
 export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
-export { MOVE_NUMBERS, type MoveNumbers } from "./balance/move-numbers";
+export { numbersOfMove, type MoveNumbers } from "./balance/hero-combat";
 export type { StrikeKind } from "./combat/strikes";
 export {
   damageWith,
@@ -277,14 +277,12 @@ export { HEROES, type HeroKind } from "./players/hero";
 export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
 export {
   FULL_HEALTH,
-  FULL_HEALTHS,
-  FULL_STAMINAS,
+  HERO_STATS,
   type Kit,
   mostHealthOf,
   NO_KIT,
   type Player,
   placePlayer,
-  POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
 export { findLying, HAUL } from "./rebirth/haul";

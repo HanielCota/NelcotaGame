@@ -8,9 +8,11 @@ import { stepPlayer } from "../../players/step-player";
 import { stepsIn } from "../../time";
 import { SHOTS } from "../bow/bow-skills";
 import type { Foe } from "../foe";
+import { KATANA_FORM } from "../leaves/leaf-form";
 import { SWINGS } from "../skills";
 import { landStrike } from "../strikes";
-import { aimDash, aimPlace, aimShot, aimSkill, aimSwing, canAttackReach, foeOfAttack } from "./aim";
+import { aimDash, aimPlace, aimShot, aimSkill, aimSwing } from "./aim";
+import { canAttackReach, foeOfAttack } from "./attack";
 
 const HERE: GroundPoint = { x: 0, z: -38 };
 
@@ -105,6 +107,18 @@ function foeOn(id: string, heading: number, meters: number): Foe {
 function heroOf(hero: HeroKind): Player {
   return placePlayer(HERE, { hero });
 }
+
+test("Caetano only locks onto a distant target after switching from the katana", () => {
+  const katana = heroOf("leafSwordsman");
+  const petals: Player = { ...katana, form: { ...KATANA_FORM, stage: "leaves" } };
+  const foe = foeAt(7);
+  const command = { ...STANDING, target: foe };
+
+  expect(canAttackReach(katana, foe)).toBe(false);
+  expect(foeOfAttack(katana, command, [foe])).toBeNull();
+  expect(canAttackReach(petals, foe)).toBe(true);
+  expect(foeOfAttack(petals, command, [foe])).toBe(foe);
+});
 
 describe("a pointer that is almost on somebody", () => {
   test.each(["swordswoman", "iceArcher"] as const)("is enough for the attack of the %s", (hero) => {

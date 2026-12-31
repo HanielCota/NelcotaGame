@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { MOVE_NUMBERS } from "../balance/move-numbers";
+import { numbersOfMove } from "../balance/hero-combat";
 import { NO_GIFTS } from "../blessings/blessings";
 import { Horde } from "../enemies/horde";
 import { Fight } from "../fight";
@@ -9,7 +9,7 @@ import { DUMMY_SPOTS } from "../map/training-yard";
 import type { MatchEvent } from "../match-event";
 import { STANDING, type Want } from "../players/command";
 import { HEROES, type HeroKind } from "../players/hero";
-import { type Build, NO_KIT, placePlayer, POWER_TO_FILL } from "../players/player";
+import { type Build, HERO_STATS, NO_KIT, placePlayer } from "../players/player";
 import { HAUL } from "../rebirth/haul";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import { HERE, stand } from "./eclipse/test-mage";
@@ -30,7 +30,7 @@ function train(build: Partial<Build>, meters = 1.6): Fight {
   const fight = new Fight(1, new Horde([]));
   const player = placePlayer(pointAhead(STRAW, Math.PI, meters), build);
 
-  fight.place("ana", { ...player, power: POWER_TO_FILL[player.hero] });
+  fight.place("ana", { ...player, power: HERO_STATS[player.hero].power });
 
   return fight;
 }
@@ -90,7 +90,7 @@ describe("a level", () => {
 /** With what each one hurts. */
 const HERO_MOVES = HEROES.flatMap((hero) =>
   UPGRADED_MOVES.flatMap((move) => {
-    const { damage } = MOVE_NUMBERS[hero][move];
+    const { damage } = numbersOfMove(hero, move);
 
     return damage === null ? [] : [[hero, move, damage] as const];
   }),
@@ -125,7 +125,7 @@ describe("in the match", () => {
   );
 
   test.each(WAITING_MOVES)("the %s waits less for a better %s", (hero, move) => {
-    const wait = Number(MOVE_NUMBERS[hero][move].wait);
+    const wait = Number(numbersOfMove(hero, move).wait);
 
     expect(waitAfter({ hero, gifts: NO_GIFTS, ...NO_KIT }, move)).toBe(stepsIn(wait) - 1);
     expect(

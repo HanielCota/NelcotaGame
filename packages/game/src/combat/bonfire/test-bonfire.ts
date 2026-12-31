@@ -2,10 +2,10 @@ import type { Enemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
 import { Fight } from "../../fight";
 import type { MatchEvent } from "../../match-event";
-import { NO_KIT, placePlayer, type Player, POWER_TO_FILL } from "../../players/player";
+import { HERO_STATS, NO_KIT, placePlayer, type Player } from "../../players/player";
 import { type EventOf, HERE } from "../eclipse/test-mage";
 
-export const FULL = { power: POWER_TO_FILL.bonfireMage };
+export const FULL = { power: HERO_STATS.bonfireMage.power };
 
 /** Ana is the bonfire mage, looking to the south, and the friends stand where each test says. */
 export function gather(
