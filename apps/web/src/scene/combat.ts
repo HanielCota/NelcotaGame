@@ -27,6 +27,7 @@ import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel } from "./skills/wind-funnel";
+import { onlyMine } from "./team-effects";
 
 /** Who the person points at, and what a skill would touch while they still aim it. */
 interface Aiming {
@@ -192,12 +193,17 @@ function createFightView(
 
   return {
     object,
-    show(fight, { aimed, reach, foes }, seconds) {
-      reactions.show(fight, seconds);
+    show(whole, { aimed, reach, foes }, seconds) {
+      const hasTeamEffects = feeling.readTeamEffects();
+      const mine = hasTeamEffects ? whole : { ...whole, ...onlyMine(whole, feeling.me) };
+      // Their gestures also call seals and marks before the skill itself arrives.
+      const fight = hasTeamEffects ? whole : { ...mine, friends: [] };
+
+      reactions.show(mine, seconds);
       reactions.aimAt(aimed);
-      ritual.show(fight, seconds);
+      ritual.show(whole, seconds);
       ritual.aimAt(aimed?.id ?? null);
-      showRescues(fight, seconds);
+      showRescues(whole, seconds);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(
         fight.player,

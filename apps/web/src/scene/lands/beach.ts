@@ -1,6 +1,7 @@
 import { LANDS, type ThingKind, thingsOf } from "@nelcota/game";
 import type { Group } from "three";
 
+import { asDecoration } from "../drawing/instances";
 import { pause } from "../drawing/pause";
 import { createGrass, growsOnSand } from "../plants/grass";
 import { createPebbles, SHELLS } from "../stones/pebbles";
@@ -29,7 +30,10 @@ export async function createBeach(): Promise<Group> {
   await pause();
   group.add(createPebbles(land.middle, SHELLS));
   await pause();
-  group.add(await createGrass(paint.meadow, { middle: land.middle, grows: growsOnSand }));
+
+  const grass = await createGrass(paint.meadow, { middle: land.middle, grows: growsOnSand });
+
+  group.add(asDecoration(grass));
 
   return group;
 }

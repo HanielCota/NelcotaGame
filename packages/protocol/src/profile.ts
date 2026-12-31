@@ -41,6 +41,20 @@ const volume = v.pipe(
 
 const quality = v.picklist(["light", "medium", "high"]);
 
+/** How many of its pixels the scene draws, in percent of each side. */
+const SHARPNESS = { least: 50, most: 100, step: 10 } as const;
+
+const sharpness = v.pipe(
+  v.number(),
+  v.safeInteger(),
+  v.minValue(SHARPNESS.least),
+  v.maxValue(SHARPNESS.most),
+  v.multipleOf(SHARPNESS.step),
+);
+
+/** The most pictures in a second. Zero is as many as the screen shows. */
+const frameLimit = v.picklist([0, 30, 60]);
+
 /** What somebody chooses, one thing at a time. */
 const preferenceChange = v.strictObject({
   hero: v.exactOptional(hero),
@@ -53,6 +67,11 @@ const preferenceChange = v.strictObject({
   hasPing: v.exactOptional(v.boolean()),
   hudSize: v.exactOptional(hudSize),
   quality: v.exactOptional(quality),
+  hasTeamEffects: v.exactOptional(v.boolean()),
+  hasShadows: v.exactOptional(v.boolean()),
+  hasDecoration: v.exactOptional(v.boolean()),
+  sharpness: v.exactOptional(sharpness),
+  frameLimit: v.exactOptional(frameLimit),
   musicVolume: v.exactOptional(volume),
   soundVolume: v.exactOptional(volume),
 });
@@ -70,6 +89,11 @@ const preferences = v.object({
   hasPing: v.fallback(v.nullable(v.boolean()), null),
   hudSize: v.fallback(v.nullable(hudSize), null),
   quality: v.fallback(v.nullable(quality), null),
+  hasTeamEffects: v.fallback(v.nullable(v.boolean()), null),
+  hasShadows: v.fallback(v.nullable(v.boolean()), null),
+  hasDecoration: v.fallback(v.nullable(v.boolean()), null),
+  sharpness: v.fallback(v.nullable(sharpness), null),
+  frameLimit: v.fallback(v.nullable(frameLimit), null),
   musicVolume: v.fallback(v.nullable(volume), null),
   soundVolume: v.fallback(v.nullable(volume), null),
 });

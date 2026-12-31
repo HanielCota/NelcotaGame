@@ -41,6 +41,8 @@ export interface Feeling {
   me: string;
   createCharacter: CreateCharacter;
   camera: GameCamera;
+  /** If the lights of the friends are drawn. Read before each picture. */
+  readTeamEffects: () => boolean;
 }
 
 /** A boss that falls shakes the ground of everybody who sees it. */
@@ -139,8 +141,11 @@ export class Reactions {
 
     const dangers = enemies.filter(({ action }) => DANGEROUS.has(action.kind));
 
-    const everybody = [{ ...player, id: this.feeling.me }, ...friends].map((person) => ({
+    const { me, readTeamEffects } = this.feeling;
+    const hasTeamEffects = readTeamEffects();
+    const everybody = [{ ...player, id: me }, ...friends].map((person) => ({
       ...person,
+      hasStrikes: hasTeamEffects || person.id === me,
       away: awayOf(person, fight),
     }));
 
