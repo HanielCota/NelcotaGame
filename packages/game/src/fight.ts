@@ -83,8 +83,8 @@ export class Fight {
     land: (owner, strike) => {
       this.land(owner, strike);
     },
-    gather: (owner, power) => {
-      gatherPower(this.players, owner, power, this.events);
+    gather: (owner, gain) => {
+      gatherPower(this.players, owner, gain, this.events);
     },
     findOwner: (id) => {
       const owner = this.players.get(id);
@@ -356,7 +356,7 @@ export class Fight {
     }
 
     // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
-    gatherPower(this.players, who, powerFrom(strike), this.events);
+    gatherPower(this.players, who, { power: powerFrom(strike) }, this.events);
     drinkBlood(this.players, who, { strike, caused }, this.events);
 
     const answer = this.miracles.answer(who, strike, () => this.readFoes());
@@ -512,7 +512,8 @@ export class Fight {
     for (const { who, ...blow } of this.blows.take((id) => this.wishes.of(id).delay)) {
       const player = this.players.get(who);
 
-      if (player === undefined || this.progress.isWon) {
+      // Nobody falls after the last boss of all, not even by what he had already thrown.
+      if (player === undefined || this.progress.isDecided) {
         continue;
       }
 
