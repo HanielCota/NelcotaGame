@@ -70,6 +70,7 @@ const PLACED_SOUNDS = {
   drank: "heal",
   fell: "heroFall",
   blessed: "blessed",
+  rose: "blessed",
 } as const satisfies Partial<Record<MatchEvent["kind"], EffectName>>;
 
 function isPlaced(event: MatchEvent): event is EventOf<keyof typeof PLACED_SOUNDS> {

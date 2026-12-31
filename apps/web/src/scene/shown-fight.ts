@@ -1,4 +1,4 @@
-import type { MatchEvent } from "@nelcota/game";
+import type { MatchEvent, Surroundings } from "@nelcota/game";
 
 import type { ShownFlock } from "./bats/bat-flock";
 import type { ShownAxe } from "./bats/thrown-axe";
@@ -28,6 +28,9 @@ export interface ShownFight {
   lunarFields: readonly ShownField[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
+  phase: Surroundings["phase"];
+  /** Who may still come back, which the altar shows. */
+  hope: Surroundings["hope"];
   /** What happened since the last picture. */
   events: readonly MatchEvent[];
 }

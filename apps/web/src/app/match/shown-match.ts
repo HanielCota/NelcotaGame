@@ -41,6 +41,7 @@ type Look = Pick<
   | "speed"
   | "action"
   | "health"
+  | "rebirths"
   | "unarmedSteps"
   | "night"
   | "ailment"
@@ -48,7 +49,7 @@ type Look = Pick<
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
-  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts"> &
+  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts" | "purse"> &
   Clocks;
 
 /** Somebody else of the same room. */
@@ -78,6 +79,7 @@ export interface ShownMatch extends ShownCalled {
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
+  hope: Surroundings["hope"];
   events: MatchEvent[];
 }
 
@@ -204,8 +206,9 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
  */
 export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" | "events"> {
   const { before, after, share, lag } = moment;
-  // The list of enemies keeps its order and its size during a phase, and each phase has its own.
-  const enemiesBefore = before.phase === after.phase ? before.enemies : [];
+  // The list of enemies keeps its order and its size during a phase, and each try has its own.
+  const isSameTry = before.phase === after.phase && before.hope.losses === after.hope.losses;
+  const enemiesBefore = isSameTry ? before.enemies : [];
 
   return {
     friends: after.friends.map((friend) =>
@@ -236,5 +239,6 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,
+    hope: after.hope,
   };
 }

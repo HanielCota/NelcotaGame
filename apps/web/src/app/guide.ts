@@ -1,4 +1,5 @@
 import {
+  ALTAR,
   type Enemy,
   floorHeightAt,
   type GroundPoint,
@@ -9,13 +10,16 @@ import {
   SPRINT_METERS_PER_SECOND,
 } from "@nelcota/game";
 
+import { createPurse } from "../hud/coins/coin-counter";
 import { createFirstSteps, type Lessons } from "../hud/guide/first-steps-panel";
 import { createGoal } from "../hud/guide/goal";
 import { findNextBoss } from "../hud/guide/goal-text";
 import { findPart } from "../hud/page";
+import { createHopeRow } from "../hud/rebirth/hope-row";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 import type { ShownMatch } from "./match/shown-match";
+import { findAltar, findRescue } from "./rescue";
 
 /** From who plays to the arrow, on the ground. */
 const ARROW_METERS = 2.3;
@@ -39,14 +43,26 @@ export function findGoal(match: ShownMatch): Enemy | null {
   return match.enemies.find(({ kind }) => kind === next) ?? null;
 }
 
+/** Where who plays has to walk to now. Null when they cannot walk, or have nowhere to go. */
+function findWay(match: ShownMatch, goal: Enemy | null): GroundPoint | null {
+  return match.player.action.kind === "fallen" ? null : (findAltar(match) ?? goal);
+}
+
 /** An arrow on the ground, around who plays, that points to the goal. */
-function createWay(camera: GameCamera): (player: GroundPoint, goal: GroundPoint | null) => void {
+function createWay(
+  camera: GameCamera,
+): (player: GroundPoint, goal: GroundPoint | null, isAltar: boolean) => void {
   const arrow = findPart("way");
 
-  return (player, goal) => {
-    const isFar = goal !== null && metersBetween(player, goal) > NEAR_METERS;
+  return (player, goal, isAltar) => {
+    const isFar =
+      goal !== null && metersBetween(player, goal) > (isAltar ? ALTAR.radius : NEAR_METERS);
 
     arrow.hidden = !isFar;
+
+    if ("altar" in arrow.dataset !== isAltar) {
+      arrow.toggleAttribute("data-altar", isAltar);
+    }
 
     if (!isFar) {
       return;
@@ -66,18 +82,24 @@ function createWay(camera: GameCamera): (player: GroundPoint, goal: GroundPoint 
 /** What to do in the match, where to go and how to play. */
 export function createGuide(me: string, camera: GameCamera, lessons: Lessons): Guide {
   const goalPanel = createGoal();
+  const showHope = createHopeRow();
+  const showPurse = createPurse();
   const showWay = createWay(camera);
   const showSteps = createFirstSteps(me, lessons);
   const hint = findPart("sprint");
 
   return {
     start: goalPanel.start,
-    show({ player, events, phase, defeatedBosses }, goal) {
+    show(match, goal) {
+      const { player, events, phase, defeatedBosses, hope } = match;
+      const rescue = findRescue(match);
       const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
       const meters = goal === null ? 0 : metersBetween(player, goal);
 
-      goalPanel.show({ phase, defeatedBosses }, meters);
-      showWay(player, goal);
+      goalPanel.show({ phase, defeatedBosses, losses: hope.losses }, meters, rescue);
+      showHope(hope.rebirthsLeft);
+      showPurse(player.purse);
+      showWay(player, findWay(match, goal), rescue !== null);
 
       if (hint.dataset["on"] !== String(isSprinting)) {
         hint.dataset["on"] = String(isSprinting);

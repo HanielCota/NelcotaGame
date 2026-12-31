@@ -1,7 +1,7 @@
 import { isPast } from "../../combat/action";
 import { isHome } from "../../map/lands/lands";
 import { STEP_SECONDS, stepsIn } from "../../time";
-import { FULL_HEALTH, type Player } from "../player";
+import { mostHealthOf, type Player } from "../player";
 
 /** After a blow, nothing hurts for a moment. Any longer, and a group of enemies would miss most of its blows. */
 export const SAFE_SECONDS_AFTER_BLOW = 0.35;
@@ -54,7 +54,7 @@ export function recoverHealth(player: Player): number {
   }
 
   const { perSecond, upToShare } = isHome(player) ? RECOVERY.ranch : RECOVERY.field;
-  const recovered = Math.min(health + perSecond * STEP_SECONDS, FULL_HEALTH * upToShare);
+  const recovered = Math.min(health + perSecond * STEP_SECONDS, mostHealthOf(player) * upToShare);
 
   return Math.max(health, recovered);
 }

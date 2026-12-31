@@ -49,7 +49,10 @@ function blowOf(build: Partial<Build>, want: Want): number {
 }
 
 /** How many steps are left right after the move starts. */
-function waitAfter(build: Build, move: "whirlwind" | "dash" | "parry"): number | undefined {
+function waitAfter(
+  build: Partial<Build>,
+  move: "whirlwind" | "dash" | "parry",
+): number | undefined {
   const fight = train(build, 8);
 
   run(fight, move, 1 / STEPS_PER_SECOND);
@@ -153,6 +156,6 @@ describe("in the match", () => {
       health: 0,
     });
     run(fight, "rise", 0.1);
-    expect(fight.players.get("ana")).toMatchObject({ hero: "iceArcher", levels, health: 100 });
+    expect(fight.players.get("ana")).toMatchObject({ hero: "iceArcher", levels, health: 90 });
   });
 });

@@ -33,6 +33,8 @@ export interface MapView {
   readonly foes: readonly Foe[];
   readonly friends: readonly GroundPoint[];
   readonly goal: GroundPoint | null;
+  /** Only while somebody on the ground may still come back. */
+  readonly altar: GroundPoint | null;
 }
 
 export interface WorldMap {
@@ -137,7 +139,7 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
     return [shareOf(x - middle.x) * side, shareOf(z - middle.z) * side];
   }
 
-  function draw({ player, foes, friends, goal }: MapView): void {
+  function draw({ player, foes, friends, goal, altar }: MapView): void {
     brush.drawImage(picture, 0, 0, side, side);
     brush.drawImage(fog.picture, 0, 0, side, side);
     brush.fillStyle = FOE_COLOR;
@@ -154,6 +156,10 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
 
     if (goal !== null) {
       marks.drawGoal(...placeOf(goal));
+    }
+
+    if (altar !== null) {
+      marks.drawAltar(...placeOf(altar));
     }
 
     marks.drawPlayer(...placeOf(player), player.heading);

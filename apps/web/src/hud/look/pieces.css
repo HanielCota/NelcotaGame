@@ -67,6 +67,16 @@
   transform-origin: left;
 }
 
+/* The health that a fall took for the rest of the phase. The lines tell it without the color. */
+#health .track::after,
+:is(#party, #name-tags) .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--gone, 0) * 100%);
+  background: repeating-linear-gradient(-45deg, #b9a6e8 0 4px, #6b4fa8 4px 8px);
+}
+
 /* With the colors of the system, a bar without its own ones would be empty. */
 @media (forced-colors: active) {
   .meter,

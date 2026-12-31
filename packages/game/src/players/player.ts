@@ -19,8 +19,12 @@ export interface Waits {
   readonly drink: number;
 }
 
-/** What everybody starts with, and never has more than. */
+/** What everybody starts a phase with, and never has more than. */
 export const FULL_HEALTH = 100;
+
+/** What each rebirth takes from the most health that somebody may have, until the phase ends. */
+const HEALTH_PER_REBIRTH = 10;
+
 export const FULL_STAMINA = 100;
 
 /** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
@@ -48,6 +52,10 @@ export interface Build extends Kit {
   readonly hero: HeroKind;
   /** What the defeated bosses gave them. */
   readonly gifts: Gifts;
+  /** How many times they were born again in this phase. */
+  readonly rebirths: number;
+  /** The coins of this phase, which only get to the account when its last boss falls. */
+  readonly purse: number;
 }
 
 export interface Player extends Build {
@@ -66,7 +74,7 @@ export interface Player extends Build {
   readonly power: number;
   /** The next swing or shot of the combo, and for how many steps it waits. */
   readonly combo: { readonly next: ComboStep; readonly steps: number };
-  /** From 0, on the ground, to `FULL_HEALTH`. */
+  /** From 0, on the ground, to `mostHealthOf`. */
   readonly health: number;
   /** Steps in which nothing hurts. */
   readonly safeSteps: number;
@@ -85,10 +93,17 @@ export interface Player extends Build {
   readonly resistSteps: number;
 }
 
+/** The most health that somebody may have now. */
+export function mostHealthOf({ rebirths }: Pick<Player, "rebirths">): number {
+  return FULL_HEALTH - rebirths * HEALTH_PER_REBIRTH;
+}
+
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
-  const { hero, levels, outfit, drinks, gifts } = {
+  const { hero, levels, outfit, drinks, gifts, rebirths, purse } = {
     hero: "swordswoman" as const,
     gifts: NO_GIFTS,
+    rebirths: 0,
+    purse: 0,
     ...NO_KIT,
     ...build,
   };
@@ -99,6 +114,8 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     outfit,
     drinks,
     gifts,
+    rebirths,
+    purse,
     x,
     z,
     heading: 0,
@@ -107,7 +124,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
-    health: FULL_HEALTH,
+    health: mostHealthOf({ rebirths }),
     safeSteps: 0,
     breathlessSteps: 0,
     stamina: FULL_STAMINA,

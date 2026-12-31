@@ -35,7 +35,10 @@ const KINDS = Object.keys(ENEMIES).filter((kind): kind is EnemyKind => kind in E
 
 export interface Enemies {
   object: Group;
-  show: (fight: Pick<ShownFight, "enemies" | "mines" | "player">, seconds: number) => void;
+  show: (
+    fight: Pick<ShownFight, "enemies" | "mines" | "player" | "friends">,
+    seconds: number,
+  ) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
   hit: (id: string) => void;
   /** Draws a light line around one enemy, or around nobody. */
@@ -49,10 +52,13 @@ interface WatchedBoss {
   watch: BossWatch;
 }
 
-function watchedBy(enemy: ShownEnemy): WatchedBoss[] {
+/** No boss heals while somebody is on the ground, so its circle does not promise it. */
+function watchedBy(enemy: ShownEnemy, isSomebodyDown: boolean): WatchedBoss[] {
   const watch = watchOf(enemy);
 
-  return watch === null ? [] : [{ id: enemy.id, home: enemy.home, watch }];
+  return watch === null || (watch === "retreating" && isSomebodyDown)
+    ? []
+    : [{ id: enemy.id, home: enemy.home, watch }];
 }
 
 /** The living cashews: in the trees, on the ground and in the air. */
@@ -74,7 +80,8 @@ export async function createEnemies(): Promise<Enemies> {
 
   return {
     object,
-    show({ enemies, mines, player }, seconds) {
+    show({ enemies, mines, player, friends }, seconds) {
+      const isSomebodyDown = [player, ...friends].some(({ action }) => action.kind === "fallen");
       const seen = enemies.filter(
         (enemy) => enemy.action.kind !== "gone" && metersBetween(player, enemy) < SEEN_METERS,
       );
@@ -92,9 +99,12 @@ export async function createEnemies(): Promise<Enemies> {
         );
       }
 
-      areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
-        area.show(home, watch, seconds);
-      });
+      areas.show(
+        enemies.flatMap((enemy) => watchedBy(enemy, isSomebodyDown)),
+        (area, { home, watch }) => {
+          area.show(home, watch, seconds);
+        },
+      );
       attacks.show(seen, mines, seconds);
       ailments.show(seen, time);
       seals.show(seen, time);

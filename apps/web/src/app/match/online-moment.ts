@@ -149,5 +149,6 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     hearts: state.hearts,
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,
+    hope: state.hope,
   };
 }
