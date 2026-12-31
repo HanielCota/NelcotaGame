@@ -219,6 +219,7 @@ function createInputs(
         findPart("world-map").togglePopover();
       }
     },
+    onChat: room.talk.write,
   });
 
   function openMenu(): void {

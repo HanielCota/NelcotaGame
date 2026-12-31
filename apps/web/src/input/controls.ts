@@ -22,6 +22,8 @@ export interface ControlParts {
   onMenu: () => void;
   /** The key of the whole map was pressed. */
   onMap: () => void;
+  /** The key of the chat was pressed. */
+  onChat: () => void;
 }
 
 /** What the person wants, whatever they hold: keys, mouse, fingers or a gamepad. */
@@ -45,7 +47,8 @@ export interface Controls {
   letGo: () => void;
 }
 
-export function listenToControls({ box, stick, buttons, onMenu, onMap }: ControlParts): Controls {
+export function listenToControls(parts: ControlParts): Controls {
+  const { box, stick, buttons, onMenu, onMap, onChat } = parts;
   const presses = new Presses();
   const picks = new Picks();
   const readMouse = listenToMouse(box);
@@ -73,6 +76,7 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
     onKeysAlone: dropAim,
     onMenu,
     onMap,
+    onChat,
     onLock: askLock,
     onPick(place) {
       picks.pick(place);

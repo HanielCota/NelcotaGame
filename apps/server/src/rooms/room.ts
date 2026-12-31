@@ -5,8 +5,8 @@ import {
   type Match,
   type MatchEvent,
   NO_KIT,
-  type OutfitName,
   type PlaceName,
+  STEP_SECONDS,
   stepsIn,
   type TakeDrink,
   type Trace,
@@ -15,7 +15,6 @@ import {
   AWAY_SECONDS,
   type PageMessage,
   type Result,
-  type ServerMessage,
   STEPS_PER_STATE,
   type WaitingRoom,
 } from "@nelcota/protocol";
@@ -23,19 +22,15 @@ import {
 import { describeResults, findPrizes } from "./earnings";
 import { Inbox } from "./inbox";
 import { tellMatch } from "./match-messages";
+import type { Link, Seat } from "./seats/seat";
+import { describeSeats, isUnchanged, SLOTS } from "./seats/waiting-room";
 import { lookAround } from "./sight";
-import { describeSeats, isUnchanged, SLOTS } from "./waiting-room";
+import { Talk } from "./talk";
 
 const AWAY_STEPS = stepsIn(AWAY_SECONDS);
 
 /** While nothing changes in the waiting room, this is enough to tell that the server is there. */
 const STEPS_PER_SIGN = stepsIn(1);
-
-/** The way to the page of somebody. */
-export interface Link {
-  send: (message: ServerMessage) => void;
-  close: (reason?: "notAllowed") => void;
-}
 
 interface Newcomer {
   /** The id of their account. */
@@ -45,26 +40,6 @@ interface Newcomer {
   hero: HeroKind;
   /** From their account. */
   nickname: string;
-}
-
-/** The place of one person in a room. Only who has its ticket takes it back. */
-export interface Seat {
-  readonly slot: number;
-  readonly id: string;
-  readonly ticket: string;
-  /** The id of their account. */
-  readonly player: string;
-  readonly place: PlaceName;
-  nickname: string;
-  /** Chosen before the match, and the same until its end. */
-  hero: HeroKind;
-  /** What this hero of theirs wears. */
-  outfit: OutfitName | null;
-  isReady: boolean;
-  inbox: Inbox;
-  /** Null after the connection was lost. */
-  link: Link | null;
-  awaySteps: number;
 }
 
 /** Nobody guesses where the hearts fall. */
@@ -109,6 +84,8 @@ export class Room {
   private readonly createMatch: typeof openMatch;
   private readonly readKit: (player: string, hero: HeroKind) => Kit;
   private readonly onDrink: (player: string) => number | null;
+  /** Null for who plays alone. */
+  private readonly talk: Talk | null;
   /** What each one did, after the match is won. */
   private results: Result[] | null = null;
 
@@ -124,6 +101,7 @@ export class Room {
   ) {
     this.code = code;
     this.isAlone = isAlone;
+    this.talk = isAlone ? null : new Talk(this.seats, () => this.step * STEP_SECONDS * 1000);
     this.onPrize = onPrize;
     this.createMatch = create;
     this.readKit = readKit;
@@ -257,6 +235,9 @@ export class Room {
         break;
       case "start":
         this.start(seat);
+        break;
+      case "say":
+        this.talk?.say(seat, message.text);
         break;
       case "again":
         this.gatherAgain();
@@ -453,6 +434,7 @@ export class Room {
   private welcome({ id, ticket }: Seat, link: Link): void {
     this.told = null; // this page knows nothing yet
     link.send({ kind: "welcome", room: this.code, ticket, you: id });
+    this.talk?.recall(link);
   }
 
   private findFreeSlot(): number | null {

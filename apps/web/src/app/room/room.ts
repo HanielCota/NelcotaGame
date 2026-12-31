@@ -16,6 +16,7 @@ import { openAccount } from "./account";
 import { openContacts } from "./contacts";
 import { readInvite, writeRoomInAddress } from "./room-address";
 import { RoomVisit } from "./room-visit";
+import { openTalk } from "./talk";
 
 const BAD_INVITE = "Este convite não está completo. Peça o endereço de novo.";
 
@@ -112,6 +113,10 @@ export class Room {
       this.leaveMatch();
     },
   });
+  /** The chat of the room, before and during the match. */
+  readonly talk = openTalk(
+    (message) => this.where.kind === "visiting" && this.where.visit.send(message),
+  );
   /** Asked while the scene loads, so nobody waits for both. */
   private arrival: Promise<Arrival>;
 
@@ -378,6 +383,7 @@ export class Room {
       onCoins: (coins) => {
         this.belongings.showCoins(coins);
       },
+      onTalk: this.talk.hear,
       onTrouble: (isPlaying) => {
         this.tellTrouble(isPlaying);
       },
@@ -454,6 +460,8 @@ export class Room {
     if (this.where.kind === "visiting") {
       this.where.visit.leave();
     }
+
+    this.talk.leave();
 
     setText(this.status, "");
   }
