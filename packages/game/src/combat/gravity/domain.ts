@@ -29,7 +29,16 @@ export function rewardCollision(
 const AT_ONCE: Readonly<Partial<Record<HeroKind, readonly Want[]>>> = {
   gravityMage: ["whirlwind", "dash", "skySword"],
   leafSwordsman: ["whirlwind", "form"],
+  stormRunner: ["dash", "form"],
 };
+
+/** The skills that grow while their button is down, and leave when it goes up. */
+const GROWS_WHILE_HELD: Readonly<Partial<Record<HeroKind, Want>>> = { stormRunner: "dash" };
+
+/** If this move of this hero also needs to know when its button goes up. */
+export function growsWhileHeld(hero: HeroKind, want: Want): boolean {
+  return GROWS_WHILE_HELD[hero] === want;
+}
 
 /** If this move of this hero does not wait for its button to go up. */
 export function startsAtOnce(hero: HeroKind, want: Want): boolean {

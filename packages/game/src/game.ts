@@ -83,7 +83,41 @@ export {
   SWORD_ARENA,
   WHITE_RAY,
 } from "./combat/leaves/leaf-skills";
-export { startsAtOnce } from "./combat/gravity/domain";
+export { growsWhileHeld, startsAtOnce } from "./combat/gravity/domain";
+export {
+  cutsOf,
+  executionCutAt,
+  isStormAction,
+  quickened,
+  type StormAction,
+} from "./combat/storm/storm-action";
+export {
+  CALM_STORM,
+  hasSpeed,
+  isAscended,
+  mostMarks,
+  type StormForm,
+} from "./combat/storm/storm-form";
+export { DAGGER_FLIGHT, type StormMark, type Triangle } from "./combat/storm/storm-marks";
+export {
+  ABSOLUTE_JUMP,
+  ASCENSION,
+  DAGGER_FAN,
+  DIVINE_SPEED,
+  GREAT_TOP,
+  JUDGEMENT,
+  MARK,
+  MARK_JUMP,
+  MARKED_DAGGER,
+  MASSACRE,
+  STORM_CUTS,
+  STORM_EXECUTION,
+  STORM_RETURN,
+  THOUSAND_CUTS,
+  THUNDER_TOP,
+  TRIANGLE_CAGE,
+  UNTOUCHABLE,
+} from "./combat/storm/storm-skills";
 export type { Carried } from "./combat/gravity/hold/carried";
 export {
   type Flight,

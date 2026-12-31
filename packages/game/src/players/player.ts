@@ -9,6 +9,8 @@ import type { Carried } from "../combat/gravity/hold/carried";
 import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
 import { SUPREME_RELEASE } from "../combat/leaves/leaf-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
+import { CALM_STORM, type StormForm } from "../combat/storm/storm-form";
+import { ASCENSION } from "../combat/storm/storm-skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import { stepsIn } from "../time";
@@ -33,7 +35,8 @@ export const FULL_HEALTH = 100;
 
 /**
  * What each hero starts a phase with, and never has more than. The mage of the eclipse pays for how
- * hard she hits, and the one of the bonfire for what she gives back.
+ * hard she hits, the one of the bonfire for what she gives back, and the runner of the storm for
+ * being so hard to reach.
  */
 export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   swordswoman: FULL_HEALTH,
@@ -43,6 +46,7 @@ export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   bonfireMage: 80,
   gravityMage: FULL_HEALTH,
   leafSwordsman: FULL_HEALTH,
+  stormRunner: 80,
 };
 
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
@@ -61,6 +65,7 @@ export const FULL_STAMINAS: Readonly<Record<HeroKind, number>> = {
   bonfireMage: FAR_STAMINA,
   gravityMage: FAR_STAMINA,
   leafSwordsman: CLOSE_STAMINA,
+  stormRunner: CLOSE_STAMINA,
 };
 
 /** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
@@ -72,6 +77,7 @@ export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   bonfireMage: METEOR_CALL.powerToFill,
   gravityMage: COLLAPSE.damageToFill,
   leafSwordsman: SUPREME_RELEASE.powerToFill,
+  stormRunner: ASCENSION.powerToFill,
 };
 
 /** What somebody bought before a match. */
@@ -138,6 +144,8 @@ export interface Player extends Build {
   readonly barrier: Barrier | null;
   /** What the blade of the swordsman of the leaves is now. Null for everybody else. */
   readonly form: LeafForm | null;
+  /** The daggers, the jumps and the supreme form of the runner of the storm. Null for the others. */
+  readonly storm: StormForm | null;
 }
 
 /** The most health that somebody may have now. */
@@ -184,6 +192,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     resistSteps: 0,
     barrier: null,
     form: hero === "leafSwordsman" ? KATANA_FORM : null,
+    storm: hero === "stormRunner" ? CALM_STORM : null,
   };
 }
 

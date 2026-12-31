@@ -29,6 +29,7 @@ import { findLifted } from "../gravity/hold/lifted";
 import { dashReach, strongestReach, whirlwindReach } from "../leaves/leaf-reach";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
+import { daggerReach, judgementReach, topReach } from "../storm/storm-reach";
 import { aimDash, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
 import { followLock } from "./lock";
 import { foesOnWay } from "./straight-way";
@@ -58,7 +59,7 @@ export interface SkillReach {
   readonly foes: readonly string[];
 }
 
-type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power" | "form">;
+type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power" | "form" | "storm">;
 
 interface Way extends Pick<
   SkillReach,
@@ -249,6 +250,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     skySword: aroundWay(COLLAPSE.reach),
   },
   leafSwordsman: { dash: dashReach, whirlwind: whirlwindReach, skySword: strongestReach },
+  stormRunner: { dash: topReach, whirlwind: daggerReach, skySword: judgementReach },
 };
 
 /** What a skill would touch if it started now. It uses the aim of the real one, and changes nothing. */

@@ -34,6 +34,14 @@ import {
   WHITE_RAY,
 } from "../combat/leaves/leaf-skills";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "../combat/skills";
+import { DAGGER_FLIGHT } from "../combat/storm/storm-marks";
+import {
+  JUDGEMENT,
+  MARK_JUMP,
+  MARKED_DAGGER,
+  STORM_CUTS,
+  THUNDER_TOP,
+} from "../combat/storm/storm-skills";
 import type { UpgradedMove } from "../combat/upgrades";
 import type { HeroKind } from "../players/hero";
 
@@ -107,5 +115,13 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       dash: { damage: EXTERMINATION.damage * EXTERMINATION.cuts, wait: LIGHT_PRISON.wait },
       parry: { damage: EXECUTION.damage, wait: FLASH_STEP.secondsPerCharge },
       skySword: { damage: FINAL_CUT.damage, wait: null },
+    },
+    // Of his usual form, but for the last blow, which only the supreme one has.
+    stormRunner: {
+      swing: { damage: STORM_CUTS[3].damage, wait: null },
+      whirlwind: { damage: DAGGER_FLIGHT.damage, wait: MARKED_DAGGER.secondsPerCharge },
+      dash: { damage: THUNDER_TOP.stages[2].damage, wait: THUNDER_TOP.wait },
+      parry: { damage: MARK_JUMP.damage, wait: MARK_JUMP.wait },
+      skySword: { damage: JUDGEMENT.burstDamage + JUDGEMENT.cuts * JUDGEMENT.damage, wait: null },
     },
   };

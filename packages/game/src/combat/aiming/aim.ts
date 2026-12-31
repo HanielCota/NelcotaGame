@@ -164,6 +164,7 @@ const ATTACK_METERS: Record<HeroKind, number> = {
   bonfireMage: ARROWS.spark.meters,
   gravityMage: ARROWS.arcaneBolt.meters,
   leafSwordsman: SWING_HELP.meters,
+  stormRunner: SWING_HELP.meters,
 };
 
 /** If the common attack flies. It is not always so for who changes what they hold. */
@@ -207,6 +208,7 @@ const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   bonfireMage: foeOfShot,
   gravityMage: foeOfShot,
   leafSwordsman: foeOfSwing,
+  stormRunner: foeOfSwing,
 };
 
 /** Who a common attack that starts now would get to, or null when it would go to nobody. */

@@ -4,6 +4,7 @@ import { isBlazing } from "../combat/bonfire/blaze";
 import { FROST_LEAP, ICE_VOLLEY } from "../combat/bow/ice-skills";
 import { isSealed, MOON_SEAL } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
+import { THUNDER_TOP } from "../combat/storm/storm-skills";
 import type { Levels } from "../combat/upgrades";
 import { type Enemy, hangEnemy } from "../enemies/enemy";
 import { Horde } from "../enemies/horde";
@@ -37,6 +38,9 @@ const FAR = 5;
 
 /** The mage only calls the black sun on a seal that is still there when the beam arrives. */
 const BEAM_NEEDS_STEPS = stepsIn(MOON_SEAL.seconds - 2.9);
+
+/** Two skills more than what a jump takes. */
+const JUMP_STAMINA = 60;
 
 function placeBoss(): Enemy {
   const fruit = hangEnemy({
@@ -175,6 +179,34 @@ function planOfCaetano(player: Player, boss: Enemy): Plan {
   };
 }
 
+/** A jump is worth it when it bursts, and in his usual form while there is breath for the skills. */
+function mustJump({ storm, stamina }: Player, boss: Enemy): boolean {
+  const isMarked = storm?.marks.some(({ foe }) => foe === boss.id) === true;
+  const isAscended = (storm?.ascendedSteps ?? 0) > 0;
+
+  return isMarked && (isAscended ? storm?.burstWait === 0 : stamina > JUMP_STAMINA);
+}
+
+/** The top grows in his hand until it is as strong as it gets. The daggers are marks to go to. */
+function planOfRaizen(player: Player, boss: Enemy): Plan {
+  const { storm } = player;
+  const topSteps = storm?.topSteps ?? null;
+  const ascendedSteps = storm?.ascendedSteps ?? 0;
+  const isGrowing = topSteps !== null && topSteps < stepsIn(THUNDER_TOP.stages[2].after);
+  const isMarked = storm?.marks.some(({ foe }) => foe === boss.id) === true;
+
+  return {
+    walk: comeTo(player, boss, CLOSE),
+    wants: [
+      ...(ascendedSteps < stepsIn(1) ? (["skySword"] as const) : []),
+      ...(isMarked ? (["form"] as const) : (["whirlwind"] as const)),
+      ...(isGrowing && ascendedSteps === 0 ? [] : (["dash"] as const)),
+      ...(mustJump(player, boss) ? (["parry"] as const) : []),
+      "swing",
+    ],
+  };
+}
+
 function planOf(player: Player, boss: Enemy): Plan {
   switch (player.hero) {
     case "eclipseMage":
@@ -192,6 +224,8 @@ function planOf(player: Player, boss: Enemy): Plan {
       return planOfNiri(player, boss);
     case "leafSwordsman":
       return planOfCaetano(player, boss);
+    case "stormRunner":
+      return planOfRaizen(player, boss);
     default:
       // Her guard needs a blow to answer, and this boss gives none.
       return {

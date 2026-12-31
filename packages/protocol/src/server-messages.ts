@@ -30,6 +30,7 @@ import * as v from "valibot";
 import { action, enemyAction } from "./match/actions";
 import { called, MAX_THINGS } from "./match/called";
 import { bossKind, matchEvent } from "./match/events";
+import { storm } from "./match/storm";
 import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import {
@@ -97,6 +98,7 @@ export type Friend = Pick<
   | "ailment"
   | "barrier"
   | "form"
+  | "storm"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -262,6 +264,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   resistSteps: steps,
   barrier,
   form,
+  storm,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -281,6 +284,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   ailment,
   barrier,
   form,
+  storm,
   isAway: v.boolean(),
 });
 
