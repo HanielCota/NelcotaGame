@@ -11,7 +11,6 @@ import {
   type MatchEvent,
   metersBetween,
   type Mine,
-  type PlaceName,
   type Player,
   RIPE,
   STEP_SECONDS,
@@ -86,7 +85,6 @@ export interface ShownMatch extends ShownCalled {
 export interface PlayedMatch {
   /** Others may be in it, so it goes on while the menu of this page is open. */
   readonly isShared: boolean;
-  travel: (place: PlaceName) => void;
   /** Lets this time pass and tells how everything is now. */
   /** Asks for one of the blessings that are offered. The answer comes with the next states. */
   bless: (blessing: Blessing) => void;

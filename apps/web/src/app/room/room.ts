@@ -64,7 +64,6 @@ function closeWindow(id: string): void {
 /** What was open in the match would stay over the room, where nothing closes it anymore. */
 function closeMatchWindows(): void {
   findPart("friends").hidePopover();
-  findPart("places").hidePopover();
   findPart("world-map").hidePopover();
   closeWindow("fallen");
 }

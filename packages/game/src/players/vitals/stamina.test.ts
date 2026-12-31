@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import { PLACES } from "../../map/places";
-import { createMatch } from "../../match";
 import { stepsIn } from "../../time";
 import { STANDING, type Want } from "../command";
 import { HEROES } from "../hero";
@@ -74,16 +73,5 @@ describe("the stamina", () => {
     const [attacked] = insist(tired, ["swing"], 0.02);
 
     expect(attacked?.action.kind).toBe("swing");
-  });
-
-  test("a trip does not give it back", () => {
-    const match = createMatch();
-
-    match.join("ana", "ranch", "swordswoman");
-    match.command("ana", { ...STANDING, wants: ["dodge"] });
-    match.step();
-    match.travel("ana", "bandstand");
-
-    expect(match.findPlayer("ana")?.stamina).toBe(FULL_STAMINA - STAMINA_COSTS.dodge);
   });
 });

@@ -159,7 +159,7 @@ test(
 );
 
 test(
-  "the mouse shows the cursor of the game, which answers a link and a click",
+  "the mouse shows the cursor of the game, which answers a button and a click",
   async () => {
     await using view = new Bun.WebView({ backend: { type: "chrome", url: false } });
     const cursorOf = async (selector: string): Promise<unknown> =>
@@ -168,11 +168,11 @@ test(
     await view.navigate(server.url.href);
 
     const ground = await cursorOf("#game");
-    const link = await cursorOf("#places a");
+    const button = await cursorOf("#open-map");
 
     expect(ground).toMatch(/^url\(.+\) 1 1, default$/);
-    expect(link).toMatch(/^url\(.+\) 1 1, pointer$/);
-    expect(link).not.toBe(ground);
+    expect(button).toMatch(/^url\(.+\) 1 1, pointer$/);
+    expect(button).not.toBe(ground);
 
     // A browser ignores a drawing that it cannot open, and drops a big one near the edges.
     const size = await view.evaluate(`(async () => {
