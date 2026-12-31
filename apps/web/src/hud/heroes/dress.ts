@@ -1,7 +1,9 @@
-import type { HeroKind, OutfitName } from "@nelcota/game";
+import type { HeroKind, LeafStage, OutfitName } from "@nelcota/game";
 
 import { findPart, setText } from "../page";
-import { HERO_LOOKS, type HeroMove } from "./hero-looks";
+import type { HeroMove } from "./hero-look";
+import { HERO_LOOKS } from "./hero-looks";
+import { STAGE_LOOKS, type StageMove } from "./leaf-looks";
 import { artOf } from "./outfit-looks";
 
 const MOVES: readonly HeroMove[] = ["swing", "whirlwind", "dash", "parry", "skySword"];
@@ -27,29 +29,68 @@ function showTexts(parts: Iterable<HTMLElement>, text: string): void {
   }
 }
 
+function showMove(move: string, { name, icon }: StageMove): void {
+  showTexts(findAll("data-move-name", move), name);
+  showPictures(findAll("data-move-icon", move), icon);
+}
+
+/** The pictures of every stage, already here, so no button is empty while he changes. */
+function loadStages(): HTMLImageElement[] {
+  return Object.values(STAGE_LOOKS).flatMap(({ moves }) =>
+    Object.values(moves).map(({ icon }) => {
+      const picture = new Image();
+
+      picture.src = icon;
+
+      return picture;
+    }),
+  );
+}
+
+/** Who changes in the middle of a fight changes what the buttons say. Before it, he has his katana. */
+function createStageDress(): (stage: LeafStage) => void {
+  let worn: LeafStage | null = null;
+  let pictures: readonly HTMLImageElement[] = [];
+
+  return (stage) => {
+    if (stage === worn) {
+      return;
+    }
+
+    if (pictures.length === 0) {
+      pictures = loadStages();
+    }
+
+    worn = stage;
+
+    for (const [move, look] of Object.entries(STAGE_LOOKS[stage].moves)) {
+      showMove(move, look);
+    }
+  };
+}
+
+/** What a page dresses with. */
+export interface Dressed {
+  readonly hero: HeroKind;
+  readonly outfit: OutfitName | null;
+  /** What the blade of the swordsman of the leaves is now. */
+  readonly stage?: LeafStage;
+}
+
 /**
  * Puts the face, the names, the color and the pictures of a hero in the page. `data-move-name`,
  * `data-move-about` and `data-move-icon` say which move a part is about, and `data-hero` keeps a
  * part for one hero.
  */
-export function createDress(): (hero: HeroKind, outfit: OutfitName | null) => void {
+export function createDress(): (dressed: Dressed) => void {
   const power = findPart("power");
   let worn: HeroKind | null = null;
   let drawn = "";
+  let showStage = createStageDress();
 
-  return (hero, outfit) => {
-    const art = artOf(hero, outfit);
-
-    if (art !== drawn) {
-      drawn = art;
-      showPictures(findAll("data-hero-art"), art);
-    }
-
-    if (hero === worn) {
-      return;
-    }
-
+  function wear(hero: HeroKind): void {
     worn = hero;
+    showStage = createStageDress(); // the buttons were of somebody else
 
     const { role, about, portrait, color, moves } = HERO_LOOKS[hero];
 
@@ -60,13 +101,29 @@ export function createDress(): (hero: HeroKind, outfit: OutfitName | null) => vo
     power.ariaLabel = `Força do golpe ${moves.skySword.name}`;
 
     for (const move of MOVES) {
-      showTexts(findAll("data-move-name", move), moves[move].name);
+      showMove(move, moves[move]);
       showTexts(findAll("data-move-about", move), moves[move].about);
-      showPictures(findAll("data-move-icon", move), moves[move].icon);
     }
 
     for (const part of document.querySelectorAll<HTMLElement>("[data-hero]")) {
       part.hidden = part.dataset["hero"] !== hero;
+    }
+  }
+
+  return ({ hero, outfit, stage = "katana" }) => {
+    const art = artOf(hero, outfit);
+
+    if (art !== drawn) {
+      drawn = art;
+      showPictures(findAll("data-hero-art"), art);
+    }
+
+    if (hero !== worn) {
+      wear(hero);
+    }
+
+    if (hero === "leafSwordsman") {
+      showStage(stage);
     }
   };
 }

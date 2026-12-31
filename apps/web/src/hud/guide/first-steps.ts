@@ -24,6 +24,9 @@ const STEP_OF_MOVE: Readonly<Record<MoveKind, StepName | null>> = {
   umbralStep: "parry",
   emberCloak: "parry",
   arcaneMirror: "parry",
+  flashStep: "parry",
+  execution: "parry",
+  spiritDance: "parry",
 
   whirlwind: "special",
   dash: "special",
@@ -37,6 +40,13 @@ const STEP_OF_MOVE: Readonly<Record<MoveKind, StepName | null>> = {
   flameLane: "special",
   levitation: "special",
   repulsion: "special",
+  whiteRay: "special",
+  leafControl: "special",
+  conjuredCut: "special",
+  lightPrison: "special",
+  celestialBlast: "special",
+  extermination: "special",
+  crucifixion: "special",
 
   swing: null,
   shot: null,
@@ -44,6 +54,8 @@ const STEP_OF_MOVE: Readonly<Record<MoveKind, StepName | null>> = {
   astralDart: null,
   spark: null,
   arcaneShot: null,
+  nobleCut: null,
+  leafVolley: null,
 
   // What only follows another move, and the strongest ones, which need more than a button.
   counter: null,
@@ -55,6 +67,14 @@ const STEP_OF_MOVE: Readonly<Record<MoveKind, StepName | null>> = {
   totalEclipse: null,
   meteorCall: null,
   collapse: null,
+  leafRecall: null,
+  leafRelease: null,
+  leafRebuild: null,
+  supremeRelease: null,
+  swordArena: null,
+  sentence: null,
+  emperorRise: null,
+  finalCut: null,
 };
 
 function stepOfEvent(event: MatchEvent, me: string): StepName | null {

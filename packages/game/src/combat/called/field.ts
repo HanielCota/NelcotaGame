@@ -1,7 +1,8 @@
+import type { Pull } from "../../enemies/blows";
 import type { Perch } from "../../enemies/enemy";
+import type { GroundPoint } from "../../geometry/shapes";
 import type { Player } from "../../players/player";
 import type { Gain } from "../../players/power";
-import type { UmbralRift } from "../eclipse/umbral-rift";
 import type { Foe } from "../foe";
 import type { Strike } from "../strikes";
 import type { Whirlwind } from "./whirlwind";
@@ -17,7 +18,7 @@ interface Crowd {
   /** Takes away one side of a seal. */
   readonly breakShard: (foe: string, side: number) => void;
   /** Brings who is around closer to the hole, only in this step. */
-  readonly pull: (rift: UmbralRift) => void;
+  readonly pull: (hole: GroundPoint, pull: Pull) => void;
   /** Holds the feet of who has these names, only in this step. */
   readonly slow: (foes: readonly string[]) => void;
   /** Puts somebody without weight in this place. */

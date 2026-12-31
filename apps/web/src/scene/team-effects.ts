@@ -30,6 +30,7 @@ type TeamEffects = Pick<
   | "lunarFields"
   | "umbralRifts"
   | "lavaMeteors"
+  | "leafSpheres"
   | "events"
 >;
 
@@ -45,6 +46,7 @@ export function onlyMine(effects: TeamEffects, me: string): TeamEffects {
     lunarFields: effects.lunarFields.filter(isMine),
     umbralRifts: effects.umbralRifts.filter(isMine),
     lavaMeteors: effects.lavaMeteors.filter(isMine),
+    leafSpheres: effects.leafSpheres.filter(isMine),
     events: effects.events.filter(
       (event) => !SHOW.has(event.kind) || !("who" in event) || event.who === me,
     ),

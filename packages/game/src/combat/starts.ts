@@ -12,6 +12,7 @@ import { ICE_MOVES } from "./bow/ice-starts";
 import { ECLIPSE_MOVES } from "./eclipse/eclipse-starts";
 import type { Foe } from "./foe";
 import { GRAVITY_MOVES } from "./gravity/gravity-starts";
+import { hurryLastCut, LEAF_MOVES } from "./leaves/leaf-starts";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
 import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
 import { stepIntoSwing } from "./stride";
@@ -110,10 +111,12 @@ const MOVES: Record<HeroKind, readonly Move[]> = {
   eclipseMage: ECLIPSE_MOVES,
   bonfireMage: BONFIRE_MOVES,
   gravityMage: GRAVITY_MOVES,
+  leafSwordsman: LEAF_MOVES,
 };
 
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */
-export function startMove(player: Player, command: Command, foes: readonly Foe[]): Player {
+export function startMove(player: Player, asked: Command, foes: readonly Foe[]): Player {
+  const command = hurryLastCut(player, asked);
   const move = MOVES[player.hero].find(
     ({ want, isReady, isFree = false }) =>
       command.wants.includes(want) &&

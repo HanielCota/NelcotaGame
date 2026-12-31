@@ -7,6 +7,7 @@ import type {
   Grasp,
   Hearth,
   LavaMeteor,
+  LeafSphere,
   LunarField,
   ThrownAxe,
   UmbralRift,
@@ -106,6 +107,13 @@ const grasp: v.GenericSchema<unknown, Grasp> = v.strictObject({
   thing: v.nullable(v.picklist(THROWABLES)),
 });
 
+const leafSphere: v.GenericSchema<unknown, LeafSphere> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
 /** Everything that the heroes called and that now goes on without them. */
 export const called = {
   whirlwinds: listOf(whirlwind, MAX_THINGS),
@@ -119,4 +127,5 @@ export const called = {
   hearths: listOf(hearth, MAX_THINGS),
   lavaMeteors: listOf(lavaMeteor, MAX_THINGS),
   grasps: listOf(grasp, MAX_THINGS),
+  leafSpheres: listOf(leafSphere, MAX_THINGS),
 } satisfies Record<keyof Called, v.GenericSchema>;

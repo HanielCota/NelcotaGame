@@ -6,6 +6,8 @@ import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import type { Mirror } from "../combat/gravity/arcane-mirror";
 import { COLLAPSE } from "../combat/gravity/gravity-skills";
 import type { Carried } from "../combat/gravity/hold/carried";
+import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
+import { SUPREME_RELEASE } from "../combat/leaves/leaf-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
@@ -22,6 +24,8 @@ export interface Waits {
   readonly dash: number;
   readonly parry: number;
   readonly drink: number;
+  /** Only for who changes what they hold. */
+  readonly form: number;
 }
 
 /** The full health of almost every hero. */
@@ -38,6 +42,7 @@ export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   eclipseMage: 75,
   bonfireMage: 80,
   gravityMage: FULL_HEALTH,
+  leafSwordsman: FULL_HEALTH,
 };
 
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
@@ -55,6 +60,7 @@ export const FULL_STAMINAS: Readonly<Record<HeroKind, number>> = {
   eclipseMage: FAR_STAMINA,
   bonfireMage: FAR_STAMINA,
   gravityMage: FAR_STAMINA,
+  leafSwordsman: CLOSE_STAMINA,
 };
 
 /** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
@@ -65,6 +71,7 @@ export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
   bonfireMage: METEOR_CALL.powerToFill,
   gravityMage: COLLAPSE.damageToFill,
+  leafSwordsman: SUPREME_RELEASE.powerToFill,
 };
 
 /** What somebody bought before a match. */
@@ -129,6 +136,8 @@ export interface Player extends Build {
   readonly resistSteps: number;
   /** What takes the blows in their place, or null. */
   readonly barrier: Barrier | null;
+  /** What the blade of the swordsman of the leaves is now. Null for everybody else. */
+  readonly form: LeafForm | null;
 }
 
 /** The most health that somebody may have now. */
@@ -159,7 +168,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     heading: 0,
     speed: 0,
     action: FREE,
-    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0 },
+    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0, form: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
     health: mostHealthOf({ hero, rebirths }),
@@ -174,6 +183,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     ailment: null,
     resistSteps: 0,
     barrier: null,
+    form: hero === "leafSwordsman" ? KATANA_FORM : null,
   };
 }
 

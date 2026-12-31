@@ -1,3 +1,4 @@
+import { isBossFoe } from "../../../enemies/bosses";
 import type { Perch } from "../../../enemies/enemy";
 import { type GroundPoint, metersBetween } from "../../../geometry/shapes";
 import type { Player } from "../../../players/player";
@@ -6,7 +7,7 @@ import { isPast } from "../../action";
 import { type Foe, gapTo } from "../../foe";
 import type { Strike } from "../../strikes";
 import { BUMP, HURL } from "../gravity-skills";
-import { type Carried, isBossFoe } from "./carried";
+import { type Carried } from "./carried";
 import { type Flight, flightOf, placeInFlight } from "./flight";
 import type { Throwable } from "./throwables";
 

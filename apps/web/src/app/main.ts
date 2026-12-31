@@ -12,7 +12,7 @@ import {
 import { createGameSound, type GameSound } from "../audio/game-sound";
 import { createBlessings } from "../hud/blessings/blessings";
 import { type Lessons } from "../hud/guide/first-steps-panel";
-import { createDress } from "../hud/heroes/dress";
+import { createDress, type Dressed } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
@@ -58,6 +58,11 @@ const KEEPING: Readonly<Record<Keeping, string>> = {
 /** The share of the loading that is waiting for files. The rest prepares the scene. */
 const FILES_SHARE = 0.7;
 
+/** Who plays, as the buttons and the pictures of the page have to show them. */
+function dressedAs({ player: { hero, outfit, form } }: ShownMatch): Dressed {
+  return { hero, outfit, stage: form?.stage ?? "katana" };
+}
+
 type FightAim = Parameters<FightView["show"]>[1];
 
 const NO_AIM: FightAim = { aimed: null, reach: null, foes: [] };
@@ -71,6 +76,7 @@ function findButtons(): ControlParts["buttons"] {
     skySword: findPart("sky-sword"),
     parry: findPart("parry"),
     drink: findPart("drink"),
+    form: findPart("form"),
   };
 }
 
@@ -413,7 +419,7 @@ function createFrames(
     play.prepare();
     sound.rest();
     controls.takeWants(); // what was pressed before the match does not count in it
-    dress(stage.hero, stage.outfit);
+    dress(stage);
   };
 }
 
@@ -444,7 +450,7 @@ async function start(): Promise<void> {
 
     const drawMatch: DrawMatch = (shown, eyes, seconds, aim) => {
       setting = settingOf(shown, setting, seconds);
-      dress(shown.player.hero, shown.player.outfit);
+      dress(dressedAs(shown));
       fight.show(shown, aim, seconds);
       ending.show(endingOf(shown, setting), seconds);
       wakes.show([{ ...shown.player, id: ME }, ...shown.friends], seconds);

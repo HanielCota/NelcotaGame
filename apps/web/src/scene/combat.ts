@@ -16,6 +16,8 @@ import { createGravityView } from "./gravity/grasp/gravity-view";
 import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
+import { createLeafShots } from "./imperial/blades/leaf-shots";
+import { createExterminationSphere } from "./imperial/leaves/extermination-sphere";
 import { createRescueLight, findRescues } from "./pets/rescue-light";
 import { type Feeling, Reactions } from "./reactions";
 import { type CreateTree, loadBoundTrees } from "./ritual/bound-tree";
@@ -89,6 +91,7 @@ function createFlights(
   const echoes = createArrowEchoes();
   const arrows = new Pool(parent, createIceArrowMaker(), ARROWS_IN_THE_AIR);
   const showSpells = createSpellFlights(parent, orbOf);
+  const showLeaves = createLeafShots(parent);
 
   return (flying, seconds) => {
     const drawn = echoes.follow(flying, seconds);
@@ -97,6 +100,7 @@ function createFlights(
       drawing.show(arrow);
     });
     showSpells(drawn);
+    showLeaves(drawn);
   };
 }
 
@@ -168,6 +172,7 @@ function createFightView(
   const showGrounds = createEclipseGrounds(object);
   const showBonfires = createBonfireGrounds(object, feeling.me);
   const showGravity = createGravityView(object, (owner) => reactions.orbOf(owner));
+  const spheres = new Pool(object, createExterminationSphere);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
   const flocks = new Pool(object, createBatFlockMaker());
@@ -200,6 +205,7 @@ function createFightView(
       showGrounds(fight);
       showGravity(fight, feeling.me);
       showBonfires(fight);
+      spheres.show(fight.leafSpheres, (drawing, sphere) => drawing.show(sphere));
       rains.show(fight.arrowRains, (drawing, rain) => drawing.show(rain));
       axes.show(fight.thrownAxes, (drawing, axe) => drawing.show(axe));
       flocks.show(fight.batFlocks, (drawing, flock) => drawing.show(flock));

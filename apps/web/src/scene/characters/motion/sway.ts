@@ -37,6 +37,12 @@ const LONG_COAT: readonly Hanging[] = [
   { bones: ["coatRight", "coatRightTip"], lift: 0.042, throw: 0.045, hold: 0.55 },
 ];
 
+/** Loose black hair down to the belt, and a short cape on one shoulder. */
+const LONG_HAIR_AND_CAPE: readonly Hanging[] = [
+  { bones: ["hair", "hairMiddle", "hairTip"], lift: 0.06, throw: 0.035, hold: 0.3 },
+  { bones: ["cape", "capeMiddle", "capeTip"], lift: 0.07, throw: 0.045, hold: 0.45 },
+];
+
 const HANGING: Record<HeroKind, readonly Hanging[]> = {
   swordswoman: TAILS_AND_COAT,
   iceArcher: TAILS_AND_COAT,
@@ -44,6 +50,7 @@ const HANGING: Record<HeroKind, readonly Hanging[]> = {
   eclipseMage: LONG_HAIR_AND_SKIRT,
   bonfireMage: LONG_HAIR_AND_SKIRT,
   gravityMage: LONG_COAT,
+  leafSwordsman: LONG_HAIR_AND_CAPE,
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */

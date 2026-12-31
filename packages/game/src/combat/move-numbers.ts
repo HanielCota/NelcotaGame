@@ -15,6 +15,14 @@ import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse/
 import { SHARDS } from "./eclipse/moon-seal";
 import { UMBRAL_RIFT } from "./eclipse/umbral-rift";
 import { ARCANE_MIRROR, CRUSH, HURL, LEVITATION, REPULSION } from "./gravity/gravity-skills";
+import {
+  EXECUTION,
+  EXTERMINATION,
+  FINAL_CUT,
+  FLASH_STEP,
+  LIGHT_PRISON,
+  WHITE_RAY,
+} from "./leaves/leaf-skills";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -80,5 +88,13 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       // It gives back what it caught, and alone it hurts nobody.
       parry: { damage: null, wait: ARCANE_MIRROR.wait },
       skySword: { damage: CRUSH.damage, wait: null },
+    },
+    // The strongest of each button, whatever he holds. The waits are of the katana.
+    leafSwordsman: {
+      swing: { damage: ARROWS.seaWave.damage, wait: null },
+      whirlwind: { damage: ARROWS.whiteRay.damage, wait: WHITE_RAY.wait },
+      dash: { damage: EXTERMINATION.damage * EXTERMINATION.cuts, wait: LIGHT_PRISON.wait },
+      parry: { damage: EXECUTION.damage, wait: FLASH_STEP.secondsPerCharge },
+      skySword: { damage: FINAL_CUT.damage, wait: null },
     },
   };

@@ -1,3 +1,4 @@
+import { isBossFoe } from "../../../enemies/bosses";
 import { isEnemy, type Perch } from "../../../enemies/enemy";
 import { feetOf } from "../../../enemies/mind/walk";
 import { lerp } from "../../../geometry/blend";
@@ -5,7 +6,7 @@ import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../..
 import { stepsIn } from "../../../time";
 import type { Foe } from "../../foe";
 import { HURL } from "../gravity-skills";
-import { isBossFoe, roamOf } from "./carried";
+import { roamOf } from "./carried";
 import { type Landing, landingOf } from "./landing";
 
 /** The way of something from the hand of somebody to the ground. */

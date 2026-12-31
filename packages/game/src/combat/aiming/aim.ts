@@ -163,11 +163,19 @@ const ATTACK_METERS: Record<HeroKind, number> = {
   eclipseMage: ARROWS.astralDart.meters,
   bonfireMage: ARROWS.spark.meters,
   gravityMage: ARROWS.arcaneBolt.meters,
+  leafSwordsman: SWING_HELP.meters,
 };
 
+/** If the common attack flies. It is not always so for who changes what they hold. */
+function isThrowing({ form }: Pick<Player, "form">): boolean {
+  return form !== null && form.stage !== "katana";
+}
+
 /** If an attack that starts now would get to the foe. */
-export function canAttackReach(from: Pick<Player, "x" | "z" | "hero">, foe: Foe): boolean {
-  return gapTo(from, foe) < ATTACK_METERS[from.hero];
+export function canAttackReach(from: Pick<Player, "x" | "z" | "hero" | "form">, foe: Foe): boolean {
+  const meters = isThrowing(from) ? ARROWS.leafWave.meters : ATTACK_METERS[from.hero];
+
+  return gapTo(from, foe) < meters;
 }
 
 /** Who a shot follows. A locked aim follows only its foe, wherever they are. */
@@ -198,15 +206,17 @@ const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   eclipseMage: foeOfShot,
   bonfireMage: foeOfShot,
   gravityMage: foeOfShot,
+  leafSwordsman: foeOfSwing,
 };
 
 /** Who a common attack that starts now would get to, or null when it would go to nobody. */
 export function foeOfAttack(
-  player: Body & Pick<Player, "hero">,
+  player: Body & Pick<Player, "hero" | "form">,
   command: Command,
   foes: readonly Foe[],
 ): Foe | null {
-  const foe = FOE_OF_ATTACK[player.hero](player, command, foes);
+  const find = isThrowing(player) ? foeOfShot : FOE_OF_ATTACK[player.hero];
+  const foe = find(player, command, foes);
 
   return foe !== undefined && canAttackReach(player, foe) ? foe : null;
 }

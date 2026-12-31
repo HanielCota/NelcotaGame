@@ -134,7 +134,10 @@ export function createEmberShell(): StrikeEffect {
   return {
     object,
     show(pose, seconds) {
-      shell.follow(pose.barrier ?? null, seconds);
+      const { barrier = null } = pose;
+
+      // A barrier that belongs to nobody is a wall of leaves, which has its own drawing.
+      shell.follow(barrier === null || barrier.owner === null ? null : barrier, seconds);
       object.visible = shell.shown > 0;
       look.age.value += seconds;
       look.shown.value = shell.shown;

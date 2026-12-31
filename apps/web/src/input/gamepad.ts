@@ -13,6 +13,7 @@ const ACTION_BUTTONS = [
   [5, "parry"], // over the right trigger
   [4, "drink"], // over the left trigger
   [7, "skySword"], // the right trigger
+  [11, "form"], // the right stick, pressed
 ] as const satisfies [number, Want][];
 /** The left trigger, held. */
 const SPRINT_BUTTON = 6;

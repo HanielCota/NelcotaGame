@@ -1,4 +1,4 @@
-import { type Action, isStatue } from "@nelcota/game";
+import { type Action, isStatue, stageOf } from "@nelcota/game";
 import type { Texture } from "three";
 import { step, texture, uniform, uv, vec2 } from "three/tsl";
 import type { Node, TextureNode } from "three/webgpu";
@@ -6,7 +6,7 @@ import type { Node, TextureNode } from "three/webgpu";
 import type { Pose } from "./pose";
 
 /** The faces are side by side in a row under the paint of the body, in this order. */
-const FACES = { calm: 0, closed: 1, effort: 2 };
+const FACES = { calm: 0, closed: 1, effort: 2, golden: 3 };
 const FACE_WIDTH = 0.25;
 const FACES_START = 0.75;
 
@@ -31,6 +31,11 @@ const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "repulsion",
   "collapse",
   "crush",
+  "nobleCut",
+  "conjuredCut",
+  "execution",
+  "sentence",
+  "celestialBlast",
 ]);
 
 /** The mouth does not close between two strikes in a row. */
@@ -90,6 +95,11 @@ export class Face {
 
     if (pose.action.kind === "fallen" || pose.ailment?.kind === "dazed" || this.pain > 0) {
       return FACES.closed;
+    }
+
+    // The eyes of who holds the last sword are only light. Nobody else has this face.
+    if (stageOf({ form: pose.form ?? null }) === "emperor") {
+      return FACES.golden;
     }
 
     if (this.effort > 0) {

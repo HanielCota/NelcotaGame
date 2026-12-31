@@ -63,6 +63,7 @@ const LEAPS: Readonly<Record<HeroKind, ReadonlySet<Want>>> = {
   eclipseMage: new Set(["dodge", "parry"]),
   bonfireMage: new Set(["dodge"]),
   gravityMage: new Set(["dodge"]),
+  leafSwordsman: new Set(["dodge", "parry"]),
 };
 
 type Sufferer = Pick<Player, "ailment">;
@@ -98,7 +99,9 @@ export function isAbleTo(player: Pick<Player, "ailment" | "hero">, want: Want): 
 
 /** The player with what a blow brought, or the same one when they still resist. */
 export function afflictPlayer(player: Player, kind: AilmentKind): Player {
-  if (player.resistSteps > 0 || player.action.kind === "fallen") {
+  const isBeyondControl = player.form?.stage === "emperor";
+
+  if (player.resistSteps > 0 || isBeyondControl || player.action.kind === "fallen") {
     return player;
   }
 

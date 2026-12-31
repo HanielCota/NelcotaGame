@@ -1,22 +1,18 @@
-import { blessedDamage, type Blessing } from "./blessings/blessings";
+import type { Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
-import { drinkBlood, strongerAtNight } from "./combat/axe/bat-night";
+import { drinkBlood } from "./combat/axe/bat-night";
 import { Care } from "./combat/bonfire/care";
 import { CalledSkills } from "./combat/called/called-skills";
 import type { Field } from "./combat/called/field";
+import { damageBy } from "./combat/damage";
 import type { Foe } from "./combat/foe";
 import { rewardCollision } from "./combat/gravity/domain";
+import { baitOf } from "./combat/leaves/leaf-form";
+import { spendPride } from "./combat/leaves/leaf-guard";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
 import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { takeBlow } from "./combat/received/take-blow";
-import {
-  landStrike,
-  powerFrom,
-  type Strike,
-  STRIKE_EFFECTS,
-  type StrikeKind,
-} from "./combat/strikes";
-import { damageWith } from "./combat/upgrades";
+import { landStrike, powerFrom, type Strike } from "./combat/strikes";
 import { dropsOn } from "./combat/wounds/drops";
 import { readPrey } from "./enemies/attacks/choose-attack";
 import { type Enemy, isEnemy } from "./enemies/enemy";
@@ -332,7 +328,7 @@ export class Fight {
       const { x, z } = foe;
       const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
       const share = (isBlocked ? BLOCKED_SHARE : 1) * this.horde.weaknessOf(foe.id, kind);
-      const damage = this.damageOf(who, kind, usual) * share;
+      const damage = damageBy(this.players.get(who), kind, usual, this.chance) * share;
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
@@ -354,6 +350,8 @@ export class Fight {
       }
     }
 
+    spendPride(this.players, who, strike);
+
     // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
     gatherPower(this.players, who, { power: powerFrom(strike) }, this.events);
     drinkBlood(this.players, who, { strike, caused }, this.events);
@@ -370,21 +368,6 @@ export class Fight {
     for (const { who, strike } of strikes) {
       this.land(who, strike);
     }
-  }
-
-  private damageOf(who: string, kind: StrikeKind, usual: number): number {
-    const player = this.players.get(who);
-    const { move } = STRIKE_EFFECTS[kind];
-
-    // Who left the match may still have an arrow flying in it.
-    if (player === undefined) {
-      return usual;
-    }
-
-    const now = strongerAtNight(player, kind, usual);
-    const damage = move === null ? now : damageWith(player.levels[move], now);
-
-    return blessedDamage(player, damage, this.chance);
   }
 
   private countDefeat(who: string, defeated: Enemy): void {
@@ -486,7 +469,11 @@ export class Fight {
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
     const preys = [...this.players]
       .filter(([, player]) => !isFallen(player) && !isHome(player))
-      .map(([id, player]) => readPrey(player, before.get(id) ?? player));
+      .map(([id, player]) => {
+        const bait = baitOf(player);
+
+        return bait === null ? readPrey(player, before.get(id) ?? player) : readPrey(bait, bait);
+      });
 
     this.rebirths.holdBosses(this.players);
 

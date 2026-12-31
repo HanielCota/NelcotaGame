@@ -10,6 +10,8 @@ import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
 import { landRepulsion } from "./gravity/hold/repulsion";
+import { isLeafAction } from "./leaves/leaf-action";
+import { landLeafBlow } from "./leaves/leaf-strikes";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -52,6 +54,18 @@ export type StrikeKind =
   | "repulsion"
   | "wallCrash"
   | "collapse"
+  | "nobleCut"
+  | "nobleFinish"
+  | "conjuredCut"
+  | "leafSwarm"
+  | "leafStorm"
+  | "lightPrison"
+  | "celestialBlast"
+  | "extermination"
+  | "crucifixion"
+  | "execution"
+  | "sentence"
+  | "finalCut"
   | "ember"
   | "thunder";
 
@@ -77,6 +91,8 @@ interface StrikeEffect {
   readonly burns: boolean;
   /** It leaves the fire of the bonfire mage, which is another one. */
   readonly blazes: boolean;
+  /** For how long something holds the feet of who is too big to be stopped. */
+  readonly slowSeconds: number;
   /** For how long it leaves somebody dizzy. A boss only when it falls from the air. */
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
@@ -94,6 +110,7 @@ const STEEL = {
   bleeds: false,
   burns: false,
   blazes: false,
+  slowSeconds: 0,
   dizzySeconds: 0,
   feeds: false,
   growsAtNight: false,
@@ -103,6 +120,9 @@ const STEEL = {
 const AXE = { ...STEEL, feeds: true } as const;
 
 const SPELL = { ...STEEL, givesPower: false } as const;
+
+/** It holds somebody in their place. */
+const HOLD = { ...STEEL, push: 0 } as const;
 
 export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   swing: { ...STEEL, move: "swing", push: 4, isLight: true },
@@ -174,6 +194,23 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   repulsion: { ...STEEL, move: "dash", push: 52 },
   wallCrash: { ...STEEL, move: "dash", push: 0, dizzySeconds: 2 },
   collapse: { ...STEEL, move: "skySword", push: 0, dizzySeconds: 3, givesPower: false },
+  nobleCut: { ...STEEL, move: "swing", push: 4, isLight: true },
+  nobleFinish: { ...STEEL, move: "swing", push: 10 },
+  leafWave: { ...STEEL, move: "swing", push: 3, isLight: true },
+  seaWave: { ...STEEL, move: "swing", push: 6 },
+  floatingBlade: { ...STEEL, move: "swing", push: 4 },
+  whiteRay: { ...STEEL, move: "whirlwind", push: 6 },
+  conjuredCut: { ...STEEL, move: "whirlwind", push: 12 },
+  // Without a push, or the leaves would send away who they are cutting.
+  leafSwarm: { ...STEEL, move: "whirlwind", push: 0, isLight: true, isQuiet: true },
+  leafStorm: { ...STEEL, move: "whirlwind", push: 0, isLight: true, isQuiet: true },
+  lightPrison: { ...HOLD, move: "dash", dizzySeconds: 3, slowSeconds: 3 },
+  celestialBlast: { ...STEEL, move: "dash", push: 12 },
+  extermination: { ...HOLD, move: "dash", dizzySeconds: 0.4, slowSeconds: 0.4 },
+  crucifixion: { ...HOLD, move: "dash", dizzySeconds: 2, slowSeconds: 2 },
+  execution: { ...STEEL, move: "parry", push: 3 },
+  sentence: { ...STEEL, move: "skySword", push: 0, givesPower: false },
+  finalCut: { ...STEEL, move: "skySword", push: 16, dizzySeconds: 3, givesPower: false },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
   thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
@@ -307,6 +344,10 @@ export function landStrike(
 
   if (isAxeAction(action)) {
     return landAxeBlow(player, action, foes);
+  }
+
+  if (isLeafAction(action)) {
+    return landLeafBlow(player, action, foes);
   }
 
   if (action.kind === "frostLeap") {
