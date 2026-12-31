@@ -1853,298 +1853,338 @@
       <div id="menu-pages" class="sheet" role="region">
         <div id="menu-settings" hidden>
           <h3 id="settings-title">Configurações</h3>
-          <fieldset>
-            <legend>Qualidade dos gráficos</legend>
-            <div class="choices">
-              <label>
-                <img src="../../assets/quality/light.webp" width="320" height="200" alt="" />
-                <span class="choice"
-                  ><input
-                    id="quality-light"
-                    type="radio"
-                    name="quality"
-                    aria-labelledby="quality-light-name"
-                    aria-describedby="quality-light-text"
-                  /><span id="quality-light-name">Leve</span></span
+          <div class="groups">
+            <div role="tablist" aria-labelledby="settings-title">
+              <button
+                id="tab-graphics"
+                type="button"
+                role="tab"
+                aria-controls="settings-graphics"
+                aria-selected="true"
+              >
+                Gráficos
+              </button>
+              <button
+                id="tab-sound"
+                type="button"
+                role="tab"
+                aria-controls="settings-sound"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Som
+              </button>
+              <button
+                id="tab-screen"
+                type="button"
+                role="tab"
+                aria-controls="settings-screen"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Tela
+              </button>
+            </div>
+          </div>
+          <div id="settings-graphics" role="tabpanel" aria-labelledby="tab-graphics">
+            <fieldset>
+              <legend>Qualidade dos gráficos</legend>
+              <div class="choices">
+                <label>
+                  <img src="../../assets/quality/light.webp" width="320" height="200" alt="" />
+                  <span class="choice"
+                    ><input
+                      id="quality-light"
+                      type="radio"
+                      name="quality"
+                      aria-labelledby="quality-light-name"
+                      aria-describedby="quality-light-text"
+                    /><span id="quality-light-name">Leve</span></span
+                  >
+                  <span id="quality-light-text" class="about"
+                    >Sem sombras. Escolha esta se o jogo estiver lento.</span
+                  >
+                </label>
+                <label>
+                  <img src="../../assets/quality/medium.webp" width="320" height="200" alt="" />
+                  <span class="choice"
+                    ><input
+                      id="quality-medium"
+                      type="radio"
+                      name="quality"
+                      aria-labelledby="quality-medium-name"
+                      aria-describedby="quality-medium-text"
+                    /><span id="quality-medium-name">Média</span></span
+                  >
+                  <span id="quality-medium-text" class="about"
+                    >Com sombras e um pouco menos de detalhe.</span
+                  >
+                </label>
+                <label>
+                  <img src="../../assets/quality/high.webp" width="320" height="200" alt="" />
+                  <span class="choice"
+                    ><input
+                      id="quality-high"
+                      type="radio"
+                      name="quality"
+                      aria-labelledby="quality-high-name"
+                      aria-describedby="quality-high-text"
+                    /><span id="quality-high-name">Alta</span></span
+                  >
+                  <span id="quality-high-text" class="about"
+                    >Com sombras e os traços mais lisos.</span
+                  >
+                </label>
+              </div>
+            </fieldset>
+            <h4>Desempenho</h4>
+            <div class="options">
+              <label class="option">
+                <span
+                  ><span id="setting-shadows-name">Sombras</span
+                  ><span id="setting-shadows-text" class="about"
+                    >Desligar alivia bastante a placa de vídeo.</span
+                  ></span
                 >
-                <span id="quality-light-text" class="about"
-                  >Sem sombras. Escolha esta se o jogo estiver lento.</span
-                >
+                <input
+                  id="setting-shadows"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-shadows-name"
+                  aria-describedby="setting-shadows-text"
+                />
               </label>
-              <label>
-                <img src="../../assets/quality/medium.webp" width="320" height="200" alt="" />
-                <span class="choice"
-                  ><input
-                    id="quality-medium"
-                    type="radio"
-                    name="quality"
-                    aria-labelledby="quality-medium-name"
-                    aria-describedby="quality-medium-text"
-                  /><span id="quality-medium-name">Média</span></span
+              <label class="option">
+                <span
+                  ><span id="setting-decoration-name">Enfeites do cenário</span
+                  ><span id="setting-decoration-text" class="about"
+                    >Grama, flores, folhas e borboletas.</span
+                  ></span
                 >
-                <span id="quality-medium-text" class="about"
-                  >Com sombras e um pouco menos de detalhe.</span
-                >
+                <input
+                  id="setting-decoration"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-decoration-name"
+                  aria-describedby="setting-decoration-text"
+                />
               </label>
-              <label>
-                <img src="../../assets/quality/high.webp" width="320" height="200" alt="" />
-                <span class="choice"
-                  ><input
-                    id="quality-high"
-                    type="radio"
-                    name="quality"
-                    aria-labelledby="quality-high-name"
-                    aria-describedby="quality-high-text"
-                  /><span id="quality-high-name">Alta</span></span
+              <label class="option">
+                <span
+                  ><span id="setting-team-effects-name">Efeitos do time</span
+                  ><span id="setting-team-effects-text" class="about"
+                    >Desligue para ocultar os golpes, as luzes e as marcas dos amigos. O que cura
+                    continua na tela.</span
+                  ></span
                 >
-                <span id="quality-high-text" class="about"
-                  >Com sombras e os traços mais lisos.</span
+                <input
+                  id="setting-team-effects"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-team-effects-name"
+                  aria-describedby="setting-team-effects-text"
+                />
+              </label>
+              <label class="option">
+                <span
+                  ><span id="setting-sharpness-name">Nitidez da cena</span
+                  ><span id="setting-sharpness-text" class="about"
+                    >Menos nitidez deixa o jogo mais leve. Os textos e a HUD não mudam.</span
+                  ></span
                 >
+                <span class="slider">
+                  <input
+                    id="setting-sharpness"
+                    type="range"
+                    min="50"
+                    max="100"
+                    step="10"
+                    value="100"
+                    aria-labelledby="setting-sharpness-name"
+                    aria-describedby="setting-sharpness-text"
+                  />
+                  <span id="setting-sharpness-value" aria-hidden="true">100%</span>
+                </span>
+              </label>
+              <label class="option">
+                <span
+                  ><span id="setting-frame-limit-name">Limite de FPS</span
+                  ><span id="setting-frame-limit-text" class="about"
+                    >Com limite, o aparelho esquenta menos e a bateria dura mais.</span
+                  ></span
+                >
+                <select
+                  id="setting-frame-limit"
+                  aria-labelledby="setting-frame-limit-name"
+                  aria-describedby="setting-frame-limit-text"
+                >
+                  <option value="0">Sem limite</option>
+                  <option value="60">60 FPS</option>
+                  <option value="30">30 FPS</option>
+                </select>
               </label>
             </div>
-          </fieldset>
-          <h4>Desempenho</h4>
-          <div class="options">
-            <label class="option">
-              <span
-                ><span id="setting-team-effects-name">Efeitos do time</span
-                ><span id="setting-team-effects-text" class="about"
-                  >Desligue para ocultar os golpes, as luzes e as marcas dos amigos. O que cura
-                  continua na tela.</span
-                ></span
-              >
-              <input
-                id="setting-team-effects"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-team-effects-name"
-                aria-describedby="setting-team-effects-text"
-              />
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-shadows-name">Sombras</span
-                ><span id="setting-shadows-text" class="about"
-                  >Desligar alivia bastante a placa de vídeo.</span
-                ></span
-              >
-              <input
-                id="setting-shadows"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-shadows-name"
-                aria-describedby="setting-shadows-text"
-              />
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-decoration-name">Enfeites do cenário</span
-                ><span id="setting-decoration-text" class="about"
-                  >Grama, flores, folhas e borboletas.</span
-                ></span
-              >
-              <input
-                id="setting-decoration"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-decoration-name"
-                aria-describedby="setting-decoration-text"
-              />
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-sharpness-name">Nitidez da cena</span
-                ><span id="setting-sharpness-text" class="about"
-                  >Menos nitidez deixa o jogo mais leve. Os textos e a HUD não mudam.</span
-                ></span
-              >
-              <span class="slider">
-                <input
-                  id="setting-sharpness"
-                  type="range"
-                  min="50"
-                  max="100"
-                  step="10"
-                  value="100"
-                  aria-labelledby="setting-sharpness-name"
-                  aria-describedby="setting-sharpness-text"
-                />
-                <span id="setting-sharpness-value" aria-hidden="true">100%</span>
-              </span>
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-frame-limit-name">Limite de FPS</span
-                ><span id="setting-frame-limit-text" class="about"
-                  >Com limite, o aparelho esquenta menos e a bateria dura mais.</span
-                ></span
-              >
-              <select
-                id="setting-frame-limit"
-                aria-labelledby="setting-frame-limit-name"
-                aria-describedby="setting-frame-limit-text"
-              >
-                <option value="0">Sem limite</option>
-                <option value="60">60 FPS</option>
-                <option value="30">30 FPS</option>
-              </select>
-            </label>
-            <label class="option">
-              <span>
-                <span id="setting-fps-name">Mostrar FPS</span>
-                <span id="setting-fps-text" class="about"
-                  >Quadros por segundo durante a partida.</span
-                >
-              </span>
-              <input
-                id="setting-fps"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-fps-name"
-                aria-describedby="setting-fps-text"
-              />
-            </label>
-            <label class="option">
-              <span>
-                <span id="setting-ping-name">Mostrar ping</span>
-                <span id="setting-ping-text" class="about"
-                  >Tempo de ida e volta até o servidor da partida, em milissegundos.</span
-                >
-              </span>
-              <input
-                id="setting-ping"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-ping-name"
-                aria-describedby="setting-ping-text"
-              />
-            </label>
           </div>
-          <h4>Jogo e som</h4>
-          <div class="options">
-            <label id="fullscreen-line" class="option">
-              <span
-                ><span id="setting-fullscreen-name">Tela cheia</span
-                ><span id="setting-fullscreen-text" class="about"
-                  >O jogo ocupa a tela toda. Esc sai dela.</span
-                ></span
-              >
-              <input
-                id="setting-fullscreen"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-fullscreen-name"
-                aria-describedby="setting-fullscreen-text"
-              />
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-music-name">Música</span
-                ><span id="setting-music-text" class="about"
-                  >O tema da campina e o da luta com os chefes.</span
-                ></span
-              >
-              <span class="slider">
+          <div id="settings-sound" role="tabpanel" aria-labelledby="tab-sound" hidden>
+            <div class="options">
+              <label class="option">
+                <span
+                  ><span id="setting-music-name">Música</span
+                  ><span id="setting-music-text" class="about"
+                    >O tema da campina e o da luta com os chefes.</span
+                  ></span
+                >
+                <span class="slider">
+                  <input
+                    id="setting-music"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value="60"
+                    aria-labelledby="setting-music-name"
+                    aria-describedby="setting-music-text"
+                  />
+                  <span id="setting-music-value" aria-hidden="true">60%</span>
+                </span>
+              </label>
+              <label class="option">
+                <span
+                  ><span id="setting-sound-name">Sons</span
+                  ><span id="setting-sound-text" class="about"
+                    >Os golpes, os passos, os inimigos e os lugares.</span
+                  ></span
+                >
+                <span class="slider">
+                  <input
+                    id="setting-sound"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value="80"
+                    aria-labelledby="setting-sound-name"
+                    aria-describedby="setting-sound-text"
+                  />
+                  <span id="setting-sound-value" aria-hidden="true">80%</span>
+                </span>
+              </label>
+            </div>
+          </div>
+          <div id="settings-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
+            <div class="options">
+              <label id="fullscreen-line" class="option">
+                <span
+                  ><span id="setting-fullscreen-name">Tela cheia</span
+                  ><span id="setting-fullscreen-text" class="about"
+                    >O jogo ocupa a tela toda. Esc sai dela.</span
+                  ></span
+                >
                 <input
-                  id="setting-music"
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="5"
-                  value="60"
-                  aria-labelledby="setting-music-name"
-                  aria-describedby="setting-music-text"
+                  id="setting-fullscreen"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-fullscreen-name"
+                  aria-describedby="setting-fullscreen-text"
                 />
-                <span id="setting-music-value" aria-hidden="true">60%</span>
-              </span>
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-sound-name">Sons</span
-                ><span id="setting-sound-text" class="about"
-                  >Os golpes, os passos, os inimigos e os lugares.</span
-                ></span
-              >
-              <span class="slider">
+              </label>
+              <label class="option">
+                <span
+                  ><span id="setting-hud-size-name">Tamanho da HUD</span
+                  ><span id="setting-hud-size-text" class="about"
+                    >Quanto da tela a vida, os golpes e o mapa ocupam.</span
+                  ></span
+                >
+                <span class="slider">
+                  <input
+                    id="setting-hud-size"
+                    type="range"
+                    min="60"
+                    max="100"
+                    step="5"
+                    value="100"
+                    aria-labelledby="setting-hud-size-name"
+                    aria-describedby="setting-hud-size-text"
+                  />
+                  <span id="setting-hud-size-value" aria-hidden="true">100%</span>
+                </span>
+              </label>
+              <label class="option">
+                <span
+                  ><span id="setting-numbers-name">Números de dano</span
+                  ><span id="setting-numbers-text" class="about"
+                    >Cada golpe mostra quanto tirou de vida.</span
+                  ></span
+                >
                 <input
-                  id="setting-sound"
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="5"
-                  value="80"
-                  aria-labelledby="setting-sound-name"
-                  aria-describedby="setting-sound-text"
+                  id="setting-numbers"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-numbers-name"
+                  aria-describedby="setting-numbers-text"
                 />
-                <span id="setting-sound-value" aria-hidden="true">80%</span>
-              </span>
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-hud-size-name">Tamanho da HUD</span
-                ><span id="setting-hud-size-text" class="about"
-                  >Quanto da tela a vida, os golpes e o mapa ocupam.</span
-                ></span
-              >
-              <span class="slider">
+              </label>
+              <label class="option">
+                <span
+                  ><span id="setting-shake-name">Tremor da câmera</span
+                  ><span id="setting-shake-text" class="about"
+                    >A imagem treme nos golpes mais fortes.</span
+                  ></span
+                >
                 <input
-                  id="setting-hud-size"
-                  type="range"
-                  min="60"
-                  max="100"
-                  step="5"
-                  value="100"
-                  aria-labelledby="setting-hud-size-name"
-                  aria-describedby="setting-hud-size-text"
+                  id="setting-shake"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-shake-name"
+                  aria-describedby="setting-shake-text"
                 />
-                <span id="setting-hud-size-value" aria-hidden="true">100%</span>
-              </span>
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-shake-name">Tremor da câmera</span
-                ><span id="setting-shake-text" class="about"
-                  >A imagem treme nos golpes mais fortes.</span
-                ></span
-              >
-              <input
-                id="setting-shake"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-shake-name"
-                aria-describedby="setting-shake-text"
-              />
-            </label>
-            <label class="option">
-              <span
-                ><span id="setting-numbers-name">Números de dano</span
-                ><span id="setting-numbers-text" class="about"
-                  >Cada golpe mostra quanto tirou de vida.</span
-                ></span
-              >
-              <input
-                id="setting-numbers"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-numbers-name"
-                aria-describedby="setting-numbers-text"
-              />
-            </label>
-            <label id="cursor-line" class="option">
-              <span
-                ><span id="setting-cursor-name">Cursor grande</span
-                ><span id="setting-cursor-text" class="about"
-                  >O cursor do mouse fica maior e mais fácil de achar.</span
-                ></span
-              >
-              <input
-                id="setting-cursor"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-cursor-name"
-                aria-describedby="setting-cursor-text"
-              />
-            </label>
+              </label>
+              <label id="cursor-line" class="option">
+                <span
+                  ><span id="setting-cursor-name">Cursor grande</span
+                  ><span id="setting-cursor-text" class="about"
+                    >O cursor do mouse fica maior e mais fácil de achar.</span
+                  ></span
+                >
+                <input
+                  id="setting-cursor"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-cursor-name"
+                  aria-describedby="setting-cursor-text"
+                />
+              </label>
+              <label class="option">
+                <span>
+                  <span id="setting-fps-name">Mostrar FPS</span>
+                  <span id="setting-fps-text" class="about"
+                    >Quadros por segundo durante a partida.</span
+                  >
+                </span>
+                <input
+                  id="setting-fps"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-fps-name"
+                  aria-describedby="setting-fps-text"
+                />
+              </label>
+              <label class="option">
+                <span>
+                  <span id="setting-ping-name">Mostrar ping</span>
+                  <span id="setting-ping-text" class="about"
+                    >Tempo de ida e volta até o servidor da partida, em milissegundos.</span
+                  >
+                </span>
+                <input
+                  id="setting-ping"
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="setting-ping-name"
+                  aria-describedby="setting-ping-text"
+                />
+              </label>
+            </div>
           </div>
           <p id="settings-about" class="about" role="status"></p>
         </div>
@@ -2407,6 +2447,10 @@
               tecla V troca de estágio no meio da luta e, com a energia cheia, o R abre o Jardim do
               Imperador, com mais golpes, uma arena de espadas e um corte final que atravessa o
               campo.
+            </li>
+            <li>
+              <strong>Configurações em abas:</strong> Gráficos, Som e Tela, no lugar de uma lista
+              só.
             </li>
             <li>
               <strong>O caminho da água:</strong> na Campina, o riacho agora nasce em uma cachoeira

@@ -191,7 +191,7 @@ function perfect(name: WindowName): unknown {
   return { name, close: [], focus: [], isStillOpen: false, back: WINDOWS[name].opener };
 }
 
-/** What a screen reader calls each choice of the settings, in the order of the alphabet. */
+/** What a screen reader calls each choice of the settings, in the order of the alphabet. Only the group that is open. */
 async function readChoices(view: Bun.WebView): Promise<unknown[]> {
   const { nodes } = await view.cdp<{
     nodes: { role?: { value: string }; name?: { value: string } }[];
@@ -243,15 +243,20 @@ test(
 
     expect(await readChoices(view)).toEqual([
       "Alta",
-      "Cursor grande",
       "Efeitos do time",
       "Enfeites do cenário",
       "Leve",
       "Média",
+      "Sombras",
+    ]);
+
+    await view.evaluate(`document.getElementById("tab-screen").click()`);
+
+    expect(await readChoices(view)).toEqual([
+      "Cursor grande",
       "Mostrar FPS",
       "Mostrar ping",
       "Números de dano",
-      "Sombras",
       "Tela cheia",
       "Tremor da câmera",
     ]);
