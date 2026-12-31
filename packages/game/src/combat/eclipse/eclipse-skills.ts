@@ -1,7 +1,16 @@
+import type { ArrowKind } from "../bow/arrow-kinds";
+
 /** The numbers of every move of the eclipse mage, in seconds and meters. */
 
-/** One stone at a time, for as long as the button is held. She walks while she throws them. */
+/** The scepter throws them for as long as the button is held, and she walks meanwhile. */
 export const DART = { seconds: 0.35, releasesAt: 0.1, restsAt: 0.24 } as const;
+
+/** The dart of each throw of the combo. */
+export const DARTS = [
+  "astralDart",
+  "astralDart",
+  "strongDart",
+] as const satisfies readonly ArrowKind[];
 
 /** The end of the scepter touches the ground, and the seal opens where she points. */
 export const SEAL_CALL = {
@@ -12,7 +21,7 @@ export const SEAL_CALL = {
   wait: 8,
 } as const;
 
-/** Five crystals that wait behind the shoulders, and leave one after the other when the hand closes. */
+/** Five black fires that turn around the scepter, and leave one after the other. */
 export const CONSTELLATION = {
   startsAt: 0.24,
   secondsPerCrystal: 0.08,
@@ -28,7 +37,7 @@ export const CONSTELLATION = {
   wait: 6,
 } as const;
 
-/** A slide out of danger. Only its beginning protects, and it hurts nobody. */
+/** A slide out of danger, which leaves a hole behind. Only its beginning protects. */
 export const UMBRAL_STEP = {
   slidesFor: 0.25,
   safeSeconds: 0.18,

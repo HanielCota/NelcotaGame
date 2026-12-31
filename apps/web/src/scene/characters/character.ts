@@ -56,6 +56,8 @@ export interface Weapons {
   blades: HeldBlade[];
   /** The open hand that casts, for who casts with it. */
   palm?: Object3D;
+  /** The black sun of a scepter. */
+  orb?: Object3D;
   /** What moves or disappears in them, after the body. */
   show?: (pose: Pose, seconds: number) => void;
 }
@@ -66,6 +68,8 @@ export interface Character {
   blades: HeldBlade[];
   /** The hand that casts, or null when no light leaves it. */
   palm: Object3D | null;
+  /** The black sun that she carries, or null for who has none. */
+  orb: Object3D | null;
   /** Null for the clothes that the hero always had. */
   wear: (outfit: OutfitName | null) => void;
   /** The eyes follow the danger, if there is any. */
@@ -221,6 +225,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
     object,
     blades: weapons.blades,
     palm: weapons.palm ?? null,
+    orb: weapons.orb ?? null,
     wear: createClothes(usual, (picture) => {
       face.repaint(picture);
     }),

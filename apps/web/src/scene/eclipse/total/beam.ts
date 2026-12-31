@@ -1,4 +1,3 @@
-import { TOTAL_ECLIPSE } from "@nelcota/game";
 import { CylinderGeometry, Group, InstancedMesh, Mesh, PlaneGeometry } from "three";
 import {
   cos,
@@ -13,55 +12,22 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import type { Node, UniformNode } from "three/webgpu";
 
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
 import { ECLIPSE } from "../eclipse-paint";
+import { createBeamCrystals, createBeamWaves } from "./beam-debris";
+import { type BeamLook, heightAt, widthAt } from "./beam-shape";
 import type { EclipseMoment } from "./moments";
-import { RINGS } from "./silver-rings";
 
 const PIECES = 96;
 
-/** How wide the light is from its middle, in meters: first a thread, and wider after each ring. */
-const THREAD = 0.1;
-const WIDTHS = [0.42, 0.82, TOTAL_ECLIPSE.halfWidth] as const;
-const OPENS_METERS = 0.22;
-
 /** The white middle is narrow, so who is inside the light is still seen. */
-const CORE_METERS = 0.15;
+const CORE_METERS = 0.2;
 
 const STRANDS = 3;
 const TURNS_PER_METER = 1.15;
-
-/** After the rings it comes down, or it would look far from the ground that it burns. */
-const COMES_DOWN = { from: 2.3, to: 6.5, meters: 0.65 } as const;
-
-interface BeamLook {
-  /** Meters that the light has now. */
-  length: UniformNode<"float", number>;
-  pulse: UniformNode<"float", number>;
-  age: UniformNode<"float", number>;
-}
-
-function widthAt(ahead: Node<"float">): Node<"float"> {
-  let width: Node<"float"> = float(THREAD);
-  let last = THREAD;
-
-  for (const [index, { ahead: place }] of RINGS.entries()) {
-    const next = WIDTHS[index] ?? last;
-
-    width = width.add(smoothstep(place, place + OPENS_METERS, ahead).mul(next - last));
-    last = next;
-  }
-
-  return width;
-}
-
-function heightAt(ahead: Node<"float">): Node<"float"> {
-  return smoothstep(COMES_DOWN.from, COMES_DOWN.to, ahead).mul(-COMES_DOWN.meters);
-}
 
 /** The light as seen from above. Its lilac borders are exactly as wide as the blow. */
 function createLight({ length, pulse, age }: BeamLook): Mesh {
@@ -74,7 +40,7 @@ function createLight({ length, pulse, age }: BeamLook): Mesh {
   const border = past(meters.sub(width).add(0.075), 0);
   const inner = smoothstep(width.mul(0.35), width, meters);
   const streaks = past(flow, 0.62).mul(0.3);
-  const near = smoothstep(CORE_METERS, 0.5, meters).oneMinus();
+  const near = smoothstep(CORE_METERS, 0.62, meters).oneMinus();
 
   const light = new Mesh(
     new PlaneGeometry(1, 1, 1, PIECES).rotateX(-Math.PI / 2).translate(0, 0, 0.5),
@@ -82,14 +48,14 @@ function createLight({ length, pulse, age }: BeamLook): Mesh {
       positionNode: vec3(aside.mul(width), heightAt(ahead), ahead),
       colorNode: mix(
         mix(paint(ECLIPSE.violet), paint(ECLIPSE.pale), border.max(near)),
-        vec3(1),
-        pulse.mul(0.25),
+        paint(ECLIPSE.light),
+        near.mul(near).mul(0.8).max(pulse.mul(0.25)),
       ),
       opacityNode: border
         .mul(0.85)
-        .max(inner.mul(0.34))
+        .max(inner.mul(0.42))
         .max(streaks)
-        .max(near.mul(0.75))
+        .max(near.mul(0.85))
         .add(pulse.mul(0.08))
         .min(0.95),
     }),
@@ -168,7 +134,13 @@ export interface Beam {
 /** White and violet light that crosses the three rings, and gets wider in each one. */
 export function createBeam(): Beam {
   const look: BeamLook = { length: uniform(1), pulse: uniform(0), age: uniform(0) };
-  const parts = [createLight(look), createCore(look), createStrands(look)];
+  const parts = [
+    createLight(look),
+    createCore(look),
+    createStrands(look),
+    createBeamCrystals(look),
+    createBeamWaves(look),
+  ];
 
   for (const part of parts) {
     part.frustumCulled = false; // the paint decides how long it is

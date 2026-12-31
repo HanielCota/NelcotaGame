@@ -82,6 +82,7 @@ export function holdScepter(body: Object3D, scepter: Group): Weapons {
   return {
     blades: [],
     palm: markOf(body, "leftPalm"),
+    orb: ring,
     show(pose, seconds) {
       ring.rotateY(RING_TURNS_PER_SECOND * Math.PI * 2 * seconds);
       windOf(pose, wind);

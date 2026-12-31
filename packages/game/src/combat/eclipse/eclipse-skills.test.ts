@@ -1,116 +1,33 @@
 import { describe, expect, test } from "bun:test";
 
-import { type Enemy, hangEnemy, speedOf } from "../../enemies/enemy";
-import { Horde } from "../../enemies/horde";
-import { ENEMIES, type EnemyKind } from "../../enemies/traits";
-import { Fight } from "../../fight";
+import { speedOf } from "../../enemies/enemy";
+import { ENEMIES } from "../../enemies/traits";
 import { type GroundPoint, metersBetween, pointAhead } from "../../geometry/shapes";
-import { PLACES } from "../../map/places";
 import { YELLOW_IPES } from "../../map/plants";
-import type { MatchEvent } from "../../match-event";
 import { isInsideSolid, stopsArrow } from "../../movement/solids";
-import { type Command, STANDING, type Want } from "../../players/command";
-import { hasFullPower, placePlayer, type Player, POWER_TO_FILL } from "../../players/player";
+import { STANDING } from "../../players/command";
+import { hasFullPower } from "../../players/player";
 import { stepsIn } from "../../time";
 import { reachOfSkill } from "../aiming/skill-reach";
-import { ARROWS } from "../bow/arrow-kinds";
-import type { StrikeKind } from "../strikes";
 import { CONSTELLATION, DART, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse-skills";
 import { LUNAR_FIELD } from "./lunar-field";
-import { NEW_SEAL } from "./moon-seal";
-
-const HERE: GroundPoint = PLACES.stoneCircle;
-const FULL = { power: POWER_TO_FILL.eclipseMage };
-const SEALED = { seal: NEW_SEAL };
-
-type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
-
-function standAt(id: string, kind: EnemyKind, home: GroundPoint, more: Partial<Enemy>): Enemy {
-  const fruit = hangEnemy({
-    id,
-    kind,
-    phase: 1,
-    home,
-    perch: { ...home, height: 2 },
-    heading: 0,
-  });
-
-  // Inside the ice nobody walks or strikes, so only her skills change the fight.
-  return { ...fruit, height: 0, action: { kind: "frozen", steps: 0, seconds: 60 }, ...more };
-}
-
-/** Somebody this far to the south, and this far to the east. */
-function stand(meters: number, more: Partial<Enemy> = {}, aside = 0, id = "enemy-0"): Enemy {
-  const { x, z } = pointAhead(HERE, 0, meters);
-
-  return standAt(id, "stoneCashew", { x: x + aside, z }, more);
-}
-
-/** The mage in the open field, looking to the south. */
-function meet(enemies: readonly Enemy[], more: Partial<Player> = {}): Fight {
-  const fight = new Fight(1, new Horde(enemies));
-
-  fight.place("ana", { ...placePlayer(HERE, { hero: "eclipseMage" }), ...more });
-
-  return fight;
-}
-
-function enemyOf(fight: Fight, id = "enemy-0"): Enemy {
-  const enemy = fight.enemies.find((one) => one.id === id);
-
-  if (enemy === undefined) {
-    throw new Error(`The fight has no "${id}".`);
-  }
-
-  return enemy;
-}
-
-function playerOf(fight: Fight): Player {
-  const player = fight.players.get("ana");
-
-  if (player === undefined) {
-    throw new Error("Ana left the fight.");
-  }
-
-  return player;
-}
-
-function run(fight: Fight, seconds: number): MatchEvent[] {
-  return Array.from({ length: stepsIn(seconds) }, () => fight.step()).flat();
-}
-
-function press(
-  fight: Fight,
-  want: Want,
-  seconds: number,
-  more: Partial<Command> = {},
-): MatchEvent[] {
-  fight.wish("ana", { ...STANDING, ...more, wants: [want] });
-
-  return run(fight, seconds);
-}
-
-/** Takes an enemy out of its place, as the wind of a friend does. */
-function carry(fight: Fight, id: string, meters: number): void {
-  Object.assign(enemyOf(fight, id), { x: enemyOf(fight, id).x + meters });
-}
-
-/** Goes on asking for the same thing, as who holds a button. */
-function hold(fight: Fight, seconds: number, more: Partial<Command>): MatchEvent[] {
-  return Array.from({ length: stepsIn(seconds) }, () => {
-    fight.wish("ana", { ...STANDING, wants: ["swing"], ...more });
-
-    return fight.step();
-  }).flat();
-}
-
-function hitsOf(events: readonly MatchEvent[], strike: StrikeKind): EventOf<"hit">[] {
-  return events.filter((event) => event.kind === "hit").filter((hit) => hit.strike === strike);
-}
-
-function foesOf(events: readonly MatchEvent[], strike: StrikeKind): string[] {
-  return hitsOf(events, strike).map(({ foe }) => foe);
-}
+import { MOON_SEAL } from "./moon-seal";
+import {
+  carry,
+  enemyOf,
+  foesOf,
+  FULL,
+  HERE,
+  hitsOf,
+  hold,
+  meet,
+  playerOf,
+  press,
+  run,
+  SEALED,
+  stand,
+  standAt,
+} from "./test-mage";
 
 describe("the astral dart", () => {
   test("leaves again and again while the button is held, and she walks meanwhile", () => {
@@ -165,7 +82,7 @@ describe("the seal of the moons", () => {
     });
 
     expect(enemyOf(fight).seal?.steps).toBeLessThan(
-      NEW_SEAL.steps - stepsIn(LUNAR_FIELD.activeSeconds),
+      stepsIn(MOON_SEAL.seconds) - stepsIn(LUNAR_FIELD.activeSeconds),
     );
     expect(enemyOf(fight).slowSteps).toBe(0);
 
@@ -175,11 +92,11 @@ describe("the seal of the moons", () => {
   });
 
   test("a new one starts the time again, and hurts nobody", () => {
-    const old = { seal: { kind: "moon", steps: 30 } } as const;
+    const old = { seal: { ...SEALED.seal, steps: 30 } };
     const fight = meet([stand(5, old)]);
     const events = press(fight, "whirlwind", closesAt + 0.1, { target: enemyOf(fight) });
 
-    expect(enemyOf(fight).seal?.steps).toBeGreaterThan(NEW_SEAL.steps - 10);
+    expect(enemyOf(fight).seal?.steps).toBeGreaterThan(stepsIn(MOON_SEAL.seconds) - 10);
     expect(events.filter(({ kind }) => kind === "hit")).toEqual([]);
     expect(playerOf(fight).waits.whirlwind).toBeGreaterThan(stepsIn(SEAL_CALL.wait - 1));
   });
@@ -205,9 +122,6 @@ describe("the constellation", () => {
       Array.from({ length: CONSTELLATION.crystals }, () => "enemy-0"),
     );
     expect(enemyOf(fight).seal?.kind).toBe("moon");
-    expect(enemyOf(fight).health).toBe(
-      ENEMIES.stoneCashew.health - CONSTELLATION.crystals * ARROWS.starCrystal.damage,
-    );
   });
 
   test("shares them, and who is closest to the aim comes first", () => {
@@ -271,7 +185,7 @@ describe("a tree on the way", () => {
 });
 
 describe("the umbral step", () => {
-  test("goes to where she walks, through everybody, and hurts nobody", () => {
+  test("goes to where she walks, through everybody, and the slide itself hurts nobody", () => {
     const fight = meet([stand(2)]);
     const events = press(fight, "parry", UMBRAL_STEP.slidesFor + 0.02, { walk: { x: 0, z: 1 } });
 

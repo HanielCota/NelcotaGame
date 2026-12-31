@@ -9,12 +9,13 @@ import {
 import { Group } from "three";
 
 import { NamedPool } from "../drawing/pool";
+import { createBurnMarks } from "../eclipse/abyss/burn-marks";
+import { createSealMarks } from "../eclipse/seal/seal-marks";
 import type { ShownFight } from "../shown-fight";
 import { createAilmentMarks } from "./ailment-marks";
 import { createAttackView } from "./attacks/attack-view";
 import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
-import { createSealMarks } from "./seal-marks";
 import type { ShownEnemy } from "./stance";
 
 /** Farther than this from who plays, the camera never sees anybody. */
@@ -70,13 +71,12 @@ export async function createEnemies(): Promise<Enemies> {
     pool: new NamedPool(object, () => create(kind), MOST[kind] ?? 1),
   }));
   const attacks = createAttackView();
-  const ailments = createAilmentMarks();
-  const seals = createSealMarks();
+  const marks = [createAilmentMarks(), createSealMarks(), createBurnMarks()];
   const areas = new NamedPool<BossArea>(object, createBossArea);
   const drawn = new Map<string, EnemyFigure>();
   let time = 0;
 
-  object.add(attacks.object, ailments.object, seals.object);
+  object.add(attacks.object, ...marks.map((mark) => mark.object));
 
   return {
     object,
@@ -106,8 +106,10 @@ export async function createEnemies(): Promise<Enemies> {
         },
       );
       attacks.show(seen, mines, seconds);
-      ailments.show(seen, time);
-      seals.show(seen, time);
+
+      for (const mark of marks) {
+        mark.show(seen, time);
+      }
     },
     hit(id) {
       drawn.get(id)?.hit();

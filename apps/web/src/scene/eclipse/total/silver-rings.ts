@@ -1,13 +1,13 @@
 import { smoothstep, TOTAL_ECLIPSE } from "@nelcota/game";
-import { type BufferGeometry, Group, Mesh, OctahedronGeometry, TorusGeometry } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { mix, normalWorld, step, vec3 } from "three/tsl";
-import { MeshBasicNodeMaterial } from "three/webgpu";
+import { Group, Mesh } from "three";
+import { attribute, mix, normalWorld, step, uniform, vec3 } from "three/tsl";
+import { MeshBasicNodeMaterial, type UniformNode } from "three/webgpu";
 
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { paint } from "../../drawing/paint/paint";
 import { ECLIPSE } from "../eclipse-paint";
 import type { EclipseMoment } from "./moments";
+import { createRingShape } from "./ring-shape";
 
 /** From the smallest to the biggest one, with its place after the black sun. In meters and seconds. */
 export const RINGS = [
@@ -17,35 +17,30 @@ export const RINGS = [
 ] as const;
 
 const ALIGN_SECONDS = 0.12;
-const TUBE_SHARE = 0.04;
-const POINTS = 4;
-
 /** Each one collapses this long after the one farther than it. */
 const COLLAPSE_SECONDS = 0.12;
 const COLLAPSE_LATE = 0.07;
 
 const TURNS_PER_SECOND = 0.35;
 
-/** A ring with four points, so everybody sees that it turns. Its axis is Z. */
-function createRing(radius: number): BufferGeometry {
-  const points = Array.from({ length: POINTS }, (_, point) =>
-    new OctahedronGeometry(0.1)
-      .scale(1, 2, 0.6)
-      .translate(0, radius + 0.03, 0)
-      .rotateZ((point / POINTS) * Math.PI * 2),
-  );
-  const ring = new TorusGeometry(radius, TUBE_SHARE * Math.sqrt(radius), 6, 56).toNonIndexed();
-
-  return mergeGeometries([ring, ...points]);
-}
-
-function createSilver(): MeshBasicNodeMaterial {
+/** It shines more with each blow of the light that crosses it. */
+function createSilver(light: UniformNode<"float", number>): MeshBasicNodeMaterial {
   const lit = normalWorld.dot(vec3(-0.4, 0.75, 0.5).normalize());
   const shade = mix(paint(ECLIPSE.deep), paint("#a9a6cf"), step(-0.35, lit));
 
+  const silver = mix(
+    mix(shade, paint(ECLIPSE.silver), step(0.1, lit)),
+    paint(ECLIPSE.light),
+    step(0.7, lit),
+  );
+
   return new MeshBasicNodeMaterial({
     transparent: true, // only to be drawn after the night
-    colorNode: mix(mix(shade, paint(ECLIPSE.silver), step(0.25, lit)), vec3(1), step(0.86, lit)),
+    colorNode: mix(
+      mix(silver, paint(ECLIPSE.light), light),
+      mix(paint(ECLIPSE.violet), paint(ECLIPSE.pale), light.max(step(0.4, lit))),
+      attribute<"float">("stone", "float"),
+    ),
   });
 }
 
@@ -57,10 +52,11 @@ export interface SilverRings {
 
 /** Three rings of silver that line up with the hand, and the beam crosses them. */
 export function createSilverRings(): SilverRings {
-  const silver = createSilver();
+  const light = uniform(0);
+  const silver = createSilver(light);
   const object = new Group();
   const rings = RINGS.map((look, index) => {
-    const mesh = new Mesh(createRing(look.radius), silver);
+    const mesh = new Mesh(createRingShape(look.radius), silver);
 
     mesh.renderOrder = DRAW_ORDER.front;
     mesh.rotation.order = "YXZ";
@@ -72,6 +68,8 @@ export function createSilverRings(): SilverRings {
   return {
     object,
     show({ seconds, pulse }) {
+      light.value = pulse;
+
       for (const { mesh, ahead, alignsAt, late, side } of rings) {
         const closesAt = TOTAL_ECLIPSE.implodesAt + late;
         const aligned = smoothstep(seconds, alignsAt, alignsAt + ALIGN_SECONDS);

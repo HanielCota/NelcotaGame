@@ -9,6 +9,8 @@ import { FROST_LEAP, ICE_VOLLEY } from "./bow/ice-skills";
 import { FALLING_SWORD } from "./called/falling-sword";
 import { WIND } from "./called/whirlwind";
 import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse/eclipse-skills";
+import { SHARDS } from "./eclipse/moon-seal";
+import { UMBRAL_RIFT } from "./eclipse/umbral-rift";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -47,10 +49,11 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       skySword: { damage: NIGHTFALL.damage, wait: null },
     },
     eclipseMage: {
-      swing: { damage: ARROWS.astralDart.damage, wait: null },
-      whirlwind: { damage: null, wait: SEAL_CALL.wait },
+      swing: { damage: ARROWS.strongDart.damage, wait: null },
+      // The circle hurts nobody, and the shards that it leaves do.
+      whirlwind: { damage: SHARDS.bossDamage[3], wait: SEAL_CALL.wait },
       dash: { damage: ARROWS.starCrystal.damage, wait: CONSTELLATION.wait },
-      parry: { damage: null, wait: UMBRAL_STEP.wait },
+      parry: { damage: UMBRAL_RIFT.damage, wait: UMBRAL_STEP.wait },
       skySword: { damage: TOTAL_ECLIPSE.burstDamage, wait: null },
     },
   };

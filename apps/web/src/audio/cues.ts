@@ -19,6 +19,10 @@ type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind
 /** Somebody else is hurt, which matters less than the own wounds. */
 const FRIEND_SHARE = 0.5;
 
+/** The third dart comes again and again, and the hole beats four times. */
+const NOVA_SHARE = 0.35;
+const PULSE_SHARE = 0.5;
+
 /** The boss falls first, and only then the band plays. */
 const NEWS_WAIT_SECONDS = 0.9;
 const COIN_WAIT_SECONDS = 0.12;
@@ -53,8 +57,14 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   nightfall: { name: "hit", share: 0.6 },
   bleeding: null,
   astralDart: { name: "starHit", share: 1 },
+  strongDart: { name: "starHit", share: 1 },
+  darkNova: null,
   starCrystal: { name: "starHit", share: 0.7 },
   lunarSeal: null,
+  shardBreak: { name: "iceBreak", share: 0.45 },
+  lastShard: { name: "iceBreak", share: 1 },
+  abyssFire: null, // it hurts again and again
+  riftPulse: null,
   eclipseBeam: null, // the voice of the beam is in its move
   eclipseBurst: null,
 };
@@ -99,6 +109,10 @@ function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {
       return [{ name: "moonClose", spot }];
     case "eclipseBurst":
       return [{ name: "eclipseBurst", spot }];
+    case "darkNova":
+      return [{ name: "eclipseBurst", spot, share: NOVA_SHARE }];
+    case "riftPulse":
+      return [{ name: "moonClose", spot, share: PULSE_SHARE }];
     default:
       return []; // the move that opened the blade already sounds
   }

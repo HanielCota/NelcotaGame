@@ -49,6 +49,7 @@ const ECLIPSE_MOVES = [
   "dodge",
   "fall",
   "astralDart",
+  "strongDart",
   "lunarSeal",
   "constellation",
   "umbralStep",
@@ -76,9 +77,13 @@ export interface PlayedMove {
   seconds: number;
 }
 
-const COMBO_MOVES = ["swingRight", "swingLeft", "spin"] as const;
-const COMBO_SHOTS = ["shotRight", "shotLow", "shotStrong"] as const;
-const COMBO_CLEAVES = ["cleaveRight", "cleaveLeft", "reap"] as const;
+/** The three blows of each common attack. */
+const COMBOS = {
+  swing: ["swingRight", "swingLeft", "spin"],
+  shot: ["shotRight", "shotLow", "shotStrong"],
+  cleave: ["cleaveRight", "cleaveLeft", "reap"],
+  astralDart: ["astralDart", "astralDart", "strongDart"],
+} as const satisfies Partial<Record<Action["kind"], readonly Move[]>>;
 
 /** A perfect answer turns around in the middle and strikes again. */
 function answerOf(
@@ -92,15 +97,13 @@ function answerOf(
 
 /** Which animation shows the action of a body. Null while it only stands or runs. */
 export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | null {
+  if ("combo" in action) {
+    return { move: COMBOS[action.kind][action.combo], seconds };
+  }
+
   switch (action.kind) {
     case "free":
       return null;
-    case "swing":
-      return { move: COMBO_MOVES[action.combo], seconds };
-    case "shot":
-      return { move: COMBO_SHOTS[action.combo], seconds };
-    case "cleave":
-      return { move: COMBO_CLEAVES[action.combo], seconds };
     case "sunShot":
       return { move: "shotStrong", seconds };
     case "umbralStep":

@@ -24,7 +24,7 @@ const STEPPING: Pose = {
   z: -4,
   heading: 0,
   speed: 0,
-  action: { kind: "umbralStep", steps: 1, isBack: false },
+  action: { kind: "umbralStep", steps: 1, isBack: false, from: { x: 0, z: 0 } },
   actionSeconds: 1 / 60,
   ailment: null,
   ailmentSeconds: 0,

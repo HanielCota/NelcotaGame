@@ -19,6 +19,7 @@ import type {
   Seal,
   Tally,
   ThrownAxe,
+  UmbralRift,
   Want,
   Whirlwind,
 } from "@nelcota/game";
@@ -110,6 +111,7 @@ export type SeenEnemy = Pick<
   | "isAngry"
   | "chillSteps"
   | "bleedSteps"
+  | "burnSteps"
   | "slowSteps"
   | "seal"
   | "action"
@@ -199,9 +201,13 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   isAway: v.boolean(),
 });
 
+/** One for each side of a boss. */
+const MAX_SHARDS = 4;
+
 const seal: v.GenericSchema<unknown, Seal> = v.strictObject({
   kind: v.picklist(["moon", "eclipse"]),
   steps,
+  shards: listOf(steps, MAX_SHARDS),
 });
 
 const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
@@ -213,6 +219,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   isAngry: v.boolean(),
   chillSteps: steps,
   bleedSteps: steps,
+  burnSteps: steps,
   slowSteps: steps,
   seal: v.nullable(seal),
   action: enemyAction,
@@ -272,6 +279,13 @@ const lunarField: v.GenericSchema<unknown, LunarField> = v.strictObject({
   steps,
 });
 
+const umbralRift: v.GenericSchema<unknown, UmbralRift> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
 
 const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
@@ -305,6 +319,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   thrownAxes: listOf(thrownAxe, MAX_THINGS),
   batFlocks: listOf(batFlock, MAX_THINGS),
   lunarFields: listOf(lunarField, MAX_THINGS),
+  umbralRifts: listOf(umbralRift, MAX_THINGS),
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),

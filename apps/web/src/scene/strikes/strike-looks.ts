@@ -73,6 +73,11 @@ const STAR_CHIPS: readonly Splash[] = [
   { burst: BURSTS.starDust, height: 1.35 },
 ];
 
+const ABYSS_CHIPS: readonly Splash[] = [
+  { burst: BURSTS.abyssFlames, height: 1.3 },
+  { burst: BURSTS.abyssEmbers, height: 1.3 },
+];
+
 /** Everything about the look of each blow, so a new one is a new line here and nothing is forgotten. */
 export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   swing: { ...PLAIN, impact: { shake: LIGHT_SHAKE, biteSeconds: 0.045 } },
@@ -171,9 +176,31 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     ...PLAIN,
     landing: STAR_CHIPS,
     impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
-    star: 1,
+    star: 0.9,
   },
-  starCrystal: { ...PLAIN, landing: STAR_CHIPS, star: 0.85 },
+  strongDart: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.manyStarShards, height: 1.3 },
+      { burst: BURSTS.starDust, height: 1.35 },
+    ],
+    landingShake: 0.16,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+    star: 1.6,
+  },
+  darkNova: PLAIN,
+  shardBreak: { ...PLAIN, landing: [{ burst: BURSTS.starShards, height: 0.7 }] },
+  lastShard: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.manyStarShards, height: 0.7 },
+      { burst: BURSTS.moonDust, height: 0.5 },
+    ],
+    landingShake: 0.4,
+  },
+  starCrystal: { ...PLAIN, landing: ABYSS_CHIPS, star: 0.75 },
+  abyssFire: { ...PLAIN, landing: [{ burst: BURSTS.abyssSparks, height: 1.1 }] },
+  riftPulse: { ...PLAIN, landingShake: 0.12 },
   lunarSeal: { ...PLAIN, landing: [{ burst: BURSTS.moonDust, height: 0.3 }], landingShake: 0.2 },
   // It hurts again and again, so each blow is almost only the light at the end of the beam.
   eclipseBeam: {
@@ -182,7 +209,7 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     landingShake: 0.14,
     star: 0.6,
   },
-  eclipseBurst: { ...PLAIN, landingShake: 0.5, star: 2.1 },
+  eclipseBurst: { ...PLAIN, landingShake: 0.5 },
   ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
   thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

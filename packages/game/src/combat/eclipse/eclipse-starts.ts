@@ -4,15 +4,19 @@ import { stepsIn } from "../../time";
 import { canCut, canSwing } from "../action";
 import { aimPlace, aimShot, aimSkill, headingTowards, walkHeading } from "../aiming/aim";
 import type { Foe } from "../foe";
-import { type Move, ROLL } from "../moves";
+import { type Move, NEXT_IN_COMBO, ROLL } from "../moves";
+import { COMBO_SECONDS } from "../skills";
 import { waitSteps } from "../upgrades";
-import { CONSTELLATION, SEAL_CALL, UMBRAL_STEP } from "./eclipse-skills";
+import { CONSTELLATION, DART, SEAL_CALL, UMBRAL_STEP } from "./eclipse-skills";
 
 function startDart(player: Player, command: Command, foes: readonly Foe[]): Player {
+  const combo = player.combo.steps > 0 ? player.combo.next : 0;
+
   return {
     ...player,
     heading: aimShot(player, command, foes),
-    action: { kind: "astralDart", steps: 0 },
+    action: { kind: "astralDart", steps: 0, combo },
+    combo: { next: NEXT_IN_COMBO[combo], steps: stepsIn(DART.seconds + COMBO_SECONDS) },
   };
 }
 
@@ -45,7 +49,12 @@ function startUmbralStep(player: Player, command: Command, foes: readonly Foe[])
   return {
     ...player,
     heading: way ?? aimSkill(player, command, foes),
-    action: { kind: "umbralStep", steps: 0, isBack: way === null },
+    action: {
+      kind: "umbralStep",
+      steps: 0,
+      isBack: way === null,
+      from: { x: player.x, z: player.z },
+    },
     waits: { ...player.waits, parry: waitSteps(player, "parry", UMBRAL_STEP.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(UMBRAL_STEP.safeSeconds)),
   };

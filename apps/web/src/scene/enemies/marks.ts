@@ -2,6 +2,7 @@ import {
   type BufferGeometry,
   DynamicDrawUsage,
   InstancedMesh,
+  type Material,
   MeshBasicMaterial,
   Object3D,
   type Quaternion,
@@ -18,8 +19,10 @@ export class Marks {
   private readonly each = new Object3D();
   private used = 0;
 
-  constructor(shape: BufferGeometry, color: string, count: number) {
-    this.object = new InstancedMesh(shape, new MeshBasicMaterial({ color }), count);
+  constructor(shape: BufferGeometry, look: string | Material, count: number) {
+    const paint = typeof look === "string" ? new MeshBasicMaterial({ color: look }) : look;
+
+    this.object = new InstancedMesh(shape, paint, count);
     this.object.instanceMatrix.setUsage(DynamicDrawUsage);
     this.object.frustumCulled = false; // they go wherever the enemies go
     this.object.renderOrder = DRAW_ORDER.mark;

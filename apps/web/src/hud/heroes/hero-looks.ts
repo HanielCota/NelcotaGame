@@ -191,27 +191,28 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     moves: {
       swing: {
         name: "Dardo Astral",
-        about: "Dispara um dardo na direção da mira, também andando.",
+        about:
+          "Dispara dardos na direção da mira, também andando. O terceiro fere quem está em volta.",
         icon: astralDart,
-        blow: "Dano",
+        blow: "Dano do terceiro dardo",
       },
       whirlwind: {
         name: "Selo Lunar",
-        about: "Duas luas fecham um círculo, que marca e deixa lento quem entra.",
+        about: "Um círculo marca e deixa lento quem entra. Acerte os fragmentos para quebrá-los.",
         icon: lunarSeal,
-        blow: "Não tira vida",
+        blow: "Dano do fragmento",
       },
       dash: {
-        name: "Constelação",
-        about: "Cinco cristais perseguem quem está marcado. Sem marcas, eles vão reto.",
+        name: "Constelação Abissal",
+        about: "Cinco chamas perseguem e queimam quem está marcado. Sem marcas, elas vão reto.",
         icon: constellation,
-        blow: "Dano por cristal",
+        blow: "Dano por chama",
       },
       parry: {
-        name: "Passo Umbral",
-        about: "Desliza para longe e, por um instante, nada acerta você.",
+        name: "Ruptura Umbral",
+        about: "Desliza para longe e deixa um vórtice, que puxa e fere os inimigos.",
         icon: umbralStep,
-        blow: "Não tira vida",
+        blow: "Dano por pulso",
       },
       skySword: {
         name: "Eclipse Total",

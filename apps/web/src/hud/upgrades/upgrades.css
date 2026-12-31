@@ -397,7 +397,7 @@
   }
 }
 
-/* A long name, such as "Constelação", takes a part of the place of the blocks. */
+/* A long name, such as "Constelação Abissal", takes a part of the place of the blocks. */
 @media (max-width: 360px) {
   #upgrade-moves label {
     grid-template-columns: auto minmax(0, 1.9fr) minmax(0, 1fr) 60px;

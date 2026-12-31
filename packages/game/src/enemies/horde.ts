@@ -1,13 +1,13 @@
-import { isDripping } from "../combat/axe/bleeding";
 import type { Whirlwind } from "../combat/called/whirlwind";
-import { type Seal, sealAfter } from "../combat/eclipse/moon-seal";
+import { newSeal, sealAfter } from "../combat/eclipse/moon-seal";
+import type { UmbralRift } from "../combat/eclipse/umbral-rift";
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
 import type { Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
-import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
+import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, pullEnemy, releaseEnemy } from "./blows";
 import { hangLastBoss, hideLastBoss, isLastBoss, placeMiniBosses } from "./bosses";
 import {
   type Blast,
@@ -123,11 +123,6 @@ export class Horde {
     return this.enemies.filter(isInReach);
   }
 
-  /** Whose wound hurts in the step that comes now. */
-  readDripping(): Enemy[] {
-    return this.enemies.filter((enemy) => isDripping(enemy) && isInReach(enemy));
-  }
-
   /** Who the wind does not lift, and stays around instead. */
   readHeavy(): Enemy[] {
     return this.readTargets().filter(({ kind }) => ENEMIES[kind].isBoss);
@@ -171,8 +166,25 @@ export class Horde {
     return hurt.health === 0 ? hurt : null;
   }
 
-  seal(ids: readonly string[], seal: Seal): void {
-    this.change(ids, (enemy) => ({ ...enemy, seal: sealAfter(enemy.seal, seal) }));
+  seal(ids: readonly string[]): void {
+    this.change(ids, (enemy) => ({ ...enemy, seal: sealAfter(enemy.seal, newSeal(enemy)) }));
+  }
+
+  /** Their seals turn into small eclipses, which last for this many steps. */
+  doom(ids: readonly string[], steps: number): void {
+    this.change(ids, (enemy) => ({ ...enemy, seal: { kind: "eclipse", steps, shards: [] } }));
+  }
+
+  breakShard(id: string, side: number): void {
+    this.change([id], ({ seal, ...enemy }) => ({
+      ...enemy,
+      seal:
+        seal === null ? null : { ...seal, shards: seal.shards.filter((other) => other !== side) },
+    }));
+  }
+
+  pull(rift: UmbralRift): void {
+    this.replace((enemy) => (isInReach(enemy) ? pullEnemy(enemy, rift) : enemy));
   }
 
   /** Only in the step that comes. */

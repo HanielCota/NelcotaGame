@@ -26,6 +26,8 @@ const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 const BLEEDING = ["#ff4a5f", "#d8163a", "#8f0f2c"] as const;
 const STARS = ["#ffffff", "#e3d0ff", "#a66bff"] as const;
 const AMETHYST = ["#d3b5ff", "#a66bff", "#6a2fd6"] as const;
+const ABYSS = ["#7536d6", "#b787f5", "#4a1fa0"] as const;
+const EMBERS = ["#ff7733", "#ffb066", "#b787f5"] as const;
 const NIGHT = ["#c2183f", "#7a1033", "#3a1330"] as const;
 
 /** What each thing throws around. */
@@ -126,6 +128,34 @@ export const BURSTS = {
     rise: 0.9,
     size: 0.14,
     seconds: 0.6,
+  },
+  /** The fire of the abyss when it hits, and each time that it hurts. */
+  abyssFlames: {
+    shape: "puff",
+    tones: ABYSS,
+    count: 7,
+    speed: 3.6,
+    rise: 0.9,
+    size: 0.13,
+    seconds: 0.45,
+  },
+  abyssEmbers: {
+    shape: "glint",
+    tones: EMBERS,
+    count: 7,
+    speed: 4.4,
+    rise: 1.5,
+    size: 0.12,
+    seconds: 0.7,
+  },
+  abyssSparks: {
+    shape: "glint",
+    tones: EMBERS,
+    count: 4,
+    speed: 1.8,
+    rise: 1.8,
+    size: 0.1,
+    seconds: 0.55,
   },
   moonDust: {
     shape: "glint",

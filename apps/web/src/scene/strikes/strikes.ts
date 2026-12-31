@@ -4,9 +4,10 @@ import { Group } from "three";
 import { createBatPets } from "../bats/bat-pets";
 import { createNightAura } from "../bats/night-aura";
 import type { Character } from "../characters/character";
+import { createWaitingFlames } from "../eclipse/abyss/waiting-flames";
+import { createVoidOrb } from "../eclipse/orb/void-orb";
 import { createTotalEclipse } from "../eclipse/total/total-eclipse";
 import { createUmbralShadows } from "../eclipse/umbral-shadows";
-import { createWaitingCrystals } from "../eclipse/waiting-crystals";
 import { createIceCircle } from "../ice/ice-circle";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
@@ -15,17 +16,24 @@ import { createGuardArc } from "./guard-arc";
 import type { StrikeEffect } from "./strike-effect";
 
 /** The body that the lights follow, with the blades and the hand that they leave. */
-export type Body = Pick<Character, "object" | "blades" | "palm">;
+export type Body = Pick<Character, "object" | "blades" | "palm" | "orb">;
 
 /** What goes with one hero even when they do nothing. */
-function companyOf(hero: HeroKind, { object, palm }: Body): StrikeEffect[] {
+function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] {
   if (hero === "vampireMaid") {
     return [createBatPets(), createNightAura()];
   }
 
-  return palm === null
-    ? []
-    : [createWaitingCrystals(), createUmbralShadows(object), createTotalEclipse(palm)];
+  if (palm === null || orb === null) {
+    return [];
+  }
+
+  return [
+    createVoidOrb(orb),
+    createWaitingFlames(orb),
+    createUmbralShadows(object),
+    createTotalEclipse(palm),
+  ];
 }
 
 /** Every light and wind that goes with the moves of one body. */
