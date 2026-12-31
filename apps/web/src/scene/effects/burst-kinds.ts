@@ -1,3 +1,5 @@
+import type { AilmentKind } from "@nelcota/game";
+
 import type { Burst } from "./bursts";
 
 const DUST = ["#f1dfb8", "#e0c392", "#caa06e"] as const;
@@ -10,6 +12,7 @@ const STEEL = ["#ffffff", "#ffe9a8", "#ffc535", "#f08a1c"] as const;
 const FIRE = ["#fff2a8", "#ffb52e", "#ff5a1f"] as const;
 const JUICE = ["#ffc42e", "#f58a1f", "#ea4a2a"] as const;
 const GREEN_JUICE = ["#d6e04a", "#a9cc3a", "#74a72c"] as const;
+const BLOOD = ["#ff4a55", "#d81f35", "#9c0f28"] as const;
 const CURE = ["#ffffff", "#ff9db0", "#f0445a"] as const;
 const SHELL = ["#a08a7c", "#7d6a60", "#c2ad9d"] as const;
 const ROCK = ["#9aa3b8", "#7b8399", "#c3cad8"] as const;
@@ -128,6 +131,15 @@ export const BURSTS = {
     size: 0.09,
     seconds: 0.45,
   },
+  blood: {
+    shape: "puff",
+    tones: BLOOD,
+    count: 8,
+    speed: 3.6,
+    rise: 1,
+    size: 0.09,
+    seconds: 0.5,
+  },
   manyLeaves: {
     shape: "petal",
     tones: LEAVES,
@@ -232,3 +244,19 @@ export const BURSTS = {
     seconds: 1.3,
   },
 } as const satisfies Record<string, Burst>;
+
+/** When something of a boss gets to somebody. */
+export const AILMENT_BURSTS: Readonly<Record<AilmentKind, Burst>> = {
+  rooted: BURSTS.thorns,
+  frozen: BURSTS.manyGlints,
+  gilded: BURSTS.coins,
+  dazed: BURSTS.rocks,
+  poisoned: BURSTS.greenJuice,
+  bleeding: BURSTS.blood,
+};
+
+/** What held the whole body comes apart at its end. */
+export const ENDED_AILMENT_BURSTS: Partial<Readonly<Record<AilmentKind, Burst>>> = {
+  frozen: BURSTS.manyIceShards,
+  gilded: BURSTS.coins,
+};

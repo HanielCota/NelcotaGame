@@ -1,13 +1,14 @@
-import { blessedDamage, blessedPower, type Blessing, softenedDamage } from "./blessings/blessings";
+import { blessedDamage, blessedPower, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
 import type { Action, MoveKind } from "./combat/action";
 import { type Called, CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
-import { deflect } from "./combat/received/parry";
+import { takeBlow } from "./combat/received/take-blow";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS, type StrikeKind } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
+import { ATTACKS } from "./enemies/attacks/attacks";
 import { readPrey } from "./enemies/attacks/choose-attack";
 import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
@@ -24,9 +25,10 @@ import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
+import { drainIn } from "./players/vitals/ailments";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { FallenHearts } from "./players/vitals/fallen-hearts";
-import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
+import { canRise, isFallen } from "./players/vitals/health";
 import type { Heart } from "./players/vitals/hearts";
 import { Tallies, type Tally } from "./tallies";
 import {
@@ -235,19 +237,21 @@ export class Fight {
     }
 
     const foes = this.readFoes();
-    const { player, presses: left } = stepBody(
-      { player: presses.has("drink") ? this.drink(id, before) : before, presses },
-      held,
-      foes,
-    );
+    const ready = presses.has("drink") ? this.drink(id, before) : before;
+    const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
     const { action, x, z } = player;
     const started = startedMove(action);
+    const drain = drainIn(ready);
 
     this.players.set(id, player);
     this.wishes.set(id, { ...wish, presses: left });
 
     if (started !== null) {
       this.events.push({ kind: "started", who: id, move: started, x, z });
+    }
+
+    if (drain !== null) {
+      this.events.push({ kind: "drained", who: id, ...drain, x, z });
     }
 
     this.called.call(id, player);
@@ -440,6 +444,7 @@ export class Fight {
       this.strikeAll({
         foe: dummy,
         damage: DUMMY_STRIKE.damage,
+        ailment: null,
         reaches: (body) => isHitByDummy(dummy, body),
       });
     }
@@ -467,6 +472,7 @@ export class Fight {
       this.strikeAll({
         foe: enemy,
         damage: blast.damage,
+        ailment: blast.attack === null ? null : (ATTACKS[blast.attack].ailment ?? null),
         reaches: (body) => isInShape(blast.shape, body),
       });
     }
@@ -479,50 +485,24 @@ export class Fight {
   }
 
   private landBlows(): void {
-    for (const { who, foe, damage, reaches } of this.blows.take(
+    for (const { who, reaches, ...blow } of this.blows.take(
       (id) => this.wishes.get(id)?.delay ?? 0,
     )) {
       const player = this.players.get(who);
 
-      if (player !== undefined && reaches(player)) {
-        this.takeBlow(who, foe, damage);
+      if (player === undefined || this.progress.isWon || !reaches(player)) {
+        continue;
       }
-    }
-  }
 
-  private takeBlow(id: string, foe: Foe, usual: number): void {
-    const player = this.players.get(id);
+      const after = takeBlow(who, player, blow, this.events);
 
-    // Nobody falls behind the results of a match that is won.
-    if (player === undefined || this.progress.isWon) {
-      return;
-    }
+      if (after !== player) {
+        this.players.set(who, after);
+      }
 
-    const { x, z } = player;
-    const answer = deflect(player, foe);
-
-    if (answer !== null && answer.action.kind === "counter") {
-      const { isPerfect } = answer.action;
-
-      this.players.set(id, answer);
-      this.events.push({ kind: "deflected", who: id, foe: foe.id, isPerfect, x, z });
-
-      return;
-    }
-
-    const damage = softenedDamage(player, usual);
-    const hurt = hurtPlayer(player, damage);
-
-    if (hurt === player) {
-      return;
-    }
-
-    this.players.set(id, hurt);
-    this.events.push({ kind: "hurt", who: id, damage, x, z });
-
-    if (isFallen(hurt)) {
-      this.events.push({ kind: "fell", who: id, x, z });
-      this.tallies.add(id, { falls: 1 });
+      if (!isFallen(player) && isFallen(after)) {
+        this.tallies.add(who, { falls: 1 });
+      }
     }
   }
 }

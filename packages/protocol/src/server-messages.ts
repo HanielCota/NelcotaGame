@@ -25,6 +25,7 @@ import { arrowKind, bossKind, matchEvent } from "./events";
 import { hero, nickname, roomCode, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import {
+  ailment,
   amount,
   coins,
   drinks,
@@ -72,7 +73,7 @@ export interface WaitingRoom {
 /** Somebody else of the room. */
 export type Friend = Pick<
   Player,
-  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health"
+  "hero" | "outfit" | "x" | "z" | "heading" | "speed" | "action" | "health" | "ailment"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -142,6 +143,8 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   breathlessSteps: steps,
   stamina: amount,
   windedSteps: steps,
+  ailment,
+  resistSteps: steps,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -154,6 +157,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   speed: amount,
   action,
   health: amount,
+  ailment,
   isAway: v.boolean(),
 });
 

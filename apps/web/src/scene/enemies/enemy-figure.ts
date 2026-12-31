@@ -12,8 +12,10 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
+import { Handover } from "../drawing/motion/handover";
 import { moveSpring, type Spring } from "../drawing/motion/spring";
 import { createHalo } from "../drawing/paint/halo";
+import { createIceBlockMaker, type Hold, type IceBlock } from "../ice/ice-block";
 import { requireBone } from "./body/bone";
 import { BossJoints } from "./body/boss-joints";
 import { type Course, FruitLimbs, type Limbs, SMALLEST } from "./body/limbs";
@@ -26,7 +28,6 @@ import {
   MODELS,
   sizeOf,
 } from "./enemy-looks";
-import { createIceBlockMaker, type IceBlock } from "./ice-block";
 import { type Stance, STANDING } from "./pose";
 import { type ShownEnemy, stanceOf } from "./stance";
 import { createHeadwearMaker, type Headwear } from "./wear/headwear";
@@ -81,6 +82,17 @@ function fuseOf(enemy: ShownEnemy): number {
   return action.kind === "windup"
     ? MathUtils.clamp(actionSeconds / warningSeconds(action.attack, enemy.isAngry), 0, 1)
     : Number(action.kind === "attack");
+}
+
+/** The same action twice in a row, as in three dashes, has another name each time. */
+function nameOf({ action, attacksDone }: ShownEnemy): string {
+  return `${action.kind}-${attacksDone}`;
+}
+
+function holdOf({ action, actionSeconds }: ShownEnemy): Hold | null {
+  return action.kind === "frozen"
+    ? { seconds: actionSeconds, left: action.seconds - actionSeconds }
+    : null;
 }
 
 export interface EnemyFigure {
@@ -143,6 +155,10 @@ class Figure implements EnemyFigure {
   private readonly shown = { stretch: 1, tilt: 0, sway: 0, lift: 0 };
   private readonly walked = { meters: 0, share: 0 };
   private stance: Stance = STANDING;
+  /** Which action the last pose was of. */
+  private doing = "";
+  private readonly turn = new Handover();
+  private readonly flip = new Handover();
   private readonly jelly: Spring = { at: 0, speed: 0 };
   /** Where it was in the last picture. */
   private readonly before = { x: 0, z: 0, high: 0, heading: 0 };
@@ -197,7 +213,7 @@ class Figure implements EnemyFigure {
     this.glow(enemy, time);
     this.headwear.burn(fuseOf(enemy), time);
     this.chill(enemy, seconds);
-    this.ice.show(enemy);
+    this.ice.show(holdOf(enemy));
   }
 
   /** The ice holds it in the middle of whatever it was doing. */
@@ -213,7 +229,7 @@ class Figure implements EnemyFigure {
 
     walked.meters += course.ahead * seconds;
     walked.share = MathUtils.damp(walked.share, share, WALK_CHANGE_PER_SECOND, seconds);
-    this.stance = stanceOf(enemy, time, walked);
+    this.stance = this.settle(enemy, stanceOf(enemy, time, walked), seconds);
 
     const { stretch, tilt, sway, lift } = this.stance;
 
@@ -222,6 +238,20 @@ class Figure implements EnemyFigure {
     shown.sway = MathUtils.damp(shown.sway, sway, SWAY_PER_SECOND, seconds);
     shown.lift = MathUtils.damp(shown.lift, lift, LIFT_PER_SECOND, seconds);
     this.limbs.move(this.stance, course, time, seconds);
+  }
+
+  /** An attack may end with its back to the front. The next pose takes the body from there. */
+  private settle(enemy: ShownEnemy, stance: Stance, seconds: number): Stance {
+    const doing = nameOf(enemy);
+    const isNew = doing !== this.doing;
+
+    this.doing = doing;
+
+    return {
+      ...stance,
+      turn: this.turn.follow(stance.turn, isNew, seconds),
+      flip: this.flip.follow(stance.flip, isNew, seconds),
+    };
   }
 
   private wear(phase: Phase): void {
@@ -257,6 +287,9 @@ class Figure implements EnemyFigure {
     const { stretch, tilt, sway, lift } = stance;
 
     this.stance = stance;
+    this.doing = nameOf(enemy);
+    this.turn.forget(stance.turn);
+    this.flip.forget(stance.flip);
     Object.assign(this.shown, { stretch, tilt, sway, lift });
     this.walked.share = 0;
     this.remember(enemy);

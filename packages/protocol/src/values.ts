@@ -1,4 +1,6 @@
 import {
+  type Ailment,
+  AILMENT_KINDS,
   BLESSINGS,
   CAJUINA,
   type Gifts,
@@ -38,6 +40,13 @@ export const levels: v.GenericSchema<unknown, Levels> = v.strictObject({
   parry: level,
   skySword: level,
 });
+
+export const ailmentKind = v.picklist(AILMENT_KINDS);
+
+/** What a blow left on somebody, or null. */
+export const ailment: v.GenericSchema<unknown, Ailment | null> = v.nullable(
+  v.strictObject({ kind: ailmentKind, steps }),
+);
 
 export const outfitName = v.picklist(OUTFITS);
 

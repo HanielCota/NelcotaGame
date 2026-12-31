@@ -12,6 +12,7 @@ import {
   watchOf,
 } from "@nelcota/game";
 
+import { createAilmentPlate } from "../hud/ailment/ailment-plate";
 import { createComboSign } from "../hud/combo/combo-sign";
 import { createComboCounter } from "../hud/combo/count-combo";
 import { createFallenWindow } from "../hud/fallen-window";
@@ -57,7 +58,7 @@ export interface Hud {
   show: (match: ShownMatch, locked: Dummy | Enemy | null, seconds: number) => void;
 }
 
-/** The health, the strength of the sword of the sky, the stamina, the skills and the window of who fell. */
+/** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and the window of who fell. */
 function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlayer) => void {
   const fallen = findPart("fallen");
 
@@ -68,6 +69,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
   const health = createMeter(findPart("health"));
   const power = createMeter(findPart("power"));
   const stamina = createMeter(findPart("stamina"));
+  const showAilment = createAilmentPlate(findPart("ailment"));
   const showSkills = createSkillBar(buttons);
   const showFallen = createFallenWindow(fallen, buttons.rise);
 
@@ -75,6 +77,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): (player: ShownPlay
     health.show(player.health, FULL_HEALTH);
     power.show(player.power, SKY_SWORD.damageToFill);
     stamina.show(player.stamina, FULL_STAMINA);
+    showAilment(player);
     showSkills(player);
     showFallen(player);
   };

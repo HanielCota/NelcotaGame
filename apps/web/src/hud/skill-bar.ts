@@ -1,4 +1,4 @@
-import { hasStaminaFor, type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
+import { hasStaminaFor, isAbleTo, type Player, SKY_SWORD, STEP_SECONDS } from "@nelcota/game";
 
 import { findPart } from "./page";
 
@@ -23,7 +23,7 @@ export interface SkillButtons {
   drink: HTMLElement;
 }
 
-type Readiness = Pick<Player, "waits" | "power" | "drinks" | "stamina">;
+type Readiness = Pick<Player, "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment">;
 
 interface SkillState {
   /** How much of the skill is ready, from 0 to 1. */
@@ -53,7 +53,7 @@ class SkillButton {
     this.missing = missing;
   }
 
-  /** The wait may be over, but the skill costs more stamina than what is left. */
+  /** The wait may be over, but there is not enough stamina, or the body cannot do it now. */
   tire(isTired: boolean): void {
     if (isTired === this.isTired) {
       return;
@@ -149,13 +149,16 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
 
   const showDrinks = createDrinkButton(buttons.drink);
 
-  return ({ waits, power, drinks, stamina }) => {
+  return (player) => {
+    const { waits, power, drinks } = player;
+
     for (const { skill, button, read } of waiting) {
       button.show(read(waits[skill]));
-      button.tire(!hasStaminaFor({ stamina }, skill));
+      button.tire(!hasStaminaFor(player, skill) || !isAbleTo(player, skill));
     }
 
     skySword.show(readPower(power));
+    skySword.tire(!isAbleTo(player, "skySword"));
     showDrinks(waits.drink, drinks);
   };
 }

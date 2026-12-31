@@ -232,3 +232,31 @@ test("the slide comes back to where it started", () => {
   expect(metersBetween(poseIn("mudSlide", aim, 0.8), aim.target)).toBeCloseTo(0);
   expect(metersBetween(poseIn("mudSlide", aim, seconds), FIELD)).toBeCloseTo(0);
 });
+
+function metersOf(shape: Shape): number {
+  return shape.kind === "lane" ? shape.meters : 0;
+}
+
+test.each([
+  ["boulder", 1],
+  ["royalRush", 1],
+  ["tripleDash", 1],
+  ["cracks", 3],
+  ["mudSlide", 2],
+] as const)("each piece of the %s knows its whole way, and it has %i", (attack, ways) => {
+  const zones = ATTACKS[attack].zones({ from: FIELD, target: pointAhead(FIELD, 0, 8) });
+  const runs = new Set(zones.map(({ run }) => run));
+
+  expect(runs.has(null)).toBe(false);
+  expect(runs.size).toBe(ways);
+
+  for (const run of runs) {
+    const pieces = zones.filter((zone) => zone.run === run);
+    const meters = pieces.reduce((sum, { shape }) => sum + metersOf(shape), 0);
+
+    expect(run?.way.meters).toBeCloseTo(meters);
+    expect(Number(run?.startsAt) + Number(run?.seconds)).toBeCloseTo(
+      Math.max(...pieces.map(({ landsAt }) => landsAt)),
+    );
+  }
+});

@@ -1,9 +1,8 @@
 import { smoothstep } from "@nelcota/game";
 import { Group } from "three";
 
-import { createCrystals } from "../ice/crystal";
-import { createClearIce, createHardIce } from "../ice/ice-paint";
-import type { ShownEnemy } from "./stance";
+import { createCrystals } from "./crystal";
+import { createClearIce, createHardIce } from "./ice-paint";
 
 const GROW_SECONDS = 0.12;
 
@@ -11,12 +10,19 @@ const GROW_SECONDS = 0.12;
 const CRACKING_SECONDS = 0.45;
 const CRACKING_TURN = 0.05;
 
-export interface IceBlock {
-  object: Group;
-  show: (enemy: ShownEnemy) => void;
+/** How long the ice has been there, and how long it still holds. */
+export interface Hold {
+  readonly seconds: number;
+  readonly left: number;
 }
 
-/** Prepares the shapes and the paints once, for the ice of every enemy. */
+export interface IceBlock {
+  object: Group;
+  /** Null when nobody is inside it. */
+  show: (hold: Hold | null) => void;
+}
+
+/** Prepares the shapes and the paints once, for the ice of everybody. */
 export function createIceBlockMaker(): () => IceBlock {
   const block = createClearIce(
     createCrystals([
@@ -40,16 +46,16 @@ export function createIceBlockMaker(): () => IceBlock {
 
     return {
       object,
-      show({ action, actionSeconds }) {
-        object.visible = action.kind === "frozen";
+      show(hold) {
+        object.visible = hold !== null;
 
-        if (action.kind !== "frozen") {
+        if (hold === null) {
           return;
         }
 
-        const left = action.seconds - actionSeconds;
+        const { seconds, left } = hold;
 
-        object.scale.setScalar(0.5 + 0.5 * smoothstep(actionSeconds, 0, GROW_SECONDS));
+        object.scale.setScalar(0.5 + 0.5 * smoothstep(seconds, 0, GROW_SECONDS));
         object.rotation.z = left < CRACKING_SECONDS ? Math.sin(left * 70) * CRACKING_TURN : 0;
       },
     };

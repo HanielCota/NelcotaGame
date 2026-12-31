@@ -69,7 +69,7 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
     },
     travel(id, place) {
       const player = requirePlayer(id);
-      const { health, breathlessSteps, stamina, windedSteps } = player;
+      const { health, breathlessSteps, stamina, windedSteps, ailment, resistSteps } = player;
 
       if (isFallen(player)) {
         return;
@@ -81,6 +81,8 @@ export function createMatch(phase: Phase = 1, seed = 1): Match {
         breathlessSteps,
         stamina,
         windedSteps,
+        ailment,
+        resistSteps,
       });
     },
     restock(id, drinks) {

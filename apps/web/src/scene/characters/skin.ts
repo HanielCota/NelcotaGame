@@ -6,12 +6,11 @@ import {
   type Texture,
 } from "three";
 import { cameraProjectionMatrix, modelScale, positionView, vec4 } from "three/tsl";
-import { type Material, MeshBasicNodeMaterial } from "three/webgpu";
+import { type Material, MeshBasicNodeMaterial, type Node } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { DRAWN_OUTLINE, OUTLINE_ATTRIBUTE, THIN_OUTLINE } from "../drawing/paint/outline";
 import { createToonPaint } from "../drawing/paint/toon";
-import type { Face } from "./face";
 
 /** Clothes are often seen from the side, where the card would mix their colors into a blur. */
 const SIDEWAYS_SAMPLES = 8;
@@ -87,8 +86,11 @@ function createOutline(skin: SkinnedMesh): SkinnedMesh {
   return outline;
 }
 
-/** Gives a body that bends the same paint and the same outline of the scenery, and a face that changes. Tells the picture of it. */
-export function paintSkin(skin: SkinnedMesh, face?: Face): Texture | null {
+/** The color of a body from its picture, when something in it changes. */
+type ColorOf = (picture: Texture) => Node<"vec4">;
+
+/** Gives a body that bends the same paint and the same outline of the scenery. Tells the picture of it. */
+export function paintSkin(skin: SkinnedMesh, colorOf?: ColorOf): Texture | null {
   const plain: unknown = skin.material;
 
   if (!(plain instanceof MeshStandardMaterial)) {
@@ -109,7 +111,7 @@ export function paintSkin(skin: SkinnedMesh, face?: Face): Texture | null {
   const { map } = plain;
 
   skin.material = createToonPaint(
-    face === undefined || map === null ? { map } : { colorNode: face.paint(map) },
+    colorOf === undefined || map === null ? { map } : { colorNode: colorOf(map) },
   );
   skin.castShadow = true;
   skin.receiveShadow = true;

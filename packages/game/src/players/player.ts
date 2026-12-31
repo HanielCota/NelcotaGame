@@ -5,6 +5,7 @@ import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
+import type { Ailment } from "./vitals/ailments";
 
 /** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
@@ -64,6 +65,10 @@ export interface Player extends Build {
   readonly stamina: number;
   /** Steps until the stamina starts to come back. */
   readonly windedSteps: number;
+  /** What a blow of a boss left on them. Never two at once. */
+  readonly ailment: Ailment | null;
+  /** Steps in which no other one gets to them. */
+  readonly resistSteps: number;
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
@@ -93,6 +98,8 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     breathlessSteps: 0,
     stamina: FULL_STAMINA,
     windedSteps: 0,
+    ailment: null,
+    resistSteps: 0,
   };
 }
 

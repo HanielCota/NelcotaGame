@@ -65,12 +65,20 @@ export {
   middleOf,
   type Shape,
 } from "./enemies/attacks/shape";
-export type { Motion, Zone } from "./enemies/attacks/attack";
+export type { Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, MINI_BOSSES } from "./enemies/bosses";
 export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
+export {
+  approach,
+  clamp,
+  lerp,
+  smoothstep,
+  turnBetween,
+  turnTowards,
+  wrapTurn,
+} from "./geometry/blend";
 export { createChance } from "./geometry/chance";
-export { approach, clamp, lerp, smoothstep, turnBetween, turnTowards } from "./geometry/blend";
 export {
   disc,
   distanceToArea,
@@ -128,6 +136,14 @@ export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
 export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
+export {
+  type Ailment,
+  AILMENT_KINDS,
+  type AilmentKind,
+  AILMENTS,
+  isAbleTo,
+  isStatue,
+} from "./players/vitals/ailments";
 export { CAJUINA } from "./players/vitals/cajuina";
 export { type Command, STANDING, type Want, WANTS } from "./players/command";
 export { canRise, FALL } from "./players/vitals/health";

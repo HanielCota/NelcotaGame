@@ -8,10 +8,11 @@ import {
 } from "@nelcota/game";
 import { Group } from "three";
 
+import { createAilmentWatch } from "./characters/ailments/ended-ailments";
 import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People } from "./characters/people";
 import { colorHalos } from "./drawing/paint/halo";
-import { BURSTS } from "./effects/burst-kinds";
+import { AILMENT_BURSTS, BURSTS, ENDED_AILMENT_BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
 import { isGroundShaking, splashesOf } from "./enemies/attacks/splashes";
 import type { Enemies } from "./enemies/enemies";
@@ -83,6 +84,7 @@ export class Reactions {
   private readonly ice = new IceEffects((burst, place, height) => {
     this.throw(burst, place, height);
   });
+  private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
 
@@ -99,7 +101,9 @@ export class Reactions {
 
     const dangers = enemies.filter(({ action }) => DANGEROUS.has(action.kind));
 
-    this.people.show([{ ...player, id: this.feeling.me }, ...friends], dangers, seconds);
+    const everybody = [{ ...player, id: this.feeling.me }, ...friends];
+
+    this.people.show(everybody, dangers, seconds);
     this.dummies.show(dummies, seconds);
     this.enemies.show(fight, seconds);
     this.bursts.show(seconds);
@@ -110,7 +114,16 @@ export class Reactions {
 
     for (const event of events) {
       this.react(event, [...dummies, ...enemies]);
+      this.touch(event);
       this.splash(event, enemies);
+    }
+
+    for (const { kind, x, z } of this.endedAilments(everybody)) {
+      const burst = ENDED_AILMENT_BURSTS[kind];
+
+      if (burst !== undefined) {
+        this.throw(burst, { x, z }, 1.2);
+      }
     }
 
     this.watch(fight.whirlwinds, fight.fallingSwords);
@@ -151,8 +164,20 @@ export class Reactions {
         this.feel(event.who, 1);
         break;
       default:
-        this.praise(event);
-        break; // splash() shows the enemies, the camera follows who rises, and a button tells the power
+        break; // touch() and splash() show the rest, the camera follows who rises, and a button tells the power
+    }
+  }
+
+  /** What a body gets that is not a blow: a cure, or what a boss leaves on it. */
+  private touch(event: MatchEvent): void {
+    this.praise(event);
+
+    if (event.kind === "afflicted") {
+      this.throw(AILMENT_BURSTS[event.ailment], event, 1);
+    }
+
+    if (event.kind === "drained") {
+      this.throw(AILMENT_BURSTS[event.by], event, 1.4);
     }
   }
 
