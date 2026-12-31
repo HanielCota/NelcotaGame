@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { describeServed, isServed, offerOf, type ShopView } from "./shop-text";
+import { describeServed, isServed, lookOf, offerOf, type ShopView } from "./shop-text";
 
 const NEW: ShopView = {
   goods: {
@@ -59,6 +59,17 @@ test("clothes that are theirs are put on or taken off for nothing", () => {
 
 test("a full bag takes no other drink", () => {
   expect(offerOf("cajuina", DRESSED)).toMatchObject({ deed: null, state: "Bolsa cheia" });
+});
+
+test("the shop speaks of Niri as a man", () => {
+  expect(lookOf("carcara").about).toBe("Roupa do Niri");
+  expect(lookOf("pitanga").about).toBe("Roupa da Arqueira");
+  expect(describeServed({ kind: "outfit", outfit: "luarDoSertao" })).toBe(
+    "Roupa comprada. O Niri já está com ela.",
+  );
+  expect(describeServed({ kind: "wear", hero: "gravityMage", outfit: "reiDoCangaco" })).toBe(
+    "O Niri trocou de roupa.",
+  );
 });
 
 test("an order is done when the person has what it asked for", () => {

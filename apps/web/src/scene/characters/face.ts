@@ -26,6 +26,11 @@ const EFFORTS: ReadonlySet<Action["kind"]> = new Set([
   "axeThrow",
   "batPounce",
   "nightfall",
+  "arcaneShot",
+  "hurl",
+  "repulsion",
+  "collapse",
+  "crush",
 ]);
 
 /** The mouth does not close between two strikes in a row. */

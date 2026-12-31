@@ -57,9 +57,9 @@ export function lookOf(good: Good): GoodLook {
     };
   }
 
-  const { hero } = OUTFIT_GOODS[good];
+  const { article, role } = HERO_LOOKS[OUTFIT_GOODS[good].hero];
 
-  return { ...OUTFIT_LOOKS[good], about: `Roupa da ${HERO_LOOKS[hero].role}` };
+  return { ...OUTFIT_LOOKS[good], about: `Roupa d${article} ${role}` };
 }
 
 function describeMissing(price: number, coins: number): string {
@@ -138,21 +138,28 @@ export function isServed(order: Order, { purchases, outfits, worn }: Goods): boo
   }
 }
 
+/** The hero at the start of a sentence. */
+function startWith(hero: HeroKind): string {
+  const { article, role } = HERO_LOOKS[hero];
+
+  return `${article.toUpperCase()} ${role}`;
+}
+
 /** What the shop says after it. */
 export function describeServed(order: Order): string {
   switch (order.kind) {
     case "outfit": {
-      const { role } = HERO_LOOKS[OUTFIT_GOODS[order.outfit].hero];
+      const { hero } = OUTFIT_GOODS[order.outfit];
 
-      return `Roupa comprada. A ${role} já está com ela.`;
+      return `Roupa comprada. ${startWith(hero)} já está com ela.`;
     }
 
     case "wear": {
-      const { role } = HERO_LOOKS[order.hero];
+      const who = startWith(order.hero);
 
       return order.outfit === null
-        ? `A ${role} voltou para a roupa de sempre.`
-        : `A ${role} trocou de roupa.`;
+        ? `${who} voltou para a roupa de sempre.`
+        : `${who} trocou de roupa.`;
     }
 
     case "drinks":

@@ -299,9 +299,12 @@ The attack and the strongest move have no wait, so they only win damage. What th
 | Flor de Mandacaru | The swordswoman | 600   |
 | Asa-branca        | The ice archer  | 900   |
 | Pitanga           | The ice archer  | 600   |
+| Luar do Sertão    | Niri            | 900   |
+| Rei do Cangaço    | Niri            | 900   |
+| Carcará           | Niri            | 600   |
 | Cajuína           | Any hero        | 60    |
 
-The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot, for the two mages and for Niri yet. In a match, everybody keeps the clothes that they came in.
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot and for the two mages yet. In a match, everybody keeps the clothes that they came in.
 
 A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
 
