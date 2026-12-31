@@ -13,7 +13,7 @@ import { createGameSound, type GameSound } from "../audio/game-sound";
 import { createBlessings } from "../hud/blessings/blessings";
 import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress } from "../hud/heroes/dress";
-import { createLoadingScreen } from "../hud/loading/loading-screen";
+import { createLoadingScreen, type LoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { createIndicators } from "../hud/performance/indicators";
@@ -417,6 +417,17 @@ function createFrames(
   };
 }
 
+function recovery(controls: Controls, loading: LoadingScreen): LoadingScreen["showRecovery"] {
+  return (state) => {
+    controls.letGo();
+    loading.showRecovery(state);
+
+    if (state === "failed") {
+      window.dispatchEvent(new Event("game-render-failed"));
+    }
+  };
+}
+
 async function start(): Promise<void> {
   const status = findPart("status");
   const loading = createLoadingScreen();
@@ -469,16 +480,14 @@ async function start(): Promise<void> {
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));
       },
-      onRecovery(state) {
-        controls.letGo();
-        loading.showRecovery(state);
-      },
+      onRecovery: recovery(controls, loading),
     });
     status.textContent = "";
     await room.open();
     loading.close();
   } catch (error) {
     console.error(error);
+    window.dispatchEvent(new CustomEvent("game-open-failed", { detail: error }));
     status.textContent = LOAD_ERROR;
     loading.fail();
   }

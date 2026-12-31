@@ -13,7 +13,9 @@ A 3D action RPG with an anime look, for up to four people, right in the browser.
 ![Three.js with WebGPU](https://img.shields.io/badge/Three.js-WebGPU-bf3220?logo=threedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3f7a1c?logo=typescript&logoColor=white)
 
-[How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md)
+[How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md) · [Performance](docs/performance.md)
+
+[Local metrics](http://localhost:4180/?stats) · [Load tests](docs/performance.md#multiplayer-load) · [Dokploy](https://deploy.nelcota.com) · [Sentry](https://sentry.io/settings/) · [Monitoring setup](docs/publishing.md#browser-error-reporting)
 
 </div>
 

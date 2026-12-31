@@ -2,5 +2,11 @@
   "name": "@nelcota/game",
   "private": true,
   "type": "module",
-  "exports": "./src/game.ts"
+  "exports": "./src/game.ts",
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0"
+  }
 }

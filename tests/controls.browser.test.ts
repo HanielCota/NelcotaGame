@@ -49,7 +49,7 @@ async function openWith(file: string): Promise<Bun.WebView> {
 
 /** Sends to the box what a mouse or a finger does. */
 function point(event: string, details: string): string {
-  return `${BOX}.dispatchEvent(new PointerEvent("${event}", { pointerId: 1, isPrimary: true, ${details} }))`;
+  return `${BOX}.dispatchEvent(new PointerEvent("${event}", { bubbles: true, pointerId: 1, isPrimary: true, ${details} }))`;
 }
 
 const CONTROLS = "../apps/web/src/input/controls.ts";
@@ -97,6 +97,19 @@ test(
     await view.evaluate(point("pointermove", "clientX: 400, clientY: 100"));
 
     expect(await view.evaluate(WALK)).toEqual({ right: 1, down: 0 });
+
+    await view.evaluate(
+      point("pointerdown", 'pointerId: 2, pointerType: "touch", clientX: 20, clientY: 20'),
+    );
+    await view.evaluate(
+      point("pointermove", 'pointerId: 2, pointerType: "touch", clientX: 20, clientY: 90'),
+    );
+
+    expect(await view.evaluate(WALK)).toEqual({ right: 1, down: 0 });
+
+    await view.evaluate(point("pointermove", 'pointerType: "touch", clientX: 100, clientY: 72'));
+
+    expect(await view.evaluate(WALK)).toEqual({ right: 0, down: -0.5 });
 
     await view.evaluate(point("lostpointercapture", ""));
 

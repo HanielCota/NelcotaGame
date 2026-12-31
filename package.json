@@ -14,18 +14,22 @@
     "dev:network": "bun run --parallel dev:network:page dev:network:server",
     "dev:network:page": "bun --port=4180 ./apps/web/src/app/index.html --host 0.0.0.0",
     "dev:network:server": "bun ./apps/server/src/main.ts --host 0.0.0.0",
+    "assets:outfits": "bun ./apps/web/outfits.ts",
     "build": "bun run --parallel build:page build:server",
     "build:page": "bun ./apps/web/build.ts",
     "build:server": "bun build ./apps/server/src/main.ts --production --target=bun --outdir=dist/server && cp -R ./apps/server/src/migrations ./dist/server",
     "db:generate": "bun --bun ./apps/server/node_modules/drizzle-kit/bin.cjs generate --config ./apps/server/drizzle.config.ts",
     "start": "bun ./dist/server/main.js --page ./dist/page",
     "fix": "bun fmt && bun lint --fix",
+    "load": "bun ./tests/load/run.ts",
     "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test --path-ignore-patterns '**/*.browser.test.*'",
     "verify:browser": "bun test .browser.test."
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "6.1.1",
-    "@types/bun": "1.5.0"
+    "@types/bun": "1.5.0",
+    "@types/k6": "2.4.1",
+    "postcss": "8.5.35"
   },
   "overrides": {
     "esbuild": "0.28.2"
