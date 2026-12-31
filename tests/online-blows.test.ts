@@ -16,7 +16,7 @@ import {
   STEP_SECONDS,
   stepsIn,
 } from "../packages/game/src/game";
-import { NETWORKS, play, RemotePage } from "./remote-page";
+import { type Delay, NETWORKS, play, RemotePage } from "./remote-page";
 
 /** On the border itself, one step is enough to change the answer. */
 const BORDER_METERS = RUN_METERS_PER_SECOND * STEP_SECONDS * 2;
@@ -69,22 +69,24 @@ function walkTo(meters: number, { pictures }: RemotePage): Command {
   return { ...STANDING, walk: { x: (place.x - x) * 4, z: (place.z - z) * 4 } };
 }
 
-test.each(NETWORKS)("a blow hurts who is seen under it, and nobody else, on %s", (_, delay) => {
+/** In and out of the reach, as fast as somebody runs. */
+function crossTheBorder(delay: Delay, firstSide: 1 | -1): { isInside: boolean; isHurt: boolean }[] {
   const room = new Room("ABCDEFGH");
   const page = new RemotePage(room, delay, "ranch");
 
   play(room, [{ page, commandAt: () => walkTo(DUMMY_STRIKE.reach, page) }], 8);
 
   const quiet = page.pictures.length;
+  const farAt = (step: number): number => Math.sin(step / 11) * 0.9 * firstSide;
 
-  // In and out of the reach, as fast as somebody runs.
-  play(
-    room,
-    [{ page, commandAt: (step) => walkTo(DUMMY_STRIKE.reach + Math.sin(step / 11) * 0.9, page) }],
-    20,
-  );
+  play(room, [{ page, commandAt: (step) => walkTo(DUMMY_STRIKE.reach + farAt(step), page) }], 20);
 
-  const landings = readLandings(page.pictures.slice(quiet));
+  return readLandings(page.pictures.slice(quiet));
+}
+
+test.each(NETWORKS)("a blow hurts who is seen under it, and nobody else, on %s", (_, delay) => {
+  // The walk and the blows can fall into the same rhythm: starting from both sides meets both cases.
+  const landings = [...crossTheBorder(delay, 1), ...crossTheBorder(delay, -1)];
 
   expect(new Set(landings.map(({ isInside }) => isInside))).toEqual(new Set([true, false]));
   expect(landings.filter(({ isInside, isHurt }) => isInside !== isHurt)).toEqual([]);

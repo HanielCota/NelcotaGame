@@ -5,10 +5,12 @@ import { STANDING } from "@nelcota/game";
 import {
   MAX_COMMANDS,
   MAX_PAGE_MESSAGE,
+  MAX_SPEECH,
   readNickname,
   readPageMessage,
   readRoomCode,
   readServerMessage,
+  readSpeech,
 } from "./protocol";
 
 function play(count: number, command: unknown = STANDING, seen: unknown = 1): string {
@@ -42,6 +44,35 @@ test.each([
   ["", null],
 ])("the typed nickname %j becomes %j", (text, name) => {
   expect(readNickname(text)).toBe(name);
+});
+
+test.each([
+  ["Vamos para a lagoa!", "Vamos para a lagoa!"],
+  ["  duas\n linhas\t aqui ", "duas linhas aqui"],
+  ["<b>Oi</b>", "<b>Oi</b>"],
+  ["Joa\u0303o", "João"],
+  ["👩‍🌾", "👩‍🌾"],
+  ["a".repeat(MAX_SPEECH), "a".repeat(MAX_SPEECH)],
+  ["a".repeat(MAX_SPEECH + 1), null],
+  ["\u200B\u2060", null],
+  ["   ", null],
+  ["", null],
+])("what was typed as %j is said as %j", (text, said) => {
+  expect(readSpeech(text)).toBe(said);
+});
+
+test.each([
+  [{ text: "Oi" }, true],
+  [{ text: "👩‍🌾 ".repeat(20).trim() }, true],
+  [{ text: "" }, false],
+  [{ text: " Oi" }, false],
+  [{ text: "duas\nlinhas" }, false],
+  [{ text: "a".repeat(MAX_SPEECH + 1) }, false],
+  [{ text: 1 }, false],
+  [{ text: "Oi", nickname: "Outra pessoa" }, false],
+  [{}, false],
+])("a page that says %j is accepted: %j", (words, isAccepted) => {
+  expect(readPageMessage(JSON.stringify({ kind: "say", ...words })) !== null).toBe(isAccepted);
 });
 
 describe("the waiting room", () => {
