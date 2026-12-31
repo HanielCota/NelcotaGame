@@ -64,7 +64,7 @@ interface StrikeEffect {
   readonly isLight: boolean;
   /** For how long its cold makes somebody slow. Who leaves the ice is still cold for a while. */
   readonly chillSeconds: number;
-  /** For how long it keeps somebody inside the ice. */
+  /** For how long it keeps somebody inside the ice. Never a boss, which is only slow. */
   readonly freezeSeconds: number;
   /** What spends the power, and the second answer of a guard, do not fill it. */
   readonly givesPower: boolean;

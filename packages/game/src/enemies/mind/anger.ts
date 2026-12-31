@@ -37,11 +37,11 @@ function changeOf(enemy: Enemy): Pick<Enemy, "isAngry" | "part"> | null {
 
 /**
  * The enemy as it starts to roar, or null when it has no reason to. Only with its feet on the ground:
- * a leap that already left goes on to its end, and ice holds the roar too.
+ * a leap that already left goes on to its end.
  */
 export function roarOf(enemy: Enemy): Enemy | null {
   const { kind, health, action } = enemy;
-  const isHeld = action.kind === "attack" || action.kind === "frozen" || action.kind === "rising";
+  const isHeld = action.kind === "attack" || action.kind === "rising";
 
   if (!ENEMIES[kind].isBoss || health === 0 || isHeld) {
     return null;
