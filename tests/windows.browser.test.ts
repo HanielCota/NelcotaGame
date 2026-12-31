@@ -21,7 +21,6 @@ const WINDOWS = {
   menu: { opener: "menu-button", stops: 10 },
   account: { opener: "account-button", stops: 8 },
   contacts: { opener: "contacts-button", stops: 4 },
-  places: { opener: "open-places", stops: 7 },
   friends: { opener: "friends-button", stops: 2 },
   "world-map": { opener: "open-map", stops: 1 },
 } as const;
@@ -147,9 +146,7 @@ function checkFocus(name: WindowName): string {
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
     const navy = brightness(getComputedStyle(box).getPropertyValue("--navy"));
-    // The place of now is light, so its ring is a dark one, inside of it.
-    const around = part.matches("#places [aria-current]") ? brightness(getComputedStyle(part).backgroundColor) : navy;
-    const [light, dark] = [brightness(outlineColor), around].toSorted((one, other) => other - one);
+    const [light, dark] = [brightness(outlineColor), navy].toSorted((one, other) => other - one);
     const name = part.id || part.ariaLabel || part.dataset.page || part.textContent.trim();
 
     return Object.entries({
@@ -219,7 +216,6 @@ test.each(SIZES)(
     await waitUntil(view, `document.getElementById("here").textContent !== ""`);
     await view.evaluate("holdScene(true)");
 
-    expect(await visit(view, "places")).toEqual(perfect("places"));
     expect(await visit(view, "friends")).toEqual(perfect("friends"));
     expect(await visit(view, "world-map")).toEqual(perfect("world-map"));
     expect(await visit(view, "menu")).toEqual(perfect("menu"));
@@ -250,6 +246,8 @@ test(
       "Cursor grande",
       "Leve",
       "Média",
+      "Mostrar FPS",
+      "Mostrar ping",
       "Números de dano",
       "Tela cheia",
       "Tremor da câmera",

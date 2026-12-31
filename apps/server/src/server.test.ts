@@ -55,6 +55,13 @@ async function openRoom(page: TestPage): Promise<{ room: string; ticket: string;
   return await page.next("welcome");
 }
 
+test("two shutdown requests wait for the same final payout", async () => {
+  const stopping = server.stop();
+
+  expect(server.stop()).toBe(stopping);
+  await stopping;
+});
+
 describe("the game server", () => {
   test("opens a room, and who has its code plays in it", async () => {
     await using ana = new TestPage(server.url);
@@ -269,4 +276,14 @@ describe("the health of the server", () => {
 
     expect(await readRooms()).toEqual({ rooms: 0 });
   });
+});
+
+test("a match answers a ping with its sequence without waiting for a command", async () => {
+  await using page = new TestPage(server.url);
+
+  await page.send({ ...NEW_ROOM, isAlone: true });
+  await page.next("state");
+  await page.send({ kind: "ping", sequence: 7 });
+
+  expect(await page.next("pong")).toEqual({ kind: "pong", sequence: 7 });
 });

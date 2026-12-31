@@ -77,13 +77,18 @@ test.each([
   warn.mockRestore();
 });
 
-test("the cross picks a card instead of walking while there are cards", () => {
-  const buttons = Array.from({ length: 16 }, (_, place) => ({ pressed: place === 12 }));
+test.each([
+  ["up", 12, 0],
+  ["left", 14, 1],
+  ["right", 15, 1],
+  ["down", 13, 2],
+])("the cross to %s picks its card instead of walking while there are cards", (_side, at, card) => {
+  const buttons = Array.from({ length: 16 }, (_, place) => ({ pressed: place === at }));
   const picks = new Picks();
 
   answerGamepads(() => [{ mapping: "standard", axes: [], buttons }]);
   picks.take(true);
 
   expect(listenToGamepad(new Presses(), picks, () => {}).readWalk()).toEqual(STOPPED);
-  expect(picks.take(false)).toBe(1);
+  expect(picks.take(false)).toBe(card);
 });

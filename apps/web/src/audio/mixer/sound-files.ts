@@ -37,6 +37,7 @@ import healUrl from "../../../assets/sounds/people/heal.mp3";
 import heroFallUrl from "../../../assets/sounds/people/hero-fall.mp3";
 import heroHurtUrl from "../../../assets/sounds/people/hero-hurt.mp3";
 import stepUrl from "../../../assets/sounds/people/step.mp3";
+import riquinhoLaughUrl from "../../../assets/sounds/pets/riquinho-laugh.mp3";
 import powerFullUrl from "../../../assets/sounds/sky/power-full.mp3";
 import skyCallUrl from "../../../assets/sounds/sky/sky-call.mp3";
 import skyLandUrl from "../../../assets/sounds/sky/sky-land.mp3";
@@ -96,22 +97,23 @@ export const EFFECT_FILES = {
   blessed: { url: blessedUrl, volume: 0.6, variation: 0 },
   questDone: { url: questDoneUrl, volume: 0.7, variation: 0 },
   victory: { url: victoryUrl, volume: 0.8, variation: 0 },
+  riquinhoLaugh: { url: riquinhoLaughUrl, volume: 0.22, variation: 0.06 },
   press: { url: pressUrl, volume: 0.4, variation: 0.03 },
 } as const satisfies Record<string, EffectFile>;
 
 export type EffectName = keyof typeof EFFECT_FILES;
 
 export const MUSIC_FILES = {
-  theme: { url: themeMusicUrl, volume: 0.5, loopSeconds: 87.273 },
-  boss: { url: bossMusicUrl, volume: 0.55, loopSeconds: 54.857 },
+  theme: { url: themeMusicUrl, volume: 0.5, loopSeconds: 61.08 },
+  boss: { url: bossMusicUrl, volume: 0.55, loopSeconds: 41.141 },
 } as const satisfies Record<string, LoopFile>;
 
 export type MusicName = keyof typeof MUSIC_FILES;
 
 export const AMBIENCE_FILES = {
-  farm: { url: farmUrl, volume: 0.3, loopSeconds: 24 },
-  water: { url: waterUrl, volume: 0.35, loopSeconds: 24 },
-  stones: { url: stonesUrl, volume: 0.4, loopSeconds: 24 },
+  farm: { url: farmUrl, volume: 0.3, loopSeconds: 20 },
+  water: { url: waterUrl, volume: 0.35, loopSeconds: 20 },
+  stones: { url: stonesUrl, volume: 0.4, loopSeconds: 20 },
 } as const satisfies Record<string, LoopFile>;
 
 export type AmbienceName = keyof typeof AMBIENCE_FILES;

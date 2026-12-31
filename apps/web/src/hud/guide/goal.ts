@@ -8,7 +8,7 @@ const DONE_TITLE = "A campina está livre";
 const DONE_TEXT = "Para jogar de novo, abra o menu e saia da partida.";
 const REST_TEXT = "A próxima fase já vai começar.";
 
-/** Where each one stands guard, in the names of the list of places. */
+/** Where each one stands guard, in the names of the map. */
 const GUARDED: Readonly<Record<BossKind, string>> = {
   queenNut: "perto da Lagoa",
   mudCashew: "perto do Brejo",

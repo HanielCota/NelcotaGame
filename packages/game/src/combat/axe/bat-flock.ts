@@ -10,7 +10,8 @@ import { BAT_CALL } from "./axe-skills";
 export const BAT_FLOCK = {
   seconds: 6,
   bats: 2,
-  reach: 3,
+  /** Farther than the axe, so they also bite who does not come close. */
+  reach: 5,
   damage: 3,
   /** Each bat bites once per second, one after the other: 12 bites, and 36 of damage at most. */
   secondsPerBite: 0.5,

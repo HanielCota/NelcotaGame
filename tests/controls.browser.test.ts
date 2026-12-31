@@ -11,7 +11,6 @@ const BOX = `document.getElementById("box")`;
 
 const PAGE = `<!doctype html>
   <body style="margin: 0">
-    <nav><a href="#lagoa">Lagoa</a></nav>
     <div id="box" style="height: 400px"></div>
     <div id="stick" hidden></div>
     <button id="swing">Atacar</button>
@@ -24,7 +23,7 @@ const PAGE = `<!doctype html>
     <button id="rise">Levantar</button>
   </body>`;
 
-/** Opens an empty page that has a box to drag, one link and the functions of one of our files. */
+/** Opens an empty page that has a box to drag and the functions of one of our files. */
 async function openWith(file: string): Promise<Bun.WebView> {
   const built = await Bun.build({
     entrypoints: [Bun.fileURLToPath(new URL(file, import.meta.url))],
@@ -316,27 +315,6 @@ test(
 
     expect(await view.evaluate("controls.takeZoom()")).toBe(-3);
     expect(await view.evaluate("controls.takeZoom()")).toBe(0);
-  },
-  TEST_MS,
-);
-
-test(
-  "a link takes the player to its place again after a walk",
-  async () => {
-    await using view = await openWith("../apps/web/src/app/place-links.ts");
-
-    await view.evaluate(
-      `void (globalThis.visits = [], file.followPlaceLinks(document.querySelector("nav"), (place) => visits.push(place)))`,
-    );
-    await view.evaluate(`document.querySelector("a").click()`);
-    await Bun.sleep(100);
-
-    expect(await view.evaluate("visits")).toEqual(["lagoon"]);
-
-    await view.evaluate(`document.querySelector("a").click()`);
-    await Bun.sleep(100);
-
-    expect(await view.evaluate("visits")).toEqual(["lagoon", "lagoon"]);
   },
   TEST_MS,
 );

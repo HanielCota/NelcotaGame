@@ -7,8 +7,8 @@ const COPY_BY_HAND = "Copie à mão";
 export interface Invite {
   /** Null hides it, because there is no room. */
   show: (address: string | null) => void;
-  /** Tells if the browser let the page copy it. */
-  copy: () => Promise<boolean>;
+  /** Null if another room or a later copy has superseded this one. */
+  copy: () => Promise<boolean | null>;
 }
 
 /** The address that brings friends, with the button that copies it. */
@@ -16,14 +16,30 @@ export function createInvite(parts: { box: string; address: string; copy: string
   const box = findPart(parts.box);
   const address = findInput(parts.address);
   const button = findPart(parts.copy);
+  let revision = 0;
 
-  async function copy(): Promise<boolean> {
+  async function copy(): Promise<boolean | null> {
+    if (box.hidden === true || address.value === "") {
+      return null;
+    }
+
+    const asked = ++revision;
+
     try {
       await navigator.clipboard.writeText(address.value);
+
+      if (asked !== revision) {
+        return null;
+      }
+
       setText(button, COPIED);
 
       return true;
     } catch (error) {
+      if (asked !== revision) {
+        return null;
+      }
+
       console.warn(error); // some browsers only let who is on a safe address copy
       address.select();
       setText(button, COPY_BY_HAND);
@@ -40,8 +56,9 @@ export function createInvite(parts: { box: string; address: string; copy: string
     show(invite) {
       box.hidden = invite === null;
 
-      if (invite !== null && address.value !== invite) {
-        address.value = invite;
+      if (address.value !== (invite ?? "")) {
+        revision += 1;
+        address.value = invite ?? "";
         setText(button, COPY);
       }
     },

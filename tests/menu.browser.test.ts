@@ -116,11 +116,11 @@ test(
 );
 
 test(
-  "Esc leaves one page at a time, and closes only the list of places when it is open",
+  "Esc leaves one page at a time, and closes only the window of the friends when it is open",
   async () => {
     await using view = await openGame();
 
-    await view.evaluate(`document.querySelector("[popovertarget=places]").click()`);
+    await view.evaluate(click("friends-button"));
     await press(view, ESCAPE);
 
     expect(await view.evaluate(`document.querySelector(":popover-open")`)).toBeNull();

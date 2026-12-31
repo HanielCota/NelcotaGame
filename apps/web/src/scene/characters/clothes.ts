@@ -34,7 +34,9 @@ async function findPicture(outfit: OutfitName, usual: Texture): Promise<Texture>
   try {
     return await known;
   } catch (error) {
-    loaded.delete(outfit); // the next one tries again
+    if (loaded.get(outfit) === known) {
+      loaded.delete(outfit); // the next one tries again
+    }
 
     throw error;
   }
@@ -61,8 +63,13 @@ export function createClothes(
     }
 
     findPicture(outfit, usual)
+      .catch((error: unknown) => {
+        console.error(error);
+
+        // This figure may still be wearing the previous player's outfit.
+        return usual;
+      })
       .then((picture) => {
-        // Meanwhile this body may have changed again.
         if (worn === outfit) {
           paint(picture);
         }

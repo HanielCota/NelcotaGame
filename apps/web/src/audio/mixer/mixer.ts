@@ -61,7 +61,8 @@ function keepAwake(context: AudioContext): void {
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      context.suspend().catch(warn);
+      // The tab may already be visible again when suspension finishes.
+      context.suspend().then(wake).catch(warn);
 
       return;
     }

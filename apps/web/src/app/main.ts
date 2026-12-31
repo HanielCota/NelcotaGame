@@ -16,13 +16,15 @@ import { createDress } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
+import { createIndicators } from "../hud/performance/indicators";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
 import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
-import { watchFiles } from "../scene/files";
+import { loadFiles } from "../scene/files";
 import { createMeadow } from "../scene/meadow";
+import { createPets } from "../scene/pets/pets";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
 import { createWakes } from "../scene/water/wake";
@@ -33,7 +35,6 @@ import { createHud } from "./hud";
 import { offerInstall } from "./install/offer";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
-import { followPlaceLinks } from "./place-links";
 import { forgetOldChoices } from "./profile/forget-old-choices";
 import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { Room, type Stage } from "./room/room";
@@ -226,11 +227,6 @@ function createInputs(
   }
 
   listenToMenuButton(openMenu, () => room.stage.kind === "playing");
-  followPlaceLinks(findPart("places"), (place) => {
-    if (room.stage.kind === "playing") {
-      room.stage.match.travel(place);
-    }
-  });
 
   return { menu, controls };
 }
@@ -310,11 +306,15 @@ function createFrames(
   { room, menu, controls, sound, dress }: FrameParts,
   clear: (isPlaying: boolean) => void,
   play: ShowMatch,
-): (seconds: number) => void {
-  return (seconds) => {
-    const { stage } = room;
+): (seconds: number, nowMs: number) => void {
+  const showIndicators = createIndicators();
 
-    sound.setVolumes(menu.readSettings());
+  return (seconds, nowMs) => {
+    const { stage } = room;
+    const settings = menu.readSettings();
+
+    showIndicators(settings, nowMs, stage.kind === "playing" ? stage.readPing : null);
+    sound.setVolumes(settings);
     sound.setQuiet(menu.isOpen());
     clear(stage.kind === "playing");
 
@@ -343,14 +343,13 @@ async function start(): Promise<void> {
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room, preferences);
 
-    watchFiles((share) => {
-      loading.show(share * FILES_SHARE);
-    });
-
     let phase: Phase = 1;
     const wakes = createWakes();
+    const pets = createPets();
     const dress = createDress();
-    const { meadow, createCharacter, createFightView } = await loadScene();
+    const { meadow, createCharacter, createFightView } = await loadFiles(loadScene, (share) => {
+      loading.show(share * FILES_SHARE);
+    });
     const fight = createFightView({ me: ME, createCharacter, camera });
     const sound = createGameSound(menu.readSettings(), ME);
 
@@ -359,7 +358,7 @@ async function start(): Promise<void> {
       dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
       wakes.show([{ ...shown.player, id: ME }, ...shown.friends], seconds);
-      sound.play(shown, seconds);
+      sound.play({ ...shown, laugh: pets.show(shown.player, seconds) }, seconds);
     }
 
     const lessons = createLessons(preferences);
@@ -367,7 +366,7 @@ async function start(): Promise<void> {
     const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
 
     await openGameView(box, {
-      objects: [meadow, fight.object, wakes.object],
+      objects: [meadow, fight.object, wakes.object, pets.object],
       camera,
       isCovered: () => room.stage.kind === "gathering",
       readQuality: () => menu.readSettings().quality,

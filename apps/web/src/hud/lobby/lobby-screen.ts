@@ -11,6 +11,10 @@ export interface LobbyScreen {
   copyInvite: () => void;
 }
 
+function sameInvite(before: LobbyStatus, now: LobbyStatus): boolean {
+  return before.kind === "waiting" && now.kind === "waiting" && before.invite === now.invite;
+}
+
 /** The screens before a match: the home, how to play, the room of the friends and the heroes. */
 export function createLobbyScreen(places: number, actions: LobbyActions): LobbyScreen {
   const text = findPart("lobby-text");
@@ -31,14 +35,13 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
   let hasCopied = false;
   let last: LobbyStatus = { kind: "checking", isInvited: false };
 
-  function copyInvite(): void {
-    invite
-      .copy()
-      .then((isCopied) => {
-        hasCopied = isCopied;
-        setText(text, describeLobby(last, hasCopied));
-      })
-      .catch(console.error);
+  async function copyInvite(): Promise<void> {
+    const copied = await invite.copy();
+
+    if (copied !== null) {
+      hasCopied = copied;
+      setText(text, describeLobby(last, hasCopied));
+    }
   }
 
   return {
@@ -46,8 +49,8 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
       const isWaiting = status.kind === "waiting";
       const page = nextPageOf(last.kind, status.kind);
 
+      hasCopied &&= sameInvite(last, status);
       last = status;
-      hasCopied &&= isWaiting;
       setText(text, describeLobby(status, hasCopied));
 
       if (page !== null) {
@@ -66,7 +69,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
       }
 
       if (isWaiting && isCopying) {
-        copyInvite();
+        copyInvite().catch(console.error);
       }
 
       isCopying &&= status.kind === "opening";
@@ -74,7 +77,7 @@ export function createLobbyScreen(places: number, actions: LobbyActions): LobbyS
     // One press opens the room and copies the invite as soon as there is one.
     copyInvite() {
       if (last.kind === "waiting") {
-        copyInvite();
+        copyInvite().catch(console.error);
 
         return;
       }

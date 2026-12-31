@@ -3,6 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { startTestServer } from "../apps/server/src/accounts/test-accounts";
 import page from "../apps/web/src/app/index.html";
 import { openPage, waitUntil } from "../apps/web/src/app/test-page";
+import { watchFights } from "./test-fight";
 import { cookieOf, findGame, setCookie } from "./test-game";
 import { openRoom, sendFriend } from "./test-room";
 
@@ -80,6 +81,7 @@ async function loseConnection(view: Bun.WebView, part: string): Promise<unknown>
 test(
   "friends gather by the invite, get ready, play together, and who leaves goes back to the home alone",
   async () => {
+    using fights = watchFights();
     await using host = await openGame();
     const invite = await openRoom(host);
 
@@ -104,7 +106,7 @@ test(
     expect(await host.evaluate(FRIENDS)).toBe("Amigos 2/4");
     expect(await friend.evaluate(NAME)).toBe("Bia");
 
-    await friend.evaluate(`document.querySelector('#places a[href="#lagoa"]').click()`);
+    fights.moveTo("player-2", "lagoon");
     await waitUntil(friend, `${HERE} === "Lagoa"`);
 
     expect(await host.evaluate(HERE)).toBe("Rancho");

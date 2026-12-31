@@ -11,7 +11,7 @@ export function writeRoomInAddress(room: string | null): string {
   }
 
   history.replaceState(null, "", address);
-  address.hash = ""; // the place where this person is does not matter to who is invited
+  address.hash = ""; // it says nothing to who is invited
 
   return address.href;
 }

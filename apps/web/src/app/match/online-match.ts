@@ -4,7 +4,6 @@ import {
   type Dummy,
   type Enemy,
   type MatchEvent,
-  type PlaceName,
   STEP_SECONDS,
   type Want,
 } from "@nelcota/game";
@@ -60,10 +59,6 @@ export class OnlineMatch implements PlayedMatch {
     this.playback.add(moment);
     this.guess.correct(state, this.foes);
     this.ownEvents.push(...moment.ownEvents);
-  }
-
-  travel(place: PlaceName): void {
-    this.send({ kind: "travel", place });
   }
 
   bless(blessing: Blessing): void {

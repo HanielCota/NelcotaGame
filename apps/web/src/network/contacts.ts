@@ -49,14 +49,19 @@ class ContactsConnection implements ContactsLine {
       return "unreachable";
     }
 
+    // A dropped or failed send has no reply. Never reserve another request's answer for it.
+    if (!this.socket.send(JSON.stringify(request))) {
+      return "unreachable";
+    }
+
     const { promise, resolve } = Promise.withResolvers<AskProblem | null>();
     // Without an answer the connection is gone, even if nobody said so.
     const timer = setTimeout(() => {
+      this.forget();
       this.socket.reconnect();
     }, ANSWER_MS);
 
     this.asked.push(resolve);
-    this.socket.send(JSON.stringify(request));
 
     try {
       return await promise;

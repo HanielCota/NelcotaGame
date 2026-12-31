@@ -32,7 +32,7 @@ const GRAVITY = 9.5;
 const METERS_BETWEEN_RINGS = 0.6;
 const SECONDS_BETWEEN_RINGS = 0.9; // when somebody only stands there
 const RUSH_METERS_PER_SECOND = 7; // faster than a run: a roll or a dash
-const FARTHEST_STEP_METERS = 2; // more than this in one frame is a trip to another place
+const FARTHEST_STEP_METERS = 2; // more than this in one frame is a return to the ranch
 const VIEW_METERS = 12;
 const LONG_AGO = -100;
 
