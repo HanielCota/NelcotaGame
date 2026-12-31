@@ -9,7 +9,7 @@ Every place has a reason to be there, and the trails join them, so nobody has to
 - **The water** is born in a spring between rocks, south of the stone circle. The brook passes under the bridge, fills the pool of the marsh, leaves it on the other side and ends in the lagoon, where it turns the wheel of the mill. It never stops on the way, and turns from blue to green little by little. Blue water is too deep to walk in. The green pool is shallow, so everybody can cross it, with or without the planks.
 - **The marsh** is one field of black mud, wetter near the pool, with moss, reeds, palms and a fallen trunk that is sinking. No grass grows in it.
 - **The quarry** is open dust up to the foot of a wall without gaps. The blocks go from the wall to the hoist and then to the side of the trail.
-- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence.
+- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence. Riquinho, a small yellow bird, flies from side to side north of where everybody arrives and laughs at the cat, who runs after him and always misses. They are only drawn: nobody hits them, and each page has its own moment of the chase.
 - **The stone circle** keeps all the slabs of the four ways to its middle. The others were lost in groups, near the border.
 - **The woods** close where no trail goes. Close to the trails the fields stay open, so no crown hides a fight.
 
