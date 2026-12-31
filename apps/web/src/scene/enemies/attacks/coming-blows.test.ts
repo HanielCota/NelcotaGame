@@ -14,6 +14,7 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     id: "boss",
     kind: "queenNut",
     phase: 1,
+    party: 1,
     ...FROM,
     radius: 1,
     height: 0,
