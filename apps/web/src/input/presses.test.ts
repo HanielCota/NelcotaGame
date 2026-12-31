@@ -103,40 +103,44 @@ test("the attack repeats until its last holder lets it go, also while a skill is
   expect(presses.take()).toEqual([]);
 });
 
-describe("a move that lasts", () => {
-  test("starts on the way down, and lasts until its button goes up", () => {
+describe("a skill that needs no aim", () => {
+  test("starts on the way down, and nobody has to hold its button", () => {
     const presses = new Presses();
 
     presses.playWith("gravityMage");
     presses.hold("whirlwind", "mouse right");
 
     expect(presses.take()).toEqual(["whirlwind"]);
-    expect(presses.take()).toEqual([]);
-    expect(presses.isHolding()).toBe(true);
     expect(presses.readAimedSkill()).toBeNull();
+
+    presses.release("mouse right");
+
+    expect(presses.take()).toEqual([]);
 
     presses.hold("swing", "mouse left");
 
     expect(presses.take()).toEqual(["swing"]);
-    expect(presses.isHolding()).toBe(true);
-
-    presses.release("mouse right");
-
-    expect(presses.isHolding()).toBe(false);
   });
 
-  test("ends when a window covers the game, and with another hero", () => {
+  test("an attack that was already held waits for a new press", () => {
     const presses = new Presses();
 
     presses.playWith("gravityMage");
+    presses.hold("swing", "mouse left");
+    presses.take();
     presses.hold("whirlwind", "mouse right");
-    presses.cancelAll();
 
-    expect(presses.isHolding()).toBe(false);
+    expect(presses.take()).toEqual(["whirlwind"]);
+    expect(presses.take()).toEqual([]);
+  });
 
-    presses.hold("whirlwind", "mouse right");
+  test("the same button still aims for the other heroes", () => {
+    const presses = new Presses();
+
     presses.playWith("swordswoman");
+    presses.hold("whirlwind", "mouse right");
 
-    expect(presses.isHolding()).toBe(false);
+    expect(presses.take()).toEqual([]);
+    expect(presses.readAimedSkill()).toBe("whirlwind");
   });
 });

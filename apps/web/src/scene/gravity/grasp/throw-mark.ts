@@ -1,4 +1,4 @@
-import { CRUSH, type GroundPoint, HURL, landingOf } from "@nelcota/game";
+import { CRUSH, type GroundPoint, HURL, landingOfThrow, throwTarget } from "@nelcota/game";
 import type { Mesh } from "three";
 import { atan, float, fract, mix, smoothstep, step, uniform } from "three/tsl";
 
@@ -7,10 +7,10 @@ import { createGlowPaint, past, ring } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
 import { drawArms, drawFourStar, ECLIPSE, paintOver, pastArm } from "../../eclipse/eclipse-paint";
 import { createGroundDisc, discSpot } from "../../eclipse/ground-disc";
-import type { ShownGrasp } from "./grasp-view";
+import type { ShownFight } from "../../shown-fight";
 
 /** The biggest one that there is, with room for its border. */
-const REACH_METERS = 4.4;
+const REACH_METERS = 5.4;
 
 /** Where something in the air falls if its owner lets go now. */
 export interface ThrowPlace extends GroundPoint {
@@ -22,31 +22,37 @@ export interface ThrowPlace extends GroundPoint {
 type Holder = Pick<ShownPerson, "id" | "x" | "z" | "action" | "actionSeconds">;
 
 function throwOf(
-  { id, x, z, action, actionSeconds: seconds }: Holder,
-  grasps: readonly ShownGrasp[],
+  person: Holder,
+  isMe: boolean,
+  { grasps, enemies }: Pick<ShownFight, "grasps" | "enemies">,
 ): ThrowPlace[] {
+  const { id, action, actionSeconds: seconds } = person;
+
   if (action.kind === "collapse" || (action.kind === "crush" && seconds < CRUSH.landsAt)) {
     return [{ ...action.target, reach: CRUSH.reach, seconds }];
   }
 
-  if (action.kind !== "levitation" && action.kind !== "hurl") {
-    return [];
-  }
-
   const held = grasps.find(({ owner }) => owner === id);
 
-  if (held === undefined) {
+  // Where a friend may still throw it would only fill the ground with circles.
+  if (held === undefined || (action.kind !== "hurl" && !(isMe && action.kind === "levitation"))) {
     return [];
   }
 
+  const foe = enemies.find((enemy) => enemy.id === held.foe);
+  const target = action.kind === "hurl" ? action.target : throwTarget(person, held, foe);
   const reach = held.thing === "barrel" ? HURL.barrelReach : HURL.reach;
 
-  return [{ ...landingOf({ x, z }, action.target), reach, seconds }];
+  return [{ ...landingOfThrow(held, target, foe).place, reach, seconds }];
 }
 
-/** Every place that the gravity mages point at now. */
-export function throwsOf(people: readonly Holder[], grasps: readonly ShownGrasp[]): ThrowPlace[] {
-  return people.flatMap((person) => throwOf(person, grasps));
+/** Every place where the gravity mages are about to throw something. */
+export function throwsOf(
+  people: readonly Holder[],
+  me: string,
+  fight: Pick<ShownFight, "grasps" | "enemies">,
+): ThrowPlace[] {
+  return people.flatMap((person) => throwOf(person, person.id === me, fight));
 }
 
 interface ThrowMark {

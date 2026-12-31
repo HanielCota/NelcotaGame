@@ -26,7 +26,7 @@ export function roomNear(place: GroundPoint, feet: number): GroundPoint {
   return { x: place.x, z: place.z };
 }
 
-interface Landing {
+export interface Landing {
   readonly place: GroundPoint;
   /** It did not get to the end, because of a wall. */
   readonly isWall: boolean;

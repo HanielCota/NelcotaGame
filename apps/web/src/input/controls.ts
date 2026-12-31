@@ -33,8 +33,6 @@ export interface Controls {
   isSprinting: () => boolean;
   /** The buttons work as this hero needs. */
   playWith: (hero: HeroKind) => void;
-  /** If the button of a move that lasts is still down. */
-  isHolding: () => boolean;
   /** Everything that was asked for since the last time. The attack repeats while it is held. */
   takeWants: () => Want[];
   /** The skill that is held but not used yet, or whose button is under the mouse. */
@@ -100,7 +98,6 @@ export function listenToControls(parts: ControlParts): Controls {
     playWith(hero) {
       presses.playWith(hero);
     },
-    isHolding: () => presses.isHolding(),
     takeWants: () => presses.take(),
     readAimedSkill: () => presses.readAimedSkill(),
     readAim: () => (isMouseAiming ? readMouse() : null),

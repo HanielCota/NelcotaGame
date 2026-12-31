@@ -21,11 +21,12 @@ export type ShownGrasp = Grasp & { seconds: number };
 
 export interface GraspView {
   object: Group;
-  show: (grasp: ShownGrasp) => void;
+  /** The size is how many times bigger than a common enemy it is. */
+  show: (grasp: ShownGrasp & { size: number }) => void;
 }
 
-/** From the place where it stands to its middle, in meters. */
-const MIDDLE_METERS = 0.55;
+/** From the place where a common one stands to its middle. */
+export const HELD_MIDDLE_METERS = 0.55;
 
 const AURA_METERS = 1.35;
 const OPENS_SECONDS = 0.25;
@@ -95,11 +96,12 @@ export function createGraspViewMaker(): () => GraspView {
 
     return {
       object,
-      show({ x, z, height, thing, seconds }) {
+      show({ x, z, height, thing, seconds, size }) {
         const opened = stepOf(seconds, 0, OPENS_SECONDS);
 
         age.value = seconds;
-        object.position.set(x, floorHeightAt({ x, z }) + height + MIDDLE_METERS, z);
+        object.position.set(x, floorHeightAt({ x, z }) + height + HELD_MIDDLE_METERS * size, z);
+        object.scale.setScalar(size);
         aura.scale.setScalar(Math.max(AURA_METERS * opened, 0.001));
         turnRocks(rocks, each, seconds, opened);
 

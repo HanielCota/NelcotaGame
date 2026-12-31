@@ -52,7 +52,7 @@ type Look = Pick<
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
-  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts" | "purse"> &
+  Pick<Player, "carried" | "waits" | "power" | "drinks" | "stamina" | "gifts" | "purse"> &
   Clocks;
 
 /** Somebody else of the same room. */
@@ -155,8 +155,16 @@ function lookBetween<Any extends Look>({
   };
 }
 
+function carriedBetween({ before, after, share }: Between<Player>): Player["carried"] {
+  const [from, to] = [before.carried, after.carried];
+
+  return from === null || to === null || from.foe !== to.foe
+    ? to
+    : { ...to, ...placeBetween(from, to, share), height: lerp(from.height, to.height, share) };
+}
+
 export function playerBetween(moment: Between<Player>): ShownPlayer {
-  return lookBetween(moment);
+  return { ...lookBetween(moment), carried: carriedBetween(moment) };
 }
 
 /** A fruit that has never moved has the same pose in every snapshot of its phase. */

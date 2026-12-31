@@ -1,4 +1,4 @@
-import { headingTo, pointAhead } from "../../geometry/shapes";
+import { headingTo } from "../../geometry/shapes";
 import type { Command } from "../../players/command";
 import { hasFullPower, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
@@ -14,11 +14,11 @@ import {
   ARCANE_SHOT,
   BOSS_LEVITATION,
   COLLAPSE,
-  HURL,
   LEVITATION,
   REPULSION,
 } from "./gravity-skills";
 import { isBossFoe, isHeldUp } from "./hold/carried";
+import { throwTarget } from "./hold/flight";
 import { findLifted } from "./hold/lifted";
 
 function startShot(player: Player, command: Command, foes: readonly Foe[]): Player {
@@ -67,7 +67,7 @@ export function startThrow(player: Player, command: Command, foes: readonly Foe[
   const others = foes.filter((foe) => foe !== held);
   const heading =
     command.target === null ? aimSkill(player, command, others) : headingTo(player, carried);
-  const target = pointAhead(carried, heading, isBossFoe(held) ? HURL.bossMeters : HURL.meters);
+  const target = throwTarget(player, carried, held, heading);
 
   return { ...release(player, foes), heading, action: { kind: "hurl", steps: 0, target } };
 }

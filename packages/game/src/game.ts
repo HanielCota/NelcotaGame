@@ -47,7 +47,13 @@ export {
 export type { Mirror } from "./combat/gravity/arcane-mirror";
 export { startsAtOnce } from "./combat/gravity/domain";
 export type { Carried } from "./combat/gravity/hold/carried";
-export { landingOf } from "./combat/gravity/hold/landing";
+export {
+  type Flight,
+  flightOf,
+  landingOfThrow,
+  placeInFlight,
+  throwTarget,
+} from "./combat/gravity/hold/flight";
 export type { Grasp } from "./combat/gravity/hold/levitation-grasp";
 export { type Throwable, THROWABLES } from "./combat/gravity/hold/throwables";
 export { ABYSS_FIRE, isBurning } from "./combat/eclipse/crystals";

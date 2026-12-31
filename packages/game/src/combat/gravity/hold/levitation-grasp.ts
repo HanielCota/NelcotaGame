@@ -1,6 +1,4 @@
-import { isEnemy, type Perch } from "../../../enemies/enemy";
-import { feetOf } from "../../../enemies/mind/walk";
-import { lerp } from "../../../geometry/blend";
+import type { Perch } from "../../../enemies/enemy";
 import { type GroundPoint, metersBetween } from "../../../geometry/shapes";
 import type { Player } from "../../../players/player";
 import { STEPS_PER_SECOND, stepsIn } from "../../../time";
@@ -8,8 +6,8 @@ import { isPast } from "../../action";
 import { type Foe, gapTo } from "../../foe";
 import type { Strike } from "../../strikes";
 import { BUMP, HURL } from "../gravity-skills";
-import { type Carried, isBossFoe, roamOf } from "./carried";
-import { landingOf } from "./landing";
+import { type Carried, isBossFoe } from "./carried";
+import { type Flight, flightOf, placeInFlight } from "./flight";
 import type { Throwable } from "./throwables";
 
 /** Of a stone, a crate or a barrel, in meters. */
@@ -27,47 +25,23 @@ export interface Grasp extends Perch {
   readonly thing: Throwable | null;
 }
 
-interface Flight {
-  readonly from: Perch;
-  readonly to: GroundPoint;
-  readonly isWall: boolean;
-  /** How long it takes, and how many steps are already behind. */
-  readonly steps: number;
+/** How many of its steps are already behind. */
+interface OpenFlight extends Flight {
   readonly flown: number;
 }
 
 /** What only the match has to know about it. */
 export interface HeldGrasp extends Grasp {
   /** Null while it is held. */
-  readonly flight: Flight | null;
+  readonly flight: OpenFlight | null;
   /** Who it hit on its way, and in which of its steps. */
   readonly struck: ReadonlyMap<string, number>;
 }
 
-function fly(grasp: HeldGrasp, flight: Flight): HeldGrasp {
+function fly(grasp: HeldGrasp, flight: OpenFlight): HeldGrasp {
   const flown = flight.flown + 1;
-  const share = Math.min(flown / flight.steps, 1);
-  const arc = 4 * share * (1 - share) * HURL.arcMeters;
 
-  return {
-    ...grasp,
-    x: lerp(flight.from.x, flight.to.x, share),
-    z: lerp(flight.from.z, flight.to.z, share),
-    height: share === 1 ? 0 : flight.from.height * (1 - share ** 2) + arc,
-    flight: { ...flight, flown },
-  };
-}
-
-function launch(grasp: HeldGrasp, target: GroundPoint, foe: Foe | undefined): Flight {
-  const { x, z, height } = grasp;
-  const feet = foe !== undefined && isEnemy(foe) ? feetOf(foe) : undefined;
-  const { place: to, isWall } = landingOf(grasp, roamOf(foe, target), feet);
-  const seconds = Math.max(
-    metersBetween(grasp, to) / HURL.metersPerSecond,
-    HURL.leastFlightSeconds,
-  );
-
-  return { from: { x, z, height }, to, isWall, steps: stepsIn(seconds), flown: 0 };
+  return { ...grasp, ...placeInFlight(flight, flown), flight: { ...flight, flown } };
 }
 
 /** If his hand still has the same thing in it. */
@@ -104,7 +78,7 @@ export function stepGrasp(
   }
 
   return isPast(action, HURL.releasesAt)
-    ? fly({ ...grasp, struck: new Map() }, launch(grasp, action.target, foe))
+    ? fly({ ...grasp, struck: new Map() }, { ...flightOf(grasp, action.target, foe), flown: 0 })
     : grasp;
 }
 
