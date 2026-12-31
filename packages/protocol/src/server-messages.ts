@@ -34,6 +34,7 @@ import {
   amount,
   coins,
   drinks,
+  foeHealth,
   gifts,
   id,
   levels,
@@ -266,7 +267,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   ...place,
   height: v.optional(amount, AT_REST.height),
   heading: amount,
-  health: amount,
+  health: foeHealth,
   isAngry: v.optional(v.boolean(), AT_REST.isAngry),
   part: v.optional(v.picklist([1, 2, 3]), AT_REST.part),
   chillSteps: v.optional(steps, AT_REST.chillSteps),
@@ -375,10 +376,13 @@ const refusal = v.picklist(["noRoom", "roomFull", "serverFull"]);
 export type Refusal = v.InferOutput<typeof refusal>;
 
 const serverMessage = v.variant("kind", [
-  /** The ticket belongs to this person only: with it they take their place back. */
-  v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id }),
+  /**
+   * The ticket belongs to this person only: with it they take their place back. The number is of the
+   * match that is played or waited for, so who was away during the end of one knows that it is over.
+   */
+  v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id, match: total }),
   v.strictObject({ kind: v.literal("refused"), reason: refusal }),
-  v.strictObject({ kind: v.literal("waiting"), room: waitingRoom }),
+  v.strictObject({ kind: v.literal("waiting"), match: total, room: waitingRoom }),
   v.strictObject({ kind: v.literal("pong"), sequence: total }),
   /** The first one tells that the match started. */
   v.strictObject({ kind: v.literal("state"), state: matchState }),

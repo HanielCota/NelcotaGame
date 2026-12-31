@@ -21,6 +21,9 @@ const LONGEST_ID = 40;
 
 export const amount = v.pipe(v.number(), v.finite(), v.minValue(-FARTHEST), v.maxValue(FARTHEST));
 
+/** Of who is fought. Each person of the match gives more to the bosses, far beyond any place. */
+export const foeHealth = v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(1_000_000));
+
 /** Steps since something started, or until it ends. */
 export const steps = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
 

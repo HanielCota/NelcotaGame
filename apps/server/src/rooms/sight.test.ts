@@ -10,6 +10,7 @@ import {
   type Phase,
   placePlayer,
   PLACES,
+  stepsIn,
 } from "@nelcota/game";
 import { readServerMessage } from "@nelcota/protocol";
 
@@ -188,6 +189,43 @@ test("the last phase tells its stage, and nobody is told of one that does not ex
       { stage: "fight", steps: 0.5 },
     ].map(read),
   ).toEqual([null, null, null]);
+});
+
+test("the page accepts the last boss of four people, who has the most health of all", () => {
+  const match = createMatch(6);
+  const friends = ["ana", "bia", "caio", "davi"];
+
+  for (const name of friends) {
+    match.join(name, "ranch", "iceArcher");
+  }
+
+  for (let step = 0; step < stepsIn(1); step += 1) {
+    match.step();
+  }
+
+  const { enemies } = match.readSurroundings();
+  const health = Math.max(...enemies.map((enemy) => enemy.health));
+  const state = lookAround(
+    {
+      ...match,
+      readSurroundings: () => ({
+        ...match.readSurroundings(),
+        enemies: enemies.map((enemy) => ({ ...enemy, action: { kind: "chase", steps: 0 } })),
+      }),
+    },
+    "ana",
+    [],
+    {
+      step: 1,
+      done: 0,
+      early: 0,
+      events: [{ kind: "mended", foe: "boss", health, x: 0, z: 0 }],
+    },
+  );
+
+  expect(health).toBeGreaterThan(10_000);
+  expect(state?.enemies.map((enemy) => enemy.health)).toContain(health);
+  expect(readServerMessage(JSON.stringify({ kind: "state", state }))).not.toBeNull();
 });
 
 test("the page knows in which part of the last fight he is", () => {

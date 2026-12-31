@@ -40,6 +40,8 @@ interface VisitListener {
 
 /** The place and the match of this person in a room. They exist only while they are in it. */
 interface Inside extends Seat {
+  /** The number of the match in this room, which tells when another one took its place. */
+  number: number;
   /** Null while people gather. */
   match: OnlineMatch | null;
   /** How many were there in the last state. */
@@ -66,20 +68,24 @@ export class RoomVisit {
   /** Null until the room opens. */
   private inside: Inside | null = null;
 
-  constructor(destination: Destination, listener: VisitListener) {
+  constructor(
+    destination: Destination,
+    listener: VisitListener,
+    connect: typeof connectToRoom = connectToRoom,
+  ) {
     const { room, isAlone, readHero } = destination;
 
     this.listener = listener;
     this.destination = destination;
-    this.connection = connectToRoom(
+    this.connection = connect(
       findServer(location),
       { room, place: "ranch", hero: readHero(), isAlone },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
         },
-        onWaiting: (waiting) => {
-          this.gather(waiting);
+        onWaiting: (waiting, number) => {
+          this.gather(waiting, number);
         },
         onState: (state) => {
           this.receive(state);
@@ -119,8 +125,10 @@ export class RoomVisit {
     this.opening.resolve(false);
   }
 
-  private settle({ room, you }: Welcome): void {
-    const match = this.inside?.match ?? null;
+  private settle({ room, you, match: number }: Welcome): void {
+    // While this person was away, the others may have finished the match and started another one.
+    const before = this.inside?.number === number ? this.inside : null;
+    const match = before?.match ?? null;
     const { isAlone, readHero } = this.destination;
 
     match?.restart(you);
@@ -129,7 +137,8 @@ export class RoomVisit {
       invite: writeRoomInAddress(isAlone ? null : room), // nobody else enters that one
       match,
       people: 0, // the next state tells who is here
-      isWon: this.inside?.isWon ?? false,
+      isWon: before?.isWon ?? false,
+      number,
     };
     // It may have changed while the connection was opening or coming back.
     this.send({ kind: "choose", hero: readHero() });
@@ -138,13 +147,14 @@ export class RoomVisit {
   }
 
   /** Before the match, and again after a match that was won. */
-  private gather(waiting: WaitingRoom): void {
+  private gather(waiting: WaitingRoom, number: number): void {
     const { inside } = this;
 
     if (inside === null) {
       return;
     }
 
+    inside.number = number;
     inside.match = null;
     inside.people = 0;
     inside.isWon = false;

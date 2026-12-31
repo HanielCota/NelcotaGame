@@ -105,6 +105,39 @@ test("who comes back after the victory hears the results again", () => {
   expect(page.hear("won")).toHaveLength(1);
 });
 
+test("who opens the page again after the victory hears the results too", () => {
+  const { room, seat } = win();
+  const page = new FakePage();
+
+  room.closePage(seat);
+  enter(room, page, "Ana");
+
+  expect(page.hear("won")).toEqual([{ kind: "won", results: [RESULT] }]);
+});
+
+test("each match of a room has its own number, which is also the one of who waits for it", () => {
+  const { room, ana, seat } = win();
+  const numberFor = (): number | undefined => {
+    const page = new FakePage();
+
+    seat.link = null;
+    room.comeBack({ ticket: seat.ticket, player: "ana" }, page);
+
+    return page.hear("welcome").at(-1)?.match;
+  };
+
+  expect([ana.hear("welcome").at(-1)?.match, numberFor()]).toEqual([0, 0]);
+
+  room.receive(seat, { kind: "again" });
+  expect(numberFor()).toBe(1);
+
+  const page = new FakePage();
+
+  enter(room, page, "Bia");
+  room.advance();
+  expect(page.hear("waiting").at(-1)?.match).toBe(1);
+});
+
 test("after the victory anybody calls everybody back to the room, where nobody is ready", () => {
   const { room, ana, match } = win();
   const bia = new FakePage();
