@@ -384,7 +384,7 @@ In `packages/game/src/balance` she stays under the average of the swordswoman, t
 
 On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies.
 
-Niri takes the weight of the enemies away and uses them as weapons. He is the hero with the most control over them, and he has 100 of health. He never touches the ground, so he makes no footsteps. These are his numbers without upgrades:
+Niri takes the weight of the enemies away and uses them as weapons. He is the hero with the most control over them, and he has 100 of health. He walks and runs as everybody else, and leaves the ground only in the Colapso Gravitacional. Small stones and lines of light go up around him all the time, faster while he uses his strong moves. They are only a drawing. These are his numbers without upgrades:
 
 | Move                  | Damage                                        | Wait                                       | More                                                                                                                                    |
 | --------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
