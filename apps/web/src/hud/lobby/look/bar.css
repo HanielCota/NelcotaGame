@@ -181,7 +181,7 @@
   }
 
   #bar .logo {
-    margin-block: 6px;
+    height: 56px;
     margin-right: auto;
   }
 
@@ -268,6 +268,10 @@
 }
 
 @media (max-width: 360px) {
+  #bar .logo {
+    width: 26px;
+  }
+
   #tabs button {
     font-size: 1.125rem;
   }
