@@ -120,7 +120,7 @@ function payPrizes(rooms: Rooms): void {
 /** A single shutdown even when two signals arrive together. */
 function closeOnce(
   server: Bun.Server<SocketState>,
-  rooms: Rooms,
+  payments: Payments,
   timers: Timer[],
 ): GameServer["stop"] {
   let stopping: Promise<void> | undefined;
@@ -131,7 +131,7 @@ function closeOnce(
     try {
       await server.stop(true);
     } finally {
-      payPrizes(rooms);
+      await payments.finish();
     }
   }
 
@@ -157,7 +157,8 @@ export function startServer({
   shop,
   readClock = () => performance.now(),
 }: ServerOptions): GameServer {
-  const rooms = new Rooms(MOST_ROOMS, { payments: new Payments(wallets), upgrades, shop });
+  const payments = new Payments(wallets);
+  const rooms = new Rooms(MOST_ROOMS, { payments, upgrades, shop });
   const contacts = new Contacts({ friendships, findRooms: () => rooms.findByPlayer(), readClock });
   const readDue = createPace(readClock);
   const server = Bun.serve({
@@ -191,6 +192,6 @@ export function startServer({
 
   return {
     url: server.url,
-    stop: closeOnce(server, rooms, [loop, news, payday]),
+    stop: closeOnce(server, payments, [loop, news, payday]),
   };
 }

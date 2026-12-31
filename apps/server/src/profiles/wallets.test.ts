@@ -120,3 +120,31 @@ test("the prizes wait and are written together, and stay owed when the write fai
   expect(payments.settle().size).toBe(0); // nobody is paid twice
   expect(wallets.read("bia")).toBe(2);
 });
+
+test("shutdown retries a transient failure before returning", async () => {
+  const wallets = createWallets(database);
+  const pay = mock(wallets.pay).mockImplementationOnce(() => {
+    throw new Error("Busy");
+  });
+  const payments = new Payments({ ...wallets, pay });
+
+  payments.promise(["ana"], 25);
+  await payments.finish();
+  expect(pay).toHaveBeenCalledTimes(2);
+  expect(wallets.read("ana")).toBe(25);
+});
+
+test("shutdown reports a permanent failure and the next start recovers once", async () => {
+  const wallets = createWallets(database);
+  const pay = mock(() => {
+    throw new Error("Failed");
+  });
+  const payments = new Payments({ ...wallets, pay });
+
+  payments.promise(["ana"], 25);
+  await expect(payments.finish()).rejects.toThrow("Failed");
+  expect(pay).toHaveBeenCalledTimes(3);
+  expect(wallets.read("ana")).toBe(0);
+  expect(createWallets(database).read("ana")).toBe(25);
+  expect(createWallets(database).read("ana")).toBe(25);
+});

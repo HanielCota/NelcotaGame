@@ -194,3 +194,20 @@ test("a newer choice sends the pending changes even if the first write fails", a
   expect(server.asked.at(-1)).toEqual({ hasNumbers: false, quality: "medium" });
   await server.answer(true);
 });
+
+test("leaving flushes independent fields even when one has to wait", async () => {
+  const { server, desk } = openDesk();
+
+  desk.signIn(readPreferences());
+  desk.change({ quality: "medium" });
+  desk.change({ quality: "light", hasFps: true, hasPing: true });
+
+  const leaving = desk.leave();
+
+  expect(server.asked).toEqual([{ quality: "medium" }, { hasFps: true, hasPing: true }]);
+  await server.answer(true);
+  await server.answer(true);
+  expect(server.asked[2]).toEqual({ quality: "light" });
+  await server.answer(true);
+  await leaving;
+});

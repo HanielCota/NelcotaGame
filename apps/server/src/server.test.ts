@@ -176,7 +176,7 @@ test("five rooms of one account still leave room for another account", async () 
 
 test("a page that is opened again finds its room, even when nobody else was there", async () => {
   const page = new TestPage(server.url);
-  const { room } = await openRoom(page);
+  const { room, you } = await openRoom(page);
 
   page.close(PAGE_CLOSED);
   await page.closed;
@@ -186,7 +186,10 @@ test("a page that is opened again finds its room, even when nobody else was ther
 
   await again.send({ ...NEW_ROOM, room });
 
-  expect(await again.next("welcome")).toMatchObject({ room, you: "player-1" });
+  const welcome = await again.next("welcome");
+
+  expect(welcome.room).toBe(room);
+  expect(welcome.you).not.toBe(you);
 });
 
 describe("the connection is closed for", () => {

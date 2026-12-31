@@ -3,11 +3,13 @@ import { and, eq, gte, sql } from "drizzle-orm";
 
 import type { AccountsDatabase } from "../accounts/database";
 import { user } from "../accounts/tables";
-import { wallet } from "./tables";
+import { pendingPrize, wallet } from "./tables";
 
 /** The coins of each person, by the id of their account. Only the server puts coins in them. */
 export interface Wallets {
   read: (player: string) => number;
+  /** Records an unpaid batch for recovery on startup. */
+  defer: (prizes: ReadonlyMap<string, number>) => void;
   /** Gives these coins to each one, all or nobody. Tells how many each one has now. */
   pay: (prizes: ReadonlyMap<string, number>) => Map<string, number>;
 }
@@ -57,7 +59,40 @@ export function spend(
 export function createWallets(database: AccountsDatabase): Wallets {
   const payOne = preparePayment(database);
 
+  database.transaction(
+    () => {
+      for (const { userId, coins } of database.select().from(pendingPrize).all()) {
+        payOne(userId, coins);
+      }
+
+      database.delete(pendingPrize).run();
+    },
+    { behavior: "immediate" },
+  );
+
   return {
+    defer(prizes) {
+      database.transaction(
+        () => {
+          for (const [player, coins] of prizes) {
+            database
+              .insert(pendingPrize)
+              .select(
+                database
+                  .select({ userId: user.id, coins: sql<number>`${coins}`.as("coins") })
+                  .from(user)
+                  .where(eq(user.id, player)),
+              )
+              .onConflictDoUpdate({
+                target: pendingPrize.userId,
+                set: { coins: sql`${pendingPrize.coins} + excluded.coins` },
+              })
+              .run();
+          }
+        },
+        { behavior: "immediate" },
+      );
+    },
     read: (player) =>
       database.select({ coins: wallet.coins }).from(wallet).where(eq(wallet.userId, player)).get()
         ?.coins ?? 0,

@@ -53,6 +53,12 @@ test.each([
   ["gzip, deflate, br", "br"],
   ["gzip, deflate", "gzip"],
   ["identity", null],
+  ["br;q=0, gzip", "gzip"],
+  ["gzip;q=0, br;q=0, identity", null],
+  ["br;q=0.2, GZIP;q=0.9", "gzip"],
+  ["identity;q=1, gzip;q=0.5", null],
+  ["br;q=0, *;q=1", "gzip"],
+  ["zebra", null],
 ])("a file with its own name is kept, and who accepts %s gets it as %s", async (accepts, sent) => {
   const answer = await ask("/index-abc.js", { "accept-encoding": accepts });
 
@@ -83,3 +89,17 @@ test("the health of the server still answers beside the page", async () => {
 test("a folder without the page stops the start with the reason", async () => {
   await expect(readPage(join(import.meta.dir, "rooms"))).rejects.toThrow("bun run build");
 });
+
+test("the page never sends a refused compression", async () => {
+  const answer = await ask("/", { "accept-encoding": "gzip;q=0, br;q=0, identity" });
+
+  expect(answer.headers.get("content-encoding")).toBeNull();
+  expect(await answer.text()).toContain("Campina");
+});
+
+test.each(["/", "/index-abc.js", "/cover-abc.webp"])(
+  "rejects an impossible encoding for %s",
+  async (path) => {
+    expect((await ask(path, { "accept-encoding": "*;q=0" })).status).toBe(406);
+  },
+);

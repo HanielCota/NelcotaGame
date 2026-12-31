@@ -18,7 +18,7 @@ Everything that belongs to a person is in the same database, in the profile of t
 
 The page reads the profile at `GET /api/profile` and changes the choices with `PATCH /api/profile`, which accepts nothing else: only the server writes the coins, from what happens in the matches. Each account can ask 150 times in five minutes. `POST /api/profile/upgrades` buys one level of one move, and answers the whole profile. The order says which level it wants, so it is paid once even if it arrives twice, and the coins and the level change in one transaction.
 
-`POST /api/profile/shop` works in the same way. It buys clothes, puts them on or takes them off, or fills the bag up to a number of drinks. The server takes a drink from the bag before healing, and every match of the same account hears how many are left. Two seats that share the last drink can only heal once. The clothes and the bag are the tables `outfit` and `bag`.
+`POST /api/profile/shop` works in the same way. It buys clothes, puts them on or takes them off, or buys a drink. A drink order carries the desired count and the next purchase number (one more than `goods.purchases`). The number advances in the same transaction as the charge. Drinking leaves it unchanged, so replaying an old order cannot charge the account again. The server takes a drink from the bag before healing, and every match of the same account hears how many are left. Two seats that share the last drink can only heal once. The clothes and the bag are the tables `outfit` and `bag`.
 
 When the server does not answer, a choice counts until the page closes, the settings say so, and it goes again with the next choice.
 
