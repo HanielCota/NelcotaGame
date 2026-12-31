@@ -52,6 +52,11 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   batBite: { name: "hit", share: 0.35 },
   nightfall: { name: "hit", share: 0.6 },
   bleeding: null,
+  astralDart: { name: "starHit", share: 1 },
+  starCrystal: { name: "starHit", share: 0.7 },
+  lunarSeal: null,
+  eclipseBeam: null, // the voice of the beam is in its move
+  eclipseBurst: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
@@ -89,6 +94,10 @@ function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {
       return [{ name: "iceFreeze", spot }];
     case "thunder":
       return [{ name: "thunder", spot }];
+    case "lunarSeal":
+      return [{ name: "moonClose", spot }];
+    case "eclipseBurst":
+      return [{ name: "eclipseBurst", spot }];
     default:
       return []; // the move that opened the blade already sounds
   }

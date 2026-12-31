@@ -1,26 +1,34 @@
 import type { HeroKind } from "@nelcota/game";
 
+import eclipseMageArt from "../../../assets/heroes/eclipse-mage.webp";
 import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
 import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
 import vampireMaidArt from "../../../assets/heroes/vampire-maid.webp";
-import iceArcherIcon from "../../../assets/icons/ice-archer.svg";
+import astralDart from "../../../assets/icons/eclipse-mage/astral-dart.webp";
+import constellation from "../../../assets/icons/eclipse-mage/constellation.webp";
+import lunarSeal from "../../../assets/icons/eclipse-mage/lunar-seal.webp";
+import totalEclipse from "../../../assets/icons/eclipse-mage/total-eclipse.webp";
+import umbralStep from "../../../assets/icons/eclipse-mage/umbral-step.webp";
+import eclipseMageIcon from "../../../assets/icons/heroes/eclipse-mage.svg";
+import iceArcherIcon from "../../../assets/icons/heroes/ice-archer.svg";
+import swordswomanIcon from "../../../assets/icons/heroes/swordswoman.svg";
+import vampireMaidIcon from "../../../assets/icons/heroes/vampire-maid.svg";
 import frostLeap from "../../../assets/icons/ice-archer/frost-leap.webp";
 import iceRain from "../../../assets/icons/ice-archer/ice-rain.webp";
 import iceShot from "../../../assets/icons/ice-archer/shot.webp";
 import volley from "../../../assets/icons/ice-archer/volley.webp";
 import winterArrow from "../../../assets/icons/ice-archer/winter-arrow.webp";
-import swordswomanIcon from "../../../assets/icons/swordswoman.svg";
 import dash from "../../../assets/icons/swordswoman/dash.webp";
 import parry from "../../../assets/icons/swordswoman/parry.webp";
 import skySword from "../../../assets/icons/swordswoman/sky-sword.webp";
 import swing from "../../../assets/icons/swordswoman/swing.webp";
 import whirlwind from "../../../assets/icons/swordswoman/whirlwind.webp";
-import vampireMaidIcon from "../../../assets/icons/vampire-maid.svg";
 import axeThrow from "../../../assets/icons/vampire-maid/axe-throw.webp";
 import batCall from "../../../assets/icons/vampire-maid/bat-call.webp";
 import batPounce from "../../../assets/icons/vampire-maid/bat-pounce.webp";
 import cleave from "../../../assets/icons/vampire-maid/cleave.webp";
 import nightfall from "../../../assets/icons/vampire-maid/nightfall.webp";
+import eclipseMagePortrait from "../../../assets/portraits/heroes/eclipse-mage.webp";
 import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
 import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
 import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.webp";
@@ -170,6 +178,46 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
         about: "Fere quem está em volta. Por um tempo, cada golpe que acerta devolve vida.",
         icon: nightfall,
         blow: "Dano em volta",
+      },
+    },
+  },
+  eclipseMage: {
+    role: "Maga do Eclipse",
+    icon: eclipseMageIcon,
+    portrait: eclipseMagePortrait,
+    art: eclipseMageArt,
+    color: "#45207a",
+    about: "Luta de longe. Marca os inimigos com a lua, e os outros golpes procuram as marcas.",
+    moves: {
+      swing: {
+        name: "Dardo Astral",
+        about: "Dispara um dardo na direção da mira, também andando.",
+        icon: astralDart,
+        blow: "Dano",
+      },
+      whirlwind: {
+        name: "Selo Lunar",
+        about: "Duas luas fecham um círculo, que marca e deixa lento quem entra.",
+        icon: lunarSeal,
+        blow: "Não tira vida",
+      },
+      dash: {
+        name: "Constelação",
+        about: "Cinco cristais perseguem quem está marcado. Sem marcas, eles vão reto.",
+        icon: constellation,
+        blow: "Dano por cristal",
+      },
+      parry: {
+        name: "Passo Umbral",
+        about: "Desliza para longe e, por um instante, nada acerta você.",
+        icon: umbralStep,
+        blow: "Não tira vida",
+      },
+      skySword: {
+        name: "Eclipse Total",
+        about: "Um feixe de luz atravessa todos e faz as marcas explodirem no final.",
+        icon: totalEclipse,
+        blow: "Dano por pulso",
       },
     },
   },

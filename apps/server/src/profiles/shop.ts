@@ -42,13 +42,6 @@ function owns(database: Queries, player: string, name: OutfitName): boolean {
   );
 }
 
-function readDrinks(database: Pick<Queries, "select">, player: string): number {
-  return (
-    database.select({ drinks: bag.drinks }).from(bag).where(eq(bag.userId, player)).get()?.drinks ??
-    0
-  );
-}
-
 /** Nobody wears two at once. */
 function undress(database: Queries, player: string, hero: HeroKind): void {
   database
@@ -100,14 +93,22 @@ function wear(
   return null;
 }
 
-function buyDrink(database: Queries, player: string, count: number): ShopRefusal | null {
-  const drinks = readDrinks(database, player);
+function buyDrink(
+  database: Queries,
+  player: string,
+  { count, purchase }: Extract<ShopOrder, { kind: "drinks" }>,
+): ShopRefusal | null {
+  const { drinks, purchases } = database.select().from(bag).where(eq(bag.userId, player)).get() ?? {
+    drinks: 0,
+    purchases: 0,
+  };
 
-  if (drinks >= count) {
+  // Consumption changes the stock, never the sequence of accepted orders.
+  if (purchase <= purchases) {
     return null;
   }
 
-  if (drinks + 1 !== count) {
+  if (purchase !== purchases + 1 || drinks + 1 !== count) {
     return "tooFar";
   }
 
@@ -117,8 +118,8 @@ function buyDrink(database: Queries, player: string, count: number): ShopRefusal
 
   database
     .insert(bag)
-    .values({ userId: player, drinks: count })
-    .onConflictDoUpdate({ target: bag.userId, set: { drinks: count } })
+    .values({ userId: player, drinks: count, purchases: purchase })
+    .onConflictDoUpdate({ target: bag.userId, set: { drinks: count, purchases: purchase } })
     .run();
 
   return null;
@@ -131,7 +132,7 @@ function serveOrder(database: Queries, player: string, order: ShopOrder): ShopRe
     case "wear":
       return wear(database, player, order);
     case "drinks":
-      return buyDrink(database, player, order.count);
+      return buyDrink(database, player, order);
   }
 }
 
@@ -143,7 +144,7 @@ export function createShop(database: AccountsDatabase): Shop {
     .limit(OUTFITS.length)
     .prepare();
   const supplies = database
-    .select({ drinks: bag.drinks })
+    .select({ drinks: bag.drinks, purchases: bag.purchases })
     .from(bag)
     .where(eq(bag.userId, sql.placeholder("player")))
     .prepare();
@@ -158,12 +159,13 @@ export function createShop(database: AccountsDatabase): Shop {
         null;
 
       return {
-        drinks: supplies.get({ player })?.drinks ?? 0,
+        ...(supplies.get({ player }) ?? { drinks: 0, purchases: 0 }),
         outfits: outfits.map(({ name }) => name),
         worn: {
           swordswoman: wornBy("swordswoman"),
           iceArcher: wornBy("iceArcher"),
           vampireMaid: wornBy("vampireMaid"),
+          eclipseMage: wornBy("eclipseMage"),
         },
       };
     },

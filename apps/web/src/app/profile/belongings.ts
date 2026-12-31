@@ -62,6 +62,7 @@ export class Belongings {
 
   /** Null for the next person of this page, who finds nothing of the last one. */
   show(owned: Owned | null): void {
+    this.refreshNumber += 1;
     this.owned = owned;
     this.payment = null;
     this.draw();
@@ -91,8 +92,8 @@ export class Belongings {
     const now = await this.line.read();
 
     // Meanwhile somebody else may have signed in, or bought something.
-    if (now !== null && this.owned === owned && this.refreshNumber === refresh) {
-      this.owned = now;
+    if (now !== null && this.owned !== null && this.refreshNumber === refresh) {
+      this.owned = this.owned === owned ? now : { ...now, coins: this.owned.coins };
       this.draw();
     }
   }

@@ -20,8 +20,6 @@ export function createLoopPlayer(
   fadeSeconds: number,
 ): (loop: Loop | null) => void {
   const fadeConstant = fadeSeconds / FADE_CONSTANTS;
-  let wanted: Loop | null = null;
-  let revision = 0;
   let stopCurrent: (() => void) | null = null;
 
   function begin(buffer: AudioBuffer, { volume, loopSeconds }: Loop): void {
@@ -43,13 +41,43 @@ export function createLoopPlayer(
     };
   }
 
-  async function change(loop: Loop, requested: number): Promise<void> {
-    const buffer = await load(loop.url);
+  return selectLoop(load, begin, () => {
+    stopCurrent?.();
+    stopCurrent = null;
+  });
+}
 
-    // Choosing the same loop again may still be waiting on the first download.
-    if (buffer !== null && requested === revision) {
-      begin(buffer, loop);
-    }
+/** Only the current selection may start or retry, even after switching away and back. */
+export function selectLoop(
+  load: SoundLoader,
+  begin: (buffer: AudioBuffer, loop: Loop) => void,
+  stop: () => void,
+  delays: readonly number[] = [1000, 2000, 4000, 8000, 16000],
+): (loop: Loop | null) => void {
+  let wanted: Loop | null = null;
+  let revision = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+
+  function change(loop: Loop, requested: number, attempt: number): void {
+    load(loop.url)
+      .then((buffer) => {
+        if (requested !== revision) {
+          return;
+        }
+
+        if (buffer !== null) {
+          begin(buffer, loop);
+
+          return;
+        }
+
+        const delay = delays[attempt];
+
+        if (delay !== undefined) {
+          retry = setTimeout(() => change(loop, requested, attempt + 1), delay);
+        }
+      })
+      .catch((error: unknown) => console.warn("The loop could not start", error));
   }
 
   return (loop) => {
@@ -57,17 +85,13 @@ export function createLoopPlayer(
       return;
     }
 
+    clearTimeout(retry);
     wanted = loop;
     revision += 1;
-    stopCurrent?.();
-    stopCurrent = null;
+    stop();
 
-    if (loop === null) {
-      return;
+    if (loop !== null) {
+      change(loop, revision, 0);
     }
-
-    change(loop, revision).catch((error: unknown) =>
-      console.warn("The loop could not start", error),
-    );
   };
 }

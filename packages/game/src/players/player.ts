@@ -1,9 +1,11 @@
 import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
+import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
+import { stepsIn } from "../time";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
 import type { Ailment } from "./vitals/ailments";
@@ -21,11 +23,12 @@ export interface Waits {
 export const FULL_HEALTH = 100;
 export const FULL_STAMINA = 100;
 
-/** The damage that makes the strongest skill of each hero ready. */
+/** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
 export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   swordswoman: SKY_SWORD.damageToFill,
   iceArcher: SKY_SWORD.damageToFill,
   vampireMaid: NIGHTFALL.damageToFill,
+  eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
 };
 
 /** What somebody bought before a match. */
@@ -57,8 +60,8 @@ export interface Player extends Build {
   readonly action: Action;
   readonly waits: Waits;
   /**
-   * The damage gathered for the strongest skill, from 0 to `POWER_TO_FILL`. Always a whole
-   * number: shares such as 11/160 added one by one may stop at 0.9999999999999999, never full.
+   * What was gathered for the strongest skill, from 0 to `POWER_TO_FILL`, and never a share of it:
+   * shares such as 11/160 added one by one may stop at 0.9999999999999999, never full.
    */
   readonly power: number;
   /** The next swing or shot of the combo, and for how many steps it waits. */

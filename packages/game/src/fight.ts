@@ -1,6 +1,5 @@
 import { blessedDamage, blessedPower, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
-import { startedMove } from "./combat/action";
 import { feedOwner } from "./combat/axe/bat-night";
 import { BLEEDING } from "./combat/axe/bleeding";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
@@ -33,7 +32,7 @@ import { arriveAt } from "./players/arrival";
 import { type Body, NO_WISH, rememberWants, stepBody, type Wish } from "./players/body";
 import type { Command } from "./players/command";
 import { type Build, gainPower, hasFullPower, placePlayer, type Player } from "./players/player";
-import { drainIn } from "./players/vitals/ailments";
+import { newsOf } from "./players/player-news";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { FallenHearts } from "./players/vitals/fallen-hearts";
 import { canRise, isFallen } from "./players/vitals/health";
@@ -77,6 +76,12 @@ export class Fight {
     land: (owner, strike) => {
       this.land(owner, strike);
     },
+    seal: (foes, seal) => {
+      this.horde.seal(foes, seal);
+    },
+    slow: (foes) => {
+      this.horde.slow(foes);
+    },
     findOwner: (id) => {
       const owner = this.players.get(id);
 
@@ -100,18 +105,12 @@ export class Fight {
 
   readSurroundings(): Surroundings {
     const { dummies, enemies } = this;
-    const { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks } = this.called;
     const { phase, defeatedBosses } = this.progress;
 
     return {
       dummies,
       enemies,
-      whirlwinds,
-      fallingSwords,
-      arrows,
-      arrowRains,
-      thrownAxes,
-      batFlocks,
+      ...this.called.read(),
       mines: this.horde.mines,
       hearts: this.hearts.now,
       phase,
@@ -227,22 +226,12 @@ export class Fight {
     const foes = this.readFoes();
     const ready = presses.has("drink") ? this.drink(id, before, takeDrink) : before;
     const { player, presses: left } = stepBody({ player: ready, presses }, held, foes);
-    const { action, x, z } = player;
-    const started = startedMove(action);
-    const drain = drainIn(ready);
 
     this.players.set(id, player);
     this.wishes.set(id, { ...wish, presses: left });
 
-    if (started !== null) {
-      this.events.push({ kind: "started", who: id, move: started, x, z });
-    }
-
-    if (drain !== null) {
-      this.events.push({ kind: "drained", who: id, ...drain, x, z });
-    }
-
-    this.called.call(id, player);
+    this.events.push(...newsOf(id, ready, player));
+    this.called.call(id, player, foes);
 
     const strike = landStrike(player, foes, this.blowAnsweredBy(player));
 

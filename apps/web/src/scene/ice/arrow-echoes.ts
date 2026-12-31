@@ -1,6 +1,9 @@
 import { ARROWS } from "@nelcota/game";
 
+import { STAR_LOOKS } from "../eclipse/star-shot";
 import { ARROW_LOOKS, type DrawnArrow, type ShownArrow } from "./ice-arrow";
+
+const LOOKS = { ...ARROW_LOOKS, ...STAR_LOOKS };
 
 export interface ArrowEchoes {
   /** The arrows in the air, and the ones that stopped so recently that their tail is still there. */
@@ -10,7 +13,7 @@ export interface ArrowEchoes {
 function hasTail({ kind, stoppedSeconds }: DrawnArrow): boolean {
   const reached = (stoppedSeconds ?? 0) * ARROWS[kind].metersPerSecond;
 
-  return reached < ARROW_LOOKS[kind].tail.meters;
+  return reached < LOOKS[kind].tail.meters;
 }
 
 /** An arrow is gone in the instant when it hits. The cold behind it still has to get there. */

@@ -1,6 +1,6 @@
 # How the game works
 
-The game has three maps and five phases. The first map, the Campina, has a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight, and is the place of the first three phases. The Praia do Cajueiro is the place of the fourth, and the Sertão em Brasa of the fifth. Who plays is a swordswoman, an archer of the ice or a vampire maid, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
+The game has three maps and five phases. The first map, the Campina, has a ranch, a bandstand, a lagoon, a marsh, a quarry and the stone circle of the last fight, and is the place of the first three phases. The Praia do Cajueiro is the place of the fourth, and the Sertão em Brasa of the fifth. Who plays is a swordswoman, an archer of the ice, a vampire maid or a mage of the eclipse, who runs, rolls and fights through it while the camera follows. They train with three dummies at the ranch, one of which strikes back. Its blows take health, which returns after a while without being hit: up to half in the field, and all of it at the ranch. One enemy in ten leaves a heart on the ground for 20 seconds, and the first wounded person who passes over it gets 25 of health. Without health they fall, and rise at the ranch. The cashews of the wild trees are alive: they fall when somebody passes, wake up and attack. The ripe ones leap and the green ones throw nuts, always where a mark on the ground warns, and nobody follows them into the ranch. The dark ones, with a lit fuse, are bombs: they run to somebody, stop beside them, swell for a moment and blow up. Four mini bosses, each with a body of its own, guard side trails: the Caju de Pedra by the quarry, the Caju do Brejo west of the marsh, the Caju Dourado on the way from the quarry to the stone circle, and the Rainha Maturi by the lagoon. Nothing pushes or lifts them, with half of their health they roar and get faster, and they come back three minutes after a defeat. When the four are defeated, the Cajuzão, the king of the cashews, grows in the ancient tree behind the stone circle and falls into it as soon as somebody enters. He never comes back.
 
 ## The maps
 
@@ -241,7 +241,7 @@ The attack and the strongest move have no wait, so they only win damage. The str
 | Pitanga           | The ice archer  | 600   |
 | Cajuína           | Any hero        | 60    |
 
-The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Dália yet. In a match, everybody keeps the clothes that they came in.
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Dália and for the mage yet. In a match, everybody keeps the clothes that they came in.
 
 A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
 
@@ -249,13 +249,13 @@ A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, an
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Arqueira                                                           | Dália                                                                   |
-| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         |
-| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                |
-| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        |
+| Button     | Espadachim    | Arqueira                                                           | Dália                                                                   | Maga do Eclipse                                                 |
+| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: a dart, also while she walks                      |
+| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside         |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação: five crystals that look for the sealed ones        |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Passo Umbral: slides away, and nothing hurts at first           |
+| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
@@ -263,7 +263,7 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Dália fights up close with an axe that she holds in both hands. These are her numbers without upgrades:
+Dália fights up close with an axe that she holds in both hands. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 
 | Move             | Damage                        | Wait                     | More                                                                  |
 | ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
@@ -276,6 +276,20 @@ Dália fights up close with an axe that she holds in both hands. These are her n
 Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Dálias in the room. The blood does not fill the strongest move.
 
 While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move, but the bites and the blood give no health back in the night, and neither does the blow that opens it.
+
+The Maga do Eclipse fights from far. Alone, her darts take little: she puts a seal on the enemies, and the other moves look for the seals. These are her numbers without upgrades:
+
+| Move          | Damage                                        | Wait | More                                                                                                                                         |
+| ------------- | --------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dardo Astral  | 6                                             | None | One each 0.35 seconds. It does not spend the seal                                                                                            |
+| Selo Lunar    | None                                          | 8 s  | A circle of 3 meters, up to 10 meters from her. It closes in 0.25 seconds, stays for 2, and who is inside walks at 70% of the speed          |
+| Constelação   | 11 for each of five crystals                  | 6 s  | The crystals share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan |
+| Passo Umbral  | None                                          | 5 s  | A slide of 4.6 meters. Nothing hurts her in the first 0.18 seconds. Standing still, she goes back from the aim                               |
+| Eclipse Total | 22 in each of six blows, and 70 for each seal | 45 s | A beam of 16 meters by 2.6, which goes through enemies and stops at the first thing that is solid                                            |
+
+A seal lasts for 4 seconds, and each circle seals the same enemy only once. There is one seal for each enemy, whoever put it there.
+
+The Eclipse Total is the only strongest move that time makes ready, and not the blows. For the first 0.8 seconds she still aims, and a mark on the ground shows the exact width of the beam. Then the beam does not turn anymore. A sealed enemy that it touches carries a small eclipse, and all of them break together, once, when she closes the hand. She cannot walk during it, and blows still hurt her.
 
 ## Playing with friends
 

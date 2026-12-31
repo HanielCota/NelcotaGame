@@ -26,13 +26,16 @@ import { paint } from "../drawing/paint/paint";
 import { createLyingLance } from "./ice-lance";
 import { createHardIce, ICE } from "./ice-paint";
 
-const FLIGHT_HEIGHT = 1.45;
+export const FLIGHT_HEIGHT = 1.45;
 
 /** The light is born round, like the head of a comet. Higher is shorter. */
 const ROUND_HEAD = 4;
 
 /** The light of a shot of who stood still is this many times wider, so people see that it is stronger. */
 const STEADY_WIDTH = 1.8;
+
+/** What the ice archer shoots. */
+type IceKind = Exclude<ArrowKind, "astralDart" | "starCrystal">;
 
 interface IceArrowLook {
   /** How many times bigger than the shape. The camera is far. */
@@ -42,7 +45,7 @@ interface IceArrowLook {
   hasWind: boolean;
 }
 
-export const ARROW_LOOKS: Record<ArrowKind, IceArrowLook> = {
+export const ARROW_LOOKS: Record<IceKind, IceArrowLook> = {
   iceArrow: { size: 1.15, tail: { meters: 3, width: 0.6 }, hasWind: false },
   strongIceArrow: { size: 1.5, tail: { meters: 4.4, width: 1 }, hasWind: false },
   volleyArrow: { size: 0.95, tail: { meters: 3.6, width: 0.52 }, hasWind: false },
@@ -65,9 +68,22 @@ export type DrawnArrow = ShownArrow & {
   readonly stoppedSeconds: number | null;
 };
 
-export interface FlyingArrow {
+export interface FlyingArrow<Kind extends ArrowKind> {
   object: Object3D;
-  show: (arrow: DrawnArrow) => void;
+  show: (arrow: DrawnArrow & { kind: Kind }) => void;
+}
+
+export function isIce(arrow: DrawnArrow): arrow is DrawnArrow & { kind: IceKind } {
+  return Object.hasOwn(ARROW_LOOKS, arrow.kind);
+}
+
+/** How much of its tail is out now. The end of the tail goes on to where the arrow stopped. */
+export function tailShareOf({ kind, seconds, stoppedSeconds }: DrawnArrow, meters: number): number {
+  const { metersPerSecond } = ARROWS[kind];
+  const flown = (seconds + STEP_SECONDS) * metersPerSecond;
+  const behind = Math.min(flown, meters) - (stoppedSeconds ?? 0) * metersPerSecond;
+
+  return Math.max(behind / meters, 0.001);
 }
 
 /** Cold air with torn borders: blue outside, white in the middle. */
@@ -128,7 +144,7 @@ function createWind(age: UniformNode<"float", number>): InstancedMesh {
 }
 
 /** Prepares what every arrow of ice shares. */
-export function createIceArrowMaker(): () => FlyingArrow {
+export function createIceArrowMaker(): () => FlyingArrow<IceKind> {
   const lances = createHardIce(createLyingLance(), { isOverNight: true });
   // Its end is at the origin, and it goes back from there, lying down.
   const tailShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
@@ -144,14 +160,11 @@ export function createIceArrowMaker(): () => FlyingArrow {
 
     return {
       object,
-      show({ kind, x, z, heading, isSteady, seconds, stoppedSeconds }) {
+      show(arrow) {
+        const { kind, x, z, heading, isSteady, seconds, stoppedSeconds } = arrow;
         const { size, tail: cold, hasWind } = ARROW_LOOKS[kind];
         const wide = isSteady ? STEADY_WIDTH : 1;
-        const { metersPerSecond } = ARROWS[kind];
-        const flown = (seconds + STEP_SECONDS) * metersPerSecond;
-        // The end of the tail goes on to where the arrow stopped.
-        const behind = Math.min(flown, cold.meters) - (stoppedSeconds ?? 0) * metersPerSecond;
-        const share = Math.max(behind / cold.meters, 0.001);
+        const share = tailShareOf(arrow, cold.meters);
 
         age.value = seconds;
         lance.scale.setScalar(size);

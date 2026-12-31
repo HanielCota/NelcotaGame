@@ -43,8 +43,14 @@ function openMixer(volumes: Volumes): Mixer | null {
 function createMoveEars(me: string): (match: HeardMatch) => Cue[] {
   const ears = new Map<string, MoveEar>();
 
-  return ({ player, friends }) =>
-    [{ ...player, id: me }, ...friends].flatMap((body) => {
+  return ({ player, friends }) => {
+    for (const id of ears.keys()) {
+      if (id !== me && !friends.some((friend) => friend.id === id)) {
+        ears.delete(id);
+      }
+    }
+
+    return [{ ...player, id: me }, ...friends].flatMap((body) => {
       const { id, x, z } = body;
       const ear = ears.get(id) ?? new MoveEar();
       const cue = ear.hear(body);
@@ -57,6 +63,7 @@ function createMoveEars(me: string): (match: HeardMatch) => Cue[] {
 
       return [{ ...cue, spot: { x, z }, share: id === me ? 1 : FRIEND_MOVE_SHARE }];
     });
+  };
 }
 
 function connectGame(mixer: Mixer, me: string): GameSound {

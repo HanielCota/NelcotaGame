@@ -3,6 +3,14 @@ import bossMusicUrl from "../../../assets/sounds/background/music-boss.mp3";
 import themeMusicUrl from "../../../assets/sounds/background/music-theme.mp3";
 import stonesUrl from "../../../assets/sounds/background/stones.mp3";
 import waterUrl from "../../../assets/sounds/background/water.mp3";
+import eclipseBurstUrl from "../../../assets/sounds/eclipse/eclipse-burst.mp3";
+import moonCallUrl from "../../../assets/sounds/eclipse/moon-call.mp3";
+import moonCloseUrl from "../../../assets/sounds/eclipse/moon-close.mp3";
+import shadowStepUrl from "../../../assets/sounds/eclipse/shadow-step.mp3";
+import starHitUrl from "../../../assets/sounds/eclipse/star-hit.mp3";
+import starShotUrl from "../../../assets/sounds/eclipse/star-shot.mp3";
+import starVolleyUrl from "../../../assets/sounds/eclipse/star-volley.mp3";
+import totalEclipseUrl from "../../../assets/sounds/eclipse/total-eclipse.mp3";
 import blastUrl from "../../../assets/sounds/enemies/blast.mp3";
 import bossAngryUrl from "../../../assets/sounds/enemies/boss-angry.mp3";
 import bossBlastUrl from "../../../assets/sounds/enemies/boss-blast.mp3";
@@ -80,6 +88,15 @@ export const EFFECT_FILES = {
   iceHit: { url: iceHitUrl, volume: 0.42, variation: 0.12 },
   iceFreeze: { url: iceFreezeUrl, volume: 0.55, variation: 0.05 },
   iceBreak: { url: iceBreakUrl, volume: 0.7, variation: 0.05 },
+  starShot: { url: starShotUrl, volume: 0.32, variation: 0.08 },
+  starHit: { url: starHitUrl, volume: 0.42, variation: 0.12 },
+  starVolley: { url: starVolleyUrl, volume: 0.4, variation: 0.02 },
+  moonCall: { url: moonCallUrl, volume: 0.45, variation: 0.03 },
+  moonClose: { url: moonCloseUrl, volume: 0.5, variation: 0.03 },
+  shadowStep: { url: shadowStepUrl, volume: 0.5, variation: 0.05 },
+  // Its notes and its silence belong to moments of the move, so its pitch never changes.
+  totalEclipse: { url: totalEclipseUrl, volume: 0.9, variation: 0 },
+  eclipseBurst: { url: eclipseBurstUrl, volume: 0.75, variation: 0.03 },
   hit: { url: hitUrl, volume: 0.65, variation: 0.1 },
   bossHit: { url: bossHitUrl, volume: 0.7, variation: 0.08 },
   cashewDefeated: { url: cashewDefeatedUrl, volume: 0.75, variation: 0.1 },

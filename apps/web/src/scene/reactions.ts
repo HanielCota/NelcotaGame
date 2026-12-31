@@ -16,6 +16,7 @@ import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People, type ShownPerson } from "./characters/people";
 import type { Away } from "./characters/pose";
 import { colorHalos } from "./drawing/paint/halo";
+import { EclipseEffects } from "./eclipse/eclipse-effects";
 import { AILMENT_BURSTS, BURSTS, ENDED_AILMENT_BURSTS } from "./effects/burst-kinds";
 import { type Burst, createBursts } from "./effects/bursts";
 import { isGroundShaking, splashesOf } from "./enemies/attacks/splashes";
@@ -54,6 +55,8 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "iceVolley",
   "batPounce",
   "nightfall",
+  "umbralStep",
+  "totalEclipse",
 ]);
 
 /** What an enemy that looks for a fight does. The others do not call the eyes. */
@@ -100,6 +103,7 @@ export class Reactions {
   private readonly ice = new IceEffects((burst, place, height) => {
     this.throw(burst, place, height);
   });
+  private readonly eclipse = new EclipseEffects();
   private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
@@ -111,6 +115,7 @@ export class Reactions {
     this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.people.object);
     this.object.add(
       this.ice.object,
+      this.eclipse.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
     );
   }
@@ -150,6 +155,7 @@ export class Reactions {
 
     this.watch(fight.whirlwinds, fight.fallingSwords);
     this.ice.show(fight.arrows, enemies, seconds);
+    this.eclipse.show(seconds);
   }
 
   aimAt(aimed: Aimed | null): void {
@@ -275,8 +281,10 @@ export class Reactions {
     this.feel(who, landingShake);
   }
 
-  private hit({ who, strike, foe, damage, from, x, z }: EventOf<"hit">): void {
-    const { impact, snowflake, wound } = STRIKE_LOOKS[strike];
+  private hit(event: EventOf<"hit">): void {
+    const { who, strike, foe, damage, from, x, z } = event;
+    const { impact, wound } = STRIKE_LOOKS[strike];
+    const isMagic = this.shine(event);
 
     if (wound !== "drops") {
       this.enemies.hit(foe);
@@ -290,21 +298,36 @@ export class Reactions {
       this.throw(BURSTS.straw, { x, z }, 1.1);
     }
 
-    if (snowflake !== null) {
-      this.ice.flash({ x, z }, snowflake, damage);
-    }
-
     if (impact === null) {
       return;
     }
 
-    if (snowflake === null) {
+    if (!isMagic) {
       this.throw(BURSTS.hitSparks, { x, z }, 1.1);
       this.flash({ x, z }, { height: 1.15, size: 0.95, turn: damage });
     }
 
     this.feel(who, impact.shake);
     this.people.find(who)?.bite(impact.biteSeconds);
+  }
+
+  /** The light of ice or of the eclipse where a blow hits. Returns if there is any. */
+  private shine({ strike, damage, x, z }: EventOf<"hit">): boolean {
+    const { snowflake, star } = STRIKE_LOOKS[strike];
+
+    if (snowflake !== null) {
+      this.ice.flash({ x, z }, snowflake, damage);
+    }
+
+    if (star !== null) {
+      this.eclipse.flash({ x, z }, star);
+    }
+
+    if (strike === "eclipseBurst") {
+      this.throw(BURSTS.manyStarShards, { x, z }, 1.2);
+    }
+
+    return snowflake !== null || star !== null;
   }
 
   private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {

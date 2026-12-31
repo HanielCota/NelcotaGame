@@ -5,8 +5,9 @@ import { describeServed, isServed, offerOf, type ShopView } from "./shop-text";
 const NEW: ShopView = {
   goods: {
     drinks: 0,
+    purchases: 0,
     outfits: [],
-    worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+    worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
   },
   coins: 599,
   isPaying: false,
@@ -15,8 +16,9 @@ const DRESSED: ShopView = {
   ...NEW,
   goods: {
     drinks: 3,
+    purchases: 3,
     outfits: ["saoJoao", "mandacaru"],
-    worn: { swordswoman: "saoJoao", iceArcher: null, vampireMaid: null },
+    worn: { swordswoman: "saoJoao", iceArcher: null, vampireMaid: null, eclipseMage: null },
   },
 };
 
@@ -24,7 +26,7 @@ test("what is not theirs has a price, and says how many coins are missing", () =
   expect(offerOf("pitanga", NEW)).toMatchObject({ price: 600, note: "Falta 1 moeda." });
   expect(offerOf("asaBranca", NEW).note).toBe("Faltam 301 moedas.");
   expect(offerOf("cajuina", NEW)).toMatchObject({
-    deed: { text: "Comprar", order: { kind: "drinks", count: 1 } },
+    deed: { text: "Comprar", order: { kind: "drinks", count: 1, purchase: 1 } },
     note: "Você tem 0 na bolsa.",
   });
 });
@@ -51,6 +53,6 @@ test("an order is done when the person has what it asked for", () => {
   expect(isServed(takeOff, DRESSED.goods)).toBe(false);
   expect(isServed(takeOff, NEW.goods)).toBe(true);
   expect(isServed({ kind: "outfit", outfit: "pitanga" }, DRESSED.goods)).toBe(false);
-  expect(isServed({ kind: "drinks", count: 2 }, DRESSED.goods)).toBe(true);
+  expect(isServed({ kind: "drinks", count: 2, purchase: 2 }, DRESSED.goods)).toBe(true);
   expect(describeServed(takeOff)).toBe("A Espadachim voltou para a roupa de sempre.");
 });

@@ -3,6 +3,7 @@ import type { Want } from "../players/command";
 import { STEP_SECONDS, stepsIn, type Underway } from "../time";
 import { type AxeAction, axeTimingOf, isAxeAction } from "./axe/axe-action";
 import { type BowAction, bowTimingOf, isBowAction } from "./bow/bow-action";
+import { type EclipseAction, eclipseTimingOf, isEclipseAction } from "./eclipse/eclipse-action";
 import {
   type ComboStep,
   COUNTER,
@@ -40,13 +41,14 @@ export type Action =
     })
   | BowAction
   | AxeAction
+  | EclipseAction
   /** The health is over. It only ends when the person asks to rise. */
   | (Underway & { readonly kind: "fallen" });
 
 export type ActiveAction = Exclude<Action, { kind: "free" }>;
 
-/** The ones that no bow and no axe are needed for. */
-type SwordAction = Exclude<ActiveAction, BowAction | AxeAction>;
+/** The ones that no bow, no axe and no scepter are needed for. */
+type SwordAction = Exclude<ActiveAction, BowAction | AxeAction | EclipseAction>;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
 export type MoveKind = Exclude<ActiveAction["kind"], "fallen">;
@@ -71,6 +73,11 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   batPounce: "dash",
   batCall: "parry",
   nightfall: "skySword",
+  astralDart: "swing",
+  lunarSeal: "whirlwind",
+  constellation: "dash",
+  umbralStep: "parry",
+  totalEclipse: "skySword",
   counter: null,
   fallen: null,
 };
@@ -146,6 +153,10 @@ function swordTimingOf(action: SwordAction): MoveTiming {
 function timingOf(action: ActiveAction): MoveTiming {
   if (isAxeAction(action)) {
     return axeTimingOf(action);
+  }
+
+  if (isEclipseAction(action)) {
+    return eclipseTimingOf(action);
   }
 
   return isBowAction(action) ? bowTimingOf(action) : swordTimingOf(action);

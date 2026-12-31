@@ -77,7 +77,12 @@ const preferences = v.object({
 export type Preferences = v.InferOutput<typeof preferences>;
 
 /** The levels of each hero. */
-const heroLevels = v.strictObject({ swordswoman: levels, iceArcher: levels, vampireMaid: levels });
+const heroLevels = v.strictObject({
+  swordswoman: levels,
+  iceArcher: levels,
+  vampireMaid: levels,
+  eclipseMage: levels,
+});
 
 export type HeroLevels = v.InferOutput<typeof heroLevels>;
 
@@ -93,8 +98,14 @@ export type UpgradeOrder = v.InferOutput<typeof upgradeOrder>;
 /** What somebody bought in the shop, and still has. */
 const goods = v.strictObject({
   drinks,
+  purchases: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
   outfits: listOf(outfitName, OUTFITS.length),
-  worn: v.strictObject({ swordswoman: outfit, iceArcher: outfit, vampireMaid: outfit }),
+  worn: v.strictObject({
+    swordswoman: outfit,
+    iceArcher: outfit,
+    vampireMaid: outfit,
+    eclipseMage: outfit,
+  }),
 });
 
 export type Goods = v.InferOutput<typeof goods>;
@@ -107,6 +118,7 @@ const shopOrder = v.variant("kind", [
   /** To have this many in the bag, so an order that arrives twice is the same one. */
   v.strictObject({
     kind: v.literal("drinks"),
+    purchase: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
     count: v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(CAJUINA.most)),
   }),
 ]);

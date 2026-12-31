@@ -24,6 +24,8 @@ const BUBBLES = ["#ffffff", "#c9f4ff", "#7fd6ee"] as const;
 const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 
 const BLEEDING = ["#ff4a5f", "#d8163a", "#8f0f2c"] as const;
+const STARS = ["#ffffff", "#e3d0ff", "#a66bff"] as const;
+const AMETHYST = ["#d3b5ff", "#a66bff", "#6a2fd6"] as const;
 const NIGHT = ["#c2183f", "#7a1033", "#3a1330"] as const;
 
 /** What each thing throws around. */
@@ -97,6 +99,42 @@ export const BURSTS = {
     rise: 1,
     size: 0.3,
     seconds: 1.2,
+  },
+  starShards: {
+    shape: "shard",
+    tones: AMETHYST,
+    count: 5,
+    speed: 4.6,
+    rise: 0.9,
+    size: 0.085,
+    seconds: 0.5,
+  },
+  manyStarShards: {
+    shape: "shard",
+    tones: AMETHYST,
+    count: 16,
+    speed: 7,
+    rise: 1.2,
+    size: 0.15,
+    seconds: 0.8,
+  },
+  starDust: {
+    shape: "glint",
+    tones: STARS,
+    count: 6,
+    speed: 2.8,
+    rise: 0.9,
+    size: 0.14,
+    seconds: 0.6,
+  },
+  moonDust: {
+    shape: "glint",
+    tones: STARS,
+    count: 22,
+    speed: 5,
+    rise: 0.5,
+    size: 0.18,
+    seconds: 1,
   },
   startDust: {
     shape: "puff",

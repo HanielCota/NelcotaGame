@@ -17,7 +17,7 @@ import { bag, outfit, wallet } from "./tables";
 import { createWallets } from "./wallets";
 
 const PITANGA = { kind: "outfit", outfit: "pitanga" } as const;
-const ONE_DRINK = { kind: "drinks", count: 1 } as const;
+const ONE_DRINK = { kind: "drinks", count: 1, purchase: 1 } as const;
 const JOIN = {
   kind: "join",
   room: null,
@@ -28,8 +28,9 @@ const JOIN = {
 } as const;
 const NOTHING: Goods = {
   drinks: 0,
+  purchases: 0,
   outfits: [],
-  worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+  worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
 };
 
 let server: TestServer;
@@ -91,7 +92,7 @@ describe("the clothes", () => {
     const pitanga = { ...NOTHING, outfits: ["pitanga"] };
     const worn = {
       ...pitanga,
-      worn: { swordswoman: null, iceArcher: "pitanga", vampireMaid: null },
+      worn: { swordswoman: null, iceArcher: "pitanga", vampireMaid: null, eclipseMage: null },
     };
 
     expect(await order(ana, PITANGA)).toEqual({ coins: 1000, goods: worn });
@@ -153,18 +154,36 @@ describe("the drinks", () => {
     const twice = await Promise.all([order(ana, ONE_DRINK), order(ana, ONE_DRINK)]);
 
     expect(twice).toEqual([
-      { coins: 140, goods: { ...NOTHING, drinks: 1 } },
-      { coins: 140, goods: { ...NOTHING, drinks: 1 } },
+      { coins: 140, goods: { ...NOTHING, drinks: 1, purchases: 1 } },
+      { coins: 140, goods: { ...NOTHING, drinks: 1, purchases: 1 } },
     ]);
-    expect(await order(ana, { kind: "drinks", count: 3 })).toEqual({
+    expect(await order(ana, { kind: "drinks", count: 3, purchase: 3 })).toEqual({
       status: 409,
       code: "TOO_FAR",
     });
 
-    await order(ana, { kind: "drinks", count: 2 });
+    await order(ana, { kind: "drinks", count: 2, purchase: 2 });
 
-    expect(await order(ana, { kind: "drinks", count: 3 })).toMatchObject({ coins: 20 });
-    expect((await send(ana.cookie, { kind: "drinks", count: 4 })).status).toBe(400);
+    expect(await order(ana, { kind: "drinks", count: 3, purchase: 3 })).toMatchObject({
+      coins: 20,
+    });
+    expect((await send(ana.cookie, { kind: "drinks", count: 4, purchase: 4 })).status).toBe(400);
+  });
+
+  test("replaying a purchase after consumption does not refill or charge again", async () => {
+    const ana = await signUpWith(200);
+    const shop = createShop(server.database);
+
+    await order(ana, ONE_DRINK);
+    expect(shop.drink(idOf("Ana"))).toBe(0);
+    expect(await order(ana, ONE_DRINK)).toMatchObject({
+      coins: 140,
+      goods: { drinks: 0, purchases: 1 },
+    });
+    expect(await order(ana, { ...ONE_DRINK, purchase: 2 })).toMatchObject({
+      coins: 80,
+      goods: { drinks: 1, purchases: 2 },
+    });
   });
 
   test("nobody drinks more than they have", async () => {
@@ -209,7 +228,7 @@ test("who is hurt drinks in the match, and the drink leaves the bag of the accou
   const ana = await signUpWith(120);
 
   await order(ana, ONE_DRINK);
-  await order(ana, { kind: "drinks", count: 2 });
+  await order(ana, { kind: "drinks", count: 2, purchase: 2 });
 
   await using page = new TestPage(server.url, { cookie: ana.cookie });
 
@@ -264,8 +283,8 @@ describe("the shop refuses", () => {
     ["for somebody else", { ...PITANGA, userId: "bia" }],
     ["with its own price", { ...PITANGA, price: 0 }],
     ["of clothes that do not exist", { kind: "outfit", outfit: "constructor" }],
-    ["of a drink less", { kind: "drinks", count: -1 }],
-    ["of half a drink", { kind: "drinks", count: 0.5 }],
+    ["of a drink less", { kind: "drinks", count: -1, purchase: 1 }],
+    ["of half a drink", { kind: "drinks", count: 0.5, purchase: 1 }],
     ["of something else", { kind: "coins", count: 1 }],
     ["for nobody", { kind: "wear", outfit: null }],
     ["that is nothing", null],

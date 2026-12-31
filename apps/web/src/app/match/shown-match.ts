@@ -227,6 +227,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     arrowRains: calledBetween(before.arrowRains, after.arrowRains, moment),
     thrownAxes: calledBetween(before.thrownAxes, after.thrownAxes, moment),
     batFlocks: calledBetween(before.batFlocks, after.batFlocks, moment),
+    lunarFields: calledBetween(before.lunarFields, after.lunarFields, moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),
