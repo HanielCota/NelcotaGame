@@ -203,7 +203,7 @@ The attack and the strongest move have no wait, so they only win damage. The str
 | Pitanga           | The ice archer  | 600   |
 | Cajuína           | Any hero        | 60    |
 
-The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Dália and for the mage yet. In a match, everybody keeps the clothes that they came in.
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot and for the mage yet. In a match, everybody keeps the clothes that they came in.
 
 A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
 
@@ -211,7 +211,7 @@ A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, an
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Arqueira                                                           | Dália                                                                   | Maga do Eclipse                                                 |
+| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                 |
 | ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: a dart, also while she walks                      |
 | Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside         |
@@ -225,7 +225,7 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Dália fights up close with an axe that she holds in both hands. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
+Margot fights up close with an axe that she holds in both hands. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 
 | Move             | Damage                        | Wait                     | More                                                                  |
 | ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
@@ -235,7 +235,7 @@ Dália fights up close with an axe that she holds in both hands. It is 1.2 times
 | Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her                       |
 | Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 11 seconds, each blow that lands gives back 4 of health, up to 60 |
 
-Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Dálias in the room. The blood does not fill the strongest move.
+Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Margots in the room. The blood does not fill the strongest move.
 
 While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move, but the bites and the blood give no health back in the night, and neither does the blow that opens it.
 

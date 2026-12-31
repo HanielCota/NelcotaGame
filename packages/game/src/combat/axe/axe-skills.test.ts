@@ -35,7 +35,7 @@ function stand(id: string, kind: EnemyKind, meters: number, more: Partial<Enemy>
   return { ...fruit, height: 0, action: { kind: "frozen", steps: 0, seconds: 60 }, ...more };
 }
 
-/** Dália in the open field, looking at who is to the south. */
+/** Margot in the open field, looking at who is to the south. */
 function meet(enemies: readonly Enemy[], more: Partial<Player> = {}): Fight {
   const fight = new Fight(1, new Horde(enemies));
 
