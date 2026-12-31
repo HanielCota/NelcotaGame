@@ -80,6 +80,8 @@ export interface Land {
   readonly dummies: readonly DummySpot[];
   /** Where each boss of this land stands guard. */
   readonly bossSpots: Readonly<Partial<Record<BossKind, GroundPoint>>>;
+  /** The small tree that each mini boss holds in a bark, beside where it stands guard. */
+  readonly boundTrees: Readonly<Partial<Record<BossKind, Placement>>>;
   /** Where the last boss waits, before it falls on the arena. */
   readonly lastPerch: GroundPoint & { readonly height: number };
 }

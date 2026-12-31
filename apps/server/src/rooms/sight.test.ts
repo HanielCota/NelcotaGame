@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
 import {
   createMatch,
@@ -94,17 +94,72 @@ test("the page knows who may still come back, and hears only of its own coins", 
 
   expect(read({})).toMatchObject({
     state: {
-      hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false, losses: 0 },
+      hope: {
+        rebirthsLeft: 3,
+        haul: null,
+        vigil: null,
+        canBossesHeal: true,
+        isLost: false,
+        losses: 0,
+      },
       friends: [{ rebirths: 0 }],
       events: [paid[0]],
     },
   });
   expect(read({ rebirthsLeft: 0 })).not.toBeNull();
-  expect([{ rebirthsLeft: 4 }, { rebirthsLeft: -1 }, { losses: 0.5 }].map(read)).toEqual([
-    null,
-    null,
-    null,
-  ]);
+  expect(
+    [
+      { rebirthsLeft: 4 },
+      { rebirthsLeft: -1 },
+      { losses: 0.5 },
+      { canBossesHeal: 1 },
+      { haul: { who: "ana" } },
+      { vigil: { who: "ana", steps: -1 } },
+    ].map(read),
+  ).toEqual([null, null, null, null, null, null]);
+  expect(read({ haul: { who: "ana", steps: 3 } })).not.toBeNull();
+});
+
+describe("who watches a friend that is far away", () => {
+  const near: Heart = { id: "near", x: PLACES.ranch.x + 3, z: PLACES.ranch.z, steps: 1 };
+  const far: Heart = { id: "far", x: PLACES.stoneCircle.x, z: PLACES.stoneCircle.z, steps: 1 };
+
+  function seenBy(isDown: boolean, watching: string | null): string[] | undefined {
+    const match = createMatch();
+
+    match.join("ana", "ranch", "iceArcher");
+    match.join("bia", "stoneCircle", "swordswoman");
+
+    const body = match.findBody("ana");
+
+    if (body === undefined) {
+      throw new Error("Ana is not in the match.");
+    }
+
+    const action = isDown ? ({ kind: "fallen", steps: 90 } as const) : body.player.action;
+    const state = lookAround(
+      {
+        ...match,
+        findBody: () => ({ ...body, player: { ...body.player, action } }),
+        readSurroundings: () => ({ ...match.readSurroundings(), hearts: [near, far] }),
+      },
+      "ana",
+      [],
+      { step: 1, done: 0, early: 0, events: [], watching },
+    );
+
+    return state?.hearts.map(({ id }) => id);
+  }
+
+  test("sees what is around them, but only from the ground", () => {
+    expect(seenBy(true, "bia")).toEqual(["far"]);
+    expect(seenBy(true, null)).toEqual(["near"]);
+    expect(seenBy(false, "bia")).toEqual(["near"]);
+  });
+
+  test("sees what is around their own body when nobody has that name", () => {
+    expect(seenBy(true, "caio")).toEqual(["near"]);
+  });
 });
 
 test("the last phase tells its stage, and nobody is told of one that does not exist", () => {

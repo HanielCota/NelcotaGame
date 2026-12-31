@@ -1,4 +1,4 @@
-import { findBoss, isLastBoss, ROSTERS } from "./enemies/bosses";
+import { findBoss, isLastBoss } from "./enemies/bosses";
 import type { BossKind, EnemyKind } from "./enemies/traits";
 import {
   type Finale,
@@ -14,7 +14,7 @@ import { stepsIn } from "./time";
 /** How far a match is from the end of its phase. */
 export class PhaseProgress {
   readonly phase: Phase;
-  /** Each boss counts once for everybody, even after it comes back. */
+  /** Each boss counts once for everybody. */
   defeatedBosses: readonly BossKind[] = [];
   /** Steps since the last boss was defeated. */
   private restedSteps = 0;
@@ -42,7 +42,7 @@ export class PhaseProgress {
     return nextPhase(this.phase) === null && this.hasFallenLast;
   }
 
-  /** True when this one was missing, and the king has nobody else to wait for. */
+  /** True when this one was still missing. */
   count(enemy: EnemyKind): boolean {
     const boss = findBoss(enemy);
 
@@ -52,7 +52,7 @@ export class PhaseProgress {
 
     this.defeatedBosses = [...this.defeatedBosses, boss];
 
-    return ROSTERS[this.phase].minis.every((mini) => this.defeatedBosses.includes(mini));
+    return true;
   }
 
   /** One step of the last phase, which goes on with who is on their feet. Gives the stage that has just opened. */

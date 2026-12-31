@@ -147,11 +147,11 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     art: vampireMaidArt,
     color: "#8a2140",
     about:
-      "Uma vampira com um machado enorme. Faz os inimigos sangrarem e recupera vida enquanto bate.",
+      "Uma vampira com um machado enorme. Faz os inimigos sangrarem e bebe a vida deles na Noite da Morcega.",
     moves: {
       swing: {
         name: "Atacar",
-        about: "Três golpes de machado. O terceiro dói mais em quem está sangrando.",
+        about: "Três golpes de machado, que deixam quem é atingido sangrando.",
         icon: cleave,
         blow: "Dano do último golpe",
       },
@@ -163,19 +163,20 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
       dash: {
         name: "Bote",
-        about: "Salta em cima dos inimigos e deixa todos tontos, menos os chefes.",
+        about: "Salta e deixa todos tontos, menos os chefes. Dói mais em quem está sangrando.",
         icon: batPounce,
         blow: "Dano",
       },
       parry: {
         name: "Revoada",
-        about: "Dois morcegos voam em volta dela e mordem quem chega perto.",
+        about: "Dois morcegos mordem quem chega perto e fazem sangrar.",
         icon: batCall,
         blow: "Dano das mordidas",
       },
       skySword: {
         name: "Noite da Morcega",
-        about: "Fere quem está em volta. Por um tempo, cada golpe que acerta devolve vida.",
+        about:
+          "Fere em volta e devolve vida. Por 8 segundos, o dano dela cura, e os morcegos e o sangramento doem o dobro.",
         icon: nightfall,
         blow: "Dano em volta",
       },

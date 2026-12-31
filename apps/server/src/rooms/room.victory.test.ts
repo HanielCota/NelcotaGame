@@ -3,7 +3,8 @@ import { expect, test } from "bun:test";
 import { createMatch, type Match, type Tally } from "@nelcota/game";
 import { readServerMessage, type ServerMessage, STEPS_PER_STATE } from "@nelcota/protocol";
 
-import { type Link, Room, type Seat } from "./room";
+import { Room } from "./room";
+import type { Link, Seat } from "./seats/seat";
 import { NOW } from "./test-fighter";
 
 /** Everything that one page heard, after the same trip that a message makes over the network. */

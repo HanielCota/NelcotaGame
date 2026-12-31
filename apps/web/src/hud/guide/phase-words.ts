@@ -1,4 +1,4 @@
-import { type BossKind, type LandName, landOf, type Phase, ROSTERS } from "@nelcota/game";
+import { type BossKind, type LandName, landOf, type Phase } from "@nelcota/game";
 
 /** How the player reads a phase, with the article that its name asks for. */
 interface PhaseWords {
@@ -54,22 +54,4 @@ export function describeArrival(phase: Phase): string {
 
 export function describeGuard(phase: Phase, boss: BossKind): string {
   return GUARDED[landOf(phase).name][boss] ?? "no mapa";
-}
-
-/** Where who fell comes back, in the words of each sentence that needs it. */
-interface AltarWords {
-  /** Somebody is there. */
-  readonly at: string;
-  /** Somebody goes there. */
-  readonly to: string;
-  readonly where: string;
-}
-
-/** The altar is where the last boss of the phase fights. In the last phase, it is a fire at the edge. */
-export function describeAltar(phase: Phase): AltarWords {
-  if (landOf(phase).name === "heart") {
-    return { at: "na fogueira", to: "até a fogueira", where: "na beira da arena" };
-  }
-
-  return { at: "no altar", to: "até o altar", where: describeGuard(phase, ROSTERS[phase].last) };
 }

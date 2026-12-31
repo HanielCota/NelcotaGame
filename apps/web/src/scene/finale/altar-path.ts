@@ -7,7 +7,7 @@ import {
   smoothstep,
 } from "@nelcota/game";
 
-import { birdAt, catAt, type CatName, CHASE_MIDDLE, type PetPlace } from "../pets/chase";
+import { birdAt, catAt, type CatName, type PetPlace } from "../pets/chase";
 import type { PetStep } from "../pets/troupe";
 import type { ShownFinale } from "../shown-fight";
 import type { ChestnutStep } from "./passage-path";
@@ -137,8 +137,8 @@ function aroundTheTree({ x, z, ...place }: PetPlace, seconds: number): PetStep |
   return {
     ...place,
     size: PET_SIZE,
-    x: FINALE_ALTAR.x + (x - CHASE_MIDDLE.x) * away,
-    z: FINALE_ALTAR.z + (z - CHASE_MIDDLE.z) * away,
+    x: FINALE_ALTAR.x + x * away,
+    z: FINALE_ALTAR.z + z * away,
   };
 }
 

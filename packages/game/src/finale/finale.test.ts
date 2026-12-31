@@ -9,7 +9,7 @@ import { HEART } from "../map/lands/heart/heart";
 import type { MatchEvent } from "../match-event";
 import { BODY_RADIUS } from "../movement/body";
 import { PHASE_LOST_SECONDS, PHASE_REST_SECONDS } from "../phase";
-import { altarOf } from "../rebirth/altar";
+import { hearthOf } from "../rebirth/hearth";
 import { fall, HERO, playerOf, run, send, whoRose } from "../rebirth/rebirth-sample";
 import { countChestnuts } from "./chestnuts";
 import { countFitted, FINALE, FINALE_ALTAR, type FinaleStage } from "./finale";
@@ -97,7 +97,7 @@ describe("the chestnuts", () => {
 
     send(fight, "ana", FINALE_ALTAR);
     run(fight, 0.1);
-    send(fight, "ana", altarOf(LAST));
+    send(fight, "ana", hearthOf(LAST));
     run(fight, FITTING_SECONDS);
 
     expect(stageOf(fight)).toBe("waking");
@@ -161,11 +161,11 @@ describe("who falls", () => {
     const fight = wakeUp("ana", "bia");
 
     fall(fight, "ana");
-    send(fight, "bia", altarOf(LAST));
+    send(fight, "bia", hearthOf(LAST));
     fight.place("bia", { ...playerOf(fight, "bia"), safeSteps: 60 * 60 });
 
-    expect(whoRose(run(fight, 5.1))).toEqual(["ana"]);
-    expect(metersBetween(altarOf(LAST), bossOf(fight).home)).toBeGreaterThan(20);
+    expect(whoRose(run(fight, 9.2))).toEqual(["ana"]);
+    expect(metersBetween(hearthOf(LAST), bossOf(fight).home)).toBeGreaterThan(20);
   });
 
   test("starts only this fight again, with the chestnuts in their places", () => {
@@ -198,7 +198,7 @@ describe("the end", () => {
 
     defeat(fight);
     run(fight, 0.1);
-    standNear(fight, "ana", altarOf(LAST));
+    standNear(fight, "ana", hearthOf(LAST));
     expect(stageOf(fight)).toBe("seed");
 
     send(fight, "ana", FINALE_ALTAR);

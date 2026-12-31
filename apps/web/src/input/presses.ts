@@ -7,7 +7,7 @@ interface AimedPress {
 }
 
 /** What they do at once takes the place of a skill that was still being aimed. */
-const CANCELS_AIM: ReadonlySet<Want> = new Set(["dodge", "parry", "rise"]);
+const CANCELS_AIM: ReadonlySet<Want> = new Set(["dodge", "parry"]);
 
 function toAimedSkill(want: Want): AimedSkill | undefined {
   return AIMED_SKILLS.find((skill) => skill === want);

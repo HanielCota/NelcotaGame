@@ -41,7 +41,7 @@ export interface EnemyTraits {
   readonly restSeconds: number;
   /** Everything it knows how to do. The next one is chosen by how far somebody is. */
   readonly attacks: readonly AttackKind[];
-  /** After it is defeated, another one takes this long to come. */
+  /** After it is defeated, another one takes this long to come. A boss never does in the same phase. */
   readonly returnSeconds: number;
   /** Stops the common blows from its front while it stands ready. */
   readonly hasShield: boolean;
@@ -72,7 +72,7 @@ const BOSS = { ...PLAIN, comfort: 0, explodes: false, isBoss: true } as const;
 const LAST_BOSS = { ...BOSS, sight: 14, returnSeconds: Infinity } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
-const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: 180 } as const;
+const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: Infinity } as const;
 
 export const ENEMIES = {
   cashew: {

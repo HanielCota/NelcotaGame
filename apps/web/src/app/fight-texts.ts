@@ -3,6 +3,7 @@ import { floorHeightAt, type GroundPoint, type HeroKind, type MatchEvent } from 
 import { AILMENT_NAMES } from "../hud/ailment/ailment-plate";
 import { createFloatingTexts, type ScreenPoint } from "../hud/floating-texts";
 import { HERO_LOOKS } from "../hud/heroes/hero-looks";
+import { BLOOD_FLIGHT_SECONDS } from "../scene/bats/blood-threads";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 
@@ -16,7 +17,7 @@ type Teller = GroundPoint & { readonly hero: HeroKind };
 
 /** The page tells only what is about its own person, who may not want the numbers. */
 function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
-  const isNumber = ["hit", "hurt", "drained", "healed", "drank"].includes(event.kind);
+  const isNumber = ["hit", "hurt", "drained", "healed", "drank", "fed"].includes(event.kind);
 
   // Everybody of the match receives the coins, whoever gave the last blow.
   if (event.kind === "defeated") {
@@ -26,13 +27,51 @@ function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
   return "who" in event && event.who === me && (hasNumbers || !isNumber);
 }
 
+interface Told {
+  readonly events: readonly MatchEvent[];
+  readonly player: Teller;
+  readonly hasNumbers: boolean;
+}
+
+interface Drinks {
+  await: (event: MatchEvent) => void;
+  /** The health of the blood that arrived in this picture. */
+  arrive: (seconds: number) => number[];
+}
+
+/** The number of a drink waits for its blood, and a small one is never told as nothing. */
+function createDrinks(): Drinks {
+  let coming: { health: number; leftSeconds: number }[] = [];
+
+  return {
+    await(event) {
+      if (event.kind === "fed" && event.health > 0) {
+        const leftSeconds = event.sources.length === 0 ? 0 : BLOOD_FLIGHT_SECONDS;
+
+        coming.push({ health: Math.max(Math.round(event.health), 1), leftSeconds });
+      }
+    },
+    arrive(seconds) {
+      const later = coming.map(({ health, leftSeconds }) => ({
+        health,
+        leftSeconds: leftSeconds - seconds,
+      }));
+
+      coming = later.filter(({ leftSeconds }) => leftSeconds > 0);
+
+      return later.filter(({ leftSeconds }) => leftSeconds <= 0).map(({ health }) => health);
+    },
+  };
+}
+
 /** Writes over the world what the person of this page did: the damage, the wounds, the cures, the guards and the coins. */
 export function createFightTexts(
   layer: HTMLElement,
   camera: GameCamera,
   me: string,
-): (events: readonly MatchEvent[], player: Teller, hasNumbers: boolean) => void {
+): (told: Told, seconds: number) => void {
   const texts = createFloatingTexts(layer);
+  const drinks = createDrinks();
 
   function overHead({ x, z }: GroundPoint): ScreenPoint {
     return placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + HEAD_METERS, z });
@@ -61,8 +100,12 @@ export function createFightTexts(
     }
   }
 
-  return (events, player, hasNumbers) => {
+  return ({ events, player, hasNumbers }, seconds) => {
     const here = { x: player.x, z: player.z };
+
+    for (const health of drinks.arrive(seconds)) {
+      texts.add(`+${health}`, "cure", () => overHead(here));
+    }
 
     for (const event of events.filter((one) => isTold(one, me, hasNumbers))) {
       if (event.kind === "hit") {
@@ -76,6 +119,7 @@ export function createFightTexts(
       }
 
       tellHealth(event, here);
+      drinks.await(event);
       tellAilment(event);
 
       if (event.kind === "deflected") {

@@ -5,10 +5,12 @@ import { STANDING } from "@nelcota/game";
 import {
   MAX_COMMANDS,
   MAX_PAGE_MESSAGE,
+  MAX_SPEECH,
   readNickname,
   readPageMessage,
   readRoomCode,
   readServerMessage,
+  readSpeech,
 } from "./protocol";
 
 function play(count: number, command: unknown = STANDING, seen: unknown = 1): string {
@@ -42,6 +44,35 @@ test.each([
   ["", null],
 ])("the typed nickname %j becomes %j", (text, name) => {
   expect(readNickname(text)).toBe(name);
+});
+
+test.each([
+  ["Vamos para a lagoa!", "Vamos para a lagoa!"],
+  ["  duas\n linhas\t aqui ", "duas linhas aqui"],
+  ["<b>Oi</b>", "<b>Oi</b>"],
+  ["Joa\u0303o", "João"],
+  ["👩‍🌾", "👩‍🌾"],
+  ["a".repeat(MAX_SPEECH), "a".repeat(MAX_SPEECH)],
+  ["a".repeat(MAX_SPEECH + 1), null],
+  ["\u200B\u2060", null],
+  ["   ", null],
+  ["", null],
+])("what was typed as %j is said as %j", (text, said) => {
+  expect(readSpeech(text)).toBe(said);
+});
+
+test.each([
+  [{ text: "Oi" }, true],
+  [{ text: "👩‍🌾 ".repeat(20).trim() }, true],
+  [{ text: "" }, false],
+  [{ text: " Oi" }, false],
+  [{ text: "duas\nlinhas" }, false],
+  [{ text: "a".repeat(MAX_SPEECH + 1) }, false],
+  [{ text: 1 }, false],
+  [{ text: "Oi", nickname: "Outra pessoa" }, false],
+  [{}, false],
+])("a page that says %j is accepted: %j", (words, isAccepted) => {
+  expect(readPageMessage(JSON.stringify({ kind: "say", ...words })) !== null).toBe(isAccepted);
 });
 
 describe("the waiting room", () => {
@@ -104,7 +135,7 @@ describe("what a page sends", () => {
       isSprinting: false,
       target: { x: -99.123_456_789_012_34, z: -99.123_456_789_012_34 },
       lockedOn: "x".repeat(40),
-      wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"],
+      wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "drink"],
     };
 
     expect(play(MAX_COMMANDS, longest).length).toBeLessThan(MAX_PAGE_MESSAGE);
@@ -135,6 +166,21 @@ describe("what a page sends", () => {
     expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE))).not.toBeNull();
     expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE + 1))).toBeNull();
   });
+});
+
+test("a page watches a friend or nobody, by a name of the usual size", () => {
+  const watch = (friend: unknown): unknown =>
+    readPageMessage(JSON.stringify({ kind: "watch", friend }));
+
+  expect(watch("player-2")).toEqual({ kind: "watch", friend: "player-2" });
+  expect(watch(null)).toEqual({ kind: "watch", friend: null });
+  expect(["", "x".repeat(41), 2, ["player-2"], undefined].map(watch)).toEqual([
+    null,
+    null,
+    null,
+    null,
+    null,
+  ]);
 });
 
 describe("what a page says about its person", () => {

@@ -1,6 +1,6 @@
 import { MAX_PLAYERS, type WaitingRoom } from "@nelcota/protocol";
 
-import type { Seat } from "./room";
+import type { Seat } from "./seat";
 
 /** The number of each one is also where they stand while people gather. */
 export const SLOTS = Array.from({ length: MAX_PLAYERS }, (_, index) => index);

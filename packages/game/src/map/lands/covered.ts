@@ -6,9 +6,11 @@ import { BEACH } from "./beach";
 import { HEART } from "./heart/heart";
 import type { Land, LandName, ThingKind } from "./land";
 import { landAt } from "./lands";
+import { MEADOW } from "./meadow";
 
 const TREE_ROOM = 1.6;
 const POST_ROOM = 0.9;
+const BOUND_TREE_ROOM = 2;
 
 /** Meters around each thing where nothing grows. */
 const THING_ROOMS: Readonly<Record<ThingKind, number>> = {
@@ -28,7 +30,13 @@ function roomsOf({ room, places }: Landmark): GroundArea[] {
   return places.map(({ x, z, scale = 1 }) => disc(x, z, room * scale));
 }
 
-function coverLand({ landmarks, things, orchard, fences }: Land): GroundArea[] {
+function coverBoundTrees({ boundTrees }: Land): GroundArea[] {
+  return roomsOf({ room: BOUND_TREE_ROOM, places: Object.values(boundTrees) });
+}
+
+function coverLand(land: Land): GroundArea[] {
+  const { landmarks, things, orchard, fences } = land;
+
   return [
     ...Object.values(landmarks).flatMap(roomsOf),
     ...Object.entries(things).flatMap(([kind, places]) =>
@@ -36,11 +44,12 @@ function coverLand({ landmarks, things, orchard, fences }: Land): GroundArea[] {
     ),
     ...orchard.map(({ x, z }) => disc(x, z, TREE_ROOM)),
     ...fences.flat().map(({ x, z }) => disc(x, z, POST_ROOM)),
+    ...coverBoundTrees(land),
   ];
 }
 
 const COVERED_IN: Readonly<Record<LandName, readonly GroundArea[]>> = {
-  meadow: COVERED,
+  meadow: [...COVERED, ...coverBoundTrees(MEADOW)],
   beach: coverLand(BEACH),
   backlands: coverLand(BACKLANDS),
   heart: coverLand(HEART),

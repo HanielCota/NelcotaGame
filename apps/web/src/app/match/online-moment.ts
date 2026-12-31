@@ -1,14 +1,15 @@
 import {
+  type Care,
   changeCalled,
   createMatch,
-  type Dummy,
-  type Enemy,
   faceParty,
+  type Foe,
   isInReach,
   type MatchEvent,
   type PartySize,
   partySizeOf,
   type Phase,
+  readOpenBarks,
   type StrikeKind,
   type Surroundings,
 } from "@nelcota/game";
@@ -116,9 +117,15 @@ function complete<Any extends { readonly id: string }>(
   });
 }
 
-/** Everybody that a blow can reach, in the same order of the match. */
-export function foesOf({ dummies, enemies }: Surroundings): (Dummy | Enemy)[] {
-  return [...dummies, ...enemies.filter(isInReach)];
+/** Everybody that a move turns to, in the same order of the match. */
+export function foesOf({
+  dummies,
+  enemies,
+  phase,
+  trees,
+  defeatedBosses,
+}: Pick<Surroundings, "dummies" | "enemies" | "phase" | "trees" | "defeatedBosses">): Foe[] {
+  return [...dummies, ...enemies.filter(isInReach), ...readOpenBarks(phase, trees, defeatedBosses)];
 }
 
 /** What the page draws for a state. The person that the server calls `you` is `ME` in the page. */
@@ -144,6 +151,12 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     return skill.owner === you ? { ...skill, owner: ME } : skill;
   }
 
+  function claimCare(care: Care | null): Care | null {
+    return care?.who === you ? { ...care, who: ME } : care;
+  }
+
+  const { hope } = state;
+
   return {
     step: state.step,
     events,
@@ -156,7 +169,9 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     hearts: state.hearts,
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,
-    hope: state.hope,
+    trees: state.trees,
+    rite: state.rite,
+    hope: { ...hope, haul: claimCare(hope.haul), vigil: claimCare(hope.vigil) },
     finale: state.finale,
   };
 }

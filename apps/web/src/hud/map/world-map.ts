@@ -33,8 +33,8 @@ export interface MapView {
   readonly foes: readonly Foe[];
   readonly friends: readonly GroundPoint[];
   readonly goal: GroundPoint | null;
-  /** Only while somebody on the ground may still come back. */
-  readonly altar: GroundPoint | null;
+  /** Where to help who fell. Null while nobody needs it. */
+  readonly rescue: GroundPoint | null;
 }
 
 export interface WorldMap {
@@ -166,7 +166,7 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
 
   const placeOf = (point: GroundPoint): [x: number, y: number] => placeIn(land, point, side);
 
-  function draw({ player, foes, friends, goal, altar }: MapView): void {
+  function draw({ player, foes, friends, goal, rescue }: MapView): void {
     for (const drawing of [picture, fog.picture]) {
       drawLand(brush, drawing, radiusOf(land) / PICTURE_RADIUS);
     }
@@ -190,8 +190,8 @@ export function createWorldMap(canvas: HTMLCanvasElement, picture: HTMLCanvasEle
       marks.drawGoal(...placeOf(goal));
     }
 
-    if (altar !== null) {
-      marks.drawAltar(...placeOf(altar));
+    if (rescue !== null) {
+      marks.drawRescue(...placeOf(rescue));
     }
 
     marks.drawPlayer(...placeOf(player), player.heading);

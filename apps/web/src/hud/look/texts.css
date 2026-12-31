@@ -8,7 +8,7 @@
 
 /* Everything over the match has the size that the person chose, with the gear, which is outside. */
 #hud,
-#hud:not([hidden]) ~ #menu-button {
+#hud:not([hidden]) ~ :is(#menu-button, #chat) {
   zoom: var(--hud-size);
 }
 

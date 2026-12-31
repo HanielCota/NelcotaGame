@@ -42,7 +42,7 @@ export function createMinimap(
     return [middle + (point.x - player.x) * near, middle + (point.z - player.z) * near];
   }
 
-  return ({ player, foes, friends, goal, altar }) => {
+  return ({ player, foes, friends, goal, rescue }) => {
     const { middle: heart, name } = landAt(player);
     const left = toPixels(player.x - heart.x - VIEW_RADIUS);
     const top = toPixels(player.z - heart.z - VIEW_RADIUS);
@@ -74,8 +74,8 @@ export function createMinimap(
       marks.drawGoal(...placeOf(goal, player));
     }
 
-    if (altar !== null) {
-      marks.drawAltar(...placeOf(altar, player));
+    if (rescue !== null) {
+      marks.drawRescue(...placeOf(rescue, player));
     }
 
     marks.drawPlayer(middle, middle, player.heading);

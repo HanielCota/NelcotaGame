@@ -33,10 +33,7 @@ export const CLEAVES = [
   },
 ] as const satisfies Swing[];
 
-/** The last cut of the combo opens the wound of who already bleeds. */
-export const REAP_ON_BLEEDING = 40;
-
-/** Which cut of the combo opens it. */
+/** The heavy cut that ends the combo. */
 export const REAP_STEP: ComboStep = 2;
 
 /** The axe leaves the hands, and comes back to them wherever they are. */
@@ -58,13 +55,15 @@ export const BAT_POUNCE = {
   shortOf: 0.9,
   reach: 2.3,
   damage: 32,
+  /** The blood calls the bat. The wound stays open. */
+  damageOnBleeding: 40,
   wait: 7,
 } as const;
 
 /** The gesture that calls the two bats. */
 export const BAT_CALL = { callsAt: 0.2, restsAt: 0.32, seconds: 0.55, wait: 14 } as const;
 
-/** It hurts everybody around, and then for a while her blows give her health back. */
+/** It hurts everybody around and drinks from them, and then the night of the bat begins. */
 export const NIGHTFALL = {
   landsAt: 0.5,
   restsAt: 0.72,
@@ -75,8 +74,18 @@ export const NIGHTFALL = {
   damageToFill: 200,
 } as const;
 
-/** After the night falls, each blow of the axe that hits somebody gives health back. */
-export const BAT_NIGHT = { seconds: 11, healsPerBlow: 4, healsAtMost: 60 } as const;
+/** While it lasts, everything of hers that hurts gives health back, and nothing fills the next one. */
+export const BAT_NIGHT = {
+  seconds: 8,
+  /** What the blow that opens it gives, even when it hits nobody. */
+  opening: { heals: 10, healsPerFoe: 5, healsAtMost: 20 },
+  /** Of the damage of what comes after it. */
+  healsShare: 0.15,
+  /** With the opening. */
+  healsAtMost: 25,
+  /** How many times more the wounds and the bats hurt. */
+  bloodTimes: 2,
+} as const;
 
 /** What is left of the night of somebody. */
 export interface Night {

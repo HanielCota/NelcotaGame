@@ -10,6 +10,7 @@ import type { ShownMine } from "./enemies/attacks/coming-blows";
 import type { ShownEnemy } from "./enemies/stance";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
+import type { ShownRitual } from "./ritual/ritual-view";
 import type { ShownSword } from "./skills/sky-sword";
 import type { ShownWind } from "./skills/wind-funnel";
 import type { ShownDummy } from "./training/dummies";
@@ -34,7 +35,9 @@ export interface ShownFight {
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];
-  /** Who may still come back, which the altar shows. */
+  trees: Surroundings["trees"];
+  rite: ShownRitual["rite"];
+  /** Who may still come back, which the light over a fallen friend shows. */
   hope: Surroundings["hope"];
   defeatedBosses: Surroundings["defeatedBosses"];
   finale: ShownFinale | null;

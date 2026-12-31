@@ -32,6 +32,7 @@ export const HEART: Land = {
     quarry: HOLES,
     stoneCircle: HOLES,
   },
+  boundTrees: {},
   orchard: [],
   landmarks: { campfire: { room: 1.2, places: [at(4.4, 11.4)] } },
   things: {},

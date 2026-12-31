@@ -15,14 +15,19 @@ import type { AmbienceName, MusicName } from "./mixer/sound-files";
 const WATER_METERS = 4;
 
 /** The last phase only has the music of its fight. Before it and after it, the silence tells more. */
-export function chooseMusic({ finale, enemies, player }: HeardMatch): MusicName | null {
+export function chooseMusic({
+  finale,
+  enemies,
+  player,
+  ear = player,
+}: HeardMatch): MusicName | null {
   if (finale !== null) {
     return finale.stage === "fight" ? "boss" : null;
   }
 
   // A friend may fight another boss at the other side of the map.
   const isInFight = enemies.some(
-    (enemy) => watchOf(enemy) === "fighting" && isInsideLeash(enemy, player),
+    (enemy) => watchOf(enemy) === "fighting" && isInsideLeash(enemy, ear),
   );
 
   return isInFight ? "boss" : "theme";

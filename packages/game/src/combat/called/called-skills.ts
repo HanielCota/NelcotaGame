@@ -169,7 +169,10 @@ export class CalledSkills implements Called {
     }
 
     if (isCallingBats(player)) {
-      this.batFlocks = [...this.batFlocks, this.dropOn(player, owner)];
+      // The night may call them again while they still fly, and nobody has more than two.
+      const others = this.batFlocks.filter((flock) => flock.owner !== owner);
+
+      this.batFlocks = [...others, this.dropOn(player, owner)];
     }
 
     this.callEclipse(owner, player);

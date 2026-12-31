@@ -34,6 +34,11 @@ const KEYS_WITHOUT_MOUSE = new Set(["KeyJ", "Enter", "KeyL"]);
 /** They also press what has the focus of the page. */
 const PRESSING_KEYS = new Set(["Space", "Enter"]);
 
+/** Who writes, as in the chat, presses letters and not moves. */
+function isWriting({ target }: KeyboardEvent): boolean {
+  return target instanceof Element && target.matches(":read-write");
+}
+
 function isForThePage(code: string): boolean {
   if (document.querySelector("dialog:modal") !== null) {
     return true;
@@ -69,6 +74,9 @@ function leaveOrOpenMenu(event: KeyboardEvent, presses: Presses, onMenu: () => v
 /** Opens the whole map, and closes it. */
 const MAP_KEY = "KeyM";
 
+/** Opens the field of the chat. */
+const CHAT_KEY = "KeyC";
+
 /** Locks the aim, for who has no middle button. */
 const LOCK_KEY = "KeyT";
 
@@ -84,6 +92,7 @@ interface KeyActions {
   onKeysAlone: () => void;
   onMenu: () => void;
   onMap: () => void;
+  onChat: () => void;
   onLock: () => void;
   onPick: (place: number) => void;
 }
@@ -105,7 +114,12 @@ function walkWith(held: ReadonlySet<string>): Walk {
 }
 
 /** What happens once for each press, and is not a move. */
-function listOnceKeys({ onMap, onLock, onPick }: KeyActions): ReadonlyMap<string, () => void> {
+function listOnceKeys({
+  onMap,
+  onChat,
+  onLock,
+  onPick,
+}: KeyActions): ReadonlyMap<string, () => void> {
   const picks = PICK_KEYS.flatMap((codes, place) =>
     codes.map((code): [string, () => void] => [
       code,
@@ -115,7 +129,7 @@ function listOnceKeys({ onMap, onLock, onPick }: KeyActions): ReadonlyMap<string
     ]),
   );
 
-  return new Map([[MAP_KEY, onMap], [LOCK_KEY, onLock], ...picks]);
+  return new Map([[MAP_KEY, onMap], [CHAT_KEY, onChat], [LOCK_KEY, onLock], ...picks]);
 }
 
 /** Reads the direction of the keys that are held, and what each key asks for. */
@@ -157,7 +171,7 @@ export function listenToKeys(presses: Presses, actions: KeyActions): Keys {
 
   window.addEventListener("keydown", (event) => {
     // With these, the key is a shortcut of the browser.
-    if (event.ctrlKey || event.metaKey || event.altKey) {
+    if (event.ctrlKey || event.metaKey || event.altKey || isWriting(event)) {
       return;
     }
 
@@ -165,8 +179,11 @@ export function listenToKeys(presses: Presses, actions: KeyActions): Keys {
       leaveOrOpenMenu(event, presses, onMenu);
     }
 
-    if (!event.repeat && !isForThePage(event.code)) {
-      onceKeys.get(event.code)?.();
+    const doOnce = onceKeys.get(event.code);
+
+    if (doOnce !== undefined && !event.repeat && !isForThePage(event.code)) {
+      event.preventDefault(); // or the field that it opens would get the letter
+      doOnce();
     }
 
     held.add(event.code);

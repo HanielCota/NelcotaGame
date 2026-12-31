@@ -1,9 +1,9 @@
 import {
-  type Dummy,
   type Enemy,
   floorHeightAt,
+  type Foe,
   FULL_HEALTHS,
-  FULL_STAMINA,
+  FULL_STAMINAS,
   fullHealthOf,
   type GroundPoint,
   isEnemy,
@@ -33,21 +33,21 @@ import { createWorldMap } from "../hud/map/world-map";
 import { createMeter } from "../hud/meter";
 import { findPart, setText } from "../hud/page";
 import { createFallNotice } from "../hud/rebirth/fall-notice";
-import { createFallenWindow } from "../hud/rebirth/fallen-window";
+import { createWatchLine } from "../hud/rebirth/watch-line";
 import { createSkillBar } from "../hud/skill-bar";
 import type { ControlParts } from "../input/controls";
 import { sizeOf } from "../scene/enemies/enemy-looks";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
 import { createGuide, findGoal } from "./guide";
-import type { ShownMatch } from "./match/shown-match";
-import { findAltar, isSomebodyDown } from "./rescue";
+import type { ShownFriend, ShownMatch } from "./match/shown-match";
+import { findFallStage, findRescuePlace } from "./rescue";
 
 /** From the feet of an enemy to its bar: the body, which may be a big one, and a little air. */
 const BODY_METERS = 1.3;
 const AIR_METERS = 0.8;
 
-/** From the feet to the head of a dummy. */
+/** From the feet to the head of a dummy, and the most of the bark of a tree. */
 const DUMMY_METERS = 1.7;
 
 /** From the feet of a friend to their name. */
@@ -58,43 +58,59 @@ type ShowPart = (match: ShownMatch) => void;
 export interface Hud {
   /** Somebody has just entered a match. */
   start: () => void;
-  /** The aim may be locked on a foe. The seconds are the ones since the last picture. */
-  show: (match: ShownMatch, locked: Dummy | Enemy | null, seconds: number) => void;
+  /** The seconds are the ones since the last picture. */
+  show: (match: ShownMatch, sight: Sight, seconds: number) => void;
 }
 
-/** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and the window of who fell. */
+/** What this page looks at. */
+interface Sight {
+  /** The foe that the aim is locked on. */
+  readonly locked: Foe | null;
+  /** The friend that who fell follows. Null for the own body. */
+  readonly watched: ShownFriend | null;
+}
+
+interface HudActions {
+  /** Who fell asked for another friend. */
+  onTurn: (places: 1 | -1) => void;
+}
+
+/** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and what happens with who fell. */
 function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
-  const fallen = findPart("fallen");
-
-  if (!(fallen instanceof HTMLDialogElement)) {
-    throw new Error("The window of who fell is not a dialog.");
-  }
-
   const health = createMeter(findPart("health"));
   const power = createMeter(findPart("power"));
   const stamina = createMeter(findPart("stamina"));
   const showAilment = createAilmentPlate(findPart("ailment"));
   const showSkills = createSkillBar(buttons);
-  const showFallen = createFallenWindow(fallen, buttons.rise);
-
   const showNotice = createFallNotice();
 
-  return ({ player, friends, phase, hope }) => {
-    const fall = { phase, hope, hero: player.hero, rebirths: player.rebirths };
-    const isAlone = friends.length === 0;
+  return (match) => {
+    const { player, friends, hope } = match;
+    const { hero, rebirths } = player;
+    const stage = findFallStage(match);
 
     health.show(player.health, FULL_HEALTHS[player.hero], mostHealthOf(player));
     power.show(player.power, POWER_TO_FILL[player.hero]);
-    stamina.show(player.stamina, FULL_STAMINA);
+    stamina.show(player.stamina, FULL_STAMINAS[player.hero]);
     showAilment(player);
     showSkills(player);
-    showFallen(player, fall, isAlone);
-    showNotice(player, fall, isAlone);
+    showNotice(
+      stage === null
+        ? null
+        : {
+            stage,
+            hope,
+            hero,
+            rebirths,
+            inFinale: match.finale !== null,
+            isAlone: friends.length === 0,
+          },
+    );
   };
 }
 
 /** Around the body of who the aim is locked on. */
-function placeLock(camera: GameCamera, foe: Dummy | Enemy): LockPlace {
+function placeLock(camera: GameCamera, foe: Foe): LockPlace {
   const { x, z } = foe;
   const meters = isEnemy(foe) ? BODY_METERS * sizeOf(foe.kind) : DUMMY_METERS;
   const feet = floorHeightAt(foe) + (isEnemy(foe) ? foe.height : 0);
@@ -119,7 +135,10 @@ function placeOverHead(camera: GameCamera, { x, z, height, kind }: Enemy): Scree
 function createFoeParts(
   me: string,
   camera: GameCamera,
-): { start: () => void; show: (match: ShownMatch, locked: Dummy | Enemy | null) => void } {
+): {
+  start: () => void;
+  show: (match: ShownMatch, locked: Foe | null, eyes: GroundPoint) => void;
+} {
   const targets = createTargetPicker(me);
   const showTarget = createTargetFrame();
   const showBars = createFoeBars(findPart("foe-bars"));
@@ -128,18 +147,17 @@ function createFoeParts(
 
   return {
     start: targets.start,
-    show(match, locked) {
-      const { events, enemies, player } = match;
+    show({ events, enemies, hope }, locked, eyes) {
       const wounded = enemies.filter(
         (enemy) => isInReach(enemy) && enemy.health < fullHealthOf(enemy),
       );
 
-      const fought = targets.pick(events, enemies, player);
+      const fought = targets.pick(events, enemies, eyes);
       const lockedEnemy = locked !== null && isEnemy(locked) ? locked : null;
 
-      const healing = isSomebodyDown(match)
-        ? [] // no boss gets its health back while somebody is on the ground
-        : wounded.filter((enemy) => watchOf(enemy) === "retreating");
+      const healing = hope.canBossesHeal
+        ? wounded.filter((enemy) => watchOf(enemy) === "retreating")
+        : [];
       // Who left the circle no longer sees the boss, and still has to know what it lost.
       const target = lockedEnemy ?? fought ?? healing[0] ?? null;
 
@@ -166,10 +184,11 @@ function createFriendParts(camera: GameCamera): ShowPart {
   const showParty = createParty(findPart("party"));
 
   return ({ friends }) => {
-    const shown = friends.map(({ id, nickname, isAway, hero, health, rebirths, x, z }) => ({
+    const shown = friends.map(({ id, nickname, isAway, action, hero, health, rebirths, x, z }) => ({
       id,
       nickname,
       isAway,
+      isDown: action.kind === "fallen",
       hero,
       share: health / FULL_HEALTHS[hero],
       gone: 1 - mostHealthOf({ hero, rebirths }) / FULL_HEALTHS[hero],
@@ -193,7 +212,7 @@ function findCanvas(id: string): HTMLCanvasElement {
 
 interface MapParts {
   start: () => void;
-  show: (match: ShownMatch, goal: GroundPoint | null) => void;
+  show: (match: ShownMatch, goal: GroundPoint | null, watched: ShownFriend | null) => void;
 }
 
 /** The map of the surroundings, the whole one and the name of the place. */
@@ -208,7 +227,7 @@ function createMapParts(): MapParts {
     start() {
       phase = null;
     },
-    show(match, goal) {
+    show(match, goal, watched) {
       const { phase: now, player, enemies, friends } = match;
       const foes = enemies.filter(isInReach);
 
@@ -219,11 +238,18 @@ function createMapParts(): MapParts {
         worldMap.start(now);
       }
 
-      const view = { player, foes, friends, goal, altar: findAltar(match) };
+      const others = friends.filter((friend) => friend !== watched);
+      const view = {
+        player: watched ?? player,
+        foes,
+        friends: watched === null ? others : [...others, player],
+        goal,
+        rescue: findRescuePlace(match),
+      };
 
       drawMinimap(view);
       worldMap.show(view);
-      setText(here, nameOfPlaceAt(player));
+      setText(here, nameOfPlaceAt(view.player));
     },
   };
 }
@@ -233,7 +259,7 @@ export function createHud(
   me: string,
   camera: GameCamera,
   buttons: ControlParts["buttons"],
-  lessons: Lessons,
+  { lessons, onTurn }: HudActions & { lessons: Lessons },
 ): Hud {
   const showPlayer = createPlayerParts(buttons);
   const foes = createFoeParts(me, camera);
@@ -242,6 +268,7 @@ export function createHud(
   const showFriends = createFriendParts(camera);
   const map = createMapParts();
   const guide = createGuide(me, camera, lessons);
+  const showWatched = createWatchLine(onTurn);
 
   return {
     start() {
@@ -250,15 +277,21 @@ export function createHud(
       map.start();
       guide.start();
     },
-    show(match, locked, seconds) {
+    show(match, { locked, watched }, seconds) {
       const goal = findGoal(match);
+      const eyes = watched ?? match.player;
 
       showPlayer(match);
-      foes.show(match, locked);
+      foes.show(match, locked, eyes);
       showCombo(combo.count(match.events, seconds));
       showFriends(match);
-      map.show(match, goal);
-      guide.show(match, goal);
+      map.show(match, goal, watched);
+      guide.show(match, goal, eyes);
+      showWatched(
+        watched === null
+          ? null
+          : { nickname: watched.nickname, hasOthers: match.friends.length > 1 },
+      );
     },
   };
 }
