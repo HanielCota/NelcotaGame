@@ -23,6 +23,8 @@ export interface Pose {
   /** The barrier that catches what is thrown, or null. */
   mirror?: Player["mirror"];
   away?: Away;
+  /** What the blade of the swordsman of the leaves is now, or null for the others. */
+  form?: Player["form"];
   /** What takes the blows for them, or null. Who only shows themselves has none. */
   barrier?: Player["barrier"];
   /** What a blow of a boss left on them. */

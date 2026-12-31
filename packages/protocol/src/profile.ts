@@ -108,6 +108,7 @@ const heroLevels = v.strictObject({
   eclipseMage: levels,
   bonfireMage: levels,
   gravityMage: levels,
+  leafSwordsman: levels,
 });
 
 export type HeroLevels = v.InferOutput<typeof heroLevels>;
@@ -133,6 +134,7 @@ const goods = v.strictObject({
     eclipseMage: outfit,
     bonfireMage: outfit,
     gravityMage: outfit,
+    leafSwordsman: outfit,
   }),
 });
 

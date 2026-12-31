@@ -26,6 +26,7 @@ import { beamWay, litBy } from "../eclipse/total-eclipse";
 import { type Foe, gapToWay } from "../foe";
 import { COLLAPSE, LEVITATION, REPULSION } from "../gravity/gravity-skills";
 import { findLifted } from "../gravity/hold/lifted";
+import { dashReach, strongestReach, whirlwindReach } from "../leaves/leaf-reach";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
 import { aimDash, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
@@ -57,7 +58,7 @@ export interface SkillReach {
   readonly foes: readonly string[];
 }
 
-type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power">;
+type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power" | "form">;
 
 interface Way extends Pick<
   SkillReach,
@@ -247,6 +248,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     whirlwind: levitationWay,
     skySword: aroundWay(COLLAPSE.reach),
   },
+  leafSwordsman: { dash: dashReach, whirlwind: whirlwindReach, skySword: strongestReach },
 };
 
 /** What a skill would touch if it started now. It uses the aim of the real one, and changes nothing. */

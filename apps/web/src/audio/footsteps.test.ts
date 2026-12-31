@@ -15,6 +15,7 @@ function stepsIn10Seconds(changed: Partial<HeardBody>): number {
     speed: RUN_METERS_PER_SECOND,
     action: { kind: "free" },
     actionSeconds: 0,
+    form: null,
     ...changed,
   };
 

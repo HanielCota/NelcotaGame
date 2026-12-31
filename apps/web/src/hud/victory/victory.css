@@ -272,6 +272,11 @@
     translate: -44%;
   }
 
+  #victory [data-wears="leafSwordsman"] .picture img {
+    top: -10%;
+    translate: -50%;
+  }
+
   #victory .plate {
     inset: 0 0 0 36%;
     display: grid;

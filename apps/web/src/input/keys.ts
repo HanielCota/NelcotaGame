@@ -24,6 +24,7 @@ const ACTION_KEYS = new Map<string, Want>([
   ["KeyR", "skySword"],
   ["KeyE", "parry"],
   ["KeyF", "drink"],
+  ["KeyV", "form"],
 ]);
 
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];

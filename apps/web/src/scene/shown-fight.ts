@@ -13,6 +13,7 @@ import type { ShownEnemy } from "./enemies/stance";
 import type { ShownGrasp } from "./gravity/grasp/grasp-view";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
+import type { ShownSphere } from "./imperial/leaves/extermination-sphere";
 import type { ShownRitual } from "./ritual/ritual-view";
 import type { ShownSword } from "./skills/sky-sword";
 import type { ShownWind } from "./skills/wind-funnel";
@@ -38,6 +39,7 @@ export interface ShownFight {
   hearths: readonly ShownHearth[];
   lavaMeteors: readonly CalledMeteor[];
   grasps: readonly ShownGrasp[];
+  leafSpheres: readonly ShownSphere[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];

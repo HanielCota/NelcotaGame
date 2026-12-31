@@ -26,6 +26,7 @@ import type { Enemies } from "./enemies/enemies";
 import type { ShownEnemy } from "./enemies/stance";
 import { Craters } from "./gravity/collapse/craters";
 import { IceEffects } from "./ice/ice-effects";
+import { ImperialEffects } from "./imperial/imperial-effects";
 import type { Aimed, ShownFight } from "./shown-fight";
 import type { ShownSword } from "./skills/sky-sword";
 import { createClashStar } from "./strikes/clash-star";
@@ -66,6 +67,10 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "meteorCall",
   "repulsion",
   "collapse",
+  "supremeRelease",
+  "swordArena",
+  "emperorRise",
+  "finalCut",
 ]);
 
 /** What an enemy that looks for a fight does. The others do not call the eyes. */
@@ -118,6 +123,7 @@ export class Reactions {
   private readonly eclipse = new EclipseEffects();
   private readonly threads = new BloodThreads();
   private readonly craters = new Craters();
+  private readonly imperial = new ImperialEffects();
   private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
   private readonly known = new Set<string>();
@@ -132,6 +138,7 @@ export class Reactions {
       this.eclipse.object,
       this.threads.object,
       this.craters.object,
+      this.imperial.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
     );
   }
@@ -190,6 +197,7 @@ export class Reactions {
     }
 
     this.craters.show(seconds);
+    this.imperial.show(seconds);
   }
 
   /** The sphere on the scepter of somebody, already where this picture has it. */
@@ -218,6 +226,7 @@ export class Reactions {
         break;
       case "hit":
         this.hit(event);
+        this.imperial.wound(event.strike, event);
         break;
       case "barkStruck":
         this.knock(event);
@@ -343,6 +352,7 @@ export class Reactions {
 
     this.eclipse.land(strike, to, landingStar);
     this.leave(strike, to);
+    this.imperial.land(strike, { from, to });
     this.feel(who, landingShake);
   }
 

@@ -89,6 +89,22 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   repulsion: null,
   wallCrash: { name: "hit", share: 1 },
   collapse: null,
+  nobleCut: { name: "hit", share: 1 },
+  nobleFinish: { name: "hit", share: 1 },
+  whiteRay: { name: "starHit", share: 1 },
+  leafWave: { name: "hit", share: 0.6 },
+  seaWave: { name: "hit", share: 0.8 },
+  floatingBlade: { name: "hit", share: 0.9 },
+  leafSwarm: { name: "hit", share: 0.25 }, // five times in each second
+  leafStorm: { name: "hit", share: 0.3 },
+  conjuredCut: { name: "hit", share: 1 },
+  lightPrison: null,
+  celestialBlast: null,
+  extermination: { name: "hit", share: 0.35 },
+  crucifixion: null,
+  execution: { name: "hit", share: 1 },
+  sentence: { name: "hit", share: 0.7 },
+  finalCut: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
@@ -126,6 +142,11 @@ const LANDING_SOUNDS: Partial<Readonly<Record<StrikeKind, Pick<Cue, "name" | "sh
   barrel: { name: "bossBlast", share: 0.8 },
   repulsion: { name: "eclipseBurst", share: NOVA_SHARE },
   collapse: { name: "bossBlast" },
+  lightPrison: { name: "moonClose" },
+  crucifixion: { name: "moonClose" },
+  celestialBlast: { name: "eclipseBurst", share: 0.7 },
+  sentence: { name: "skyLand", share: 0.4 },
+  finalCut: { name: "bossBlast" },
 };
 
 function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {

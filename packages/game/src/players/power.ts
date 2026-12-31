@@ -1,5 +1,6 @@
 import { blessedPower } from "../blessings/blessings";
 import { isInNight } from "../combat/axe/bat-night";
+import { richerWithPride } from "../combat/leaves/leaf-guard";
 import type { MatchEvent } from "../match-event";
 import { gainPower, hasFullPower, type Player } from "./player";
 
@@ -23,7 +24,7 @@ export function gatherPower(
     return;
   }
 
-  const stronger = gainPower(player, blessedPower(player, power, before));
+  const stronger = gainPower(player, richerWithPride(player, blessedPower(player, power, before)));
 
   players.set(who, stronger);
 

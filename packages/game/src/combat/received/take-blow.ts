@@ -4,8 +4,29 @@ import type { Player } from "../../players/player";
 import { afflictPlayer } from "../../players/vitals/ailments";
 import { holdBlow } from "../../players/vitals/barrier";
 import { canBeHurt, hurtPlayer, isFallen } from "../../players/vitals/health";
+import { breakPride, softenedByLeaves, stopWithLeaves } from "../leaves/leaf-guard";
 import type { LandedBlow } from "./late-blows";
 import { deflect } from "./parry";
+
+/** Only what is new is told. */
+function afflict(
+  who: string,
+  hurt: Player,
+  ailment: LandedBlow["ailment"],
+  events: MatchEvent[],
+): Player {
+  if (ailment === null) {
+    return hurt;
+  }
+
+  const afflicted = afflictPlayer(hurt, ailment);
+
+  if (afflicted !== hurt) {
+    events.push({ kind: "afflicted", who, ailment, x: hurt.x, z: hurt.z });
+  }
+
+  return afflicted;
+}
 
 /**
  * A guard stops both the damage and the ailment, and so does a barrier that takes the whole blow.
@@ -14,9 +35,10 @@ import { deflect } from "./parry";
 export function takeBlow(
   who: string,
   player: Player,
-  { foe, damage: usual, ailment }: Omit<LandedBlow, "reaches" | "thrownTo">,
+  blow: Omit<LandedBlow, "reaches">,
   events: MatchEvent[],
 ): Player {
+  const { foe, damage: usual, ailment } = blow;
   const { x, z } = player;
   const answer = deflect(player, foe);
 
@@ -32,8 +54,17 @@ export function takeBlow(
     return player;
   }
 
-  const { player: covered, held, left: damage } = holdBlow(player, softenedDamage(player, usual));
-  const hurt = hurtPlayer(covered, damage);
+  const untouched = stopWithLeaves(player, blow);
+
+  if (untouched !== null) {
+    events.push({ kind: "absorbed", who, health: usual, x, z });
+
+    return untouched;
+  }
+
+  const softened = softenedByLeaves(player, softenedDamage(player, usual));
+  const { player: covered, held, left: damage } = holdBlow(player, softened);
+  const hurt = hurtPlayer(damage > 0 ? breakPride(covered) : covered, damage);
 
   if (held > 0) {
     events.push({ kind: "absorbed", who, health: held, x, z });
@@ -51,15 +82,5 @@ export function takeBlow(
     return hurt;
   }
 
-  if (ailment === null) {
-    return hurt;
-  }
-
-  const afflicted = afflictPlayer(hurt, ailment);
-
-  if (afflicted !== hurt) {
-    events.push({ kind: "afflicted", who, ailment, x, z });
-  }
-
-  return afflicted;
+  return afflict(who, hurt, ailment, events);
 }

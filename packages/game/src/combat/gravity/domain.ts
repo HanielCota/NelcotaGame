@@ -28,6 +28,7 @@ export function rewardCollision(
 /** The skills that start on the way down of their button, because they need no aim. */
 const AT_ONCE: Readonly<Partial<Record<HeroKind, readonly Want[]>>> = {
   gravityMage: ["whirlwind", "dash", "skySword"],
+  leafSwordsman: ["whirlwind", "form"],
 };
 
 /** If this move of this hero does not wait for its button to go up. */

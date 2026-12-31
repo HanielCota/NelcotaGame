@@ -12,6 +12,7 @@ export const STAMINA_COSTS: Readonly<Record<Want, number>> = {
   skySword: 0, // the blows already paid for it
   swing: 0,
   drink: 0,
+  form: 0,
 };
 
 /** It starts to come back after a moment without spending, also in the middle of a fight. */

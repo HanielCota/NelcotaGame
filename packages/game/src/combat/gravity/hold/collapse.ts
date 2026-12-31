@@ -1,4 +1,5 @@
 import { canFloat } from "../../../enemies/blows";
+import { isBossFoe } from "../../../enemies/bosses";
 import { type Enemy, isEnemy, type Perch } from "../../../enemies/enemy";
 import { feetOf } from "../../../enemies/mind/walk";
 import { lerp, smoothstep } from "../../../geometry/blend";
@@ -9,7 +10,7 @@ import { type Action, isNow } from "../../action";
 import { type Foe, gapTo } from "../../foe";
 import type { Strike } from "../../strikes";
 import { COLLAPSE, CRUSH, GLIDE } from "../gravity-skills";
-import { glide, isBossFoe, roamOf } from "./carried";
+import { glide, roamOf } from "./carried";
 import { landingOf } from "./landing";
 
 /** Around the pointer, each one has its own place. The first one, which is the biggest, is the middle. */

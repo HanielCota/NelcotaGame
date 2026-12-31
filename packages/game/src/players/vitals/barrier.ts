@@ -2,8 +2,8 @@ import type { Player } from "../player";
 
 /** What takes the blows in the place of somebody, for a while. */
 export interface Barrier {
-  /** Who gave it. */
-  readonly owner: string;
+  /** Who gave it, or null when somebody opened it for themselves. */
+  readonly owner: string | null;
   /** The damage that it still takes. */
   readonly health: number;
   /** Steps until it is gone. */

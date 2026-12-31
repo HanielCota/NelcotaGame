@@ -142,6 +142,39 @@ function planOfNiri(player: Player, boss: Enemy): Plan {
   };
 }
 
+/** The katana has nothing ready any more, and the leaves have. */
+function mustRelease({ waits, form }: Player): boolean {
+  return waits.dash > 0 && waits.whirlwind > 0 && form?.resting.dash === 0;
+}
+
+/** What he asks for in each stage, besides the attack. The last ones open near the end of the others. */
+function leafWants(player: Player): readonly Want[] {
+  const { form } = player;
+  const left = form?.steps ?? 0;
+
+  switch (form?.stage) {
+    case "leaves":
+      return ["dash", "skySword", "form"];
+    case "garden":
+      return ["dash", "parry", "whirlwind", ...(left < stepsIn(4) ? (["form"] as const) : [])];
+    case "arena":
+      return ["dash", ...(left < stepsIn(3) ? (["skySword"] as const) : []), "parry", "whirlwind"];
+    default:
+      return ["dash", "skySword", "whirlwind", ...(mustRelease(player) ? (["form"] as const) : [])];
+  }
+}
+
+/** The leaves stay on the boss until something else is ready. A second press would call them back. */
+function planOfCaetano(player: Player, boss: Enemy): Plan {
+  const isControlling = player.action.kind === "leafControl";
+  const wants = leafWants(player);
+
+  return {
+    walk: comeTo(player, boss, CLOSE),
+    wants: isControlling ? wants.filter((want) => want !== "whirlwind") : [...wants, "swing"],
+  };
+}
+
 function planOf(player: Player, boss: Enemy): Plan {
   switch (player.hero) {
     case "eclipseMage":
@@ -157,6 +190,8 @@ function planOf(player: Player, boss: Enemy): Plan {
       };
     case "gravityMage":
       return planOfNiri(player, boss);
+    case "leafSwordsman":
+      return planOfCaetano(player, boss);
     default:
       // Her guard needs a blow to answer, and this boss gives none.
       return {
