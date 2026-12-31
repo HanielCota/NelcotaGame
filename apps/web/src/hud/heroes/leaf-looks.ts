@@ -19,10 +19,10 @@ import lightPrison from "../../../assets/icons/leaf-swordsman/katana/light-priso
 import nobleCut from "../../../assets/icons/leaf-swordsman/katana/noble-cut.webp";
 import supremeRelease from "../../../assets/icons/leaf-swordsman/katana/supreme-release.webp";
 import whiteRay from "../../../assets/icons/leaf-swordsman/katana/white-ray.webp";
-import absoluteControl from "../../../assets/icons/leaf-swordsman/leaves/absolute-control.webp";
-import bladeCurrent from "../../../assets/icons/leaf-swordsman/leaves/blade-current.webp";
-import celestialBlast from "../../../assets/icons/leaf-swordsman/leaves/celestial-blast.webp";
-import rebuild from "../../../assets/icons/leaf-swordsman/leaves/rebuild.webp";
+import absoluteControl from "../../../assets/icons/leaf-swordsman/petals/absolute-control.webp";
+import bladeCurrent from "../../../assets/icons/leaf-swordsman/petals/blade-current.webp";
+import celestialBlast from "../../../assets/icons/leaf-swordsman/petals/celestial-blast.webp";
+import rebuild from "../../../assets/icons/leaf-swordsman/petals/rebuild.webp";
 import caetanoPortrait from "../../../assets/portraits/heroes/caetano.webp";
 import type { HeroLook, HeroMove, MoveLook } from "./hero-look";
 
@@ -35,7 +35,7 @@ export const LEAF_SWORDSMAN_LOOK: HeroLook = {
   art: caetanoArt,
   color: "#80520c",
   about:
-    "Uma katana que vira mil folhas de ouro. Troque de estágio na luta e, com a energia cheia, abra o Jardim do Imperador.",
+    "Uma katana que solta mil pétalas rosas. Troque de estágio na luta e, com a energia cheia, abra o Jardim do Imperador.",
   moves: {
     swing: {
       name: "Corte Nobre",

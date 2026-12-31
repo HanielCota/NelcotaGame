@@ -21,9 +21,9 @@ import { DRAW_ORDER } from "../../drawing/draw-order";
 import { brushNoise, createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
 import { Pool } from "../../drawing/pool";
-import { createPetal } from "../../drawing/shapes/petal";
+import { createBlossomPetal } from "../../drawing/shapes/petal";
 import { type DrawnArrow, FLIGHT_HEIGHT, tailShareOf } from "../../ice/ice-arrow";
-import { IMPERIAL } from "../imperial-paint";
+import { BLOSSOM, IMPERIAL } from "../imperial-paint";
 import { createLightSword, createSwordPaint } from "./light-sword";
 
 /** What leaves his fingers and his blades. */
@@ -61,7 +61,7 @@ export const LEAF_SHOT_LOOKS: Readonly<Record<LeafShotKind, ShotLook>> = {
 };
 
 const MOST_LEAVES = 64;
-const LEAF_SIZE = 1.1;
+const LEAF_SIZE = 1.05;
 const SWORD_SIZE = 1.9;
 
 /** A wave is a little wider than what it touches, because its points are thin. */
@@ -99,7 +99,7 @@ function paintCrescent(age: UniformNode<"float", number>): MeshBasicNodeMaterial
 
   return createGlowPaint({
     colorNode: mix(
-      mix(paint(IMPERIAL.amber), paint(IMPERIAL.gold), past(inside, 0.05)),
+      mix(paint(BLOSSOM.rose), paint(BLOSSOM.pink), past(inside, 0.05)),
       paint(IMPERIAL.white),
       past(outer.negate().add(0.13).min(inside), 0.01),
     ),
@@ -129,7 +129,7 @@ function createLeaves({ age, wide, long }: LeafRow): InstancedMesh {
     behind.mul(long).add(side.mul(side).mul(wide).mul(0.5)).negate(),
   );
   const leaves = new InstancedMesh(
-    createPetal(),
+    createBlossomPetal(),
     createGlowPaint({
       transparent: false,
       depthWrite: true,
@@ -137,7 +137,7 @@ function createLeaves({ age, wide, long }: LeafRow): InstancedMesh {
         positionGeometry.mul(LEAF_SIZE).mul(high.mul(0.6).add(0.7)),
         vec3(turn, turn.mul(0.7), turn.mul(0.4)),
       ).add(place),
-      colorNode: mix(paint(IMPERIAL.gold), paint(IMPERIAL.cream), behind.oneMinus()).mul(
+      colorNode: mix(paint(BLOSSOM.pink), paint(BLOSSOM.pale), behind.oneMinus().pow(2)).mul(
         attribute<"vec3">("color", "vec3").mul(0.6).add(0.4),
       ),
     }),

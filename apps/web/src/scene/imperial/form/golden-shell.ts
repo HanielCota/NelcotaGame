@@ -3,7 +3,8 @@ import { MathUtils } from "three";
 import { uniform } from "three/tsl";
 
 import type { StrikeEffect } from "../../strikes/strike-effect";
-import { createGoldenBall } from "../leaves/extermination-sphere";
+import { IMPERIAL } from "../imperial-paint";
+import { createLightBall } from "../leaves/extermination-sphere";
 
 const RADIUS = 1.8;
 const MIDDLE_HEIGHT = 1.35;
@@ -14,7 +15,7 @@ const SHINE_FADES_PER_SECOND = 4;
 export function createGoldenShell(): StrikeEffect {
   const age = uniform(0);
   const shine = uniform(0);
-  const object = createGoldenBall(age, shine);
+  const object = createLightBall({ age, shine }, [IMPERIAL.amber, IMPERIAL.gold]);
   let shown = 0;
   let waited = 0;
 

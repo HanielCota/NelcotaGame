@@ -15,7 +15,7 @@ import type { UniformNode } from "three/webgpu";
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
-import { IMPERIAL } from "../imperial-paint";
+import { BLOSSOM, IMPERIAL } from "../imperial-paint";
 import { createLeafSwirl } from "./leaf-swirl";
 
 const LEAVES = 280;
@@ -34,10 +34,16 @@ export interface ShownSphere {
   readonly seconds: number;
 }
 
-/** A ball of golden light, clear in the middle, with cuts that run over it. */
-export function createGoldenBall(
-  age: UniformNode<"float", number>,
-  shine: UniformNode<"float", number>,
+/** What a ball of light shows now. */
+interface BallLight {
+  readonly age: UniformNode<"float", number>;
+  readonly shine: UniformNode<"float", number>;
+}
+
+/** A ball of light, clear in the middle, with cuts that run over it. */
+export function createLightBall(
+  { age, shine }: BallLight,
+  [dark, bright]: readonly [string, string],
 ): Mesh {
   const edge = normalView.dot(positionViewDirection).abs().oneMinus();
   const flow = mx_noise_float(positionGeometry.mul(2.2).add(vec3(age.mul(1.4), age.mul(-0.8), 0)));
@@ -47,7 +53,7 @@ export function createGoldenBall(
     new SphereGeometry(1, 36, 22),
     createGlowPaint({
       colorNode: mix(
-        mix(paint(IMPERIAL.amber), paint(IMPERIAL.gold), rim),
+        mix(paint(dark), paint(bright), rim),
         paint(IMPERIAL.white),
         cut.max(past(edge, 0.9)).max(shine.mul(0.6)),
       ),
@@ -68,7 +74,7 @@ export function createExterminationSphere(): {
 } {
   const age = uniform(0);
   const shine = uniform(0);
-  const ball = createGoldenBall(age, shine);
+  const ball = createLightBall({ age, shine }, [BLOSSOM.rose, BLOSSOM.pink]);
   const swirl = createLeafSwirl(LEAVES);
   const object = new Group().add(ball, swirl.object);
   const middle = new Vector3();

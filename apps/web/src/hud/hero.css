@@ -14,7 +14,7 @@
 }
 
 /* Caetano has one more skill beside the three regular buttons and the ultimate. */
-@media (width > 760px) and (height > 480px) and (pointer: fine) {
+@media (width > 900px) and (height > 480px) and (not (pointer: coarse)) {
   #hud:has(#form:not([hidden])) #hero {
     width: min(460px, 100% - var(--from-left) - var(--from-right) - 434px);
   }
