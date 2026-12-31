@@ -15,7 +15,7 @@ A 3D action RPG with an anime look, for up to four people, right in the browser.
 
 [Play Caju Bravo](https://game.nelcota.com/) · [How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md) · [Performance](docs/performance.md)
 
-[Server health](https://game.nelcota.com/health) · [Local metrics](http://localhost:4180/?stats) · [Load tests](docs/performance.md#multiplayer-load) · [Dokploy](https://deploy.nelcota.com) · [Sentry](https://sentry.io/settings/) · [Monitoring setup](docs/publishing.md#browser-error-reporting)
+[Server health](https://game.nelcota.com/health) · [Local metrics](http://localhost:4180/?stats) · [Load tests](docs/performance.md#multiplayer-load) · [Dokploy](https://deploy.nelcota.com) · [Sentry](https://nelcota.sentry.io/projects/caju-bravo/) · [Monitoring setup](docs/publishing.md#browser-error-reporting)
 
 </div>
 

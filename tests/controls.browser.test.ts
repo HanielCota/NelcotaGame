@@ -20,6 +20,7 @@ const PAGE = `<!doctype html>
     <button id="skySword">Espada do Céu</button>
     <button id="parry">Defesa</button>
     <button id="drink">Beber cajuína</button>
+    <button id="form">Trocar de estágio</button>
   </body>`;
 
 /** Opens an empty page that has a box to drag and the functions of one of our files. */
@@ -256,6 +257,10 @@ test(
     await view.evaluate(`document.getElementById("drink").click()`);
 
     expect(await view.evaluate(WANTS)).toEqual(["drink"]);
+
+    await view.evaluate(`document.getElementById("form").click()`);
+
+    expect(await view.evaluate(WANTS)).toEqual(["form"]);
   },
   TEST_MS,
 );
