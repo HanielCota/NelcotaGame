@@ -64,6 +64,13 @@
       "when": 1798680278400,
       "tag": "0008_prizes_and_purchases",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798732309295,
+      "tag": "0009_lighter_settings",
+      "breakpoints": true
     }
   ]
 }

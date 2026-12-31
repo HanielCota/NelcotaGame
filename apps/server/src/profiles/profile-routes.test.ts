@@ -140,6 +140,21 @@ describe("the profile", () => {
   });
 });
 
+test("keeps what makes the game lighter, also when it is turned off or zero", async () => {
+  const ana = await signUp(server);
+  const change = {
+    hasTeamEffects: false,
+    hasShadows: false,
+    hasDecoration: false,
+    sharpness: 50,
+    frameLimit: 0,
+  } as const;
+
+  await ask({ cookie: ana.cookie, change });
+
+  expect((await read(ana))?.preferences).toEqual({ ...NOTHING_CHOSEN, ...change });
+});
+
 test("the account keeps the frame rate and ping switches independently", async () => {
   const ana = await signUp(server);
 

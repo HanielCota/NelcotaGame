@@ -1802,6 +1802,124 @@
               </label>
             </div>
           </fieldset>
+          <h4>Desempenho</h4>
+          <div class="options">
+            <label class="option">
+              <span
+                ><span id="setting-team-effects-name">Efeitos do time</span
+                ><span id="setting-team-effects-text" class="about"
+                  >Desligue para ocultar os golpes, as luzes e as marcas dos amigos. O que cura
+                  continua na tela.</span
+                ></span
+              >
+              <input
+                id="setting-team-effects"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-team-effects-name"
+                aria-describedby="setting-team-effects-text"
+              />
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-shadows-name">Sombras</span
+                ><span id="setting-shadows-text" class="about"
+                  >Desligar alivia bastante a placa de vídeo.</span
+                ></span
+              >
+              <input
+                id="setting-shadows"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-shadows-name"
+                aria-describedby="setting-shadows-text"
+              />
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-decoration-name">Enfeites do cenário</span
+                ><span id="setting-decoration-text" class="about"
+                  >Grama, flores, folhas e borboletas.</span
+                ></span
+              >
+              <input
+                id="setting-decoration"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-decoration-name"
+                aria-describedby="setting-decoration-text"
+              />
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-sharpness-name">Nitidez da cena</span
+                ><span id="setting-sharpness-text" class="about"
+                  >Menos nitidez deixa o jogo mais leve. Os textos e a HUD não mudam.</span
+                ></span
+              >
+              <span class="slider">
+                <input
+                  id="setting-sharpness"
+                  type="range"
+                  min="50"
+                  max="100"
+                  step="10"
+                  value="100"
+                  aria-labelledby="setting-sharpness-name"
+                  aria-describedby="setting-sharpness-text"
+                />
+                <span id="setting-sharpness-value" aria-hidden="true">100%</span>
+              </span>
+            </label>
+            <label class="option">
+              <span
+                ><span id="setting-frame-limit-name">Limite de FPS</span
+                ><span id="setting-frame-limit-text" class="about"
+                  >Com limite, o aparelho esquenta menos e a bateria dura mais.</span
+                ></span
+              >
+              <select
+                id="setting-frame-limit"
+                aria-labelledby="setting-frame-limit-name"
+                aria-describedby="setting-frame-limit-text"
+              >
+                <option value="0">Sem limite</option>
+                <option value="60">60 FPS</option>
+                <option value="30">30 FPS</option>
+              </select>
+            </label>
+            <label class="option">
+              <span>
+                <span id="setting-fps-name">Mostrar FPS</span>
+                <span id="setting-fps-text" class="about"
+                  >Quadros por segundo durante a partida.</span
+                >
+              </span>
+              <input
+                id="setting-fps"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-fps-name"
+                aria-describedby="setting-fps-text"
+              />
+            </label>
+            <label class="option">
+              <span>
+                <span id="setting-ping-name">Mostrar ping</span>
+                <span id="setting-ping-text" class="about"
+                  >Tempo de ida e volta até o servidor da partida, em milissegundos.</span
+                >
+              </span>
+              <input
+                id="setting-ping"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-ping-name"
+                aria-describedby="setting-ping-text"
+              />
+            </label>
+          </div>
+          <h4>Jogo e som</h4>
           <div class="options">
             <label id="fullscreen-line" class="option">
               <span
@@ -1880,36 +1998,6 @@
                 />
                 <span id="setting-hud-size-value" aria-hidden="true">100%</span>
               </span>
-            </label>
-            <label class="option">
-              <span>
-                <span id="setting-fps-name">Mostrar FPS</span>
-                <span id="setting-fps-text" class="about"
-                  >Quadros por segundo durante a partida.</span
-                >
-              </span>
-              <input
-                id="setting-fps"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-fps-name"
-                aria-describedby="setting-fps-text"
-              />
-            </label>
-            <label class="option">
-              <span>
-                <span id="setting-ping-name">Mostrar ping</span>
-                <span id="setting-ping-text" class="about"
-                  >Tempo de ida e volta até o servidor da partida, em milissegundos.</span
-                >
-              </span>
-              <input
-                id="setting-ping"
-                type="checkbox"
-                role="switch"
-                aria-labelledby="setting-ping-name"
-                aria-describedby="setting-ping-text"
-              />
             </label>
             <label class="option">
               <span
@@ -2188,6 +2276,11 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-31">31 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Você escolhe o que pesa:</strong> nas Configurações, dá para ocultar os
+              efeitos do time, as sombras e os enfeites do cenário, baixar a nitidez e limitar os
+              FPS.
+            </li>
             <li>
               <strong>Jogo mais leve e mais firme:</strong> a chegada em um mapa novo trava menos,
               quatro pessoas conseguem enfrentar o Caju Bravo e a fraqueza que o Niri deixa nos

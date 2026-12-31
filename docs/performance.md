@@ -39,6 +39,24 @@ The same machine and rules for the measurements, with the baseline at `70c9f39`.
 - **A land is prepared whole.** `compileAsync` ignores what is hidden or out of the view, and a land that is being prepared is always out of the view. `whileShownToAnyLens` shows all of it only for that moment.
 - **Long work is split.** Somebody is playing while the next land is made. `doInPieces` lets the page draw after every 8 ms of work, and the picture of the map paints a few lines at a time.
 
+The row about `render` leaves the shadows out: outside the loop of the renderer they are drawn only once, unless `nodeFrame.update()` runs before each picture. With them, the same comparison on a busier machine still took less than half of the time in each pair of runs: 9.3 and 7.4 ms before, 3.9 and 2.1 ms after.
+
+## What each setting saves
+
+Four people fight in the second phase, from the same start, and every picture counts. The stand-in for the graphics card counts what each one asks for. The time that a real card takes depends on it, and nobody measured one.
+
+| Settings                 | Drawings in a picture | Triangles |
+| ------------------------ | --------------------: | --------: |
+| Everything on            |                   459 | 3,101,139 |
+| Without the team effects |                   429 | 3,081,997 |
+| Without the decoration   |                   417 | 2,929,047 |
+| Without the shadows      |                   283 | 1,958,334 |
+| Without the three        |                   223 | 1,774,404 |
+
+- The team effects are few drawings that cover much of the screen, one over the other, so they cost more than these numbers say.
+- The sharpness and the limit of pictures change none of these numbers. Half of the sharpness is a quarter of the pixels, and a limit of 30 on a screen of 60 Hz is half of the pictures.
+- What is only decoration goes through `asDecoration`, which puts it in a layer that the camera and the sun may ignore.
+
 ## Checks when changing the map or protocol
 
 - Preserve obstacle order when a push crosses into another cell. Compare collision, push and arrow results on a quarter-meter grid from -50 to 50 on both axes, with radii 0, 0.35, 1.05 and 2.5.

@@ -6,12 +6,25 @@ import {
   InstancedMesh,
   type Material,
   Matrix4,
+  type Object3D,
   Quaternion,
   Vector3,
 } from "three";
 
 /** What is only in this layer appears in the shadows and nowhere else. */
 export const SHADOW_ONLY_LAYER = 1;
+
+/** What only makes the place pretty. Who wants a lighter game does not look at this layer. */
+export const DECORATION_LAYER = 2;
+
+/** Nobody misses it in the fight, so the person may turn it off. */
+export function asDecoration<Part extends Object3D>(part: Part): Part {
+  part.traverse(({ layers }) => {
+    layers.set(DECORATION_LAYER);
+  });
+
+  return part;
+}
 
 const CHUNK_METERS = 15;
 const UP = new Vector3(0, 1, 0);

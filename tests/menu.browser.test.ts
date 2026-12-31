@@ -175,6 +175,47 @@ test(
   TEST_MS,
 );
 
+/** What makes the game lighter, as the page shows it. */
+const LIGHTER = `[
+  ...["team-effects", "shadows", "decoration"].map((id) => document.getElementById("setting-" + id).checked),
+  document.getElementById("setting-sharpness-value").innerText,
+  document.getElementById("setting-frame-limit").value,
+]`;
+
+test(
+  "each part of the picture can be turned off, and stays so after a reload",
+  async () => {
+    await using view = await openGame("Eva", "medium");
+
+    await press(view, ESCAPE);
+    await view.evaluate(click("open-settings"));
+
+    expect(await view.evaluate(LIGHTER)).toEqual([true, true, true, "100%", "0"]);
+
+    await view.evaluate(click("setting-team-effects"));
+    await view.evaluate(click("setting-decoration"));
+    await view.evaluate(click("quality-light"));
+
+    expect(await view.evaluate(LIGHTER)).toEqual([false, false, false, "100%", "0"]);
+
+    await view.evaluate(`document.getElementById("setting-sharpness").focus()`);
+    await press(view, HOME);
+    await waitUntil(view, `${PIXELS_PER_PIXEL} === 0.5`);
+    await view.evaluate(`document.getElementById("setting-frame-limit").focus()`);
+    await press(view, END);
+
+    const chosen = [false, false, false, "50%", "30"];
+
+    expect(await view.evaluate(LIGHTER)).toEqual(chosen);
+
+    await view.reload();
+    await waitUntil(view, `${IS_READY} && ${PIXELS_PER_PIXEL} === 0.5`);
+
+    expect(await view.evaluate(LIGHTER)).toEqual(chosen);
+  },
+  TEST_MS,
+);
+
 test(
   "the HUD gets smaller while the slider moves, and has the same size after a reload",
   async () => {

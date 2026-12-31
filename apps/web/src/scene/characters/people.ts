@@ -15,6 +15,9 @@ export type ShownPerson = Pose &
     id: string;
   };
 
+/** Without the strikes, only the body moves. */
+type DrawnPerson = ShownPerson & { readonly hasStrikes: boolean };
+
 interface Figure {
   hero: HeroKind;
   character: Character;
@@ -26,7 +29,7 @@ interface Figure {
 export interface People {
   object: Group;
   /** Each one looks at the closest danger. */
-  show: (people: readonly ShownPerson[], dangers: readonly GroundPoint[], seconds: number) => void;
+  show: (people: readonly DrawnPerson[], dangers: readonly GroundPoint[], seconds: number) => void;
   /** Everybody celebrates. */
   cheer: () => void;
   /** The body of somebody who is on the screen. */
@@ -65,7 +68,7 @@ export function createPeople(createCharacter: CreateCharacter): People {
     const ailment = createAilmentView();
     const figure = { hero, character, strikes, ailment, object: new Group() };
 
-    figure.object.add(character.object, strikes.object, ailment.object);
+    figure.object.add(character.object, restWhileHidden(strikes.object), ailment.object);
     object.add(restWhileHidden(figure.object));
 
     return figure;
@@ -107,7 +110,12 @@ export function createPeople(createCharacter: CreateCharacter): People {
         figure.object.visible = true;
         figure.character.wear(outfit);
         figure.character.show(person, seconds, closestTo(person, dangers));
-        figure.strikes.show(person, seconds);
+        figure.strikes.object.visible = person.hasStrikes;
+
+        if (person.hasStrikes) {
+          figure.strikes.show(person, seconds);
+        }
+
         figure.ailment.show(person, seconds);
       }
     },

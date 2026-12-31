@@ -1,5 +1,5 @@
 import { findInput, findPart, setText } from "../page";
-import { QUALITIES, type Quality, type Settings } from "./settings";
+import { FRAME_LIMITS, hasShadowsIn, QUALITIES, type Quality, type Settings } from "./settings";
 
 const SWITCHES = {
   hasShake: "setting-shake",
@@ -7,6 +7,9 @@ const SWITCHES = {
   hasBigCursor: "setting-cursor",
   hasFps: "setting-fps",
   hasPing: "setting-ping",
+  hasTeamEffects: "setting-team-effects",
+  hasShadows: "setting-shadows",
+  hasDecoration: "setting-decoration",
 } as const;
 
 const QUALITY_CHOICES: Readonly<Record<Quality, string>> = {
@@ -53,9 +56,10 @@ const SLIDERS = {
   hudSize: "setting-hud-size",
   musicVolume: "setting-music",
   soundVolume: "setting-sound",
+  sharpness: "setting-sharpness",
 } as const;
 
-const SLIDER_NAMES = ["hudSize", "musicVolume", "soundVolume"] as const;
+const SLIDER_NAMES = ["hudSize", "musicVolume", "soundVolume", "sharpness"] as const;
 
 type SliderName = (typeof SLIDER_NAMES)[number];
 
@@ -89,7 +93,37 @@ function connectSlider(
   };
 }
 
-const SWITCH_NAMES = ["hasShake", "hasNumbers", "hasBigCursor", "hasFps", "hasPing"] as const;
+const SWITCH_NAMES = [
+  "hasShake",
+  "hasNumbers",
+  "hasBigCursor",
+  "hasFps",
+  "hasPing",
+  "hasTeamEffects",
+  "hasShadows",
+  "hasDecoration",
+] as const;
+
+/** Gives the way to show the limit that is chosen. */
+function connectFrameLimit({ onChoose }: SettingsActions): (limit: Settings["frameLimit"]) => void {
+  const choice = findPart("setting-frame-limit");
+
+  if (!(choice instanceof HTMLSelectElement)) {
+    throw new Error("The limit of pictures of the page is not a list.");
+  }
+
+  choice.addEventListener("change", () => {
+    const frameLimit = FRAME_LIMITS.find((limit) => String(limit) === choice.value);
+
+    if (frameLimit !== undefined) {
+      onChoose({ frameLimit });
+    }
+  });
+
+  return (limit) => {
+    choice.value = String(limit);
+  };
+}
 
 /** Tells each new choice at once. Gives the way to show what is chosen. */
 export function connectSettings(actions: SettingsActions): (settings: Settings) => void {
@@ -104,13 +138,15 @@ export function connectSettings(actions: SettingsActions): (settings: Settings) 
   }
 
   for (const quality of QUALITIES) {
-    // Only the one that was just chosen speaks.
+    // Only the one that was just chosen speaks. The shadows are part of what it promises.
     findInput(QUALITY_CHOICES[quality]).addEventListener("change", () => {
-      onChoose({ quality });
+      onChoose({ quality, hasShadows: hasShadowsIn(quality) });
     });
   }
 
   const sliders = SLIDER_NAMES.map((name) => ({ name, show: connectSlider(name, actions) }));
+
+  const showFrameLimit = connectFrameLimit(actions);
 
   connectFullscreen();
 
@@ -123,6 +159,7 @@ export function connectSettings(actions: SettingsActions): (settings: Settings) 
       show(settings[name]);
     }
 
+    showFrameLimit(settings.frameLimit);
     findInput(QUALITY_CHOICES[settings.quality]).checked = true;
   };
 }

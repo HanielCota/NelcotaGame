@@ -27,10 +27,10 @@ export interface ShownFight {
   friends: readonly ShownPerson[];
   dummies: readonly ShownDummy[];
   enemies: readonly ShownEnemy[];
-  whirlwinds: readonly (ShownWind & { id: string })[];
+  whirlwinds: readonly (ShownWind & { id: string; owner: string })[];
   fallingSwords: readonly ShownSword[];
   arrows: readonly ShownArrow[];
-  arrowRains: readonly ShownRain[];
+  arrowRains: readonly (ShownRain & { owner: string })[];
   thrownAxes: readonly ShownAxe[];
   batFlocks: readonly ShownFlock[];
   lunarFields: readonly ShownField[];

@@ -2,6 +2,7 @@ import { landmarksOf, LANDS } from "@nelcota/game";
 import type { Group } from "three";
 import { float } from "three/tsl";
 
+import { asDecoration } from "../drawing/instances";
 import { pause } from "../drawing/pause";
 import { fallingLeaves } from "../drawing/season";
 import { createDriftingLeaves, createFireflies } from "../effects/drifting";
@@ -24,8 +25,8 @@ export async function createHeart(): Promise<Group> {
   heart.add(await createFurniture(land), createThings(createHeartRoots(), [middle]));
   heart.add(...landmarksOf(land, "campfire").map(createFire));
   heart.add(
-    createFireflies({ area: arena, count: 46, share: float(1) }),
-    createDriftingLeaves({ area: arena, count: 90, share: fallingLeaves }),
+    asDecoration(createFireflies({ area: arena, count: 46, share: float(1) })),
+    asDecoration(createDriftingLeaves({ area: arena, count: 90, share: fallingLeaves })),
   );
 
   return heart;

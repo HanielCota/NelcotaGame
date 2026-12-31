@@ -340,6 +340,22 @@
   outline-offset: 3px;
 }
 
+#menu select {
+  flex: none;
+  height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--rim);
+  border-radius: 0;
+  background: #080f45;
+  color: var(--snow);
+  font: 600 1.0625rem/1 var(--font);
+}
+
+#menu select:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
 /* A narrow window has no room for it beside its words. */
 @media (max-width: 699px) {
   #menu .option:has(.slider) {
@@ -347,7 +363,12 @@
     gap: 0;
   }
 
-  #menu .slider {
+  #menu .option:has(select) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #menu :is(.slider, select) {
     width: 100%;
   }
 
@@ -463,6 +484,14 @@
   margin: 0 0 4px;
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+#menu :is(fieldset, .options) + h4 {
+  margin-top: 28px;
+}
+
+#menu h4 + .options {
+  margin-top: 8px;
 }
 
 #menu ul + h4 {

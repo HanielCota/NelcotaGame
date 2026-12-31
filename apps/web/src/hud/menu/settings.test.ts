@@ -10,6 +10,11 @@ const NOTHING_CHOSEN: ChosenSettings = {
   hasPing: null,
   hudSize: null,
   quality: null,
+  hasTeamEffects: null,
+  hasShadows: null,
+  hasDecoration: null,
+  sharpness: null,
+  frameLimit: null,
   musicVolume: null,
   soundVolume: null,
 };
@@ -27,11 +32,24 @@ test("what the person chose wins, also when it is to turn something off", () => 
     hasPing: false,
     hudSize: 70,
     quality: "light",
+    hasTeamEffects: false,
+    hasShadows: true,
+    hasDecoration: false,
+    sharpness: 50,
+    frameLimit: 30,
     musicVolume: 0,
     soundVolume: 25,
   } as const;
 
   expect(completeSettings(chosen, false)).toEqual(chosen);
+});
+
+test.each([
+  ["light", false],
+  ["medium", true],
+  ["high", true],
+] as const)("the quality %p has shadows until the person chooses: %p", (quality, hasShadows) => {
+  expect(completeSettings({ ...NOTHING_CHOSEN, quality }, false).hasShadows).toBe(hasShadows);
 });
 
 test("less movement in the system takes the shaking away, until the person chooses it", () => {
