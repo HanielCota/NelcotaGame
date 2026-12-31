@@ -524,7 +524,7 @@ export class Fight {
 
       if (after !== player) {
         this.players.set(who, after);
-        const hit = { striker: blow.foe.id, horde: this.horde };
+        const hit = { striker: blow.foe, horde: this.horde };
         this.care.thankOwner(player, after, hit, this.events);
       }
 

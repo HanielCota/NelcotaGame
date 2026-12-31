@@ -32,7 +32,12 @@ function standBy(dummy: { x: number; z: number }, meters: number, power = 0): Fi
 }
 
 /** Somebody in the open field, with one enemy on its feet to the south. */
-function meet(kind: EnemyKind, meters: number, place: GroundPoint = PLACES.stoneCircle): Fight {
+function meet(
+  kind: EnemyKind,
+  meters: number,
+  place: GroundPoint = PLACES.stoneCircle,
+  power = 0,
+): Fight {
   const home = pointAhead(place, 0, meters);
   const fruit = hangEnemy({
     id: "enemy",
@@ -45,7 +50,7 @@ function meet(kind: EnemyKind, meters: number, place: GroundPoint = PLACES.stone
   const enemy: Enemy = { ...fruit, height: 0, action: { kind: "chase", steps: 0 } };
   const fight = new Fight(1, new Horde([enemy]));
 
-  fight.place("ana", { ...placePlayer(place), heading: 0 });
+  fight.place("ana", { ...placePlayer(place), heading: 0, power });
 
   return fight;
 }
@@ -170,7 +175,7 @@ test("the sword of the sky needs all the power, spends it, and is stronger in th
 });
 
 test("the blows fill the power, and the match tells it once", () => {
-  const fight = standBy(STRAW, 2, SKY_SWORD.damageToFill - 8);
+  const fight = meet("stoneCashew", 2.5, PLACES.stoneCircle, SKY_SWORD.damageToFill - 8);
 
   fight.wish("ana", ask("swing"));
 
@@ -179,21 +184,33 @@ test("the blows fill the power, and the match tells it once", () => {
   fight.wish("ana", ask("swing"));
 
   expect(
-    kindsOf([...events, ...run(fight, 1)]).filter((kind) => kind === "powerFull"),
+    kindsOf([...events, ...run(fight, 0.5)]).filter((kind) => kind === "powerFull"),
   ).toHaveLength(1);
 });
 
 test("blows that add up to exactly the needed damage fill the power", () => {
   const combo = SWINGS.reduce((sum, { damage }) => sum + damage, 0);
-  const fight = standBy(STRAW, 2, SKY_SWORD.damageToFill - combo);
+  const fight = meet("stoneCashew", 2.5, PLACES.stoneCircle, SKY_SWORD.damageToFill - combo);
   const events = SWINGS.flatMap(({ seconds }) => {
-    fight.wish("ana", ask("swing", { target: STRAW }));
+    fight.wish("ana", ask("swing"));
 
     return run(fight, seconds + 0.1);
   });
 
   expect(kindsOf(events)).toContain("powerFull");
   expect(fight.players.get("ana")?.power).toBe(SKY_SWORD.damageToFill);
+});
+
+test("the blows on a dummy land and do not fill the power", () => {
+  const fight = standBy(STRAW, 2, SKY_SWORD.damageToFill - 8);
+
+  fight.wish("ana", ask("swing"));
+
+  const events = run(fight, 1);
+
+  expect(hitsOf(events, "swing")).toHaveLength(1);
+  expect(kindsOf(events)).not.toContain("powerFull");
+  expect(fight.players.get("ana")?.power).toBe(SKY_SWORD.damageToFill - 8);
 });
 
 test("the sword of the sky called under the own feet does not turn the body", () => {

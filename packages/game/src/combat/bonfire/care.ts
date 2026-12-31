@@ -1,3 +1,4 @@
+import { isEnemy } from "../../enemies/enemy";
 import type { Horde } from "../../enemies/horde";
 import { metersBetween } from "../../geometry/shapes";
 import type { MatchEvent } from "../../match-event";
@@ -9,6 +10,7 @@ import { healPlayer } from "../../players/vitals/hearts";
 import type { Tallies } from "../../tallies";
 import { stepsIn } from "../../time";
 import { isNow } from "../action";
+import type { Foe } from "../foe";
 import { damageWith } from "../upgrades";
 import { EMBER_CLOAK, POWER_OF_CARE } from "./bonfire-skills";
 import { HEARTH, type Hearth, isBeating, isWarmedBy } from "./hearth";
@@ -30,18 +32,21 @@ export class Care {
     gatherPower(this.players, who, { power: health * POWER_OF_CARE }, events);
   }
 
-  /** The embers that took a blow count for who gave them, and set who struck on fire. */
+  /**
+   * The embers that took a blow count for who gave them, and set who struck on fire. To stand
+   * beside a dummy is no care for anybody.
+   */
   thankOwner(
     { barrier }: Player,
     after: Player,
-    hit: { striker: string; horde: Horde },
+    hit: { striker: Foe; horde: Horde },
     events: MatchEvent[],
   ): void {
     const held = (barrier?.health ?? 0) - (after.barrier?.health ?? 0);
 
-    if (barrier !== null && held > 0) {
+    if (barrier !== null && held > 0 && isEnemy(hit.striker)) {
       this.credit(barrier.owner, held, events);
-      hit.horde.blaze(hit.striker, barrier.owner);
+      hit.horde.blaze(hit.striker.id, barrier.owner);
     }
   }
 
