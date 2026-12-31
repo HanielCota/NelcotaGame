@@ -53,12 +53,16 @@ test(
   async () => {
     await using view = await openGoal();
 
-    await view.evaluate(`void (goal.start(), goal.show({ phase: 1, defeatedBosses: [] }, 24.4))`);
+    await view.evaluate(
+      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: [], losses: 0 }, 24.4, null))`,
+    );
 
     expect(await view.evaluate(COUNT)).toBe("0/5");
     expect(await view.evaluate(NEXT)).toBe("Rainha Maturi, perto da Lagoa: 24 m");
 
-    await view.evaluate(`void goal.show({ phase: 1, defeatedBosses: ["queenNut"] }, 40)`);
+    await view.evaluate(
+      `void goal.show({ phase: 1, defeatedBosses: ["queenNut"], losses: 0 }, 40, null)`,
+    );
 
     expect(await view.evaluate(NEWS)).toBe("Rainha Maturi fora de combate! Faltam 3 chefes");
     expect(await view.evaluate(COUNT)).toBe("1/5");
@@ -72,7 +76,7 @@ test(
     ]);
 
     await view.evaluate(
-      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew"] }, 50)`,
+      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew"], losses: 0 }, 50, null)`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Cajuzão acordou! Ele espera na Roda de Pedra");
@@ -80,7 +84,7 @@ test(
     expect(await view.evaluate(NEXT)).toBe("Cajuzão, na Roda de Pedra: 50 m");
 
     await view.evaluate(
-      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew", "kingCashew"] }, 0)`,
+      `void goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew", "stoneCashew", "mudCashew", "kingCashew"], losses: 0 }, 0, null)`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Cajuzão caiu! A Campina do Poente vem aí");
@@ -96,16 +100,50 @@ test(
     await using view = await openGoal();
 
     await view.evaluate(
-      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew"] }, 40))`,
+      `void (goal.start(), goal.show({ phase: 1, defeatedBosses: ["queenNut", "goldCashew"], losses: 0 }, 40, null))`,
     );
 
     expect(await view.evaluate(NEWS)).toBe("Fase 1: Campina do Orvalho");
     expect(await view.evaluate(NEXT)).toStartWith("Caju do Brejo");
 
-    await view.evaluate(`void (goal.start(), goal.show({ phase: 2, defeatedBosses: [] }, 24))`);
+    await view.evaluate(
+      `void (goal.start(), goal.show({ phase: 2, defeatedBosses: [], losses: 0 }, 24, null))`,
+    );
 
     expect(await view.evaluate(NEWS)).toBe("Fase 2: Campina do Poente");
     expect(await view.evaluate(NEXT)).toStartWith("Rainha de Brasa");
+  },
+  TEST_MS,
+);
+
+test(
+  "a friend on the ground comes before the bosses, and is told only once",
+  async () => {
+    await using view = await openGoal();
+    const showRescue = async (rescue: object | null): Promise<void> => {
+      await view.evaluate(
+        `void goal.show({ phase: 1, defeatedBosses: [], losses: 0 }, 24, ${JSON.stringify(rescue)})`,
+      );
+    };
+
+    const rescue = { phase: 1, names: ["Bia"], meters: 30.2, vigilSteps: 0 };
+
+    await showRescue(null);
+    await showRescue(rescue);
+
+    expect(await view.evaluate(NEWS)).toBe("Bia caiu! Vá até o altar");
+    expect(await view.evaluate(TITLE)).toBe("Bia caiu");
+    expect(await view.evaluate(NEXT)).toBe("Vá até o altar, na Roda de Pedra: 30 m");
+
+    await view.evaluate(`document.getElementById("news").replaceChildren()`);
+    await showRescue({ ...rescue, meters: 1, vigilSteps: 90 });
+
+    expect(await view.evaluate(NEWS)).toBe("");
+    expect(await view.evaluate(NEXT)).toBe("Fique no altar, sem levar dano: 4 s");
+
+    await showRescue(null);
+
+    expect(await view.evaluate(TITLE)).toBe("Fase 1: derrote os chefes");
   },
   TEST_MS,
 );

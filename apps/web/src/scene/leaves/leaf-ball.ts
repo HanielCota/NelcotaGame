@@ -1,6 +1,6 @@
 import { type BufferGeometry, Color, IcosahedronGeometry, Vector3 } from "three";
 
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 
 const RIM_SIZE = 1.13;
 const COVER = 5.9; // how much the leaves together cover the ball

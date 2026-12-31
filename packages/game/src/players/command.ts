@@ -1,4 +1,5 @@
 import type { GroundPoint } from "../geometry/shapes";
+import { metersFromMiddle } from "../map/lands/lands";
 import { MAP_RADIUS } from "../map/places";
 
 export const WANTS = [
@@ -54,7 +55,7 @@ function cleanWalk({ x, z }: GroundPoint): GroundPoint {
 
 /** Nobody points outside the map. The camera may show a little more than it. */
 function cleanTarget(target: GroundPoint | null): GroundPoint | null {
-  const isInside = target !== null && Math.hypot(target.x, target.z) <= MAP_RADIUS * 2;
+  const isInside = target !== null && metersFromMiddle(target) <= MAP_RADIUS * 2;
 
   return isInside ? target : null;
 }

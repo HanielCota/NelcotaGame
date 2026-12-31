@@ -9,8 +9,7 @@ import {
   type Placement,
   pointAhead,
 } from "../geometry/shapes";
-import { RANCH } from "../map/places";
-import { ORCHARD_TREES } from "../map/plants";
+import { landOf } from "../map/lands/lands";
 import { waterAt } from "../map/terrain";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
@@ -44,6 +43,18 @@ const GROUPS: Readonly<Record<Phase, Groups>> = {
     ["cashew", "thornNut", "rollerCashew", "greenNut", "bombCashew", "greenNut"],
     ["rollerCashew", "healerNut", "cashew", "shieldCashew", "greenNut", "cashew"],
     ["thornNut", "bombCashew", "shieldCashew", "greenNut", "rollerCashew", "greenNut"],
+  ],
+  4: [
+    ["rollerCashew", "rollerCashew", "healerNut", "greenNut", "shieldCashew", "greenNut"],
+    ["thornNut", "bombCashew", "shieldCashew", "thornNut", "cashew", "bombCashew"],
+    ["shieldCashew", "healerNut", "greenNut", "rollerCashew", "thornNut", "cashew"],
+    ["bombCashew", "greenNut", "cashew", "rollerCashew", "greenNut", "thornNut"],
+  ],
+  5: [
+    ["shieldCashew", "healerNut", "thornNut", "rollerCashew", "bombCashew", "shieldCashew"],
+    ["bombCashew", "thornNut", "rollerCashew", "greenNut", "healerNut", "rollerCashew"],
+    ["shieldCashew", "thornNut", "bombCashew", "cashew", "thornNut", "greenNut"],
+    ["rollerCashew", "bombCashew", "healerNut", "shieldCashew", "greenNut", "thornNut"],
   ],
 };
 
@@ -116,12 +127,16 @@ function findLanding(
   return null;
 }
 
-/** The farm picks its own fruits, so nobody attacks close to the ranch. */
-const WILD_ORCHARD = ORCHARD_TREES.filter(({ x, z }) => distanceToArea(RANCH, x, z) >= FAR_METERS);
+/** The village picks its own fruits, so nobody attacks close to it. */
+function wildOrchardOf(phase: Phase): Placement[] {
+  const { orchard, home } = landOf(phase);
+
+  return orchard.filter(({ x, z }) => distanceToArea(home, x, z) >= FAR_METERS);
+}
 
 /** Every fruit of the map that turns into an enemy, already grown on its branch. */
 export function placeEnemies(phase: Phase): Enemy[] {
-  return WILD_ORCHARD.flatMap((tree, treeIndex) => {
+  return wildOrchardOf(phase).flatMap((tree, treeIndex) => {
     const chance = createChance(treeIndex * 101 + 7);
     const landings: Landing[] = [];
     const groups = GROUPS[phase];

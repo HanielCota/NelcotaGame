@@ -1,6 +1,6 @@
-import type { Phase } from "@nelcota/game";
 import { type Object3D, Scene } from "three";
 
+import type { PreparePaints, Scenery, Setting } from "../lands/scenery";
 import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
 import { createRenderer } from "./renderer";
@@ -22,6 +22,7 @@ const MAX_FRAME_SECONDS = 0.1; // after a pause, the world continues instead of 
 
 export interface GameView {
   objects: Object3D[];
+  scenery: Scenery;
   camera: GameCamera;
   /** Called before each frame is drawn. */
   onFrame: (seconds: number, nowMs: number) => void;
@@ -29,8 +30,8 @@ export interface GameView {
   isCovered: () => boolean;
   /** How much to draw. Read before each frame, because the person may change it. */
   readQuality: () => keyof typeof DRAWINGS;
-  /** The scenery to draw. Read before each frame too. */
-  readPhase: () => Phase;
+  /** Where the match is, which decides the land and the light. Read before each frame too. */
+  readSetting: () => Setting;
   /** Called while the scene is prepared, with how much of it is ready, from 0 to 1. */
   onProgress: (share: number) => void;
   /** Called when the graphics card stops answering, and nothing else will be drawn. */
@@ -72,12 +73,34 @@ async function prepareScene(
   }
 }
 
+/** The rest of the scene decides the paints of a land too, because its light falls on them. */
+function createPreparer(
+  renderer: Awaited<ReturnType<typeof createRenderer>>,
+  scene: Scene,
+  { lens }: GameView["camera"],
+): PreparePaints {
+  return async (land) => {
+    await renderer.compileAsync(land, lens, scene);
+  };
+}
+
+function fillScene(daylight: Daylight, { scenery, objects }: GameView): Scene {
+  const scene = new Scene();
+
+  scene.background = daylight.horizon;
+  scene.add(...daylight.objects, scenery.object, ...objects);
+
+  return scene;
+}
+
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
-  const { objects, camera, onFrame, isCovered, readQuality, readPhase, onLost } = view;
-  const renderer = await createRenderer(onLost);
-  const scene = new Scene();
+  const { scenery, camera, onFrame, isCovered, readQuality, readSetting } = view;
+  const renderer = await createRenderer(view.onLost);
   const daylight = new Daylight();
+  const scene = fillScene(daylight, view);
+  const prepare = createPreparer(renderer, scene, camera);
+
   let isReady = false;
   let lastFrame = 0;
   let pixelRatio = 0;
@@ -124,15 +147,16 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
       return;
     }
 
-    daylight.show(readPhase());
+    const setting = readSetting();
+
+    daylight.show(setting.phase);
+    scenery.show(setting, prepare);
     daylight.sun.follow(camera.update(seconds), camera.distance);
     renderer.render(scene, camera.lens);
   }
 
-  scene.background = daylight.horizon;
-  scene.add(...daylight.objects, ...objects);
   applyQuality();
-  daylight.show(readPhase());
+  daylight.show(readSetting().phase);
 
   try {
     await prepareScene(renderer, scene, view);

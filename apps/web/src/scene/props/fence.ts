@@ -1,4 +1,4 @@
-import { FENCE_POSTS } from "@nelcota/game";
+import type { Land } from "@nelcota/game";
 import { BoxGeometry, Euler, Group, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 
 import { createInstances } from "../drawing/instances";
@@ -40,12 +40,12 @@ function railsBetween(posts: Vector3[], fence: number): Matrix4[] {
   });
 }
 
-export function createFences(): Group {
+export function createFences({ fences: lines }: Pick<Land, "fences">): Group {
   const post = new BoxGeometry(0.17, 1, 0.17).translate(0, 0.45, 0);
   const rail = new BoxGeometry(1, 0.13, 0.07);
   const fences = new Group();
 
-  FENCE_POSTS.forEach((places, index) => {
+  lines.forEach((places, index) => {
     const posts = places.map(({ x, z }) => new Vector3(x, 0, z));
     const postPlaces = placePosts(posts);
 

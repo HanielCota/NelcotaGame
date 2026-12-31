@@ -1,13 +1,15 @@
 import {
-  BOARDWALK,
   BRIDGE,
   BRIDGE_ARCH,
   BRIDGE_RAMP_METERS,
   type Deck,
   DECK_EDGE_METERS,
-  PIER,
+  type GroundPoint,
+  landAt,
+  LANDS,
 } from "@nelcota/game";
-import { float, mix, smoothstep, textureLoad, vec2, vec3, vec4 } from "three/tsl";
+import { Vector2 } from "three";
+import { float, mix, smoothstep, texture, textureLoad, uniform, vec2, vec3, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 
 import { heightField, POINTS_PER_METER } from "../../terrain/height-field";
@@ -28,13 +30,15 @@ function weights(t: Node<"float">): Node<"vec4"> {
   ).mul(0.5);
 }
 
-function bankAt(place: Node<"vec2">): Node<"float"> {
-  const { map, left, top, width, height } = heightField();
-  const pixel = place
-    .mul(POINTS_PER_METER)
-    .sub(vec2(left, top))
-    .max(vec2(1))
-    .min(vec2(width - 3, height - 3));
+function createBank(place: Node<"vec2">) {
+  let field = heightField();
+  const map = texture(field.map);
+  const corner = uniform(new Vector2(field.left, field.top));
+  const limit = uniform(new Vector2(field.width - 3, field.height - 3));
+
+  map.mergeable = false;
+
+  const pixel = place.mul(POINTS_PER_METER).sub(corner).max(vec2(1)).min(limit);
   const cell = pixel.floor();
   const share = pixel.sub(cell);
   const across = weights(share.x);
@@ -44,7 +48,21 @@ function bankAt(place: Node<"vec2">): Node<"float"> {
     return vec4(sample(-1), sample(0), sample(1), sample(2)).dot(across);
   };
 
-  return vec4(row(-1), row(0), row(1), row(2)).dot(weights(share.y)).min(0);
+  return {
+    height: vec4(row(-1), row(0), row(1), row(2)).dot(weights(share.y)).min(0),
+    follow: (origin: GroundPoint) => {
+      const next = heightField(landAt(origin).name);
+
+      if (next === field) {
+        return;
+      }
+
+      field = next;
+      map.value = field.map;
+      corner.value.set(field.left, field.top);
+      limit.value.set(field.width - 3, field.height - 3);
+    },
+  };
 }
 
 /** Keep sharp edges out of the height texture. The planks end exactly where walking does. */
@@ -81,11 +99,15 @@ function bridgeAt(point: Node<"vec2">): Node<"float"> {
 }
 
 /** The same surfaces as floorHeightAt, evaluated only at the vertices of the indicator. */
-export function projectFloor(point: Node<"vec2">): Node<"vec3"> {
-  const height = bankAt(point)
-    .max(bridgeAt(point))
-    .max(deckAt(point, PIER))
-    .max(deckAt(point, BOARDWALK));
+export function projectFloor(point: Node<"vec2">) {
+  const bank = createBank(point);
+  let height = bank.height.max(bridgeAt(point));
 
-  return vec3(point.x, height.add(CLOTH_HEIGHT), point.y);
+  for (const land of Object.values(LANDS)) {
+    for (const deck of land.decks) {
+      height = height.max(deckAt(point, deck));
+    }
+  }
+
+  return { positionNode: vec3(point.x, height.add(CLOTH_HEIGHT), point.y), follow: bank.follow };
 }

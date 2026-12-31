@@ -83,6 +83,7 @@ export interface Around {
   readonly preys: readonly Prey[];
   /** The other enemies on the ground, which do not share its place. */
   readonly others: readonly Enemy[];
+  readonly canBossesHeal: boolean;
 }
 
 interface Outcome {
@@ -195,8 +196,8 @@ function fall(enemy: Enemy, action: ActionOf<"falling">, preys: readonly Prey[])
 }
 
 /** Forgets the fight, and wakes up again when somebody comes close. */
-function calmDown(enemy: Enemy, { preys, others }: Around): Enemy {
-  const { sight } = ENEMIES[enemy.kind];
+function calmDown(enemy: Enemy, { preys, others, canBossesHeal }: Around): Enemy {
+  const { sight, isBoss } = ENEMIES[enemy.kind];
   const full = fullHealthOf(enemy);
 
   // A friend that already fights calls who is near it, even when they see nobody yet.
@@ -206,7 +207,8 @@ function calmDown(enemy: Enemy, { preys, others }: Around): Enemy {
     return start(enemy, { kind: "chase", steps: 0 });
   }
 
-  const health = Math.min(enemy.health + full * RECOVERY_PER_SECOND * STEP_SECONDS, full);
+  const recovery = isBoss && !canBossesHeal ? 0 : full * RECOVERY_PER_SECOND * STEP_SECONDS;
+  const health = Math.min(enemy.health + recovery, full);
   const isAngry = enemy.isAngry && health < full;
 
   return {

@@ -5,7 +5,7 @@ import { createMatch } from "../match";
 import { type Phase, PHASE_REST_SECONDS } from "../phase";
 import { NO_KIT } from "../players/player";
 import { stepsIn } from "../time";
-import { BOSSES, hangKing } from "./bosses";
+import { BOSSES, hangLastBoss } from "./bosses";
 import {
   damageOf,
   type Enemy,
@@ -50,7 +50,7 @@ describe("the numbers of an enemy", () => {
 });
 
 test("an enemy keeps the share of its health when the group changes", () => {
-  const king = hangKing(1);
+  const king = hangLastBoss(1);
   const hurt = { ...king, health: fullHealthOf(king) / 2 };
   const [stronger, back] = [faceParty(hurt, 3), faceParty(faceParty(hurt, 3), 1)];
 

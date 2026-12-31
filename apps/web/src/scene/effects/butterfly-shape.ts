@@ -1,7 +1,7 @@
 import { type BufferGeometry, CatmullRomCurve3, Color, Vector3 } from "three";
 
 import { OUTLINE_COLOR } from "../drawing/paint/outline";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 
 const HALF_SPAN_METERS = 0.2;
 

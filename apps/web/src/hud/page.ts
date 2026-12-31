@@ -27,11 +27,20 @@ export function setText(part: HTMLElement, text: string): void {
   }
 }
 
-/** How much is left of something, from 0 to 1, for the styles. Also only when it changes. */
-export function setShare(part: HTMLElement, share: number): void {
+function setNumber(part: HTMLElement, name: `--${string}`, share: number): void {
   const text = share.toFixed(3);
 
-  if (part.style.getPropertyValue("--share") !== text) {
-    part.style.setProperty("--share", text);
+  if (part.style.getPropertyValue(name) !== text) {
+    part.style.setProperty(name, text);
   }
+}
+
+/** How much is left of something, from 0 to 1, for the styles. Also only when it changes. */
+export function setShare(part: HTMLElement, share: number): void {
+  setNumber(part, "--share", share);
+}
+
+/** How much of a bar nothing fills again, from 0 to 1. */
+export function setGone(part: HTMLElement, share: number): void {
+  setNumber(part, "--gone", share);
 }

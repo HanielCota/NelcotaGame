@@ -27,6 +27,7 @@ function quiet(phase: Phase): MatchState {
     hearts: [],
     phase,
     defeatedBosses: [],
+    hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false, losses: 0 },
     events: [],
   };
 }

@@ -12,12 +12,15 @@ export type FruitKind =
 /**
  * Each mini boss guards one place, awake, and has its own way to fight: the stone one breaks the
  * ground, the muddy one spreads mud, the golden one crosses the field in straight lines, and the
- * queen fights from far and leaves traps.
+ * queen fights from far and leaves traps. The crab lives on the beach and the cactus in the backlands.
  */
-export type MiniBossKind = "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut";
+export type MiniBossKind =
+  "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut" | "crabCashew" | "cactusCashew";
 
-/** The king waits in his tree for the last fight of a match. */
-export type BossKind = MiniBossKind | "kingCashew";
+/** Who waits for the last fight of a phase: the king of the farm, the one of the grove and the serpent. */
+export type LastBossKind = "kingCashew" | "coconutKing" | "fireSerpent";
+
+export type BossKind = MiniBossKind | LastBossKind;
 
 export type EnemyKind = FruitKind | BossKind;
 
@@ -59,6 +62,8 @@ const FRUIT = {
 } as const;
 
 const BOSS = { ...PLAIN, comfort: 0, explodes: false, isBoss: true } as const;
+
+const LAST_BOSS = { ...BOSS, sight: 14, returnSeconds: Infinity } as const;
 
 /** What the mini bosses have in common. The short sight lets a group choose when to fight. */
 const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: 180 } as const;
@@ -185,15 +190,31 @@ export const ENEMIES = {
     restSeconds: 1.3,
     attacks: ["royalShot", "landMines", "thornCage", "thornFan", "nutRain", "petalBurst"],
   },
+  crabCashew: {
+    ...MINI_BOSS,
+    health: 480,
+    radius: 1.05,
+    speed: 3.8,
+    damage: 29,
+    restSeconds: 1.2,
+    attacks: ["clawSnap", "sideScuttle", "bubbleRain", "tideRings", "crossedClaws"],
+  },
+  cactusCashew: {
+    ...MINI_BOSS,
+    health: 540,
+    radius: 1.05,
+    speed: 2.9,
+    damage: 32,
+    restSeconds: 1.3,
+    attacks: ["needleWall", "spikeBurst", "thornGarden", "armHammer", "thornRoll"],
+  },
   kingCashew: {
-    ...BOSS,
+    ...LAST_BOSS,
     health: 1150,
     radius: 1.7,
     speed: 3.4,
-    sight: 14,
     damage: 40,
     restSeconds: 1.4,
-    returnSeconds: Infinity,
     attacks: [
       "royalQuake",
       "royalLeap",
@@ -202,6 +223,40 @@ export const ENEMIES = {
       "royalMines",
       "royalFists",
       "cashewHail",
+    ],
+  },
+  coconutKing: {
+    ...LAST_BOSS,
+    health: 1200,
+    radius: 1.75,
+    speed: 3.2,
+    damage: 40,
+    restSeconds: 1.4,
+    attacks: [
+      "coconutRoll",
+      "coconutStorm",
+      "palmSweep",
+      "sandQuake",
+      "rootStar",
+      "coconutMines",
+      "coconutCrush",
+    ],
+  },
+  fireSerpent: {
+    ...LAST_BOSS,
+    health: 1250,
+    radius: 1.6,
+    speed: 3.9,
+    damage: 40,
+    restSeconds: 1.2,
+    attacks: [
+      "fireBreath",
+      "serpentRush",
+      "closingCoils",
+      "emberTrail",
+      "blindingEyes",
+      "fireStar",
+      "fireDive",
     ],
   },
 } as const satisfies Record<EnemyKind, EnemyTraits>;

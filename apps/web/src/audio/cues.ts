@@ -4,6 +4,7 @@ import {
   type EnemyKind,
   FALLING_SWORD,
   type GroundPoint,
+  isLastBoss,
   type MatchEvent,
   metersBetween,
   nextPhase,
@@ -69,6 +70,7 @@ const PLACED_SOUNDS = {
   drank: "heal",
   fell: "heroFall",
   blessed: "blessed",
+  rose: "blessed",
 } as const satisfies Partial<Record<MatchEvent["kind"], EffectName>>;
 
 function isPlaced(event: MatchEvent): event is EventOf<keyof typeof PLACED_SOUNDS> {
@@ -121,7 +123,7 @@ function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">, { phase }: HeardMatc
     return [{ name: "cashewDefeated", spot: { x, z } }, coin];
   }
 
-  const isWon = enemy === "kingCashew" && nextPhase(phase) === null;
+  const isWon = isLastBoss(enemy) && nextPhase(phase) === null;
 
   return [
     { name: "bossDefeated", spot: { x, z } },

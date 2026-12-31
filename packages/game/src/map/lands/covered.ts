@@ -1,0 +1,55 @@
+import { disc, distanceToAreas, type GroundArea, type GroundPoint } from "../../geometry/shapes";
+import { COVERED, type Landmark } from "../landmarks";
+import { distanceToDeck } from "../terrain";
+import { BACKLANDS } from "./backlands";
+import { BEACH } from "./beach";
+import type { Land, LandName, ThingKind } from "./land";
+import { landAt } from "./lands";
+
+const TREE_ROOM = 1.6;
+const POST_ROOM = 0.9;
+
+/** Meters around each thing where nothing grows. */
+const THING_ROOMS: Readonly<Record<ThingKind, number>> = {
+  palm: 1,
+  cactus: 1.1,
+  dryTree: 1.2,
+  parasol: 1.6,
+  raft: 2,
+  emberRock: 1.3,
+};
+
+function isThingKind(kind: string): kind is ThingKind {
+  return Object.hasOwn(THING_ROOMS, kind);
+}
+
+function roomsOf({ room, places }: Landmark): GroundArea[] {
+  return places.map(({ x, z, scale = 1 }) => disc(x, z, room * scale));
+}
+
+function coverLand({ landmarks, things, orchard, fences }: Land): GroundArea[] {
+  return [
+    ...Object.values(landmarks).flatMap(roomsOf),
+    ...Object.entries(things).flatMap(([kind, places]) =>
+      isThingKind(kind) ? roomsOf({ room: THING_ROOMS[kind], places: [...places] }) : [],
+    ),
+    ...orchard.map(({ x, z }) => disc(x, z, TREE_ROOM)),
+    ...fences.flat().map(({ x, z }) => disc(x, z, POST_ROOM)),
+  ];
+}
+
+const COVERED_IN: Readonly<Record<LandName, readonly GroundArea[]>> = {
+  meadow: COVERED,
+  beach: coverLand(BEACH),
+  backlands: coverLand(BACKLANDS),
+};
+
+/** Meters to the nearest thing that people built or planted. Negative under it. */
+export function builtAt(point: GroundPoint): number {
+  const { name, decks } = landAt(point);
+
+  return decks.reduce(
+    (nearest, deck) => Math.min(nearest, distanceToDeck(deck, point)),
+    distanceToAreas(COVERED_IN[name], point.x, point.z),
+  );
+}

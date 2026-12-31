@@ -36,15 +36,18 @@ export function createGroundStrip(columns: number, rows: number) {
   const left = vec2(forward.y, forward.x.negate());
   const point = origin.add(forward.mul(along)).add(left.mul(aside));
 
+  const floor = projectFloor(point);
+
   return {
     shape: createGroundCloth(columns, rows),
-    positionNode: projectFloor(point),
+    positionNode: floor.positionNode,
     place: varying(vec2(along, aside)),
     length,
     lay(from: GroundPoint, to: GroundPoint, halfWidth: number, margin = 0) {
       const meters = metersBetween(from, to);
       const heading = meters === 0 ? 0 : headingTo(from, to);
 
+      floor.follow(from);
       origin.value.set(from.x, from.z);
       forward.value.set(Math.sin(heading), Math.cos(heading));
       length.value = meters;

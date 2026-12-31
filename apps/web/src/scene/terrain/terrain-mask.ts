@@ -1,4 +1,4 @@
-import { currentAt, terrainAt, type TerrainPoint } from "@nelcota/game";
+import { currentAt, type GroundPoint, terrainAt, type TerrainPoint } from "@nelcota/game";
 import {
   ClampToEdgeWrapping,
   DataTexture,
@@ -8,9 +8,10 @@ import {
   LinearFilter,
   RGBAFormat,
 } from "three";
-import { texture } from "three/tsl";
+import { texture, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
 
+import { pause } from "../drawing/pause";
 import { deepnessOf, metersToShore } from "../water/water-level";
 import { GROUND_HALF_SIZE } from "./tiles";
 
@@ -55,11 +56,15 @@ function createMask(points: Uint16Array<ArrayBuffer>): DataTexture {
  * Writes what there is in each point of a line of the ground. The channels are written one by one
  * because there are millions of them, and this way it creates no lists.
  */
-function writeRow(row: number, land: Uint16Array, water: Uint16Array): void {
-  const z = (row + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
+function writeRow(
+  row: number,
+  middle: GroundPoint,
+  { land, water }: Record<"land" | "water", Uint16Array>,
+): void {
+  const z = middle.z + (row + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
 
   for (let column = 0; column < SIDE; column += 1) {
-    const x = (column + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
+    const x = middle.x + (column + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
     const here = terrainAt(x, z);
     const current = currentAt(x, z);
     const first = (row * SIDE + column) * 4;
@@ -76,15 +81,8 @@ function writeRow(row: number, land: Uint16Array, water: Uint16Array): void {
   }
 }
 
-/** Lets the page draw the progress and receive the files that arrived meanwhile. */
-function pause(): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve);
-  });
-}
-
-/** Reads the whole map a few lines at a time, so the graphics card can ask it about any point. */
-export async function readTerrain(): Promise<TerrainMask> {
+/** Reads a whole land a few lines at a time, so the graphics card can ask it about any point. */
+export async function readTerrain(middle: GroundPoint = { x: 0, z: 0 }): Promise<TerrainMask> {
   const { signal } = DefaultLoadingManager.abortController;
   const land = new Uint16Array(SIDE * SIDE * 4);
   const water = new Uint16Array(SIDE * SIDE * 4);
@@ -96,12 +94,13 @@ export async function readTerrain(): Promise<TerrainMask> {
       signal.throwIfAborted();
     }
 
-    writeRow(row, land, water);
+    writeRow(row, middle, { land, water });
   }
 
   const landMask = createMask(land);
   const waterMask = createMask(water);
-  const toMask = (place: Node<"vec2">): Node<"vec2"> => place.div(GROUND_METERS).add(0.5);
+  const toMask = (place: Node<"vec2">): Node<"vec2"> =>
+    place.sub(vec2(middle.x, middle.z)).div(GROUND_METERS).add(0.5);
 
   return {
     terrainOf(place) {

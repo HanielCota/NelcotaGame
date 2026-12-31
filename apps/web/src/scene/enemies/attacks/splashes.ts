@@ -26,7 +26,11 @@ const JUICES: Record<ModelName, Burst> = {
   mudCashew: BURSTS.mud,
   goldCashew: BURSTS.juice,
   queenNut: BURSTS.greenJuice,
+  crabCashew: BURSTS.juice,
+  cactusCashew: BURSTS.greenJuice,
   kingCashew: BURSTS.juice,
+  coconutKing: BURSTS.shell,
+  fireSerpent: BURSTS.embers,
 };
 
 /** What jumps out of the ground where an attack of each one lands. */
@@ -54,9 +58,19 @@ const PIECES: Record<EnemyKind, Splash[]> = {
   mudCashew: [{ burst: BURSTS.mud, height: 0.2 }],
   goldCashew: [{ burst: BURSTS.coins, height: 0.3 }],
   queenNut: [{ burst: BURSTS.thorns, height: 0.25 }],
+  crabCashew: [{ burst: BURSTS.bubbles, height: 0.25 }],
+  cactusCashew: [{ burst: BURSTS.thorns, height: 0.25 }],
   kingCashew: [
     { burst: BURSTS.redLeaves, height: 0.25 },
     { burst: BURSTS.fewDust, height: 0.15 },
+  ],
+  coconutKing: [
+    { burst: BURSTS.sand, height: 0.2 },
+    { burst: BURSTS.shell, height: 0.3 },
+  ],
+  fireSerpent: [
+    { burst: BURSTS.flames, height: 0.3 },
+    { burst: BURSTS.embers, height: 0.4 },
   ],
 };
 
@@ -72,6 +86,9 @@ const FALLS: ReadonlySet<AttackKind> = new Set([
   "meteor",
   "royalQuake",
   "royalLeap",
+  "sandQuake",
+  "coconutCrush",
+  "fireDive",
 ]);
 
 const EXPLOSION: Splash[] = [

@@ -95,3 +95,30 @@ export function createFireflies({ area, count, share }: Drift): InstancedMesh {
     radius: reachOf(area),
   });
 }
+
+const EMBER_RISE_METERS = 4.5;
+
+/** Sparks that leave the burnt ground, rise in the hot air and go out. */
+export function createEmbers({ area, count, share }: Drift): InstancedMesh {
+  const { x, z } = randomPlace(area, 21);
+  const phase = hash(float(instanceIndex).add(700));
+  const rise = time.mul(0.11).add(phase).fract();
+  const swing = time.mul(1.7).add(phase.mul(40));
+  const life = sin(rise.mul(Math.PI));
+  const place = vec3(
+    x.add(sin(swing).mul(0.45)).add(rise.mul(1.6)),
+    rise.mul(EMBER_RISE_METERS).add(0.1),
+    z.add(cos(swing.mul(0.7)).mul(0.45)),
+  );
+
+  return createSwarm({
+    geometry: new IcosahedronGeometry(0.05, 1),
+    material: new MeshBasicNodeMaterial({
+      color: "#ff8a2b",
+      positionNode: positionGeometry.mul(life).mul(share).add(place),
+    }),
+    count,
+    middle: new Vector3(area.x, 0, area.z),
+    radius: reachOf(area),
+  });
+}

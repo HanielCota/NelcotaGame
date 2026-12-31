@@ -1,4 +1,8 @@
-import { disc, type GroundArea } from "../geometry/shapes";
+import { disc, type GroundArea, type GroundPoint } from "../geometry/shapes";
+
+export interface DummySpot extends GroundPoint {
+  readonly kind: "straw" | "striker";
+}
 
 /** Where the people of the ranch train, on the grass beside the campfire. */
 export const DUMMY_SPOTS = [

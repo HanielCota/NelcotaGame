@@ -20,6 +20,7 @@ const MUD = ["#6b4a2a", "#84603a", "#4f3620"] as const;
 const COINS = ["#fff3b0", "#ffd23d", "#ffb01f"] as const;
 const THORNS = ["#c6f03a", "#8ccf2f", "#c869e6"] as const;
 const RED_LEAVES = ["#d3283a", "#a3182c", "#f2702f"] as const;
+const BUBBLES = ["#ffffff", "#c9f4ff", "#7fd6ee"] as const;
 const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 
 const BLEEDING = ["#ff4a5f", "#d8163a", "#8f0f2c"] as const;
@@ -34,6 +35,16 @@ export const BURSTS = {
   rocks: { shape: "shard", tones: ROCK, count: 6, speed: 5, rise: 1.3, size: 0.2, seconds: 0.7 },
   fewDust: { shape: "puff", tones: DUST, count: 5, speed: 3, rise: 0.3, size: 0.2, seconds: 0.55 },
   mud: { shape: "puff", tones: MUD, count: 8, speed: 4.4, rise: 1.2, size: 0.15, seconds: 0.6 },
+  sand: { shape: "puff", tones: DUST, count: 7, speed: 4.6, rise: 1.1, size: 0.22, seconds: 0.65 },
+  bubbles: {
+    shape: "puff",
+    tones: BUBBLES,
+    count: 8,
+    speed: 3.6,
+    rise: 1.5,
+    size: 0.13,
+    seconds: 0.75,
+  },
   coins: { shape: "glint", tones: COINS, count: 7, speed: 4.5, rise: 1.3, size: 0.3, seconds: 0.7 },
   thorns: {
     shape: "shard",

@@ -1,7 +1,9 @@
-import { type GroundPoint, metersBetween } from "@nelcota/game";
+import { type GroundPoint, landAt, metersBetween } from "@nelcota/game";
 
 import { createMapMarks } from "./map-marks";
-import { FOREST, openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
+import { openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
+import { MAP_TONES, toColor } from "./map-tones";
+import type { MapView } from "./world-map";
 
 /** From who plays to the border of the map, in meters. */
 const VIEW_RADIUS = 21;
@@ -17,10 +19,6 @@ const DOT_PER_METER = 5.4;
 const FOE_COLOR = "#e0452f";
 const FRIEND_COLOR = "#7fd0f5";
 
-interface Foe extends GroundPoint {
-  readonly radius: number;
-}
-
 /**
  * The surroundings of who plays, with the north always up, as the camera shows them. The caller
  * chooses the foes: who still hangs from a tree is a surprise.
@@ -28,12 +26,7 @@ interface Foe extends GroundPoint {
 export function createMinimap(
   canvas: HTMLCanvasElement,
   picture: HTMLCanvasElement,
-): (
-  player: GroundPoint & { heading: number },
-  foes: readonly Foe[],
-  friends: readonly GroundPoint[],
-  goal: GroundPoint | null,
-) => void {
+): (view: MapView) => void {
   const brush = openBrush(canvas);
   const side = canvas.width;
   const middle = side / 2;
@@ -49,11 +42,12 @@ export function createMinimap(
     return [middle + (point.x - player.x) * near, middle + (point.z - player.z) * near];
   }
 
-  return (player, foes, friends, goal) => {
-    const left = toPixels(player.x - VIEW_RADIUS);
-    const top = toPixels(player.z - VIEW_RADIUS);
+  return ({ player, foes, friends, goal, altar }) => {
+    const { middle: heart, name } = landAt(player);
+    const left = toPixels(player.x - heart.x - VIEW_RADIUS);
+    const top = toPixels(player.z - heart.z - VIEW_RADIUS);
 
-    brush.fillStyle = FOREST;
+    brush.fillStyle = toColor(MAP_TONES[name].outside);
     brush.fillRect(0, 0, side, side);
     brush.drawImage(picture, left, top, span, span, 0, 0, side, side);
     brush.fillStyle = FOE_COLOR;
@@ -78,6 +72,10 @@ export function createMinimap(
 
     if (goal !== null) {
       marks.drawGoal(...placeOf(goal, player));
+    }
+
+    if (altar !== null) {
+      marks.drawAltar(...placeOf(altar, player));
     }
 
     marks.drawPlayer(middle, middle, player.heading);

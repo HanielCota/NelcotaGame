@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type Command, STANDING, stepsIn } from "@nelcota/game";
+import { type Command, createMatch, type MatchEvent, STANDING, stepsIn } from "@nelcota/game";
 import {
   AWAY_SECONDS,
   type MatchState,
@@ -129,11 +129,17 @@ test("a page that closes ends the match, because nobody has an invite to it", ()
   expect(room.isOver).toBe(true);
 });
 
-test("each defeat pays everybody of the match, and an account in two places only once", () => {
-  const prizes: { players: string[]; coins: number }[] = [];
+test("the end of a phase pays each account once, also in two places, and nothing before it", () => {
+  const prizes: [player: string, coins: number][] = [];
+  const paid: MatchEvent[] = [];
   const room = new Room("ABCDEFGH", {
-    onPrize: (players, coins) => {
-      prizes.push({ players: [...players], coins });
+    createMatch(takeDrink) {
+      const match = createMatch(1, 1, takeDrink);
+
+      return { ...match, step: () => [...match.step(), ...paid.splice(0)] };
+    },
+    onPrize: (player, coins) => {
+      prizes.push([player, coins]);
     },
   });
   const page = new FakePage();
@@ -150,17 +156,22 @@ test("each defeat pays everybody of the match, and an account in two places only
 
   play(room, ana, stepsIn(0.1)); // until the page sees where the enemies are
   play(room, ana, stepsIn(AWAY_SECONDS / 2), () => fight(page.lastState));
-  play(room, ana, stepsIn(0.1)); // until the page hears about the last ones
 
-  // One blow may defeat more than one, and then their coins come together.
-  const earned = page.states
-    .flatMap(({ events }) => events)
-    .filter((event) => event.kind === "defeated")
-    .reduce((sum, { coins }) => sum + coins, 0);
+  // Who does not plan falls sooner or later, and a lost phase takes the coins.
+  const purse = Math.max(...page.states.map(({ player }) => player.purse));
 
-  expect(earned).toBeGreaterThan(0);
-  expect(prizes.reduce((sum, { coins }) => sum + coins, 0)).toBe(earned);
-  expect(prizes.filter(({ players }) => players.join() !== "ana,bia")).toEqual([]);
+  expect(purse).toBeGreaterThan(0);
+  expect(prizes).toEqual([]);
+
+  paid.push(
+    ...[ana, again, bia].map(({ id: who }) => ({ kind: "paid", who, coins: purse }) as const),
+  );
+  wait(room, 2);
+
+  expect(prizes).toEqual([
+    ["ana", purse],
+    ["bia", purse],
+  ]);
 });
 
 test("the new coins are told only to who received them", () => {

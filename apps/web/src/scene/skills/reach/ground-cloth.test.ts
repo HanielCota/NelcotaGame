@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { groundHeightAt } from "@nelcota/game";
+import { groundHeightAt, LANDS } from "@nelcota/game";
 
 import { heightField, POINTS_PER_METER } from "../../terrain/height-field";
 import { createGroundStrip } from "./ground-cloth";
@@ -42,4 +42,20 @@ test("the height texture covers the banks, marsh and riverbed without baking in 
   }
 
   expect(field.at(55, 45)).toBe(0);
+});
+
+test.each([
+  ["beach", 0, -48],
+  ["backlands", 26, 22],
+] as const)("the height texture follows the water in %s", (name, localX, localZ) => {
+  const { middle } = LANDS[name];
+  const x = middle.x + localX;
+  const z = middle.z + localZ;
+  const field = heightField(name);
+  const expected = groundHeightAt(x, z);
+
+  expect(expected).toBeLessThan(0);
+  expect(field.at(x, z)).toBeCloseTo(expected, 6);
+  expect(heightField(name)).toBe(field);
+  expect(field.at(0, 0)).toBe(0);
 });

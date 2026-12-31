@@ -3,7 +3,7 @@ import {
   type Dummy,
   type Enemy,
   isInReach,
-  type Phase,
+  isLastBoss,
   reachOfSkill,
   type SkillReach,
   STANDING,
@@ -23,7 +23,8 @@ import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
 import { type FightView, loadFight } from "../scene/combat";
 import { loadFiles } from "../scene/files";
-import { createMeadow } from "../scene/meadow";
+import { createMeadow } from "../scene/lands/meadow";
+import { Scenery, type Setting } from "../scene/lands/scenery";
 import { createPets } from "../scene/pets/pets";
 import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
@@ -343,7 +344,7 @@ async function start(): Promise<void> {
     const buttons = findButtons();
     const { menu, controls } = createInputs(box, buttons, room, preferences);
 
-    let phase: Phase = 1;
+    let setting: Setting = { phase: 1, isResting: false };
     const wakes = createWakes();
     const pets = createPets();
     const dress = createDress();
@@ -354,7 +355,10 @@ async function start(): Promise<void> {
     const sound = createGameSound(menu.readSettings(), ME);
 
     function drawMatch(shown: ShownMatch, seconds: number, aim: FightAim): void {
-      ({ phase } = shown);
+      setting = {
+        phase: shown.phase,
+        isResting: shown.defeatedBosses.some((boss) => isLastBoss(boss)),
+      };
       dress(shown.player.hero, shown.player.outfit);
       fight.show(shown, aim, seconds);
       wakes.show([{ ...shown.player, id: ME }, ...shown.friends], seconds);
@@ -366,11 +370,12 @@ async function start(): Promise<void> {
     const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
 
     await openGameView(box, {
-      objects: [meadow, fight.object, wakes.object, pets.object],
+      objects: [fight.object, wakes.object, pets.object],
+      scenery: new Scenery(meadow),
       camera,
       isCovered: () => room.stage.kind === "gathering",
       readQuality: () => menu.readSettings().quality,
-      readPhase: () => phase,
+      readSetting: () => setting,
       onFrame: createFrames({ room, menu, controls, sound, dress }, clear, play),
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));

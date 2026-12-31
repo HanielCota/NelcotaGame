@@ -37,7 +37,7 @@ import {
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint } from "../drawing/paint/brush";
 import { createFlatPaint, createToonPaint } from "../drawing/paint/toon";
-import { createPetal } from "../drawing/petal";
+import { createPetal } from "../drawing/shapes/petal";
 import { TO_CAMERA } from "../view/camera";
 
 const MOST_PIECES = 160; // of each shape at the same time

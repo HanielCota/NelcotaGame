@@ -30,12 +30,14 @@ export function createReachLimit(): ReachLimit {
   const angle = fract(positionGeometry.x).mul(Math.PI * 2);
   const radius = reach.add(positionGeometry.y.mul(BAND_METERS / 2));
   const point = origin.add(vec2(angle.sin(), angle.cos()).mul(radius));
+  const floor = projectFloor(point);
+
   const dash = past(fract(place.x.mul(DASHES)), 0.4);
   const light = past(place.y.abs().negate(), -LIGHT_SHARE);
   const object = new Mesh(
     cloth,
     createGlowPaint({
-      positionNode: projectFloor(point),
+      positionNode: floor.positionNode,
       colorNode: mix(paint("#2b1a12"), paint("#fff3cf"), light),
       opacityNode: dash.mul(mix(0.2, 0.55, light)).mul(open),
     }),
@@ -47,6 +49,7 @@ export function createReachLimit(): ReachLimit {
   return {
     object,
     show(middle, meters, share) {
+      floor.follow(middle);
       origin.value.set(middle.x, middle.z);
       reach.value = meters;
       open.value = share;

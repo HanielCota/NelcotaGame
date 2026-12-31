@@ -1,5 +1,5 @@
 import { clamp, lerp, smoothstep } from "../geometry/blend";
-import { distanceToLines, traceLine } from "../geometry/line";
+import { distanceToLines, type TracedLine, traceLine } from "../geometry/line";
 import { noiseAt } from "../geometry/noise";
 import {
   distanceToArea,
@@ -9,9 +9,11 @@ import {
   type GroundPoint,
   reachIn,
 } from "../geometry/shapes";
-import { KING_TREE, MARSH, QUARRY } from "./places";
-import { CLEARINGS, TRAILS } from "./trails";
-import { BROOK_POOLS, BROOKS, type Deck, FORDS, LAGOON, PUDDLES } from "./waters";
+import { BACKLANDS_GROUND } from "./lands/backlands-ground";
+import { BEACH_GROUND } from "./lands/beach-ground";
+import { type LandGround, type LandName, landNameAt } from "./lands/land";
+import { MEADOW_GROUND } from "./lands/meadow";
+import type { Deck } from "./waters";
 
 const BED_METERS = 0.75;
 const SHALLOW_BED_METERS = 0.36;
@@ -25,9 +27,6 @@ const GOLD_EDGE = { start: 0.75, end: 1.25, waves: 0.12 };
 /** Where the ground starts to go down, in meters to the water, and where it stops. */
 const BANK = { start: 0.12, end: -1.1 };
 
-/** Under the crown of the King Cashew Tree, the ground is gold. */
-const GOLDEN_GROUND: GroundArea = { ...KING_TREE, radiusX: 15, radiusZ: 11 };
-
 /** What there is in one point of the ground. */
 export interface TerrainPoint {
   /** Meters to the edge of the nearest trail. Negative on the trail. */
@@ -36,16 +35,33 @@ export interface TerrainPoint {
   water: number;
   /** From 0 to 1, how much of the ground the golden leaves cover. */
   gold: number;
-  /** From -1, the pale dust of the quarry, to 1, the black mud of the marsh. 0 is common earth. */
+  /** From -1, the pale ground of the land, to 1, the dark one. 0 is common earth. */
   soil: number;
   /** From 0 to 1, how close the bed of the water is to the surface: all of it in the marsh. */
   shallow: number;
 }
 
-const tracedTrails = TRAILS.map(traceLine);
-const tracedBrooks = BROOKS.map(traceLine);
-const NARROW_POOLS = [...PUDDLES, ...BROOK_POOLS];
-const tracedFords = FORDS.map(traceLine);
+/** The ground of a land, with its lines already smooth. */
+interface TracedGround extends Omit<LandGround, "trails" | "brooks" | "fords"> {
+  readonly trails: readonly TracedLine[];
+  readonly brooks: readonly TracedLine[];
+  readonly fords: readonly TracedLine[];
+}
+
+function traceGround(ground: LandGround): TracedGround {
+  return {
+    ...ground,
+    trails: ground.trails.map(traceLine),
+    brooks: ground.brooks.map(traceLine),
+    fords: ground.fords.map(traceLine),
+  };
+}
+
+const GROUNDS: Readonly<Record<LandName, TracedGround>> = {
+  meadow: traceGround(MEADOW_GROUND),
+  beach: traceGround(BEACH_GROUND),
+  backlands: traceGround(BACKLANDS_GROUND),
+};
 
 /** Slow and quick waves together, from about -1 to 1. Each key gives another drawing. */
 export function wavesAt(x: number, z: number, key: number): number {
@@ -104,41 +120,55 @@ function roughen(distance: number, { key, meters }: Roughness, x: number, z: num
 }
 
 function pathAt(x: number, z: number): number {
-  const path = joinSmoothly(distanceToLines(tracedTrails, x, z), distanceToAreas(CLEARINGS, x, z));
+  const { trails, clearings } = GROUNDS[landNameAt(x)];
+  const path = joinSmoothly(distanceToLines(trails, x, z), distanceToAreas(clearings, x, z));
 
   return roughen(path, TRAIL_EDGE, x, z);
 }
 
 /** Meters to the water, without computing the trails or ground colors. */
 export function waterAt(x: number, z: number): number {
-  const still = distanceToPools(LAGOON, x, z);
-  const running = distanceToLines(tracedBrooks, x, z);
+  const { pools, narrowPools, brooks } = GROUNDS[landNameAt(x)];
+  const still = distanceToPools(pools, x, z);
+  const running = distanceToLines(brooks, x, z);
   const lagoon = roughen(still, LAGOON_EDGE, x, z);
 
   // The puddles and the brook are too narrow for waves as big as the ones of the lagoon.
-  const narrow = joinSmoothly(running, distanceToPools(NARROW_POOLS, x, z));
+  const narrow = joinSmoothly(running, distanceToPools(narrowPools, x, z));
 
   return joinSmoothly(lagoon, roughen(narrow, NARROW_EDGE, x, z));
 }
 
-function soilAt(x: number, z: number): number {
-  const toMarsh = reachIn(MARSH, x, z);
-  const toQuarry = reachIn(QUARRY, x, z);
+/** `reachIn` of the nearest of them. Infinity without any. */
+function reachInAny(areas: readonly GroundArea[], x: number, z: number): number {
+  let nearest = Infinity;
 
-  if (isBeyond(Math.min(toMarsh, toQuarry), SOIL_EDGE)) {
+  for (const area of areas) {
+    nearest = Math.min(nearest, reachIn(area, x, z));
+  }
+
+  return nearest;
+}
+
+function soilAt(x: number, z: number): number {
+  const { dark, pale } = GROUNDS[landNameAt(x)];
+  const toDark = reachInAny(dark, x, z);
+  const toPale = reachInAny(pale, x, z);
+
+  if (isBeyond(Math.min(toDark, toPale), SOIL_EDGE)) {
     return 0;
   }
 
   const { start, end } = SOIL_EDGE;
   const waves = wavesAt(x * 0.8, z * 0.8, 4) * SOIL_EDGE.waves;
-  const mud = 1 - smoothstep(toMarsh + waves, start, end);
-  const dust = 1 - smoothstep(toQuarry + waves, start, end);
+  const darkness = 1 - smoothstep(toDark + waves, start, end);
+  const paleness = 1 - smoothstep(toPale + waves, start, end);
 
-  return mud - dust;
+  return darkness - paleness;
 }
 
 function goldAt(x: number, z: number): number {
-  const reach = reachIn(GOLDEN_GROUND, x, z);
+  const reach = reachInAny(GROUNDS[landNameAt(x)].gold, x, z);
 
   if (isBeyond(reach, GOLD_EDGE)) {
     return 0;
@@ -148,7 +178,9 @@ function goldAt(x: number, z: number): number {
 }
 
 function shallowAt(x: number, z: number, soil: number): number {
-  return Math.max(soil, 1 - smoothstep(distanceToLines(tracedFords, x, z), 0, FORD_END_METERS));
+  const { fords } = GROUNDS[landNameAt(x)];
+
+  return Math.max(soil, 1 - smoothstep(distanceToLines(fords, x, z), 0, FORD_END_METERS));
 }
 
 export function terrainAt(x: number, z: number): TerrainPoint {

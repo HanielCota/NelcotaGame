@@ -1,4 +1,4 @@
-import { CAMPFIRE } from "@nelcota/game";
+import type { GroundPoint } from "@nelcota/game";
 import { type InstancedMesh, SphereGeometry, Vector3 } from "three";
 import {
   float,
@@ -19,7 +19,7 @@ const FLAMES = 5;
 const FLAME_METERS = 1.15;
 
 /** Round drops of fire that stretch, bend and shrink, each one at its own moment. */
-export function createFire(): InstancedMesh {
+export function createFire({ x, z }: GroundPoint): InstancedMesh {
   const number = float(instanceIndex);
   const beat = time.mul(5.2).add(number.mul(2.1));
   const height = sin(beat).mul(0.16).add(1).mul(number.mul(-0.13).add(1));
@@ -41,10 +41,10 @@ export function createFire(): InstancedMesh {
     geometry: new SphereGeometry(1, 12, 10).scale(1, 0.5, 1).translate(0, 0.5, 0),
     material: new MeshBasicNodeMaterial({
       colorNode: mix(paint("#f26a1b"), paint("#ffc93f"), hot),
-      positionNode: place.add(vec3(CAMPFIRE.x, 0, CAMPFIRE.z)),
+      positionNode: place.add(vec3(x, 0, z)),
     }),
     count: FLAMES,
-    middle: new Vector3(CAMPFIRE.x, FLAME_METERS / 2, CAMPFIRE.z),
+    middle: new Vector3(x, FLAME_METERS / 2, z),
     radius: FLAME_METERS * 1.5,
   });
 }

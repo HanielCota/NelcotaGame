@@ -1,4 +1,4 @@
-import { disc, MAP_RADIUS, scatter, type Spot } from "@nelcota/game";
+import { disc, type GroundPoint, MAP_RADIUS, scatter, type Spot } from "@nelcota/game";
 import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
 import { attribute, mix, positionLocal, vec3 } from "three/tsl";
 import type { MeshLambertNodeMaterial, Node } from "three/webgpu";
@@ -13,7 +13,12 @@ const BLADE_WIDTH_METERS = 0.055;
 
 const GRASS_BEHIND_THE_TREES_METERS = 6;
 
-function growsGrass({ terrain, built, paved, chance }: Spot): boolean {
+interface GrassPlan {
+  readonly middle: GroundPoint;
+  readonly grows: (spot: Spot) => boolean;
+}
+
+function growsOnTheFarm({ terrain, built, paved, chance }: Spot): boolean {
   if (paved || terrain.path < 0.12 || built < -0.4 || terrain.water < 0.5 || terrain.gold > 0.45) {
     return false;
   }
@@ -22,6 +27,26 @@ function growsGrass({ terrain, built, paved, chance }: Spot): boolean {
   const besideEdge = Math.min(terrain.path, terrain.water) < 0.7;
 
   return chance < (besideEdge ? 0.95 : 0.6);
+}
+
+export const FARM_GRASS: GrassPlan = { middle: { x: 0, z: 0 }, grows: growsOnTheFarm };
+
+/** On the beach it grows only where it holds the sand, with a few tufts lost around. */
+export function growsOnSand({ terrain, built, chance }: Spot): boolean {
+  if (terrain.path < 0.12 || built < -0.4 || terrain.water < 1.4 || terrain.soil > 0.3) {
+    return false;
+  }
+
+  return chance < (terrain.soil < -0.55 ? 0.6 : 0.006);
+}
+
+/** Dry straw that survived, away from the fire. */
+export function growsInTheDry({ terrain, built, chance }: Spot): boolean {
+  if (terrain.path < 0.12 || built < -0.4 || terrain.water < 0.5 || Math.abs(terrain.soil) > 0.3) {
+    return false;
+  }
+
+  return chance < (Math.min(terrain.path, terrain.water) < 0.8 ? 0.3 : 0.07);
 }
 
 /** A tuft of blades that open to every side. Each blade is a strip that ends in a point. */
@@ -70,14 +95,14 @@ function createBladeMaterial(meadow: Node<"vec3">): MeshLambertNodeMaterial {
 }
 
 /** The tufts take the color of the ground where they grow. */
-export function createGrass(meadow: Node<"vec3">): Group {
+export function createGrass(meadow: Node<"vec3">, { middle, grows }: GrassPlan): Group {
   return createSpread(
     { geometry: createTuft(), material: createBladeMaterial(meadow), castShadow: false },
     scatter({
       squareMeters: SQUARE_METERS,
       key: 1,
-      within: disc(0, 0, MAP_RADIUS + GRASS_BEHIND_THE_TREES_METERS),
-      accept: growsGrass,
+      within: disc(middle.x, middle.z, MAP_RADIUS + GRASS_BEHIND_THE_TREES_METERS),
+      accept: grows,
     }),
     ({ x, z, turn, size }) => placeMatrix({ x, z, turn, scale: 0.7 + size * 0.75 }),
   );

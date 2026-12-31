@@ -9,6 +9,7 @@ import type {
   FallingSword,
   Heart,
   HeroKind,
+  Hope,
   LunarField,
   MatchEvent,
   Mine,
@@ -39,6 +40,7 @@ import {
   listOf,
   outfit,
   place,
+  rebirths,
   steps,
   total,
 } from "./values";
@@ -85,6 +87,7 @@ export type Friend = Pick<
   | "speed"
   | "action"
   | "health"
+  | "rebirths"
   | "unarmedSteps"
   | "night"
   | "ailment"
@@ -132,6 +135,7 @@ export interface MatchState extends Called {
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
   readonly defeatedBosses: readonly BossKind[];
+  readonly hope: Hope;
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
 }
@@ -152,6 +156,8 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   outfit,
   drinks,
   gifts,
+  rebirths,
+  purse: coins,
   ...place,
   heading: amount,
   speed: amount,
@@ -186,6 +192,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   speed: amount,
   action,
   health: amount,
+  rebirths,
   unarmedSteps: steps,
   night,
   ailment,
@@ -275,6 +282,13 @@ const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
   fuseSteps: v.nullable(steps),
 });
 
+const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
+  rebirthsLeft: rebirths,
+  vigilSteps: steps,
+  isLost: v.boolean(),
+  losses: total,
+});
+
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   step: steps,
   done: steps,
@@ -295,6 +309,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
+  hope,
   events: listOf(matchEvent, MAX_EVENTS),
 });
 

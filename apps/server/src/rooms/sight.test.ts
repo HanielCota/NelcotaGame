@@ -68,3 +68,39 @@ test("a page accepts the hearts that are near and what one of them gave", () => 
     state: { hearts: [near], events: [healed] },
   });
 });
+
+test("the page knows who may still come back, and hears only of its own coins", () => {
+  const match = createMatch();
+  const paid = [
+    { kind: "paid", who: "ana", coins: 12 },
+    { kind: "paid", who: "bia", coins: 12 },
+  ] as const;
+
+  match.join("ana", "ranch", "iceArcher");
+  match.join("bia", "ranch", "swordswoman");
+
+  const state = lookAround(match, "ana", [{ id: "bia", nickname: "Bia", isAway: false }], {
+    step: 1,
+    done: 0,
+    early: 0,
+    events: paid,
+  });
+  const read = (hope: object) =>
+    readServerMessage(
+      JSON.stringify({ kind: "state", state: { ...state, hope: { ...state?.hope, ...hope } } }),
+    );
+
+  expect(read({})).toMatchObject({
+    state: {
+      hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false, losses: 0 },
+      friends: [{ rebirths: 0 }],
+      events: [paid[0]],
+    },
+  });
+  expect(read({ rebirthsLeft: 0 })).not.toBeNull();
+  expect([{ rebirthsLeft: 4 }, { rebirthsLeft: -1 }, { losses: 0.5 }].map(read)).toEqual([
+    null,
+    null,
+    null,
+  ]);
+});

@@ -1,8 +1,11 @@
 import { clamp } from "../geometry/blend";
 import { type GroundPoint, metersBetween, type Placement } from "../geometry/shapes";
-import { FENCE_POSTS, type LandmarkKind, LANDMARKS } from "../map/landmarks";
+import type { LandmarkKind } from "../map/landmarks";
+import { type Land, THING_KINDS, type ThingKind } from "../map/lands/land";
+import { LANDS, metersFromMiddle } from "../map/lands/lands";
+import { thingsOf } from "../map/lands/wild";
 import { WALK_RADIUS } from "../map/places";
-import { BURITIS, ORCHARD_TREES, PINK_IPES, YELLOW_IPES } from "../map/plants";
+import { BURITIS, PINK_IPES, YELLOW_IPES } from "../map/plants";
 import { WILD_TREES } from "../map/wild-trees";
 import { seenFrom } from "./floor";
 
@@ -58,8 +61,19 @@ const FOOTPRINTS: Record<LandmarkKind, Footprint[]> = {
   rocks: [round(0, 0, 0.9)],
 };
 
+const THING_FOOTPRINTS: Record<ThingKind, Footprint[]> = {
+  palm: [round(0, 0, 0.32)],
+  cactus: [round(0, 0, 0.42)],
+  dryTree: [round(0, 0, 0.36)],
+  parasol: [round(0, 0, 0.2)],
+  raft: [box(0, 0, 0.9, 2.1)],
+  emberRock: [round(0, 0, 0.95)],
+};
+
 /** What does not get to the height of an arrow. */
-const LOW: ReadonlySet<LandmarkKind> = new Set([
+const LOW: ReadonlySet<LandmarkKind | ThingKind> = new Set([
+  "parasol",
+  "raft",
   "bridge",
   "campfire",
   "canoe",
@@ -69,8 +83,10 @@ const LOW: ReadonlySet<LandmarkKind> = new Set([
   "rocks",
 ]);
 
+const CASHEW_TRUNK = round(0.1, 0.2, 0.75);
+
+/** The other trees, which only grow in the meadow. */
 const TRUNKS = [
-  [ORCHARD_TREES, round(0.1, 0.2, 0.75)],
   [[...YELLOW_IPES, ...PINK_IPES], round(0, 0, 0.45)],
   [BURITIS, round(0, 0, 0.4)],
   [WILD_TREES, round(0, 0, 0.36)],
@@ -116,22 +132,34 @@ function railOf(start: GroundPoint, end: GroundPoint): Solid {
 }
 
 function isLandmarkKind(kind: string): kind is LandmarkKind {
-  return kind in LANDMARKS;
+  return Object.hasOwn(FOOTPRINTS, kind);
+}
+
+function solidsOf(land: Land): Solid[] {
+  return [
+    ...Object.entries(land.landmarks).flatMap(([kind, { places }]) =>
+      isLandmarkKind(kind)
+        ? places.flatMap((place) =>
+            FOOTPRINTS[kind].map((footprint) => standSolid(place, footprint, LOW.has(kind))),
+          )
+        : [],
+    ),
+    ...THING_KINDS.flatMap((kind) =>
+      thingsOf(land, kind).flatMap((place) =>
+        THING_FOOTPRINTS[kind].map((footprint) => standSolid(place, footprint, LOW.has(kind))),
+      ),
+    ),
+    ...land.orchard.map((place) => standSolid(place, CASHEW_TRUNK)),
+    ...land.fences.flatMap((posts) =>
+      posts.slice(1).map((end, index) => railOf(posts[index] ?? end, end)),
+    ),
+  ];
 }
 
 const SOLIDS: Solid[] = [
-  ...Object.keys(LANDMARKS)
-    .filter(isLandmarkKind)
-    .flatMap((kind) =>
-      LANDMARKS[kind].places.flatMap((place: Placement) =>
-        FOOTPRINTS[kind].map((footprint) => standSolid(place, footprint, LOW.has(kind))),
-      ),
-    ),
+  ...Object.values(LANDS).flatMap(solidsOf),
   ...TRUNKS.flatMap(([places, footprint]) => places.map((place) => standSolid(place, footprint))),
-  ...FENCE_POSTS.flatMap((posts) =>
-    posts.slice(1).map((end, index) => railOf(posts[index] ?? end, end)),
-  ),
-].filter(({ place }) => Math.hypot(place.x, place.z) < WALK_RADIUS + 6);
+].filter(({ place }) => metersFromMiddle(place) < WALK_RADIUS + 6);
 
 const CELL_METERS = 5;
 const MAX_BODY_RADIUS = 2;

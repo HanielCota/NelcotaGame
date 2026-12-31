@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { BufferGeometry, Mesh, type Object3D } from "three";
 import { vec3 } from "three/tsl";
 
-import { createGround } from "./ground";
+import { createEarth, createGround } from "./ground";
 
 function isGeometry(geometry: unknown): geometry is BufferGeometry {
   return geometry instanceof BufferGeometry;
@@ -22,11 +22,11 @@ function geometryOf(tile: Object3D): BufferGeometry {
 test("tiles of the same detail share one index buffer while keeping their own positions", () => {
   const ground = createGround(
     [
-      { x: 0, z: 0, isWet: true },
-      { x: 10, z: 0, isWet: true },
-      { x: 20, z: 0, isWet: false },
+      { x: 0, z: 0, isWet: true, isLevel: false },
+      { x: 10, z: 0, isWet: true, isLevel: false },
+      { x: 20, z: 0, isWet: false, isLevel: true },
     ],
-    vec3(1, 1, 1),
+    createEarth(vec3(1, 1, 1)),
   );
   const [first, second, dry] = ground.children.map(geometryOf);
 

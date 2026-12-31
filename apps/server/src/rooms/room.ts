@@ -9,6 +9,7 @@ import {
   type PlaceName,
   stepsIn,
   type TakeDrink,
+  type Trace,
 } from "@nelcota/game";
 import {
   AWAY_SECONDS,
@@ -19,6 +20,7 @@ import {
   type WaitingRoom,
 } from "@nelcota/protocol";
 
+import { describeResults, findPrizes } from "./earnings";
 import { Inbox } from "./inbox";
 import { tellMatch } from "./match-messages";
 import { lookAround } from "./sight";
@@ -73,8 +75,8 @@ function openMatch(takeDrink: TakeDrink): Match {
 interface RoomOptions {
   /** For one person, whose match starts at once and waits while their page is stopped. */
   isAlone?: boolean;
-  /** Somebody was defeated, and each of these accounts receives this many coins. */
-  onPrize?: (players: ReadonlySet<string>, coins: number) => void;
+  /** The last boss of a phase fell, and this account receives the coins of the phase. */
+  onPrize?: (player: string, coins: number) => void;
   /** What this account bought for this hero. */
   readKit?: (player: string, hero: HeroKind) => Kit;
   /** Take one from this account before the match heals the player. */
@@ -98,10 +100,12 @@ export class Room {
   private emptySteps = 0;
   /** For how many steps each account that closed the page may still open it again. */
   private readonly returning = new Map<string, number>();
+  /** How each account that left the match was, because opening the page again saves nobody. */
+  private readonly traces = new Map<string, Trace>();
   /** For how long the match of one person waits for their page. */
   private stoppedSteps = 0;
   private readonly isAlone: boolean;
-  private readonly onPrize: (players: ReadonlySet<string>, coins: number) => void;
+  private readonly onPrize: (player: string, coins: number) => void;
   private readonly createMatch: typeof openMatch;
   private readonly readKit: (player: string, hero: HeroKind) => Kit;
   private readonly onDrink: (player: string) => number | null;
@@ -188,6 +192,8 @@ export class Room {
     }
 
     this.match?.join(seat.id, place, hero, kit);
+    this.match?.recall(seat.id, this.traces.get(player) ?? null);
+    this.traces.delete(player);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
@@ -222,7 +228,12 @@ export class Room {
     this.seats.delete(ticket);
     this.told = null;
     this.returning.delete(player);
-    this.match?.leave(id);
+
+    const trace = this.match?.leave(id) ?? null;
+
+    if (trace !== null) {
+      this.traces.set(player, trace);
+    }
   }
 
   /** They leave, but the page may be opening again, so the invite has to work for a while. */
@@ -323,7 +334,11 @@ export class Room {
     const events = match.step();
 
     this.news.push(...events);
-    this.givePrizes(events);
+
+    for (const [player, coins] of findPrizes(events, this.seats.values())) {
+      this.onPrize(player, coins);
+    }
+
     this.celebrate(match);
 
     if (this.step % STEPS_PER_STATE === 0) {
@@ -340,13 +355,7 @@ export class Room {
       return;
     }
 
-    this.results = [...this.seats.values()].flatMap(({ id, nickname, hero, outfit }) => {
-      const tally = tallies.get(id);
-
-      return tally === undefined
-        ? []
-        : [{ id, nickname, hero, outfit, ...tally, damage: Math.round(tally.damage) }];
-    });
+    this.results = describeResults([...this.seats.values()], tallies);
 
     for (const seat of this.seats.values()) {
       this.tellResults(seat);
@@ -394,23 +403,15 @@ export class Room {
     }
   }
 
-  /** An account that plays in two windows of the same match still receives once. */
-  private givePrizes(events: readonly MatchEvent[]): void {
-    const coins = events.reduce(
-      (sum, event) => (event.kind === "defeated" ? sum + event.coins : sum),
-      0,
-    );
-
-    if (coins > 0) {
-      this.onPrize(new Set([...this.seats.values()].map(({ player }) => player)), coins);
-    }
-  }
-
   private readonly takeDrink = (who: string): number | null => {
-    const seat = [...this.seats.values()].find(({ id }) => id === who);
+    const seat = this.findSeat(who);
 
     return seat === undefined ? null : this.onDrink(seat.player);
   };
+
+  private findSeat(who: string): Seat | undefined {
+    return [...this.seats.values()].find(({ id }) => id === who);
+  }
 
   private findHost(): Seat | undefined {
     return [...this.seats.values()].find(({ link }) => link !== null);
@@ -439,6 +440,7 @@ export class Room {
     }
 
     this.match = this.createMatch(this.takeDrink);
+    this.traces.clear();
 
     for (const seat of this.seats.values()) {
       const kit = this.readKit(seat.player, seat.hero);

@@ -109,7 +109,7 @@ test(
 
 test.each([
   ["to-home", "#mission, #nearby", [13, 13, 13, 13, 14]],
-  ["to-play", ".way .words, #phases li", [13, 13, 13, 13, 16]],
+  ["to-play", ".way .words, #phases li", [13, 13, 13, 13, 18]],
   ["to-heroes", "#hero-title, #hero-choice label", [16, 16, 16, 16, 16]],
   [
     "to-upgrades",
