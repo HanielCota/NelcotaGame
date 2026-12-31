@@ -64,6 +64,8 @@ interface MoveLook {
 
 interface HeroLook {
   readonly role: string;
+  /** What comes before the role in a sentence. */
+  readonly article: "a" | "o";
   /** The picture of the class. */
   readonly icon: string;
   readonly portrait: string;
@@ -79,6 +81,7 @@ interface HeroLook {
 export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   swordswoman: {
     role: "Espadachim",
+    article: "a",
     icon: swordswomanIcon,
     portrait: swordswomanPortrait,
     art: swordswomanArt,
@@ -120,6 +123,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   },
   iceArcher: {
     role: "Arqueira",
+    article: "a",
     icon: iceArcherIcon,
     portrait: iceArcherPortrait,
     art: iceArcherArt,
@@ -160,6 +164,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   },
   vampireMaid: {
     role: "Margot",
+    article: "a",
     icon: vampireMaidIcon,
     portrait: vampireMaidPortrait,
     art: vampireMaidArt,
@@ -202,6 +207,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   },
   eclipseMage: {
     role: "Maga do Eclipse",
+    article: "a",
     icon: eclipseMageIcon,
     portrait: eclipseMagePortrait,
     art: eclipseMageArt,
@@ -243,6 +249,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   },
   bonfireMage: {
     role: "Maga da Fogueira",
+    article: "a",
     icon: bonfireMageIcon,
     portrait: bonfireMagePortrait,
     art: bonfireMageArt,
@@ -286,6 +293,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   },
   gravityMage: {
     role: "Niri",
+    article: "o",
     icon: niriIcon,
     portrait: niriPortrait,
     art: niriArt,

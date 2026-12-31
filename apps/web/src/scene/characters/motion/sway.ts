@@ -32,7 +32,7 @@ const LONG_HAIR_AND_SKIRT: readonly Hanging[] = [
 
 /** Three tails of a long coat: it opens in the wind, and closes slowly. */
 const LONG_COAT: readonly Hanging[] = [
-  { bones: ["coatTail", "coatTip"], lift: 0.05, throw: 0.045, hold: 0.45 },
+  { bones: ["coatTail", "coatTip"], lift: 0.075, throw: 0.045, hold: 0.45 },
   { bones: ["coatLeft", "coatLeftTip"], lift: 0.042, throw: 0.045, hold: 0.55 },
   { bones: ["coatRight", "coatRightTip"], lift: 0.042, throw: 0.045, hold: 0.55 },
 ];
