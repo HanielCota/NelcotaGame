@@ -27,22 +27,18 @@ export function fight({ player, enemies }: MatchState): Command {
   };
 }
 
-/** Fights until the page hears about new coins, and gives how many there are. */
-export async function winCoins(page: TestPage): Promise<number> {
-  let isOver = false;
-  const news = page.next("coins").finally(() => {
-    isOver = true;
-  });
+/** Fights until some coins of the phase are in the purse. */
+export async function fillPurse(page: TestPage): Promise<number> {
+  // Each command answers to the newest state.
+  const { state } = await page.next("state");
 
-  while (!isOver) {
-    // Each command answers to the newest state.
-    // eslint-disable-next-line no-await-in-loop -- the reason above
-    const { state } = await page.next("state");
-    const command = fight(state);
-
-    // eslint-disable-next-line no-await-in-loop -- the reason above
-    await page.send({ kind: "play", seen: NOW, commands: [command, { ...command, wants: [] }] });
+  if (state.player.purse > 0) {
+    return state.player.purse;
   }
 
-  return (await news).coins;
+  const command = fight(state);
+
+  await page.send({ kind: "play", seen: NOW, commands: [command, { ...command, wants: [] }] });
+
+  return await fillPurse(page);
 }

@@ -18,6 +18,11 @@ const TIPS = [
   "O círculo roxo no chão é a área do chefe. Quem sai dele deixa o chefe recuperar vida.",
   "Rolar e usar habilidades gasta fôlego, a barra amarela. Bater e correr não gastam.",
   "Cada golpe que acerta enche o golpe mais forte de todos.",
+  "O altar é o sol no chão, onde fica o último chefe. É lá que quem cai renasce.",
+  "Um amigo caiu? Fique 5 segundos no altar, sem levar dano, para ele voltar.",
+  "São 3 renascimentos por fase, do grupo todo. Cada volta tira 10 da vida máxima até a fase acabar.",
+  "As moedas da fase entram na conta quando o último chefe dela cair.",
+  "Enquanto alguém está caído, nenhum chefe recupera vida.",
 ] as const;
 
 /** The seconds of the clock choose it, so that who comes back often reads another. */

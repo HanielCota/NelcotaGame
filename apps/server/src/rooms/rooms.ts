@@ -60,8 +60,8 @@ export class Rooms {
 
     const room = new Room(code, {
       isAlone,
-      onPrize: (players, coins) => {
-        this.belongings.payments.promise(players, coins);
+      onPrize: (player, coins) => {
+        this.belongings.payments.promise([player], coins);
       },
       readKit: (player, hero) => this.readKit(player, hero),
       onDrink: (player) => this.countDrink(player),

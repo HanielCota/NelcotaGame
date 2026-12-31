@@ -28,7 +28,8 @@ export class Exploration {
   private readonly walkable: number;
   private lastCell = -1;
 
-  constructor() {
+  /** The middle of the land that is being discovered. */
+  constructor(private readonly middle: GroundPoint = { x: 0, z: 0 }) {
     let walkable = 0;
 
     for (let cell = 0; cell < CELLS * CELLS; cell += 1) {
@@ -48,12 +49,15 @@ export class Exploration {
     return this.known.has(cell);
   }
 
-  isKnown({ x, z }: GroundPoint): boolean {
+  isKnown(point: GroundPoint): boolean {
+    const { x, z } = this.fromMiddle(point);
+
     return this.known.has(cellOf(z) * CELLS + cellOf(x));
   }
 
   /** Tells if there was something new to see from here. */
-  visit({ x, z }: GroundPoint): boolean {
+  visit(point: GroundPoint): boolean {
+    const { x, z } = this.fromMiddle(point);
     const here = cellOf(z) * CELLS + cellOf(x);
 
     if (here === this.lastCell) {
@@ -73,6 +77,10 @@ export class Exploration {
     }
 
     return this.known.size > before;
+  }
+
+  private fromMiddle({ x, z }: GroundPoint): GroundPoint {
+    return { x: x - this.middle.x, z: z - this.middle.z };
   }
 
   private isWalkable(cell: number): boolean {

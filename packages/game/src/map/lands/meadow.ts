@@ -1,0 +1,53 @@
+import { FENCE_POSTS, LANDMARKS } from "../landmarks";
+import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE } from "../places";
+import { ORCHARD_TREES } from "../plants";
+import { CLEARINGS, TRAILS } from "../trails";
+import { DUMMY_SPOTS } from "../training-yard";
+import { BOARDWALK, BROOK_POOLS, BROOKS, FORDS, LAGOON, PIER, PUDDLES } from "../waters";
+import { type Land, type LandGround, middleOfLand } from "./land";
+
+export const MEADOW_GROUND: LandGround = {
+  trails: TRAILS,
+  clearings: CLEARINGS,
+  pools: LAGOON,
+  narrowPools: [...PUDDLES, ...BROOK_POOLS],
+  brooks: BROOKS,
+  fords: FORDS,
+  dark: [MARSH],
+  pale: [QUARRY],
+  /** Under the crown of the King Cashew Tree, the ground is gold. */
+  gold: [{ ...KING_TREE, radiusX: 15, radiusZ: 11 }],
+};
+
+/** The farm of the first three phases, in the morning, at sunset and at night. */
+export const MEADOW: Land = {
+  name: "meadow",
+  middle: middleOfLand("meadow"),
+  home: RANCH,
+  arena: STONE_CIRCLE,
+  places: PLACES,
+  orchard: ORCHARD_TREES,
+  landmarks: LANDMARKS,
+  things: {},
+  fences: FENCE_POSTS,
+  decks: [PIER, BOARDWALK],
+  dummies: DUMMY_SPOTS,
+  /**
+   * Beside a side trail, and never where people arrive, so nobody starts this fight without choosing
+   * it. No crown of a tree hides these places from the camera.
+   */
+  bossSpots: {
+    /** On the shore of the lagoon, between the pier and the ranch. */
+    queenNut: { x: -18.5, z: 19 },
+    /** On the trail that goes from the marsh to the watermill. */
+    mudCashew: { x: -41, z: -16 },
+    /** On the narrow trail from the quarry to the stone circle. */
+    goldCashew: { x: 19.4, z: -30.6 },
+    /** On the dust of the quarry, by the way to the bandstand. */
+    stoneCashew: { x: 33.4, z: -2.8 },
+    /** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
+    kingCashew: { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z - 5.5 },
+  },
+  /** The end of a branch of the ancient tree. */
+  lastPerch: { x: 4, z: -55.7, height: 7.4 },
+};

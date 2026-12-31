@@ -6,6 +6,7 @@ const LINES = `[...document.querySelectorAll("#party li")].map((line) => [
   line.textContent,
   line.querySelector(".role img").alt,
   line.style.getPropertyValue("--share"),
+  line.style.getPropertyValue("--gone"),
 ])`;
 
 let server: ReturnType<typeof Bun.serve>;
@@ -39,8 +40,8 @@ test(
       await view.evaluate(`void showParty(${JSON.stringify(friends)})`);
     };
 
-    const bia = { nickname: "Bia", isAway: false, hero: "swordswoman", share: 0.35 };
-    const caio = { nickname: "Caio", isAway: false, hero: "iceArcher", share: 1 };
+    const bia = { nickname: "Bia", isAway: false, hero: "swordswoman", share: 0.35, gone: 0.2 };
+    const caio = { nickname: "Caio", isAway: false, hero: "iceArcher", share: 1, gone: 0 };
 
     await view.navigate(server.url.href);
     await view.evaluate(`import("/file.js").then(({ createParty }) => {
@@ -49,13 +50,13 @@ test(
     await show([bia, caio]);
 
     expect(await view.evaluate(LINES)).toEqual([
-      ["Bia", "Espadachim", "0.350"],
-      ["Caio", "Arqueira", "1.000"],
+      ["Bia", "Espadachim", "0.350", "0.200"],
+      ["Caio", "Arqueira", "1.000", "0.000"],
     ]);
 
     await show([{ ...bia, share: 0 }]);
 
-    expect(await view.evaluate(LINES)).toEqual([["Bia", "Espadachim", "0.000"]]);
+    expect(await view.evaluate(LINES)).toEqual([["Bia", "Espadachim", "0.000", "0.200"]]);
   },
   TEST_MS,
 );

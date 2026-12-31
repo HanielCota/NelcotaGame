@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { PLACES } from "@nelcota/game";
+import { LANDS, PLACES } from "@nelcota/game";
 
 import { chooseAmbience, chooseMusic } from "./background";
 import type { HeardMatch } from "./cue";
@@ -30,11 +30,12 @@ test("the music of the bosses plays only for who is in the fight", () => {
   expect(chooseMusic(createFight(40))).toBe("theme");
 });
 
-test("the last king leaves room for the tune of the victory, and the others do not", () => {
-  const defeatedBosses = ["kingCashew"];
+test("the last boss of the last phase leaves room for the tune of the victory, and the others do not", () => {
+  const end = createHeardMatch({ phase: 5, defeatedBosses: ["fireSerpent"] });
+  const rest = createHeardMatch({ phase: 3, defeatedBosses: ["kingCashew"] });
 
-  expect(chooseMusic(createHeardMatch({ phase: 3, defeatedBosses }))).toBeNull();
-  expect(chooseMusic(createHeardMatch({ phase: 2, defeatedBosses }))).toBe("theme");
+  expect(chooseMusic(end)).toBeNull();
+  expect(chooseMusic(rest)).toBe("theme");
 });
 
 test("each place has its own background", () => {
@@ -42,4 +43,14 @@ test("each place has its own background", () => {
   expect(chooseAmbience(PLACES.lagoon)).toBe("water");
   expect(chooseAmbience(PLACES.marsh)).toBe("water");
   expect(chooseAmbience(PLACES.stoneCircle)).toBe("stones");
+});
+
+test("the other lands have their own water and their own silence", () => {
+  const { beach, backlands } = LANDS;
+
+  expect(chooseAmbience({ ...beach.places.lagoon, z: -32 })).toBe("water"); // on the pier
+  expect(chooseAmbience(beach.places.ranch)).toBe("farm");
+  expect(chooseAmbience(beach.places.stoneCircle)).toBe("farm");
+  expect(chooseAmbience(backlands.places.lagoon)).toBe("water");
+  expect(chooseAmbience(backlands.places.stoneCircle)).toBe("stones");
 });

@@ -135,7 +135,7 @@
   font-weight: 500;
 }
 
-#menu-note {
+:is(#menu-note, #menu-purse) {
   padding: 8px 14px;
   color: var(--soft);
 }

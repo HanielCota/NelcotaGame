@@ -1,6 +1,6 @@
 import { BoxGeometry, Group } from "three";
 
-import { dye } from "../drawing/dye";
+import { dye } from "../drawing/shapes/dye";
 import { FACING_CAMERA } from "../view/camera";
 import { birdAt, laughAt } from "./chase";
 import { createPart } from "./pet-part";

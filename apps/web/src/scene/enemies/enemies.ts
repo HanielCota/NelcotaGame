@@ -1,5 +1,6 @@
 import {
   type BossWatch,
+  ENEMIES,
   type EnemyKind,
   type GroundPoint,
   metersBetween,
@@ -20,7 +21,7 @@ import type { ShownEnemy } from "./stance";
 const SEEN_METERS = 30;
 
 /** The most fruits that are this close at once. A body takes long to paint, so none is made in the fight. */
-const MOST = {
+const MOST: Readonly<Partial<Record<EnemyKind, number>>> = {
   cashew: 14,
   greenNut: 20,
   bombCashew: 8,
@@ -28,11 +29,16 @@ const MOST = {
   rollerCashew: 8,
   thornNut: 8,
   healerNut: 6,
-} as const;
+};
+
+const KINDS = Object.keys(ENEMIES).filter((kind): kind is EnemyKind => kind in ENEMIES);
 
 export interface Enemies {
   object: Group;
-  show: (fight: Pick<ShownFight, "enemies" | "mines" | "player">, seconds: number) => void;
+  show: (
+    fight: Pick<ShownFight, "enemies" | "mines" | "player" | "friends">,
+    seconds: number,
+  ) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
   hit: (id: string) => void;
   /** Draws a light line around one enemy, or around nobody. */
@@ -46,32 +52,23 @@ interface WatchedBoss {
   watch: BossWatch;
 }
 
-function watchedBy(enemy: ShownEnemy): WatchedBoss[] {
+/** No boss heals while somebody is on the ground, so its circle does not promise it. */
+function watchedBy(enemy: ShownEnemy, isSomebodyDown: boolean): WatchedBoss[] {
   const watch = watchOf(enemy);
 
-  return watch === null ? [] : [{ id: enemy.id, home: enemy.home, watch }];
+  return watch === null || (watch === "retreating" && isSomebodyDown)
+    ? []
+    : [{ id: enemy.id, home: enemy.home, watch }];
 }
 
 /** The living cashews: in the trees, on the ground and in the air. */
 export async function createEnemies(): Promise<Enemies> {
   const create = await loadEnemyFigures();
   const object = new Group();
-  const gather = (kind: EnemyKind, ready = 1): NamedPool<EnemyFigure> =>
-    new NamedPool(object, () => create(kind), ready);
-  const figures: Record<EnemyKind, NamedPool<EnemyFigure>> = {
-    cashew: gather("cashew", MOST.cashew),
-    greenNut: gather("greenNut", MOST.greenNut),
-    bombCashew: gather("bombCashew", MOST.bombCashew),
-    shieldCashew: gather("shieldCashew", MOST.shieldCashew),
-    rollerCashew: gather("rollerCashew", MOST.rollerCashew),
-    thornNut: gather("thornNut", MOST.thornNut),
-    healerNut: gather("healerNut", MOST.healerNut),
-    stoneCashew: gather("stoneCashew"),
-    mudCashew: gather("mudCashew"),
-    goldCashew: gather("goldCashew"),
-    queenNut: gather("queenNut"),
-    kingCashew: gather("kingCashew"),
-  };
+  const figures = KINDS.map((kind) => ({
+    kind,
+    pool: new NamedPool(object, () => create(kind), MOST[kind] ?? 1),
+  }));
   const attacks = createAttackView();
   const ailments = createAilmentMarks();
   const seals = createSealMarks();
@@ -83,7 +80,8 @@ export async function createEnemies(): Promise<Enemies> {
 
   return {
     object,
-    show({ enemies, mines, player }, seconds) {
+    show({ enemies, mines, player, friends }, seconds) {
+      const isSomebodyDown = [player, ...friends].some(({ action }) => action.kind === "fallen");
       const seen = enemies.filter(
         (enemy) => enemy.action.kind !== "gone" && metersBetween(player, enemy) < SEEN_METERS,
       );
@@ -91,7 +89,7 @@ export async function createEnemies(): Promise<Enemies> {
       time += seconds;
       drawn.clear();
 
-      for (const [kind, pool] of Object.entries(figures)) {
+      for (const { kind, pool } of figures) {
         pool.show(
           seen.filter((enemy) => enemy.kind === kind),
           (figure, enemy) => {
@@ -101,9 +99,12 @@ export async function createEnemies(): Promise<Enemies> {
         );
       }
 
-      areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
-        area.show(home, watch, seconds);
-      });
+      areas.show(
+        enemies.flatMap((enemy) => watchedBy(enemy, isSomebodyDown)),
+        (area, { home, watch }) => {
+          area.show(home, watch, seconds);
+        },
+      );
       attacks.show(seen, mines, seconds);
       ailments.show(seen, time);
       seals.show(seen, time);

@@ -1,21 +1,21 @@
 import {
   distanceToArea,
-  distanceToAreas,
   type GroundPoint,
-  LAGOON,
+  landAt,
+  type LandName,
   LEASH_METERS,
-  MARSH,
   metersBetween,
   nextPhase,
-  STONE_CIRCLE,
+  ROSTERS,
   watchOf,
+  waterAt,
 } from "@nelcota/game";
 
 import type { HeardMatch } from "./cue";
 import type { AmbienceName, MusicName } from "./mixer/sound-files";
 
 /** From this far, the water is louder than the birds. */
-const WATER_METERS = 5;
+const WATER_METERS = 4;
 
 /** Null after the last king falls, when the tune of the victory plays alone. */
 export function chooseMusic({
@@ -24,7 +24,7 @@ export function chooseMusic({
   enemies,
   player,
 }: HeardMatch): MusicName | null {
-  if (nextPhase(phase) === null && defeatedBosses.includes("kingCashew")) {
+  if (nextPhase(phase) === null && defeatedBosses.includes(ROSTERS[phase].last)) {
     return null;
   }
 
@@ -36,10 +36,19 @@ export function chooseMusic({
   return isInFight ? "boss" : "theme";
 }
 
+/** The floor of the last fight has the wind between the stones, where there are any. */
+const ARENA_AMBIENCES: Readonly<Record<LandName, AmbienceName>> = {
+  meadow: "stones",
+  beach: "farm",
+  backlands: "stones",
+};
+
 export function chooseAmbience(place: GroundPoint): AmbienceName {
-  if (distanceToArea(STONE_CIRCLE, place.x, place.z) <= 0) {
-    return "stones";
+  const { arena, name } = landAt(place);
+
+  if (distanceToArea(arena, place.x, place.z) <= 0) {
+    return ARENA_AMBIENCES[name];
   }
 
-  return distanceToAreas([...LAGOON, MARSH], place.x, place.z) <= WATER_METERS ? "water" : "farm";
+  return waterAt(place.x, place.z) <= WATER_METERS ? "water" : "farm";
 }

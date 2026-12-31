@@ -69,6 +69,36 @@ export const SEASONS: Readonly<Record<Phase, Season>> = {
     fireflies: 1,
     butterflies: 0, // asleep
   },
+  /** Noon on the coast. */
+  4: {
+    sun: "#fff4dc",
+    sunStrength: 2.5,
+    sky: "#eaf7ff",
+    earth: "#e0c48c",
+    skyStrength: 1.45,
+    horizon: "#1b6ba6",
+    meadow: "#ffffff",
+    leaves: "#ffffff",
+    change: 0,
+    fallingLeaves: 0,
+    fireflies: 0,
+    butterflies: 0,
+  },
+  /** The dry land after the sun is gone, lit by what burns. */
+  5: {
+    sun: "#ffc294",
+    sunStrength: 2,
+    sky: "#d9a3a8",
+    earth: "#96573c",
+    skyStrength: 1.3,
+    horizon: "#3a1420",
+    meadow: "#d99a4a",
+    leaves: "#c9803a",
+    change: 0.8,
+    fallingLeaves: 0,
+    fireflies: 0,
+    butterflies: 0,
+  },
 };
 
 /** The darker a green is, the more light the new color needs to look as strong as it was. */

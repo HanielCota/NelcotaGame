@@ -6,11 +6,13 @@ import type { Enemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import type { EnemyKind } from "./enemies/traits";
 import { Fight } from "./fight";
-import { distanceToArea } from "./geometry/shapes";
-import { PLACES, RANCH } from "./map/places";
+import { isHome } from "./map/lands/lands";
+import { PLACES } from "./map/places";
 import { PHASE_REST_SECONDS, PHASES, VICTORY_REST_SECONDS } from "./phase";
 import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import { stepsIn } from "./time";
+
+const LAST = 5;
 
 const FALLEN: Action = { kind: "fallen", steps: 1 };
 
@@ -40,7 +42,7 @@ describe("the end of a phase", () => {
 
     for (const player of fight.players.values()) {
       expect(player.health).toBe(FULL_HEALTH);
-      expect(distanceToArea(RANCH, player.x, player.z)).toBeLessThanOrEqual(0);
+      expect(isHome(player)).toBe(true);
     }
   });
 
@@ -65,19 +67,19 @@ describe("the end of a phase", () => {
   });
 
   test("the last one has nowhere to go: the match stays won", () => {
-    const fight = new Fight(3, new Horde([]));
+    const fight = new Fight(LAST, new Horde([]));
 
     fight.progress.defeatedBosses = BOSSES;
     run(fight, rest + 1);
 
-    expect(fight.progress.phase).toBe(3);
+    expect(fight.progress.phase).toBe(LAST);
     expect(fight.progress.defeatedBosses).toEqual(BOSSES);
   });
 });
 
 describe("the results of a match", () => {
   test("come a little after the last king falls, and stay as they were", () => {
-    const fight = new Fight(3, new Horde([]));
+    const fight = new Fight(LAST, new Horde([]));
 
     fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
     fight.progress.defeatedBosses = BOSSES;

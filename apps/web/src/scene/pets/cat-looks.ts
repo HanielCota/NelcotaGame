@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 
-import type { Dye } from "../drawing/dye";
+import type { Dye } from "../drawing/shapes/dye";
 import type { CatName } from "./chase";
 
 const BLACK = "#37323f";

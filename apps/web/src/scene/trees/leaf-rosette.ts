@@ -1,7 +1,7 @@
 import { type BufferGeometry, Color, Euler, Matrix4, Vector3 } from "three";
 
 import { OUTLINE_COLOR } from "../drawing/paint/outline";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 
 const ROWS = 7;
 const RIM_METERS = 0.02; // thinner than this, it is less than one pixel wide and breaks into dots

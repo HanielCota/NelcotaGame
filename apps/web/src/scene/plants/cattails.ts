@@ -5,7 +5,7 @@ import { attribute, positionLocal } from "three/tsl";
 import { byChunk, createInstances, placeMatrix } from "../drawing/instances";
 import { windPush } from "../drawing/motion/wind";
 import { createFlatPaint, createToonPaint } from "../drawing/paint/toon";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 
 const BLADES = 7;
 const STEMS = [

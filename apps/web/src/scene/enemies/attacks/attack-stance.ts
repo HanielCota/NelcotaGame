@@ -33,10 +33,20 @@ const SPINS: Partial<Record<AttackKind, number>> = {
   petalBurst: 1,
   doubleFist: 0.5,
   royalFists: 0.5,
+  palmSweep: 1,
+  armHammer: 0.5,
+  spikeBurst: 1,
+  closingCoils: 2,
+  tideRings: 1,
 };
 
 /** The charges in which the body rolls as a ball, and how many times. */
-const ROLLS: Partial<Record<AttackKind, number>> = { boulder: 2, roll: 3 };
+const ROLLS: Partial<Record<AttackKind, number>> = {
+  boulder: 2,
+  roll: 3,
+  coconutRoll: 3,
+  thornRoll: 2,
+};
 
 /** The arm of each blow of an attack, in order: 1 is the left one and -1 the right one. The others use both. */
 const LEADS: Partial<Record<AttackKind, readonly number[]>> = {
@@ -45,10 +55,18 @@ const LEADS: Partial<Record<AttackKind, readonly number[]>> = {
   coinFan: [1, -1],
   coinBoard: [-1, 1],
   goldenCross: [1, -1],
+  clawSnap: [1, -1],
+  crossedClaws: [1, -1],
 };
 
-/** The frog throws the mud with its mouth, and its arms only help. */
-const SPITS = new Set<AttackKind>(["mudSpit", "geysers"]);
+/** These throw something with the mouth or with the eyes, and their arms only help. */
+const SPITS = new Set<AttackKind>([
+  "mudSpit",
+  "geysers",
+  "bubbleRain",
+  "fireBreath",
+  "blindingEyes",
+]);
 
 function leadOf(attack: AttackKind, blow: number): number {
   const leads = LEADS[attack];

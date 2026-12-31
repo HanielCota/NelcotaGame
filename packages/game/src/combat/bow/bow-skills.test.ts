@@ -197,5 +197,5 @@ test("who falls rises as the same hero", () => {
   press(fight, "rise", 0.1);
 
   expect(archerOf(fight).hero).toBe("iceArcher");
-  expect(archerOf(fight).health).toBe(FULL_HEALTH);
+  expect(archerOf(fight).health).toBe(FULL_HEALTH - 10);
 });

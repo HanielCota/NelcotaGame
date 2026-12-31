@@ -67,7 +67,17 @@ const strike = exactly<StrikeKind>()(
   ]),
 );
 
-const BOSS_KINDS = ["stoneCashew", "mudCashew", "goldCashew", "queenNut", "kingCashew"] as const;
+const BOSS_KINDS = [
+  "stoneCashew",
+  "mudCashew",
+  "goldCashew",
+  "queenNut",
+  "crabCashew",
+  "cactusCashew",
+  "kingCashew",
+  "coconutKing",
+  "fireSerpent",
+] as const;
 
 const enemyKind = exactly<EnemyKind>()(
   v.picklist([
@@ -161,6 +171,7 @@ export const matchEvent = exactly<MatchEvent>()(
     v.strictObject({ kind: v.picklist(["healed", "drank"]), who: id, health: amount, ...place }),
     v.strictObject({ kind: v.picklist(["fell", "rose"]), who: id, ...place }),
     v.strictObject({ kind: v.literal("blessed"), who: id, blessing, ...place }),
+    v.strictObject({ kind: v.literal("paid"), who: id, coins }),
     v.strictObject({ kind: v.literal("powerFull"), who: id }),
   ]),
 );

@@ -15,11 +15,15 @@ const PRIZES: Readonly<Record<EnemyKind, number>> = {
   queenNut: 30,
   goldCashew: 40,
   kingCashew: 100,
+  crabCashew: 35,
+  cactusCashew: 40,
+  coconutKing: 110,
+  fireSerpent: 130,
 };
 
 /**
- * The coins that each person of the match receives for a defeat, twice as many in the second phase
- * and three times in the third. Everybody gets the same, so friends never fight for the last blow.
+ * The coins that each person of the match receives for a defeat, as many times as the number of
+ * the phase. Everybody gets the same, so friends never fight for the last blow.
  */
 export function prizeOf(enemy: EnemyKind, phase: Phase): number {
   return PRIZES[enemy] * phase;

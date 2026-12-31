@@ -1,8 +1,7 @@
 import { isPast } from "../../combat/action";
-import { distanceToArea } from "../../geometry/shapes";
-import { RANCH } from "../../map/places";
+import { isHome } from "../../map/lands/lands";
 import { STEP_SECONDS, stepsIn } from "../../time";
-import { FULL_HEALTH, type Player } from "../player";
+import { mostHealthOf, type Player } from "../player";
 
 /** After a blow, nothing hurts for a moment. Any longer, and a group of enemies would miss most of its blows. */
 export const SAFE_SECONDS_AFTER_BLOW = 0.35;
@@ -48,15 +47,14 @@ export function hurtPlayer(player: Player, damage: number): Player {
 
 /** The health of somebody after one more step. It never goes down here. */
 export function recoverHealth(player: Player): number {
-  const { health, breathlessSteps, x, z } = player;
+  const { health, breathlessSteps } = player;
 
   if (breathlessSteps > 0 || isFallen(player)) {
     return health;
   }
 
-  const { perSecond, upToShare } =
-    distanceToArea(RANCH, x, z) <= 0 ? RECOVERY.ranch : RECOVERY.field;
-  const recovered = Math.min(health + perSecond * STEP_SECONDS, FULL_HEALTH * upToShare);
+  const { perSecond, upToShare } = isHome(player) ? RECOVERY.ranch : RECOVERY.field;
+  const recovered = Math.min(health + perSecond * STEP_SECONDS, mostHealthOf(player) * upToShare);
 
   return Math.max(health, recovered);
 }

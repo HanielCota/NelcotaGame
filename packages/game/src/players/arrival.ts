@@ -1,5 +1,4 @@
 import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
-import { type PlaceName, PLACES } from "../map/places";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
@@ -17,9 +16,8 @@ function isFree(spot: GroundPoint, others: readonly GroundPoint[]): boolean {
   return others.every((other) => metersBetween(spot, other) >= APART_METERS);
 }
 
-/** Where somebody appears in a place of the map: beside who is already there, and not inside them. */
-export function arriveAt(name: PlaceName, others: readonly GroundPoint[]): GroundPoint {
-  const middle = PLACES[name];
+/** Where somebody appears in a place: beside who is already there, and not inside them. */
+export function arriveAt(middle: GroundPoint, others: readonly GroundPoint[]): GroundPoint {
   const around = CIRCLES_METERS.flatMap((meters) =>
     HEADINGS.map((heading) => pointAhead(middle, heading, meters)),
   );

@@ -66,9 +66,11 @@ export type MatchEvent =
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })
   /** The health of somebody is over. It comes right after the blow that ended it. */
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
-  /** Who fell stands again, at the ranch. */
+  /** Who fell stands again, on the altar. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
   /** Somebody chose what a defeated boss gives. */
   | (GroundPoint & { readonly kind: "blessed"; readonly who: string; readonly blessing: Blessing })
+  /** The last boss of the phase fell, and the coins of the phase are safe in the account of somebody. */
+  | { readonly kind: "paid"; readonly who: string; readonly coins: number }
   /** The strongest skill is ready. */
   | { readonly kind: "powerFull"; readonly who: string };

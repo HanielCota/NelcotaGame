@@ -1,5 +1,5 @@
 import type { MatchEvent } from "../../match-event";
-import { FULL_HEALTH, type Player } from "../../players/player";
+import { mostHealthOf, type Player } from "../../players/player";
 import { isFallen } from "../../players/vitals/health";
 import { stepsIn } from "../../time";
 import { isNow } from "../action";
@@ -18,7 +18,7 @@ export function stepNight({ action, night }: Pick<Player, "action" | "night">): 
 /** The player after a blow that hit somebody, or the same one when the night gives nothing. */
 export function feedOnBlow(player: Player): Player {
   const { night, health } = player;
-  const healed = Math.min(BAT_NIGHT.healsPerBlow, night.heals, FULL_HEALTH - health);
+  const healed = Math.min(BAT_NIGHT.healsPerBlow, night.heals, mostHealthOf(player) - health);
 
   if (night.steps === 0 || healed <= 0 || isFallen(player)) {
     return player;

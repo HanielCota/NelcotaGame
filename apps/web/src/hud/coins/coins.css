@@ -28,3 +28,9 @@
 .coins::before {
   margin-block: -1px;
 }
+
+/* Still at risk, so softer than what is already in the account. */
+#purse {
+  color: var(--soft);
+  font-size: 1.125rem;
+}

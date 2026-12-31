@@ -1,5 +1,5 @@
 import { stepsIn } from "../../time";
-import { FULL_HEALTH, type Player } from "../player";
+import { mostHealthOf, type Player } from "../player";
 import { isStatue } from "./ailments";
 import { isFallen } from "./health";
 
@@ -16,16 +16,17 @@ export const CAJUINA = {
 /** The player after a drink, or the same one when they have none, do not need it or have to wait. */
 export function drinkCajuina(player: Player): Player {
   const { drinks, waits, health } = player;
+  const most = mostHealthOf(player);
   const isUnable = isFallen(player) || isStatue(player);
 
-  if (drinks < 1 || waits.drink > 0 || health >= FULL_HEALTH || isUnable) {
+  if (drinks < 1 || waits.drink > 0 || health >= most || isUnable) {
     return player;
   }
 
   return {
     ...player,
     drinks: drinks - 1,
-    health: Math.min(health + CAJUINA.heals, FULL_HEALTH),
+    health: Math.min(health + CAJUINA.heals, most),
     waits: { ...waits, drink: stepsIn(CAJUINA.waitSeconds) },
   };
 }

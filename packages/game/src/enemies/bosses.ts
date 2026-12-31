@@ -1,50 +1,76 @@
 import type { GroundPoint } from "../geometry/shapes";
-import { STONE_CIRCLE } from "../map/places";
+import type { Land } from "../map/lands/land";
+import { landOf } from "../map/lands/lands";
 import type { Phase } from "../phase";
 import { type Enemy, hangEnemy } from "./enemy";
-import { type BossKind, type EnemyKind, type MiniBossKind } from "./traits";
+import type { BossKind, EnemyKind } from "./traits";
 
-/**
- * Where each mini boss stands guard: beside a side trail, and never where people arrive, so nobody
- * starts this fight without choosing it. No crown of a tree hides these places from the camera.
- */
-const MINI_BOSS_SPOTS: Record<MiniBossKind, GroundPoint> = {
-  /** On the dust of the quarry, by the way to the bandstand. */
-  stoneCashew: { x: 33.4, z: -2.8 },
-  /** On the trail that goes from the marsh to the watermill. */
-  mudCashew: { x: -41, z: -16 },
-  /** On the narrow trail from the quarry to the stone circle. */
-  goldCashew: { x: 19.4, z: -30.6 },
-  /** On the shore of the lagoon, between the pier and the ranch. */
-  queenNut: { x: -18.5, z: 19 },
+/** Who to defeat in a phase. */
+export interface Roster {
+  /** From the weakest, which is also the closest to the village. Any order counts. */
+  readonly minis: readonly BossKind[];
+  /** Comes when all the others are defeated, and its defeat ends the phase. */
+  readonly last: BossKind;
+}
+
+const FARM: Roster = {
+  minis: ["queenNut", "mudCashew", "goldCashew", "stoneCashew"],
+  last: "kingCashew",
 };
 
-/** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
-const KING_SPOT: GroundPoint = { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z - 5.5 };
+export const ROSTERS: Readonly<Record<Phase, Roster>> = {
+  1: FARM,
+  2: FARM,
+  3: FARM,
+  4: { minis: ["queenNut", "crabCashew", "mudCashew", "goldCashew"], last: "coconutKing" },
+  5: { minis: ["queenNut", "cactusCashew", "goldCashew", "stoneCashew"], last: "fireSerpent" },
+};
 
-/** The end of a branch of the ancient tree. */
-const KING_PERCH = { x: 4, z: -55.7, height: 7.4 } as const;
+/** Everybody to defeat in a phase, in the best order. */
+export function bossesOf(phase: Phase): readonly BossKind[] {
+  const { minis, last } = ROSTERS[phase];
 
-/** Who calls the king when all of them are defeated, from the weakest, which is also the closest to the ranch. */
-export const MINI_BOSSES: readonly MiniBossKind[] = [
+  return [...minis, last];
+}
+
+/** Every boss of the game, once. */
+export const BOSSES: readonly BossKind[] = [
   "queenNut",
   "mudCashew",
   "goldCashew",
   "stoneCashew",
+  "kingCashew",
+  "crabCashew",
+  "coconutKing",
+  "cactusCashew",
+  "fireSerpent",
 ];
 
-/** Everybody to defeat in a match, in the best order. */
-export const BOSSES: readonly BossKind[] = [...MINI_BOSSES, "kingCashew"];
+const LAST_BOSSES: ReadonlySet<EnemyKind> = new Set(Object.values(ROSTERS).map(({ last }) => last));
+
+export function isLastBoss(kind: EnemyKind): boolean {
+  return LAST_BOSSES.has(kind);
+}
 
 /** Null for the fruits of the trees. */
 export function findBoss(kind: EnemyKind): BossKind | null {
   return BOSSES.find((boss) => boss === kind) ?? null;
 }
 
+function spotOf({ name, bossSpots }: Land, kind: BossKind): GroundPoint {
+  const spot = bossSpots[kind];
+
+  if (spot === undefined) {
+    throw new Error(`The land "${name}" has no place for "${kind}".`);
+  }
+
+  return spot;
+}
+
 /** One of each, already on its feet. */
 export function placeMiniBosses(phase: Phase): Enemy[] {
-  return MINI_BOSSES.map((kind, index) => {
-    const home = MINI_BOSS_SPOTS[kind];
+  return ROSTERS[phase].minis.map((kind, index) => {
+    const home = spotOf(landOf(phase), kind);
 
     return hangEnemy({
       id: `mini-boss-${index}`,
@@ -57,19 +83,22 @@ export function placeMiniBosses(phase: Phase): Enemy[] {
   });
 }
 
-/** The king, who hangs from his branch until somebody enters the stone circle. */
-export function hangKing(phase: Phase): Enemy {
+/** The last boss, who waits above the arena until somebody enters it. */
+export function hangLastBoss(phase: Phase): Enemy {
+  const { last } = ROSTERS[phase];
+  const land = landOf(phase);
+
   return hangEnemy({
     id: "king-0",
-    kind: "kingCashew",
+    kind: last,
     phase,
-    perch: KING_PERCH,
-    home: KING_SPOT,
+    perch: land.lastPerch,
+    home: spotOf(land, last),
     heading: 0,
   });
 }
 
-/** Before the last fight he is nowhere to be seen. */
-export function hideKing(phase: Phase): Enemy {
-  return { ...hangKing(phase), action: { kind: "gone", steps: 0 } };
+/** Before the last fight it is nowhere to be seen. */
+export function hideLastBoss(phase: Phase): Enemy {
+  return { ...hangLastBoss(phase), action: { kind: "gone", steps: 0 } };
 }

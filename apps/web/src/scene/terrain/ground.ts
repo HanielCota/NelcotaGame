@@ -36,9 +36,9 @@ function triangles(steps: number): BufferAttribute {
 const FLAT = triangles(1);
 const BANK = triangles(STEPS_ON_THE_BANK);
 
-/** Only the tiles that touch the water need detail. The others are flat. */
-function createTile({ x: startX, z: startZ, isWet }: GroundTile): BufferGeometry {
-  const steps = isWet ? STEPS_ON_THE_BANK : 1;
+/** Only the banks need detail. The others are flat. */
+function createTile({ x: startX, z: startZ, isLevel }: GroundTile): BufferGeometry {
+  const steps = isLevel ? 1 : STEPS_ON_THE_BANK;
   const positions = new Float32Array((steps + 1) ** 2 * 3);
   const normals = new Float32Array(positions.length);
   const slope = new Vector3();
@@ -60,15 +60,19 @@ function createTile({ x: startX, z: startZ, isWet }: GroundTile): BufferGeometry
 
   tile.setAttribute("position", new BufferAttribute(positions, 3));
   tile.setAttribute("normal", new BufferAttribute(normals, 3));
-  tile.setIndex(isWet ? BANK : FLAT);
+  tile.setIndex(isLevel ? FLAT : BANK);
 
   return tile;
 }
 
-/** The ground of the whole map, in tiles, so the camera draws only the ones it sees. */
-export function createGround(tiles: GroundTile[], color: Node<"vec3">): Group {
+/** The paint of all the ground of a land, and the light that comes out of it, if any. */
+export function createEarth(color: Node<"vec3">, glow?: Node<"vec3">): MeshLambertNodeMaterial {
+  return new MeshLambertNodeMaterial({ colorNode: color, emissiveNode: glow ?? null });
+}
+
+/** The ground in tiles, so the camera draws only the ones it sees. */
+export function createGround(tiles: GroundTile[], earth: MeshLambertNodeMaterial): Group {
   const ground = new Group();
-  const earth = new MeshLambertNodeMaterial({ colorNode: color });
 
   for (const place of tiles) {
     const tile = new Mesh(createTile(place), earth);

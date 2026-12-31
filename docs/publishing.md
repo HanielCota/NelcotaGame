@@ -16,7 +16,7 @@ Set `BETTER_AUTH_URL` to the exact public origin, including a nonstandard port i
 
 An app that shows shared links, such as WhatsApp or Discord, finds the name, a text and an image of the game in the page, and an invite to a room has its own words. The texts are in `apps/web/src/app/index.html` and the image in `apps/web/assets/preview/`, so make it again when the name, the heroes or the look of the screens change. The server uses the configured public origin for the preview and keeps only a valid room code from the request. These apps keep what they saw for days. To test a change, use another address, such as `/?v=2`.
 
-Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress. The coins of those matches are kept.
+Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress. The coins of the phases that were already won are kept, and the ones of the phase in progress are lost.
 
 To try the same thing here, copy `.env.example` to `.env`, fill it, run `docker build -t nelcota-game .` and `docker run --rm -p 4181:4181 --env-file .env nelcota-game`, and open http://localhost:4181.
 

@@ -6,7 +6,7 @@ import type { Node } from "three/webgpu";
 import { OUTLINE_COLOR } from "../drawing/paint/outline";
 import { paint } from "../drawing/paint/paint";
 import { createToonPaint } from "../drawing/paint/toon";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 import { runeLight } from "./rune-light";
 
 const TONES = ["#a9aca0", "#989f97", "#b9b8a8"] as const;

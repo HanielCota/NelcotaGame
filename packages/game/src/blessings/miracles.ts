@@ -1,8 +1,7 @@
 import { type Foe, gapTo } from "../combat/foe";
 import type { Strike } from "../combat/strikes";
 import type { MatchEvent } from "../match-event";
-import type { Player } from "../players/player";
-import { FULL_HEALTH } from "../players/player";
+import { mostHealthOf, type Player } from "../players/player";
 import { isFallen } from "../players/vitals/health";
 import { healPlayer } from "../players/vitals/hearts";
 import { type Blessing, BLESSING_NUMBERS, blessingOf, type Gifts, NO_GIFTS } from "./blessings";
@@ -19,6 +18,11 @@ function placeOf({ x, z }: Foe): Strike["to"] {
   return { x, z };
 }
 
+interface Kept {
+  readonly given: number;
+  readonly gifts: ReadonlyMap<string, Gifts>;
+}
+
 /** Who has which blessings in a match, and what the blessings do by themselves. */
 export class Miracles {
   /** The same map of the match: a blessing changes who is in it. */
@@ -30,6 +34,8 @@ export class Miracles {
   /** How many times each person could already choose. */
   private given = 0;
   private news: MatchEvent[] = [];
+  /** What everybody had when the phase started. */
+  private kept: Kept = { given: 0, gifts: new Map() };
 
   constructor(players: Map<string, Player>, chance: () => number) {
     this.players = players;
@@ -47,6 +53,24 @@ export class Miracles {
 
     for (const [id, player] of this.players) {
       this.players.set(id, { ...player, gifts: giveChoices(player.gifts, 1, this.chance) });
+    }
+  }
+
+  /** From now on, losing the phase takes nothing of what everybody already has. */
+  keep(): void {
+    this.kept = {
+      given: this.given,
+      gifts: new Map([...this.players].map(([id, { gifts }]) => [id, gifts])),
+    };
+  }
+
+  /** The phase was lost, and with it everything that its bosses gave. */
+  loseLatest(): void {
+    this.given = this.kept.given;
+
+    for (const [id, player] of this.players) {
+      // Who entered in the middle of the phase only keeps the choices of the phases before it.
+      this.players.set(id, { ...player, gifts: this.kept.gifts.get(id) ?? this.welcome() });
     }
   }
 
@@ -126,7 +150,11 @@ export class Miracles {
     const player = this.players.get(who);
     const level = player === undefined ? 0 : blessingOf(player, "sap");
 
-    if (player === undefined || level === 0 || isFallen(player) || player.health >= FULL_HEALTH) {
+    if (player === undefined || level === 0 || isFallen(player)) {
+      return [];
+    }
+
+    if (player.health >= mostHealthOf(player)) {
       return [];
     }
 
