@@ -5,7 +5,8 @@ export interface ScreenPoint {
 }
 
 /** How each text looks. The styles are in the page, by the name of the class. */
-export type TextLook = "damage" | "strong-damage" | "wound" | "cure" | "coin" | "praise";
+export type TextLook =
+  "damage" | "strong-damage" | "wound" | "cure" | "coin" | "praise" | "ailment";
 
 export interface FloatingTexts {
   /** The place is asked again in every picture, because the camera moves. */
@@ -55,7 +56,7 @@ export function createFloatingTexts(layer: HTMLElement): FloatingTexts {
       });
       holder.style.setProperty(
         "--aside",
-        `${look === "praise" ? 0 : (FAN_PIXELS[added % FAN_PIXELS.length] ?? 0)}px`,
+        `${look === "praise" || look === "ailment" ? 0 : (FAN_PIXELS[added % FAN_PIXELS.length] ?? 0)}px`,
       );
       holder.append(words);
       layer.append(holder);

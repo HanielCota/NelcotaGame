@@ -7,6 +7,7 @@
 @import "../hud/look/buttons.css";
 @import "../hud/look/windows.css";
 @import "../hud/hero.css";
+@import "../hud/ailment/ailment-plate.css";
 @import "../hud/foes/foes.css";
 @import "../hud/map/map.css";
 @import "../hud/friends/friends.css";

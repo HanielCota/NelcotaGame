@@ -1,4 +1,5 @@
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
+import type { AilmentKind } from "../../players/vitals/ailments";
 import { type Lane, lane, type Shape } from "./shape";
 
 /** From where to where an attack goes. */
@@ -58,6 +59,8 @@ export interface AttackTraits {
   /** How many times in a row, each one with its own warning and aim. */
   readonly repeats: number;
   readonly motion: Motion;
+  /** What it leaves on who it hurts, when it is one of the special ones. */
+  readonly ailment?: AilmentKind;
   readonly zones: (aim: Aim) => Zone[];
 }
 

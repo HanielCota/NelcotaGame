@@ -9,7 +9,7 @@ export function createStillMatch(): ShownMatch {
 
   return {
     ...worldBetween({ before: still, after: still, share: 1, lag: 0 }),
-    player: { ...placePlayer(PLACES.ranch), actionSeconds: 0 },
+    player: { ...placePlayer(PLACES.ranch), actionSeconds: 0, ailmentSeconds: 0 },
     events: [],
   };
 }

@@ -59,6 +59,7 @@ export const KING_ATTACKS = {
     seconds: 2.2,
     repeats: 1,
     motion: STILL,
+    ailment: "gilded",
     zones: (aim) =>
       CROWN_BEATS.flatMap((beat) =>
         QUARTERS.map((quarter) =>
@@ -97,6 +98,7 @@ export const KING_ATTACKS = {
     seconds: 1.2,
     repeats: 1,
     motion: STILL,
+    ailment: "dazed",
     zones: (aim) => [
       land(0.15, slice(aim.from, headingOf(aim), { radius: 6.6, halfAngle: 1.5 })),
       land(0.95, slice(aim.from, headingOf(aim) + Math.PI, { radius: 5.6, halfAngle: 1.6 }), {
@@ -112,6 +114,7 @@ export const KING_ATTACKS = {
     seconds: 2.2,
     repeats: 1,
     motion: STILL,
+    ailment: "frozen",
     zones: (aim) =>
       Array.from({ length: HAIL }, (_, index) =>
         land(

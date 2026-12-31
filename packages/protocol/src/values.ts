@@ -1,4 +1,12 @@
-import { CAJUINA, type GroundPoint, type Levels, OUTFITS, TOP_LEVEL } from "@nelcota/game";
+import {
+  type Ailment,
+  AILMENT_KINDS,
+  CAJUINA,
+  type GroundPoint,
+  type Levels,
+  OUTFITS,
+  TOP_LEVEL,
+} from "@nelcota/game";
 import * as v from "valibot";
 
 /** Far beyond any place, turn or speed of the game. It only keeps absurd numbers out. */
@@ -28,6 +36,13 @@ export const levels: v.GenericSchema<unknown, Levels> = v.strictObject({
   parry: level,
   skySword: level,
 });
+
+export const ailmentKind = v.picklist(AILMENT_KINDS);
+
+/** What a blow left on somebody, or null. */
+export const ailment: v.GenericSchema<unknown, Ailment | null> = v.nullable(
+  v.strictObject({ kind: ailmentKind, steps }),
+);
 
 export const outfitName = v.picklist(OUTFITS);
 

@@ -48,6 +48,7 @@ export const STONE_ATTACKS = {
     seconds: 1.2,
     repeats: 1,
     motion: STILL,
+    ailment: "dazed",
     zones: (aim) => [
       land(0.15, slice(aim.from, headingOf(aim), { radius: 5.2, halfAngle: 1.05 })),
       land(0.95, slice(aim.from, headingOf(aim) + Math.PI, { radius: 4.6, halfAngle: 1.7 }), {
