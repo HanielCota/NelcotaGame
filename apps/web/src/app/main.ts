@@ -111,7 +111,11 @@ function findTaken({ player, friends, hope }: ShownMatch): TakenBody | null {
       };
 }
 
-type ShowMatch = (match: PlayedMatch, seconds: number) => void;
+interface Play {
+  /** On each picture before a match. */
+  prepare: () => void;
+  show: (match: PlayedMatch, seconds: number) => void;
+}
 
 function situationOf(stage: Stage): Situation {
   if (stage.kind === "gathering") {
@@ -160,7 +164,7 @@ function createPlay(
   { box, camera, controls, menu, lessons, room }: PlayParts,
   buttons: ControlParts["buttons"],
   drawMatch: DrawMatch,
-): ShowMatch {
+): Play {
   const spectator = new Spectator();
   const hud = createHud(ME, camera, buttons, {
     lessons,
@@ -174,7 +178,7 @@ function createPlay(
   let played: PlayedMatch | null = null;
   const showBlessings = createBlessings((blessing) => played?.bless(blessing));
 
-  return (match, seconds) => {
+  function show(match: PlayedMatch, seconds: number): void {
     if (match !== played) {
       played = match;
       hud.start();
@@ -215,7 +219,9 @@ function createPlay(
     hud.show(shown, { locked, watched }, seconds);
     showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
     showTexts({ events, player, hasNumbers }, seconds);
-  };
+  }
+
+  return { prepare: hud.prepare, show };
 }
 
 /** Everything but the Esc key that opens the menu. */
@@ -386,7 +392,7 @@ interface FrameParts {
 function createFrames(
   { room, menu, controls, sound, dress }: FrameParts,
   clear: (isPlaying: boolean) => void,
-  play: ShowMatch,
+  play: Play,
 ): (seconds: number, nowMs: number) => void {
   const showIndicators = createIndicators();
 
@@ -400,11 +406,12 @@ function createFrames(
     clear(stage.kind === "playing");
 
     if (stage.kind === "playing") {
-      play(stage.match, seconds);
+      play.show(stage.match, seconds);
 
       return;
     }
 
+    play.prepare();
     sound.rest();
     controls.takeWants(); // what was pressed before the match does not count in it
     dress(stage.hero, stage.outfit);

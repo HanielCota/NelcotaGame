@@ -29,6 +29,10 @@ const EDGE_METERS = MAP_RADIUS - WALK_RADIUS;
 
 const SIDE = PICTURE_RADIUS * 2 * PIXELS_PER_METER;
 const CHANNELS = 4;
+
+/** Less than a millisecond of work. At 60 pictures per second, a whole land takes 2.5 seconds. */
+const ROWS_AT_ONCE = 3;
+
 const CROWN_METERS = 1.7;
 const ROCK_METERS = 2.4;
 
@@ -116,22 +120,20 @@ export function openBrush(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return brush;
 }
 
-function paintGround(brush: CanvasRenderingContext2D, land: Land): void {
-  const ground = brush.createImageData(SIDE, SIDE);
+/** One line of pixels, from the west to the east. */
+function paintRow(brush: CanvasRenderingContext2D, land: Land, row: number): void {
+  const ground = brush.createImageData(SIDE, 1);
+  const z = (row + 0.5) / PIXELS_PER_METER - PICTURE_RADIUS;
 
-  for (let row = 0; row < SIDE; row += 1) {
-    const z = (row + 0.5) / PIXELS_PER_METER - PICTURE_RADIUS;
+  for (let column = 0; column < SIDE; column += 1) {
+    const x = (column + 0.5) / PIXELS_PER_METER - PICTURE_RADIUS;
+    const place = column * CHANNELS;
 
-    for (let column = 0; column < SIDE; column += 1) {
-      const x = (column + 0.5) / PIXELS_PER_METER - PICTURE_RADIUS;
-      const place = (row * SIDE + column) * CHANNELS;
-
-      ground.data.set(chooseTone(land, x, z), place);
-      ground.data[place + 3] = 255;
-    }
+    ground.data.set(chooseTone(land, x, z), place);
+    ground.data[place + 3] = 255;
   }
 
-  brush.putImageData(ground, 0, 0);
+  brush.putImageData(ground, 0, row);
 }
 
 function paintDisc(brush: CanvasRenderingContext2D, { x, z }: GroundPoint, meters: number): void {
@@ -160,14 +162,8 @@ function paintRoof(
   brush.restore();
 }
 
-/** The whole map from above, painted once from the same ground that stops the feet. */
-function paintMap(land: Land): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-
-  canvas.width = SIDE;
-  canvas.height = SIDE;
-
-  const brush = openBrush(canvas);
+/** What stands over the ground: the trees, the rocks and the roofs. */
+function paintThings(brush: CanvasRenderingContext2D, land: Land): void {
   const { arena, middle } = land;
 
   /** The brush draws as if the land were alone in the world. */
@@ -182,8 +178,6 @@ function paintMap(land: Land): HTMLCanvasElement {
       paintDisc(brush, onLand(place), meters * (place.scale ?? 1));
     }
   }
-
-  paintGround(brush, land);
 
   brush.strokeStyle = "rgb(59 38 24 / 55%)";
   brush.lineWidth = 1.2;
@@ -208,8 +202,40 @@ function paintMap(land: Land): HTMLCanvasElement {
   for (const mill of landmarksOf(land, "mill")) {
     paintRoof(brush, onLand(mill), 7, 7);
   }
+}
 
-  return canvas;
+/** The whole map from above, painted once from the same ground that stops the feet. */
+class Plain {
+  readonly canvas = document.createElement("canvas");
+  private readonly brush: CanvasRenderingContext2D;
+  private readonly land: Land;
+  private paintedRows = 0;
+
+  constructor(land: Land) {
+    this.canvas.width = SIDE;
+    this.canvas.height = SIDE;
+    this.brush = openBrush(this.canvas);
+    this.land = land;
+  }
+
+  /** Goes on from where it stopped, and does nothing when all of it is ready. */
+  paint(rows: number): void {
+    if (this.paintedRows === SIDE) {
+      return;
+    }
+
+    const last = Math.min(this.paintedRows + rows, SIDE);
+
+    for (let row = this.paintedRows; row < last; row += 1) {
+      paintRow(this.brush, this.land, row);
+    }
+
+    this.paintedRows = last;
+
+    if (last === SIDE) {
+      paintThings(this.brush, this.land);
+    }
+  }
 }
 
 /** The light of each phase over the same paper. */
@@ -222,10 +248,15 @@ export interface MapPicture {
   readonly canvas: HTMLCanvasElement;
   /** Draws the land of a phase, in its colors. */
   paint: (phase: Phase) => void;
+  /**
+   * A small part of the land of a phase that comes later, on each picture of the scene. All of it at
+   * once would stop the game for a moment.
+   */
+  prepare: (phase: Phase) => void;
 }
 
 export function createMapPicture(): MapPicture {
-  const plains = new Map<LandName, HTMLCanvasElement>();
+  const plains = new Map<LandName, Plain>();
   const canvas = document.createElement("canvas");
 
   canvas.width = SIDE;
@@ -234,8 +265,9 @@ export function createMapPicture(): MapPicture {
   const brush = openBrush(canvas);
 
   /** Nobody waits for the map of a land where the match may never arrive. */
-  function plainOf(land: Land): HTMLCanvasElement {
-    const plain = plains.get(land.name) ?? paintMap(land);
+  function plainOf(phase: Phase): Plain {
+    const land = landOf(phase);
+    const plain = plains.get(land.name) ?? new Plain(land);
 
     plains.set(land.name, plain);
 
@@ -246,15 +278,21 @@ export function createMapPicture(): MapPicture {
     canvas,
     paint(phase) {
       const wash = WASHES[phase];
+      const plain = plainOf(phase);
+
+      plain.paint(SIDE);
 
       brush.globalCompositeOperation = "source-over";
-      brush.drawImage(plainOf(landOf(phase)), 0, 0);
+      brush.drawImage(plain.canvas, 0, 0);
 
       if (wash !== undefined) {
         brush.globalCompositeOperation = wash.way;
         brush.fillStyle = wash.color;
         brush.fillRect(0, 0, SIDE, SIDE);
       }
+    },
+    prepare(phase) {
+      plainOf(phase).paint(ROWS_AT_ONCE);
     },
   };
 }
