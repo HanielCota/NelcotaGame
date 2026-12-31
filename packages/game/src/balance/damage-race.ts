@@ -91,7 +91,6 @@ function walkAround(player: Player, boss: Enemy): GroundPoint {
 interface Plan {
   readonly walk: GroundPoint;
   readonly wants: readonly Want[];
-  readonly isHolding?: boolean;
 }
 
 function planOfMage(player: Player, boss: Enemy): Plan {
@@ -133,15 +132,13 @@ function planOfBonfire(player: Player, boss: Enemy): Plan {
   return { walk: comeTo(player, boss, FAR), wants: [...skills, "swing"] };
 }
 
-/** He holds the stone for as long as it takes to slam it three times. */
+/** He throws the boss as soon as it floats. A second press of the same button would only let it go. */
 function planOfNiri(player: Player, boss: Enemy): Plan {
-  const { action } = player;
-  const isHolding = action.kind === "levitation" && !(action.slams === 3 && isPast(action, 2));
+  const lift = player.carried === null ? (["whirlwind"] as const) : [];
 
   return {
     walk: comeTo(player, boss, FAR),
-    isHolding,
-    wants: ["skySword", "whirlwind", "dash", "swing"],
+    wants: ["skySword", ...lift, "dash", "swing"],
   };
 }
 
@@ -202,12 +199,11 @@ export function damagePerSecond({ hero, seconds, levels, taken }: Race): number 
       throw new Error("Ana left the race.");
     }
 
-    const { walk, wants, isHolding = false } = planOf(player, boss);
+    const { walk, wants } = planOf(player, boss);
 
     fight.wish("ana", {
       ...STANDING,
       walk,
-      isHolding,
       target: HERE,
       lockedOn: boss.id,
       wants: wants.filter((want) => isReady(player, want)),

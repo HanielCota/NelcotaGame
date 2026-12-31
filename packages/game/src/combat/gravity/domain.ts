@@ -5,7 +5,7 @@ import type { StrikeKind } from "../strikes";
 
 /** The blows of who hits something: the ground, a wall, or somebody else. */
 const COLLISIONS: ReadonlySet<StrikeKind> = new Set([
-  "slam",
+  "bump",
   "hurl",
   "barrel",
   "wallCrash",
@@ -25,7 +25,12 @@ export function rewardCollision(
   }
 }
 
-/** If this move of this hero lasts for as long as its button is held. */
-export function isHeldMove(hero: HeroKind, want: Want): boolean {
-  return hero === "gravityMage" && want === "whirlwind";
+/** The skills that start on the way down of their button, because they need no aim. */
+const AT_ONCE: Readonly<Partial<Record<HeroKind, readonly Want[]>>> = {
+  gravityMage: ["whirlwind", "dash", "skySword"],
+};
+
+/** If this move of this hero does not wait for its button to go up. */
+export function startsAtOnce(hero: HeroKind, want: Want): boolean {
+  return AT_ONCE[hero]?.includes(want) ?? false;
 }

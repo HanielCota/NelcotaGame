@@ -75,7 +75,7 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
     },
     gravityMage: {
       swing: { damage: ARROWS.strongArcaneBolt.damage, wait: null },
-      whirlwind: { damage: HURL.impactDamage, wait: LEVITATION.wait },
+      whirlwind: { damage: HURL.thrownDamage, wait: LEVITATION.wait },
       dash: { damage: REPULSION.damage, wait: REPULSION.wait },
       // It gives back what it caught, and alone it hurts nobody.
       parry: { damage: null, wait: ARCANE_MIRROR.wait },

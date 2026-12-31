@@ -5,7 +5,6 @@ import { Care } from "./combat/bonfire/care";
 import { CalledSkills } from "./combat/called/called-skills";
 import type { Field } from "./combat/called/field";
 import type { Foe } from "./combat/foe";
-import { catchThrown } from "./combat/gravity/arcane-mirror";
 import { rewardCollision } from "./combat/gravity/domain";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
 import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
@@ -516,7 +515,7 @@ export class Fight {
         continue;
       }
 
-      if (catchThrown(this.players, who, blow, this.events) || !blow.reaches(player)) {
+      if (this.called.mirror(this.players, who, blow, this.events) || !blow.reaches(player)) {
         continue;
       }
 

@@ -4,6 +4,7 @@ import type {
   BoundTree,
   Called,
   Care,
+  Carried,
   Dummy,
   Enemy,
   Finale,
@@ -21,7 +22,7 @@ import type {
   Tally,
   Want,
 } from "@nelcota/game";
-import { ARCANE_MIRROR, BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
+import { BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./match/actions";
@@ -174,7 +175,12 @@ const barrier: v.GenericSchema<unknown, Barrier | null> = v.nullable(
 );
 
 const mirror: v.GenericSchema<unknown, Mirror | null> = v.nullable(
-  v.strictObject({ steps, caught: listOf(amount, ARCANE_MIRROR.most) }),
+  v.strictObject({ steps, caught: total }),
+);
+
+/** What somebody holds in the air, which only their own page draws ahead of the server. */
+const carried: v.GenericSchema<unknown, Carried | null> = v.nullable(
+  v.strictObject({ ...place, height: amount, foe: v.nullable(id), steps }),
 );
 
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
@@ -205,6 +211,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   windedSteps: steps,
   unarmedSteps: steps,
   night,
+  carried,
   mirror,
   ailment,
   resistSteps: steps,

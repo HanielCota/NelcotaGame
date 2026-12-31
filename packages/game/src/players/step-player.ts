@@ -9,12 +9,12 @@ import { DART, TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { stepMirror } from "../combat/gravity/arcane-mirror";
 import { stepHold } from "../combat/gravity/gravity-hold";
-import { ARCANE_SHOT, LEVITATION } from "../combat/gravity/gravity-skills";
+import { ARCANE_SHOT, COLLAPSE, LEVITATION } from "../combat/gravity/gravity-skills";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
 import { approach, turnTowards } from "../geometry/blend";
-import { headingTo, metersBetween } from "../geometry/shapes";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
@@ -135,17 +135,17 @@ function isWalkingShot(action: Action): action is WalkingShot {
   return WALKING_SHOTS.has(action.kind);
 }
 
-/** The feet are free while the hands hold somebody in the air, and the body follows the place. */
+/** The feet are free while the wand holds somebody in the air, and the body turns to them. */
 function carry(
   player: Player,
-  action: Extract<Action, { kind: "levitation" | "collapse" }>,
+  { place, metersPerSecond }: { place: GroundPoint; metersPerSecond: number },
   command: Command,
 ): Intent {
-  const looks = headingTowards(player, action.target) ?? player.heading;
+  const looks = headingTowards(player, place) ?? player.heading;
 
   return strafe(player, command, {
     heading: turnTowards(player.heading, looks, approach(TURN_CHANGE, STEP_SECONDS)),
-    metersPerSecond: action.kind === "levitation" ? LEVITATION.metersPerSecond : 0,
+    metersPerSecond,
   });
 }
 
@@ -157,9 +157,23 @@ function moveCasting(player: Player, command: Command, foes: readonly Foe[]): In
     return moveShooting(player, action, command, foes);
   }
 
-  return action.kind === "levitation" || action.kind === "collapse"
-    ? carry(player, action, command)
-    : null;
+  if (action.kind === "collapse") {
+    const { metersPerSecond } = COLLAPSE;
+
+    return carry(player, { place: action.target, metersPerSecond }, command);
+  }
+
+  if (action.kind !== "levitation" || player.carried === null) {
+    return null;
+  }
+
+  // Without a pointer it floats ahead of him, so the walk is what turns both.
+  const isPointing = command.target !== null;
+  const place = isPointing
+    ? player.carried
+    : pointAhead(player, walkHeading(command) ?? player.heading, 1);
+
+  return carry(player, { place, metersPerSecond: LEVITATION.metersPerSecond }, command);
 }
 
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
@@ -296,7 +310,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
     night: stepNight({ action, night: started.night }),
-    mirror: stepMirror(started),
+    mirror: stepMirror(started.mirror),
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),
