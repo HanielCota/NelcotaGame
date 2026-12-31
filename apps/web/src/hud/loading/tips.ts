@@ -18,6 +18,7 @@ const TIPS = [
   "O Caju Bomba corre até você e explode. Derrube-o antes, ou role para longe.",
   "O círculo roxo no chão é a área do chefe. Quem sai dele deixa o chefe recuperar vida.",
   "Rolar e usar habilidades gasta fôlego, a barra amarela. Bater e correr não gastam.",
+  "Quem luta de perto tem mais fôlego: a Espadachim e a Margot rolam cinco vezes seguidas.",
   "Cada golpe que acerta enche o golpe mais forte de todos.",
   "Quem cai é levado pelos dois gatos e pelo Riquinho até a fogueira da vila.",
   "Um amigo caiu? Fique 5 segundos ao lado dele, na fogueira da vila, sem levar dano.",

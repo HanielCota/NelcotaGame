@@ -3,7 +3,7 @@ import {
   floorHeightAt,
   type Foe,
   FULL_HEALTHS,
-  FULL_STAMINA,
+  FULL_STAMINAS,
   fullHealthOf,
   type GroundPoint,
   isEnemy,
@@ -91,7 +91,7 @@ function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
 
     health.show(player.health, FULL_HEALTHS[player.hero], mostHealthOf(player));
     power.show(player.power, POWER_TO_FILL[player.hero]);
-    stamina.show(player.stamina, FULL_STAMINA);
+    stamina.show(player.stamina, FULL_STAMINAS[player.hero]);
     showAilment(player);
     showSkills(player);
     showNotice(
