@@ -1,11 +1,11 @@
 import { type GroundPoint, pointAhead } from "../../geometry/shapes";
 import type { Command } from "../../players/command";
 import type { Player } from "../../players/player";
-import { aimPlace, aimSkill } from "../aiming/aim";
 import type { Foe } from "../foe";
-import { isAscended } from "./storm-form";
-import { DAGGER_FLIGHT } from "./storm-marks";
-import { DAGGER_FAN, GREAT_TOP, JUDGEMENT, THUNDER_TOP } from "./storm-skills";
+import { isAscended } from "../storm/storm-form";
+import { DAGGER_FLIGHT } from "../storm/storm-marks";
+import { DAGGER_FAN, GREAT_TOP, JUDGEMENT, THUNDER_TOP } from "../storm/storm-skills";
+import { aimPlace, aimSkill } from "./aim";
 
 type Caller = Pick<Player, "x" | "z" | "heading" | "storm">;
 

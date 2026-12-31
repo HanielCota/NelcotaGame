@@ -128,6 +128,10 @@ export class Presses {
   cancel(holder: string): void {
     this.holders.delete(holder);
 
+    if (this.growing?.holder === holder) {
+      this.growing = null;
+    }
+
     if (this.aimed?.holder === holder) {
       this.aimed = null;
     }

@@ -1,5 +1,6 @@
 import type { Want } from "@nelcota/game";
 
+import { ACTIONS } from "./bindings";
 import type { Presses } from "./presses";
 import { limitWalk, type Walk } from "./walk";
 
@@ -14,18 +15,9 @@ const WALK_KEYS = new Map<string, Walk>([
   ["ArrowRight", { right: 1, down: 0 }],
 ]);
 
-const ACTION_KEYS = new Map<string, Want>([
-  ["Space", "dodge"],
-  ["KeyK", "dodge"],
-  ["KeyJ", "swing"],
-  ["Enter", "swing"],
-  ["KeyL", "whirlwind"],
-  ["KeyQ", "dash"],
-  ["KeyR", "skySword"],
-  ["KeyE", "parry"],
-  ["KeyF", "drink"],
-  ["KeyV", "form"],
-]);
+const ACTION_KEYS = new Map<string, Want>(
+  ACTIONS.flatMap(({ want, keys }) => keys.map((key) => [key, want] as const)),
+);
 
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 

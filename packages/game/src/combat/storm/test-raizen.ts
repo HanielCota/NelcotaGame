@@ -1,6 +1,6 @@
 import type { Enemy } from "../../enemies/enemy";
 import type { Fight } from "../../fight";
-import { FULL_HEALTH, type Player, POWER_TO_FILL } from "../../players/player";
+import { FULL_HEALTH, HERO_STATS, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { HERE, hitsOf, meet, playerOf } from "../eclipse/test-mage";
 import { cashewAt } from "../engraving/test-niri";
@@ -8,7 +8,7 @@ import type { StrikeKind } from "../strikes";
 import { CALM_STORM, type StormForm } from "./storm-form";
 import { markFoe, type StormMark } from "./storm-marks";
 
-export const FULL = { power: POWER_TO_FILL.stormRunner };
+export const FULL = { power: HERO_STATS.stormRunner.power };
 
 /** Nothing stands around here, so a jump and a dagger go as far as they can. */
 export const SOUTH = { x: HERE.x, z: HERE.z + 6 };

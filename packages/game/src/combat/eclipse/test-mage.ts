@@ -6,13 +6,13 @@ import { type GroundPoint, pointAhead } from "../../geometry/shapes";
 import { PLACES } from "../../map/places";
 import type { MatchEvent } from "../../match-event";
 import { type Command, STANDING, type Want } from "../../players/command";
-import { placePlayer, type Player, POWER_TO_FILL } from "../../players/player";
+import { HERO_STATS, placePlayer, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import type { StrikeKind } from "../strikes";
 import { newSeal } from "./moon-seal";
 
 export const HERE: GroundPoint = PLACES.stoneCircle;
-export const FULL = { power: POWER_TO_FILL.eclipseMage };
+export const FULL = { power: HERO_STATS.eclipseMage.power };
 /** The seal of who has four sides, as the stone cashew. */
 export const SEALED = { seal: newSeal({ kind: "stoneCashew" }) };
 

@@ -17,7 +17,7 @@ export interface ControlParts {
   box: HTMLElement;
   /** The drawing of the stick. */
   stick: HTMLElement;
-  buttons: Record<Want, HTMLElement>;
+  findButton: (want: Want) => HTMLElement;
   /** Esc was pressed, with nothing else for it to close. */
   onMenu: () => void;
   /** The key of the whole map was pressed. */
@@ -50,7 +50,7 @@ export interface Controls {
 }
 
 export function listenToControls(parts: ControlParts): Controls {
-  const { box, stick, buttons, onMenu, onMap, onChat } = parts;
+  const { box, stick, findButton, onMenu, onMap, onChat } = parts;
   const presses = new Presses();
   const picks = new Picks();
   const readMouse = listenToMouse(box);
@@ -72,7 +72,7 @@ export function listenToControls(parts: ControlParts): Controls {
   }
 
   listenToMouseButtons(box, presses, askLock);
-  listenToButtons(buttons, presses, dropAim);
+  listenToButtons(findButton, presses, dropAim);
 
   const keys = listenToKeys(presses, {
     onKeysAlone: dropAim,

@@ -207,6 +207,18 @@ describe("a skill that grows while its button is down", () => {
     expect([presses.take(), presses.take(), presses.take()]).toEqual([["dash"], ["dash"], []]);
   });
 
+  test("sliding off the charged button clears the preview without an early throw", () => {
+    const presses = playRaizen();
+
+    presses.hold("dash", "button dash");
+    expect(presses.take()).toEqual(["dash"]);
+    presses.cancel("button dash");
+    expect(presses.readAimedSkill()).toBeNull();
+
+    presses.release("button dash");
+    expect(presses.take()).toEqual([]);
+  });
+
   test("stays in the hand while he attacks, throws and jumps", () => {
     const presses = playRaizen();
 

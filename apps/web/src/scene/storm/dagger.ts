@@ -2,16 +2,16 @@ import { MARKED_DAGGER } from "@nelcota/game";
 import { type AnimationClip, Group, Matrix4, type Object3D, type Texture, Vector3 } from "three";
 import type { MeshToonNodeMaterial } from "three/webgpu";
 
-import daggerUrl from "../../../../assets/models/characters/weapons/storm-dagger.glb";
-import { createInstances } from "../../drawing/instances";
-import { loadModel, type PaintedModel } from "../../drawing/model";
-import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
-import { createToonPaint } from "../../drawing/paint/toon";
-import { STORM } from "../../storm/storm-paint";
-import type { Weapons } from "../character";
-import { HeldArm } from "../motion/held-arm";
-import type { Pose } from "../pose";
-import type { BladeTrail } from "./sword";
+import daggerUrl from "../../../assets/models/characters/weapons/storm-dagger.glb";
+import type { Weapons } from "../characters/character";
+import { HeldArm } from "../characters/motion/held-arm";
+import type { Pose } from "../characters/pose";
+import type { BladeTrail } from "../characters/weapons/sword";
+import { createInstances } from "../drawing/instances";
+import { loadModel, type PaintedModel } from "../drawing/model";
+import { createOutlines, THIN_OUTLINE } from "../drawing/paint/outline";
+import { createToonPaint } from "../drawing/paint/toon";
+import { STORM } from "./storm-paint";
 
 const HERE = [new Matrix4()];
 

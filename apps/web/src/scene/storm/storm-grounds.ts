@@ -1,10 +1,10 @@
 import type { Group } from "three";
 
 import type { ShownPerson } from "../characters/people";
-import type { DaggerModel } from "../characters/weapons/dagger";
 import { NamedPool } from "../drawing/pool";
 import { BODY_METERS, sizeOf } from "../enemies/enemy-looks";
 import type { ShownFight } from "../shown-fight";
+import type { DaggerModel } from "./dagger";
 import { createFloatingDaggers } from "./form/floating-daggers";
 import { createFallingDaggers } from "./judgement/falling-daggers";
 import { createStormCage } from "./marks/storm-cage";

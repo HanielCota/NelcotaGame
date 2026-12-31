@@ -13,9 +13,9 @@ import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress, type Dressed } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
-import { findPart } from "../hud/page";
+import { findButton, findPart } from "../hud/page";
 import { createIndicators } from "../hud/performance/indicators";
-import { type ControlParts, type Controls, listenToControls } from "../input/controls";
+import { type Controls, listenToControls } from "../input/controls";
 import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
@@ -64,19 +64,6 @@ function dressedAs({ player }: ShownMatch): Dressed {
   const stormStage = isAscended(player) ? "thunderGod" : null;
 
   return { hero, outfit, stage: form?.stage ?? stormStage };
-}
-
-function findButtons(): ControlParts["buttons"] {
-  return {
-    swing: findPart("swing"),
-    dodge: findPart("dodge"),
-    whirlwind: findPart("whirlwind"),
-    dash: findPart("dash"),
-    skySword: findPart("sky-sword"),
-    parry: findPart("parry"),
-    drink: findPart("drink"),
-    form: findPart("form"),
-  };
 }
 
 /** Who the cats carry to the campfire now. */
@@ -150,11 +137,10 @@ interface PlayParts {
 /** What the person of this page does in the match, and what they see of it. */
 function createPlay(
   { box, camera, controls, menu, lessons, room }: PlayParts,
-  buttons: ControlParts["buttons"],
   drawMatch: DrawMatch,
 ): Play {
   const spectator = new Spectator();
-  const hud = createHud(ME, camera, buttons, {
+  const hud = createHud(ME, camera, {
     lessons,
     onTurn(places) {
       spectator.turn(places);
@@ -231,7 +217,6 @@ function listenToMenuButton(openMenu: () => void, isPlaying: () => boolean): voi
 /** Every way to ask for something. The menu and the controls know each other: Esc opens it, and it lets go of them. */
 function createInputs(
   box: HTMLElement,
-  buttons: ControlParts["buttons"],
   room: Room,
   preferences: PreferenceDesk,
 ): { menu: Menu; controls: Controls } {
@@ -251,7 +236,7 @@ function createInputs(
   const controls = listenToControls({
     box,
     stick: findPart("stick"),
-    buttons,
+    findButton,
     onMenu: openMenu,
     onMap() {
       if (room.stage.kind === "playing") {
@@ -415,8 +400,7 @@ async function start(): Promise<void> {
     const profiles = connectToProfile(findProfile(location));
     const preferences = openPreferences(profiles);
     const room = new Room(profiles, preferences);
-    const buttons = findButtons();
-    const { menu, controls } = createInputs(box, buttons, room, preferences);
+    const { menu, controls } = createInputs(box, room, preferences);
 
     let setting: Setting = { phase: 1, restSeconds: null, finale: null, part: 1 };
     const wakes = createWakes();
@@ -444,7 +428,7 @@ async function start(): Promise<void> {
 
     const lessons = createLessons(preferences);
     const clear = createClearing(camera, drawMatch);
-    const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
+    const play = createPlay({ box, camera, controls, menu, lessons, room }, drawMatch);
 
     await openGameView(box, {
       objects: [fight.object, ending.object, wakes.object, pets.object],

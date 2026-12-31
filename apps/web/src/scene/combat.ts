@@ -6,7 +6,6 @@ import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
 import { createBonfireGrounds } from "./bonfire/bonfire-grounds";
 import type { ShownPerson } from "./characters/people";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
-import { type DaggerModel, loadDagger } from "./characters/weapons/dagger";
 import { Pool } from "./drawing/pool";
 import { createMoonCircle } from "./eclipse/moon-circle";
 import { createSpellFlights } from "./eclipse/orb/spell-flights";
@@ -29,6 +28,7 @@ import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel } from "./skills/wind-funnel";
+import { type DaggerModel, loadDagger } from "./storm/dagger";
 import { createStormGrounds } from "./storm/storm-grounds";
 import { onlyMine } from "./team-effects";
 

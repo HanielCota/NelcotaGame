@@ -16,7 +16,7 @@ import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geome
 import { PLACES } from "../map/places";
 import { STANDING, type Want } from "../players/command";
 import type { HeroKind } from "../players/hero";
-import { placePlayer, type Player, POWER_TO_FILL } from "../players/player";
+import { HERO_STATS, placePlayer, type Player } from "../players/player";
 import { stepsIn } from "../time";
 
 /**
@@ -285,7 +285,7 @@ export function damagePerSecond({ hero, seconds, levels, taken }: Race): number 
   fight.place("ana", {
     ...placePlayer(start, { hero, levels, gifts }),
     heading: Math.PI,
-    power: POWER_TO_FILL[hero],
+    power: HERO_STATS[hero].power,
   });
 
   let damage = 0;

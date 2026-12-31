@@ -2,12 +2,12 @@ import { floorHeightAt, type GroundPoint, JUDGEMENT, smoothstep as stepOf } from
 import { Group, InstancedMesh, Object3D, PlaneGeometry } from "three";
 import { mix, smoothstep, uv } from "three/tsl";
 
-import { createShiningPaint, type DaggerModel } from "../../characters/weapons/dagger";
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { createInstances, placeMatrix } from "../../drawing/instances";
 import { createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
 import { FACING_CAMERA } from "../../view/camera";
+import { createShiningPaint, type DaggerModel } from "../dagger";
 import { STORM } from "../storm-paint";
 
 const GOLDEN_ANGLE = 2.39996;

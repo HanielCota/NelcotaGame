@@ -2,13 +2,13 @@ import { floorHeightAt, type Player, STEP_SECONDS, type StormMark } from "@nelco
 import { Group, MathUtils, Matrix4, Mesh, PlaneGeometry } from "three";
 import { mix, smoothstep, uv } from "three/tsl";
 
-import { createShiningPaint, type DaggerModel } from "../../characters/weapons/dagger";
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { createInstances } from "../../drawing/instances";
 import { createGlowPaint, past } from "../../drawing/paint/brush";
 import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
 import { paint } from "../../drawing/paint/paint";
 import { NamedPool } from "../../drawing/pool";
+import { createShiningPaint, type DaggerModel } from "../dagger";
 import { STORM } from "../storm-paint";
 import { createStormSign } from "../storm-sign";
 

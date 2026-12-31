@@ -2,8 +2,8 @@ import { floorHeightAt } from "@nelcota/game";
 import { type InstancedMesh, MathUtils, Object3D } from "three";
 
 import type { Pose } from "../../characters/pose";
-import { createShiningPaint, type DaggerModel } from "../../characters/weapons/dagger";
 import { createInstances, placeMatrix } from "../../drawing/instances";
+import { createShiningPaint, type DaggerModel } from "../dagger";
 import { auraShareOf } from "./thunder-aura";
 
 const DAGGERS = 6;
