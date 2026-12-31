@@ -225,16 +225,15 @@ export class Fight {
   private movePlayer(id: string, before: Player, takeDrink?: TakeDrink): void {
     const { held, presses } = this.wishes.of(id);
 
-    const foes = this.readAims();
+    const near = { foes: this.readAims(), rocks: this.horde.rocks };
     const ready = presses.has("drink") ? this.drink(id, before, takeDrink) : before;
-    const near = { foes, rocks: this.horde.rocks };
     const { player, presses: left } = stepBody({ player: ready, presses }, held, near);
 
     this.players.set(id, player);
     this.wishes.leave(id, left);
 
     this.events.push(...newsOf(id, ready, player));
-    this.called.call(id, player, foes);
+    this.called.call(id, player, near.foes);
     this.care.cover(id, this.events);
 
     const strike = landStrike(player, this.field.readFoes(), this.blowAnsweredBy(player));
@@ -483,9 +482,7 @@ export class Fight {
       .map(([id, player]) => {
         const bait = baitOf(player);
 
-        return bait === null
-          ? readPrey(player, before.get(id) ?? player, player.ailment?.kind)
-          : readPrey(bait, bait);
+        return bait === null ? readPrey(player, before.get(id) ?? player) : readPrey(bait, bait);
       });
 
     this.rebirths.holdBosses(this.players);

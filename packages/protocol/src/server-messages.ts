@@ -30,6 +30,7 @@ import * as v from "valibot";
 import { action, enemyAction } from "./match/actions";
 import { called, MAX_THINGS } from "./match/called";
 import { bossKind, matchEvent } from "./match/events";
+import { heart, mine, rock } from "./match/ground";
 import { storm } from "./match/storm";
 import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
 import { createReader } from "./read-message";
@@ -314,24 +315,6 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   slowSteps: v.optional(steps, AT_REST.slowSteps),
   seal: v.optional(v.nullable(seal), AT_REST.seal),
   action: enemyAction,
-});
-
-const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
-
-const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
-  id,
-  foe: id,
-  ...place,
-  steps,
-  fuseSteps: v.nullable(steps),
-});
-
-const rock: v.GenericSchema<unknown, Rock> = v.strictObject({
-  id,
-  foe: id,
-  ...place,
-  radius: amount,
-  steps,
 });
 
 const care: v.GenericSchema<unknown, Care> = v.strictObject({ who: id, steps });

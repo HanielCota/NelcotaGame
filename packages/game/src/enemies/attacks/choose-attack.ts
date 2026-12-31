@@ -21,12 +21,15 @@ export interface Prey extends GroundPoint {
   readonly ailment?: AilmentKind | undefined;
 }
 
+/** Somebody that an enemy may go after, or what they left to be taken for them. */
+type Seen = GroundPoint & { readonly ailment?: { readonly kind: AilmentKind } | null };
+
 /** Somebody as the enemies see them, with where they go since the step before. */
-export function readPrey({ x, z }: GroundPoint, before: GroundPoint, ailment?: AilmentKind): Prey {
+export function readPrey({ x, z, ailment }: Seen, before: GroundPoint): Prey {
   return {
     x,
     z,
-    ailment,
+    ailment: ailment?.kind,
     pace: { x: (x - before.x) * STEPS_PER_SECOND, z: (z - before.z) * STEPS_PER_SECOND },
   };
 }
