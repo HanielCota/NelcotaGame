@@ -348,9 +348,17 @@
     inset: auto var(--from-right) var(--from-bottom) auto;
     display: grid;
     grid-template-areas:
+      "drink swing whirlwind sky-sword"
+      "dash parry dodge sky-sword";
+    gap: 14px 10px;
+  }
+
+  #moves:has(#form:not([hidden])) {
+    --face: 58px;
+
+    grid-template-areas:
       ". drink swing whirlwind sky-sword"
       "form dash parry dodge sky-sword";
-    gap: 14px 10px;
   }
 
   #drink {

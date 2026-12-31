@@ -6,12 +6,38 @@ import {
   MAX_COMMANDS,
   MAX_PAGE_MESSAGE,
   MAX_SPEECH,
+  readAccount,
   readNickname,
   readPageMessage,
   readRoomCode,
   readServerMessage,
   readSpeech,
+  writeServerMessage,
 } from "./protocol";
+
+test("only the validated account fields reach the page", () => {
+  const account = { id: "a-1", name: "Ana", username: "ana", email: "ana@example.com" };
+
+  expect(readAccount({ ...account, name: " Ana ", extra: true })).toEqual(account);
+  expect(readAccount({ ...account, username: null })).toBeNull();
+  expect(readAccount({ ...account, email: "  " })).toBeNull();
+  expect(readAccount({ ...account, name: "<b>Ana" })).toBeNull();
+  expect(readAccount(null)).toBeNull();
+});
+
+test("malformed, excessive and invalid binary states are refused", () => {
+  expect(readServerMessage(new ArrayBuffer(256001))).toBeNull();
+  expect(readServerMessage(new Uint8Array([0xc1]).buffer)).toBeNull();
+  expect(readServerMessage(new Uint8Array([0xdd, 255, 255, 255, 255]).buffer)).toBeNull();
+
+  const invalid = writeServerMessage({ kind: "state", state: { step: -1 } }, true);
+
+  expect(invalid).toBeInstanceOf(Uint8Array);
+  expect(readServerMessage(Uint8Array.from(Buffer.from(invalid)).buffer)).toBeNull();
+  expect(writeServerMessage({ kind: "pong", sequence: 1 }, true)).toBe(
+    '{"kind":"pong","sequence":1}',
+  );
+});
 
 function play(count: number, command: unknown = STANDING, seen: unknown = 1): string {
   return JSON.stringify({

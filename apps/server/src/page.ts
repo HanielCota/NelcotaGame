@@ -1,6 +1,9 @@
 import { promisify } from "node:util";
 import { brotliCompress, constants } from "node:zlib";
 
+import Negotiator from "negotiator";
+import pMap from "p-map";
+
 import { createPreviewWriter } from "./preview";
 
 const compressSmallest = promisify(brotliCompress);
@@ -17,7 +20,14 @@ const ENCODED_IMAGES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const LONG_AUDIO_BYTES = 100_000;
 
 /** Only files with a content hash can keep their cached copies across releases. */
-const STABLE_NAMES = new Set(["worker.js", "icon-192.png", "icon-512.png"]);
+const STABLE_NAMES = new Set([
+  "sentry.js",
+  "transcode.js",
+  "basis.wasm",
+  "worker.js",
+  "icon-192.png",
+  "icon-512.png",
+]);
 const KEEP_FOREVER = "public, max-age=31536000, immutable";
 const ALWAYS_ASK = "no-cache";
 
@@ -25,6 +35,8 @@ const ALWAYS_ASK = "no-cache";
 const PROTECTION = {
   "content-security-policy": [
     "default-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "worker-src 'self'",
     "connect-src 'self' blob: data:",
     "img-src 'self' blob: data:",
     "font-src 'self' data:",
@@ -43,44 +55,20 @@ export type PageRoutes = Record<string, Answer>;
 
 type Encoding = "br" | "gzip";
 
-function readWeights(request: Request): Map<string, number> {
-  const header = request.headers.get("accept-encoding") ?? "";
-  const weights = new Map<string, number>();
-
-  for (const part of header.toLowerCase().split(",")) {
-    const match = /^\s*([a-z*]+)\s*(?:;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?\s*$/u.exec(
-      part,
-    );
-
-    if (match?.[1] !== undefined) {
-      weights.set(match[1], Number(match[2] ?? 1));
-    }
-  }
-
-  return weights;
+/** Negotiator supports server preference on ties since 1.0, ahead of its type declarations. */
+interface EncodingNegotiator {
+  encoding(choices: string[], options: { preferred: readonly Encoding[] }): string | undefined;
 }
 
-/** Prefer the first available encoding on a tie. Plain bytes are the fallback unless excluded. */
 function chooseEncoding(
   request: Request,
   available: readonly Encoding[],
 ): Encoding | "identity" | null {
-  const weights = readWeights(request);
-  let best: Encoding | null = null;
-  let highest = 0;
+  const header = request.headers.get("accept-encoding") ?? "";
+  const negotiator: EncodingNegotiator = new Negotiator({ headers: { "accept-encoding": header } });
+  const chosen = negotiator.encoding([...available, "identity"], { preferred: available });
 
-  for (const encoding of available) {
-    const weight = weights.get(encoding) ?? weights.get("*") ?? 0;
-
-    if (weight > highest) {
-      best = encoding;
-      highest = weight;
-    }
-  }
-
-  const plain = weights.get("identity") ?? (weights.get("*") === 0 ? 0 : Number.MIN_VALUE);
-
-  return plain > highest ? "identity" : best;
+  return chosen === "gzip" || chosen === "br" || chosen === "identity" ? chosen : null;
 }
 
 function unacceptable(): Response {
@@ -142,15 +130,72 @@ async function prepareFile(path: string, name: string): Promise<Answer> {
   };
 }
 
+/** Published pages report by default when the project has a destination. */
+export function reportingDsn(variables: Record<string, string | undefined>): string | undefined {
+  if (variables["SENTRY_ENABLED"]?.trim().toLowerCase() === "false") {
+    return undefined;
+  }
+
+  return variables["SENTRY_BROWSER_DSN"]?.trim();
+}
+
+/** Accept a public project key only. No secret, query, fragment or custom path. */
+function reportingTarget(value = ""): URL | null {
+  const dsn = value.trim();
+
+  if (dsn === "") {
+    return null;
+  }
+
+  const url = URL.parse(dsn);
+
+  if (
+    url === null ||
+    url.protocol !== "https:" ||
+    !/^[a-z0-9.-]+$/i.test(url.hostname) ||
+    !/^[a-z0-9]{8,64}$/i.test(url.username) ||
+    url.password !== "" ||
+    !/^\/\d{1,24}$/.test(url.pathname) ||
+    /[?#]/.test(url.href)
+  ) {
+    throw new Error("SENTRY_BROWSER_DSN must be a public HTTPS project DSN.");
+  }
+
+  return url;
+}
+
 /** The page itself changes with the address that was asked for, because of the link preview. */
 async function prepareFirst(
   path: string,
   files: readonly string[],
+  target: URL | null,
   origin?: string,
 ): Promise<Answer> {
   const file = Bun.file(path);
-  const write = createPreviewWriter(await file.text(), files, origin);
+  let html = await file.text();
   const headers = headersFor(file, ALWAYS_ASK);
+
+  if (target !== null) {
+    if (!files.includes("sentry.js")) {
+      throw new Error("Missing browser monitoring bundle.");
+    }
+
+    const script = `<script type="module" src="/sentry.js" data-dsn="${target.href}"></script>`;
+
+    html = new HTMLRewriter()
+      .on("head", {
+        element(head) {
+          head.prepend(script, { html: true });
+        },
+      })
+      .transform(html);
+    headers["content-security-policy"] = PROTECTION["content-security-policy"].replace(
+      "connect-src 'self'",
+      `connect-src 'self' ${target.origin}`,
+    );
+  }
+
+  const write = createPreviewWriter(html, files, origin);
 
   return (request) => {
     const encoding = chooseEncoding(request, ["gzip"]);
@@ -168,7 +213,8 @@ async function prepareFirst(
 }
 
 /** The routes of the page that `bun run build` left in a folder. */
-export async function readPage(folder: string, origin?: string): Promise<PageRoutes> {
+export async function readPage(folder: string, origin?: string, dsn?: string): Promise<PageRoutes> {
+  const target = reportingTarget(dsn);
   const manifest = Bun.file(`${folder}/.assets`);
   const files = await Array.fromAsync(new Bun.Glob("*").scan(folder));
   const published = (await manifest.exists()) ? new Set((await manifest.text()).split("\n")) : null;
@@ -182,23 +228,18 @@ export async function readPage(folder: string, origin?: string): Promise<PageRou
     throw new Error(`There is no ${FIRST_FILE} in "${folder}". Run "bun run build" first.`);
   }
 
-  const pending = names.values();
-  const routes = new Map<string, Answer>();
-
-  async function prepareNext(): Promise<void> {
-    for (const name of pending) {
+  const routes = await pMap(
+    names,
+    async (name) => {
       const path = `${folder}/${name}`;
-
-      // eslint-disable-next-line no-await-in-loop -- each worker takes one file at a time
       const answer = await (name === FIRST_FILE
-        ? prepareFirst(path, names, origin)
+        ? prepareFirst(path, names, target, origin)
         : prepareFile(path, name));
 
-      routes.set(name === FIRST_FILE ? "/" : `/${name}`, answer);
-    }
-  }
-
-  await Promise.all(Array.from({ length: FILES_AT_ONCE }, prepareNext));
+      return [name === FIRST_FILE ? "/" : `/${name}`, answer] as const;
+    },
+    { concurrency: FILES_AT_ONCE },
+  );
 
   return Object.fromEntries(routes);
 }

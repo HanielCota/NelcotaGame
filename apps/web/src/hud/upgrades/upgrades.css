@@ -227,6 +227,7 @@
 
 #upgrade-hero label {
   position: relative;
+  min-width: 0;
   width: max(52px, calc(92 * var(--u)));
   border-radius: 50%;
 }
@@ -316,6 +317,7 @@
 
   #upgrade-hero {
     top: calc(var(--bar) + 62px);
+    max-width: calc(100% - 2 * var(--side));
     right: auto;
     bottom: auto;
     left: var(--side);
@@ -429,6 +431,9 @@
 
   #upgrade-hero {
     top: calc(var(--bar) + 48px);
+    max-width: calc(
+      100% - min(52vw, 480px) - var(--side) - max(var(--side), env(safe-area-inset-right))
+    );
     bottom: auto;
   }
 
@@ -448,7 +453,7 @@
     grid-template-columns: auto minmax(0, 1.9fr) minmax(0, 1fr) 60px;
   }
 
-  /* Six heroes fit side by side, with room for the border of the chosen one. */
+  /* The heroes fit side by side, with room for the border of the chosen one. */
   #upgrade-hero > div {
     gap: 4px;
   }

@@ -1,3 +1,4 @@
+import { Decoder, Encoder } from "@msgpack/msgpack";
 import type {
   Barrier,
   BossKind,
@@ -421,4 +422,49 @@ export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
 export type TalkNews = Extract<ServerMessage, { kind: "talk" | "said" | "hushed" }>;
 
 /** Null when it is not a message of the game. */
-export const readServerMessage = createReader(serverMessage, MAX_SERVER_MESSAGE);
+const readText = createReader(serverMessage, MAX_SERVER_MESSAGE);
+
+/** Only the high-frequency states use this format. Commands and older clients remain JSON. */
+export const STATE_FORMAT = "msgpack-v1";
+const encoder = new Encoder({ ignoreUndefined: true });
+const decoder = new Decoder({
+  maxStrLength: MAX_SERVER_MESSAGE,
+  maxBinLength: 0,
+  maxExtLength: 0,
+  maxMapLength: 512,
+  maxArrayLength: 8192,
+});
+
+export function writeServerMessage(message: object, packed: boolean): string | Uint8Array {
+  if (packed && "kind" in message && message.kind === "state") {
+    const bytes = encoder.encode(message);
+
+    if (bytes.byteLength <= MAX_SERVER_MESSAGE) {
+      return bytes;
+    }
+  }
+
+  return JSON.stringify(message);
+}
+
+export function readServerMessage(message: unknown): ServerMessage | null {
+  if (typeof message === "string") {
+    return readText(message);
+  }
+
+  if (
+    !(message instanceof ArrayBuffer) ||
+    message.byteLength === 0 ||
+    message.byteLength > MAX_SERVER_MESSAGE
+  ) {
+    return null;
+  }
+
+  try {
+    const result = v.safeParse(serverMessage, decoder.decode(message), { abortEarly: true });
+
+    return result.success && result.output.kind === "state" ? result.output : null;
+  } catch {
+    return null;
+  }
+}

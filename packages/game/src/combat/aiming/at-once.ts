@@ -1,5 +1,5 @@
-import type { Want } from "../players/command";
-import type { HeroKind } from "../players/hero";
+import type { Want } from "../../players/command";
+import type { HeroKind } from "../../players/hero";
 
 /** The skills that start on the way down of their button, because they need no aim. */
 const AT_ONCE: Readonly<Partial<Record<HeroKind, readonly Want[]>>> = {

@@ -1,11 +1,12 @@
 import { type Object3D, Scene } from "three";
 
+import { prepareClothes, releaseClothes } from "../characters/clothes";
 import { DECORATION_LAYER } from "../drawing/instances";
 import type { PreparePaints, Scenery } from "../lands/scenery";
 import type { GameCamera } from "./camera";
 import { Daylight } from "./daylight";
 import { FrameLimit } from "./frame-limit";
-import { createRenderer } from "./renderer";
+import { createRenderer, openStats } from "./renderer";
 import { type Setting, weatherOf } from "./weather";
 import { whileShownToAnyLens } from "./whole-view";
 
@@ -167,6 +168,29 @@ function createSizing(
   };
 }
 
+function limitFrames(readChoices: GameView["readChoices"], draw: (now: number) => void) {
+  const frames = new FrameLimit();
+
+  return (now: number) => {
+    if (frames.takes(now, readChoices().frameLimit)) {
+      draw(now);
+    }
+  };
+}
+
+async function prepareDrawing(renderer: Awaited<ReturnType<typeof createRenderer>>) {
+  prepareClothes(renderer);
+  const stats = process.env.NODE_ENV !== "production" ? await openStats(renderer) : null;
+
+  return {
+    stats,
+    close() {
+      stats?.close();
+      releaseClothes();
+    },
+  };
+}
+
 async function startDrawing(
   box: HTMLElement,
   view: GameView,
@@ -175,11 +199,11 @@ async function startDrawing(
   const { scenery, camera, onFrame, isCovered, readSetting, readChoices } = view;
   const lost = Promise.withResolvers<void>();
   const renderer = await createRenderer(lost.resolve, isFallback);
+  const tools = await prepareDrawing(renderer);
   const daylight = new Daylight();
   const scene = fillScene(daylight, view);
   const prepare = createPreparer(renderer, scene, camera);
   const sizing = createSizing(box, view, renderer, daylight);
-  const frames = new FrameLimit();
   let lastFrame: number | null = null;
 
   function drawFrame(now: number): void {
@@ -202,7 +226,9 @@ async function startDrawing(
     daylight.sun.follow(camera.update(seconds), camera.distance);
 
     try {
+      tools.stats?.begin(now);
       renderer.render(scene, camera.lens);
+      tools.stats?.update(now);
     } catch (error) {
       console.error(error);
       lost.resolve();
@@ -213,6 +239,7 @@ async function startDrawing(
 
   async function close(): Promise<void> {
     observer.disconnect();
+    tools.close();
     renderer.domElement.remove();
     await renderer.dispose();
   }
@@ -223,11 +250,7 @@ async function startDrawing(
     await prepareScene(renderer, scene, view);
     sizing.fitToBox();
     drawFrame(performance.now()); // the slowest picture, before anybody sees the game
-    await renderer.setAnimationLoop((now) => {
-      if (frames.takes(now, readChoices().frameLimit)) {
-        drawFrame(now);
-      }
-    });
+    await renderer.setAnimationLoop(limitFrames(readChoices, drawFrame));
     box.append(renderer.domElement);
     observer.observe(box);
 

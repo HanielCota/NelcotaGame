@@ -1,4 +1,4 @@
-import { MAX_PAGE_MESSAGE } from "@nelcota/protocol";
+import { MAX_PAGE_MESSAGE, writeServerMessage } from "@nelcota/protocol";
 
 import { log } from "./log";
 import { createMessageLimit } from "./pace";
@@ -35,6 +35,7 @@ export interface Visitor {
 /** What the server keeps with each connection. */
 export interface SocketState {
   readonly visitor: Visitor;
+  readonly packed: boolean;
   readonly isAllowed: () => boolean;
   readonly isActive: () => boolean;
   sessionCheck?: Timer;
@@ -47,9 +48,11 @@ export function createSocketState(
   visitor: Visitor,
   readClock: () => number,
   isActive: () => boolean,
+  packed = false,
 ): SocketState {
   return {
     visitor,
+    packed,
     isAllowed: createMessageLimit(MESSAGE_LIMIT, readClock),
     isActive,
     revoked: false,
@@ -81,7 +84,7 @@ function createLink(socket: Socket): SocketLink {
   return {
     send(message) {
       if (checkSession(socket)) {
-        socket.send(JSON.stringify(message));
+        socket.send(writeServerMessage(message, socket.data.packed));
       }
     },
     close(reason = "error") {

@@ -41,6 +41,7 @@ import { offerInstall } from "./install/offer";
 import { foesOf } from "./match/online-moment";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
+import { recovery } from "./monitoring/recovery";
 import { forgetOldChoices } from "./profile/forget-old-choices";
 import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { Room, type Stage } from "./room/room";
@@ -475,16 +476,14 @@ async function start(): Promise<void> {
       onProgress(share) {
         loading.show(FILES_SHARE + share * (1 - FILES_SHARE));
       },
-      onRecovery(state) {
-        controls.letGo();
-        loading.showRecovery(state);
-      },
+      onRecovery: recovery(controls, loading),
     });
     status.textContent = "";
     await room.open();
     loading.close();
   } catch (error) {
     console.error(error);
+    window.dispatchEvent(new CustomEvent("game-open-failed", { detail: error }));
     status.textContent = LOAD_ERROR;
     loading.fail();
   }

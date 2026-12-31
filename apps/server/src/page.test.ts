@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { readPage } from "./page";
+import { readPage, reportingDsn } from "./page";
 import { type GameServer, startServer } from "./server";
 import { NO_FRIENDSHIPS, NO_SHOP, NO_UPGRADES, NO_WALLETS, TEST_PLAYERS } from "./test-players";
 
@@ -19,8 +19,9 @@ async function ask(path: string, headers: Record<string, string> = {}): Promise<
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), "nelcota-page-"));
   await Promise.all([
-    Bun.write(`${folder}/index.html`, "<!doctype html><title>Campina</title>"),
+    Bun.write(`${folder}/index.html`, "<!doctype html><head><title>Campina</title></head>"),
     Bun.write(`${folder}/index-abc.js`, SCRIPT),
+    Bun.write(`${folder}/sentry.js`, SCRIPT),
     Bun.write(`${folder}/cover-abc.webp`, new Uint8Array(4096)),
   ]);
   server = startServer({
@@ -38,6 +39,30 @@ beforeAll(async () => {
 afterAll(async () => {
   await server.stop();
   await rm(folder, { recursive: true });
+});
+
+test("Sentry uses the public project by default and honors an explicit opt-out", () => {
+  const project = { SENTRY_BROWSER_DSN: "https://1234abcd@errors.example/14" };
+  expect(reportingDsn(project)).toBe(project.SENTRY_BROWSER_DSN);
+  expect(reportingDsn({ ...project, SENTRY_ENABLED: "false" })).toBeUndefined();
+  expect(reportingDsn({ SENTRY_ENABLED: "true" })).toBeUndefined();
+});
+
+test("only a configured project can receive browser reports", async () => {
+  const plain = await ask("/");
+
+  expect(await plain.text()).not.toContain("data-dsn");
+  expect(plain.headers.get("content-security-policy")).not.toContain("errors.example");
+
+  const dsn = "https://1234abcd@errors.example/14";
+  const page = await readPage(folder, undefined, dsn);
+  const answer = page["/"]?.(new Request("http://localhost/"));
+
+  expect(await answer?.text()).toContain(dsn);
+  expect(answer?.headers.get("content-security-policy")).toContain("https://errors.example");
+  await expect(
+    readPage(folder, undefined, "https://1234abcd:secret@errors.example/14"),
+  ).rejects.toThrow("public HTTPS");
 });
 
 test("the page is asked for again at each visit, even with an invite", async () => {

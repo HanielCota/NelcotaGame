@@ -1,6 +1,5 @@
 import type { HeroKind } from "@nelcota/game";
 import { type AnimationClip, Group, type Object3D } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 
 import bonfireMageUrl from "../../../assets/models/characters/bonfire-mage.glb";
@@ -11,6 +10,7 @@ import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import leafSwordsmanUrl from "../../../assets/models/characters/leaf-swordsman.glb";
 import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import iceBowUrl from "../../../assets/models/characters/weapons/ice-bow.glb";
+import { createModelLoader } from "../drawing/model";
 import { BatWings } from "./bat-wings";
 import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
@@ -33,7 +33,7 @@ interface BodyModel {
 }
 
 async function loadBody(url: string): Promise<BodyModel> {
-  const { scene, animations } = await new GLTFLoader().loadAsync(url);
+  const { scene, animations } = await createModelLoader().loadAsync(url);
 
   return { scene, animations };
 }

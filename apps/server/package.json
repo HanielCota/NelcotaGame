@@ -7,9 +7,12 @@
     "@nelcota/game": "workspace:*",
     "@nelcota/protocol": "workspace:*",
     "better-auth": "1.7.32",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "negotiator": "1.1.0",
+    "p-map": "7.1.2"
   },
   "devDependencies": {
+    "@types/negotiator": "0.6.5",
     "drizzle-kit": "0.31.11"
   }
 }

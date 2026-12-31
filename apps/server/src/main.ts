@@ -9,7 +9,7 @@ import { openDatabase } from "./accounts/database";
 import { readSettings } from "./accounts/settings";
 import { createFriendships } from "./contacts/friendships";
 import { log } from "./log";
-import { readPage } from "./page";
+import { readPage, reportingDsn } from "./page";
 import { createPreferenceBook } from "./profiles/preferences";
 import { createProfileRoutes } from "./profiles/profile-routes";
 import { createShop } from "./profiles/shop";
@@ -27,7 +27,10 @@ const { values } = parseArgs({
 const isPublished = values.page !== undefined;
 const settings = readSettings(Bun.env, isPublished);
 const access = isPublished ? { origin: settings.address } : { developmentPort: "4180" };
-const page = values.page === undefined ? {} : await readPage(values.page, settings.address);
+const page =
+  values.page === undefined
+    ? {}
+    : await readPage(values.page, settings.address, reportingDsn(Bun.env));
 const database = openDatabase(settings.file, `${import.meta.dir}/migrations`);
 const friendships = createFriendships(database);
 const accounts = createAccounts(database, {

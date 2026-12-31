@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { MAX_NICKNAME } from "./page-messages";
+import { MAX_NICKNAME, writtenNickname } from "./page-messages";
 import { id } from "./values";
 
 /** Where the server answers about accounts. */
@@ -10,10 +10,6 @@ export const ACCOUNTS_PATH = "/api/auth";
 export const EXPECTED_ACCOUNT = "x-game-account";
 
 const accountId = v.pipe(id, v.regex(/^[a-z0-9_-]+$/i));
-
-export function readAccountId(value: unknown): string | null {
-  return v.is(accountId, value) ? value : null;
-}
 
 export const MIN_USERNAME = 3;
 
@@ -43,4 +39,31 @@ export function readPassword(text: unknown): string | null {
 /** Null when nobody could have this username. Capital letters are kept, but do not make it another one. */
 export function readUsername(text: unknown): string | null {
   return v.is(username, text) ? text : null;
+}
+
+const account = v.object({
+  id: accountId,
+  name: writtenNickname,
+  username,
+  email: v.pipe(
+    v.string(),
+    v.maxLength(MAX_EMAIL),
+    v.check((value) => value.trim() !== ""),
+  ),
+});
+
+export type Account = v.InferOutput<typeof account>;
+
+export function readAccount(value: unknown): Account | null {
+  const result = v.safeParse(account, value);
+
+  return result.success ? result.output : null;
+}
+
+const credentials = v.object({ username });
+
+export function readOwnerName(value: unknown): string | null {
+  const result = v.safeParse(credentials, value);
+
+  return result.success ? result.output.username : null;
 }

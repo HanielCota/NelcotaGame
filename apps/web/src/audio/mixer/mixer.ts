@@ -1,3 +1,5 @@
+import { Howler } from "howler";
+
 import { createEffectPlayer, type EffectPlace } from "./effect-player";
 import { createLoopPlayer } from "./loop-player";
 import {
@@ -9,13 +11,13 @@ import {
 } from "./sound-files";
 import { createSoundLoader } from "./sound-loader";
 
-const MUSIC_FADE_SECONDS = 1.6;
-const AMBIENCE_FADE_SECONDS = 3;
+const MUSIC_FADE_MS = 1600;
+const AMBIENCE_FADE_MS = 3000;
 
 /** Behind a window the music goes on, but lower. */
 const QUIET_SHARE = 0.4;
-const QUIET_SECONDS = 0.15;
-const VOLUME_SECONDS = 0.02;
+const QUIET_MS = 150;
+const VOLUME_MS = 20;
 
 /** Any of these is what the browser waits for before it lets a page make noise. */
 const WAKING_EVENTS = ["pointerdown", "pointerup", "keydown"] as const;
@@ -72,53 +74,57 @@ function keepAwake(context: AudioContext): void {
 }
 
 export function createMixer(volumes: Volumes): Mixer {
-  const context = new AudioContext();
-  // Holds the loudest moments, when many things explode together.
+  if (typeof AudioContext === "undefined") {
+    throw new Error("Web Audio is unavailable.");
+  }
+
+  // Activation and tab visibility belong to the game. Let Howler create its context only now.
+  Howler.autoUnlock = false;
+  Howler.autoSuspend = false;
+  Howler.volume(1);
+
+  const context = Howler.ctx;
   const limiter = new DynamicsCompressorNode(context, { threshold: -9, ratio: 12, attack: 0.002 });
-  const musicBus = new GainNode(context);
-  const quietBus = new GainNode(context);
-  const effectBus = new GainNode(context);
-  const load = createSoundLoader(context);
-  let wasQuiet = false;
+
+  Howler.masterGain.disconnect();
+  Howler.masterGain.connect(limiter).connect(context.destination);
+  keepAwake(context);
+
+  const load = createSoundLoader();
+  const music = createLoopPlayer(load, MUSIC_FADE_MS, gainOf(volumes.musicVolume));
+  const ambience = createLoopPlayer(load, AMBIENCE_FADE_MS, gainOf(volumes.soundVolume));
+  const effects = createEffectPlayer(load, gainOf(volumes.soundVolume));
   let last = volumes;
+  let quiet = false;
 
-  limiter.connect(context.destination);
-  musicBus.connect(limiter);
-  effectBus.connect(limiter);
-  quietBus.connect(musicBus);
-
-  const changeMusic = createLoopPlayer(context, quietBus, load, MUSIC_FADE_SECONDS);
-  const changeAmbience = createLoopPlayer(context, effectBus, load, AMBIENCE_FADE_SECONDS);
-
-  function setVolumes({ musicVolume, soundVolume }: Volumes): void {
-    if (musicVolume === last.musicVolume && soundVolume === last.soundVolume) {
-      return;
+  function setVolumes(next: Volumes): void {
+    if (next.musicVolume !== last.musicVolume) {
+      music.setGain(gainOf(next.musicVolume) * (quiet ? QUIET_SHARE : 1), VOLUME_MS);
     }
 
-    last = { musicVolume, soundVolume };
-    musicBus.gain.setTargetAtTime(gainOf(musicVolume), context.currentTime, VOLUME_SECONDS);
-    effectBus.gain.setTargetAtTime(gainOf(soundVolume), context.currentTime, VOLUME_SECONDS);
+    if (next.soundVolume !== last.soundVolume) {
+      const gain = gainOf(next.soundVolume);
+
+      effects.setGain(gain);
+      ambience.setGain(gain, VOLUME_MS);
+    }
+
+    last = next;
   }
 
   function setQuiet(isQuiet: boolean): void {
-    if (isQuiet === wasQuiet) {
-      return;
+    if (isQuiet !== quiet) {
+      quiet = isQuiet;
+      music.setGain(gainOf(last.musicVolume) * (quiet ? QUIET_SHARE : 1), QUIET_MS);
     }
-
-    wasQuiet = isQuiet;
-    quietBus.gain.setTargetAtTime(isQuiet ? QUIET_SHARE : 1, context.currentTime, QUIET_SECONDS);
   }
 
-  musicBus.gain.value = gainOf(volumes.musicVolume);
-  effectBus.gain.value = gainOf(volumes.soundVolume);
-  keepAwake(context);
-
   return {
-    playEffect: createEffectPlayer(context, effectBus, load),
-    playMusic: (name) => changeMusic(name === null ? null : MUSIC_FILES[name]),
-    playAmbience: (name) => changeAmbience(name === null ? null : AMBIENCE_FILES[name]),
+    playEffect: effects.play,
+    playMusic: (name) => music.select(name === null ? null : MUSIC_FILES[name]),
+    playAmbience: (name) => ambience.select(name === null ? null : AMBIENCE_FILES[name]),
     prepareMusic(name) {
-      load(MUSIC_FILES[name].url).catch((error: unknown) =>
+      load(MUSIC_FILES[name]).catch((error: unknown) =>
         console.warn("The next music is missing", error),
       );
     },
