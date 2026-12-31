@@ -1,4 +1,4 @@
-/* The same light of the home, so nothing jumps when the game opens. */
+/* The same light of the home. */
 
 #loading {
   --foot: max(24px, env(safe-area-inset-bottom));
@@ -33,10 +33,14 @@
   background: linear-gradient(transparent, var(--navy) 45%);
 }
 
+/* The whole logo, in the space that the bar and the words leave free. */
 #loading .logo {
   position: absolute;
-  top: max(24px, env(safe-area-inset-top));
-  left: max(24px, env(safe-area-inset-left));
+  inset: 0 0 calc(var(--foot) + 196px);
+  width: min(520px, 100% - 64px, (100vh - 252px) * 1000 / 698);
+  aspect-ratio: 1000 / 698;
+  margin: auto;
+  background-image: url("../../../assets/logo/stacked.webp");
 }
 
 #loading > :is(#loading-track, #loading-tip, #loading-retry) {
