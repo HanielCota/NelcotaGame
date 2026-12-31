@@ -1,6 +1,6 @@
 import { spyOn } from "bun:test";
 
-import { bossesOf } from "../packages/game/src/enemies/bosses";
+import { bossesOf, ROSTERS } from "../packages/game/src/enemies/bosses";
 import { Fight } from "../packages/game/src/fight";
 import type { PlaceName } from "../packages/game/src/map/places";
 import type { Player } from "../packages/game/src/players/player";
@@ -10,6 +10,8 @@ interface WatchedFights extends Disposable {
   moveTo: (id: string, place: PlaceName) => void;
   /** Takes the whole health of somebody. */
   fell: (id: string) => void;
+  /** Takes the four mini bosses down and frees their trees, so only the ritual is missing. */
+  freeTrees: () => void;
   /** Takes the bosses of the phase of the last match down, which would take a whole fight. */
   endPhase: () => void;
 }
@@ -43,6 +45,12 @@ export function watchFights(): WatchedFights {
       const { progress } = findFight();
 
       progress.defeatedBosses = [...bossesOf(progress.phase)];
+    },
+    freeTrees() {
+      const { progress, ritual } = findFight();
+
+      progress.defeatedBosses = [...ROSTERS[progress.phase].minis];
+      ritual.trees.now = ritual.trees.now.map(({ boss }) => ({ boss, bark: 0 }));
     },
     fell(id) {
       const fight = findFight();

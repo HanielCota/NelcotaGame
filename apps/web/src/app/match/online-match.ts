@@ -1,8 +1,7 @@
 import {
   type Blessing,
   type Command,
-  type Dummy,
-  type Enemy,
+  type Foe,
   type MatchEvent,
   STEP_SECONDS,
   type Want,
@@ -25,7 +24,7 @@ export class OnlineMatch implements PlayedMatch {
   /** What the server calls the person of this page. */
   private you: string;
   /** From the newest state, which is what the server uses too. The drawn ones are in the past. */
-  private foes: (Dummy | Enemy)[];
+  private foes: Foe[];
   private waiting = 0;
   private wants: Want[] = [];
   /** They are shown as soon as they arrive, with the body that is not in the past. */

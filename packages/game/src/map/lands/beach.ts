@@ -134,6 +134,12 @@ export const BEACH: Land = {
     goldCashew: at(-23.6, 28.6),
     coconutKing: at(-36, -1.6),
   },
+  boundTrees: {
+    queenNut: at(16.4, 22.8),
+    crabCashew: at(3.9, -15.7),
+    mudCashew: at(30.4, -25.4),
+    goldCashew: at(-25.6, 21.2),
+  },
   /** Among the leaves of the tallest palm, behind the grove. */
   lastPerch: { ...at(-35.2, -10.6), height: 7.6 },
 };

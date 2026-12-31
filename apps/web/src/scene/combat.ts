@@ -16,6 +16,8 @@ import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
 import { createRescueLight, findRescues } from "./pets/rescue-light";
 import { type Feeling, Reactions } from "./reactions";
+import { type CreateTree, loadBoundTrees } from "./ritual/bound-tree";
+import { RitualView } from "./ritual/ritual-view";
 import type { Aimed, ShownFight } from "./shown-fight";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
 import { createReachView, type Standing } from "./skills/reach/reach-view";
@@ -54,12 +56,14 @@ function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): Sh
 
 /** Loads what the fight needs. What it gives draws the fight of one person, and what everybody called around. */
 export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
-  const [createSkySword, createAxe, enemies] = await Promise.all([
+  const [createSkySword, createAxe, enemies, createTree] = await Promise.all([
     loadSkySword(),
     loadBatAxe(),
     createEnemies(),
+    loadBoundTrees(),
   ]);
-  const makers = { createSkySword, createThrownAxe: createThrownAxeMaker(createAxe) };
+  const createThrownAxe = createThrownAxeMaker(createAxe);
+  const makers = { createSkySword, createThrownAxe, createTree };
 
   return (feeling) => createFightView(feeling, enemies, makers);
 }
@@ -68,6 +72,7 @@ export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
 interface Makers {
   createSkySword: () => SkySword;
   createThrownAxe: () => FlyingAxe;
+  createTree: CreateTree;
 }
 
 /** The arrows of ice, the darts and the fires in the air, each kind with its own drawing. */
@@ -127,13 +132,26 @@ function createRescueLights(
   };
 }
 
+/** The ritual throws its lights and shakes the camera as the rest of the fight does. */
+function createRitual(createTree: CreateTree, reactions: Reactions): RitualView {
+  return new RitualView(createTree, {
+    throwBurst(burst, place, height) {
+      reactions.throw(burst, place, height);
+    },
+    shake(strength) {
+      reactions.quake(strength);
+    },
+  });
+}
+
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
-  { createSkySword, createThrownAxe }: Makers,
+  { createSkySword, createThrownAxe, createTree }: Makers,
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
+  const ritual = createRitual(createTree, reactions);
   const showRescues = createRescueLights(object, feeling.me);
   const veil = createNightVeil();
   const reaches = createReachView();
@@ -147,13 +165,15 @@ function createFightView(
   const flocks = new Pool(object, createBatFlockMaker());
   const hearts = new Pool(object, createHeartMaker());
 
-  object.add(reactions.object, veil.object, reaches.object);
+  object.add(reactions.object, ritual.object, veil.object, reaches.object);
 
   return {
     object,
     show(fight, { aimed, reach, foes }, seconds) {
       reactions.show(fight, seconds);
       reactions.aimAt(aimed);
+      ritual.show(fight, seconds);
+      ritual.aimAt(aimed?.id ?? null);
       showRescues(fight, seconds);
       reaches.show(reach, fight.player, foes, seconds);
       veil.show(

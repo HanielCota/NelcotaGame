@@ -23,6 +23,9 @@ const TIPS = [
   "Um amigo caiu? Fique 5 segundos ao lado dele, na fogueira da vila, sem levar dano.",
   "Enquanto espera no chão, vá para os lados para assistir a outro amigo.",
   "São 3 renascimentos por fase, do grupo todo. Cada volta tira 10 da vida máxima até a fase acabar.",
+  "Ao lado de cada chefe há uma árvore presa. Com o chefe derrotado, bata na casca até ela estourar.",
+  "Cada árvore livre acende um quarto do sol do altar. Com as quatro, suba nele para chamar o último chefe.",
+  "No sol do altar, o grupo inteiro leva 5 segundos. Faltando alguém, leva 15.",
   "As moedas da fase entram na conta quando o último chefe dela cair.",
   "Enquanto alguém está caído, e até dar tempo de voltar da vila, nenhum chefe recupera vida.",
 ] as const;

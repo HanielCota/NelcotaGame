@@ -2,7 +2,7 @@ import type { Blessing } from "./blessings/blessings";
 import type { MoveKind } from "./combat/action";
 import type { StrikeKind } from "./combat/strikes";
 import type { EnemyDeed } from "./enemies/horde";
-import type { EnemyKind } from "./enemies/traits";
+import type { BossKind, EnemyKind } from "./enemies/traits";
 import type { GroundPoint } from "./geometry/shapes";
 import type { AilmentKind, Drain } from "./players/vitals/ailments";
 
@@ -68,6 +68,17 @@ export type MatchEvent =
   | (GroundPoint & { readonly kind: "fell"; readonly who: string })
   /** Who fell stands again, beside the campfire. */
   | (GroundPoint & { readonly kind: "rose"; readonly who: string })
+  /** A blow on the bark of a bound tree. While its boss lives, the bark only shines. */
+  | (GroundPoint & {
+      readonly kind: "barkStruck";
+      readonly who: string;
+      readonly boss: BossKind;
+      readonly isCracked: boolean;
+    })
+  /** The bark broke, and the tree lives again. It comes right after the blow that did it. */
+  | (GroundPoint & { readonly kind: "treeFreed"; readonly who: string; readonly boss: BossKind })
+  /** The sun of the altar is full, and the last boss wakes up. */
+  | (GroundPoint & { readonly kind: "sunFilled" })
   /** Somebody chose what a defeated boss gives. */
   | (GroundPoint & { readonly kind: "blessed"; readonly who: string; readonly blessing: Blessing })
   /** The last boss of the phase fell, and the coins of the phase are safe in the account of somebody. */

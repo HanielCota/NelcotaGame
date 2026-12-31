@@ -41,6 +41,8 @@ export class GameCamera {
   readonly picture = { width: 1, height: 1 };
   /** For who asks the system for less movement. */
   isStill = false;
+  /** From 0 to 1, how far it goes towards its farthest zoom for a moment, to show something tall. */
+  widening = 0;
   private readonly target = new Vector3(PLACES.ranch.x, EYE_HEIGHT_METERS, PLACES.ranch.z);
   private readonly shown = this.target.clone();
   /** Reused, because the mouse aims on every frame. */
@@ -149,6 +151,8 @@ export class GameCamera {
     const inCircle = 1 - MathUtils.smoothstep(fromCircle, 8, 16);
     const extra = this.lens.aspect < UPRIGHT_ASPECT ? EXTRA_METERS_UPRIGHT : 0;
 
-    return (MathUtils.lerp(METERS_AWAY, METERS_AWAY_IN_CIRCLE, inCircle) + extra) * this.zoomed;
+    const zoom = MathUtils.lerp(this.zoomed, FARTHEST_ZOOM, this.widening);
+
+    return (MathUtils.lerp(METERS_AWAY, METERS_AWAY_IN_CIRCLE, inCircle) + extra) * zoom;
   }
 }

@@ -4,7 +4,6 @@ import { FALLING_SWORD } from "./combat/called/falling-sword";
 import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { ATTACKS } from "./enemies/attacks/attacks";
-import { hideLastBoss, ROSTERS } from "./enemies/bosses";
 import { damageOf, type Enemy, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { ENEMIES, type EnemyKind } from "./enemies/traits";
@@ -499,22 +498,6 @@ test("the cashews of the trees are not a goal of the match", () => {
 
 test("the defeat of the king counts too", () => {
   expect(defeat("kingCashew").progress.defeatedBosses).toEqual(["kingCashew"]);
-});
-
-test("the king comes only after the last of the four mini bosses", () => {
-  const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
-  const fight = new Fight(1, new Horde([enemy, hideLastBoss(1)]));
-
-  fight.progress.defeatedBosses = ROSTERS[1].minis.filter((kind) => kind !== "queenNut");
-  fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
-
-  expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
-
-  fight.wish("ana", ask("swing", { target: enemy }));
-  run(fight, 1);
-
-  expect(fight.progress.defeatedBosses).toHaveLength(ROSTERS[1].minis.length);
-  expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });
 
 test("a boss aims ahead of who runs, and right at who stands still", () => {

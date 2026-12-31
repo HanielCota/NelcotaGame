@@ -2,8 +2,7 @@ import {
   approach,
   type Body,
   type Command,
-  type Dummy,
-  type Enemy,
+  type Foe,
   guessStep,
   type Player,
   rememberWants,
@@ -19,7 +18,7 @@ const FIX_PER_SECOND = 10;
 /** Farther than this it is a new phase, or a fall that ended at the ranch, and not a wrong guess. */
 const TRIP_METERS = 3;
 
-type Foes = readonly (Dummy | Enemy)[];
+type Foes = readonly Foe[];
 
 type Answer = Pick<MatchState, "player" | "presses" | "done" | "early">;
 

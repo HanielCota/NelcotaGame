@@ -1,9 +1,7 @@
 import {
   type Command,
-  type Dummy,
-  type Enemy,
+  type Foe,
   type GroundPoint,
-  isInReach,
   isLastBoss,
   reachOfSkill,
   type SkillReach,
@@ -35,8 +33,10 @@ import { createWakes } from "../scene/water/wake";
 import { createAiming } from "./aim/aiming";
 import { createBattleCursor, findHelped } from "./aim/battle-cursor";
 import { createFightTexts } from "./fight-texts";
+import { glanceAt } from "./glance";
 import { createHud } from "./hud";
 import { offerInstall } from "./install/offer";
+import { foesOf } from "./match/online-moment";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
 import { forgetOldChoices } from "./profile/forget-old-choices";
@@ -77,7 +77,7 @@ function findReach(
   { readAimedSkill }: Controls,
   player: ShownPlayer,
   command: Command,
-  foes: readonly (Dummy | Enemy)[],
+  foes: readonly Foe[],
 ): SkillReach | null {
   const skill = readAimedSkill();
 
@@ -183,8 +183,8 @@ function createPlay(
     const command = readCommand(controls, aiming.read(isCovered), isCovered);
     const { hasShake, hasNumbers } = menu.readSettings();
     const shown = match.advance(command, seconds);
-    const { player, dummies, enemies, events } = shown;
-    const foes = [...dummies, ...enemies.filter(isInReach)];
+    const { player, events } = shown;
+    const foes = foesOf(shown);
     const locked = aiming.follow(player, foes);
     const watched = spectator.follow(shown, command.walk.x);
     const eyes = watched ?? player;
@@ -197,7 +197,11 @@ function createPlay(
     });
     camera.isStill = !hasShake;
     camera.zoom(controls.takeZoom());
-    camera.goWith(eyes);
+
+    const glance = glanceAt(eyes, shown);
+
+    camera.widening = glance.widening;
+    camera.goWith(glance.eyes);
 
     hud.show(shown, { locked, watched }, seconds);
     showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
