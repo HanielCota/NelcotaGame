@@ -1,15 +1,17 @@
-import { type SkillReach, SKY_SWORD } from "@nelcota/game";
+import { CONSTELLATION, type SkillReach, SKY_SWORD } from "@nelcota/game";
 import { Group } from "three";
 
 import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
+import { createMoonCircle } from "./eclipse/moon-circle";
+import { createStarShotMaker, isStar } from "./eclipse/star-shot";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
 import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
-import { createIceArrowMaker } from "./ice/ice-arrow";
+import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
 import { type Feeling, Reactions } from "./reactions";
 import type { Aimed, ShownFight } from "./shown-fight";
 import { createNightVeil, LATE_SECONDS } from "./skills/night-veil";
@@ -65,6 +67,24 @@ interface Makers {
   createThrownAxe: () => FlyingAxe;
 }
 
+/** The arrows of ice, the darts and the crystals in the air, each kind with its own drawing. */
+function createFlights(parent: Group): (arrows: ShownFight["arrows"], seconds: number) => void {
+  const echoes = createArrowEchoes();
+  const arrows = new Pool(parent, createIceArrowMaker());
+  const stars = new Pool(parent, createStarShotMaker(), CONSTELLATION.crystals);
+
+  return (flying, seconds) => {
+    const drawn = echoes.follow(flying, seconds);
+
+    arrows.show(drawn.filter(isIce), (drawing, arrow) => {
+      drawing.show(arrow);
+    });
+    stars.show(drawn.filter(isStar), (drawing, star) => {
+      drawing.show(star);
+    });
+  };
+}
+
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
@@ -77,8 +97,8 @@ function createFightView(
   const winds = new Pool(object, createWindFunnel);
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
-  const arrows = new Pool(object, createIceArrowMaker());
-  const arrowEchoes = createArrowEchoes();
+  const showFlights = createFlights(object);
+  const moons = new Pool(object, createMoonCircle);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
   const flocks = new Pool(object, createBatFlockMaker());
@@ -105,8 +125,9 @@ function createFightView(
       swords.show(fight.fallingSwords, (drawing, sword) => {
         drawing.show(sword);
       });
-      arrows.show(arrowEchoes.follow(fight.arrows, seconds), (drawing, arrow) => {
-        drawing.show(arrow);
+      showFlights(fight.arrows, seconds);
+      moons.show(fight.lunarFields, (drawing, field) => {
+        drawing.show(field);
       });
       rains.show(fight.arrowRains, (drawing, rain) => {
         drawing.show(rain);

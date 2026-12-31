@@ -7,7 +7,7 @@ const NEW: ShopView = {
     drinks: 0,
     purchases: 0,
     outfits: [],
-    worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+    worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
   },
   coins: 599,
   isPaying: false,
@@ -18,7 +18,7 @@ const DRESSED: ShopView = {
     drinks: 3,
     purchases: 3,
     outfits: ["saoJoao", "mandacaru"],
-    worn: { swordswoman: "saoJoao", iceArcher: null, vampireMaid: null },
+    worn: { swordswoman: "saoJoao", iceArcher: null, vampireMaid: null, eclipseMage: null },
   },
 };
 

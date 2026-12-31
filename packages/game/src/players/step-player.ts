@@ -1,9 +1,10 @@
 import { shareOf } from "../blessings/blessings";
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
-import { aimShot, walkHeading } from "../combat/aiming/aim";
+import { aimShot, aimSkill, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
 import { stepNight } from "../combat/axe/bat-night";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
+import { DART, TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
@@ -13,7 +14,7 @@ import { headingTo, metersBetween } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
-import type { Player, Waits } from "./player";
+import { gainPower, type Player, type Waits } from "./player";
 import { drainIn, isDazed, isHeldInPlace, isStatue, paceOf, stepAilment } from "./vitals/ailments";
 import { recoverHealth } from "./vitals/health";
 import { recoverStamina } from "./vitals/stamina";
@@ -28,6 +29,7 @@ const SPEED_CHANGE = 16;
 const TURN_CHANGE = 16;
 const FINISH_TURN_CHANGE = 22;
 const VOLLEY_TURN_CHANGE = 12;
+const ECLIPSE_TURN_CHANGE = 9;
 
 const STILL_METERS_PER_SECOND = 0.02;
 
@@ -53,15 +55,22 @@ function walkOf(player: Player, command: Command): Intent {
   };
 }
 
-/** Until the arrow leaves, the bow follows who it aims at. The feet may go to another side. */
+type WalkingShot = Extract<Action, { kind: "shot" | "astralDart" }>;
+
+/** When the shot leaves the hand, in seconds. */
+function releaseOf(action: WalkingShot): number {
+  return action.kind === "shot" ? SHOTS[action.combo].releasesAt : DART.releasesAt;
+}
+
+/** Until the shot leaves, the arms follow who it aims at. The feet may go to another side. */
 function moveShooting(
   player: Player,
-  action: Extract<Action, { kind: "shot" }>,
+  action: WalkingShot,
   command: Command,
   foes: readonly Foe[],
 ): Intent {
-  const { releasesAt } = SHOTS[action.combo];
-  const heading = isPast(action, releasesAt) ? player.heading : aimShot(player, command, foes);
+  const hasLeft = isPast(action, releaseOf(action));
+  const heading = hasLeft ? player.heading : aimShot(player, command, foes);
   const way = walkHeading(command);
 
   if (way === null) {
@@ -78,6 +87,18 @@ function moveShooting(
   };
 }
 
+/** The skills that turn to the aim while they go on, and how fast each one turns now. */
+function skillTurnOf(action: Action): number {
+  if (action.kind === "iceVolley") {
+    return VOLLEY_TURN_CHANGE;
+  }
+
+  // The black sun follows the aim until its light leaves, and then it cannot turn anymore.
+  return action.kind === "totalEclipse" && !isPast(action, TOTAL_ECLIPSE.firesAt)
+    ? ECLIPSE_TURN_CHANGE
+    : 0;
+}
+
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
   const { action, heading } = player;
 
@@ -89,19 +110,19 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return walkOf(player, command);
   }
 
-  if (action.kind === "shot") {
+  if (action.kind === "shot" || action.kind === "astralDart") {
     return moveShooting(player, action, command, foes);
   }
 
   const speed = speedOf(action);
 
-  if (action.kind === "iceVolley") {
-    const aimed = aimShot(player, command, foes);
+  const skillTurn = skillTurnOf(action);
 
-    return {
-      heading: turnTowards(heading, aimed, approach(VOLLEY_TURN_CHANGE, STEP_SECONDS)),
-      speed,
-    };
+  if (skillTurn > 0) {
+    const aim = action.kind === "iceVolley" ? aimShot : aimSkill;
+    const turn = approach(skillTurn, STEP_SECONDS);
+
+    return { heading: turnTowards(heading, aim(player, command, foes), turn), speed };
   }
 
   if (action.kind !== "counter" || !isPast(action, FINISH.turnsAt)) {
@@ -122,6 +143,7 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "dodge",
   "frostLeap",
   "batPounce",
+  "umbralStep",
 ]);
 
 function countDown(waits: Waits): Waits {
@@ -145,7 +167,19 @@ function nextAction(action: Action): Action {
 }
 
 /** The common attack of each weapon. */
-const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set(["swing", "shot", "cleave"]);
+const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set([
+  "swing",
+  "shot",
+  "cleave",
+  "astralDart",
+]);
+
+/** The power of the mage comes back with time, and sooner with the star. */
+function recoverPower(player: Player): number {
+  const { hero, power } = player;
+
+  return hero === "eclipseMage" ? gainPower(player, 1 + shareOf(player, "star")).power : power;
+}
 
 function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): Player {
   const started = startMove(player, command, foes);
@@ -192,6 +226,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
     night: stepNight(started),
+    power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),
   };

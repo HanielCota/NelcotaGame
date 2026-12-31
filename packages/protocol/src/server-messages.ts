@@ -9,11 +9,13 @@ import type {
   FallingSword,
   Heart,
   HeroKind,
+  LunarField,
   MatchEvent,
   Mine,
   OutfitName,
   Phase,
   Player,
+  Seal,
   Tally,
   ThrownAxe,
   Want,
@@ -105,6 +107,8 @@ export type SeenEnemy = Pick<
   | "isAngry"
   | "chillSteps"
   | "bleedSteps"
+  | "slowSteps"
+  | "seal"
   | "action"
 >;
 
@@ -188,6 +192,11 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   isAway: v.boolean(),
 });
 
+const seal: v.GenericSchema<unknown, Seal> = v.strictObject({
+  kind: v.picklist(["moon", "eclipse"]),
+  steps,
+});
+
 const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   id,
   ...place,
@@ -197,6 +206,8 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   isAngry: v.boolean(),
   chillSteps: steps,
   bleedSteps: steps,
+  slowSteps: steps,
+  seal: v.nullable(seal),
   action: enemyAction,
 });
 
@@ -247,6 +258,13 @@ const batFlock: v.GenericSchema<unknown, BatFlock> = v.strictObject({
   steps,
 });
 
+const lunarField: v.GenericSchema<unknown, LunarField> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
 
 const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
@@ -272,6 +290,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   arrowRains: listOf(arrowRain, MAX_THINGS),
   thrownAxes: listOf(thrownAxe, MAX_THINGS),
   batFlocks: listOf(batFlock, MAX_THINGS),
+  lunarFields: listOf(lunarField, MAX_THINGS),
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),

@@ -17,6 +17,8 @@ export const action = exactly<Action>()(
         "axeThrow",
         "batCall",
         "nightfall",
+        "astralDart",
+        "totalEclipse",
         "fallen",
       ]),
       steps,
@@ -29,7 +31,12 @@ export const action = exactly<Action>()(
     }),
     v.strictObject({ kind: v.literal("dash"), steps, from: point }),
     v.strictObject({ kind: v.literal("batPounce"), steps, from: point, meters: amount }),
-    v.strictObject({ kind: v.picklist(["skySword", "arrowRain"]), steps, target: point }),
+    v.strictObject({
+      kind: v.picklist(["skySword", "arrowRain", "lunarSeal", "constellation"]),
+      steps,
+      target: point,
+    }),
+    v.strictObject({ kind: v.literal("umbralStep"), steps, isBack: v.boolean() }),
     v.strictObject({
       kind: v.literal("shot"),
       steps,

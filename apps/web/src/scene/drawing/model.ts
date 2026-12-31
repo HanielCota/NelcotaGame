@@ -1,4 +1,11 @@
-import { BufferGeometry, type Group, Mesh, MeshStandardMaterial, type Texture } from "three";
+import {
+  BufferGeometry,
+  type Group,
+  Mesh,
+  MeshStandardMaterial,
+  type Texture,
+  type Vector3,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /** One painted shape made outside the game. */
@@ -9,14 +16,20 @@ export interface PaintedModel {
   root: Group;
 }
 
+/** One of the painted shapes of a file, and where it goes in the whole. */
+export interface PaintedPart extends PaintedModel {
+  name: string;
+  position: Vector3;
+}
+
 function isGeometry(part: unknown): part is BufferGeometry {
   return part instanceof BufferGeometry;
 }
 
-/** Loads a file that holds a single painted mesh. */
-export async function loadModel(url: string): Promise<PaintedModel> {
+/** Loads a file whose painted meshes move apart from each other. */
+export async function loadParts(url: string): Promise<PaintedPart[]> {
   const { scene: root } = await new GLTFLoader().loadAsync(url);
-  const painted: PaintedModel[] = [];
+  const painted: PaintedPart[] = [];
 
   root.updateMatrixWorld(true);
   root.traverse((part) => {
@@ -28,11 +41,18 @@ export async function loadModel(url: string): Promise<PaintedModel> {
     const material: unknown = part.material;
 
     if (isGeometry(geometry) && material instanceof MeshStandardMaterial) {
-      painted.push({ geometry, map: material.map, root });
+      const { name, position } = part;
+
+      painted.push({ geometry, map: material.map, root, name, position });
     }
   });
 
-  const [model] = painted;
+  return painted;
+}
+
+/** Loads a file that holds a single painted mesh. */
+export async function loadModel(url: string): Promise<PaintedModel> {
+  const [model] = await loadParts(url);
 
   if (model === undefined) {
     throw new Error(`The model ${url} has no painted shape.`);

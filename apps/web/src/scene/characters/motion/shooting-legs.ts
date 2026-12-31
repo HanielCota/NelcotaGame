@@ -13,6 +13,9 @@ import {
 
 import type { Pose } from "../pose";
 
+/** What people do with the arms while they walk. */
+const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set(["shot", "astralDart"]);
+
 const LEGS = ["UpLeg", "Leg", "Foot", "ToeBase"].flatMap((part) => [`Left${part}`, `Right${part}`]);
 
 /** The steps of a run, but shorter: from 0, the feet of the shot, to 1, the ones of the run. */
@@ -96,7 +99,7 @@ export class ShootingLegs {
 
   /** Reads to where the feet go. Returns how fast the steps of the run pass, less than 0 backwards. */
   follow({ x, z, heading, speed, action }: Pose, isChange: boolean, seconds: number): number {
-    const isWalking = action.kind === "shot" && speed > STILL_SPEED;
+    const isWalking = WALKING_SHOTS.has(action.kind) && speed > STILL_SPEED;
     const [east, south] = [x - this.last.x, z - this.last.z];
 
     this.last.set(x, 0, z);

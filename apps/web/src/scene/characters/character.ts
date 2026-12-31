@@ -54,6 +54,8 @@ const CATCH_UP_PER_SECOND = 14;
 export interface Weapons {
   /** The blades that leave a trail when they cut. */
   blades: HeldBlade[];
+  /** The open hand that casts, for who casts with it. */
+  palm?: Object3D;
   /** What moves or disappears in them, after the body. */
   show?: (pose: Pose, seconds: number) => void;
 }
@@ -62,6 +64,8 @@ export interface Weapons {
 export interface Character {
   object: Group;
   blades: HeldBlade[];
+  /** The hand that casts, or null when no light leaves it. */
+  palm: Object3D | null;
   /** Null for the clothes that the hero always had. */
   wear: (outfit: OutfitName | null) => void;
   /** The eyes follow the danger, if there is any. */
@@ -216,6 +220,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
   return {
     object,
     blades: weapons.blades,
+    palm: weapons.palm ?? null,
     wear: createClothes(usual, (picture) => {
       face.repaint(picture);
     }),

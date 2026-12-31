@@ -51,15 +51,18 @@ body {
   --arrow-lit: url("../../assets/cursors/usual/page/arrow-lit.svg") 1 1;
   --arrow-lit-press: url("../../assets/cursors/usual/page/arrow-lit-press.svg") 1 1;
   --arrow-off: url("../../assets/cursors/usual/page/arrow-off.svg") 1 1;
-  --sword: url("../../assets/cursors/usual/aim/sword.svg") 1 1;
-  --sword-far: url("../../assets/cursors/usual/aim/sword-far.svg") 1 1;
-  --sword-strike: url("../../assets/cursors/usual/aim/sword-strike.svg") 1 1;
-  --ice: url("../../assets/cursors/usual/aim/ice.svg") 1 1;
-  --ice-far: url("../../assets/cursors/usual/aim/ice-far.svg") 1 1;
-  --ice-strike: url("../../assets/cursors/usual/aim/ice-strike.svg") 1 1;
-  --axe: url("../../assets/cursors/usual/aim/axe.svg") 1 1;
-  --axe-far: url("../../assets/cursors/usual/aim/axe-far.svg") 1 1;
-  --axe-strike: url("../../assets/cursors/usual/aim/axe-strike.svg") 1 1;
+  --sword: url("../../assets/cursors/usual/aim/sword/sword.svg") 1 1;
+  --sword-far: url("../../assets/cursors/usual/aim/sword/sword-far.svg") 1 1;
+  --sword-strike: url("../../assets/cursors/usual/aim/sword/sword-strike.svg") 1 1;
+  --ice: url("../../assets/cursors/usual/aim/ice/ice.svg") 1 1;
+  --ice-far: url("../../assets/cursors/usual/aim/ice/ice-far.svg") 1 1;
+  --ice-strike: url("../../assets/cursors/usual/aim/ice/ice-strike.svg") 1 1;
+  --axe: url("../../assets/cursors/usual/aim/axe/axe.svg") 1 1;
+  --axe-far: url("../../assets/cursors/usual/aim/axe/axe-far.svg") 1 1;
+  --axe-strike: url("../../assets/cursors/usual/aim/axe/axe-strike.svg") 1 1;
+  --star: url("../../assets/cursors/usual/aim/star/star.svg") 1 1;
+  --star-far: url("../../assets/cursors/usual/aim/star/star-far.svg") 1 1;
+  --star-strike: url("../../assets/cursors/usual/aim/star/star-strike.svg") 1 1;
 }
 
 :root[data-cursor="big"] {
@@ -68,15 +71,18 @@ body {
   --arrow-lit: url("../../assets/cursors/big/page/arrow-lit.svg") 2 2;
   --arrow-lit-press: url("../../assets/cursors/big/page/arrow-lit-press.svg") 2 2;
   --arrow-off: url("../../assets/cursors/big/page/arrow-off.svg") 2 2;
-  --sword: url("../../assets/cursors/big/aim/sword.svg") 2 2;
-  --sword-far: url("../../assets/cursors/big/aim/sword-far.svg") 2 2;
-  --sword-strike: url("../../assets/cursors/big/aim/sword-strike.svg") 2 2;
-  --ice: url("../../assets/cursors/big/aim/ice.svg") 2 2;
-  --ice-far: url("../../assets/cursors/big/aim/ice-far.svg") 2 2;
-  --ice-strike: url("../../assets/cursors/big/aim/ice-strike.svg") 2 2;
-  --axe: url("../../assets/cursors/big/aim/axe.svg") 2 2;
-  --axe-far: url("../../assets/cursors/big/aim/axe-far.svg") 2 2;
-  --axe-strike: url("../../assets/cursors/big/aim/axe-strike.svg") 2 2;
+  --sword: url("../../assets/cursors/big/aim/sword/sword.svg") 2 2;
+  --sword-far: url("../../assets/cursors/big/aim/sword/sword-far.svg") 2 2;
+  --sword-strike: url("../../assets/cursors/big/aim/sword/sword-strike.svg") 2 2;
+  --ice: url("../../assets/cursors/big/aim/ice/ice.svg") 2 2;
+  --ice-far: url("../../assets/cursors/big/aim/ice/ice-far.svg") 2 2;
+  --ice-strike: url("../../assets/cursors/big/aim/ice/ice-strike.svg") 2 2;
+  --axe: url("../../assets/cursors/big/aim/axe/axe.svg") 2 2;
+  --axe-far: url("../../assets/cursors/big/aim/axe/axe-far.svg") 2 2;
+  --axe-strike: url("../../assets/cursors/big/aim/axe/axe-strike.svg") 2 2;
+  --star: url("../../assets/cursors/big/aim/star/star.svg") 2 2;
+  --star-far: url("../../assets/cursors/big/aim/star/star-far.svg") 2 2;
+  --star-strike: url("../../assets/cursors/big/aim/star/star-strike.svg") 2 2;
 }
 
 /* Who asks the system for more contrast keeps the cursor chosen there. */
@@ -122,6 +128,12 @@ body {
     --near: var(--axe);
     --far: var(--axe-far);
     --strike: var(--axe-strike);
+  }
+
+  #game[data-hero="eclipseMage"] {
+    --near: var(--star);
+    --far: var(--star-far);
+    --strike: var(--star-strike);
   }
 
   #game[data-aim="far"] {

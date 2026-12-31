@@ -24,6 +24,8 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     isAngry: false,
     chillSteps: 0,
     bleedSteps: 0,
+    slowSteps: 0,
+    seal: null,
     woundedBy: null,
     lastAttack: null,
     attacksDone: 0,

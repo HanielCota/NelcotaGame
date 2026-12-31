@@ -11,6 +11,8 @@ const TIPS = [
   "Com a Arqueira, a Nevasca congela todos os inimigos do lugar.",
   "Com a Dália, acerte o Arremesso antes: o terceiro golpe dói mais em quem está sangrando.",
   "Na Noite da Morcega, cada golpe da Dália que acerta devolve vida.",
+  "Com a Maga do Eclipse, use o Selo Lunar antes: os cristais da Constelação seguem as marcas.",
+  "O Eclipse Total detona todas as marcas que o feixe tocar.",
   "A Flecha Polar dói mais em quem está congelado.",
   "O Caju Bomba corre até você e explode. Derrube-o antes, ou role para longe.",
   "O círculo roxo no chão é a área do chefe. Quem sai dele deixa o chefe recuperar vida.",

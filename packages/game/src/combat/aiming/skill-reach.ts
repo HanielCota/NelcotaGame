@@ -15,6 +15,10 @@ import { RAIN_SHOT } from "../bow/bow-skills";
 import { ICE_VOLLEY } from "../bow/ice-skills";
 import { FALLING_SWORD } from "../called/falling-sword";
 import { WIND, windWay } from "../called/whirlwind";
+import { sealedInSight } from "../eclipse/crystals";
+import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE } from "../eclipse/eclipse-skills";
+import { LUNAR_FIELD } from "../eclipse/lunar-field";
+import { beamWay, litBy } from "../eclipse/total-eclipse";
 import { type Foe, gapToWay } from "../foe";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
@@ -47,7 +51,15 @@ export interface SkillReach {
 }
 
 type Caller = Pick<Player, "hero" | "x" | "z" | "heading" | "waits" | "power">;
-type Way = Pick<SkillReach, "shape" | "from" | "to" | "halfWidth" | "core" | "farthest">;
+
+interface Way extends Pick<
+  SkillReach,
+  "shape" | "from" | "to" | "halfWidth" | "core" | "farthest"
+> {
+  /** Who it gets to, when it is not everybody on the way. */
+  readonly caught?: readonly Foe[];
+}
+
 type FindWay = (caller: Caller, command: Command, foes: readonly Foe[]) => Way;
 
 /** Runs the same steps as the real move, so a wall stops both at the same place. */
@@ -77,18 +89,27 @@ function shotWay(kind: ArrowKind, shooter: GroundPoint, heading: number): Way {
   };
 }
 
-/** Where the arrows that go up come down. */
-const rainWay: FindWay = (caller, command, foes) => {
-  const target = aimPlace(caller, command, foes, RAIN_SHOT.farthest);
+/** A circle on the place where somebody aims. */
+function placeWay(halfWidth: number, farthest: number): FindWay {
+  return (caller, command, foes) => {
+    const target = aimPlace(caller, command, foes, farthest);
 
-  return {
-    shape: "sky",
-    from: target,
-    to: target,
-    halfWidth: ICE_RAIN.reach,
-    core: 0,
-    farthest: RAIN_SHOT.farthest,
+    return { shape: "sky", from: target, to: target, halfWidth, core: 0, farthest };
   };
+}
+
+/** The crystals go to who has a seal, or open like a fan when nobody has. */
+const crystalWay: FindWay = (caller, command, foes) => {
+  const target = aimPlace(caller, command, foes, CONSTELLATION.sight);
+  const heading = headingTowards(caller, target) ?? caller.heading;
+  const { halfWidth, meters } = ARROWS.starCrystal;
+  const sealed = sealedInSight(caller, target, foes).slice(0, CONSTELLATION.crystals);
+  const way = {
+    ...shotWay("starCrystal", caller, heading),
+    halfWidth: halfWidth + CONSTELLATION.spread * (meters / 2),
+  };
+
+  return sealed.length === 0 ? way : { ...way, caught: sealed };
 };
 
 const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
@@ -131,7 +152,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
       // The arrows open like a fan, and this is its middle.
       halfWidth: ARROWS.volleyArrow.halfWidth + ICE_VOLLEY.spread * (ARROWS.volleyArrow.meters / 2),
     }),
-    whirlwind: rainWay,
+    whirlwind: placeWay(ICE_RAIN.reach, RAIN_SHOT.farthest),
     skySword: (caller, command, foes) =>
       shotWay("winterArrow", caller, aimSkill(caller, command, foes)),
   },
@@ -171,6 +192,22 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
       farthest: null,
     }),
   },
+  eclipseMage: {
+    dash: crystalWay,
+    whirlwind: placeWay(LUNAR_FIELD.reach, SEAL_CALL.farthest),
+    skySword(caller, command, foes) {
+      const way = beamWay(caller, aimSkill(caller, command, foes));
+
+      return {
+        shape: "run",
+        ...way,
+        halfWidth: TOTAL_ECLIPSE.halfWidth,
+        core: 0,
+        farthest: null,
+        caught: litBy(way, foes),
+      };
+    },
+  },
 };
 
 /** What a skill would touch if it started now. It uses the aim of the real one, and changes nothing. */
@@ -180,14 +217,13 @@ export function reachOfSkill(
   command: Command,
   foes: readonly Foe[],
 ): SkillReach {
-  const way = WAYS[caller.hero][skill](caller, followLock(command, foes), foes);
+  const { caught, ...way } = WAYS[caller.hero][skill](caller, followLock(command, foes), foes);
+  const reached = caught ?? foes.filter((foe) => gapToWay(way.from, way.to, foe) <= way.halfWidth);
 
   return {
     skill,
     isReady: skill === "skySword" ? hasFullPower(caller) : caller.waits[skill] === 0,
     ...way,
-    foes: foes
-      .filter((foe) => gapToWay(way.from, way.to, foe) <= way.halfWidth)
-      .map(({ id }) => id),
+    foes: reached.map(({ id }) => id),
   };
 }

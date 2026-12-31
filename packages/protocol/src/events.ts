@@ -22,9 +22,21 @@ const MOVES = [
   "batPounce",
   "batCall",
   "nightfall",
+  "astralDart",
+  "lunarSeal",
+  "constellation",
+  "umbralStep",
+  "totalEclipse",
 ] as const;
 
-const ARROW_KINDS = ["iceArrow", "strongIceArrow", "volleyArrow", "winterArrow"] as const;
+const ARROW_KINDS = [
+  "iceArrow",
+  "strongIceArrow",
+  "volleyArrow",
+  "winterArrow",
+  "astralDart",
+  "starCrystal",
+] as const;
 
 export const arrowKind = exactly<ArrowKind>()(v.picklist(ARROW_KINDS));
 
@@ -47,6 +59,9 @@ const strike = exactly<StrikeKind>()(
     "batBite",
     "nightfall",
     "bleeding",
+    "lunarSeal",
+    "eclipseBeam",
+    "eclipseBurst",
     "ember",
     "thunder",
   ]),

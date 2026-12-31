@@ -86,6 +86,11 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   batBite: true,
   nightfall: false,
   bleeding: true,
+  astralDart: true,
+  lunarSeal: true,
+  starCrystal: true,
+  eclipseBeam: false,
+  eclipseBurst: true,
   frostNova: false, // the ice stays, but it opens under the feet
   ember: true, // both are on the body of a foe, which is drawn in the past
   thunder: true,

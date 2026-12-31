@@ -14,9 +14,14 @@ const initial: Profile = {
     drinks: 1,
     purchases: 1,
     outfits: [],
-    worn: { swordswoman: null, iceArcher: null, vampireMaid: null },
+    worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
   },
-  levels: { swordswoman: NO_LEVELS, iceArcher: NO_LEVELS, vampireMaid: NO_LEVELS },
+  levels: {
+    swordswoman: NO_LEVELS,
+    iceArcher: NO_LEVELS,
+    vampireMaid: NO_LEVELS,
+    eclipseMage: NO_LEVELS,
+  },
   preferences: readPreferences(),
 };
 

@@ -23,6 +23,16 @@ export {
 } from "./combat/axe/axe-skills";
 export { BAT_FLOCK, type BatFlock } from "./combat/axe/bat-flock";
 export { isAxeAway, THROWN_AXE, type ThrownAxe } from "./combat/axe/thrown-axe";
+export {
+  CONSTELLATION,
+  DART,
+  SEAL_CALL,
+  TOTAL_ECLIPSE,
+  UMBRAL_STEP,
+} from "./combat/eclipse/eclipse-skills";
+export { LUNAR_FIELD, type LunarField } from "./combat/eclipse/lunar-field";
+export { MOON_SEAL, type Seal } from "./combat/eclipse/moon-seal";
+export { beamWay } from "./combat/eclipse/total-eclipse";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
 export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";
 export type { Arrow } from "./combat/bow/arrows";
