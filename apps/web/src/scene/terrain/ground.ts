@@ -8,31 +8,18 @@ import { type GroundTile, TILE_METERS } from "./tiles";
 const STEPS_ON_THE_BANK = 50;
 const SLOPE_STEP_METERS = 0.1;
 
-function slopeAt(x: number, z: number): Vector3 {
+function slopeAt(x: number, z: number, slope: Vector3): Vector3 {
   const towardsX =
     groundHeightAt(x - SLOPE_STEP_METERS, z) - groundHeightAt(x + SLOPE_STEP_METERS, z);
   const towardsZ =
     groundHeightAt(x, z - SLOPE_STEP_METERS) - groundHeightAt(x, z + SLOPE_STEP_METERS);
 
-  return new Vector3(towardsX, SLOPE_STEP_METERS * 2, towardsZ).normalize();
+  return slope.set(towardsX, SLOPE_STEP_METERS * 2, towardsZ).normalize();
 }
 
-/** Only the tiles that touch the water need detail. The others are flat. */
-function createTile({ x: startX, z: startZ, isWet }: GroundTile): BufferGeometry {
-  const steps = isWet ? STEPS_ON_THE_BANK : 1;
-  const positions: number[] = [];
-  const normals: number[] = [];
+/** The vertices are different for every tile, but the triangles only depend on its detail. */
+function triangles(steps: number): BufferAttribute {
   const corners: number[] = [];
-
-  for (let row = 0; row <= steps; row += 1) {
-    for (let column = 0; column <= steps; column += 1) {
-      const x = startX + (column / steps) * TILE_METERS;
-      const z = startZ + (row / steps) * TILE_METERS;
-
-      positions.push(x, groundHeightAt(x, z), z);
-      normals.push(...slopeAt(x, z).toArray());
-    }
-  }
 
   for (let row = 0; row < steps; row += 1) {
     for (let column = 0; column < steps; column += 1) {
@@ -43,11 +30,37 @@ function createTile({ x: startX, z: startZ, isWet }: GroundTile): BufferGeometry
     }
   }
 
+  return new BufferAttribute(new Uint16Array(corners), 1);
+}
+
+const FLAT = triangles(1);
+const BANK = triangles(STEPS_ON_THE_BANK);
+
+/** Only the tiles that touch the water need detail. The others are flat. */
+function createTile({ x: startX, z: startZ, isWet }: GroundTile): BufferGeometry {
+  const steps = isWet ? STEPS_ON_THE_BANK : 1;
+  const positions = new Float32Array((steps + 1) ** 2 * 3);
+  const normals = new Float32Array(positions.length);
+  const slope = new Vector3();
+
+  for (let row = 0; row <= steps; row += 1) {
+    for (let column = 0; column <= steps; column += 1) {
+      const x = startX + (column / steps) * TILE_METERS;
+      const z = startZ + (row / steps) * TILE_METERS;
+      const index = (row * (steps + 1) + column) * 3;
+
+      positions[index] = x;
+      positions[index + 1] = groundHeightAt(x, z);
+      positions[index + 2] = z;
+      slopeAt(x, z, slope).toArray(normals, index);
+    }
+  }
+
   const tile = new BufferGeometry();
 
-  tile.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
-  tile.setAttribute("normal", new BufferAttribute(new Float32Array(normals), 3));
-  tile.setIndex(corners);
+  tile.setAttribute("position", new BufferAttribute(positions, 3));
+  tile.setAttribute("normal", new BufferAttribute(normals, 3));
+  tile.setIndex(isWet ? BANK : FLAT);
 
   return tile;
 }

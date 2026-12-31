@@ -22,7 +22,7 @@ import {
 import { Inbox } from "./inbox";
 import { tellMatch } from "./match-messages";
 import { lookAround } from "./sight";
-import { describeSeats, SEAT_IDS } from "./waiting-room";
+import { describeSeats, isUnchanged, SEAT_IDS } from "./waiting-room";
 
 const AWAY_STEPS = stepsIn(AWAY_SECONDS);
 
@@ -90,7 +90,7 @@ export class Room {
   private readonly seats = new Map<string, Seat>();
   private step = 0;
   /** What the waiting room said last. */
-  private told = "";
+  private told: WaitingRoom | null = null;
   private news: MatchEvent[] = [];
   /** For how long the room waits without anybody. */
   private emptySteps = 0;
@@ -177,12 +177,17 @@ export class Room {
       awaySteps: 0,
     };
 
+    // A solo match starts with the kit we just read. A group may change it while waiting.
+    if (this.isAlone) {
+      this.match ??= this.createMatch(this.takeDrink);
+    }
+
     this.match?.join(id, place, hero, kit);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
-    if (this.isAlone) {
-      this.startAlone(seat);
+    if (this.isAlone && this.match !== null) {
+      this.tellEverybody(this.match);
     }
 
     return seat;
@@ -210,6 +215,7 @@ export class Room {
 
   leave({ id, ticket, player }: Seat): void {
     this.seats.delete(ticket);
+    this.told = null;
     this.returning.delete(player);
     this.match?.leave(id);
   }
@@ -360,7 +366,7 @@ export class Room {
     this.match = null;
     this.results = null;
     this.news = [];
-    this.told = "";
+    this.told = null;
 
     for (const seat of this.seats.values()) {
       seat.isReady = false;
@@ -437,17 +443,8 @@ export class Room {
     }
   }
 
-  /** The match waits for the page, and the page only plays after it sees the match. */
-  private startAlone(seat: Seat): void {
-    this.start(seat);
-
-    if (this.match !== null) {
-      this.tellEverybody(this.match);
-    }
-  }
-
   private welcome({ id, ticket }: Seat, link: Link): void {
-    this.told = ""; // this page knows nothing yet
+    this.told = null; // this page knows nothing yet
     link.send({ kind: "welcome", room: this.code, ticket, you: id });
   }
 
@@ -493,14 +490,16 @@ export class Room {
   }
 
   private tellWhoWaits(): void {
-    const room = this.describeWaiting();
-    const text = JSON.stringify(room);
+    const room =
+      this.told !== null && isUnchanged(this.told, this.seats.values())
+        ? this.told
+        : this.describeWaiting();
 
-    if (text === this.told && this.step % STEPS_PER_SIGN !== 0) {
+    if (room === this.told && this.step % STEPS_PER_SIGN !== 0) {
       return;
     }
 
-    this.told = text;
+    this.told = room;
 
     for (const { link } of this.seats.values()) {
       link?.send({ kind: "waiting", room });
