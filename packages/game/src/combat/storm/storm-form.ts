@@ -1,4 +1,5 @@
 import type { GroundPoint } from "../../geometry/shapes";
+import type { Want } from "../../players/command";
 import type { Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import type { StormMark, Triangle } from "./storm-marks";
@@ -90,6 +91,19 @@ export function stormWaitShare(player: Stormy): number {
 
 export function mostMarks(player: Stormy): number {
   return isAscended(player) ? MARK.mostAscended : MARK.most;
+}
+
+/** If a button has something to act on now: a mark to go to, or somebody who carries one. */
+export function hasUseFor({ storm }: Stormy, want: Want): boolean {
+  if (storm === null) {
+    return true;
+  }
+
+  if (want === "parry") {
+    return storm.marks.length > 0;
+  }
+
+  return want !== "form" || isAscended({ storm }) || storm.marks.some(({ foe }) => foe !== null);
 }
 
 /** Him with one more charge of speed, the way back open and the next top stronger. */

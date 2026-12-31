@@ -4,6 +4,7 @@ import { isBlazing } from "../combat/bonfire/blaze";
 import { FROST_LEAP, ICE_VOLLEY } from "../combat/bow/ice-skills";
 import { isSealed, MOON_SEAL } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
+import { CALM_STORM } from "../combat/storm/storm-form";
 import { THUNDER_TOP } from "../combat/storm/storm-skills";
 import type { Levels } from "../combat/upgrades";
 import { type Enemy, hangEnemy } from "../enemies/enemy";
@@ -187,20 +188,27 @@ function mustJump({ storm, stamina }: Player, boss: Enemy): boolean {
   return isMarked && (isAscended ? storm?.burstWait === 0 : stamina > JUMP_STAMINA);
 }
 
+/** Another press would let the top go before it is as strong as it gets. */
+function isTopGrowing({ storm }: Player): boolean {
+  return (
+    storm !== null &&
+    storm.ascendedSteps === 0 &&
+    storm.topSteps !== null &&
+    storm.topSteps < stepsIn(THUNDER_TOP.stages[2].after)
+  );
+}
+
 /** The top grows in his hand until it is as strong as it gets. The daggers are marks to go to. */
 function planOfRaizen(player: Player, boss: Enemy): Plan {
-  const { storm } = player;
-  const topSteps = storm?.topSteps ?? null;
-  const ascendedSteps = storm?.ascendedSteps ?? 0;
-  const isGrowing = topSteps !== null && topSteps < stepsIn(THUNDER_TOP.stages[2].after);
-  const isMarked = storm?.marks.some(({ foe }) => foe === boss.id) === true;
+  const { ascendedSteps, marks } = player.storm ?? CALM_STORM;
+  const isMarked = marks.some(({ foe }) => foe === boss.id);
 
   return {
     walk: comeTo(player, boss, CLOSE),
     wants: [
       ...(ascendedSteps < stepsIn(1) ? (["skySword"] as const) : []),
-      ...(isMarked ? (["form"] as const) : (["whirlwind"] as const)),
-      ...(isGrowing && ascendedSteps === 0 ? [] : (["dash"] as const)),
+      isMarked ? "form" : "whirlwind",
+      ...(isTopGrowing(player) ? [] : (["dash"] as const)),
       ...(mustJump(player, boss) ? (["parry"] as const) : []),
       "swing",
     ],

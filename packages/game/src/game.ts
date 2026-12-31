@@ -94,10 +94,12 @@ export {
 export {
   CALM_STORM,
   hasSpeed,
+  hasUseFor,
   isAscended,
   mostMarks,
   type StormForm,
 } from "./combat/storm/storm-form";
+export { pointedMark } from "./combat/storm/storm-starts";
 export { DAGGER_FLIGHT, type StormMark, type Triangle } from "./combat/storm/storm-marks";
 export {
   ABSOLUTE_JUMP,

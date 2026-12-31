@@ -40,6 +40,7 @@ const NO_GOODS = {
     bonfireMage: null,
     gravityMage: null,
     leafSwordsman: null,
+    stormRunner: null,
   },
 };
 const NO_HERO_LEVELS = {
@@ -50,6 +51,7 @@ const NO_HERO_LEVELS = {
   bonfireMage: NO_LEVELS,
   gravityMage: NO_LEVELS,
   leafSwordsman: NO_LEVELS,
+  stormRunner: NO_LEVELS,
 };
 
 describe("what was kept about somebody", () => {

@@ -65,9 +65,10 @@ describe("the stamina", () => {
   });
 
   test.each(
+    // The jump of the runner of the storm needs a mark, so it is tested with him.
     HEROES.flatMap((hero) =>
       (["whirlwind", "dash", "parry"] as const).map((want) => ({ hero, want })),
-    ),
+    ).filter(({ hero, want }) => hero !== "stormRunner" || want !== "parry"),
   )("$hero pays for the $want, and it does not start without enough", ({ hero, want }) => {
     const cost = STAMINA_COSTS[want];
     const player = placePlayer(PLACES.ranch, { hero });

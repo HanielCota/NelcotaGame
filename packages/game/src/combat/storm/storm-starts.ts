@@ -143,8 +143,8 @@ function startTop(player: Player, command: Command, foes: readonly Foe[]): Playe
 }
 
 /** The mark that he points at. Without a pointer, the last one that he left. */
-function pointedMark(
-  player: Player,
+export function pointedMark(
+  player: Pick<Player, "x" | "z" | "heading" | "storm">,
   command: Command,
   foes: readonly Foe[],
 ): StormMark | undefined {
