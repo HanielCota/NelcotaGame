@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { LANDMARKS, metersBetween, PLACES } from "@nelcota/game";
+import { type GroundPoint, hearthOf, landOf, LANDS, metersBetween } from "@nelcota/game";
 
-import { birdAt, catAt, CHASE_MIDDLE, laughAt, leapAt, LOOP_SECONDS } from "./chase";
+import { birdAt, catAt, CHASE_SPOTS, laughAt, leapAt, LOOP_SECONDS } from "./chase";
 
 const MOMENTS = Array.from({ length: 360 }, (_, index) => (index / 360) * LOOP_SECONDS);
 
@@ -30,20 +30,37 @@ describe.each(["black", "tuxedo"] as const)("the %s cat", (cat) => {
     expect(changes.filter((change) => change === 1)).toHaveLength(1);
   });
 
-  test("runs into nothing of the ranch, nor over who arrives", () => {
-    const things = Object.values(LANDMARKS).flatMap(({ room, places }) =>
-      places.map((place) => ({ room, place })),
-    );
-    const crossed = [...things, { room: 0.4, place: PLACES.ranch }].filter(({ room, place }) =>
-      MOMENTS.some((moment) => metersBetween(catAt(moment, cat), place) < room),
-    );
+  test.each(Object.values(LANDS))(
+    "runs into nothing of the village of $name, nor over who arrives",
+    ({ name, middle, landmarks, places }) => {
+      const spot = CHASE_SPOTS[name];
+      const inLand = ({ x, z }: GroundPoint): GroundPoint => ({
+        x: middle.x + spot.x + x,
+        z: middle.z + spot.z + z,
+      });
+      const things = Object.values(landmarks).flatMap((landmark) =>
+        landmark.places.map((place) => ({ room: landmark.room, place })),
+      );
+      const crossed = [...things, { room: 0.4, place: places.ranch }].filter(({ room, place }) =>
+        MOMENTS.some((moment) => metersBetween(inLand(catAt(moment, cat)), place) < room),
+      );
 
-    expect(crossed).toEqual([]);
-  });
+      expect(crossed).toEqual([]);
+    },
+  );
 
   test("comes back to its start without a jump", () => {
     expect(metersBetween(catAt(0, cat), catAt(LOOP_SECONDS, cat))).toBeCloseTo(0);
   });
+});
+
+test.each([1, 4, 5] as const)("in phase %d they play away from who lies by the fire", (phase) => {
+  const { name, middle } = landOf(phase);
+  const spot = CHASE_SPOTS[name];
+
+  expect(
+    metersBetween({ x: middle.x + spot.x, z: middle.z + spot.z }, hearthOf(phase)),
+  ).toBeGreaterThan(5.4);
 });
 
 test("the cats leap in turns and never run through each other", () => {
@@ -58,7 +75,7 @@ test("the cats leap in turns and never run through each other", () => {
 });
 
 test("the bird flies in a circle, and laughs only after each leap", () => {
-  const radii = MOMENTS.map((moment) => metersBetween(CHASE_MIDDLE, birdAt(moment)));
+  const radii = MOMENTS.map((moment) => metersBetween({ x: 0, z: 0 }, birdAt(moment)));
 
   expect(Math.max(...radii) - Math.min(...radii)).toBeCloseTo(0);
   expect(laughAt(0)).toBe(0);

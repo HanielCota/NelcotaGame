@@ -243,7 +243,6 @@ test(
     await waitUntil(view, IS_PLAYING);
     await view.evaluate(`void (
       document.getElementById("friends").showPopover(),
-      document.getElementById("fallen").showModal(),
       document.getElementById("leave-match").click()
     )`);
 

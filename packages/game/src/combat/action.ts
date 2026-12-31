@@ -42,7 +42,7 @@ export type Action =
   | BowAction
   | AxeAction
   | EclipseAction
-  /** The health is over. It only ends when the person asks to rise. */
+  /** The health is over. It only ends beside the campfire, when somebody helps. */
   | (Underway & { readonly kind: "fallen" });
 
 export type ActiveAction = Exclude<Action, { kind: "free" }>;

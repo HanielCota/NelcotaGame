@@ -47,8 +47,17 @@
   background: var(--sun);
 }
 
-#bosses [data-state="defeated"] img {
+#bosses :is([data-state="bound"], [data-state="defeated"]) img {
   filter: grayscale(1) brightness(0.6);
+}
+
+/* The boss fell and its tree is still inside the bark: a crack, and not yet a tick. */
+#bosses [data-state="bound"]::after {
+  content: "";
+  position: absolute;
+  inset: 12% 36%;
+  background: var(--snow);
+  clip-path: polygon(55% 0, 100% 0, 62% 42%, 100% 42%, 20% 100%, 42% 56%, 0 56%);
 }
 
 /* A tick, so nobody has to tell it by the color. */
@@ -102,7 +111,7 @@
 }
 
 /* In a fight nobody needs the way, unless a friend is on the ground. */
-#hud:has(#target:not([hidden])) #way:not([data-altar]) {
+#hud:has(#target:not([hidden])) #way:not([data-rescue]) {
   display: none;
 }
 

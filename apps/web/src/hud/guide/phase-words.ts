@@ -1,4 +1,4 @@
-import { type BossKind, type LandName, landOf, type Phase, ROSTERS } from "@nelcota/game";
+import { type BossKind, type LandName, landOf, type Phase } from "@nelcota/game";
 
 /** How the player reads a phase, with the article that its name asks for. */
 interface PhaseWords {
@@ -52,9 +52,4 @@ export function describeArrival(phase: Phase): string {
 
 export function describeGuard(phase: Phase, boss: BossKind): string {
   return GUARDED[landOf(phase).name][boss] ?? "no mapa";
-}
-
-/** The altar is where the last boss of the phase fights. */
-export function describeAltar(phase: Phase): string {
-  return describeGuard(phase, ROSTERS[phase].last);
 }

@@ -4,7 +4,9 @@ import type { Mine } from "./enemies/mines";
 import type { BossKind } from "./enemies/traits";
 import type { Phase } from "./phase";
 import type { Heart } from "./players/vitals/hearts";
-import type { Hope } from "./rebirth/altar";
+import type { Hope } from "./rebirth/hearth";
+import type { BoundTree } from "./ritual/bound-trees";
+import type { Rite } from "./ritual/ritual";
 import type { Dummy } from "./training/dummies";
 
 /** What everybody sees in a match, besides the players. */
@@ -15,7 +17,10 @@ export interface Surroundings extends Called {
   readonly mines: readonly Mine[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
-  /** The goal of the phase: each boss counts once for everybody, even after it comes back. */
+  /** The goal of the phase: each boss counts once for everybody. */
   readonly defeatedBosses: readonly BossKind[];
+  /** The tree that each mini boss of the phase holds, in the order of the bosses. */
+  readonly trees: readonly BoundTree[];
+  readonly rite: Rite;
   readonly hope: Hope;
 }

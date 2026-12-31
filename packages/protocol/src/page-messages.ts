@@ -97,6 +97,8 @@ const pageMessage = v.variant("kind", [
   }),
   /** One of the blessings that the match offers to this person. */
   v.strictObject({ kind: v.literal("bless"), blessing }),
+  /** Who is on the ground sees the match around this friend. Null for around their own body. */
+  v.strictObject({ kind: v.literal("watch"), friend: v.nullable(id) }),
 ]);
 
 export type PageMessage = v.InferOutput<typeof pageMessage>;

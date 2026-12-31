@@ -1305,11 +1305,26 @@
         </svg>
       </div>
       <p id="news" role="status"></p>
-      <div id="down" role="status">
-        <h2 id="down-title"></h2>
-        <p id="down-text"></p>
+      <section id="down" aria-label="Enquanto você está no chão">
+        <div role="status">
+          <h2 id="down-title"></h2>
+          <p id="down-text"></p>
+        </div>
         <div id="down-vigil" class="bar" hidden><div class="left"></div></div>
-      </div>
+        <div id="watch" hidden>
+          <button id="watch-before" class="button" type="button" aria-label="Amigo anterior">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-next" /></svg
+            ><kbd class="for-keys">A</kbd>
+          </button>
+          <p role="status">Assistindo <strong id="watch-name"></strong></p>
+          <button id="watch-next" class="button" type="button" aria-label="Próximo amigo">
+            <kbd class="for-keys">D</kbd
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-next" />
+            </svg>
+          </button>
+        </div>
+      </section>
       <section id="gift" aria-labelledby="gift-title" hidden>
         <h2 id="gift-title" class="title">Escolha uma bênção</h2>
         <div id="gift-cards"></div>
@@ -2060,8 +2075,36 @@
               agora saem da esfera do cetro.
             </li>
             <li>
-              <strong>Volta do altar:</strong> os chefes esperam 15 segundos depois que alguém
-              renasce para começar a recuperar vida, então dá tempo de voltar para a luta.
+              <strong>Os gatos ajudam quem cai:</strong> agora se renasce na fogueira da vila, e não
+              no altar. Os dois gatos e o Riquinho levam você até lá, um de cada vez, e um amigo
+              fica 5 segundos ao seu lado para você levantar. Sozinho, você levanta assim que chega.
+              Eles também moram na praia e no sertão.
+            </li>
+            <li>
+              <strong>Assistir aos amigos:</strong> no chão, você vê a luta dos amigos e troca de um
+              para o outro. Uma luz mostra de longe onde quem caiu está esperando.
+            </li>
+            <li>
+              <strong>As árvores presas:</strong> ao lado de cada chefe há uma árvore dentro de uma
+              casca com a cara dele. Derrote o chefe e quebre a casca: a árvore floresce, e uma
+              linha dourada acende um quarto do sol do altar.
+            </li>
+            <li>
+              <strong>O ritual do último chefe:</strong> com as quatro árvores livres, suba no sol
+              do altar. O grupo inteiro leva 5 segundos, e faltando alguém são 15. Da fase 2 em
+              diante, cajus tentam atrapalhar. Só então o último chefe acorda.
+            </li>
+            <li>
+              <strong>Chefe derrotado não volta:</strong> os quatro chefes de cada fase caem uma vez
+              só. Eles só voltam se a fase for perdida, junto com as cascas.
+            </li>
+            <li>
+              <strong>Mais fôlego:</strong> a barra amarela aumentou e volta mais rápido. Quem luta
+              de perto, a Espadachim e a Margot, tem mais fôlego que a Arqueira e a Maga do Eclipse.
+            </li>
+            <li>
+              <strong>Volta para a luta:</strong> os chefes esperam 20 segundos depois que alguém
+              levanta para começar a recuperar vida, então dá tempo de voltar da vila.
             </li>
           </ul>
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
@@ -2222,16 +2265,6 @@
           Jogar de novo
         </button>
       </footer>
-    </dialog>
-    <dialog
-      id="fallen"
-      class="window"
-      aria-labelledby="fallen-title"
-      aria-describedby="fallen-text"
-    >
-      <h2 id="fallen-title">Você caiu</h2>
-      <p id="fallen-text"></p>
-      <button id="rise" class="button main" type="button" autofocus>Renascer</button>
     </dialog>
   </body>
 </html>

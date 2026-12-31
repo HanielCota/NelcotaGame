@@ -79,6 +79,9 @@ export interface ShownMatch extends ShownCalled {
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
+  trees: Surroundings["trees"];
+  /** `wakingSeconds` counts since the sun was full. */
+  rite: Surroundings["rite"] & { wakingSeconds: number | null };
   hope: Surroundings["hope"];
   events: MatchEvent[];
 }
@@ -87,9 +90,11 @@ export interface ShownMatch extends ShownCalled {
 export interface PlayedMatch {
   /** Others may be in it, so it goes on while the menu of this page is open. */
   readonly isShared: boolean;
-  /** Lets this time pass and tells how everything is now. */
   /** Asks for one of the blessings that are offered. The answer comes with the next states. */
   bless: (blessing: Blessing) => void;
+  /** Who is on the ground follows this friend, so the next states show what is around them. */
+  watch: (friend: string | null) => void;
+  /** Lets this time pass and tells how everything is now. */
   advance: (command: Command, seconds: number) => ShownMatch;
 }
 
@@ -200,6 +205,18 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
   }));
 }
 
+/** The sun fills without steps, and goes back to nothing at once. */
+function riteBetween({ before, after, share, lag }: Between<World>): ShownMatch["rite"] {
+  const { rite } = after;
+  const isFilling = rite.share > before.rite.share;
+
+  return {
+    ...rite,
+    share: isFilling ? lerp(before.rite.share, rite.share, share) : rite.share,
+    wakingSeconds: rite.wakingSteps === null ? null : secondsAt(rite.wakingSteps, lag),
+  };
+}
+
 /**
  * The match always walks in steps of the same size, and the screen draws whenever it can. A picture
  * between two steps mixes both, so the movement is smooth on any screen.
@@ -240,6 +257,8 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,
+    trees: after.trees,
+    rite: riteBetween(moment),
     hope: after.hope,
   };
 }

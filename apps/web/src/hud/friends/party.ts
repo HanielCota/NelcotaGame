@@ -7,6 +7,7 @@ import { type Named, nameOfFriend } from "./friend-names";
 interface Friend extends Named {
   readonly hero: HeroKind;
   readonly isAway: boolean;
+  readonly isDown: boolean;
   /** How much health is left, from 0 to 1. */
   readonly share: number;
   /** How much of it the falls took for the rest of the phase. */
@@ -55,6 +56,7 @@ function createLine(): Line {
     object,
     show(friend) {
       setText(name, nameOfFriend(friend));
+      object.toggleAttribute("data-down", friend.isDown);
       setShare(object, friend.share);
       setGone(object, friend.gone);
 

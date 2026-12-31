@@ -4,7 +4,6 @@ import { FALLING_SWORD } from "./combat/called/falling-sword";
 import { WIND } from "./combat/called/whirlwind";
 import { COUNTER, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
 import { ATTACKS } from "./enemies/attacks/attacks";
-import { hideLastBoss, ROSTERS } from "./enemies/bosses";
 import { damageOf, type Enemy, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { ENEMIES, type EnemyKind } from "./enemies/traits";
@@ -17,6 +16,7 @@ import type { MatchEvent } from "./match-event";
 import { type Command, STANDING, type Want } from "./players/command";
 import { FULL_HEALTH, placePlayer } from "./players/player";
 import { FALL } from "./players/vitals/health";
+import { HAUL } from "./rebirth/haul";
 import { stepsIn } from "./time";
 import { DUMMY_STRIKE } from "./training/dummies";
 
@@ -227,7 +227,7 @@ test("the last blow makes somebody fall once, and the dummy leaves them alone", 
 
   weaken(fight, 1);
 
-  expect(kindsOf(run(fight, 6))).toEqual(["hurt", "fell"]);
+  expect(kindsOf(run(fight, 6))).toEqual(["hurt", "fell", "rose"]);
   expect(fight.dummies.every(({ strikeSteps }) => strikeSteps === 0)).toBe(true);
 });
 
@@ -235,29 +235,14 @@ test("a dummy that only stands beside somebody makes them fall in the end, even 
   expect(kindsOf(run(standBy(STRIKER, 2), 60)).filter((kind) => kind === "fell")).toHaveLength(1);
 });
 
-test("who fell alone rises on the altar, with a little less health, only when they ask for it", () => {
+test("who fell alone stands again beside the campfire, with a little less health", () => {
   const fight = standBy(STRIKER, 2);
 
   weaken(fight, 1);
   run(fight, DUMMY_STRIKE.landsAt);
-  fight.wish("ana", ask("rise"));
 
-  expect(kindsOf(run(fight, FALL.seconds + 1))).toEqual([]);
-
-  fight.wish("ana", ask("rise"));
-
-  expect(kindsOf(run(fight, 0.5))).toEqual(["rose"]);
+  expect(kindsOf(run(fight, FALL.seconds + HAUL.laysAt + 0.1))).toEqual(["rose"]);
   expect(fight.players.get("ana")).toMatchObject({ health: 90, action: { kind: "free" } });
-});
-
-test("who stands does not go to the altar by asking to rise", () => {
-  const fight = standBy(STRAW, 9);
-  const before = fight.players.get("ana");
-
-  fight.wish("ana", ask("rise"));
-
-  expect(run(fight, 0.5)).toEqual([]);
-  expect(fight.players.get("ana")).toMatchObject({ x: before?.x, z: before?.z });
 });
 
 test("a guard at the right moment answers the dummy instead of being hurt", () => {
@@ -454,7 +439,7 @@ test("no enemy goes after who is at the ranch or on the ground", () => {
 
   expect(run(home, 3)).toEqual([]);
   expect(fallen.players.get("ana")?.action.kind).toBe("fallen");
-  expect(run(fallen, 3)).toEqual([]);
+  expect(run(fallen, 1)).toEqual([]);
 });
 
 test("the wind stays with a mini boss, which it hurts many times and never lifts", () => {
@@ -513,22 +498,6 @@ test("the cashews of the trees are not a goal of the match", () => {
 
 test("the defeat of the king counts too", () => {
   expect(defeat("kingCashew").progress.defeatedBosses).toEqual(["kingCashew"]);
-});
-
-test("the king comes only after the last of the four mini bosses", () => {
-  const enemy = { ...enemyOf(meet("queenNut", 2)), health: 1 };
-  const fight = new Fight(1, new Horde([enemy, hideLastBoss(1)]));
-
-  fight.progress.defeatedBosses = ROSTERS[1].minis.filter((kind) => kind !== "queenNut");
-  fight.place("ana", { ...placePlayer(PLACES.stoneCircle), heading: 0 });
-
-  expect(fight.enemies.at(-1)?.action.kind).toBe("gone");
-
-  fight.wish("ana", ask("swing", { target: enemy }));
-  run(fight, 1);
-
-  expect(fight.progress.defeatedBosses).toHaveLength(ROSTERS[1].minis.length);
-  expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
 });
 
 test("a boss aims ahead of who runs, and right at who stands still", () => {

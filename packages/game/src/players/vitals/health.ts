@@ -16,7 +16,7 @@ export const RECOVERY = {
   ranch: { perSecond: 9, upToShare: 1 },
 } as const;
 
-/** How long a body takes to reach the ground. Only then it may rise. */
+/** How long a body takes to reach the ground. Only then somebody takes it to the campfire. */
 export const FALL = { seconds: 1.05 } as const;
 
 export function isFallen({ action }: Pick<Player, "action">): boolean {
