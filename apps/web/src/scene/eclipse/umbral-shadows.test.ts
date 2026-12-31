@@ -3,13 +3,16 @@ import { expect, test } from "bun:test";
 import {
   Bone,
   BoxGeometry,
+  Camera,
   Float32BufferAttribute,
   Group,
   InstancedMesh,
   type Object3D,
+  Scene,
   Skeleton,
   SkinnedMesh,
   Uint16BufferAttribute,
+  WebGLRenderer,
 } from "three";
 
 import type { Pose } from "../characters/pose";
@@ -51,6 +54,25 @@ function isPieces(part: Object3D): part is InstancedMesh {
   return part instanceof InstancedMesh;
 }
 
+/** The renderer selects the fallback at draw time. It needs no graphics context for this. */
+function renderFirst(shadows: Object3D, body: Group): InstancedMesh {
+  const [first] = shadows.children.filter(isPieces);
+  if (first === undefined || Array.isArray(first.material)) {
+    throw new Error("Missing shadow pieces");
+  }
+
+  first.onBeforeRender(
+    WebGLRenderer.prototype,
+    new Scene(),
+    new Camera(),
+    first.geometry,
+    first.material,
+    body,
+  );
+
+  return first;
+}
+
 test("the shadow stays where the body is, even after it moved", () => {
   const body = createBody();
   const shadows = createUmbralShadows(body);
@@ -58,9 +80,11 @@ test("the shadow stays where the body is, even after it moved", () => {
   body.position.set(0, 0, -4);
   shadows.show(STEPPING, 1 / 60);
 
-  const [first] = shadows.object.children.filter(isPieces);
-  const places = first?.geometry.getAttribute("start");
+  // Move between the simulation and rendering to verify the first pose stays frozen.
+  body.position.z = 6;
+  body.updateMatrixWorld(true);
+  const first = renderFirst(shadows.object, body);
 
-  expect(first?.visible).toBe(true);
-  expect(places?.getZ(0)).toBeCloseTo(-4, 0);
+  expect(first.visible).toBe(true);
+  expect(first.geometry.getAttribute("start").getZ(0)).toBeCloseTo(-4, 0);
 });

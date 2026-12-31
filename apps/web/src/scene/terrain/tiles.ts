@@ -1,4 +1,4 @@
-import { groundHeightAt, type GroundPoint, waterAt } from "@nelcota/game";
+import { groundHeightAt, type GroundPoint, LANDS, waterAt } from "@nelcota/game";
 
 /** Half of the ground that is drawn: bigger than the map, so the camera never sees its end. */
 export const GROUND_HALF_SIZE = 80;
@@ -46,8 +46,7 @@ function probe(startX: number, startZ: number): Pick<GroundTile, "isWet" | "isLe
   return { isWet, isLevel: !isWet || isSea };
 }
 
-/** The ground around the middle of a land. */
-export function tilesOfGround(middle: GroundPoint = { x: 0, z: 0 }): GroundTile[] {
+function findTiles(middle: GroundPoint): GroundTile[] {
   const tiles: GroundTile[] = [];
 
   for (let across = -GROUND_HALF_SIZE; across < GROUND_HALF_SIZE; across += TILE_METERS) {
@@ -58,6 +57,23 @@ export function tilesOfGround(middle: GroundPoint = { x: 0, z: 0 }): GroundTile[
       tiles.push({ x, z, ...probe(x, z) });
     }
   }
+
+  return tiles;
+}
+
+const byMiddle = new Map<GroundPoint, GroundTile[]>();
+
+/** The water, earth and height texture all use the same tile boundaries. */
+export function tilesOfGround(middle: GroundPoint = LANDS.meadow.middle): GroundTile[] {
+  const known = byMiddle.get(middle);
+
+  if (known !== undefined) {
+    return known;
+  }
+
+  const tiles = findTiles(middle);
+
+  byMiddle.set(middle, tiles);
 
   return tiles;
 }

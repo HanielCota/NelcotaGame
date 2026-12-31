@@ -118,6 +118,7 @@ export {
 } from "./geometry/shapes";
 export {
   BANDSTAND,
+  BRIDGE,
   CAMPFIRE,
   FENCE_POSTS,
   HOUSE,
@@ -170,8 +171,14 @@ export type { Surroundings } from "./surroundings";
 export { createMatch, type Match } from "./match";
 export type { TakeDrink } from "./fight";
 export type { MatchEvent } from "./match-event";
-export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
-export { nextPhase, type Phase, PHASE_LOST_SECONDS, PHASE_REST_SECONDS, PHASES } from "./phase";
+export {
+  ARCH as BRIDGE_ARCH,
+  RAMP_METERS as BRIDGE_RAMP_METERS,
+  EDGE_METERS as DECK_EDGE_METERS,
+  DEEPEST_STEP_METERS,
+  floorHeightAt,
+} from "./movement/floor";
+export { nextPhase, type Phase, PHASE_LOST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export {
   type Ailment,
