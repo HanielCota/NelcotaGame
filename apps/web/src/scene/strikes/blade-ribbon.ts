@@ -1,5 +1,6 @@
 import {
   BAT_POUNCE,
+  CELESTIAL_BLAST,
   CLEAVES,
   CONJURED_SWORD,
   COUNTER,
@@ -7,6 +8,7 @@ import {
   EXECUTION,
   FINAL_CUT,
   FINISH,
+  LEAF_WAVE,
   NOBLE_CUTS,
   SKY_SWORD,
   SWINGS,
@@ -81,6 +83,8 @@ const CUTS: Partial<Record<Move, Cut>> = {
   nobleLeft: { start: 0.03, end: NOBLE_CUTS[1].landsAt * 1.8 },
   nobleHigh: { start: 0.04, end: NOBLE_CUTS[2].landsAt * 1.8 },
   nobleSpin: { start: 0.05, end: NOBLE_CUTS[3].landsAt * 1.6 },
+  leafWave: { start: 0.02, end: LEAF_WAVE.releasesAt * 1.8 },
+  celestialBlast: { start: CELESTIAL_BLAST.burstsAt - 0.1, end: CELESTIAL_BLAST.burstsAt + 0.05 },
   conjuredCut: { start: 0.05, end: CONJURED_SWORD.landsAt + 0.1 },
   execution: { start: EXECUTION.arrivesAt + 0.03, end: EXECUTION.cutsAt[1] + 0.08 },
   finalCut: { start: FINAL_CUT.landsAt - 0.14, end: FINAL_CUT.landsAt + 0.08 },

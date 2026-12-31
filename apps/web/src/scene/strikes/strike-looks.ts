@@ -334,7 +334,7 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     ...PLAIN,
     landing: [
       { burst: BURSTS.spinDust, height: 0.12 },
-      { burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.1 },
+      { burst: IMPERIAL_BURSTS.bladePetals, height: 1.1 },
     ],
     impact: { shake: SHAKE, biteSeconds: 0.065 },
   },
@@ -346,13 +346,13 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   },
   leafWave: {
     ...PLAIN,
-    landing: [{ burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.3 }],
+    landing: [{ burst: IMPERIAL_BURSTS.bladePetals, height: 1.3 }],
     impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
   },
   seaWave: {
     ...PLAIN,
     landing: [
-      { burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.3 },
+      { burst: IMPERIAL_BURSTS.bladePetals, height: 1.3 },
       { burst: IMPERIAL_BURSTS.goldenSparks, height: 1.3 },
     ],
     impact: { shake: SHAKE, biteSeconds: 0 },
@@ -368,7 +368,7 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   extermination: PLAIN,
   conjuredCut: {
     ...PLAIN,
-    landing: [{ burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.1 }],
+    landing: [{ burst: IMPERIAL_BURSTS.bladePetals, height: 1.1 }],
     landingShake: 0.3,
     impact: { shake: SHAKE, biteSeconds: 0.08 },
   },
@@ -387,14 +387,14 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   celestialBlast: {
     ...PLAIN,
     landing: [
-      { burst: IMPERIAL_BURSTS.blueLeaves, height: 0.8 },
+      { burst: IMPERIAL_BURSTS.manyBladePetals, height: 0.8 },
       { burst: BURSTS.skyLight, height: 0.7 },
     ],
     landingShake: 0.6,
   },
   execution: {
     ...PLAIN,
-    landing: [{ burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.2 }],
+    landing: [{ burst: IMPERIAL_BURSTS.bladePetals, height: 1.2 }],
     landingShake: 0.2,
     impact: { shake: SHAKE, biteSeconds: 0.05 },
   },
@@ -408,7 +408,7 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   },
   finalCut: {
     ...PLAIN,
-    trail: { burst: IMPERIAL_BURSTS.manyBladeLeaves, height: 1.1, shares: [0.1, 0.4, 0.75] },
+    trail: { burst: IMPERIAL_BURSTS.manyBladePetals, height: 1.1, shares: [0.1, 0.4, 0.75] },
     landingShake: 1,
   },
   ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },

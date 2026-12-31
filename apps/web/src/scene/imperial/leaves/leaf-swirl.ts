@@ -16,13 +16,13 @@ import { InstancedMesh, type Node, type UniformNode } from "three/webgpu";
 
 import { createGlowPaint } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
-import { createPetal } from "../../drawing/shapes/petal";
-import { IMPERIAL } from "../imperial-paint";
+import { createBlossomPetal } from "../../drawing/shapes/petal";
+import { BLOSSOM } from "../imperial-paint";
 
 const FULL_TURN = Math.PI * 2;
 
 /** The petal is 0.3 meters long, and the camera is far. */
-const LEAF_SIZE = 1.15;
+const LEAF_SIZE = 1.05;
 
 /** How the leaves that turn around a place are now. */
 export interface Swirl {
@@ -86,7 +86,7 @@ export interface LeafSwirl {
   readonly follow: (swirl: Swirl, seconds: number) => void;
 }
 
-/** Many golden leaves that turn around a place. The card alone moves them. */
+/** Many pink petals that turn around a place. The card alone moves them. */
 export function createLeafSwirl(count: number): LeafSwirl {
   const age = uniform(0);
   const shape: Shape = {
@@ -108,12 +108,12 @@ export function createLeafSwirl(count: number): LeafSwirl {
     vec3(tumble, angle.add(Math.PI / 2), tumble.mul(0.6)),
   );
   const tone = mix(
-    mix(paint(IMPERIAL.amber), paint(IMPERIAL.gold), order.mul(3).clamp(0, 1)),
-    paint(IMPERIAL.cream),
+    mix(paint(BLOSSOM.rose), paint(BLOSSOM.pink), order.mul(3).clamp(0, 1)),
+    paint(BLOSSOM.pale),
     chance.sub(0.62).mul(6).clamp(0, 1),
   );
   const object = new InstancedMesh(
-    createPetal(),
+    createBlossomPetal(),
     createGlowPaint({
       transparent: false,
       depthWrite: true,

@@ -202,7 +202,7 @@ test(
       await view.resize(width, height);
       // eslint-disable-next-line no-await-in-loop -- the reason above
       const problems = await view.evaluate(`(() => {
-        const skills = [...document.querySelectorAll("#moves > .skill")].map((skill) => {
+        const skills = [...document.querySelectorAll("#moves > .skill:not([hidden])")].map((skill) => {
           const { left, top, width } = skill.getBoundingClientRect();
 
           return { id: skill.id, x: left + width / 2, y: top + width / 2, radius: width / 2 };

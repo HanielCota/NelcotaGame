@@ -29,7 +29,7 @@ Defeat four mini bosses, bring down the **Cajuzão**, king of the cashews, and d
 | <img src="apps/web/assets/portraits/heroes/eclipse-mage.webp" alt="Portrait of the eclipse mage" width="72"> | **Maga do Eclipse**  | Fights from far: seals enemies with the moon, and then black flames and a black sun find them |
 | <img src="apps/web/assets/portraits/heroes/bonfire-mage.webp" alt="Portrait of the bonfire mage" width="72"> | **Maga da Fogueira** | Takes care of the group: heals, shields, sets enemies on fire and calls a meteor of lava      |
 |           <img src="apps/web/assets/portraits/heroes/niri.webp" alt="Portrait of Niri" width="72">           | **Niri**             | Lifts enemies and stones, throws them at each other and gives back what is thrown at him      |
-|        <img src="apps/web/assets/portraits/heroes/caetano.webp" alt="Portrait of Caetano" width="72">        | **Caetano**          | A katana that breaks into a thousand leaves, and four stages, each with its own moves         |
+|        <img src="apps/web/assets/portraits/heroes/caetano.webp" alt="Portrait of Caetano" width="72">        | **Caetano**          | A katana that lets go of a thousand pink petals, and four stages, each with its own moves     |
 
 Run with <kbd>WASD</kbd>, aim with the mouse, attack with the left button, roll with <kbd>Space</kbd> and use the skills with the right button, <kbd>Q</kbd>, <kbd>E</kbd> and <kbd>R</kbd>. It also plays on phones and gamepads.
 
