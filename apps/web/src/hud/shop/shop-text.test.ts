@@ -13,7 +13,7 @@ const NEW: ShopView = {
       vampireMaid: null,
       eclipseMage: null,
       bonfireMage: null,
-      gravityMage: null,
+      engraver: null,
       leafSwordsman: null,
     },
   },
@@ -32,7 +32,7 @@ const DRESSED: ShopView = {
       vampireMaid: null,
       eclipseMage: null,
       bonfireMage: null,
-      gravityMage: null,
+      engraver: null,
       leafSwordsman: null,
     },
   },
@@ -69,7 +69,7 @@ test("the shop speaks of Niri as a man", () => {
   expect(describeServed({ kind: "outfit", outfit: "luarDoSertao" })).toBe(
     "Roupa comprada. O Niri já está com ela.",
   );
-  expect(describeServed({ kind: "wear", hero: "gravityMage", outfit: "reiDoCangaco" })).toBe(
+  expect(describeServed({ kind: "wear", hero: "engraver", outfit: "reiDoCangaco" })).toBe(
     "O Niri trocou de roupa.",
   );
 });

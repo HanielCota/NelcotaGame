@@ -11,10 +11,6 @@ import { createWaitingFlames } from "../eclipse/abyss/waiting-flames";
 import { createVoidOrb } from "../eclipse/orb/void-orb";
 import { createTotalEclipse } from "../eclipse/total/total-eclipse";
 import { createUmbralShadows } from "../eclipse/umbral-shadows";
-import { createWorldLift } from "../gravity/collapse/world-lift";
-import { createHandHole } from "../gravity/hand-hole";
-import { createMirrorDome } from "../gravity/mirror-dome";
-import { createPresence } from "../gravity/presence";
 import { createIceCircle } from "../ice/ice-circle";
 import { createAfterImage } from "../imperial/form/after-image";
 import { createEmperorWings } from "../imperial/form/emperor-wings";
@@ -39,10 +35,6 @@ function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] 
 
   if (hero === "bonfireMage" && orb !== null) {
     return [createStaffLight(orb), createFlameLane(), createCloakWave()];
-  }
-
-  if (hero === "gravityMage" && palm !== null) {
-    return [createHandHole(palm), createPresence(), createMirrorDome(), createWorldLift()];
   }
 
   if (hero === "leafSwordsman") {

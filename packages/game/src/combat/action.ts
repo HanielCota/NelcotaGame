@@ -5,7 +5,11 @@ import { type AxeAction, axeTimingOf, isAxeAction } from "./axe/axe-action";
 import { type BonfireAction, bonfireTimingOf, isBonfireAction } from "./bonfire/bonfire-action";
 import { type BowAction, bowTimingOf, isBowAction } from "./bow/bow-action";
 import { type EclipseAction, eclipseTimingOf, isEclipseAction } from "./eclipse/eclipse-action";
-import { type GravityAction, gravityTimingOf, isGravityAction } from "./gravity/gravity-action";
+import {
+  type EngravingAction,
+  engravingTimingOf,
+  isEngravingAction,
+} from "./engraving/engraving-action";
 import { isLeafAction, type LeafAction, leafTimingOf } from "./leaves/leaf-action";
 import {
   type ComboStep,
@@ -46,7 +50,7 @@ export type Action =
   | AxeAction
   | EclipseAction
   | BonfireAction
-  | GravityAction
+  | EngravingAction
   | LeafAction
   /** The health is over. It only ends beside the campfire, when somebody helps. */
   | (Underway & { readonly kind: "fallen" });
@@ -56,7 +60,7 @@ export type ActiveAction = Exclude<Action, { kind: "free" }>;
 /** The ones that no bow, no axe and no magic are needed for. */
 type SwordAction = Exclude<
   ActiveAction,
-  BowAction | AxeAction | EclipseAction | BonfireAction | GravityAction | LeafAction
+  BowAction | AxeAction | EclipseAction | BonfireAction | EngravingAction | LeafAction
 >;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
@@ -92,13 +96,11 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   flameLane: "dash",
   emberCloak: "parry",
   meteorCall: "skySword",
-  arcaneShot: "swing",
-  levitation: "whirlwind",
-  hurl: "swing",
-  repulsion: "dash",
-  arcaneMirror: "parry",
-  collapse: "skySword",
-  crush: null,
+  gougeCut: "swing",
+  jaguarCall: "whirlwind",
+  oxRide: "dash",
+  pageFold: "parry",
+  peacockCall: "skySword",
   nobleCut: "swing",
   leafVolley: "swing",
   whiteRay: "whirlwind",
@@ -204,8 +206,8 @@ function timingOf(action: ActiveAction): MoveTiming {
     return bonfireTimingOf(action);
   }
 
-  if (isGravityAction(action)) {
-    return gravityTimingOf(action);
+  if (isEngravingAction(action)) {
+    return engravingTimingOf(action);
   }
 
   if (isLeafAction(action)) {

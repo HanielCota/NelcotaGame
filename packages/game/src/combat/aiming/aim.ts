@@ -10,6 +10,7 @@ import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
 import { ARROWS } from "../bow/arrow-kinds";
+import { GOUGE_CUT } from "../engraving/engraving-skills";
 import { type Foe, gapTo } from "../foe";
 import { lockedFoe } from "./lock";
 import { findNextStriker } from "./next-blow";
@@ -162,7 +163,7 @@ const ATTACK_METERS: Record<HeroKind, number> = {
   vampireMaid: SWING_HELP.meters,
   eclipseMage: ARROWS.astralDart.meters,
   bonfireMage: ARROWS.spark.meters,
-  gravityMage: ARROWS.arcaneBolt.meters,
+  engraver: GOUGE_CUT.reach,
   leafSwordsman: SWING_HELP.meters,
 };
 
@@ -205,7 +206,7 @@ const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   vampireMaid: foeOfSwing,
   eclipseMage: foeOfShot,
   bonfireMage: foeOfShot,
-  gravityMage: foeOfShot,
+  engraver: foeOfSwing,
   leafSwordsman: foeOfSwing,
 };
 

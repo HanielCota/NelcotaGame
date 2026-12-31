@@ -1,10 +1,11 @@
 import {
   type Action,
   type Arrow,
+  type Beast,
   changeCalled,
+  type Drawing,
   ENEMIES,
   type Enemy,
-  type Grasp,
   type GroundPoint,
   type LunarField,
   type Match,
@@ -97,7 +98,6 @@ function describeEnemy(enemy: Enemy): SentEnemy {
     burnSteps: unlessAtRest("burnSteps", enemy.burnSteps),
     blazeSteps: unlessAtRest("blazeSteps", enemy.blazeSteps),
     slowSteps: unlessAtRest("slowSteps", enemy.slowSteps),
-    weakSteps: unlessAtRest("weakSteps", enemy.weakSteps),
     seal: unlessAtRest("seal", enemy.seal),
     action,
   };
@@ -105,7 +105,7 @@ function describeEnemy(enemy: Enemy): SentEnemy {
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
   const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
-  const { unarmedSteps, night, mirror, ailment, barrier, form } = player;
+  const { unarmedSteps, night, ailment, barrier, form } = player;
   const action: Action = player.action;
 
   return {
@@ -125,7 +125,6 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     night,
     barrier,
     form,
-    mirror,
     isAway,
   };
 }
@@ -152,8 +151,25 @@ function eyesOf(match: Match, player: Player, watching: string | null): Player {
   return match.findPlayer(watching) ?? player;
 }
 
-function describeGrasp({ id, owner, x, z, height, steps, foe, thing }: Grasp): Grasp {
-  return { id, owner, x: round(x), z: round(z), height: round(height), steps, foe, thing };
+function describeBeast({ x, z, heading, target, ...beast }: Beast): Beast {
+  const { id, owner, beast: kind, steps, isRisen, foe } = beast;
+
+  return {
+    id,
+    owner,
+    beast: kind,
+    x: round(x),
+    z: round(z),
+    heading: round(heading),
+    steps,
+    isRisen,
+    foe,
+    target: { x: round(target.x), z: round(target.z) },
+  };
+}
+
+function describeDrawing({ id, owner, beast, x, z, heading, steps }: Drawing): Drawing {
+  return { id, owner, beast, x: round(x), z: round(z), heading: round(heading), steps };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -205,7 +221,8 @@ export function lookAround(
     arrows: seen.arrows.map(describeArrow),
     thrownAxes: seen.thrownAxes.map(describeAxe),
     lunarFields: seen.lunarFields.map(describeField),
-    grasps: seen.grasps.map(describeGrasp),
+    beasts: seen.beasts.map(describeBeast),
+    drawings: seen.drawings.map(describeDrawing),
     mines: mines.filter((mine) => isNear(mine, eyes)),
     hearts: hearts.filter((heart) => isNear(heart, eyes)),
     phase,

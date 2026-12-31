@@ -8,8 +8,9 @@ import { type Action, isNow } from "../action";
 import { SPARK, SPARKS } from "../bonfire/bonfire-skills";
 import { type Crystal, releasedCrystal } from "../eclipse/crystals";
 import { DART, DARTS } from "../eclipse/eclipse-skills";
+import { FALCON_CUT } from "../engraving/engraving-skills";
+import { isFalcon } from "../engraving/gouge-cut";
 import { type Foe, gapTo, gapToWay } from "../foe";
-import { ARCANE_SHOT, ARCANE_SHOTS } from "../gravity/gravity-skills";
 import { isLeafAction, type LeafAction, paced } from "../leaves/leaf-action";
 import { LEAF_WAVE, WHITE_RAY } from "../leaves/leaf-skills";
 import type { Strike } from "../strikes";
@@ -66,7 +67,6 @@ function volleyTurn(steps: number): number | null {
 const SPELLS = {
   astralDart: { releasesAt: DART.releasesAt, kinds: DARTS },
   spark: { releasesAt: SPARK.releasesAt, kinds: SPARKS },
-  arcaneShot: { releasesAt: ARCANE_SHOT.releasesAt, kinds: ARCANE_SHOTS },
 } as const;
 
 /** What leaves the fingers or the blade of the swordsman of the leaves in this step, or null. */
@@ -81,15 +81,20 @@ function releasedLeaf(action: LeafAction): ArrowKind | null {
   }
 }
 
+function releasedFalcon(action: Extract<Action, { kind: "gougeCut" }>): ArrowKind | null {
+  return isFalcon(action) && isNow(action, FALCON_CUT.releasesAt) ? "paperFalcon" : null;
+}
+
 function releasedKind(action: Action): ArrowKind | null {
   switch (action.kind) {
     case "shot":
       return isNow(action, SHOTS[action.combo].releasesAt) ? ICE_SHOTS[action.combo] : null;
     case "sunShot":
       return isNow(action, SUN_SHOT.releasesAt) ? "winterArrow" : null;
+    case "gougeCut":
+      return releasedFalcon(action);
     case "astralDart":
-    case "spark":
-    case "arcaneShot": {
+    case "spark": {
       const { releasesAt, kinds } = SPELLS[action.kind];
 
       return isNow(action, releasesAt) ? kinds[action.combo] : null;

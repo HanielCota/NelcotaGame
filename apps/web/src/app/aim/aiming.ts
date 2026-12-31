@@ -6,9 +6,6 @@ import type { ShownPlayer } from "../match/shown-match";
 import { findTarget } from "./find-target";
 import { createTargetLock, findLockable } from "./target-lock";
 
-/** From the feet of who floats to the middle of their body, which is what follows the mouse. */
-const HELD_MIDDLE_METERS = 0.6;
-
 /** Where the person of this page aims, from what they saw in the last picture. */
 export interface Aiming {
   /** Somebody has just entered a match. */
@@ -52,17 +49,6 @@ export function createAiming(
       }
 
       const locked = lock.follow(player, foes);
-      const { carried } = player;
-
-      // Who floats goes to the mouse, also when the aim is locked on them, and not to their own feet.
-      if (carried !== null && (locked === null || locked.id === carried.foe)) {
-        const middle = feet + carried.height + HELD_MIDDLE_METERS;
-
-        return {
-          target: findTarget(spot, picture, camera, { feet: middle, bodies: [] }),
-          lockedOn: locked?.id ?? null,
-        };
-      }
 
       return locked === null
         ? { target: findTarget(spot, picture, camera, { feet, bodies: foes }), lockedOn: null }

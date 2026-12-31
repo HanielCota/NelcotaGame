@@ -18,8 +18,7 @@ const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set([
   "shot",
   "astralDart",
   "spark",
-  "arcaneShot",
-  "levitation",
+  "gougeCut",
   "leafVolley",
   "leafControl",
 ]);

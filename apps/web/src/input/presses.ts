@@ -1,6 +1,7 @@
 import {
   AIMED_SKILLS,
   type AimedSkill,
+  endsWithAttack,
   type HeroKind,
   startsAtOnce,
   type Want,
@@ -49,9 +50,12 @@ export class Presses {
 
   /** Something went down, and `release` or `cancel` will tell when the same holder goes up. */
   hold(want: Want, holder: string): void {
+    if (this.hero !== null && endsWithAttack(this.hero, want)) {
+      this.holders.clear(); // an attack that was already held would end the skill at once
+    }
+
     if (this.hero !== null && startsAtOnce(this.hero, want)) {
       this.aimed = null;
-      this.holders.clear(); // an attack that was already held would end the skill at once
       this.press(want);
 
       return;

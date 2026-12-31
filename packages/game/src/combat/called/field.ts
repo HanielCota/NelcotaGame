@@ -1,5 +1,4 @@
 import type { Pull } from "../../enemies/blows";
-import type { Perch } from "../../enemies/enemy";
 import type { GroundPoint } from "../../geometry/shapes";
 import type { Player } from "../../players/player";
 import type { Gain } from "../../players/power";
@@ -21,10 +20,6 @@ interface Crowd {
   readonly pull: (hole: GroundPoint, pull: Pull) => void;
   /** Holds the feet of who has these names, only in this step. */
   readonly slow: (foes: readonly string[]) => void;
-  /** Puts somebody without weight in this place. */
-  readonly float: (foe: string, spot: Perch) => void;
-  /** Every blow hurts them more, for this many steps. */
-  readonly weaken: (foes: readonly string[], steps: number) => void;
 }
 
 /** Who the skills meet on their way. */
@@ -38,5 +33,7 @@ export interface Field {
   /** Gives power to somebody who controls the enemies without hurting them. */
   readonly gather: (owner: string, gain: Gain) => void;
   /** Null when they left the match or fell. */
-  readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action" | "carried"> | null;
+  readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "heading" | "action"> | null;
+  /** Everybody of the match who is on their feet. */
+  readonly readPeople: () => readonly GroundPoint[];
 }

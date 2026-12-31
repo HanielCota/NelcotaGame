@@ -339,7 +339,6 @@ test("what is at rest in an enemy does not travel, and the page reads it as it w
         chillSteps: enemy.chillSteps,
         bleedSteps: enemy.bleedSteps,
         slowSteps: enemy.slowSteps,
-        weakSteps: enemy.weakSteps,
         seal: enemy.seal,
       })),
     },

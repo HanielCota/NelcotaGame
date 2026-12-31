@@ -5,8 +5,8 @@ import type { ShownMatch } from "../apps/web/src/app/match/shown-match";
 import {
   type Command,
   createMatch,
-  HURL,
   ICE_VOLLEY,
+  OX_RIDE,
   PLACES,
   RUN_METERS_PER_SECOND,
   STANDING,
@@ -281,44 +281,42 @@ interface Start {
 
 const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
 
-/** The mouse goes around the gravity mage, near and far, from the lift to the throw. */
-function carryAround(step: number): Command {
+/** Rides the ox in a circle around the place, and jumps off after a while. */
+function rideAround(step: number): Command {
   const { x, z } = PLACES[QUIET_PLACE];
 
   return {
     ...STANDING,
-    target: {
-      x: x + Math.sin(step / 30) * (5 + Math.sin(step / 17) * 2),
-      z: z + Math.cos(step / 30) * 5,
-    },
-    wants: [...pressAt("whirlwind", 60)(step).wants, ...pressAt("swing", 300)(step).wants],
+    target: { x: x + Math.sin(step / 25) * 6, z: z + Math.cos(step / 25) * 6 },
+    wants: [...pressAt("dash", 60)(step).wants, ...pressAt("dash", 140)(step).wants],
   };
 }
 
-/** From the hand of the gravity mage to what they hold, in each picture. */
-function gapsToHand({ pictures }: RemotePage): number[] {
-  return pictures.flatMap(({ grasps: [grasp], player: { carried } }) =>
-    grasp === undefined || carried === null
-      ? []
-      : [Math.hypot(grasp.x - carried.x, grasp.z - carried.z)],
-  );
-}
-
-describe.each(NETWORKS)("what the gravity mage holds, on %s", (_, delay, _mostMeters) => {
-  test("is always in the hand, and flies away without a jump", () => {
+describe.each(NETWORKS)("the ox of the engraver, on %s", (_, delay, _mostMeters) => {
+  test("runs without a jump, and leaves the same drawing for everybody", () => {
     const room = new Room("ABCDEFGH");
-    const page = new RemotePage(room, delay, QUIET_PLACE, "gravityMage");
+    const niri = new RemotePage(room, delay, QUIET_PLACE, "engraver");
+    const friend = new RemotePage(room, delay, QUIET_PLACE);
 
-    play(room, [{ page, commandAt: carryAround }], 7);
+    play(
+      room,
+      [
+        { page: niri, commandAt: rideAround },
+        { page: friend, commandAt: stand },
+      ],
+      5,
+    );
 
-    // The first moments slide from where the server has it.
-    const gaps = gapsToHand(page).slice(stepsIn(0.6));
-    const places = page.pictures.flatMap(({ grasps }) => grasps.slice(0, 1));
+    const places = niri.pictures.map(({ player }) => player);
+    const riding = places.filter(({ action }) => action.kind === "oxRide");
+    const drawingsOf = ({ pictures }: RemotePage) =>
+      pictures.at(-1)?.drawings.map(({ beast, x, z }) => ({ beast, x, z }));
 
-    expect(gaps.length).toBeGreaterThan(stepsIn(2));
-    expect(Math.max(...gaps)).toBeLessThan(0.05);
-    expect(biggestStride(places)).toBeLessThan(HURL.metersPerSecond * STEP_SECONDS * 1.5);
-    expect(landingsOf(page, "hurl") + landingsOf(page, "barrel")).toBe(1);
+    expect(riding.length).toBeGreaterThan(stepsIn(1));
+    expect(riding.length).toBeLessThan(stepsIn(1.6));
+    expect(biggestStride(places)).toBeLessThan(OX_RIDE.metersPerSecond * STEP_SECONDS * 1.5);
+    expect(drawingsOf(niri)).toMatchObject([{ beast: "ox" }]);
+    expect(drawingsOf(friend)).toEqual(drawingsOf(niri));
   });
 });
 

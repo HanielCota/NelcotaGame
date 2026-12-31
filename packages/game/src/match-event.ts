@@ -51,8 +51,6 @@ export type MatchEvent =
       readonly foe: string;
       readonly isPerfect: boolean;
     })
-  /** The barrier of somebody caught something that flew. */
-  | (GroundPoint & { readonly kind: "caught"; readonly who: string; readonly foe: string })
   | (GroundPoint & { readonly kind: "hurt"; readonly who: string; readonly damage: number })
   /** A blow of a boss left something on somebody. It comes right after that blow. */
   | (GroundPoint & {
