@@ -9,12 +9,12 @@ import { BOSSES, hangKing } from "./bosses";
 import {
   damageOf,
   type Enemy,
-  type EnemyKind,
   faceParty,
   fullHealthOf,
   type PartySize,
   partySizeOf,
 } from "./enemy";
+import { type EnemyKind } from "./traits";
 
 const PEOPLE = ["ana", "bia", "caio", "davi"] as const;
 

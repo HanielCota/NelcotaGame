@@ -1,5 +1,5 @@
 import type { Blessing } from "./blessings/blessings";
-import { Fight, type Surroundings, type TakeDrink } from "./fight";
+import { Fight, type TakeDrink } from "./fight";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
@@ -7,6 +7,7 @@ import type { Body } from "./players/body";
 import { cleanCommand, type Command } from "./players/command";
 import type { HeroKind } from "./players/hero";
 import { type Kit, NO_KIT, type Player } from "./players/player";
+import type { Surroundings } from "./surroundings";
 import type { Tally } from "./tallies";
 
 /** One game in progress. It has no clock: who holds it decides when each step happens. */

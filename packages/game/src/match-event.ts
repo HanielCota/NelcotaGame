@@ -1,8 +1,8 @@
 import type { Blessing } from "./blessings/blessings";
 import type { MoveKind } from "./combat/action";
 import type { StrikeKind } from "./combat/strikes";
-import type { EnemyKind } from "./enemies/enemy";
 import type { EnemyDeed } from "./enemies/horde";
+import type { EnemyKind } from "./enemies/traits";
 import type { GroundPoint } from "./geometry/shapes";
 import type { AilmentKind, Drain } from "./players/vitals/ailments";
 
@@ -42,6 +42,8 @@ export type MatchEvent =
       /** Where the force comes from. */
       readonly from: GroundPoint;
     })
+  /** A shield stopped most of the hit that comes right before it. */
+  | (GroundPoint & { readonly kind: "blocked"; readonly foe: string })
   /** A guard took a blow. */
   | (GroundPoint & {
       readonly kind: "deflected";

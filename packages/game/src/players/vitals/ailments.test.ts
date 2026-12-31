@@ -5,8 +5,9 @@ import { deflect } from "../../combat/received/parry";
 import { type AttackKind, ATTACKS } from "../../enemies/attacks/attacks";
 import { targetOf } from "../../enemies/attacks/choose-attack";
 import { BOSSES } from "../../enemies/bosses";
-import { type BossKind, ENEMIES, type Enemy, hangEnemy } from "../../enemies/enemy";
+import { type Enemy, hangEnemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
+import { type BossKind, ENEMIES } from "../../enemies/traits";
 import { Fight } from "../../fight";
 import { pointAhead } from "../../geometry/shapes";
 import { PLACES } from "../../map/places";
@@ -151,7 +152,7 @@ test("who falls suffers nothing else", () => {
 /** Somebody who stands still in front of a boss that is about to do this. */
 function face(kind: BossKind, attack: AttackKind, player: Partial<Player> = {}): MatchEvent[] {
   const home = pointAhead(FIELD, 0, 4);
-  const target = targetOf(attack, { ...home, feet: ENEMIES[kind].radius, leads: true }, FIELD);
+  const target = targetOf(attack, { ...home, feet: ENEMIES[kind].radius }, FIELD);
   const boss: Enemy = {
     ...hangEnemy({ id: "boss", kind, phase: 1, home, perch: { ...home, height: 0 }, heading: 0 }),
     action: { kind: "windup", steps: 0, attack, from: home, target, left: 0 },

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { MINI_BOSSES } from "../enemies/bosses";
-import type { EnemyKind } from "../enemies/enemy";
+import type { EnemyKind } from "../enemies/traits";
 import type { Fight } from "../fight";
 import { type Phase, PHASE_REST_SECONDS } from "../phase";
 import { placePlayer } from "../players/player";

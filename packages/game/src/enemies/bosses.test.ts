@@ -13,17 +13,10 @@ import { STEPS_PER_SECOND, stepsIn } from "../time";
 import type { AttackKind } from "./attacks/attacks";
 import { chooseAttack, type Prey } from "./attacks/choose-attack";
 import { BOSSES, hangKing, hideKing, placeMiniBosses } from "./bosses";
-import {
-  type BossKind,
-  ENEMIES,
-  type Enemy,
-  ENEMY_LIFE,
-  hangEnemy,
-  restSeconds,
-  warningSeconds,
-} from "./enemy";
+import { type Enemy, ENEMY_LIFE, hangEnemy, restSeconds, warningSeconds } from "./enemy";
 import { type EnemyDeed, Horde } from "./horde";
 import { placeEnemies } from "./perches";
+import { type BossKind, ENEMIES } from "./traits";
 
 /** Open ground, with nothing to bump into. */
 const FIELD: GroundPoint = PLACES.stoneCircle;
@@ -197,7 +190,7 @@ function watchAttacks(
 
 describe("the attacks of a boss", () => {
   const { attacks } = ENEMIES.stoneCashew;
-  const stone = { feet: 0.8, leads: true, attacks, lastAttack: null };
+  const stone = { feet: 0.8, attacks, lastAttack: null };
   const prey = pointAhead(FIELD, 0, 3);
 
   test.each([

@@ -1,0 +1,207 @@
+import type { AttackKind } from "./attacks/attacks";
+
+/**
+ * Who grows in the trees. The ripe one leaps over people. The green one, a maturi, stays far and
+ * throws nuts. The bomb runs to somebody and blows up with them. The one with a shield stops the
+ * common blows that come from its front, the roller crosses the field as a ball, the thorny one
+ * throws poison, and the healer gives health back to its friends.
+ */
+export type FruitKind =
+  "cashew" | "greenNut" | "bombCashew" | "shieldCashew" | "rollerCashew" | "thornNut" | "healerNut";
+
+/**
+ * Each mini boss guards one place, awake, and has its own way to fight: the stone one breaks the
+ * ground, the muddy one spreads mud, the golden one crosses the field in straight lines, and the
+ * queen fights from far and leaves traps.
+ */
+export type MiniBossKind = "stoneCashew" | "mudCashew" | "goldCashew" | "queenNut";
+
+/** The king waits in his tree for the last fight of a match. */
+export type BossKind = MiniBossKind | "kingCashew";
+
+export type EnemyKind = FruitKind | BossKind;
+
+export interface EnemyTraits {
+  readonly health: number;
+  readonly radius: number;
+  /** Meters per second. */
+  readonly speed: number;
+  /** Notices people from here, in meters. */
+  readonly sight: number;
+  /** Backs away from who is closer than this. */
+  readonly comfort: number;
+  readonly damage: number;
+  readonly restSeconds: number;
+  /** Everything it knows how to do. The next one is chosen by how far somebody is. */
+  readonly attacks: readonly AttackKind[];
+  /** After it is defeated, another one takes this long to come. */
+  readonly returnSeconds: number;
+  /** Stops the common blows from its front while it stands ready. */
+  readonly hasShield: boolean;
+  /** Heals the friends around it instead of attacking, when one of them is hurt. */
+  readonly heals: boolean;
+  /** Radians per second, more or less, that it turns to follow somebody. */
+  readonly turnPace: number;
+  /** Its attack is its own end: it lands where it stands, and nobody gets coins for it. */
+  readonly explodes: boolean;
+  /** Stands still under the blows and the wind, and gets angry with half of its health. */
+  readonly isBoss: boolean;
+}
+
+const PLAIN = { hasShield: false, heals: false, turnPace: 8 } as const;
+
+/** What the fruits of the trees have in common. */
+const FRUIT = {
+  ...PLAIN,
+  explodes: false,
+  returnSeconds: 45,
+  isBoss: false,
+} as const;
+
+const BOSS = { ...PLAIN, comfort: 0, explodes: false, isBoss: true } as const;
+
+/** What the mini bosses have in common. The short sight lets a group choose when to fight. */
+const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: 180 } as const;
+
+export const ENEMIES = {
+  cashew: {
+    ...FRUIT,
+    health: 85,
+    radius: 0.5,
+    speed: 3.7,
+    sight: 9,
+    comfort: 0,
+    damage: 21,
+    restSeconds: 0.8,
+    attacks: ["pounce"],
+  },
+  greenNut: {
+    ...FRUIT,
+    health: 55,
+    radius: 0.42,
+    speed: 3.1,
+    sight: 12,
+    comfort: 4,
+    damage: 18,
+    restSeconds: 0.6, // and then a walk to the side
+    attacks: ["toss"],
+  },
+  /** Almost as fast as a run, so who does not sprint, roll or cut it down in time gets the blast. */
+  bombCashew: {
+    ...FRUIT,
+    explodes: true,
+    health: 45,
+    radius: 0.46,
+    speed: 5,
+    sight: 11,
+    comfort: 0,
+    damage: 34,
+    restSeconds: 1,
+    attacks: ["explosion"],
+  },
+  /** It turns slowly, so who goes around it finds its back. */
+  shieldCashew: {
+    ...FRUIT,
+    hasShield: true,
+    turnPace: 2.4,
+    health: 110,
+    radius: 0.55,
+    speed: 3.1,
+    sight: 9,
+    comfort: 0,
+    damage: 24,
+    restSeconds: 1.3,
+    attacks: ["shieldBash"],
+  },
+  /** Dizzy after each roll, which is the time to hit it. */
+  rollerCashew: {
+    ...FRUIT,
+    health: 75,
+    radius: 0.5,
+    speed: 3.4,
+    sight: 11,
+    comfort: 0,
+    damage: 25,
+    restSeconds: 1.4,
+    attacks: ["roll"],
+  },
+  thornNut: {
+    ...FRUIT,
+    health: 60,
+    radius: 0.42,
+    speed: 3,
+    sight: 12,
+    comfort: 4.5,
+    damage: 14,
+    restSeconds: 0.8,
+    attacks: ["thornSpit"],
+  },
+  /** The weakest blow and the fastest feet: it wants to live. */
+  healerNut: {
+    ...FRUIT,
+    heals: true,
+    health: 65,
+    radius: 0.42,
+    speed: 3.5,
+    sight: 12,
+    comfort: 5.5,
+    damage: 12,
+    restSeconds: 1,
+    attacks: ["toss"],
+  },
+  stoneCashew: {
+    ...MINI_BOSS,
+    health: 560,
+    radius: 1.15,
+    speed: 2.8,
+    damage: 36,
+    restSeconds: 1.4,
+    attacks: ["quake", "boulder", "doubleFist", "cracks", "rockfall"],
+  },
+  mudCashew: {
+    ...MINI_BOSS,
+    health: 460,
+    radius: 0.95,
+    speed: 3.9,
+    damage: 26,
+    restSeconds: 1.5,
+    attacks: ["bellyHops", "mudSlide", "mudSpit", "geysers", "mudSpin"],
+  },
+  goldCashew: {
+    ...MINI_BOSS,
+    health: 500,
+    radius: 1,
+    speed: 3.6,
+    damage: 32,
+    restSeconds: 1,
+    attacks: ["meteor", "tripleDash", "coinFan", "goldenCross", "coinBoard"],
+  },
+  queenNut: {
+    ...MINI_BOSS,
+    health: 420,
+    radius: 0.95,
+    speed: 3.1,
+    damage: 26,
+    restSeconds: 1.3,
+    attacks: ["royalShot", "landMines", "thornCage", "thornFan", "nutRain", "petalBurst"],
+  },
+  kingCashew: {
+    ...BOSS,
+    health: 1150,
+    radius: 1.7,
+    speed: 3.4,
+    sight: 14,
+    damage: 40,
+    restSeconds: 1.4,
+    returnSeconds: Infinity,
+    attacks: [
+      "royalQuake",
+      "royalLeap",
+      "royalRush",
+      "crownRays",
+      "royalMines",
+      "royalFists",
+      "cashewHail",
+    ],
+  },
+} as const satisfies Record<EnemyKind, EnemyTraits>;

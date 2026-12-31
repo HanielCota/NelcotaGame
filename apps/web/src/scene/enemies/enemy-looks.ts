@@ -11,8 +11,18 @@ import mudCashewUrl from "../../../assets/models/enemies/mud-cashew.glb";
 import queenNutUrl from "../../../assets/models/enemies/queen-nut.glb";
 import stoneCashewUrl from "../../../assets/models/enemies/stone-cashew.glb";
 
-/** Everybody has a body of their own, except the bomb, which is a dark cashew. */
-export type ModelName = Exclude<EnemyKind, "bombCashew">;
+/** The fruits share two bodies. Their colors and what they wear tell one from the other. */
+export type ModelName = BossKind | "cashew" | "greenNut";
+
+const FRUIT_MODELS: Readonly<Record<Exclude<EnemyKind, BossKind>, "cashew" | "greenNut">> = {
+  cashew: "cashew",
+  greenNut: "greenNut",
+  bombCashew: "cashew",
+  shieldCashew: "cashew",
+  rollerCashew: "cashew",
+  thornNut: "greenNut",
+  healerNut: "greenNut",
+};
 
 /** Where horns and crystals grow on a model, in its meters. */
 export interface HornFit {
@@ -64,6 +74,10 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
     cashew: OWN_COLORS,
     greenNut: OWN_COLORS,
     bombCashew: { saturation: 0.55, tint: "#b03040", light: 2.4 },
+    shieldCashew: { saturation: 0.8, tint: "#ffd9a0", light: 1.1 },
+    rollerCashew: { saturation: 0.35, tint: "#ff9d2e", light: 1.9 },
+    thornNut: { saturation: 0.3, tint: "#c48cf0", light: 1.7 },
+    healerNut: { saturation: 0.3, tint: "#f2fff4", light: 1.7 },
     stoneCashew: OWN_COLORS,
     mudCashew: OWN_COLORS,
     goldCashew: OWN_COLORS,
@@ -74,6 +88,10 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
     cashew: { saturation: 0.5, tint: "#c4703f", light: 1.8 },
     greenNut: { saturation: 0.3, tint: "#e8b45c", light: 1.2 },
     bombCashew: { saturation: 0.3, tint: "#93352b", light: 2.6 },
+    shieldCashew: { saturation: 0.4, tint: "#d8a05a", light: 1.7 },
+    rollerCashew: { saturation: 0.3, tint: "#ff8a1f", light: 2.1 },
+    thornNut: { saturation: 0.3, tint: "#d86a94", light: 1.6 },
+    healerNut: { saturation: 0.35, tint: "#fff0d8", light: 1.6 },
     stoneCashew: { saturation: 0.7, tint: "#ff9c78", light: 1.35 },
     mudCashew: { saturation: 0.5, tint: "#ffb98a", light: 1.4 },
     goldCashew: { saturation: 0.6, tint: "#ff8a5c", light: 1.25 },
@@ -84,6 +102,10 @@ export const ENEMY_LOOKS: Readonly<Record<Phase, Readonly<Record<EnemyKind, Enem
     cashew: { saturation: 0.2, tint: "#9db2ff", light: 3.6 },
     greenNut: { saturation: 0.2, tint: "#9fe6f2", light: 2.1 },
     bombCashew: { saturation: 0.3, tint: "#7a4cc8", light: 2.8 },
+    shieldCashew: { saturation: 0.25, tint: "#8fa6d8", light: 2.6 },
+    rollerCashew: { saturation: 0.25, tint: "#6fd0ff", light: 2.6 },
+    thornNut: { saturation: 0.25, tint: "#a56bf0", light: 1.7 },
+    healerNut: { saturation: 0.3, tint: "#e8f4ff", light: 2 },
     stoneCashew: { saturation: 0.35, tint: "#7fc4ff", light: 2.1 },
     mudCashew: { saturation: 0.4, tint: "#a9a4ff", light: 2.3 },
     goldCashew: { saturation: 0.25, tint: "#b9ccff", light: 2.1 },
@@ -97,14 +119,14 @@ export function isBoss(kind: EnemyKind): kind is BossKind {
 }
 
 export function modelOf(kind: EnemyKind): ModelName {
-  return kind === "bombCashew" ? "cashew" : kind;
+  return isBoss(kind) ? kind : FRUIT_MODELS[kind];
 }
 
 /** How many times bigger than its model. A fruit fills the circle that the match uses. */
 export function sizeOf(kind: EnemyKind): number {
   return isBoss(kind)
     ? BOSS_METERS[kind] / BOSS_MODEL_METERS
-    : ENEMIES[kind].radius / ENEMIES[kind === "greenNut" ? "greenNut" : "cashew"].radius;
+    : ENEMIES[kind].radius / ENEMIES[FRUIT_MODELS[kind]].radius;
 }
 
 /** The paint of one body, which changes with the phase. */

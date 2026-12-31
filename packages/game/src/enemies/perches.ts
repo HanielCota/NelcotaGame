@@ -16,21 +16,36 @@ import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
 import type { Phase } from "../phase";
-import { ENEMIES, type Enemy, type EnemyKind, hangEnemy, type Perch } from "./enemy";
+import { type Enemy, hangEnemy, type Perch } from "./enemy";
+import { ENEMIES, type EnemyKind } from "./traits";
+
+type Groups = readonly (readonly EnemyKind[])[];
 
 /**
  * Who grows together in one tree, in the order that they join it. The trees take these groups in
- * turns.
+ * turns. Each phase brings somebody new, so a group always asks for something that the last phase
+ * did not teach.
  */
-const GROUPS: readonly (readonly EnemyKind[])[] = [
-  ["cashew", "greenNut", "bombCashew", "greenNut", "cashew", "cashew"],
-  ["cashew", "cashew", "greenNut", "greenNut", "bombCashew", "greenNut"],
-  ["cashew", "greenNut", "greenNut", "cashew", "greenNut", "bombCashew"],
-  ["greenNut", "bombCashew", "cashew", "greenNut", "cashew", "greenNut"],
-];
-
-/** How many of a group are in the tree. Each phase brings one more. */
-const FRUITS_IN_A_TREE = { 1: 4, 2: 5, 3: 6 } as const satisfies Record<Phase, number>;
+const GROUPS: Readonly<Record<Phase, Groups>> = {
+  1: [
+    ["cashew", "greenNut", "bombCashew", "greenNut"],
+    ["cashew", "cashew", "greenNut", "greenNut"],
+    ["rollerCashew", "greenNut", "greenNut", "cashew"],
+    ["greenNut", "bombCashew", "cashew", "greenNut"],
+  ],
+  2: [
+    ["shieldCashew", "greenNut", "bombCashew", "greenNut", "cashew"],
+    ["cashew", "thornNut", "cashew", "greenNut", "rollerCashew"],
+    ["rollerCashew", "greenNut", "cashew", "thornNut", "greenNut"],
+    ["greenNut", "bombCashew", "shieldCashew", "thornNut", "cashew"],
+  ],
+  3: [
+    ["shieldCashew", "healerNut", "bombCashew", "greenNut", "cashew", "thornNut"],
+    ["cashew", "thornNut", "rollerCashew", "greenNut", "bombCashew", "greenNut"],
+    ["rollerCashew", "healerNut", "cashew", "shieldCashew", "greenNut", "cashew"],
+    ["thornNut", "bombCashew", "shieldCashew", "greenNut", "rollerCashew", "greenNut"],
+  ],
+};
 
 /** The branches of a cashew tree, measured in its model. The fruits hang below their ends. */
 const BRANCHES = [
@@ -109,8 +124,8 @@ export function placeEnemies(phase: Phase): Enemy[] {
   return WILD_ORCHARD.flatMap((tree, treeIndex) => {
     const chance = createChance(treeIndex * 101 + 7);
     const landings: Landing[] = [];
-    const group = GROUPS[treeIndex % GROUPS.length] ?? [];
-    const kinds = group.slice(0, FRUITS_IN_A_TREE[phase]);
+    const groups = GROUPS[phase];
+    const kinds = groups[treeIndex % groups.length] ?? [];
 
     return kinds.flatMap((kind, index) => {
       const landing = findLanding(tree, ENEMIES[kind].radius, landings, chance);

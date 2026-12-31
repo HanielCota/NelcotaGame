@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 
 import type { Action } from "./combat/action";
 import { BOSSES } from "./enemies/bosses";
+import type { Enemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
+import type { EnemyKind } from "./enemies/traits";
 import { Fight } from "./fight";
 import { distanceToArea } from "./geometry/shapes";
 import { PLACES, RANCH } from "./map/places";
@@ -42,20 +44,22 @@ describe("the end of a phase", () => {
     }
   });
 
-  test("brings the same enemies back, stronger, and more of them", () => {
+  test("brings stronger enemies, and more of them", () => {
     const [first = [], second = [], third = []] = PHASES.map((phase) => new Fight(phase).enemies);
+    const healthOf = (enemies: readonly Enemy[]): Map<EnemyKind, number> =>
+      new Map(enemies.map(({ kind, health }) => [kind, health]));
     const pairs = [
       [first, second],
       [second, third],
     ] as const;
 
     for (const [before, after] of pairs) {
-      const healthOf = new Map(after.map(({ id, health }) => [id, health]));
+      const stronger = healthOf(after);
 
       expect(after.length).toBeGreaterThan(before.length + 5);
 
-      for (const { id, health } of before) {
-        expect(healthOf.get(id)).toBeGreaterThan(health);
+      for (const [kind, health] of healthOf(before)) {
+        expect(stronger.get(kind)).toBeGreaterThan(health);
       }
     }
   });

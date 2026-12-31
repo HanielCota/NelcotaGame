@@ -55,7 +55,16 @@ const strike = exactly<StrikeKind>()(
 const BOSS_KINDS = ["stoneCashew", "mudCashew", "goldCashew", "queenNut", "kingCashew"] as const;
 
 const enemyKind = exactly<EnemyKind>()(
-  v.picklist(["cashew", "greenNut", "bombCashew", ...BOSS_KINDS]),
+  v.picklist([
+    "cashew",
+    "greenNut",
+    "bombCashew",
+    "shieldCashew",
+    "rollerCashew",
+    "thornNut",
+    "healerNut",
+    ...BOSS_KINDS,
+  ]),
 );
 
 export const bossKind = exactly<BossKind>()(v.picklist(BOSS_KINDS));
@@ -84,7 +93,12 @@ const shape = exactly<Shape>()(
 export const matchEvent = exactly<MatchEvent>()(
   v.variant("kind", [
     v.strictObject({ kind: v.literal("branchShaken"), foe: id, height: amount, ...place }),
-    v.strictObject({ kind: v.picklist(["enemyLanded", "enraged"]), foe: id, ...place }),
+    v.strictObject({
+      kind: v.picklist(["enemyLanded", "enraged", "blocked"]),
+      foe: id,
+      ...place,
+    }),
+    v.strictObject({ kind: v.literal("mended"), foe: id, health: amount, ...place }),
     v.strictObject({
       kind: v.literal("blast"),
       foe: id,
