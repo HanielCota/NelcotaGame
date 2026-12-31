@@ -78,3 +78,24 @@ test("each drink is counted for its own person, and the match hears how many are
   expect(drunk).toEqual(["bia"]);
   expect(restocked).toEqual([["player-2", 0]]);
 });
+
+test("a blessing is chosen only for who asked, and only during a match", () => {
+  const chosen: string[][] = [];
+  const room = new Room("ABCDEFGH", {
+    createMatch: () => ({
+      ...createMatch(),
+      bless: (id, blessing) => {
+        chosen.push([id, blessing]);
+      },
+    }),
+  });
+  const ana = enter(room, new FakePage(), "ana");
+  const bia = enter(room, new FakePage(), "bia");
+
+  room.receive(bia, { kind: "bless", blessing: "fury" });
+  room.receive(bia, { kind: "ready", isReady: true });
+  room.receive(ana, { kind: "start" });
+  room.receive(bia, { kind: "bless", blessing: "luck" });
+
+  expect(chosen).toEqual([["player-2", "luck"]]);
+});

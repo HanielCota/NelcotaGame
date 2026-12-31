@@ -9,6 +9,7 @@
 @import "../hud/hero.css";
 @import "../hud/ailment/ailment-plate.css";
 @import "../hud/foes/foes.css";
+@import "../hud/combo/combo.css";
 @import "../hud/map/map.css";
 @import "../hud/friends/friends.css";
 @import "../hud/lobby/look/lobby.css";
@@ -22,6 +23,7 @@
 @import "../hud/loading/loading.css";
 @import "../hud/skills.css";
 @import "../hud/guide/guide.css";
+@import "../hud/blessings/blessings.css";
 @import "../hud/coins/coins.css";
 @import "../hud/fight-texts.css";
 @import "../hud/fallen-window.css";

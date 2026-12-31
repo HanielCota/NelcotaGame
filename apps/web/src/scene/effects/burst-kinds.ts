@@ -159,6 +159,16 @@ export const BURSTS = {
     seconds: 0.7,
   },
   flames: { shape: "puff", tones: FIRE, count: 30, speed: 7, rise: 0.6, size: 0.3, seconds: 0.55 },
+  fewFlames: {
+    shape: "puff",
+    tones: FIRE,
+    count: 5,
+    speed: 2,
+    rise: 1.4,
+    size: 0.15,
+    seconds: 0.5,
+  },
+  gift: { shape: "glint", tones: COINS, count: 24, speed: 4, rise: 1.8, size: 0.3, seconds: 1.1 },
   embers: {
     shape: "spark",
     tones: FIRE,

@@ -1,3 +1,4 @@
+import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
@@ -34,6 +35,8 @@ export const NO_KIT: Kit = { levels: NO_LEVELS, outfit: null, drinks: 0 };
 /** What somebody brings to a match, and does not lose when they fall. */
 export interface Build extends Kit {
   readonly hero: HeroKind;
+  /** What the defeated bosses gave them. */
+  readonly gifts: Gifts;
 }
 
 export interface Player extends Build {
@@ -69,13 +72,19 @@ export interface Player extends Build {
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
-  const { hero, levels, outfit, drinks } = { hero: "swordswoman" as const, ...NO_KIT, ...build };
+  const { hero, levels, outfit, drinks, gifts } = {
+    hero: "swordswoman" as const,
+    gifts: NO_GIFTS,
+    ...NO_KIT,
+    ...build,
+  };
 
   return {
     hero,
     levels,
     outfit,
     drinks,
+    gifts,
     x,
     z,
     heading: 0,

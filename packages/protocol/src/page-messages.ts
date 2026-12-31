@@ -2,7 +2,7 @@ import { type Command, HEROES, type PlaceName, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { createReader } from "./read-message";
-import { exactly, id, listOf, point, steps } from "./values";
+import { blessing, exactly, id, listOf, point, steps } from "./values";
 
 /** The letters and numbers of the code of a room. None of them looks like another one. */
 export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -95,6 +95,8 @@ const pageMessage = v.variant("kind", [
     commands: v.pipe(listOf(command, MAX_COMMANDS), v.minLength(1)),
   }),
   v.strictObject({ kind: v.literal("travel"), place: placeName }),
+  /** One of the blessings that the match offers to this person. */
+  v.strictObject({ kind: v.literal("bless"), blessing }),
 ]);
 
 export type PageMessage = v.InferOutput<typeof pageMessage>;

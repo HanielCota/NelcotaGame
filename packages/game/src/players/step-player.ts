@@ -1,3 +1,4 @@
+import { shareOf } from "../blessings/blessings";
 import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
 import { aimShot, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
@@ -36,7 +37,8 @@ interface Intent extends Pick<Player, "heading" | "speed"> {
 
 function walkOf(player: Player, command: Command): Intent {
   const { heading, speed } = player;
-  const effort = Math.hypot(command.walk.x, command.walk.z) * paceOf(player);
+  const effort =
+    Math.hypot(command.walk.x, command.walk.z) * paceOf(player) * (1 + shareOf(player, "breeze"));
   const isSprinting = command.isSprinting && !isDazed(player);
   const wanted = effort * (isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
 
@@ -50,25 +52,26 @@ function walkOf(player: Player, command: Command): Intent {
   };
 }
 
-/** The feet go to where they want, and until the arrow leaves the bow follows who it aims at. */
-function walkShooting(
+/** Until the arrow leaves, the bow follows who it aims at. The feet may go to another side. */
+function moveShooting(
   player: Player,
   action: Extract<Action, { kind: "shot" }>,
   command: Command,
   foes: readonly Foe[],
 ): Intent {
+  const { releasesAt } = SHOTS[action.combo];
+  const heading = isPast(action, releasesAt) ? player.heading : aimShot(player, command, foes);
   const way = walkHeading(command);
 
   if (way === null) {
-    return { heading: player.heading, speed: 0 };
+    return { heading, speed: 0 };
   }
 
-  const { releasesAt } = SHOTS[action.combo];
   const effort = Math.hypot(command.walk.x, command.walk.z) * paceOf(player);
   const wanted = effort * WALKING_SHOT.metersPerSecond;
 
   return {
-    heading: isPast(action, releasesAt) ? player.heading : aimShot(player, command, foes),
+    heading,
     speed: player.speed + (wanted - player.speed) * approach(SPEED_CHANGE, STEP_SECONDS),
     way,
   };
@@ -86,7 +89,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
   }
 
   if (action.kind === "shot") {
-    return walkShooting(player, action, command, foes);
+    return moveShooting(player, action, command, foes);
   }
 
   const speed = speedOf(action);

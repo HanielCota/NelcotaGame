@@ -1,12 +1,15 @@
+import { blessedDamage, blessedPower, type Blessing } from "./blessings/blessings";
+import { Miracles } from "./blessings/miracles";
 import type { Action, MoveKind } from "./combat/action";
 import { type Called, CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
-import { deflect } from "./combat/received/parry";
+import { takeBlow } from "./combat/received/take-blow";
 import { SKY_SWORD } from "./combat/skills";
-import { landStrike, type Strike, STRIKE_EFFECTS } from "./combat/strikes";
+import { landStrike, type Strike, STRIKE_EFFECTS, type StrikeKind } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
 import { ATTACKS } from "./enemies/attacks/attacks";
+import { readPrey } from "./enemies/attacks/choose-attack";
 import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
@@ -22,10 +25,11 @@ import { arriveAt } from "./players/arrival";
 import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
 import { type Command, STANDING } from "./players/command";
 import { type Build, hasFullPower, placePlayer, type Player } from "./players/player";
-import { afflictPlayer, type AilmentKind, drainIn } from "./players/vitals/ailments";
+import { drainIn } from "./players/vitals/ailments";
 import { drinkCajuina } from "./players/vitals/cajuina";
-import { canRise, hurtPlayer, isFallen } from "./players/vitals/health";
-import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./players/vitals/hearts";
+import { FallenHearts } from "./players/vitals/fallen-hearts";
+import { canRise, isFallen } from "./players/vitals/health";
+import type { Heart } from "./players/vitals/hearts";
 import { Tallies, type Tally } from "./tallies";
 import {
   type Dummy,
@@ -84,9 +88,10 @@ export class Fight {
   progress: PhaseProgress;
   called: CalledSkills;
   dummies: Dummy[] = placeDummies();
-  hearts: Heart[] = [];
+  hearts: FallenHearts;
   /** What each person did until the match was won. Null before that. */
   results: ReadonlyMap<string, Tally> | null = null;
+  private readonly miracles: Miracles;
   private readonly tallies = new Tallies();
   private events: MatchEvent[] = [];
   private named = 0;
@@ -107,6 +112,8 @@ export class Fight {
     this.horde = horde;
     this.chance = createChance(seed);
     this.called = this.callNothing();
+    this.hearts = this.dropNothing();
+    this.miracles = new Miracles(this.players, this.chance);
   }
 
   get enemies(): readonly Enemy[] {
@@ -114,7 +121,7 @@ export class Fight {
   }
 
   readSurroundings(): Surroundings {
-    const { dummies, enemies, hearts } = this;
+    const { dummies, enemies } = this;
     const { whirlwinds, fallingSwords, arrows, arrowRains } = this.called;
     const { phase, defeatedBosses } = this.progress;
 
@@ -126,7 +133,7 @@ export class Fight {
       arrows,
       arrowRains,
       mines: this.horde.mines,
-      hearts,
+      hearts: this.hearts.now,
       phase,
       defeatedBosses,
     };
@@ -158,16 +165,16 @@ export class Fight {
   }
 
   /** Somebody who has just arrived in a place, beside who is already there. */
-  arrive(id: string, place: PlaceName, { hero, levels, outfit, drinks }: Build): Player {
+  arrive(id: string, place: PlaceName, { hero, levels, outfit, drinks, gifts }: Build): Player {
     const others = [...this.players].filter(([other]) => other !== id).map(([, player]) => player);
 
-    return placePlayer(arriveAt(place, others), { hero, levels, outfit, drinks });
+    return placePlayer(arriveAt(place, others), { hero, levels, outfit, drinks, gifts });
   }
 
-  /** Somebody who was not in the match enters it. */
-  enter(id: string, place: PlaceName, build: Build): void {
+  /** Somebody who was not in the match enters it, and chooses as much as who saw its beginning. */
+  enter(id: string, place: PlaceName, build: Omit<Build, "gifts">): void {
     this.tallies.start(id);
-    this.place(id, this.arrive(id, place, build));
+    this.place(id, this.arrive(id, place, { ...build, gifts: this.miracles.welcome() }));
   }
 
   /** Puts somebody in the match, or in another place of it, with no wish left. */
@@ -180,25 +187,34 @@ export class Fight {
   remove(id: string): void {
     this.players.delete(id);
     this.tallies.forget(id);
+    this.miracles.forget(id);
     this.wishes.delete(id);
     this.blows.forget(id);
   }
 
   step(): MatchEvent[] {
-    this.events = [];
+    const before = new Map<string, GroundPoint>(this.players);
+
+    this.events = this.miracles.takeNews();
 
     for (const [id, player] of this.players) {
       this.movePlayer(id, player);
     }
 
     this.called.step(this.field);
+    this.burn();
     this.moveDummies();
-    this.moveEnemies();
+    this.moveEnemies(before);
     this.landBlows();
-    this.moveHearts();
+    this.events.push(...this.hearts.step(this.players));
     this.movePhase();
 
     return this.events;
+  }
+
+  /** Somebody chooses one of the blessings that they are offered. */
+  bless(id: string, blessing: Blessing): void {
+    this.miracles.choose(id, blessing);
   }
 
   /** How many drinks somebody still has, when they also spend them somewhere else. */
@@ -290,6 +306,10 @@ export class Fight {
     return new CalledSkills(() => this.createId(), this.chance);
   }
 
+  private dropNothing(): FallenHearts {
+    return new FallenHearts(this.chance, () => this.createId());
+  }
+
   /** The name of something that appears during the match. */
   private createId(): string {
     this.named += 1;
@@ -300,14 +320,11 @@ export class Fight {
   private land(who: string, strike: Strike): void {
     const { kind, from, to, hits } = strike;
 
-    // Who left the match may still have an arrow flying in it.
-    const level = this.players.get(who)?.levels[STRIKE_EFFECTS[kind].move] ?? 0;
-
     this.events.push({ kind: "landed", who, strike: kind, from, to });
 
     for (const { foe, damage: usual } of hits) {
       const { x, z } = foe;
-      const damage = damageWith(level, usual);
+      const damage = this.damageOf(who, kind, usual);
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
@@ -317,54 +334,60 @@ export class Fight {
       this.tallies.add(who, { damage: before - this.horde.healthOf(foe.id) });
 
       if (defeated !== null) {
-        const { kind: enemy, height, phase } = defeated;
-        const coins = prizeOf(enemy, phase);
-
-        this.events.push({ kind: "defeated", who, foe: foe.id, enemy, height, coins, x, z });
-        this.tallies.add(who, { defeats: 1 });
-        this.tallies.addToAll({ coins });
-
-        if (this.progress.count(enemy)) {
-          this.horde.callKing();
-        }
-
-        this.dropHeart({ x, z });
+        this.countDefeat(who, defeated);
       }
     }
 
-    // The usual damage, so that the power is always a whole number and no hero fills it sooner.
+    // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
     this.gatherPower(who, powerFrom(strike));
-  }
 
-  private dropHeart({ x, z }: GroundPoint): void {
-    if (this.chance() < HEART.chance) {
-      this.hearts = [...this.hearts, { id: this.createId(), x, z, steps: 0 }];
+    const answer = this.miracles.answer(who, strike, () => this.readFoes());
+
+    if (answer !== null) {
+      this.land(who, answer);
     }
   }
 
-  private moveHearts(): void {
-    this.hearts = this.hearts
-      .map(stepHeart)
-      .filter((heart) => heart !== null)
-      .filter((heart) => !this.takeHeart(heart));
-  }
+  private damageOf(who: string, kind: StrikeKind, usual: number): number {
+    const player = this.players.get(who);
+    const { move } = STRIKE_EFFECTS[kind];
 
-  /** If somebody took it now. */
-  private takeHeart(heart: Heart): boolean {
-    const taker = [...this.players].find(([, player]) => canTakeHeart(heart, player));
-
-    if (taker === undefined) {
-      return false;
+    // Who left the match may still have an arrow flying in it.
+    if (player === undefined) {
+      return usual;
     }
 
-    const [who, player] = taker;
-    const healed = healPlayer(player);
-    const { x, z } = player;
+    const damage = move === null ? usual : damageWith(player.levels[move], usual);
 
-    this.players.set(who, healed);
-    this.events.push({ kind: "healed", who, health: healed.health - player.health, x, z });
+    return blessedDamage(player, damage, this.chance);
+  }
 
-    return true;
+  private countDefeat(who: string, { id: foe, kind: enemy, height, phase, x, z }: Enemy): void {
+    const coins = prizeOf(enemy, phase);
+    const fallen = this.progress.defeatedBosses.length;
+
+    this.events.push({ kind: "defeated", who, foe, enemy, height, coins, x, z });
+    this.tallies.add(who, { defeats: 1 });
+    this.tallies.addToAll({ coins });
+
+    if (this.progress.count(enemy)) {
+      this.horde.callKing();
+    }
+
+    // After the last king there is nobody left to use it on.
+    if (this.progress.defeatedBosses.length > fallen && !this.progress.isDecided) {
+      this.miracles.give();
+    }
+
+    this.events.push(...this.miracles.drinkSap(who));
+    this.hearts.drop({ x, z });
+  }
+
+  /** What the fires of the embers hurt in this step. */
+  private burn(): void {
+    for (const { who, strike } of this.miracles.burn(this.readFoes())) {
+      this.land(who, strike);
+    }
   }
 
   private movePhase(): void {
@@ -386,7 +409,8 @@ export class Fight {
     this.progress = new PhaseProgress(phase);
     this.horde = new Horde(growEnemies(phase));
     this.called = this.callNothing();
-    this.hearts = [];
+    this.hearts = this.dropNothing();
+    this.miracles.putOut();
 
     for (const [id, player] of this.players) {
       this.place(id, { ...this.arrive(id, "ranch", player), power: player.power });
@@ -401,7 +425,8 @@ export class Fight {
       return;
     }
 
-    const stronger = { ...player, power: Math.min(player.power + more, SKY_SWORD.damageToFill) };
+    const power = Math.min(player.power + blessedPower(player, more), SKY_SWORD.damageToFill);
+    const stronger = { ...player, power };
 
     this.players.set(who, stronger);
 
@@ -426,10 +451,10 @@ export class Fight {
   }
 
   /** The ranch is home: no cashew goes after who is there. */
-  private moveEnemies(): void {
-    const preys = [...this.players.values()].filter(
-      (player) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0,
-    );
+  private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
+    const preys = [...this.players]
+      .filter(([, player]) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0)
+      .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
     for (const deed of this.horde.step(preys)) {
       this.events.push(deed);
@@ -465,61 +490,19 @@ export class Fight {
     )) {
       const player = this.players.get(who);
 
-      if (player !== undefined && reaches(player)) {
-        this.takeBlow(who, blow);
+      if (player === undefined || this.progress.isWon || !reaches(player)) {
+        continue;
+      }
+
+      const after = takeBlow(who, player, blow, this.events);
+
+      if (after !== player) {
+        this.players.set(who, after);
+      }
+
+      if (!isFallen(player) && isFallen(after)) {
+        this.tallies.add(who, { falls: 1 });
       }
     }
-  }
-
-  private takeBlow(id: string, { foe, damage, ailment }: Omit<LandedBlow, "reaches">): void {
-    const player = this.players.get(id);
-
-    // Nobody falls behind the results of a match that is won.
-    if (player === undefined || this.progress.isWon) {
-      return;
-    }
-
-    const { x, z } = player;
-    const answer = deflect(player, foe);
-
-    if (answer !== null && answer.action.kind === "counter") {
-      const { isPerfect } = answer.action;
-
-      this.players.set(id, answer);
-      this.events.push({ kind: "deflected", who: id, foe: foe.id, isPerfect, x, z });
-
-      return;
-    }
-
-    const hurt = hurtPlayer(player, damage);
-
-    if (hurt === player) {
-      return;
-    }
-
-    this.players.set(id, hurt);
-    this.events.push({ kind: "hurt", who: id, damage, x, z });
-
-    if (isFallen(hurt)) {
-      this.events.push({ kind: "fell", who: id, x, z });
-      this.tallies.add(id, { falls: 1 });
-    }
-
-    if (ailment !== null) {
-      this.afflict(id, hurt, ailment);
-    }
-  }
-
-  private afflict(who: string, player: Player, ailment: AilmentKind): void {
-    const afflicted = afflictPlayer(player, ailment);
-
-    if (afflicted === player) {
-      return;
-    }
-
-    const { x, z } = player;
-
-    this.players.set(who, afflicted);
-    this.events.push({ kind: "afflicted", who, ailment, x, z });
   }
 }

@@ -12,17 +12,17 @@ export interface Wallets {
   pay: (prizes: ReadonlyMap<string, number>) => Map<string, number>;
 }
 
-type Queries = Pick<AccountsDatabase, "insert" | "select">;
-
-/** Undefined for an account that was deleted during the match. */
-function payOne(database: Queries, player: string, coins: number): number | undefined {
-  return database
+/** Gives coins to one person, or to nobody when the account was deleted during the match. */
+function preparePayment(
+  database: AccountsDatabase,
+): (player: string, coins: number) => number | undefined {
+  const payment = database
     .insert(wallet)
     .select(
       database
-        .select({ userId: user.id, coins: sql<number>`${coins}`.as("coins") })
+        .select({ userId: user.id, coins: sql<number>`${sql.placeholder("coins")}`.as("coins") })
         .from(user)
-        .where(eq(user.id, player)),
+        .where(eq(user.id, sql.placeholder("player"))),
     )
     .onConflictDoUpdate({
       target: wallet.userId,
@@ -30,7 +30,9 @@ function payOne(database: Queries, player: string, coins: number): number | unde
       set: { coins: sql`min(${wallet.coins} + excluded.coins, ${MAX_COINS})` },
     })
     .returning({ coins: wallet.coins })
-    .get()?.coins;
+    .prepare();
+
+  return (player, coins) => payment.get({ player, coins })?.coins;
 }
 
 /**
@@ -53,17 +55,19 @@ export function spend(
 }
 
 export function createWallets(database: AccountsDatabase): Wallets {
+  const payOne = preparePayment(database);
+
   return {
     read: (player) =>
       database.select({ coins: wallet.coins }).from(wallet).where(eq(wallet.userId, player)).get()
         ?.coins ?? 0,
     pay: (prizes) =>
       database.transaction(
-        (transaction) => {
+        () => {
           const paid = new Map<string, number>();
 
           for (const [player, prize] of prizes) {
-            const coins = payOne(transaction, player, prize);
+            const coins = payOne(player, prize);
 
             if (coins !== undefined) {
               paid.set(player, coins);

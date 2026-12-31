@@ -1,4 +1,5 @@
 import {
+  type Blessing,
   type Called,
   type Command,
   type Dummy,
@@ -35,7 +36,9 @@ type Look = Pick<
 >;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
-export type ShownPlayer = Look & Pick<Player, "waits" | "power" | "drinks" | "stamina"> & Clocks;
+export type ShownPlayer = Look &
+  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts"> &
+  Clocks;
 
 /** Somebody else of the same room. */
 export interface MatchFriend extends Look {
@@ -73,6 +76,8 @@ export interface PlayedMatch {
   readonly isShared: boolean;
   travel: (place: PlaceName) => void;
   /** Lets this time pass and tells how everything is now. */
+  /** Asks for one of the blessings that are offered. The answer comes with the next states. */
+  bless: (blessing: Blessing) => void;
   advance: (command: Command, seconds: number) => ShownMatch;
 }
 
@@ -172,6 +177,8 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
  */
 export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" | "events"> {
   const { before, after, share, lag } = moment;
+  // The list of enemies keeps its order and its size during a phase, and each phase has its own.
+  const enemiesBefore = before.phase === after.phase ? before.enemies : [];
 
   return {
     friends: after.friends.map((friend) =>
@@ -186,10 +193,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
       ...dummy,
       strikeSeconds: secondsAt(dummy.strikeSteps, lag),
     })),
-    // The list of enemies never changes its order or its size.
-    enemies: after.enemies.map((enemy, index) =>
-      enemyBetween(before.enemies[index], enemy, moment),
-    ),
+    enemies: after.enemies.map((enemy, index) => enemyBetween(enemiesBefore[index], enemy, moment)),
     whirlwinds: calledBetween(before.whirlwinds, after.whirlwinds, moment),
     fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
     arrows: calledBetween(before.arrows, after.arrows, moment),

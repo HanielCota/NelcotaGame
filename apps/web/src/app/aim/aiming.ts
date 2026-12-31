@@ -45,7 +45,9 @@ export function createAiming(
       const feet = floorHeightAt(player);
 
       if (isAsked) {
-        lock.toggle(findLockable({ spot, picture, camera, feet }, player, foes));
+        const isLocked = lock.follow(player, foes) !== null;
+
+        lock.toggle(findLockable({ spot, picture, camera, feet, isLocked }, player, foes));
       }
 
       const locked = lock.follow(player, foes);

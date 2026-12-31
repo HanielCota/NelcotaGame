@@ -358,7 +358,7 @@
 }
 
 /* As wide as the longest one, so the slider stays still. */
-#setting-hud-size-value {
+#menu .slider span {
   min-width: 3em;
   font-variant-numeric: tabular-nums;
   text-align: right;

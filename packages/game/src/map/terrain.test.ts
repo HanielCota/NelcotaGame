@@ -4,7 +4,7 @@ import { spacedPoints } from "../geometry/curve";
 import { type GroundPoint, pointAhead } from "../geometry/shapes";
 import { seenFrom } from "../movement/floor";
 import { BANDSTAND, BRIDGE, LANDMARKS } from "./landmarks";
-import { MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
+import { KING_TREE, MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
 import { distanceToDeck, heightAt, terrainAt } from "./terrain";
 import { TRAILS } from "./trails";
 import { BOARDWALK, PIER } from "./waters";
@@ -105,6 +105,31 @@ describe("terrain", () => {
       expect(Math.hypot(x, z)).toBeLessThan(MAP_RADIUS);
     }
   });
+});
+
+test("the border of the mud, the dust and the gold has no jump where the waves stop being made", () => {
+  const kinds = [
+    { middle: MARSH, kind: "soil" },
+    { middle: QUARRY, kind: "soil" },
+    { middle: KING_TREE, kind: "gold" },
+  ] as const;
+  const turns = Array.from({ length: 90 }, (_, index) => (index / 90) * Math.PI * 2);
+  const distances = Array.from({ length: 700 }, (_, index) => index * 0.05);
+  const jumps = kinds.flatMap(({ middle, kind }) => {
+    const valueAt = (turn: number, meters: number): number => {
+      const { x, z } = pointAhead(middle, turn, meters);
+
+      return terrainAt(x, z)[kind];
+    };
+
+    return turns.flatMap((turn) =>
+      distances.filter(
+        (meters) => Math.abs(valueAt(turn, meters + 0.05) - valueAt(turn, meters)) > 0.1,
+      ),
+    );
+  });
+
+  expect(jumps).toEqual([]);
 });
 
 test("the ground is bare in the middle of the marsh and in all of the quarry, up to its wall", () => {

@@ -22,6 +22,7 @@ import type { Aimed, ShownFight } from "./shown-fight";
 import type { ShownSword } from "./skills/sky-sword";
 import { createClashStar } from "./strikes/clash-star";
 import { STRIKE_LOOKS } from "./strikes/strike-looks";
+import { createThunderBolt } from "./strikes/thunder-bolt";
 import { createDummies, type ShownDummy } from "./training/dummies";
 import type { GameCamera } from "./view/camera";
 
@@ -38,6 +39,7 @@ export interface Feeling {
 const QUAKE_SHAKE = 0.45;
 
 const STARS = 4; // that may shine at the same time
+const BOLTS = 3;
 const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "dodge",
   "dash",
@@ -77,6 +79,8 @@ export class Reactions {
   private readonly bursts = createBursts();
   private readonly stars = Array.from({ length: STARS }, createClashStar);
   private nextStar = 0;
+  private readonly bolts = Array.from({ length: BOLTS }, createThunderBolt);
+  private nextBolt = 0;
   private readonly ice = new IceEffects((burst, place, height) => {
     this.throw(burst, place, height);
   });
@@ -89,7 +93,7 @@ export class Reactions {
     this.people = createPeople(feeling.createCharacter);
     this.enemies = enemies;
     this.object.add(this.dummies.object, enemies.object, this.bursts.object, this.people.object);
-    this.object.add(this.ice.object, ...this.stars.map((star) => star.object));
+    this.object.add(this.ice.object, ...[...this.stars, ...this.bolts].map(({ object }) => object));
   }
 
   show(fight: ShownFight, seconds: number): void {
@@ -104,8 +108,8 @@ export class Reactions {
     this.enemies.show(fight, seconds);
     this.bursts.show(seconds);
 
-    for (const star of this.stars) {
-      star.show(seconds);
+    for (const light of [...this.stars, ...this.bolts]) {
+      light.show(seconds);
     }
 
     for (const event of events) {
@@ -166,9 +170,7 @@ export class Reactions {
 
   /** What a body gets that is not a blow: a cure, or what a boss leaves on it. */
   private touch(event: MatchEvent): void {
-    if (event.kind === "healed" || event.kind === "drank") {
-      this.throw(BURSTS.cure, event, 0.9);
-    }
+    this.praise(event);
 
     if (event.kind === "afflicted") {
       this.throw(AILMENT_BURSTS[event.ailment], event, 1);
@@ -176,6 +178,17 @@ export class Reactions {
 
     if (event.kind === "drained") {
       this.throw(AILMENT_BURSTS[event.by], event, 1.4);
+    }
+  }
+
+  /** What does somebody good shines around them. */
+  private praise(event: MatchEvent): void {
+    if (event.kind === "blessed") {
+      this.throw(BURSTS.gift, event, 1);
+    }
+
+    if (event.kind === "healed" || event.kind === "drank") {
+      this.throw(BURSTS.cure, event, 0.9);
     }
   }
 
@@ -225,6 +238,11 @@ export class Reactions {
 
     if (strike === "frostNova") {
       this.ice.freeze(to);
+    }
+
+    if (strike === "thunder") {
+      this.bolts[this.nextBolt]?.strike(to, to.x * 7.3 + to.z);
+      this.nextBolt = (this.nextBolt + 1) % BOLTS;
     }
 
     this.feel(who, landingShake);

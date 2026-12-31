@@ -150,9 +150,12 @@ test.each([
   async (width, height) => {
     await using view = await openGame(width, height);
     const problems = await view.evaluate(`(() => {
-      document.getElementById("target").hidden = false; // as in a fight
+      // As in a fight.
+      document.getElementById("target").hidden = false;
+      document.getElementById("combo").hidden = false;
+      document.getElementById("combo-hits").textContent = "128";
 
-      const parts = ["hero", "target", "map", "moves", "first-steps", "menu-button"].map((id) => {
+      const parts = ["hero", "target", "combo", "map", "moves", "first-steps", "menu-button"].map((id) => {
         const { left, right, top, bottom } = document.getElementById(id).getBoundingClientRect();
 
         return { id, left, right, top, bottom };
@@ -286,6 +289,37 @@ function findStraw(width: number, height: number): { x: number; y: number } {
 
   return findPixel({ width, height, from: PLACES.ranch }, straw, 0.85);
 }
+
+test(
+  "hits in a row show the combo, which goes away after a pause",
+  async () => {
+    await using view = await openFastGame();
+    const { x, y } = findStraw(WIDTH, HEIGHT);
+    const combo = `document.getElementById("combo")`;
+    const attack = { code: "KeyJ", key: "j" };
+
+    // The first steps take the place of the combo in a window this small.
+    await view.evaluate(`document.getElementById("skip-steps").click()`);
+
+    expect(await view.evaluate(`${combo}.hidden`)).toBe(true);
+
+    // Straight to the game, because in a window this small the skills cover that point.
+    await view.evaluate(`void document.getElementById("game").dispatchEvent(
+      new PointerEvent("pointermove", { pointerType: "mouse", clientX: ${x}, clientY: ${y} }),
+    )`);
+    await press(view, { code: "KeyQ", key: "q" });
+    await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...attack });
+    await waitUntil(view, `${combo}.checkVisibility()`);
+
+    expect(
+      await view.evaluate(`Number(document.getElementById("combo-hits").textContent)`),
+    ).toBeGreaterThanOrEqual(2);
+
+    await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...attack });
+    await waitUntil(view, `!${combo}.checkVisibility()`);
+  },
+  TEST_MS,
+);
 
 /** The middle of the mark around who the aim is locked on, or null without one. */
 const LOCK_MARK = `(() => {

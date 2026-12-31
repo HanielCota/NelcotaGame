@@ -60,24 +60,24 @@ const MINI_BOSS = { ...BOSS, sight: 8, returnSeconds: 180 } as const;
 export const ENEMIES = {
   cashew: {
     ...FRUIT,
-    health: 75,
+    health: 85,
     radius: 0.5,
-    speed: 3.4,
+    speed: 3.7,
     sight: 9,
     comfort: 0,
-    damage: 18,
-    restSeconds: 1,
+    damage: 21,
+    restSeconds: 0.8,
     attacks: ["pounce"],
   },
   greenNut: {
     ...FRUIT,
-    health: 50,
+    health: 55,
     radius: 0.42,
-    speed: 2.9,
+    speed: 3.1,
     sight: 12,
     comfort: 4,
-    damage: 15,
-    restSeconds: 1.35,
+    damage: 18,
+    restSeconds: 1.1,
     attacks: ["toss"],
   },
   /** Almost as fast as a run, so who does not sprint, roll or cut it down in time gets the blast. */
@@ -89,54 +89,54 @@ export const ENEMIES = {
     speed: 5,
     sight: 11,
     comfort: 0,
-    damage: 30,
+    damage: 34,
     restSeconds: 1,
     attacks: ["explosion"],
   },
   stoneCashew: {
     ...MINI_BOSS,
-    health: 420,
+    health: 560,
     radius: 1.15,
-    speed: 2.4,
-    damage: 32,
-    restSeconds: 1.5,
+    speed: 2.8,
+    damage: 36,
+    restSeconds: 1.4,
     attacks: ["quake", "boulder", "doubleFist", "cracks", "rockfall"],
   },
   mudCashew: {
     ...MINI_BOSS,
-    health: 340,
+    health: 460,
     radius: 0.95,
-    speed: 3.7,
-    damage: 22,
-    restSeconds: 1.8,
+    speed: 3.9,
+    damage: 26,
+    restSeconds: 1.5,
     attacks: ["bellyHops", "mudSlide", "mudSpit", "geysers", "mudSpin"],
   },
   goldCashew: {
     ...MINI_BOSS,
-    health: 380,
+    health: 500,
     radius: 1,
-    speed: 3.3,
-    damage: 28,
+    speed: 3.6,
+    damage: 32,
     restSeconds: 1,
     attacks: ["meteor", "tripleDash", "coinFan", "goldenCross", "coinBoard"],
   },
   queenNut: {
     ...MINI_BOSS,
-    health: 300,
+    health: 420,
     radius: 0.95,
-    speed: 2.9,
-    damage: 22,
-    restSeconds: 1.4,
+    speed: 3.1,
+    damage: 26,
+    restSeconds: 1.3,
     attacks: ["royalShot", "landMines", "thornCage", "thornFan", "nutRain", "petalBurst"],
   },
   kingCashew: {
     ...BOSS,
-    health: 900,
+    health: 1150,
     radius: 1.7,
-    speed: 3.2,
+    speed: 3.4,
     sight: 14,
-    damage: 36,
-    restSeconds: 1.6,
+    damage: 40,
+    restSeconds: 1.4,
     returnSeconds: Infinity,
     attacks: [
       "royalQuake",
@@ -153,8 +153,8 @@ export const ENEMIES = {
 /** How many times the numbers above an enemy has in each phase. */
 const STRENGTH = {
   1: { health: 1, damage: 1, speed: 1 },
-  2: { health: 1.35, damage: 1.15, speed: 1.08 },
-  3: { health: 1.75, damage: 1.3, speed: 1.15 },
+  2: { health: 1.4, damage: 1.2, speed: 1.08 },
+  3: { health: 1.75, damage: 1.4, speed: 1.15 },
 } as const satisfies Record<Phase, { health: number; damage: number; speed: number }>;
 
 /** The other moments of the life of an enemy, in seconds. */
@@ -172,7 +172,11 @@ export const ENEMY_LIFE = {
 
 /** With half of its health, a mini boss warns and rests for this share of the time. */
 const ANGRY_WARNING = 0.75;
-const ANGRY_REST = 0.6;
+const ANGRY_REST = 0.75;
+
+/** How many attacks a boss does before it rests, and how many more when it is angry. */
+const ATTACKS_IN_A_ROW = { 1: 2, 2: 2, 3: 3 } as const satisfies Record<Phase, number>;
+const ANGRY_ATTACKS_MORE = 1;
 
 /** Who is cold walks with this share of its speed, and rests for this many times longer. */
 const CHILLED_PACE = 0.5;
@@ -228,6 +232,7 @@ export interface Enemy extends Foe {
   readonly chillSteps: number;
   /** What it did before, so a boss does not repeat itself. */
   readonly lastAttack: AttackKind | null;
+  /** The repeats of an attack are part of it. */
   readonly attacksDone: number;
   readonly action: EnemyAction;
 }
@@ -264,6 +269,23 @@ export function restSeconds({
   const cold = chillSteps > 0 ? CHILLED_REST : 1;
 
   return ENEMIES[kind].restSeconds * anger * cold;
+}
+
+/** If the next attack starts a new row. Before it an enemy rests, which is the time to hit it. */
+export function isRowOver({
+  kind,
+  phase,
+  isAngry,
+  attacksDone,
+}: Pick<Enemy, "kind" | "phase" | "isAngry" | "attacksDone">): boolean {
+  const row = ATTACKS_IN_A_ROW[phase] + (isAngry ? ANGRY_ATTACKS_MORE : 0);
+
+  return !ENEMIES[kind].isBoss || attacksDone % row === 0;
+}
+
+/** A boss always aims at where somebody is going. The fruits learn it in the second phase. */
+export function leadsAim({ kind, phase }: Born): boolean {
+  return ENEMIES[kind].isBoss || phase > 1;
 }
 
 export function dyingSecondsOf(kind: EnemyKind): number {

@@ -17,13 +17,13 @@ The feet, the paint of the ground, the plants and the small map read the same de
 
 ## The cashews of the trees
 
-Each wild tree holds two or three of them, in turns, so about as many fight from far as come close.
+Each wild tree holds four of them in the first phase, five in the second and six in the third, or one or two fewer where the ground has no room. The groups take turns, so about as many fight from far as come close. From the second phase on, they also aim ahead of who runs, as the bosses do.
 
 | Cashew | Health | Damage | Speed   | What it does                                                       |
 | ------ | ------ | ------ | ------- | ------------------------------------------------------------------ |
-| Ripe   | 75     | 18     | 3.4 m/s | Leaps on who is up to 4.2 meters away                              |
-| Green  | 50     | 15     | 2.9 m/s | Throws nuts from up to 8.5 meters, and backs off from who is close |
-| Bomb   | 45     | 30     | 5 m/s   | Lights its fuse at 1.7 meters, and blows up 0.7 seconds later      |
+| Ripe   | 85     | 21     | 3.7 m/s | Leaps on who is up to 4.2 meters away                              |
+| Green  | 55     | 18     | 3.1 m/s | Throws nuts from up to 8.5 meters, and backs off from who is close |
+| Bomb   | 45     | 34     | 5 m/s   | Lights its fuse at 1.7 meters, and blows up 0.7 seconds later      |
 
 The blast of a bomb reaches 2.3 meters around it. A roll or a sprint leaves it in time. Who cuts it down before the end gets coins and no blast, and a strong blow puts out the fuse, which has to burn again. A bomb that blows up is gone, gives no coins and does not hurt the other cashews. In the third phase it is faster than a common walk, and only the sprint leaves it behind.
 
@@ -32,6 +32,12 @@ The blast of a bomb reaches 2.3 meters around it. A roll or a sprint leaves it i
 A blow lands when its mark on the ground is full, on who is inside it on their own screen. Each page draws the enemies a little in the past, so the server waits until the person sees the blow, at most 0.4 seconds, and only then looks at where they are.
 
 A roll is only a fast step. It takes somebody out of a mark, and protects from nothing on the way. After a blow, nothing else hurts for 0.35 seconds.
+
+## The combo counter
+
+From the second hit in a row on, a counter at the left of the screen shows how many there were, and a bar shows how much is left of the 3 seconds for the next one. Each foe that a blow reaches counts one, dummies too. The combo ends when the bar is empty or when the person takes a blow; a blow that the guard stops does not end it.
+
+The number goes from gray to green at 5 hits, blue at 15, purple at 30 and orange at 50. Each person sees only their own combo, and it changes neither the damage nor the coins. The page counts it from the hits that the server tells.
 
 ## The bodies of the bosses
 
@@ -56,6 +62,22 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 | Caju Dourado  | A leap from very high with a ring after it; three dashes, each one aimed again; rows of coins and then the ways between them; a cross that turns; a board of coins, first one half and then the other              |
 | Rainha Maturi | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                             |
 | Cajuzão       | Jumps that shake the middle, the outside and the middle again; two leaps with rings; two runs; four rays that turn around him; two circles of mines; fists in front and then behind; a hail of cashews in a spiral |
+
+| Boss          | Health | Damage | Speed   |
+| ------------- | ------ | ------ | ------- |
+| Caju de Pedra | 560    | 36     | 2.8 m/s |
+| Caju do Brejo | 460    | 26     | 3.9 m/s |
+| Caju Dourado  | 500    | 32     | 3.6 m/s |
+| Rainha Maturi | 420    | 26     | 3.1 m/s |
+| Cajuzão       | 1150   | 40     | 3.4 m/s |
+
+How a boss thinks:
+
+- **It attacks in a row.** Two attacks come one after the other before it rests, and three in the third phase. When it is angry, there is one more. Each one still has its own mark. The rest, when it bends and breathes hard, is the time to hit it.
+- **It aims ahead.** The mark goes to where somebody is running to, up to 4 meters ahead of them. Who goes on in the same way gets hit, and who stops or turns when the mark shows up leaves it.
+- **It closes the distance.** It runs one and a half times faster after who is more than 6 meters away. Only the sprint always leaves it behind.
+- **It chooses.** The more people an attack would catch, the more often it comes. None is ever left out, so nobody knows the next one.
+- **It does not forget who is far.** One in three attacks goes to the person who is farthest, among the ones that it can reach, and the others go to who is closest.
 
 ## What the bosses leave on a body
 
@@ -82,9 +104,30 @@ A common cashew has no line. It forgets who is 18 meters from it, or 22 from its
 
 ## The goal
 
-A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and they have more health, hit harder and walk faster: 8% in the second phase and 15% in the third. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
+A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and there are more cashews in the trees. All the enemies get stronger: in the second phase 40% more health, 20% more damage and 8% more speed, and in the third 75%, 40% and 15%. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
 
 Who opens the game for the first time also learns seven steps at the ranch, one at a time: walk, sprint, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. Who plays with the fingers has only one speed, and no step about the sprint. With keys, a small plate over the skills always shows the Shift, and lights up while it works. "Pular dicas" skips the rest, and the account remembers it.
+
+## The blessings
+
+Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall, a trip and a new phase take nothing away. The same one again makes it stronger, up to the third level. The last Cajuzão offers none, because nobody is left to fight.
+
+| Blessing           | What each level gives                                                             |
+| ------------------ | --------------------------------------------------------------------------------- |
+| Fúria do Mandacaru | 12% more damage in every blow                                                     |
+| Figa da Sorte      | 8% of chance of twice the damage                                                  |
+| Brasa de São João  | Who takes a blow burns for 3 seconds, and loses 4 of health each half second      |
+| Trovão do Sertão   | Each sixth blow that hits calls a lightning of 25, also on who is 2.6 meters away |
+| Casca de Aroeira   | 8% less damage from every blow                                                    |
+| Seiva de Umbuzeiro | 3 of health for each enemy who takes the last blow                                |
+| Vento da Campina   | 6% more speed, walking and sprinting                                              |
+| Fôlego de Vaqueiro | The stamina comes back 25% faster                                                 |
+| Mãos de Rendeira   | The waits of the skills are 8% shorter                                            |
+| Estrela-Guia       | The strongest move fills 20% faster                                               |
+
+The match does not stop for the choice, and the choice has no end: it waits at the top of the screen, and another boss only puts one more behind it. The keys 1, 2 and 3, a click, a touch and the cross of a gamepad choose. The cross does not walk meanwhile, and the stick does. The ones that somebody has are over their name, with the level of each one, except on a phone held upright, which has no room for them.
+
+The fire and the lightning are blows too, so the fury and the luck change them, but they light no other fire, call no other lightning and fill no power. The server draws the three, keeps them and refuses any other one. Who enters in the middle of a match, or opens the page again, chooses once for each boss that already fell. The rules and all the numbers are in `packages/game/src/blessings`.
 
 ## The stamina
 
@@ -175,31 +218,32 @@ To see how long each picture takes, open the page of development with `?painel` 
 
 ## Controls
 
-| To                                  | Keyboard and mouse       | Phone                    | Gamepad             |
-| ----------------------------------- | ------------------------ | ------------------------ | ------------------- |
-| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross |
-| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                   |
-| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet   |
-| Sprint                              | Hold Shift               | Not available yet        | Hold LT             |
-| Roll                                | Space or K               | "Rolar"                  | A                   |
-| Whirlwind                           | Right button or L        | "Furacão"                | Y                   |
-| Dash that cuts                      | Q                        | "Investida"              | B                   |
-| Guard, or quick shots               | E                        | "Defesa"                 | RB                  |
-| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                  |
-| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                  |
-| Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                   |
-| Travel to another place             | The plate under the map  | The plate under the map  | Not available yet   |
-| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet   |
-| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet   |
-| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet   |
-| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet   |
-| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet   |
+| To                                  | Keyboard and mouse       | Phone                    | Gamepad                |
+| ----------------------------------- | ------------------------ | ------------------------ | ---------------------- |
+| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross    |
+| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                      |
+| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet      |
+| Sprint                              | Hold Shift               | Not available yet        | Hold LT                |
+| Roll                                | Space or K               | "Rolar"                  | A                      |
+| Whirlwind                           | Right button or L        | "Furacão"                | Y                      |
+| Dash that cuts                      | Q                        | "Investida"              | B                      |
+| Guard, or quick shots               | E                        | "Defesa"                 | RB                     |
+| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                     |
+| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                     |
+| Choose a blessing                   | 1, 2, 3 or a click       | Touch the card           | Cross: left, up, right |
+| Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                      |
+| Travel to another place             | The plate under the map  | The plate under the map  | Not available yet      |
+| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet      |
+| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet      |
+| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet      |
+| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet      |
+| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet      |
 
-The mouse aims. Without it, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
+The mouse aims. An attack goes to the foe under it, or up to 1.2 meters from it. Farther than that, the attack turns by itself to who is near, and the direction of the mouse counts together with the distance. A light outline shows who the next attack would go to. The skills go exactly to the mouse. Without a mouse, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 
-The middle button locks the aim on the foe under the mouse, or up to 2.5 meters from it, and T without a mouse locks it on the closest one. Until the lock ends, every attack and skill goes only to that foe, wherever the mouse is, even when somebody else is closer. Who is on the way of a blade or an arrow is still hit. Four yellow corners show who is locked, and their health is at the top.
+The middle button locks the aim on the foe under the mouse, or on the one closest to it among who is on the screen and up to 18 meters away. T does the same, and without a mouse it locks the aim on who is closest to who plays. Until the lock ends, every attack and skill goes only to that foe, wherever the mouse is, even when somebody else is closer. Who is on the way of a blade or an arrow is still hit. Four yellow corners show who is locked, and their health is at the top.
 
-- The same button on another foe changes the lock. On the same foe, or where there is nobody, it ends it.
+- The same button on another foe changes the lock. On the same foe, or more than 2.5 meters away from everybody, it ends it.
 - The lock also ends when the foe dies or stays more than 22 meters behind, and when who plays falls. It never jumps to another foe by itself.
 - A dash goes to the locked foe only when the person stands still or walks to them. Who walks away with it leaves the fight.
 - The guard still turns first to the blow that is about to land, whoever gives it.
@@ -209,6 +253,14 @@ The whirlwind, the dash and the sky sword are used when their button is released
 
 The whole map starts dark in each match, and clears around where the person of the page walks. It keeps what they saw until the match ends.
 
+## The sound
+
+One theme plays in the screens before a match and in the field, and another one takes its place inside the circle of a boss that is fighting. When the last Cajuzão falls, the music stops for the tune of the victory. Behind the menu it goes on, lower. Under it are the birds of the farm, the water near the lagoon and the marsh, and the wind of the stone circle.
+
+Each blow sounds in the hand of who gives it and in the body of who takes it: cashews are light, bosses are heavy, and the ice cracks. What is far is lower, and what is on the left comes from the left. The own moves are heard at once, without waiting for the server, and the ones of the friends are lower. The rules are in `apps/web/src/audio`, and the files in `apps/web/assets/sounds`.
+
+The browser only lets a page make noise after a touch or a key, so the first screen may start in silence. A browser without sound plays the game in silence, and a file that does not arrive only misses its own sound. The volumes stay in the account: 60% for the music and 80% for the rest, until somebody changes them.
+
 ## Menu and settings
 
 Esc opens the menu, before and during a match. Alone, the match stops while it is open; with friends it goes on, and the menu says so. When a skill is being aimed or a window is open, Esc only closes that. In full screen the browser keeps the Esc to leave it, and leaving it also opens the menu.
@@ -217,4 +269,4 @@ In a window at least 700 pixels wide, the settings, the controls and the updates
 
 "Atualizações", the last page of the list and the quietest, tells what changed in the game, by day and with the newest first. Nothing calls attention to it: no window opens and no number shows up. Its lines are in `apps/web/src/app/index.html`, and a change that players notice adds one there, in the words of who plays.
 
-The settings are the full screen, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.
+The settings are the full screen, the volume of the music and of the other sounds, from 0% to 100%, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`. The choices stay in the account, so they are the same in every device. Who asks the system for less movement starts without the shaking.

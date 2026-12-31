@@ -1,7 +1,17 @@
 /* The only file that the page and the server import. */
 
+export {
+  type Blessing,
+  BLESSING_NUMBERS,
+  BLESSINGS,
+  type Gifts,
+  levelIn,
+  NO_GIFTS,
+  TOP_BLESSING,
+} from "./blessings/blessings";
+export { OFFER_SIZE } from "./blessings/offers";
 export { type Action, type ActiveAction, canCut } from "./combat/action";
-export { canAttackReach } from "./combat/aiming/aim";
+export { canAttackReach, foeOfAttack } from "./combat/aiming/aim";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
 export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";
 export type { Arrow } from "./combat/bow/arrows";
@@ -68,6 +78,7 @@ export {
   turnTowards,
   wrapTurn,
 } from "./geometry/blend";
+export { createChance } from "./geometry/chance";
 export {
   disc,
   distanceToArea,
