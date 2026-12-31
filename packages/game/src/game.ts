@@ -94,6 +94,7 @@ export {
   BURITIS,
   ORCHARD_TREES,
   PINK_IPES,
+  type Sunflower,
   SUNFLOWER_KINDS,
   type SunflowerKind,
   SUNFLOWERS,
