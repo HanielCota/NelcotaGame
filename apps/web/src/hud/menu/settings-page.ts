@@ -1,5 +1,6 @@
 import { findInput, findPart, setText } from "../page";
 import { FRAME_LIMITS, hasShadowsIn, QUALITIES, type Quality, type Settings } from "./settings";
+import { connectSettingsTabs } from "./settings-tabs";
 
 const SWITCHES = {
   hasShake: "setting-shake",
@@ -149,6 +150,7 @@ export function connectSettings(actions: SettingsActions): (settings: Settings) 
   const showFrameLimit = connectFrameLimit(actions);
 
   connectFullscreen();
+  connectSettingsTabs();
 
   return (settings) => {
     for (const name of SWITCH_NAMES) {

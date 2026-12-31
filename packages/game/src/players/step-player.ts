@@ -1,5 +1,5 @@
 import { shareOf } from "../blessings/blessings";
-import { type Action, canWalkAway, FREE, isPast, secondsOf } from "../combat/action";
+import { type Action, canWalkAway, FREE, isPast, secondsOf, wantOf } from "../combat/action";
 import { aimShot, aimSkill, headingTowards, walkHeading } from "../combat/aiming/aim";
 import { followLock } from "../combat/aiming/lock";
 import { stepNight } from "../combat/axe/bat-night";
@@ -77,10 +77,22 @@ function walkOf(player: Player, command: Command): Intent {
   };
 }
 
-type WalkingShot = Extract<
-  Action,
-  { kind: "shot" | "astralDart" | "spark" | "starThrow" | "leafVolley" }
->;
+const WALKING_SHOT_KINDS = [
+  "shot",
+  "astralDart",
+  "spark",
+  "starThrow",
+  "leafVolley",
+] as const satisfies readonly Action["kind"][];
+
+type WalkingShot = Extract<Action, { kind: (typeof WALKING_SHOT_KINDS)[number] }>;
+
+const WALKING_SHOTS: ReadonlySet<Action["kind"]> = new Set(WALKING_SHOT_KINDS);
+
+/** The common attacks of who shoots, which let the feet go on. */
+function isWalkingShot(action: Action): action is WalkingShot {
+  return WALKING_SHOTS.has(action.kind);
+}
 
 /** When the shot leaves the hand, in seconds. */
 function releaseOf(action: WalkingShot): number {
@@ -150,19 +162,6 @@ function skillTurnOf(action: Action): number {
   return action.kind === "totalEclipse" && !isPast(action, TOTAL_ECLIPSE.firesAt)
     ? ECLIPSE_TURN_CHANGE
     : 0;
-}
-
-const WALKING_SHOTS: ReadonlySet<Action["kind"]> = new Set([
-  "shot",
-  "astralDart",
-  "spark",
-  "starThrow",
-  "leafVolley",
-]);
-
-/** The common attacks of who shoots, which let the feet go on. */
-function isWalkingShot(action: Action): action is WalkingShot {
-  return WALKING_SHOTS.has(action.kind);
 }
 
 /** The feet are free while the hand leads something else, and the body turns to it. */
@@ -322,19 +321,6 @@ function nextAction(action: Action): Action {
   return isPast(next, secondsOf(next)) ? FREE : next;
 }
 
-/** The common attack of each weapon. */
-const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set([
-  "swing",
-  "shot",
-  "cleave",
-  "astralDart",
-  "spark",
-  "starThrow",
-  "nobleCut",
-  "leafVolley",
-  "stormCut",
-]);
-
 /** The power of the mage comes back with time, and sooner with the star. */
 function recoverPower(player: Player): number {
   const { hero, power } = player;
@@ -346,13 +332,11 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
   const started = startMove(player, command, foes);
 
   // Whoever goes on striking keeps the pace of the combo, and walks inside its steps.
-  const { kind } = player.action;
-  const isStriking = COMBO_ACTIONS.has(kind) && command.wants.includes("swing");
+  const { action } = player;
+  const isStriking =
+    action.kind !== "free" && wantOf(action) === "swing" && command.wants.includes("swing");
   const isLeaving =
-    started === player &&
-    !isStriking &&
-    walkHeading(command) !== null &&
-    canWalkAway(player.action);
+    started === player && !isStriking && walkHeading(command) !== null && canWalkAway(action);
 
   return isLeaving ? { ...player, action: FREE } : started;
 }

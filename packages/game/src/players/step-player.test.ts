@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { canWalkAway } from "../combat/action";
 import type { Foe } from "../combat/foe";
 import { DODGE } from "../combat/skills";
 import { spacedPoints } from "../geometry/curve";
@@ -13,7 +14,8 @@ import { BODY_RADIUS } from "../movement/body";
 import { floorHeightAt, hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
 import { STEPS_PER_SECOND } from "../time";
-import { cleanCommand, STANDING } from "./command";
+import { cleanCommand, type Command, STANDING } from "./command";
+import { HEROES } from "./hero";
 import { FULL_HEALTH, isDodging, placePlayer, type Player } from "./player";
 import { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND, stepPlayer } from "./step-player";
 import { hurtPlayer } from "./vitals/health";
@@ -123,6 +125,28 @@ describe("walking", () => {
     expect(lastOf(steps).heading).toBeCloseTo(Math.atan2(-0.1, -1), 1);
     expect(Math.max(...steps.map(({ heading }) => heading))).toBeLessThanOrEqual(0);
   });
+});
+
+function firstChanceToLeave(start: Player, attack: Command): Player {
+  let player = start;
+
+  for (let step = 0; step < STEPS_PER_SECOND; step += 1) {
+    player = stepPlayer(player, attack, []);
+
+    if (canWalkAway(player.action)) {
+      return player;
+    }
+  }
+
+  throw new Error(`${start.hero} could not walk away from the first attack.`);
+}
+
+test.each(HEROES)("%s keeps the attack while walking until the button is released", (hero) => {
+  const attack: Command = { ...STANDING, walk: EAST, wants: ["swing"] };
+  const player = firstChanceToLeave(placePlayer(PLACES.stoneCircle, { hero }), attack);
+
+  expect(stepPlayer(player, attack, []).action.kind).toBe(player.action.kind);
+  expect(stepWalking(player, EAST).action.kind).toBe("free");
 });
 
 test("whoever turns back makes a small curve, always ahead of the body", () => {

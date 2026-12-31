@@ -550,7 +550,13 @@ On the published site, "Instalar jogo" offers the browser's installation prompt 
 
 "Atualizações", the last page of the list and the quietest, tells what changed in the game, by day and with the newest first. Nothing calls attention to it: no window opens and no number shows up. Its lines are in `apps/web/src/app/index.html`, and a change that players notice adds one there, in the words of who plays.
 
-The settings are the full screen, the volume of the music and of the other sounds, from 0% to 100%, the size of the HUD, from 60% to 100%, the shaking of the camera, the numbers of the damage and the quality of the graphics: "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each quality shows a real picture of the game drawn with it, from `apps/web/assets/quality`.
+The settings have three tabs, and one is seen at a time. The arrows, Home and End go from tab to tab, and the last one stays open until the page closes:
+
+- **Gráficos:** the quality of the graphics and what is under "Desempenho".
+- **Som:** the volume of the music and of the other sounds, from 0% to 100%.
+- **Tela:** the full screen, the size of the HUD, from 60% to 100%, the numbers of the damage, the shaking of the camera, the big cursor, the FPS and the ping.
+
+In the quality, "Alta" smooths thin lines, "Média" draws fewer pixels and "Leve" also takes the shadows away. Each one shows a real picture of the game drawn with it, from `apps/web/assets/quality`.
 
 Under "Desempenho", each part can also be chosen alone:
 
