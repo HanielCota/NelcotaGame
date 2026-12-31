@@ -77,6 +77,10 @@ async function readTags(address: URL): Promise<(name: string) => string> {
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), "nelcota-preview-"));
 
+  await Bun.write(join(folder, "old-12345678.js"), "obsolete");
+  await Bun.write(join(folder, ".assets"), "old-12345678.js");
+  await Bun.write(join(folder, "unrelated.txt"), "private");
+
   const build = Bun.spawn(["bun", "run", "build:page", `--outdir=${folder}`], {
     cwd: join(import.meta.dir, ".."),
     stdout: "ignore",
@@ -204,4 +208,13 @@ test("the browser can check for a new worker at the same address", async () => {
   expect(worker.status).toBe(200);
   expect(worker.headers.get("content-type")).toContain("javascript");
   expect(worker.headers.get("cache-control")).toBe("no-cache");
+});
+
+test("a new build retires its previous bundle and only serves its own files", async () => {
+  expect(await Bun.file(join(folder, "old-12345678.js")).exists()).toBe(false);
+  expect(await Bun.file(join(folder, "unrelated.txt")).text()).toBe("private");
+  expect(
+    (await fetch(new URL("/unrelated.txt", server.url), { signal: AbortSignal.timeout(5000) }))
+      .status,
+  ).toBe(404);
 });

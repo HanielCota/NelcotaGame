@@ -25,6 +25,7 @@ const NOTHING_CHOSEN = {
 };
 const NO_GOODS = {
   drinks: 0,
+  purchases: 0,
   outfits: [],
   worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
 };

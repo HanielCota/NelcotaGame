@@ -11,6 +11,7 @@ export type Good = OutfitName | "cajuina";
 /** What the person bought, and still has. */
 interface Goods {
   readonly drinks: number;
+  readonly purchases: number;
   readonly outfits: readonly OutfitName[];
   readonly worn: Readonly<Record<HeroKind, OutfitName | null>>;
 }
@@ -19,7 +20,7 @@ interface Goods {
 export type Order =
   | { kind: "outfit"; outfit: OutfitName }
   | { kind: "wear"; hero: HeroKind; outfit: OutfitName | null }
-  | { kind: "drinks"; count: number };
+  | { kind: "drinks"; count: number; purchase: number };
 
 export interface ShopView {
   readonly goods: Goods;
@@ -81,7 +82,10 @@ function offerDrink({ goods, coins }: ShopView): Offer {
   const { price } = CAJUINA;
 
   return {
-    deed: { text: "Comprar", order: { kind: "drinks", count: drinks + 1 } },
+    deed: {
+      text: "Comprar",
+      order: { kind: "drinks", count: drinks + 1, purchase: goods.purchases + 1 },
+    },
     price,
     state: null,
     note: `Você tem ${drinks} na bolsa. ${describeMissing(price, coins)}`.trim(),
@@ -123,14 +127,14 @@ export function offerOf(good: Good, view: ShopView): Offer {
 }
 
 /** If the person has what this order asked for. */
-export function isServed(order: Order, { drinks, outfits, worn }: Goods): boolean {
+export function isServed(order: Order, { purchases, outfits, worn }: Goods): boolean {
   switch (order.kind) {
     case "outfit":
       return outfits.includes(order.outfit);
     case "wear":
       return worn[order.hero] === order.outfit;
     case "drinks":
-      return drinks >= order.count;
+      return purchases >= order.purchase;
   }
 }
 

@@ -98,6 +98,7 @@ export type UpgradeOrder = v.InferOutput<typeof upgradeOrder>;
 /** What somebody bought in the shop, and still has. */
 const goods = v.strictObject({
   drinks,
+  purchases: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
   outfits: listOf(outfitName, OUTFITS.length),
   worn: v.strictObject({
     swordswoman: outfit,
@@ -117,6 +118,7 @@ const shopOrder = v.variant("kind", [
   /** To have this many in the bag, so an order that arrives twice is the same one. */
   v.strictObject({
     kind: v.literal("drinks"),
+    purchase: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
     count: v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(CAJUINA.most)),
   }),
 ]);

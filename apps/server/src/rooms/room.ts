@@ -22,7 +22,7 @@ import {
 import { Inbox } from "./inbox";
 import { tellMatch } from "./match-messages";
 import { lookAround } from "./sight";
-import { describeSeats, isUnchanged, SEAT_IDS } from "./waiting-room";
+import { describeSeats, isUnchanged, SLOTS } from "./waiting-room";
 
 const AWAY_STEPS = stepsIn(AWAY_SECONDS);
 
@@ -47,6 +47,7 @@ interface Newcomer {
 
 /** The place of one person in a room. Only who has its ticket takes it back. */
 export interface Seat {
+  readonly slot: number;
   readonly id: string;
   readonly ticket: string;
   /** The id of their account. */
@@ -87,6 +88,7 @@ export class Room {
   readonly code: string;
   /** Null while people gather. */
   private match: Match | null = null;
+  private entrants = 0;
   private readonly seats = new Map<string, Seat>();
   private step = 0;
   /** What the waiting room said last. */
@@ -133,7 +135,7 @@ export class Room {
   }
 
   get isFull(): boolean {
-    return this.findFreeId() === null;
+    return this.findFreeSlot() === null;
   }
 
   /** The accounts of who is connected and may be met here. */
@@ -156,15 +158,18 @@ export class Room {
 
   /** Null when the room is full. */
   enter({ player, place, hero, nickname }: Newcomer, link: Link): Seat | null {
-    const id = this.findFreeId();
+    const slot = this.findFreeSlot();
 
-    if (id === null) {
+    if (slot === null) {
       return null;
     }
 
     const kit = this.readKit(player, hero);
+    this.entrants += 1;
+
     const seat: Seat = {
-      id,
+      id: `player-${this.entrants}`,
+      slot,
       ticket: crypto.randomUUID(),
       player,
       place,
@@ -182,7 +187,7 @@ export class Room {
       this.match ??= this.createMatch(this.takeDrink);
     }
 
-    this.match?.join(id, place, hero, kit);
+    this.match?.join(seat.id, place, hero, kit);
     this.seats.set(seat.ticket, seat);
     this.welcome(seat, link);
 
@@ -448,14 +453,14 @@ export class Room {
     link.send({ kind: "welcome", room: this.code, ticket, you: id });
   }
 
-  private findFreeId(): string | null {
+  private findFreeSlot(): number | null {
     if (this.isAlone && this.seats.size > 0) {
       return null;
     }
 
-    const taken = new Set([...this.seats.values()].map(({ id }) => id));
+    const taken = new Set([...this.seats.values()].map(({ slot }) => slot));
 
-    return SEAT_IDS.find((id) => !taken.has(id)) ?? null;
+    return SLOTS.find((slot) => !taken.has(slot)) ?? null;
   }
 
   private dismissAbsent(): void {
