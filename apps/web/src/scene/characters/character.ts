@@ -221,9 +221,10 @@ function findSkins(object: Object3D): SkinnedMesh[] {
 export function createCharacter({ hero, object, animations, weapons }: CharacterParts): Character {
   const face = new Face();
   const tint = createBodyTint();
-  const hair = createStormHair(hero);
+  const skins = findSkins(object);
+  const hair = createStormHair(hero, skins);
 
-  const [usual] = findSkins(object)
+  const [usual] = skins
     .map((skin) =>
       paintSkin(skin, (picture) => {
         const color = face.paint(picture);
