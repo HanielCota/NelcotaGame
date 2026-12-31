@@ -1,7 +1,7 @@
 /* The only file that the page and the server import. */
 
 export { type Action, type ActiveAction, canCut } from "./combat/action";
-export { canAttackReach } from "./combat/aiming/aim";
+export { canAttackReach, foeOfAttack } from "./combat/aiming/aim";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
 export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";
 export type { Arrow } from "./combat/bow/arrows";

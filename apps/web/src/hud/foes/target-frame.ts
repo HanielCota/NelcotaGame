@@ -38,7 +38,7 @@ export function createTargetFrame(): (
 
     if ("locked" in frame.dataset !== isLocked) {
       frame.toggleAttribute("data-locked", isLocked);
-      frame.ariaLabel = isLocked ? "Alvo travado" : "Inimigo";
+      frame.ariaLabel = isLocked ? "Alvo selecionado" : "Inimigo";
     }
 
     if (target === null) {
