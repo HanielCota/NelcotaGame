@@ -65,6 +65,7 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   lastShard: { name: "iceBreak", share: 1 },
   abyssFire: null, // it hurts again and again
   riftPulse: null,
+  riftImplosion: null, // it sounds where it lands
   eclipseBeam: null, // the voice of the beam is in its move
   eclipseBurst: null,
 };
@@ -87,6 +88,18 @@ function isPlaced(event: MatchEvent): event is EventOf<keyof typeof PLACED_SOUND
   return Object.hasOwn(PLACED_SOUNDS, event.kind);
 }
 
+/** What sounds where a blow lands, also when it hits nobody. */
+const LANDING_SOUNDS: Partial<Readonly<Record<StrikeKind, Pick<Cue, "name" | "share">>>> = {
+  iceRain: { name: "iceFreeze" },
+  frostNova: { name: "iceFreeze" },
+  thunder: { name: "thunder" },
+  lunarSeal: { name: "moonClose" },
+  riftPulse: { name: "moonClose", share: PULSE_SHARE },
+  riftImplosion: { name: "eclipseBurst", share: NOVA_SHARE },
+  darkNova: { name: "eclipseBurst", share: NOVA_SHARE },
+  eclipseBurst: { name: "eclipseBurst" },
+};
+
 function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {
   switch (strike) {
     case "skySword":
@@ -100,21 +113,11 @@ function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {
       ];
     case "finish":
       return [{ name: "counterFinish", spot }];
-    case "iceRain":
-    case "frostNova":
-      return [{ name: "iceFreeze", spot }];
-    case "thunder":
-      return [{ name: "thunder", spot }];
-    case "lunarSeal":
-      return [{ name: "moonClose", spot }];
-    case "eclipseBurst":
-      return [{ name: "eclipseBurst", spot }];
-    case "darkNova":
-      return [{ name: "eclipseBurst", spot, share: NOVA_SHARE }];
-    case "riftPulse":
-      return [{ name: "moonClose", spot, share: PULSE_SHARE }];
-    default:
-      return []; // the move that opened the blade already sounds
+    default: {
+      const sound = LANDING_SOUNDS[strike];
+
+      return sound === undefined ? [] : [{ ...sound, spot }]; // the move that opened the blade already sounds
+    }
   }
 }
 

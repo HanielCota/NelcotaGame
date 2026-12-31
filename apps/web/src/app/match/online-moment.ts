@@ -94,6 +94,7 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   lastShard: true,
   abyssFire: true,
   riftPulse: true,
+  riftImplosion: true,
   starCrystal: true,
   eclipseBeam: false,
   eclipseBurst: true,

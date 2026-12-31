@@ -31,8 +31,8 @@ export const ARROWS = {
   },
   volleyArrow: { metersPerSecond: 32, meters: 12, halfWidth: 0.35, damage: 4, isPiercing: false },
   winterArrow: { metersPerSecond: 24, meters: 18, halfWidth: 1.6, damage: 90, isPiercing: true },
-  astralDart: { metersPerSecond: 26, meters: 11, halfWidth: 0.3, damage: 6, isPiercing: false },
+  astralDart: { metersPerSecond: 26, meters: 11, halfWidth: 0.3, damage: 12, isPiercing: false },
   /** The third of the combo, which also hurts who is around the one that it hits. */
-  strongDart: { metersPerSecond: 28, meters: 12, halfWidth: 0.45, damage: 9, isPiercing: false },
-  starCrystal: { metersPerSecond: 24, meters: 14, halfWidth: 0.35, damage: 11, isPiercing: false },
+  strongDart: { metersPerSecond: 28, meters: 12, halfWidth: 0.45, damage: 20, isPiercing: false },
+  starCrystal: { metersPerSecond: 24, meters: 14, halfWidth: 0.35, damage: 18, isPiercing: false },
 } as const satisfies Record<ArrowKind, ArrowLook>;

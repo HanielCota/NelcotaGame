@@ -187,7 +187,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     portrait: eclipseMagePortrait,
     art: eclipseMageArt,
     color: "#45207a",
-    about: "Luta de longe. Marca os inimigos com a lua, e os outros golpes procuram as marcas.",
+    about: "Luta de longe e bate forte, mas tem menos vida. Os golpes procuram quem ela marca.",
     moves: {
       swing: {
         name: "Dardo Astral",
@@ -210,15 +210,15 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
       parry: {
         name: "Ruptura Umbral",
-        about: "Desliza para longe e deixa um vórtice, que puxa e fere os inimigos.",
+        about: "Desliza para longe e deixa um vórtice, que puxa os inimigos e implode.",
         icon: umbralStep,
-        blow: "Dano por pulso",
+        blow: "Dano da implosão",
       },
       skySword: {
         name: "Eclipse Total",
         about: "Um feixe de luz atravessa todos e faz as marcas explodirem no final.",
         icon: totalEclipse,
-        blow: "Dano por pulso",
+        blow: "Dano por marca",
       },
     },
   },

@@ -2,7 +2,7 @@ import { type Foe, gapTo } from "../foe";
 import type { Strike } from "../strikes";
 
 /** What the third dart of the combo does around who it hits, or around the wall that stops it. */
-export const DARK_NOVA = { reach: 1.2, damage: 4 } as const;
+export const DARK_NOVA = { reach: 1.2, damage: 6 } as const;
 
 /** Who took the dart itself does not take this too. Null for everything else that flies. */
 export function novaAfter(

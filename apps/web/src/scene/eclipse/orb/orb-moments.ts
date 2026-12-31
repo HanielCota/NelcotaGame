@@ -26,19 +26,37 @@ const BURST_SECONDS = 0.32;
 /** The two first darts are quick and discreet. */
 const DART_STRENGTHS = [0.45, 0.45, 0.85] as const;
 
-/** When each move lets go of what it gathered, in seconds. */
-function releaseOf(action: Action): { at: number; strength: number } | null {
+/** What a move does with the energy, in seconds. */
+interface Release {
+  /** Each time that something leaves the sphere. */
+  readonly at: readonly number[];
+  readonly strength: number;
+  /** For how long the energy goes on after the last one. */
+  readonly holdsUntil?: number;
+}
+
+const FLAMES_AT = Array.from(
+  { length: CONSTELLATION.crystals },
+  (_, crystal) => CONSTELLATION.startsAt + crystal * CONSTELLATION.secondsPerCrystal,
+);
+
+function releaseOf(action: Action): Release | null {
   switch (action.kind) {
     case "astralDart":
-      return { at: DART.releasesAt, strength: DART_STRENGTHS[action.combo] };
+      return { at: [DART.releasesAt], strength: DART_STRENGTHS[action.combo] };
     case "lunarSeal":
-      return { at: SEAL_CALL.callsAt, strength: 0.8 };
+      return { at: [SEAL_CALL.callsAt], strength: 0.8 };
     case "constellation":
-      return { at: CONSTELLATION.startsAt, strength: 0.7 };
+      return { at: FLAMES_AT, strength: 0.9 };
     case "umbralStep":
-      return { at: 0, strength: 0.8 };
-    case "totalEclipse":
-      return { at: TOTAL_ECLIPSE.firesAt, strength: 1 };
+      return { at: [0], strength: 0.8 };
+    case "totalEclipse": {
+      // The beam leaves the open hand, and the scepter in the ground feeds it.
+      const { firesAt, implodesAt } = TOTAL_ECLIPSE;
+
+      return { at: [firesAt], strength: 1, holdsUntil: implodesAt };
+    }
+
     default:
       return null;
   }
@@ -54,11 +72,19 @@ export function orbMomentAt({
     return AT_REST;
   }
 
-  const { at, strength } = release;
+  const { at, strength, holdsUntil = 0 } = release;
+  const [first = 0] = at;
+  const last = at.findLast((time) => time <= actionSeconds);
 
-  if (actionSeconds < at) {
-    return { charge: smoothstep(actionSeconds, 0, at) * strength, burst: 1, strength };
+  if (last === undefined) {
+    return { charge: smoothstep(actionSeconds, 0, first) * strength, burst: 1, strength };
   }
 
-  return { charge: 0, burst: Math.min((actionSeconds - at) / BURST_SECONDS, 1), strength };
+  const isHeld = actionSeconds < Math.max(at.at(-1) ?? 0, holdsUntil);
+
+  return {
+    charge: isHeld ? strength : 0,
+    burst: Math.min((actionSeconds - last) / BURST_SECONDS, 1),
+    strength,
+  };
 }

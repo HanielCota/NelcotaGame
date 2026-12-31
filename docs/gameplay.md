@@ -172,7 +172,7 @@ Who falls stays on the ground until somebody brings them back at the altar: the 
 - **With friends**, one of them stays on the altar for 5 seconds. A wound starts the time again, and who fell first comes back first. Another friend on the altar at the same time has their own time.
 - **Alone**, who falls comes back there with the button, without any wait. Who stays alone after the friends leave does the same.
 - **Three times per phase**, for the whole group. After that nobody else comes back in that phase.
-- **Each return takes 10 of the most health**, counting only the falls of that person: 90, 80 and then 70. The lost part of the bar has purple lines, and nothing fills it until the next phase.
+- **Each return takes 10 of the most health**, counting only the falls of that person: 90, 80 and then 70, or 65, 55 and 45 for the mage. The lost part of the bar has purple lines, and nothing fills it until the next phase.
 - For 2 seconds nothing hurts who has just come back, because the last boss may be right there.
 
 The suns under the goal tell how many returns are left. While somebody is on the ground, the altar shines, a ring on it fills with the time of the friend, and the goal, the arrow and a sun on the map point to it.
@@ -293,15 +293,19 @@ Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts
 
 While the axe is in the air her hands are empty, so for less than a second she can only run, roll and call the bats. The axe comes back to where she is, not to where she threw it. The bites fill the strongest move, but the bites and the blood give no health back in the night, and neither does the blow that opens it.
 
-The Maga do Eclipse fights from far. Alone, her darts take little: she puts a seal on the enemies, and the other moves look for the seals. These are her numbers without upgrades:
+The Maga do Eclipse fights from far. She puts a seal on the enemies, and the other moves look for the seals. She hurts more than the other heroes and has 75 of health, while they have 100. These are her numbers without upgrades:
 
-| Move                | Damage                                                      | Wait | More                                                                                                                                                                                               |
-| ------------------- | ----------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dardo Astral        | 6, 6 and 9                                                  | None | One each 0.35 seconds. The third one also takes 4 from who is up to 1.2 meters from where it hits. It breaks the shards of the seal                                                                |
-| Selo Lunar          | 14 for a shard, or 8, 12, 16 and 30 in a boss               | 8 s  | A circle of 3 meters, up to 10 meters from her. It closes in 0.25 seconds, stays for 2, and who is inside walks at 70% of the speed                                                                |
-| Constelação Abissal | 11 for each of five flames, and 2 for each drop of the fire | 6 s  | The flames share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan. Who is hit burns for 1.5 seconds, once each 0.5        |
-| Ruptura Umbral      | 6 in each of four beats                                     | 5 s  | A slide of 4.6 meters. It leaves a hole of 2.5 meters for 2 seconds, which pulls everybody but the bosses. Nothing hurts her in the first 0.18 seconds. Standing still, she goes back from the aim |
-| Eclipse Total       | 22 in each of six blows, and 70 for each seal               | 45 s | A beam of 16 meters by 2.6, which goes through enemies and stops at the first thing that is solid                                                                                                  |
+| Move                | Damage                                                      | Wait | More                                                                                                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dardo Astral        | 12, 12 and 20                                               | None | One each 0.35 seconds. The third one also takes 6 from who is up to 1.2 meters from where it hits. It breaks the shards of the seal                                                                                  |
+| Selo Lunar          | 14 for a shard, or 8, 12, 16 and 24 in a boss               | 8 s  | A circle of 3 meters, up to 10 meters from her. It closes in 0.25 seconds, stays for 2, and who is inside walks at 70% of the speed                                                                                  |
+| Constelação Abissal | 18 for each of five flames, and 3 for each drop of the fire | 6 s  | The flames share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan. Who is hit burns for 1.5 seconds, once each 0.5                          |
+| Ruptura Umbral      | 6 in each of four beats, and 12 when it implodes            | 6 s  | A slide of 4.6 meters. It leaves a hole of 2.5 meters for 2 seconds, which pulls everybody but the bosses and then implodes. Nothing hurts her in the first 0.18 seconds. Standing still, she goes back from the aim |
+| Eclipse Total       | 32 in each of six blows, and 90 for each seal               | 45 s | A beam of 16 meters by 2.6, which goes through enemies and stops at the first thing that is solid                                                                                                                    |
+
+The darts and the flames leave the sphere of the scepter, wherever the hand is, and the beam leaves the open left hand. That is only the drawing: the server throws every shot from the middle of the body.
+
+`packages/game/src/balance` measures the four heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. She has to stay between 15% and 30% over the average of the others, and over each one of them. The guard of the swordswoman is not in that number, because it needs a blow to answer.
 
 A seal lasts for 4 seconds, and each circle seals the same enemy only once. There is one seal for each enemy, whoever put it there.
 

@@ -4,6 +4,7 @@ import { DODGE, SKY_SWORD } from "../../combat/skills";
 import { PLACES } from "../../map/places";
 import { stepsIn } from "../../time";
 import { type Command, STANDING } from "../command";
+import { HEROES, type HeroKind } from "../hero";
 import { FULL_HEALTH, placePlayer, type Player } from "../player";
 import { stepPlayer } from "../step-player";
 import { canRise, FALL, hurtPlayer, isFallen, RECOVERY, SAFE_SECONDS_AFTER_BLOW } from "./health";
@@ -122,4 +123,12 @@ describe("who fell", () => {
     expect(canRise(live(fallen, FALL.seconds - 0.1))).toBe(false);
     expect(canRise(live(fallen, FALL.seconds))).toBe(true);
   });
+});
+
+test("the mage has less health than the others, and loses the same with each rebirth", () => {
+  const healthOf = (hero: HeroKind, rebirths: number): number =>
+    placePlayer(FIELD, { hero, rebirths }).health;
+
+  expect(HEROES.map((hero) => healthOf(hero, 0))).toEqual([100, 100, 100, 75]);
+  expect([1, 2, 3].map((rebirths) => healthOf("eclipseMage", rebirths))).toEqual([65, 55, 45]);
 });

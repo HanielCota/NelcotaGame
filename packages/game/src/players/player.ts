@@ -19,8 +19,16 @@ export interface Waits {
   readonly drink: number;
 }
 
-/** What everybody starts a phase with, and never has more than. */
+/** The full health of almost every hero. */
 export const FULL_HEALTH = 100;
+
+/** What each hero starts a phase with, and never has more than. The mage pays for how hard she hits. */
+export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
+  swordswoman: FULL_HEALTH,
+  iceArcher: FULL_HEALTH,
+  vampireMaid: FULL_HEALTH,
+  eclipseMage: 75,
+};
 
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
 const HEALTH_PER_REBIRTH = 10;
@@ -94,8 +102,8 @@ export interface Player extends Build {
 }
 
 /** The most health that somebody may have now. */
-export function mostHealthOf({ rebirths }: Pick<Player, "rebirths">): number {
-  return FULL_HEALTH - rebirths * HEALTH_PER_REBIRTH;
+export function mostHealthOf({ hero, rebirths }: Pick<Player, "hero" | "rebirths">): number {
+  return FULL_HEALTHS[hero] - rebirths * HEALTH_PER_REBIRTH;
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
@@ -124,7 +132,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
-    health: mostHealthOf({ rebirths }),
+    health: mostHealthOf({ hero, rebirths }),
     safeSteps: 0,
     breathlessSteps: 0,
     stamina: FULL_STAMINA,

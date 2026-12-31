@@ -6,6 +6,7 @@ import type { ShownArrow } from "./ice-arrow";
 const FRAME = 1 / 60;
 const ARROW: ShownArrow = {
   id: "arrow-1",
+  owner: "ana",
   kind: "iceArrow",
   x: 1,
   z: 2,

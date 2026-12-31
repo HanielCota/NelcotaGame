@@ -5,7 +5,7 @@ import { stepsIn } from "../../time";
 import { ARROWS } from "../bow/arrow-kinds";
 import { ABYSS_FIRE } from "./crystals";
 import { DARK_NOVA } from "./dark-nova";
-import { CONSTELLATION, DART } from "./eclipse-skills";
+import { CONSTELLATION, DART, TOTAL_ECLIPSE } from "./eclipse-skills";
 import { headingOfShard, newSeal, SHARDS } from "./moon-seal";
 import {
   enemyOf,
@@ -144,8 +144,32 @@ describe("the fire of the crystals", () => {
   });
 });
 
+describe("the most that each move takes", () => {
+  const sumOf = (events: ReturnType<typeof run>): number =>
+    events.filter((event) => event.kind === "hit").reduce((sum, { damage }) => sum + damage, 0);
+
+  test("the five fires and their burn take 99", () => {
+    const fight = meet([stand(5, SEALED)]);
+
+    expect(sumOf(press(fight, "dash", 4))).toBe(99);
+  });
+
+  test("the four shards take 60, the rift 36", () => {
+    const { pulses, damage, implosionDamage } = UMBRAL_RIFT;
+
+    expect(SHARDS.bossDamage.reduce((sum, shard) => sum + shard, 0)).toBe(60);
+    expect(pulses * damage + implosionDamage).toBe(36);
+  });
+
+  test("the eclipse takes 282 of who has a seal", () => {
+    const { pulses, damage, burstDamage } = TOTAL_ECLIPSE;
+
+    expect(pulses * damage + burstDamage).toBe(282);
+  });
+});
+
 describe("the umbral rift", () => {
-  const { pulses, secondsPerPulse, closingSeconds, damage } = UMBRAL_RIFT;
+  const { pulses, secondsPerPulse, closingSeconds, damage, implosionDamage } = UMBRAL_RIFT;
   const lastPulseAt = pulses * secondsPerPulse;
   const away = { walk: { x: 0, z: -1 } };
 
@@ -159,7 +183,12 @@ describe("the umbral rift", () => {
       Array.from({ length: pulses }, () => ["enemy-0", damage]),
     );
 
-    expect(hitsOf(run(fight, closingSeconds + 0.1), "riftPulse")).toEqual([]);
+    const end = run(fight, closingSeconds + 0.1);
+
+    expect(hitsOf(end, "riftPulse")).toEqual([]);
+    expect(hitsOf(end, "riftImplosion").map((hit) => [hit.foe, hit.damage])).toEqual([
+      ["enemy-0", implosionDamage],
+    ]);
     expect(fight.called.umbralRifts).toEqual([]);
   });
 

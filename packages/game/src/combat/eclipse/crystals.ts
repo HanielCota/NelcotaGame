@@ -66,7 +66,7 @@ export function releasedCrystal(player: Player, foes: readonly Foe[]): Crystal |
 }
 
 /** The fire that a crystal leaves on who it hits. Another one only starts its time again. */
-export const ABYSS_FIRE = { seconds: 1.5, secondsPerDrop: 0.5, damage: 2 } as const;
+export const ABYSS_FIRE = { seconds: 1.5, secondsPerDrop: 0.5, damage: 3 } as const;
 
 export function isBurning(foe: Foe): foe is Enemy {
   return isEnemy(foe) && foe.burnSteps > 0;

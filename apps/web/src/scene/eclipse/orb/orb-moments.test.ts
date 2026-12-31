@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { DART, TOTAL_ECLIPSE } from "@nelcota/game";
+import { CONSTELLATION, DART, TOTAL_ECLIPSE } from "@nelcota/game";
 
 import { orbMomentAt } from "./orb-moments";
 
@@ -23,6 +23,26 @@ describe("the black sun of the scepter", () => {
     expect(before.burst).toBe(1);
     expect(after.charge).toBe(0);
     expect(after.burst).toBeLessThan(0.5);
+  });
+
+  test("holds the energy until the last fire left, and shines again with each one", () => {
+    const fireAt = (crystal: number): ReturnType<typeof orbMomentAt> =>
+      orbMomentAt({
+        action: { kind: "constellation", steps: 0, target: { x: 0, z: 0 } },
+        actionSeconds: CONSTELLATION.startsAt + crystal * CONSTELLATION.secondsPerCrystal + 0.001,
+      });
+
+    expect([0, 1, 2, 3].map((crystal) => fireAt(crystal).charge)).toEqual([0.9, 0.9, 0.9, 0.9]);
+    expect([0, 1, 2, 3, 4].every((crystal) => fireAt(crystal).burst < 0.1)).toBe(true);
+    expect(fireAt(4).charge).toBe(0);
+  });
+
+  test("feeds the beam of the open hand until it ends", () => {
+    const beamAt = (actionSeconds: number): number =>
+      orbMomentAt({ action: { kind: "totalEclipse", steps: 0 }, actionSeconds }).charge;
+
+    expect(beamAt(TOTAL_ECLIPSE.implodesAt - 0.1)).toBe(1);
+    expect(beamAt(TOTAL_ECLIPSE.implodesAt + 0.1)).toBe(0);
   });
 
   test("shines more in the third dart than in the first ones, and most in the ultimate", () => {

@@ -55,6 +55,8 @@ export const ARROW_LOOKS: Record<IceKind, IceArrowLook> = {
 /** An arrow of the match, at the moment of the picture. */
 export interface ShownArrow extends GroundPoint {
   id: string;
+  /** Who shot it. */
+  owner: string;
   kind: ArrowKind;
   heading: number;
   isSteady: boolean;

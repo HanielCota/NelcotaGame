@@ -32,7 +32,7 @@ import { shardBrokenBy } from "../eclipse/moon-seal";
 import { type Eclipse, firedEclipse, stepEclipse } from "../eclipse/total-eclipse";
 import {
   isPulling,
-  landRiftPulse,
+  landRift,
   openedRift,
   stepUmbralRift,
   type UmbralRift,
@@ -317,7 +317,7 @@ export class CalledSkills implements Called {
       field.readCrowd().pull(rift);
     }
 
-    this.landAll(this.umbralRifts, landRiftPulse, field);
+    this.landAll(this.umbralRifts, landRift, field);
   }
 
   /** Each circle seals each one only once, and slows them for as long as they stay. */

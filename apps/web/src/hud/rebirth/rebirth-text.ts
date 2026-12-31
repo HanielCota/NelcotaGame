@@ -1,4 +1,12 @@
-import { ALTAR, FULL_HEALTH, type Hope, mostHealthOf, type Phase, stepsIn } from "@nelcota/game";
+import {
+  ALTAR,
+  FULL_HEALTHS,
+  type HeroKind,
+  type Hope,
+  mostHealthOf,
+  type Phase,
+  stepsIn,
+} from "@nelcota/game";
 
 import { describeAltar } from "../guide/phase-words";
 
@@ -6,6 +14,7 @@ import { describeAltar } from "../guide/phase-words";
 export interface Fall {
   readonly phase: Phase;
   readonly hope: Hope;
+  readonly hero: HeroKind;
   /** How many times they already came back in this phase. */
   readonly rebirths: number;
 }
@@ -34,9 +43,9 @@ function describeLeft(left: number): string {
 }
 
 /** Who plays alone goes to the altar with one press. */
-export function describeRise({ hope, rebirths }: Fall): string {
-  const health = mostHealthOf({ rebirths: rebirths + 1 });
-  const lost = FULL_HEALTH - health;
+export function describeRise({ hope, hero, rebirths }: Fall): string {
+  const health = mostHealthOf({ hero, rebirths: rebirths + 1 });
+  const lost = FULL_HEALTHS[hero] - health;
 
   return `Você renasce no altar com ${health} de vida: ${lost} ficam perdidos até o fim da fase. Depois disso, ${describeLeft(hope.rebirthsLeft - 1)} nesta fase.`;
 }

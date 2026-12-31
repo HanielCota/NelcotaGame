@@ -35,6 +35,7 @@ export type StrikeKind =
   | "lastShard"
   | "abyssFire"
   | "riftPulse"
+  | "riftImplosion"
   | "eclipseBeam"
   | "eclipseBurst"
   | "ember"
@@ -122,6 +123,7 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   abyssFire: { ...SPELL, move: "dash", push: 0, isLight: true, isQuiet: true },
   // Without a push, or each pulse would throw out who the hole is pulling.
   riftPulse: { ...SPELL, move: "parry", push: 0, isLight: true, isQuiet: true },
+  riftImplosion: { ...SPELL, move: "parry", push: 0 },
   eclipseBeam: { ...SPELL, move: "skySword", push: 1 },
   eclipseBurst: { ...SPELL, move: "skySword", push: 9 },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },

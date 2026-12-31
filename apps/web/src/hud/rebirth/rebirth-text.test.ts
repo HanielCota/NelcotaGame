@@ -18,16 +18,23 @@ describe("who plays alone", () => {
     [1, 2, "80 de vida: 20 ficam perdidos", "sobra 1 renascimento"],
     [2, 1, "70 de vida: 30 ficam perdidos", "não sobra nenhum renascimento"],
   ])("after %d rebirths, with %d left, knows the price", (rebirths, rebirthsLeft, price, left) => {
-    const text = describeRise({ phase: 1, rebirths, hope: { ...HOPE, rebirthsLeft } });
+    const hope = { ...HOPE, rebirthsLeft };
+    const text = describeRise({ phase: 1, hero: "swordswoman", rebirths, hope });
 
     expect(text).toContain(price);
     expect(text).toContain(`${left} nesta fase`);
+  });
+
+  test("the mage loses the same from a smaller health", () => {
+    expect(describeRise({ phase: 1, hero: "eclipseMage", rebirths: 0, hope: HOPE })).toContain(
+      "65 de vida: 10 ficam perdidos",
+    );
   });
 });
 
 describe("who waits for a friend", () => {
   const wait = (hope: Partial<Hope>): string =>
-    describeWait({ phase: 4, rebirths: 0, hope: { ...HOPE, ...hope } }).text;
+    describeWait({ phase: 4, hero: "swordswoman", rebirths: 0, hope: { ...HOPE, ...hope } }).text;
 
   test("knows what the friend has to do, and where", () => {
     expect(wait({})).toBe(

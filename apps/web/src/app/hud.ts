@@ -2,7 +2,7 @@ import {
   type Dummy,
   type Enemy,
   floorHeightAt,
-  FULL_HEALTH,
+  FULL_HEALTHS,
   FULL_STAMINA,
   fullHealthOf,
   isEnemy,
@@ -79,10 +79,10 @@ function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
   const showNotice = createFallNotice();
 
   return ({ player, friends, phase, hope }) => {
-    const fall = { phase, hope, rebirths: player.rebirths };
+    const fall = { phase, hope, hero: player.hero, rebirths: player.rebirths };
     const isAlone = friends.length === 0;
 
-    health.show(player.health, FULL_HEALTH, mostHealthOf(player));
+    health.show(player.health, FULL_HEALTHS[player.hero], mostHealthOf(player));
     power.show(player.power, POWER_TO_FILL[player.hero]);
     stamina.show(player.stamina, FULL_STAMINA);
     showAilment(player);
@@ -170,8 +170,8 @@ function createFriendParts(camera: GameCamera): ShowPart {
       nickname,
       isAway,
       hero,
-      share: health / FULL_HEALTH,
-      gone: 1 - mostHealthOf({ rebirths }) / FULL_HEALTH,
+      share: health / FULL_HEALTHS[hero],
+      gone: 1 - mostHealthOf({ hero, rebirths }) / FULL_HEALTHS[hero],
       place: placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }),
     }));
 

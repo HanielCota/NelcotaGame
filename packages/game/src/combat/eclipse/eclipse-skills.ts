@@ -44,7 +44,7 @@ export const UMBRAL_STEP = {
   restsAt: 0.27,
   seconds: 0.42,
   meters: 4.6,
-  wait: 5,
+  wait: 6,
 } as const;
 
 /**
@@ -63,9 +63,9 @@ export const TOTAL_ECLIPSE = {
   handMeters: 1.1,
   meters: 16,
   halfWidth: 1.3,
-  damage: 22,
+  damage: 32,
   /** What each broken seal does, once. */
-  burstDamage: 70,
+  burstDamage: 90,
   /** Time makes it ready, and not the blows. */
   rechargeSeconds: 45,
 } as const;
