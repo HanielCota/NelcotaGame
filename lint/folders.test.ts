@@ -59,6 +59,7 @@ const ACCEPTED: Record<string, string[]> = {
   ],
   "the limit of folders inside a feature": [nestedFolder(MAX_FOLDER_DEPTH)],
   "many migrations": filesIn("src/database/migrations", MAX_LOOSE_FILES + 1),
+  "what the tool keeps about them": filesIn("src/database/migrations/meta", MAX_LOOSE_FILES + 1),
   "the route folders of a framework": [
     "src/app/[orderId]/page.tsx",
     "src/app/(shop)/page.tsx",
