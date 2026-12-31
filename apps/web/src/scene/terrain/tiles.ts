@@ -28,7 +28,7 @@ function touchesWater(startX: number, startZ: number): boolean {
   return false;
 }
 
-export function tilesOfGround(): GroundTile[] {
+function findTiles(): GroundTile[] {
   const tiles: GroundTile[] = [];
 
   for (let x = -GROUND_HALF_SIZE; x < GROUND_HALF_SIZE; x += TILE_METERS) {
@@ -36,6 +36,15 @@ export function tilesOfGround(): GroundTile[] {
       tiles.push({ x, z, isWet: touchesWater(x, z) });
     }
   }
+
+  return tiles;
+}
+
+let tiles: GroundTile[] | undefined;
+
+/** The water, earth and height texture all use the same tile boundaries. */
+export function tilesOfGround(): GroundTile[] {
+  tiles ??= findTiles();
 
   return tiles;
 }

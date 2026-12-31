@@ -1,9 +1,9 @@
-import { type AimedSkill, headingTo, metersBetween, type SkillReach } from "@nelcota/game";
+import type { AimedSkill, SkillReach } from "@nelcota/game";
 import { Color, Mesh, type Object3D } from "three";
 import { uniform } from "three/tsl";
 
 import { DRAW_ORDER } from "../../drawing/draw-order";
-import { createGroundCloth } from "./ground-cloth";
+import { createGroundStrip } from "./ground-cloth";
 import { createReachPaint, type ReachLook, SHADE_METERS } from "./reach-paint";
 
 const COLUMNS = 34;
@@ -38,7 +38,7 @@ export interface ReachArea {
 
 /** Draws on the ground where a skill goes. */
 export function createReachArea(): ReachArea {
-  const cloth = createGroundCloth(COLUMNS, ROWS);
+  const cloth = createGroundStrip(COLUMNS, ROWS);
   const look: ReachLook = {
     length: uniform(0),
     halfWidth: uniform(1),
@@ -52,7 +52,7 @@ export function createReachArea(): ReachArea {
     star: uniform(0),
     clock: uniform(0),
   };
-  const object = new Mesh(cloth.shape, createReachPaint(look));
+  const object = new Mesh(cloth.shape, createReachPaint(look, cloth));
 
   object.renderOrder = DRAW_ORDER.mark;
   object.frustumCulled = false; // its shape changes in every picture
@@ -61,21 +61,12 @@ export function createReachArea(): ReachArea {
     object,
     show({ skill, shape, isReady, from, to, halfWidth: reached, core }, open, seconds) {
       const halfWidth = reached * DRAWN_WIDTHS[shape];
-      const length = metersBetween(from, to);
-      const heading = length === 0 ? 0 : headingTo(from, to);
-      const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
       const edge = halfWidth + SHADE_METERS;
       const grown = BORN_SHARE + (1 - BORN_SHARE) * (1 - (1 - open) ** 3);
       const { deep, light } = isReady ? TONES[skill] : WAITING;
 
-      // `first` goes ahead from the start, in meters, and `second` to its left.
-      cloth.lay((point, along, across) => {
-        point.first = (length + edge * 2) * along - edge;
-        point.second = edge * (across * 2 - 1);
-        point.x = from.x + sin * point.first + cos * point.second;
-        point.z = from.z + cos * point.first - sin * point.second;
-      });
-      look.length.value = length * grown;
+      cloth.lay(from, to, edge, edge);
+      look.length.value = cloth.length.value * grown;
       look.halfWidth.value = halfWidth * grown;
       look.core.value = core * grown;
       look.deep.value.copy(deep);

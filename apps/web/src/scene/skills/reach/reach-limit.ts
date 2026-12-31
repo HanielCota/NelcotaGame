@@ -1,11 +1,12 @@
 import type { GroundPoint } from "@nelcota/game";
-import { Mesh, type Object3D } from "three";
-import { attribute, fract, mix, uniform } from "three/tsl";
+import { Mesh, type Object3D, Vector2 } from "three";
+import { fract, mix, positionGeometry, uniform, varying, vec2 } from "three/tsl";
 
 import { DRAW_ORDER } from "../../drawing/draw-order";
 import { createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
 import { createGroundCloth } from "./ground-cloth";
+import { projectFloor } from "./project-floor";
 
 const SLICES = 120;
 const DASHES = 64;
@@ -23,12 +24,18 @@ export interface ReachLimit {
 export function createReachLimit(): ReachLimit {
   const cloth = createGroundCloth(SLICES, 1);
   const open = uniform(0);
-  const place = attribute<"vec2">("place", "vec2");
+  const origin = uniform(new Vector2());
+  const reach = uniform(0);
+  const place = varying(positionGeometry.xy);
+  const angle = fract(positionGeometry.x).mul(Math.PI * 2);
+  const radius = reach.add(positionGeometry.y.mul(BAND_METERS / 2));
+  const point = origin.add(vec2(angle.sin(), angle.cos()).mul(radius));
   const dash = past(fract(place.x.mul(DASHES)), 0.4);
   const light = past(place.y.abs().negate(), -LIGHT_SHARE);
   const object = new Mesh(
-    cloth.shape,
+    cloth,
     createGlowPaint({
+      positionNode: projectFloor(point),
       colorNode: mix(paint("#2b1a12"), paint("#fff3cf"), light),
       opacityNode: dash.mul(mix(0.2, 0.55, light)).mul(open),
     }),
@@ -40,15 +47,8 @@ export function createReachLimit(): ReachLimit {
   return {
     object,
     show(middle, meters, share) {
-      cloth.lay((point, along, across) => {
-        const angle = along * Math.PI * 2;
-        const radius = meters + BAND_METERS * (across - 0.5);
-
-        point.first = along;
-        point.second = across * 2 - 1;
-        point.x = middle.x + Math.sin(angle) * radius;
-        point.z = middle.z + Math.cos(angle) * radius;
-      });
+      origin.value.set(middle.x, middle.z);
+      reach.value = meters;
       open.value = share;
     },
   };

@@ -1,56 +1,55 @@
-import { floorHeightAt } from "@nelcota/game";
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage } from "three";
+import { type GroundPoint, headingTo, metersBetween } from "@nelcota/game";
+import { BufferAttribute, BufferGeometry, Vector2 } from "three";
+import { positionGeometry, uniform, varying, vec2 } from "three/tsl";
 
-/** Over the grass and the slabs, in meters. */
-const CLOTH_HEIGHT = 0.16;
+import { projectFloor } from "./project-floor";
 
-/** One point of the cloth. */
-export interface ClothPoint {
-  /** Where it is on the ground. */
-  x: number;
-  z: number;
-  /** The two numbers that the paint reads in the attribute `place`. */
-  first: number;
-  second: number;
-}
-
-/** A net of points that lies over the hills, the bridge and the planks, wherever it is put. */
-export interface GroundCloth {
-  shape: BufferGeometry;
-  /** Asks for the place of each point, whose two shares go from 0 to 1 along the two sides. */
-  lay: (put: (point: ClothPoint, along: number, across: number) => void) => void;
-}
-
-function joinCells(columns: number, rows: number): number[] {
-  return Array.from({ length: columns * rows }, (_, cell) => {
-    const first = Math.floor(cell / rows) * (rows + 1) + (cell % rows);
-    const next = first + rows + 1;
-
-    return [first, first + 1, next, next, first + 1, next + 1];
-  }).flat();
-}
-
-export function createGroundCloth(columns: number, rows: number): GroundCloth {
+/** A fixed grid. X runs from start to end, Y from the right edge to the left. */
+export function createGroundCloth(columns: number, rows: number): BufferGeometry {
   const count = (columns + 1) * (rows + 1);
-  const position = new BufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage);
-  const place = new BufferAttribute(new Float32Array(count * 2), 2).setUsage(DynamicDrawUsage);
-  const shape = new BufferGeometry()
-    .setAttribute("position", position)
-    .setAttribute("place", place)
-    .setIndex(joinCells(columns, rows));
-  const point: ClothPoint = { x: 0, z: 0, first: 0, second: 0 };
+  const points = new BufferAttribute(new Float32Array(count * 3), 3);
+  const corners: number[] = [];
+
+  for (let column = 0; column <= columns; column += 1) {
+    for (let row = 0; row <= rows; row += 1) {
+      const first = column * (rows + 1) + row;
+      const next = first + rows + 1;
+      points.setXYZ(first, column / columns, (row / rows) * 2 - 1, 0);
+      if (column < columns && row < rows) {
+        corners.push(first, first + 1, next, next, first + 1, next + 1);
+      }
+    }
+  }
+
+  return new BufferGeometry().setAttribute("position", points).setIndex(corners);
+}
+
+/** Meters along the way and to its left. Only the ends and the width change each frame. */
+export function createGroundStrip(columns: number, rows: number) {
+  const origin = uniform(new Vector2());
+  const forward = uniform(new Vector2());
+  const length = uniform(0);
+  const width = uniform(0);
+  const extra = uniform(0);
+  const along = positionGeometry.x.mul(length.add(extra.mul(2))).sub(extra);
+  const aside = positionGeometry.y.mul(width);
+  const left = vec2(forward.y, forward.x.negate());
+  const point = origin.add(forward.mul(along)).add(left.mul(aside));
 
   return {
-    shape,
-    lay(put) {
-      for (let index = 0; index < count; index += 1) {
-        put(point, Math.floor(index / (rows + 1)) / columns, (index % (rows + 1)) / rows);
-        position.setXYZ(index, point.x, floorHeightAt(point) + CLOTH_HEIGHT, point.z);
-        place.setXY(index, point.first, point.second);
-      }
+    shape: createGroundCloth(columns, rows),
+    positionNode: projectFloor(point),
+    place: varying(vec2(along, aside)),
+    length,
+    lay(from: GroundPoint, to: GroundPoint, halfWidth: number, margin = 0) {
+      const meters = metersBetween(from, to);
+      const heading = meters === 0 ? 0 : headingTo(from, to);
 
-      position.needsUpdate = true;
-      place.needsUpdate = true;
+      origin.value.set(from.x, from.z);
+      forward.value.set(Math.sin(heading), Math.cos(heading));
+      length.value = meters;
+      width.value = halfWidth;
+      extra.value = margin;
     },
   };
 }
