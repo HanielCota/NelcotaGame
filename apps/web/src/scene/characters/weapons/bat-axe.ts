@@ -12,8 +12,8 @@ const HERE = [new Matrix4()];
 
 /** The wings of the axe are wide, so its stroke goes from the pole to beyond them. */
 const AXE_TRAIL: BladeTrail = {
-  start: new Vector3(0, 0.42, 0),
-  end: new Vector3(0, 1.06, 0),
+  start: new Vector3(0, 0.28, 0),
+  end: new Vector3(0, 0.88, 0),
   colors: ["#8f1030", "#ff3b62", "#ffc2c9"],
 };
 

@@ -5,7 +5,7 @@ import type { Pose } from "../characters/pose";
 import type { StrikeEffect } from "../strikes/strike-effect";
 import { type Bat, createBatMaker } from "./bat";
 
-const SCALE = 0.62;
+const SCALE = 0.5;
 
 /** Where each one likes to be: aside, up and behind, in meters from the feet of who they follow. */
 const PERCHES = [

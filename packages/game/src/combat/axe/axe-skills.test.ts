@@ -294,7 +294,7 @@ describe("the night of the bat", () => {
     expect(playerOf(fight).power).toBe(0);
   });
 
-  test("gives 3 of health for each blow, and never more than 30", () => {
+  test("gives 4 of health for each blow, and never more than 60", () => {
     const night = { steps: stepsIn(60), heals: BAT_NIGHT.healsAtMost };
     const fight = meet([stand("enemy-0", "kingCashew", 3)], {
       night,
@@ -303,16 +303,16 @@ describe("the night of the bat", () => {
     });
 
     press(fight, "swing", 0.4);
-    expect(playerOf(fight).health).toBe(23);
+    expect(playerOf(fight).health).toBe(24);
 
     for (let turn = 0; turn < 6; turn += 1) {
       combo(fight);
     }
 
-    expect(playerOf(fight).health).toBe(50);
+    expect(playerOf(fight).health).toBe(80);
   });
 
-  test("ends after 6 seconds, and gives nothing to who is whole", () => {
+  test("ends after 11 seconds, and gives nothing to who is whole", () => {
     const fight = meet([stand("enemy-0", "kingCashew", 3)], { power: NIGHTFALL.damageToFill });
 
     press(fight, "skySword", 1.1);

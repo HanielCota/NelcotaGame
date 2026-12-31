@@ -21,7 +21,7 @@ interface FlockView {
 }
 
 const TURNS_PER_SECOND = 0.5;
-const SCALE = 1.5;
+const SCALE = 0.95;
 const COMES_IN = 0.35;
 const LEAVES_IN = 0.4;
 
@@ -52,7 +52,7 @@ function createRing(age: UniformNode<"float", number>, shown: UniformNode<"float
   return object;
 }
 
-/** Two big bats that go around and around, near and far, over a circle on the ground. */
+/** Two bats that go around and around, near and far, over a circle on the ground. */
 export function createBatFlockMaker(): () => FlockView {
   const createBat = createBatMaker();
 
