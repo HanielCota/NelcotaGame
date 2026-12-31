@@ -385,7 +385,7 @@ describe("the boss of the great wave", () => {
 
   test("comes back after a while, as many times as the fight lasts", () => {
     const horde = new Horde([furious({ outburstWait: stepsIn(OUTBURST_WAIT_SECONDS) })]);
-    const waves = attacksOf(horde, OUTBURST_WAIT_SECONDS * 3.8)
+    const waves = attacksOf(horde, OUTBURST_WAIT_SECONDS * 4.6)
       .filter(({ attack }) => attack === "shockwave")
       .map(({ step }) => step);
     const shortest = waves.reduce(

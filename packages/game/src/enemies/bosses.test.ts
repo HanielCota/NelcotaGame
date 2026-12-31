@@ -201,8 +201,10 @@ describe("the attacks of a boss", () => {
     [3, false, 3],
     [3, true, 4],
   ] as const)("in phase %i, angry: %p, come %i times before it rests", (phase, isAngry, row) => {
-    const horde = guard("stoneCashew", { phase, isAngry });
-    const rested = watchAttacks(horde, 30, [prey])
+    const seconds = 30;
+    const outburstWait = stepsIn(seconds); // a great moment would break the row
+    const horde = guard("stoneCashew", { phase, isAngry, outburstWait });
+    const rested = watchAttacks(horde, seconds, [prey])
       .map(({ restedSteps }, index) => ({ restedSteps, index }))
       .filter(({ restedSteps }) => restedSteps > 0)
       .map(({ index }) => index);
