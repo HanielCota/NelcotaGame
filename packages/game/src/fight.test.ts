@@ -59,6 +59,15 @@ function enemyOf(fight: Fight): Enemy {
   return enemy;
 }
 
+/** Where the attack that an enemy announces goes. */
+function targetOf({ action }: Enemy): GroundPoint {
+  if (action.kind !== "windup") {
+    throw new Error("The enemy is not about to attack.");
+  }
+
+  return action.target;
+}
+
 /** Leaves somebody with only this much health. */
 function weaken(fight: Fight, health: number): void {
   for (const [id, player] of fight.players) {
@@ -519,4 +528,18 @@ test("the king comes only after the last of the four mini bosses", () => {
 
   expect(fight.progress.defeatedBosses).toHaveLength(MINI_BOSSES.length);
   expect(fight.enemies.at(-1)?.action.kind).not.toBe("gone");
+});
+
+test("a boss aims ahead of who runs, and right at who stands still", () => {
+  const targetAfter = (command: Command): number => {
+    const fight = meet("queenNut", 7);
+
+    fight.wish("ana", command);
+    run(fight, 0.6);
+
+    return targetOf(enemyOf(fight)).x - Number(fight.players.get("ana")?.x);
+  };
+
+  expect(targetAfter(STANDING)).toBeCloseTo(0);
+  expect(targetAfter({ ...STANDING, walk: { x: 1, z: 0 } })).toBeGreaterThan(1);
 });
