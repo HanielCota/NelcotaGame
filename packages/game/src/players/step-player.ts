@@ -136,7 +136,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
   return { heading: turnTowards(heading, back, approach(FINISH_TURN_CHANGE, STEP_SECONDS)), speed };
 }
 
-/** Who runs or jumps through a foe is not stopped by it. Everybody else goes around. */
+/** No foe stops who runs or jumps through it, or moves who fell. Everybody else goes around. */
 const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "dash",
   "counter",
@@ -144,6 +144,7 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "frostLeap",
   "batPounce",
   "umbralStep",
+  "fallen",
 ]);
 
 function countDown(waits: Waits): Waits {
