@@ -1,21 +1,22 @@
 import {
-  BANDSTAND,
   BURITIS,
   type GroundPoint,
-  HOUSE,
-  LANDMARKS,
+  type Land,
+  landmarksOf,
+  type LandName,
+  landOf,
   MAP_RADIUS,
-  MILL,
-  ORCHARD_TREES,
   type Phase,
   PINK_IPES,
   type Placement,
-  STONE_CIRCLE,
   terrainAt,
   type TerrainPoint,
+  thingsOf,
   WILD_TREES,
   YELLOW_IPES,
 } from "@nelcota/game";
+
+import { MAP_TONES, type MapTones, type Tone } from "./map-tones";
 
 export const PIXELS_PER_METER = 3;
 
@@ -30,67 +31,73 @@ const ROCK_METERS = 2.4;
 /** The dark line where two kinds of ground meet, in meters. */
 const LIP_METERS = 0.35;
 
-type Tone = readonly [number, number, number];
-
-/** The same colors of the ground of the scene, a little flatter. */
-const TONES = {
-  forest: [79, 122, 44],
-  grass: [147, 189, 66],
-  wetGrass: [112, 152, 62],
-  leaves: [223, 171, 85],
-  earth: [210, 154, 99],
-  dust: [216, 196, 164],
-  mud: [125, 96, 71],
-  trailLip: [128, 83, 47],
-  water: [93, 186, 196],
-  waterLip: [47, 116, 130],
-} as const satisfies Record<string, Tone>;
-
 export const INK = "#3b2618";
-export const FOREST = `rgb(${TONES.forest.join(" ")})`;
+/** What is seen from above, and its color. */
+type Crowns = readonly (readonly [readonly Placement[], string])[];
 
-const CROWNS: [Placement[], string][] = [
-  [WILD_TREES, "#5f9032"],
-  [BURITIS, "#7fae3f"],
-  [ORCHARD_TREES, "#e58a35"],
-  [YELLOW_IPES, "#f4cc45"],
-  [PINK_IPES, "#ee8fb2"],
-];
+function crownsOf(land: Land): Crowns {
+  const cashewTrees = [land.orchard, "#e58a35"] as const;
 
-function chooseTrail({ path, soil }: TerrainPoint): Tone {
+  if (land.name === "meadow") {
+    return [
+      [WILD_TREES, "#5f9032"],
+      [BURITIS, "#7fae3f"],
+      cashewTrees,
+      [YELLOW_IPES, "#f4cc45"],
+      [PINK_IPES, "#ee8fb2"],
+    ];
+  }
+
+  return [
+    [thingsOf(land, "palm"), "#6fa83a"],
+    [thingsOf(land, "dryTree"), "#8d6a52"],
+    [thingsOf(land, "cactus"), "#5f8f4a"],
+    [thingsOf(land, "parasol"), "#ef5a4c"],
+    [thingsOf(land, "emberRock"), "#4a3230"],
+    cashewTrees,
+  ];
+}
+
+function chooseTrail({ path, soil }: TerrainPoint, tones: MapTones): Tone {
   if (path > -LIP_METERS) {
-    return TONES.trailLip;
+    return tones.trailLip;
   }
 
   if (soil < -0.5) {
-    return TONES.dust;
+    return tones.paleTrail;
   }
 
-  return soil > 0.5 ? TONES.mud : TONES.earth;
+  return soil > 0.5 ? tones.darkTrail : tones.trail;
 }
 
-function chooseTone(x: number, z: number): Tone {
-  if (Math.hypot(x, z) > MAP_RADIUS) {
-    return TONES.forest;
+function chooseField({ gold, soil }: TerrainPoint, tones: MapTones): Tone {
+  if (gold > 0.5) {
+    return tones.leaves;
   }
 
-  const here = terrainAt(x, z);
+  if (soil < -0.5) {
+    return tones.paleField;
+  }
+
+  return soil > 0.5 ? tones.darkField : tones.field;
+}
+
+function chooseTone({ middle, name }: Land, x: number, z: number): Tone {
+  const tones = MAP_TONES[name];
+  const here = terrainAt(middle.x + x, middle.z + z);
 
   if (here.water < 0) {
-    return here.water > -LIP_METERS ? TONES.waterLip : TONES.water;
+    return here.water > -LIP_METERS ? tones.waterLip : tones.water;
   }
 
-  if (here.path < 0) {
-    return chooseTrail(here);
+  if (Math.hypot(x, z) > MAP_RADIUS) {
+    return tones.outside;
   }
 
-  if (here.gold > 0.5) {
-    return TONES.leaves;
-  }
-
-  return here.soil > 0.5 ? TONES.wetGrass : TONES.grass;
+  return here.path < 0 ? chooseTrail(here, tones) : chooseField(here, tones);
 }
 
+/** From the middle of the land. */
 export function toPixels(meters: number): number {
   return (meters + PICTURE_RADIUS) * PIXELS_PER_METER;
 }
@@ -105,7 +112,7 @@ export function openBrush(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return brush;
 }
 
-function paintGround(brush: CanvasRenderingContext2D): void {
+function paintGround(brush: CanvasRenderingContext2D, land: Land): void {
   const ground = brush.createImageData(SIDE, SIDE);
 
   for (let row = 0; row < SIDE; row += 1) {
@@ -115,7 +122,7 @@ function paintGround(brush: CanvasRenderingContext2D): void {
       const x = (column + 0.5) / PIXELS_PER_METER - PICTURE_RADIUS;
       const place = (row * SIDE + column) * CHANNELS;
 
-      ground.data.set(chooseTone(x, z), place);
+      ground.data.set(chooseTone(land, x, z), place);
       ground.data[place + 3] = 255;
     }
   }
@@ -150,66 +157,86 @@ function paintRoof(
 }
 
 /** The whole map from above, painted once from the same ground that stops the feet. */
-function paintMap(): HTMLCanvasElement {
+function paintMap(land: Land): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
 
   canvas.width = SIDE;
   canvas.height = SIDE;
 
   const brush = openBrush(canvas);
+  const { arena, middle } = land;
 
-  paintGround(brush);
-  brush.strokeStyle = "rgb(59 38 24 / 55%)";
-  brush.lineWidth = 1.2;
-  brush.fillStyle = "#d9cdb4";
-  paintDisc(brush, STONE_CIRCLE, STONE_CIRCLE.radiusX * 0.8);
+  /** The brush draws as if the land were alone in the world. */
+  function onLand({ x, z }: GroundPoint): GroundPoint {
+    return { x: x - middle.x, z: z - middle.z };
+  }
 
-  for (const [trees, color] of CROWNS) {
+  function paintDiscs(color: string, places: readonly Placement[], meters: number): void {
     brush.fillStyle = color;
 
-    for (const tree of trees) {
-      paintDisc(brush, tree, CROWN_METERS * (tree.scale ?? 1));
+    for (const place of places) {
+      paintDisc(brush, onLand(place), meters * (place.scale ?? 1));
     }
   }
 
-  brush.fillStyle = "#a3a294";
+  paintGround(brush, land);
 
-  for (const rock of LANDMARKS.ledge.places) {
-    paintDisc(brush, rock, ROCK_METERS * rock.scale);
+  brush.strokeStyle = "rgb(59 38 24 / 55%)";
+  brush.lineWidth = 1.2;
+
+  paintDiscs(MAP_TONES[land.name].arena, [arena], arena.radiusX * 0.8);
+
+  for (const [trees, color] of crownsOf(land)) {
+    paintDiscs(color, trees, CROWN_METERS);
   }
 
+  paintDiscs("#a3a294", landmarksOf(land, "ledge"), ROCK_METERS);
+
   brush.strokeStyle = INK;
-  brush.fillStyle = "#f6e7c8";
-  paintDisc(brush, BANDSTAND, 3);
-  brush.fillStyle = "#c4502f";
-  paintDisc(brush, BANDSTAND, 1.6);
-  paintRoof(brush, HOUSE, 10, 8);
-  paintRoof(brush, MILL, 7, 7);
+
+  paintDiscs("#f6e7c8", landmarksOf(land, "bandstand"), 3);
+  paintDiscs("#c4502f", landmarksOf(land, "bandstand"), 1.6);
+
+  for (const house of landmarksOf(land, "house")) {
+    paintRoof(brush, onLand(house), 10, 8);
+  }
+
+  for (const mill of landmarksOf(land, "mill")) {
+    paintRoof(brush, onLand(mill), 7, 7);
+  }
 
   return canvas;
 }
 
 /** The light of each phase over the same paper. */
-const WASHES: Readonly<Record<Phase, { color: string; way: GlobalCompositeOperation } | null>> = {
-  1: null,
+const WASHES: Readonly<Partial<Record<Phase, { color: string; way: GlobalCompositeOperation }>>> = {
   2: { color: "rgb(222 130 48 / 62%)", way: "color" },
   3: { color: "rgb(52 122 168 / 65%)", way: "color" },
 };
 
 export interface MapPicture {
   readonly canvas: HTMLCanvasElement;
-  /** The colors of a phase. */
+  /** Draws the land of a phase, in its colors. */
   paint: (phase: Phase) => void;
 }
 
 export function createMapPicture(): MapPicture {
-  const plain = paintMap();
+  const plains = new Map<LandName, HTMLCanvasElement>();
   const canvas = document.createElement("canvas");
 
   canvas.width = SIDE;
   canvas.height = SIDE;
 
   const brush = openBrush(canvas);
+
+  /** Nobody waits for the map of a land where the match may never arrive. */
+  function plainOf(land: Land): HTMLCanvasElement {
+    const plain = plains.get(land.name) ?? paintMap(land);
+
+    plains.set(land.name, plain);
+
+    return plain;
+  }
 
   return {
     canvas,
@@ -217,9 +244,9 @@ export function createMapPicture(): MapPicture {
       const wash = WASHES[phase];
 
       brush.globalCompositeOperation = "source-over";
-      brush.drawImage(plain, 0, 0);
+      brush.drawImage(plainOf(landOf(phase)), 0, 0);
 
-      if (wash !== null) {
+      if (wash !== undefined) {
         brush.globalCompositeOperation = wash.way;
         brush.fillStyle = wash.color;
         brush.fillRect(0, 0, SIDE, SIDE);

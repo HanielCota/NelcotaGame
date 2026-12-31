@@ -8,7 +8,7 @@ import {
   TubeGeometry,
 } from "three";
 
-import { dye } from "../drawing/dye";
+import { dye } from "../drawing/shapes/dye";
 import type { CatLook } from "./cat-looks";
 import { createPart } from "./pet-part";
 

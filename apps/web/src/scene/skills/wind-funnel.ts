@@ -30,7 +30,7 @@ import { DRAW_ORDER } from "../drawing/draw-order";
 import { brushNoise, createGlowPaint, onCircle, past } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import { createFlatPaint } from "../drawing/paint/toon";
-import { createPetal } from "../drawing/petal";
+import { createPetal } from "../drawing/shapes/petal";
 
 const HEIGHT = 4.8;
 const FOOT_RADIUS = 0.4;

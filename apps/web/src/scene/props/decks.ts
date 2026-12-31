@@ -1,4 +1,4 @@
-import { BOARDWALK, type Deck, metersBetween, PIER, terrainAt } from "@nelcota/game";
+import { type Deck, type Land, metersBetween, terrainAt } from "@nelcota/game";
 import { BoxGeometry, CylinderGeometry, Group, MathUtils, Matrix4, Vector3 } from "three";
 
 import { createInstances } from "../drawing/instances";
@@ -66,10 +66,9 @@ function postsOf(deck: Deck): Vector3[][] {
   );
 }
 
-function createPlanks(): Group {
+function createPlanks(places: Matrix4[]): Group {
   const planks = new Group();
   const plank = new BoxGeometry(1, PLANK_THICKNESS, PLANK_METERS - PLANK_GAP_METERS);
-  const places = [...planksOf(PIER, 1), ...planksOf(BOARDWALK, 2)];
 
   planks.add(
     createOutlines(plank, places),
@@ -82,10 +81,10 @@ function createPlanks(): Group {
   return planks;
 }
 
-/** The pier of the lagoon, with its ropes, and the planks over the mud of the marsh. */
-export function createDecks(): Group {
-  const decks = createPlanks();
-  const sides = postsOf(PIER);
+/** The pier of a land, with its posts and ropes. */
+function createPier(pier: Deck): Group {
+  const parts = new Group();
+  const sides = postsOf(pier);
   const post = new CylinderGeometry(0.1, POST_RADIUS_METERS, POST_METERS, 9).translate(
     0,
     POST_TOP_METERS - POST_METERS / 2,
@@ -111,7 +110,7 @@ export function createDecks(): Group {
     ),
   );
 
-  decks.add(
+  parts.add(
     createRipples(wetPosts),
     createOutlines(post, posts),
     createInstances({ geometry: post, material: WOOD_PAINT }, posts),
@@ -121,5 +120,17 @@ export function createDecks(): Group {
     ),
   );
 
-  return decks;
+  return parts;
+}
+
+/** The planks over the water of a land. Only the first ones are a pier. */
+export function createDecks({ decks }: Pick<Land, "decks">): Group {
+  const [pier] = decks;
+  const wood = createPlanks(decks.flatMap((deck, index) => planksOf(deck, index + 1)));
+
+  if (pier !== undefined) {
+    wood.add(createPier(pier));
+  }
+
+  return wood;
 }

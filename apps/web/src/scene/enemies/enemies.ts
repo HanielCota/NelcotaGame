@@ -1,5 +1,6 @@
 import {
   type BossWatch,
+  ENEMIES,
   type EnemyKind,
   type GroundPoint,
   metersBetween,
@@ -19,7 +20,7 @@ import type { ShownEnemy } from "./stance";
 const SEEN_METERS = 30;
 
 /** The most fruits that are this close at once. A body takes long to paint, so none is made in the fight. */
-const MOST = {
+const MOST: Readonly<Partial<Record<EnemyKind, number>>> = {
   cashew: 14,
   greenNut: 20,
   bombCashew: 8,
@@ -27,7 +28,9 @@ const MOST = {
   rollerCashew: 8,
   thornNut: 8,
   healerNut: 6,
-} as const;
+};
+
+const KINDS = Object.keys(ENEMIES).filter((kind): kind is EnemyKind => kind in ENEMIES);
 
 export interface Enemies {
   object: Group;
@@ -55,22 +58,10 @@ function watchedBy(enemy: ShownEnemy): WatchedBoss[] {
 export async function createEnemies(): Promise<Enemies> {
   const create = await loadEnemyFigures();
   const object = new Group();
-  const gather = (kind: EnemyKind, ready = 1): NamedPool<EnemyFigure> =>
-    new NamedPool(object, () => create(kind), ready);
-  const figures: Record<EnemyKind, NamedPool<EnemyFigure>> = {
-    cashew: gather("cashew", MOST.cashew),
-    greenNut: gather("greenNut", MOST.greenNut),
-    bombCashew: gather("bombCashew", MOST.bombCashew),
-    shieldCashew: gather("shieldCashew", MOST.shieldCashew),
-    rollerCashew: gather("rollerCashew", MOST.rollerCashew),
-    thornNut: gather("thornNut", MOST.thornNut),
-    healerNut: gather("healerNut", MOST.healerNut),
-    stoneCashew: gather("stoneCashew"),
-    mudCashew: gather("mudCashew"),
-    goldCashew: gather("goldCashew"),
-    queenNut: gather("queenNut"),
-    kingCashew: gather("kingCashew"),
-  };
+  const figures = KINDS.map((kind) => ({
+    kind,
+    pool: new NamedPool(object, () => create(kind), MOST[kind] ?? 1),
+  }));
   const attacks = createAttackView();
   const ailments = createAilmentMarks();
   const areas = new NamedPool<BossArea>(object, createBossArea);
@@ -89,7 +80,7 @@ export async function createEnemies(): Promise<Enemies> {
       time += seconds;
       drawn.clear();
 
-      for (const [kind, pool] of Object.entries(figures)) {
+      for (const { kind, pool } of figures) {
         pool.show(
           seen.filter((enemy) => enemy.kind === kind),
           (figure, enemy) => {

@@ -10,7 +10,7 @@ import { type BufferGeometry, Color, type Group, Vector3 } from "three";
 
 import { createSpread, placeMatrix } from "../drawing/instances";
 import { createFlatPaint } from "../drawing/paint/toon";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 
 const COLORS = ["#f0c65f", "#cf8a2f", "#b96a26"] as const;
 const LEAF_METERS = 0.17;

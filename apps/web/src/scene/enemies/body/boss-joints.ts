@@ -31,7 +31,11 @@ const NECKS: Record<BossKind, number> = {
   mudCashew: 0.5,
   goldCashew: 1,
   queenNut: 1,
+  crabCashew: 0.35,
+  cactusCashew: 0.6,
   kingCashew: 0.7,
+  coconutKing: 0.7,
+  fireSerpent: 1,
 };
 
 /** An arm that does not throw follows the other one only a little. */

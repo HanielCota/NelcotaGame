@@ -5,8 +5,9 @@ import { type Enemy, fullHealthOf, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { Fight } from "./fight";
-import { pointAhead } from "./geometry/shapes";
+import { type GroundPoint, pointAhead } from "./geometry/shapes";
 import { LANDS } from "./map/lands/lands";
+import type { DummySpot } from "./map/training-yard";
 import { VICTORY_REST_SECONDS } from "./phase";
 import { STANDING } from "./players/command";
 import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
@@ -16,6 +17,10 @@ import { stepsIn } from "./time";
 /** The last phase is the only one that ends in results. */
 const { dummies, places } = LANDS.backlands;
 const HERE = places.stoneCircle;
+
+function dummyOf(wanted: DummySpot["kind"]): GroundPoint {
+  return dummies.find(({ kind }) => kind === wanted) ?? HERE;
+}
 
 /** A cashew of the last phase, on its feet in front of somebody in the stone circle. */
 function standCashew(): Enemy {
@@ -76,7 +81,7 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
 });
 
 test("the dummies of the ranch give no damage to the results", () => {
-  const straw = dummies.find(({ kind }) => kind === "straw") ?? HERE;
+  const straw = dummyOf("straw");
   const fight = new Fight(5, new Horde([]));
 
   fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });
@@ -88,7 +93,7 @@ test("the dummies of the ranch give no damage to the results", () => {
 });
 
 test("each fall counts, and going to another place does not forget it", () => {
-  const striker = dummies.find(({ kind }) => kind === "striker") ?? HERE;
+  const striker = dummyOf("striker");
   const fight = new Fight(5, new Horde([]));
 
   fight.enter("ana", "ranch", { hero: "swordswoman", ...NO_KIT });

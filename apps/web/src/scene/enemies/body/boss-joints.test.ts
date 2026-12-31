@@ -1,11 +1,17 @@
 import { describe, expect, test } from "bun:test";
 
-import { BOSSES } from "@nelcota/game";
-import { Bone, Group } from "three";
+import type { BossKind } from "@nelcota/game";
+import { Bone, Box3, Group } from "three";
 
 import { type Stance, STANDING } from "../pose";
 import { BossJoints } from "./boss-joints";
 import type { Course } from "./limbs";
+import { createCactusBody } from "./made/cactus";
+import { createCoconutKingBody } from "./made/coconut-king";
+import { createCrabBody } from "./made/crab";
+import { createSerpentBody } from "./made/serpent";
+
+const NEEDED = ["body", "chest", "head", "armLeft", "foreLeft", "armRight", "foreRight"];
 
 const STILL: Course = { ahead: 0, up: 0, turning: 0 };
 const PICTURE = 1 / 60;
@@ -44,7 +50,7 @@ function pose(stance: Partial<Stance>, course: Course = STILL, pictures = 90) {
 }
 
 /** The names in the file of a model, which keeps its description before the shapes. */
-async function namesIn(kind: string): Promise<string> {
+async function namesIn(kind: BossKind): Promise<string> {
   const file = kind.replace(/[A-Z]/u, (letter) => `-${letter.toLowerCase()}`);
   const url = new URL(`../../../../assets/models/enemies/${file}.glb`, import.meta.url);
   const bytes = await Bun.file(url).bytes();
@@ -53,11 +59,28 @@ async function namesIn(kind: string): Promise<string> {
   return new TextDecoder().decode(bytes.subarray(20, 20 + length));
 }
 
-test.each(BOSSES)("the model of the %s has the bones that its body bends", async (kind) => {
-  const names = await namesIn(kind);
-  const missing = BONES.slice(0, 6).filter((name) => !names.includes(`"${name}"`));
+test.each(["stoneCashew", "mudCashew", "goldCashew", "queenNut", "kingCashew"] as const)(
+  "the model of the %s has the bones that its body bends",
+  async (kind) => {
+    const names = await namesIn(kind);
 
-  expect(missing).toEqual([]);
+    expect(NEEDED.slice(1).filter((name) => !names.includes(`"${name}"`))).toEqual([]);
+  },
+);
+
+test.each([
+  ["crab", createCrabBody],
+  ["cactus", createCactusBody],
+  ["king of the coconuts", createCoconutKingBody],
+  ["serpent", createSerpentBody],
+])("the body of the %s stands on the ground and has the bones that it bends", (_, create) => {
+  const body = create();
+  const box = new Box3().setFromObject(body);
+
+  expect(NEEDED.filter((name) => body.getObjectByName(name) === undefined)).toEqual([]);
+  expect(box.min.y).toBeGreaterThan(-0.12);
+  expect(box.max.y).toBeGreaterThan(1.3);
+  expect(box.max.y).toBeLessThan(1.7);
 });
 
 describe("the arms", () => {

@@ -1,7 +1,8 @@
-import { type GroundPoint, metersBetween } from "@nelcota/game";
+import { type GroundPoint, landAt, metersBetween } from "@nelcota/game";
 
 import { createMapMarks } from "./map-marks";
-import { FOREST, openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
+import { openBrush, PIXELS_PER_METER, toPixels } from "./map-picture";
+import { MAP_TONES, toColor } from "./map-tones";
 
 /** From who plays to the border of the map, in meters. */
 const VIEW_RADIUS = 21;
@@ -50,10 +51,11 @@ export function createMinimap(
   }
 
   return (player, foes, friends, goal) => {
-    const left = toPixels(player.x - VIEW_RADIUS);
-    const top = toPixels(player.z - VIEW_RADIUS);
+    const { middle: heart, name } = landAt(player);
+    const left = toPixels(player.x - heart.x - VIEW_RADIUS);
+    const top = toPixels(player.z - heart.z - VIEW_RADIUS);
 
-    brush.fillStyle = FOREST;
+    brush.fillStyle = toColor(MAP_TONES[name].outside);
     brush.fillRect(0, 0, side, side);
     brush.drawImage(picture, left, top, span, span, 0, 0, side, side);
     brush.fillStyle = FOE_COLOR;

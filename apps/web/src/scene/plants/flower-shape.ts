@@ -4,7 +4,7 @@ import type { MeshLambertNodeMaterial } from "three/webgpu";
 
 import { windPush } from "../drawing/motion/wind";
 import { createFlatPaint } from "../drawing/paint/toon";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 
 export interface FlowerKind {
   petal: string;

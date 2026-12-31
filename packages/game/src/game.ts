@@ -140,7 +140,7 @@ export {
   type ThingKind,
 } from "./map/lands/land";
 export { isHome, landAt, landOf, LANDS } from "./map/lands/lands";
-export { thingsOf } from "./map/lands/wild";
+export { landmarksOf, thingsOf } from "./map/lands/wild";
 export { scatter, type Spot } from "./map/scatter";
 export { type Slab, SLABS, SUN_SLAB_RADIUS } from "./map/stone-circle";
 export {

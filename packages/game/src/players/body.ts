@@ -1,7 +1,7 @@
 import { wantOf } from "../combat/action";
 import type { Foe } from "../combat/foe";
 import { stepsIn } from "../time";
-import { cleanCommand, type Command, type Want } from "./command";
+import { cleanCommand, type Command, STANDING, type Want } from "./command";
 import type { Player } from "./player";
 import { stepPlayer } from "./step-player";
 
@@ -57,3 +57,13 @@ export function guessStep({ player, presses }: Body, command: Command, foes: rea
 
   return stepBody({ player, presses: rememberWants(presses, wants) }, held, foes);
 }
+
+/** What somebody wants, and for how many steps each press still counts. */
+export interface Wish {
+  readonly held: Held;
+  /** How many steps in the past they see the match. */
+  readonly delay: number;
+  readonly presses: Presses;
+}
+
+export const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };

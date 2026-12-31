@@ -23,15 +23,15 @@ import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
 import { createChance } from "./geometry/chance";
-import { distanceToArea, type GroundPoint } from "./geometry/shapes";
+import type { GroundPoint } from "./geometry/shapes";
 import { isHome, landOf } from "./map/lands/lands";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
 import { PhaseProgress } from "./phase-progress";
 import { arriveAt } from "./players/arrival";
-import { type Body, type Held, type Presses, rememberWants, stepBody } from "./players/body";
-import { type Command, STANDING } from "./players/command";
+import { type Body, NO_WISH, rememberWants, stepBody, type Wish } from "./players/body";
+import type { Command } from "./players/command";
 import { type Build, gainPower, hasFullPower, placePlayer, type Player } from "./players/player";
 import { drainIn } from "./players/vitals/ailments";
 import { drinkCajuina } from "./players/vitals/cajuina";
@@ -47,16 +47,6 @@ import {
   placeDummies,
   stepDummy,
 } from "./training/dummies";
-
-/** What somebody wants, and for how many steps each press still counts. */
-interface Wish {
-  readonly held: Held;
-  /** How many steps in the past they see the match. */
-  readonly delay: number;
-  readonly presses: Presses;
-}
-
-const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };
 
 /** Null when another seat already used the last drink. */
 export type TakeDrink = (id: string) => number | null;

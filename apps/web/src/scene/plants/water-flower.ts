@@ -2,7 +2,7 @@ import { type BufferGeometry, Color, Vector3 } from "three";
 import type { MeshLambertNodeMaterial } from "three/webgpu";
 
 import { createFlatPaint } from "../drawing/paint/toon";
-import { PaintedShape } from "../drawing/painted-shape";
+import { PaintedShape } from "../drawing/shapes/painted-shape";
 import { floatingPlace } from "../water/water-level";
 
 interface PetalLayer {

@@ -1,12 +1,11 @@
 import {
-  distanceToArea,
   type Enemy,
   floorHeightAt,
   type GroundPoint,
   headingTo,
+  isHome,
   metersBetween,
   pointAhead,
-  RANCH,
   SPRINT_METERS_PER_SECOND,
 } from "@nelcota/game";
 
@@ -87,7 +86,7 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
       showSteps({
         isWalking: player.speed > 0,
         isSprinting,
-        isAtRanch: distanceToArea(RANCH, player.x, player.z) <= 0,
+        isAtRanch: isHome(player),
         events,
       });
     },

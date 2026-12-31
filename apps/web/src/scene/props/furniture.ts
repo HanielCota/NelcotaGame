@@ -1,4 +1,4 @@
-import { type LandmarkKind, LANDMARKS, type Placement } from "@nelcota/game";
+import { type Land, type LandmarkKind, landmarksOf } from "@nelcota/game";
 import { Group } from "three";
 
 import archUrl from "../../../assets/models/buildings/arch.glb";
@@ -27,46 +27,50 @@ import { createRunePaint } from "../stones/rune-paint";
 import { createProp, type ModelPaint } from "./prop";
 
 interface FurnitureModel {
-  url: string;
-  places: Placement[];
-  createPaint?: ModelPaint;
+  readonly url: string;
+  readonly createPaint?: ModelPaint;
 }
 
 const MODELS: Record<LandmarkKind, FurnitureModel> = {
-  house: { url: houseUrl, places: LANDMARKS.house.places },
-  bandstand: { url: bandstandUrl, places: LANDMARKS.bandstand.places },
-  mill: { url: millUrl, places: LANDMARKS.mill.places },
-  bridge: { url: bridgeUrl, places: LANDMARKS.bridge.places },
-  arch: { url: archUrl, places: LANDMARKS.arch.places },
-  log: { url: logUrl, places: LANDMARKS.log.places },
-  menhir: { url: menhirUrl, places: LANDMARKS.menhir.places, createPaint: createRunePaint },
+  house: { url: houseUrl },
+  bandstand: { url: bandstandUrl },
+  mill: { url: millUrl },
+  bridge: { url: bridgeUrl },
+  arch: { url: archUrl },
+  log: { url: logUrl },
+  menhir: { url: menhirUrl, createPaint: createRunePaint },
   menhirBroken: {
     url: menhirBrokenUrl,
-    places: LANDMARKS.menhirBroken.places,
     createPaint: createRunePaint,
   },
-  ledge: { url: ledgeUrl, places: LANDMARKS.ledge.places },
-  blocks: { url: blocksUrl, places: LANDMARKS.blocks.places },
-  pickaxe: { url: pickaxeUrl, places: LANDMARKS.pickaxe.places },
-  hoist: { url: hoistUrl, places: LANDMARKS.hoist.places },
-  signpost: { url: signpostUrl, places: LANDMARKS.signpost.places },
-  campfire: { url: campfireUrl, places: LANDMARKS.campfire.places },
-  stall: { url: stallUrl, places: LANDMARKS.stall.places },
-  cart: { url: cartUrl, places: LANDMARKS.cart.places },
-  canoe: { url: canoeUrl, places: LANDMARKS.canoe.places },
-  bench: { url: benchUrl, places: LANDMARKS.bench.places },
-  lantern: { url: lanternUrl, places: LANDMARKS.lantern.places },
-  basket: { url: basketUrl, places: LANDMARKS.basket.places },
-  stump: { url: stumpUrl, places: LANDMARKS.stump.places },
-  rocks: { url: rocksUrl, places: LANDMARKS.rocks.places },
+  ledge: { url: ledgeUrl },
+  blocks: { url: blocksUrl },
+  pickaxe: { url: pickaxeUrl },
+  hoist: { url: hoistUrl },
+  signpost: { url: signpostUrl },
+  campfire: { url: campfireUrl },
+  stall: { url: stallUrl },
+  cart: { url: cartUrl },
+  canoe: { url: canoeUrl },
+  bench: { url: benchUrl },
+  lantern: { url: lanternUrl },
+  basket: { url: basketUrl },
+  stump: { url: stumpUrl },
+  rocks: { url: rocksUrl },
 };
 
-/** The buildings, the stones, and what people left around them. */
-export async function createFurniture(): Promise<Group> {
+const KINDS = Object.keys(MODELS).filter((kind): kind is LandmarkKind => kind in MODELS);
+
+/** The buildings and the stones of a land, and what people left around them. */
+export async function createFurniture(land: Land): Promise<Group> {
   const furniture = new Group();
-  const props = Object.values(MODELS).map(({ url, places, createPaint }) =>
-    createProp(url, places, createPaint),
-  );
+  const props = KINDS.flatMap((kind) => {
+    const places = [...landmarksOf(land, kind)];
+    const { url, createPaint } = MODELS[kind];
+
+    // Nobody downloads what this land does not have.
+    return places.length === 0 ? [] : [createProp(url, places, createPaint)];
+  });
 
   furniture.add(...(await Promise.all(props)));
 

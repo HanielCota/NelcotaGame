@@ -24,6 +24,10 @@ const GLINT_METERS = 3.1;
 /** A narrow brook that nobody crosses is as blue as a lagoon this far from the shore. */
 const DEEP_LOOK_METERS = 2.9;
 
+/** A wide bank of sand under the water stays as light as its shore, so people see where to walk. */
+const SHALLOW_LOOK_METERS = 1.3;
+const FAR_LOOK_METERS = 100;
+
 export interface WaterPoint extends WaterHere {
   place: Node<"vec2">;
   /** Meters from the shore, from 0 on. */
@@ -114,7 +118,8 @@ function paintGlints({ place, away }: WaterPoint): Node<"float"> {
 /** The lagoon and the brook: clean enough to see the sand. */
 export function paintClearWater(point: WaterPoint, pattern: WaterPattern): Node<"vec3"> {
   const { place, away, deepness } = point;
-  const seen = away.max(deepness.mul(DEEP_LOOK_METERS));
+  const reached = away.min(mix(SHALLOW_LOOK_METERS, FAR_LOOK_METERS, deepness));
+  const seen = reached.max(deepness.mul(DEEP_LOOK_METERS));
   const bent = seen.add(bend(place.mul(0.6)).x.mul(2.2)).max(0);
   const lit = paintDepth(bent).add(paint("#f1fbd0").mul(paintLight(point, pattern)));
   const white = paintFoam(point, pattern).max(paintRapids(point, pattern)).max(paintGlints(point));

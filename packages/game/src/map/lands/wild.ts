@@ -1,5 +1,6 @@
 import { lerp } from "../../geometry/blend";
 import { disc, distanceToArea, type Placement } from "../../geometry/shapes";
+import type { LandmarkKind } from "../landmarks";
 import { MAP_RADIUS } from "../places";
 import { scatter, type Spot } from "../scatter";
 import { terrainAt, wavesAt } from "../terrain";
@@ -124,4 +125,9 @@ const WILD: Readonly<Record<Land["name"], Partial<Record<ThingKind, Placement[]>
 /** All the things of one kind in a land: the ones that somebody placed, and the ones that grew alone. */
 export function thingsOf({ name, things }: Land, kind: ThingKind): Placement[] {
   return [...(things[kind] ?? []), ...(WILD[name][kind] ?? [])];
+}
+
+/** The models of this kind that the land has. */
+export function landmarksOf({ landmarks }: Land, kind: LandmarkKind): readonly Placement[] {
+  return landmarks[kind]?.places ?? [];
 }

@@ -4,6 +4,7 @@ import {
   type EnemyKind,
   FALLING_SWORD,
   type GroundPoint,
+  isLastBoss,
   type MatchEvent,
   metersBetween,
   nextPhase,
@@ -112,7 +113,7 @@ function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">, { phase }: HeardMatc
     return [{ name: "cashewDefeated", spot: { x, z } }, coin];
   }
 
-  const isWon = enemy === "kingCashew" && nextPhase(phase) === null;
+  const isWon = isLastBoss(enemy) && nextPhase(phase) === null;
 
   return [
     { name: "bossDefeated", spot: { x, z } },

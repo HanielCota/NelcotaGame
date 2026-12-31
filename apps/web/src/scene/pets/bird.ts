@@ -1,6 +1,6 @@
 import { type BufferGeometry, ConeGeometry, Group, SphereGeometry, TorusGeometry } from "three";
 
-import { dye } from "../drawing/dye";
+import { dye } from "../drawing/shapes/dye";
 import { createPart } from "./pet-part";
 
 const FEATHERS = "#35c75f";

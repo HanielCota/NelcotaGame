@@ -33,6 +33,25 @@ function thingsIn(name: "beach" | "backlands"): Thing[] {
   ];
 }
 
+function isOnTheWay({ kind, x, z }: Thing): boolean {
+  return !ON_THE_WAY.has(kind) && terrainAt(x, z).path < 0.3;
+}
+
+function isDrowned({ kind, x, z }: Thing): boolean {
+  return !IN_THE_WATER.has(kind) && terrainAt(x, z).water < 0.4;
+}
+
+function hasNoRoom(tree: Placement, things: readonly Thing[]): boolean {
+  const { path, water } = terrainAt(tree.x, tree.z);
+
+  return (
+    path < 1.2 ||
+    water < 0.5 ||
+    metersFromMiddle(tree) > MAP_RADIUS - 6 ||
+    things.some((thing) => metersBetween(tree, thing) < 1.9)
+  );
+}
+
 test("every point of a land knows in which one it is", () => {
   for (const name of LAND_NAMES) {
     const { middle, places } = LANDS[name];
@@ -53,30 +72,15 @@ describe.each([
   const things = thingsIn(land.name === "beach" ? "beach" : "backlands");
 
   test("has no trail with something in the way", () => {
-    const blocking = things.filter(
-      ({ kind, x, z }) => !ON_THE_WAY.has(kind) && terrainAt(x, z).path < 0.3,
-    );
-
-    expect(blocking).toEqual([]);
+    expect(things.filter(isOnTheWay)).toEqual([]);
   });
 
   test("keeps in the water only what belongs there", () => {
-    const drowned = things.filter(
-      ({ kind, x, z }) => !IN_THE_WATER.has(kind) && terrainAt(x, z).water < 0.4,
-    );
-
-    expect(drowned).toEqual([]);
+    expect(things.filter(isDrowned)).toEqual([]);
   });
 
   test("has its cashew trees on dry ground, beside the trails and never inside something", () => {
-    const lost = orchard.filter((tree) => {
-      const { path, water } = terrainAt(tree.x, tree.z);
-      const isCrowded = things.some((thing) => metersBetween(tree, thing) < 1.9);
-
-      return path < 1.2 || water < 0.5 || isCrowded || metersFromMiddle(tree) > MAP_RADIUS - 6;
-    });
-
-    expect(lost).toEqual([]);
+    expect(orchard.filter((tree) => hasNoRoom(tree, things))).toEqual([]);
   });
 
   test("grows a whole group of cashews in each tree outside the village", () => {

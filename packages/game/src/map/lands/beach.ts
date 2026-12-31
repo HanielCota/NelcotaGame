@@ -1,9 +1,17 @@
+import { pointAhead } from "../../geometry/shapes";
 import { GROVE } from "./beach-ground";
 import { frameOf, type Land, middleOfLand } from "./land";
 
 const { at, round } = frameOf("beach");
 
 const QUARTER = Math.PI / 2;
+
+/** The palms around the floor of the last fight, with room to enter from the sides of the trails. */
+const GROVE_PALMS = [2.35, 2.95, 3.55, 4.15, 4.75, 5.35, 5.95].map((heading, index) => ({
+  ...pointAhead(GROVE, heading, 14.2 + (index % 2) * 0.8),
+  turn: heading,
+  scale: 0.95 + (index % 3) * 0.1,
+}));
 
 /** The coast where the fishermen live, under a high sun. */
 export const BEACH: Land = {
@@ -89,6 +97,7 @@ export const BEACH: Land = {
   },
   things: {
     palm: [
+      ...GROVE_PALMS,
       at(6.8, 5.4, { turn: 0.4, scale: 1.05 }),
       at(-6.6, 4.2, { turn: 2.2, scale: 0.95 }),
       at(20.8, 16.4, { turn: 4, scale: 1 }),
@@ -98,6 +107,7 @@ export const BEACH: Land = {
       at(-1.6, -17.8, { turn: 0.9, scale: 0.92 }),
       at(18, 36.4, { turn: 2.6, scale: 1.02 }),
       at(-1.6, 38.6, { turn: 1.7, scale: 1 }),
+      at(-35.2, -10.6, { turn: 1.4, scale: 1.45 }), // the tallest, where the king waits
     ],
     parasol: [
       at(-14, -28, { turn: 0.3 }),

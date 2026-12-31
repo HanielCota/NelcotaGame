@@ -201,7 +201,7 @@ function createMapParts(): MapParts {
       if (now !== phase) {
         phase = now;
         picture.paint(now);
-        worldMap.start();
+        worldMap.start(now);
       }
 
       drawMinimap(player, foes, friends, goal);

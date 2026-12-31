@@ -4,6 +4,7 @@ import {
   type GroundPoint,
   headingTo,
   isAxeAway,
+  isLastBoss,
   type MatchEvent,
   pointAhead,
 } from "@nelcota/game";
@@ -224,7 +225,7 @@ export class Reactions {
       this.throw(burst, { x, z }, height);
     }
 
-    if (event.kind === "defeated" && enemy.kind === "kingCashew") {
+    if (event.kind === "defeated" && isLastBoss(enemy.kind)) {
       this.people.cheer();
     }
 

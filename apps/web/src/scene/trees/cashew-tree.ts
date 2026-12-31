@@ -1,4 +1,4 @@
-import { ORCHARD_TREES } from "@nelcota/game";
+import type { Land } from "@nelcota/game";
 import { Group, Matrix4, Vector3 } from "three";
 
 import trunkUrl from "../../../assets/models/trees/cashew-trunk.glb";
@@ -29,8 +29,11 @@ function fillersOf(tips: Matrix4[]): Matrix4[] {
   });
 }
 
-/** Draws the cashew trees of the map: one trunk model, with leaves and fruits made here. */
-export async function createCashewTrees(paintCrown: CrownPainter): Promise<Group> {
+/** Draws the cashew trees of a land: one trunk model, with leaves and fruits made here. */
+export async function createCashewTrees(
+  { orchard }: Pick<Land, "orchard">,
+  paintCrown: CrownPainter,
+): Promise<Group> {
   const { geometry, map, root } = await loadModel(trunkUrl);
   const tips = root.children.filter((part) => TIP_NAME.test(part.name));
 
@@ -41,7 +44,7 @@ export async function createCashewTrees(paintCrown: CrownPainter): Promise<Group
   const trees = new Group();
   const bark = createToonPaint({ map });
 
-  for (const chunk of byChunk(ORCHARD_TREES)) {
+  for (const chunk of byChunk([...orchard])) {
     const placed = chunk.map(placeMatrix);
     const crowns = placed.map((place) =>
       tips.map((tip) => new Matrix4().multiplyMatrices(place, tip.matrixWorld)),
