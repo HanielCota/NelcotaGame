@@ -3,7 +3,7 @@ import type { Land } from "../map/lands/land";
 import { landOf } from "../map/lands/lands";
 import type { Phase } from "../phase";
 import { type Enemy, hangEnemy } from "./enemy";
-import type { BossKind, EnemyKind } from "./traits";
+import { type BossKind, ENEMIES, type EnemyKind } from "./traits";
 
 /** Who to defeat in a phase. */
 export interface Roster {
@@ -24,6 +24,7 @@ export const ROSTERS: Readonly<Record<Phase, Roster>> = {
   3: FARM,
   4: { minis: ["queenNut", "crabCashew", "mudCashew", "goldCashew"], last: "coconutKing" },
   5: { minis: ["queenNut", "cactusCashew", "goldCashew", "stoneCashew"], last: "fireSerpent" },
+  6: { minis: [], last: "cajuBravo" },
 };
 
 /** Everybody to defeat in a phase, in the best order. */
@@ -44,6 +45,7 @@ export const BOSSES: readonly BossKind[] = [
   "coconutKing",
   "cactusCashew",
   "fireSerpent",
+  "cajuBravo",
 ];
 
 const LAST_BOSSES: ReadonlySet<EnemyKind> = new Set(Object.values(ROSTERS).map(({ last }) => last));
@@ -83,12 +85,11 @@ export function placeMiniBosses(phase: Phase): Enemy[] {
   });
 }
 
-/** The last boss, who waits above the arena until somebody enters it. */
+/** The last boss, who waits above the arena until somebody enters it. The one of the wall wakes up at once. */
 export function hangLastBoss(phase: Phase): Enemy {
   const { last } = ROSTERS[phase];
   const land = landOf(phase);
-
-  return hangEnemy({
+  const enemy = hangEnemy({
     id: "king-0",
     kind: last,
     phase,
@@ -96,6 +97,8 @@ export function hangLastBoss(phase: Phase): Enemy {
     home: spotOf(land, last),
     heading: 0,
   });
+
+  return ENEMIES[last].isRooted ? { ...enemy, action: { kind: "rising", steps: 0 } } : enemy;
 }
 
 /** Before the last fight it is nowhere to be seen. */

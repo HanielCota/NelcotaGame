@@ -5,6 +5,7 @@ import { type GroundPoint, headingTo, type LandName, pointAhead, smoothstep } fr
  * thing that people see, and away from the campfire, where who fell lies.
  */
 export const CHASE_SPOTS: Readonly<Record<LandName, GroundPoint>> = {
+  heart: { x: 0, z: 0 },
   meadow: { x: 0.4, z: 32.9 },
   beach: { x: 30.2, z: 14.6 },
   backlands: { x: -28, z: 30.6 },

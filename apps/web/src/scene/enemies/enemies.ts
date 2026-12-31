@@ -54,7 +54,8 @@ interface WatchedBoss {
 function watchedBy(enemy: ShownEnemy, canHeal: boolean): WatchedBoss[] {
   const watch = watchOf(enemy);
 
-  return watch === null || (watch === "retreating" && !canHeal)
+  // The last floor is all of one boss, who never goes home.
+  return watch === null || ENEMIES[enemy.kind].isRooted || (watch === "retreating" && !canHeal)
     ? []
     : [{ id: enemy.id, home: enemy.home, watch }];
 }
@@ -79,7 +80,9 @@ export async function createEnemies(): Promise<Enemies> {
     object,
     show({ enemies, mines, player, hope }, seconds) {
       const seen = enemies.filter(
-        (enemy) => enemy.action.kind !== "gone" && metersBetween(player, enemy) < SEEN_METERS,
+        ({ action, kind, x, z }) =>
+          action.kind !== "gone" &&
+          (ENEMIES[kind].isRooted || metersBetween(player, { x, z }) < SEEN_METERS),
       );
 
       time += seconds;

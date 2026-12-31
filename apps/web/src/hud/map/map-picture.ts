@@ -12,6 +12,7 @@ import {
   terrainAt,
   type TerrainPoint,
   thingsOf,
+  WALK_RADIUS,
   WILD_TREES,
   YELLOW_IPES,
 } from "@nelcota/game";
@@ -22,6 +23,9 @@ export const PIXELS_PER_METER = 3;
 
 /** From the middle of the map to the border of the picture. The forest is all there is out there. */
 export const PICTURE_RADIUS = MAP_RADIUS + 16;
+
+/** What is drawn past the last step of who walks. */
+const EDGE_METERS = MAP_RADIUS - WALK_RADIUS;
 
 const SIDE = PICTURE_RADIUS * 2 * PIXELS_PER_METER;
 const CHANNELS = 4;
@@ -82,7 +86,7 @@ function chooseField({ gold, soil }: TerrainPoint, tones: MapTones): Tone {
   return soil > 0.5 ? tones.darkField : tones.field;
 }
 
-function chooseTone({ middle, name }: Land, x: number, z: number): Tone {
+function chooseTone({ middle, name, walkRadius }: Land, x: number, z: number): Tone {
   const tones = MAP_TONES[name];
   const here = terrainAt(middle.x + x, middle.z + z);
 
@@ -90,7 +94,7 @@ function chooseTone({ middle, name }: Land, x: number, z: number): Tone {
     return here.water > -LIP_METERS ? tones.waterLip : tones.water;
   }
 
-  if (Math.hypot(x, z) > MAP_RADIUS) {
+  if (Math.hypot(x, z) > walkRadius + EDGE_METERS) {
     return tones.outside;
   }
 

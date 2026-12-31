@@ -4,10 +4,8 @@ import {
   type EnemyKind,
   FALLING_SWORD,
   type GroundPoint,
-  isLastBoss,
   type MatchEvent,
   metersBetween,
-  nextPhase,
   RITUAL,
   type StrikeKind,
 } from "@nelcota/game";
@@ -140,18 +138,16 @@ function cuesOfHit({ strike, x, z }: EventOf<"hit">, enemy: EnemyKind | null): C
   return [{ ...sound, name: isHeavy ? "bossHit" : sound.name, spot: { x, z } }];
 }
 
-function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">, { phase }: HeardMatch): Cue[] {
+function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">): Cue[] {
   const coin: Cue = { name: "coin", waitSeconds: COIN_WAIT_SECONDS };
 
   if (!ENEMIES[enemy].isBoss) {
     return [{ name: "cashewDefeated", spot: { x, z } }, coin];
   }
 
-  const isWon = isLastBoss(enemy) && nextPhase(phase) === null;
-
   return [
     { name: "bossDefeated", spot: { x, z } },
-    { name: isWon ? "victory" : "questDone", waitSeconds: NEWS_WAIT_SECONDS },
+    { name: "questDone", waitSeconds: NEWS_WAIT_SECONDS },
     coin,
   ];
 }
@@ -233,7 +229,7 @@ function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
     case "hit":
       return cuesOfHit(event, enemy);
     case "defeated":
-      return cuesOfDefeat(event, match);
+      return cuesOfDefeat(event);
     case "blast":
       return [{ name: isLoud(enemy) ? "bossBlast" : "blast", spot: event }];
     default:

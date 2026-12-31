@@ -65,6 +65,7 @@ export const enemyAction = exactly<EnemyAction>()(
         "rest",
         "hurt",
         "roar",
+        "rising",
         "dying",
         "gone",
       ]),

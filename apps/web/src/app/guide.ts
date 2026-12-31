@@ -1,5 +1,6 @@
 import {
   altarOf,
+  FINALE_ALTAR,
   floorHeightAt,
   type GroundPoint,
   headingTo,
@@ -15,6 +16,7 @@ import {
 } from "@nelcota/game";
 
 import { createPurse } from "../hud/coins/coin-counter";
+import { momentOf } from "../hud/guide/finale-text";
 import { createFirstSteps, type Lessons } from "../hud/guide/first-steps-panel";
 import { createGoal } from "../hud/guide/goal";
 import { findNextGoal, type LastSleep, type Progress, type SunCount } from "../hud/guide/goal-text";
@@ -43,13 +45,15 @@ export interface Guide {
 
 /** How far the match is, for the guide. */
 function readProgress({
+  finale,
   phase,
   defeatedBosses,
   trees,
   rite,
   hope,
-}: Pick<ShownMatch, "phase" | "defeatedBosses" | "trees" | "rite" | "hope">): Progress {
+}: Pick<ShownMatch, "finale" | "phase" | "defeatedBosses" | "trees" | "rite" | "hope">): Progress {
   return {
+    finale: finale === null ? null : momentOf(finale),
     phase,
     defeatedBosses,
     freedTrees: trees.filter(({ bark }) => bark === 0).map(({ boss }) => boss),
@@ -68,7 +72,13 @@ function sleepAt({ wakingSteps }: ShownMatch["rite"]): LastSleep {
 
 /** The next boss, wherever it is now, its tree or the altar. Null after the victory. */
 export function findGoal(match: ShownMatch): GroundPoint | null {
-  const { phase, enemies } = match;
+  const { phase, enemies, finale } = match;
+  const stage = finale?.stage;
+
+  if (stage === "altar" || stage === "seed") {
+    return FINALE_ALTAR;
+  }
+
   const next = findNextGoal(readProgress(match));
 
   if (next === null) {
@@ -150,7 +160,12 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
       const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
       const meters = goal === null ? 0 : metersBetween(eyes, goal);
 
-      goalPanel.show(readProgress(match), { meters, sun: countSun(match), rescue });
+      goalPanel.show(readProgress(match), {
+        finale: match.finale,
+        meters,
+        sun: countSun(match),
+        rescue,
+      });
       showHope(hope.rebirthsLeft);
       showPurse(player.purse);
       showWay(player, findWay(match, goal), rescue !== null);

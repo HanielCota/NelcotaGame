@@ -46,6 +46,7 @@ function quiet(phase: Phase): MatchState {
       isLost: false,
       losses: 0,
     },
+    finale: null,
     events: [],
   };
 }

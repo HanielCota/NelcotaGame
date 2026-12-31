@@ -19,7 +19,7 @@ A 3D action RPG with an anime look, for up to four people, right in the browser.
 
 ## The game
 
-Defeat four mini bosses, bring down the **Cajuzão**, king of the cashews, and do it again at sunset and under the moon. Then follow the trail to the **Praia do Cajueiro** and to the **Sertão em Brasa**, each with its own map and its own king. Each of the five phases hits harder than the last.
+Defeat four mini bosses, bring down the **Cajuzão**, king of the cashews, and do it again at sunset and under the moon. Then follow the trail to the **Praia do Cajueiro** and to the **Sertão em Brasa**, each with its own map and its own king. Each of the five phases hits harder than the last, and leaves a chestnut. The five of them open the last fight, inside the oldest cashew tree of all, where the **Caju Bravo** sleeps.
 
 |                                                                                                              | Hero                | Style                                                                                         |
 | :----------------------------------------------------------------------------------------------------------: | ------------------- | --------------------------------------------------------------------------------------------- |

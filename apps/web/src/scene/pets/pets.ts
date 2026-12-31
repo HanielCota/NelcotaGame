@@ -171,7 +171,9 @@ export function createPets(): Pets {
       const circle = findCircle(eyes);
 
       time += seconds;
-      object.visible = metersBetween(eyes, taken ?? circle) <= SEEN_METERS;
+      object.visible =
+        (taken !== null || landAt(eyes).name !== "heart") &&
+        metersBetween(eyes, taken ?? circle) <= SEEN_METERS;
 
       if (!object.visible) {
         carried = taken;

@@ -1,5 +1,6 @@
 import {
   type AttackKind,
+  type BossPart,
   ENEMIES,
   type EnemyKind,
   type GroundPoint,
@@ -31,6 +32,7 @@ const JUICES: Record<ModelName, Burst> = {
   kingCashew: BURSTS.juice,
   coconutKing: BURSTS.shell,
   fireSerpent: BURSTS.embers,
+  cajuBravo: BURSTS.juice,
 };
 
 /** What jumps out of the ground where an attack of each one lands. */
@@ -72,6 +74,14 @@ const PIECES: Record<EnemyKind, Splash[]> = {
     { burst: BURSTS.flames, height: 0.3 },
     { burst: BURSTS.embers, height: 0.4 },
   ],
+  cajuBravo: [{ burst: BURSTS.redLeaves, height: 0.25 }],
+};
+
+/** He learned each part of his fight from one of the kings. */
+const TEACHERS: Readonly<Record<BossPart, EnemyKind>> = {
+  1: "kingCashew",
+  2: "coconutKing",
+  3: "fireSerpent",
 };
 
 /** What is added when a whole boss falls or roars. */
@@ -89,6 +99,8 @@ const FALLS: ReadonlySet<AttackKind> = new Set([
   "sandQuake",
   "coconutCrush",
   "fireDive",
+  "wildFists",
+  "wildCoils",
 ]);
 
 const EXPLOSION: Splash[] = [
@@ -110,7 +122,7 @@ const SPREAD_METERS = 2.2;
 const MOST_PLACES = 7;
 
 /** Some places that cover a shape, so what flies tells how big the blow was. */
-function placesIn(shape: Shape): GroundPoint[] {
+export function placesIn(shape: Shape): GroundPoint[] {
   if (shape.kind === "lane") {
     const count = Math.min(Math.ceil(shape.meters / SPREAD_METERS), MOST_PLACES);
 
@@ -141,17 +153,22 @@ function put(splashes: readonly Splash[], { x, z }: GroundPoint): PlacedSplash[]
   return splashes.map((splash) => ({ ...splash, x, z }));
 }
 
-function splashesOfBlast({ attack, shape, x, z }: EventOf<"blast">, kind: EnemyKind) {
+function splashesOfBlast(
+  { attack, shape, x, z }: EventOf<"blast">,
+  { kind, part }: Pick<ShownEnemy, "kind" | "part">,
+) {
+  const { explodes, isRooted } = ENEMIES[kind];
+
   if (attack === null) {
     return put(MINE_BLAST, { x, z });
   }
 
-  if (ENEMIES[kind].explodes) {
+  if (explodes) {
     return put(EXPLOSION, { x, z });
   }
 
   return [
-    ...placesIn(shape).flatMap((place) => put(PIECES[kind], place)),
+    ...placesIn(shape).flatMap((place) => put(PIECES[isRooted ? TEACHERS[part] : kind], place)),
     ...(FALLS.has(attack) ? put(QUAKE, { x, z }) : []),
   ];
 }
@@ -175,7 +192,7 @@ export function splashesOf(event: MatchEvent, enemy: ShownEnemy): PlacedSplash[]
     case "enemyLanded":
       return put([{ burst: BURSTS.startDust, height: 0.15 }], event);
     case "blast":
-      return splashesOfBlast(event, enemy.kind);
+      return splashesOfBlast(event, enemy);
     case "enraged":
       return put(QUAKE, event);
     case "hit":

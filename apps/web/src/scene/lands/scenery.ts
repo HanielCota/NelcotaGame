@@ -1,16 +1,11 @@
-import { type Land, type LandName, landOf, nextPhase, type Phase } from "@nelcota/game";
+import { type Land, type LandName, landOf, nextPhase } from "@nelcota/game";
 import { Group } from "three";
 
+import type { Setting } from "../view/weather";
 import { createBacklands } from "./backlands";
 import { createBeach } from "./beach";
+import { createHeart } from "./heart";
 import { holdStill } from "./hold-still";
-
-/** Where the match is, for the scenery. */
-export interface Setting {
-  readonly phase: Phase;
-  /** The last boss fell, and everybody rests before the next phase. */
-  readonly isResting: boolean;
-}
 
 /** Prepares the paints of a land that is not in the scene yet, so its first picture is not slow. */
 export type PreparePaints = (land: Group) => Promise<void>;
@@ -18,6 +13,7 @@ export type PreparePaints = (land: Group) => Promise<void>;
 const MAKERS: Readonly<Record<Exclude<LandName, "meadow">, () => Promise<Group>>> = {
   beach: createBeach,
   backlands: createBacklands,
+  heart: createHeart,
 };
 
 /** After a file did not arrive, how long until somebody asks for it again. */
@@ -42,9 +38,12 @@ export class Scenery {
     this.object.add(meadow);
   }
 
-  show({ phase, isResting }: Setting, prepare: PreparePaints): void {
+  show(
+    { phase, restSeconds }: Pick<Setting, "phase" | "restSeconds">,
+    prepare: PreparePaints,
+  ): void {
     const now = landOf(phase);
-    const next = isResting ? nextPhase(phase) : null;
+    const next = restSeconds === null ? null : nextPhase(phase);
 
     this.request(now, prepare);
 

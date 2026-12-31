@@ -11,6 +11,7 @@ import {
 } from "../geometry/shapes";
 import { BACKLANDS_GROUND } from "./lands/backlands-ground";
 import { BEACH_GROUND } from "./lands/beach-ground";
+import { HEART_GROUND } from "./lands/heart/heart-ground";
 import { type LandGround, type LandName, landNameAt } from "./lands/land";
 import { MEADOW_GROUND } from "./lands/meadow";
 import type { Deck } from "./waters";
@@ -61,6 +62,7 @@ const GROUNDS: Readonly<Record<LandName, TracedGround>> = {
   meadow: traceGround(MEADOW_GROUND),
   beach: traceGround(BEACH_GROUND),
   backlands: traceGround(BACKLANDS_GROUND),
+  heart: traceGround(HEART_GROUND),
 };
 
 /** Slow and quick waves together, from about -1 to 1. Each key gives another drawing. */

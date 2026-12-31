@@ -161,8 +161,9 @@ export function createAltarSun(): AltarSun {
   return {
     object,
     show({ phase, quarters, share, wakingSeconds }, seconds) {
+      object.visible = quarters.length > 0;
       const isSpent = wakingSeconds !== null && wakingSeconds > RITUAL.wakingSeconds / 4;
-      const isReady = quarters.every(Boolean) && !isSpent;
+      const isReady = object.visible && quarters.every(Boolean) && !isSpent;
       const now = life.quarters.value;
       const lights = quarters.map((isLit, index) =>
         MathUtils.damp(

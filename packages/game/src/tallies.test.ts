@@ -5,16 +5,17 @@ import { type Enemy, fullHealthOf, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { Fight } from "./fight";
+import { FINALE } from "./finale/finale";
 import { type GroundPoint, pointAhead } from "./geometry/shapes";
 import { LANDS } from "./map/lands/lands";
 import type { DummySpot } from "./map/training-yard";
-import { VICTORY_REST_SECONDS } from "./phase";
+import { PHASE_REST_SECONDS } from "./phase";
 import { STANDING } from "./players/command";
 import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import type { Tally } from "./tallies";
 import { stepsIn } from "./time";
 
-/** The last phase is the only one that ends in results. */
+/** The last phase with a village. */
 const { dummies, places } = LANDS.backlands;
 const HERE = places.stoneCircle;
 
@@ -47,9 +48,12 @@ function healthOfCashew({ enemies }: Fight): number {
   return enemies.find(({ id }) => id === "enemy")?.health ?? 0;
 }
 
+/** Only the last fight ends in results. */
 function finish(fight: Fight): ReadonlyMap<string, Tally> {
   fight.progress.defeatedBosses = BOSSES;
-  run(fight, stepsIn(VICTORY_REST_SECONDS));
+  run(fight, stepsIn(PHASE_REST_SECONDS));
+  fight.progress.defeatedBosses = BOSSES;
+  run(fight, stepsIn(FINALE.seedSeconds + FINALE.bloomSeconds + 0.1));
 
   return fight.results ?? new Map();
 }

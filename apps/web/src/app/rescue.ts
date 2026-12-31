@@ -4,6 +4,7 @@ import {
   type GroundPoint,
   hearthOf,
   metersBetween,
+  nextPhase,
   REBIRTH,
 } from "@nelcota/game";
 
@@ -73,6 +74,7 @@ export function findRescue(match: Falls): Rescue | null {
   }
 
   return {
+    ...(nextPhase(match.phase) === null ? { inFinale: true } : {}),
     names: friends.filter(isDown).map(({ nickname }) => nickname),
     lying: friends.find(({ id }) => id === help.who)?.nickname ?? null,
     meters: metersBetween(player, help.place),

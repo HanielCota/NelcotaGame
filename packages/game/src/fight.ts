@@ -20,6 +20,7 @@ import { type Enemy, isEnemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
+import { advanceGoals } from "./finale/ending";
 import { createChance } from "./geometry/chance";
 import type { GroundPoint } from "./geometry/shapes";
 import { isHome, landOf } from "./map/lands/lands";
@@ -102,7 +103,7 @@ export class Fight {
 
   readSurroundings(): Surroundings {
     const { dummies, enemies } = this;
-    const { phase, defeatedBosses } = this.progress;
+    const { phase, defeatedBosses, finale } = this.progress;
 
     return {
       dummies,
@@ -115,6 +116,7 @@ export class Fight {
       trees: this.ritual.trees.now,
       rite: this.ritual.read(),
       hope: this.rebirths.read(),
+      finale,
     };
   }
 
@@ -193,7 +195,8 @@ export class Fight {
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
     this.helpFallen();
-    this.ritual.step(this.players, this.horde, this.events);
+
+    advanceGoals(this, this.horde, this.events);
     this.movePhase();
 
     return this.events;
@@ -235,23 +238,15 @@ export class Fight {
   }
 
   private drink(who: string, before: Player, takeDrink?: TakeDrink): Player {
-    const player = drinkCajuina(before);
+    const player = drinkCajuina(before, takeDrink === undefined ? undefined : () => takeDrink(who));
+    const { x, z } = player;
+    const health = player.health - before.health;
 
-    if (player === before) {
-      return before;
+    if (health > 0) {
+      this.events.push({ kind: "drank", who, health, x, z });
     }
 
-    const drinks = takeDrink === undefined ? player.drinks : takeDrink(who);
-
-    if (drinks === null) {
-      return { ...before, drinks: 0 };
-    }
-
-    const { x, z, health } = player;
-
-    this.events.push({ kind: "drank", who, health: health - before.health, x, z });
-
-    return { ...player, drinks };
+    return player;
   }
 
   /** Everybody that a blade can hurt now. */
@@ -466,7 +461,7 @@ export class Fight {
 
   /** Everybody starts it at home, whole again, even who had fallen. Only the power stays. */
   private startPhase(phase: Phase, losses = 0): void {
-    this.progress = new PhaseProgress(phase);
+    this.progress = new PhaseProgress(phase, losses);
     this.horde = new Horde(growEnemies(phase));
     this.dummies = placeDummies(phase);
     this.called = this.callNothing();

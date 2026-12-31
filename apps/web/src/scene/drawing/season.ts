@@ -4,7 +4,7 @@ import { luminance, mix, smoothstep, uniform } from "three/tsl";
 import type { Node } from "three/webgpu";
 
 /** The scenery of a phase: the light, the color of what is green and what floats in the air. */
-interface Season {
+export interface Season {
   readonly sun: string;
   readonly sunStrength: number;
   readonly sky: string;
@@ -99,6 +99,21 @@ export const SEASONS: Readonly<Record<Phase, Season>> = {
     fireflies: 0,
     butterflies: 0,
   },
+  /** Inside the oldest tree, where only a fire is lit. */
+  6: {
+    sun: "#ffb27a",
+    sunStrength: 1.1,
+    sky: "#8a665c",
+    earth: "#3a2420",
+    skyStrength: 0.9,
+    horizon: "#0a0607",
+    meadow: "#ffffff",
+    leaves: "#ffffff",
+    change: 0,
+    fallingLeaves: 0,
+    fireflies: 0,
+    butterflies: 0,
+  },
 };
 
 /** The darker a green is, the more light the new color needs to look as strong as it was. */
@@ -113,13 +128,17 @@ export const fallingLeaves = uniform(0);
 export const fireflies = uniform(0);
 export const butterflies = uniform(0);
 
-/** Every paint of the scene that depends on the phase takes its new color at once. */
-export function changeSeason(phase: Phase): void {
-  const season = SEASONS[phase];
+/** What of a season is in the paints, and not in the lights. */
+type Tint = Omit<Season, "sun" | "sky" | "earth" | "horizon" | "meadow" | "leaves"> & {
+  readonly meadow: Color;
+  readonly leaves: Color;
+};
 
+/** Every paint of the scene that depends on the season takes its new color at once. */
+export function changeSeason(season: Tint): void {
   change.value = season.change;
-  meadow.value.set(season.meadow);
-  leaves.value.set(season.leaves);
+  meadow.value.copy(season.meadow);
+  leaves.value.copy(season.leaves);
   fallingLeaves.value = season.fallingLeaves;
   fireflies.value = season.fireflies;
   butterflies.value = season.butterflies;

@@ -2,7 +2,7 @@ import { type Enemy, hangEnemy, type PartySize } from "../enemies/enemy";
 import type { EnemyKind } from "../enemies/traits";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { landOf } from "../map/lands/lands";
-import type { Phase } from "../phase";
+import { nextPhase, type Phase } from "../phase";
 
 /** From this phase on, cashews attack who calls the last boss. */
 const FIRST_PHASE = 2;
@@ -35,7 +35,7 @@ export function isGuest({ id }: Pick<Enemy, "id">): boolean {
 
 /** Their places, still empty. They grow in no tree: only the ritual calls them. */
 export function hideGuests(phase: Phase): Enemy[] {
-  if (phase < FIRST_PHASE) {
+  if (phase < FIRST_PHASE || nextPhase(phase) === null) {
     return [];
   }
 

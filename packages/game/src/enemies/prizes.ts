@@ -19,6 +19,7 @@ const PRIZES: Readonly<Record<EnemyKind, number>> = {
   cactusCashew: 40,
   coconutKing: 110,
   fireSerpent: 130,
+  cajuBravo: 150,
 };
 
 /**

@@ -3,6 +3,7 @@ import { COVERED, type Landmark } from "../landmarks";
 import { distanceToDeck } from "../terrain";
 import { BACKLANDS } from "./backlands";
 import { BEACH } from "./beach";
+import { HEART } from "./heart/heart";
 import type { Land, LandName, ThingKind } from "./land";
 import { landAt } from "./lands";
 import { MEADOW } from "./meadow";
@@ -51,6 +52,7 @@ const COVERED_IN: Readonly<Record<LandName, readonly GroundArea[]>> = {
   meadow: [...COVERED, ...coverBoundTrees(MEADOW)],
   beach: coverLand(BEACH),
   backlands: coverLand(BACKLANDS),
+  heart: coverLand(HEART),
 };
 
 /** Meters to the nearest thing that people built or planted. Negative under it. */

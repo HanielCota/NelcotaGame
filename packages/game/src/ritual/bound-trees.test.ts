@@ -160,6 +160,8 @@ function placesOf(phase: Phase): { boss: BossKind; tree: GroundPoint; spot: Grou
 describe.each(PHASES)("the trees of the phase %i", (phase) => {
   const { home, orchard } = landOf(phase);
   const places = placesOf(phase);
+  const roomAt = (tree: GroundPoint): number =>
+    home === null ? 0 : distanceToArea(home, tree.x, tree.z);
 
   test("stand beside each mini boss, with room for both", () => {
     for (const { boss, tree, spot } of places) {
@@ -174,7 +176,7 @@ describe.each(PHASES)("the trees of the phase %i", (phase) => {
     for (const { tree } of places) {
       expect(terrainAt(tree.x, tree.z).water).toBeGreaterThan(1);
       expect(terrainAt(tree.x, tree.z).path).toBeGreaterThan(0);
-      expect(distanceToArea(home, tree.x, tree.z)).toBeGreaterThan(2);
+      expect(roomAt(tree)).toBeGreaterThan(2);
       expect(orchard.every((other) => metersBetween(tree, other) > 3)).toBe(true);
 
       for (let turn = 0; turn < 8; turn += 1) {

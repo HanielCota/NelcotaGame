@@ -4,9 +4,9 @@ import { Group } from "three";
 
 import { Scenery } from "./scenery";
 
-const FIRST = { phase: 3, isResting: false } as const;
-const REST = { phase: 3, isResting: true } as const;
-const BEACH = { phase: 4, isResting: false } as const;
+const FIRST = { phase: 3, restSeconds: null } as const;
+const REST = { phase: 3, restSeconds: 0 } as const;
+const BEACH = { phase: 4, restSeconds: null } as const;
 
 function open() {
   const meadow = new Group();
@@ -19,6 +19,7 @@ function open() {
       return Promise.resolve(beach);
     },
     backlands: () => Promise.reject(new Error("The file did not arrive.")),
+    heart: () => Promise.resolve(new Group()),
   });
 
   return { scenery, meadow, beach, made };
@@ -58,7 +59,7 @@ test("a land that fails tells why, and the match goes on without it", async () =
   const told = spyOn(console, "error").mockImplementation(() => {});
   const { scenery, meadow } = open();
 
-  scenery.show({ phase: 5, isResting: false }, prepare);
+  scenery.show({ phase: 5, restSeconds: null }, prepare);
   await Bun.sleep(0);
 
   expect(told).toHaveBeenCalledTimes(1);

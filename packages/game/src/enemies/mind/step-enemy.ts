@@ -28,6 +28,7 @@ import {
 } from "../enemy";
 import { chaseMetersOf, isHome, isInsideLeash } from "../leash";
 import { ENEMIES } from "../traits";
+import { attacksOf, roarOf } from "./anger";
 import { findHurtFriend, findShelter, isCalled, sidestep, surround } from "./tactics";
 import { feetOf, walkTo } from "./walk";
 
@@ -53,9 +54,6 @@ const AIM_PER_SECOND = 12;
 const SHORTEST_AIM = 0.05;
 const PUSH_BRAKE = 9;
 const WEAKEST_PUSH = 0.05;
-
-/** A mini boss gets angry when only this share of its health is left. */
-const ANGRY_SHARE = 0.5;
 
 /** How far ahead it looks for a way to back off. */
 const RETREAT_METERS = 2;
@@ -132,7 +130,7 @@ function findPrey(enemy: Enemy, preys: readonly Prey[], meters: number): Prey | 
 
 /** Who a boss goes after now, so a group cannot leave all the danger to who is closest to it. */
 function pickPrey(enemy: Enemy, preys: readonly Prey[]): Prey | null {
-  const { isBoss, attacks } = ENEMIES[enemy.kind];
+  const { isBoss } = ENEMIES[enemy.kind];
   const nearest = findPrey(enemy, preys, chaseMetersOf(enemy));
 
   if (!isBoss || preys.length < 2 || enemy.attacksDone % FAR_TURN !== FAR_TURN - 1) {
@@ -141,7 +139,9 @@ function pickPrey(enemy: Enemy, preys: readonly Prey[]): Prey | null {
 
   const inReach = preys
     .filter((prey) => isInsideLeash(enemy, prey))
-    .filter((prey) => attacks.some((attack) => isWithin(attack, metersBetween(enemy, prey))))
+    .filter((prey) =>
+      attacksOf(enemy).some((attack) => isWithin(attack, metersBetween(enemy, prey))),
+    )
     .toSorted((one, other) => metersBetween(enemy, other) - metersBetween(enemy, one));
 
   return inReach[0] ?? nearest;
@@ -210,11 +210,13 @@ function calmDown(enemy: Enemy, { preys, others, canBossesHeal }: Around): Enemy
   const recovery = isBoss && !canBossesHeal ? 0 : full * RECOVERY_PER_SECOND * STEP_SECONDS;
   const health = Math.min(enemy.health + recovery, full);
   const isAngry = enemy.isAngry && health < full;
+  const part = health < full ? enemy.part : 1;
 
   return {
     ...(isHome(enemy) ? enemy : walkTo(enemy, enemy.home, speedOf(enemy) * HOME_PACE)),
     health,
     isAngry,
+    part,
   };
 }
 
@@ -293,8 +295,15 @@ function findBetterPlace(enemy: Enemy, prey: Prey, others: readonly Enemy[]): En
   return away ?? (hasThrown ? sidestep(enemy, prey) : null);
 }
 
+/** Follows somebody only with the face. */
+function lookAt(enemy: Enemy, prey: GroundPoint): Enemy {
+  const pace = approach(ENEMIES[enemy.kind].turnPace, STEP_SECONDS);
+
+  return { ...enemy, heading: turnTowards(enemy.heading, headingTo(enemy, prey), pace) };
+}
+
 function chase(enemy: Enemy, { preys, others }: Around): Enemy {
-  const { attacks, isBoss } = ENEMIES[enemy.kind];
+  const { isBoss, isRooted } = ENEMIES[enemy.kind];
   const prey = pickPrey(enemy, preys);
 
   if (prey === null) {
@@ -310,12 +319,16 @@ function chase(enemy: Enemy, { preys, others }: Around): Enemy {
   const gap = metersBetween(enemy, prey);
   const attack = isStalking(enemy, gap)
     ? null
-    : chooseAttack({ ...enemy, ...aimerOf(enemy), attacks }, prey, preys);
+    : chooseAttack({ ...enemy, ...aimerOf(enemy), attacks: attacksOf(enemy) }, prey, preys);
 
   if (attack !== null) {
     const counted = { ...enemy, attacksDone: enemy.attacksDone + 1 };
 
     return announce(counted, attack, prey, ATTACKS[attack].repeats - 1);
+  }
+
+  if (isRooted) {
+    return lookAt(enemy, prey);
   }
 
   return walkTo(enemy, isBoss ? prey : surround(enemy, prey, others), chaseSpeedOf(enemy, gap));
@@ -466,6 +479,8 @@ function endure(enemy: Enemy, action: WaitingAction, preys: readonly Prey[]): En
     case "frozen":
     case "dizzy":
       return recover(enemy, action);
+    case "rising":
+      return pause(enemy, ENEMY_LIFE.rising);
     case "dying":
       return die(enemy);
     case "gone":
@@ -473,21 +488,11 @@ function endure(enemy: Enemy, action: WaitingAction, preys: readonly Prey[]): En
   }
 }
 
-/** Only with its feet on the ground. A leap that already left goes on to its end, and ice holds the roar too. */
-function isGettingAngry(enemy: Enemy): boolean {
-  const { kind, health, isAngry, action } = enemy;
-  const isHalfDefeated = health > 0 && health <= fullHealthOf(enemy) * ANGRY_SHARE;
-
-  const isHeld = action.kind === "attack" || action.kind === "frozen";
-
-  return ENEMIES[kind].isBoss && !isAngry && isHalfDefeated && !isHeld;
-}
-
 function act(enemy: Enemy, around: Around): Outcome {
-  if (isGettingAngry(enemy)) {
-    const roaring = start(enemy, { kind: "roar", steps: 0 });
+  const roaring = roarOf(enemy);
 
-    return { enemy: { ...roaring, isAngry: true }, ...NOTHING };
+  if (roaring !== null) {
+    return { enemy: roaring, ...NOTHING };
   }
 
   return enemy.action.kind === "attack"
@@ -498,10 +503,11 @@ function act(enemy: Enemy, around: Around): Outcome {
 /** Slides from the last blow, and out of the bodies of the others. A boss that attacks moves for nobody. */
 function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
   const { id, kind, push, radius, height, action } = enemy;
-  const isRooted = ENEMIES[kind].isBoss && isMarked(action);
+  const { isBoss, isRooted } = ENEMIES[kind];
+  const isStill = isRooted || (isBoss && isMarked(action));
   const isPushed = Math.hypot(push.x, push.z) >= WEAKEST_PUSH;
 
-  if (isRooted || !isInReach(enemy) || (height > 0 && !isPushed)) {
+  if (isStill || !isInReach(enemy) || (height > 0 && !isPushed)) {
     return enemy;
   }
 

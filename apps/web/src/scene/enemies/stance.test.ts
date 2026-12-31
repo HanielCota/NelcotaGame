@@ -26,6 +26,7 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     kind: "cashew",
     phase: 1,
     party: 1,
+    part: 1,
     x: 1,
     z: 2,
     radius: 0.5,

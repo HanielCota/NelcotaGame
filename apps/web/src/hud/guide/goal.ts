@@ -1,8 +1,10 @@
-import { bossesOf, type BossKind, isLastBoss, type Phase } from "@nelcota/game";
+import { bossesOf, type BossKind, countChestnuts, isLastBoss, type Phase } from "@nelcota/game";
 
 import { foeLookOf } from "../foes/foe-looks";
 import { findPart, setText } from "../page";
-import { describeHelp, describeRescue, type Rescue } from "../rebirth/rebirth-text";
+import { describeHelp, describeRescue, fireName, type Rescue } from "../rebirth/rebirth-text";
+import { createChestnutRow } from "./chestnut-row";
+import { describeFinale, nameOfWaking, type SeenFinale } from "./finale-text";
 import {
   describeGoal,
   describeNews,
@@ -23,6 +25,7 @@ export interface Goal {
 export interface GoalNow {
   /** To the next boss, the tree or the altar. */
   readonly meters: number;
+  readonly finale: SeenFinale | null;
   readonly sun: SunCount;
   /** A friend on the ground comes before everything. */
   readonly rescue: Rescue | null;
@@ -32,6 +35,7 @@ export interface GoalNow {
 function hasNews(before: Progress | null, after: Progress): boolean {
   return (
     before?.phase !== after.phase ||
+    before.finale !== after.finale ||
     before.losses !== after.losses ||
     before.sleep !== after.sleep ||
     before.defeatedBosses.length !== after.defeatedBosses.length ||
@@ -118,6 +122,7 @@ function createNews(): { tell: (text: string) => void; takeBack: (text: string) 
       const words = document.createElement("span");
 
       words.textContent = text;
+      words.toggleAttribute("data-name", text === nameOfWaking());
       news.replaceChildren(words); // a new element starts the animation again
     },
     /** Other news may already be in its place, and stay. */
@@ -135,6 +140,7 @@ export function createGoal(): Goal {
   const count = findPart("goal-count");
   const next = findPart("goal-next");
   const showRow = createBossRow(findPart("bosses"));
+  const showChestnuts = createChestnutRow();
   const { tell, takeBack } = createNews();
   let shown: Progress | null = null;
   /** The last thing said about who is on the ground, and everybody that it was said of. */
@@ -154,7 +160,7 @@ export function createGoal(): Goal {
     }
 
     if (fresh.length > 0) {
-      call = `${describeRescue({ names: fresh })}! Vá até a fogueira da vila`;
+      call = `${describeRescue({ names: fresh })}! Vá até a ${fireName(rescue?.inFinale)}`;
       tell(call);
     }
   }
@@ -178,14 +184,24 @@ export function createGoal(): Goal {
       call = "";
       called = [];
     },
-    show(progress, { meters, sun, rescue }) {
+    show(progress, { finale, meters, sun, rescue }) {
       if (hasNews(shown, progress)) {
         showProgress(progress);
       }
 
+      const words = finale === null ? null : describeFinale(finale, meters);
+      showChestnuts(countChestnuts(progress));
       showRescue(rescue);
-      setText(title, rescue === null ? describeGoal(progress) : describeRescue(rescue));
-      setText(next, rescue === null ? describeWay(progress, meters, sun) : describeHelp(rescue));
+      setText(
+        title,
+        rescue === null ? (words?.title ?? describeGoal(progress)) : describeRescue(rescue),
+      );
+      setText(
+        next,
+        rescue === null
+          ? (words?.text ?? describeWay(progress, meters, sun))
+          : describeHelp(rescue),
+      );
     },
   };
 }

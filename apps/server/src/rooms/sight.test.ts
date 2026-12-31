@@ -4,8 +4,10 @@ import {
   createMatch,
   type Enemy,
   type Heart,
+  LANDS,
   type Match,
   type MatchEvent,
+  type Phase,
   PLACES,
 } from "@nelcota/game";
 import { readServerMessage } from "@nelcota/protocol";
@@ -157,5 +159,56 @@ describe("who watches a friend that is far away", () => {
 
   test("sees what is around their own body when nobody has that name", () => {
     expect(seenBy(true, "caio")).toEqual(["near"]);
+  });
+});
+
+test("the last phase tells its stage, and nobody is told of one that does not exist", () => {
+  const see = (phase: Phase) => {
+    const match = createMatch(phase);
+
+    match.join("ana", "ranch", "iceArcher");
+
+    return lookAround(match, "ana", [], { step: 1, done: 0, early: 0, events: [] });
+  };
+
+  const read = (finale: object | null) =>
+    readServerMessage(JSON.stringify({ kind: "state", state: { ...see(6), finale } }));
+
+  expect(see(5)).toMatchObject({ finale: null });
+  expect(see(6)).toMatchObject({ finale: { stage: "altar", steps: 0 } });
+  expect(read({ stage: "waking", steps: 12 })).toMatchObject({
+    state: { finale: { stage: "waking", steps: 12 } },
+  });
+  expect(read(null)).not.toBeNull();
+  expect(
+    [
+      { stage: "party", steps: 0 },
+      { stage: "fight", steps: -1 },
+      { stage: "fight", steps: 0.5 },
+    ].map(read),
+  ).toEqual([null, null, null]);
+});
+
+test("the page knows in which part of the last fight he is", () => {
+  const match = createMatch(6);
+  const boss: Enemy = { ...firstFruit(createMatch(1)), kind: "cajuBravo", phase: 6, part: 2 };
+
+  match.join("ana", "ranch", "iceArcher");
+
+  const state = lookAround(
+    {
+      ...match,
+      readSurroundings: () => ({
+        ...match.readSurroundings(),
+        enemies: [{ ...boss, ...LANDS.heart.middle, action: { kind: "chase", steps: 0 } }],
+      }),
+    },
+    "ana",
+    [],
+    { step: 1, done: 0, early: 0, events: [] },
+  );
+
+  expect(readServerMessage(JSON.stringify({ kind: "state", state }))).toMatchObject({
+    state: { enemies: [{ part: 2 }] },
   });
 });

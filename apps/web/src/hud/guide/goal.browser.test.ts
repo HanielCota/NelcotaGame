@@ -6,12 +6,14 @@ const PAGE = `<!doctype html>
   <ul id="bosses"></ul>
   <p id="goal-count"></p>
   <p id="goal-next"></p>
+  <div id="chestnuts"><span></span><span></span><span></span><span></span><span></span></div>
   <p id="news"></p>`;
 
 const NEWS = `document.getElementById("news").textContent`;
 const TITLE = `document.getElementById("goal-title").textContent`;
 const COUNT = `document.getElementById("goal-count").textContent`;
 const NEXT = `document.getElementById("goal-next").textContent`;
+const HELD = `document.querySelectorAll("#chestnuts [data-held]").length`;
 const PICTURES = `[...document.querySelectorAll("#bosses img")].map(({ alt }) => alt)`;
 
 let server: ReturnType<typeof Bun.serve>;
@@ -52,6 +54,7 @@ async function openGoal(): Promise<Bun.WebView> {
 function showing(changes: object, now: object = {}): string {
   const progress = {
     phase: 1,
+    finale: null,
     defeatedBosses: [],
     freedTrees: [],
     sleep: "asleep",
@@ -60,7 +63,7 @@ function showing(changes: object, now: object = {}): string {
   };
   const sun = { share: 0, isOnSun: false, missing: [] };
 
-  return `goal.show(${JSON.stringify(progress)}, ${JSON.stringify({ meters: 40, sun, rescue: null, ...now })})`;
+  return `goal.show(${JSON.stringify(progress)}, ${JSON.stringify({ finale: null, meters: 40, sun, rescue: null, ...now })})`;
 }
 
 const MINIS = ["queenNut", "goldCashew", "stoneCashew", "mudCashew"];
@@ -126,9 +129,10 @@ test(
       `void ${showing({ ...ready, defeatedBosses: [...MINIS, "kingCashew"], sleep: "awake" })}`,
     );
 
-    expect(await view.evaluate(NEWS)).toBe("Cajuzão caiu! A Campina do Poente vem aí");
+    expect(await view.evaluate(NEWS)).toBe("Cajuzão soltou a castanha! A Campina do Poente vem aí");
     expect(await view.evaluate(TITLE)).toBe("Fase 1 vencida");
-    expect(await view.evaluate(NEXT)).toBe("A próxima fase já vai começar.");
+    expect(await view.evaluate(HELD)).toBe(1);
+    expect(await view.evaluate(NEXT)).toBe("A castanha brilha, e o dia passa.");
   },
   TEST_MS,
 );

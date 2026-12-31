@@ -1,4 +1,4 @@
-import { type GroundPoint, WALK_RADIUS } from "@nelcota/game";
+import { type GroundPoint, type Land, LANDS } from "@nelcota/game";
 
 import { PICTURE_RADIUS } from "./map-picture";
 
@@ -28,8 +28,8 @@ export class Exploration {
   private readonly walkable: number;
   private lastCell = -1;
 
-  /** The middle of the land that is being discovered. */
-  constructor(private readonly middle: GroundPoint = { x: 0, z: 0 }) {
+  /** Of the land that is being discovered. */
+  constructor(private readonly land: Pick<Land, "middle" | "walkRadius"> = LANDS.meadow) {
     let walkable = 0;
 
     for (let cell = 0; cell < CELLS * CELLS; cell += 1) {
@@ -80,14 +80,16 @@ export class Exploration {
   }
 
   private fromMiddle({ x, z }: GroundPoint): GroundPoint {
-    return { x: x - this.middle.x, z: z - this.middle.z };
+    const { middle } = this.land;
+
+    return { x: x - middle.x, z: z - middle.z };
   }
 
   private isWalkable(cell: number): boolean {
     const x = metersOf(cell % CELLS);
     const z = metersOf(Math.floor(cell / CELLS));
 
-    return Math.hypot(x, z) <= WALK_RADIUS;
+    return Math.hypot(x, z) <= this.land.walkRadius;
   }
 
   private learn(column: number, row: number): void {

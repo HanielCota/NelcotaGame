@@ -1,12 +1,19 @@
-import { type BossKind, isLastBoss, nextPhase, type Phase, RITUAL, ROSTERS } from "@nelcota/game";
+import {
+  type BossKind,
+  isLastBoss,
+  landOf,
+  nextPhase,
+  type Phase,
+  RITUAL,
+  ROSTERS,
+} from "@nelcota/game";
 
 import { foeLookOf } from "../foes/foe-looks";
+import { describeFinaleNews, type FinaleMoment } from "./finale-text";
 import { describeArrival, describeGuard, describePhase } from "./phase-words";
 
-export const VICTORY_NEWS = "Vitória! O sertão está livre";
 const DONE_TITLE = "O sertão está livre";
 const DONE_TEXT = "Para jogar de novo, abra o menu e saia da partida.";
-const REST_TEXT = "A próxima fase já vai começar.";
 
 /** What the last boss does: it sleeps until the ritual ends, and takes a moment to wake up. */
 export type LastSleep = "asleep" | "waking" | "awake";
@@ -20,6 +27,8 @@ export interface Progress {
   readonly sleep: LastSleep;
   /** How many times this phase already started again. */
   readonly losses: number;
+  /** Null in every phase but the last one. */
+  readonly finale: FinaleMoment | null;
 }
 
 /** What to do now. A bark is the tree of that boss, still closed. */
@@ -61,7 +70,7 @@ export function findNextGoal({
     return { kind: "boss", boss: next };
   }
 
-  if (sleep === "asleep") {
+  if (minis.length > 0 && sleep === "asleep") {
     return { kind: "altar" };
   }
 
@@ -125,7 +134,7 @@ export function describeWay(progress: Progress, meters: number, sun: SunCount): 
   const far = Math.round(meters);
 
   if (goal === null) {
-    return nextPhase(phase) === null ? DONE_TEXT : REST_TEXT;
+    return nextPhase(phase) === null ? DONE_TEXT : describeRest(phase);
   }
 
   if (goal.kind === "altar") {
@@ -146,7 +155,22 @@ export function describeWay(progress: Progress, meters: number, sun: SunCount): 
 function describeLastDefeat(phase: Phase, boss: string): string {
   const next = nextPhase(phase);
 
-  return next === null ? VICTORY_NEWS : `${boss} caiu! ${describeArrival(next)}`;
+  return next === null
+    ? `${boss} caiu! Plante a castanha dele`
+    : `${boss} soltou a castanha! ${describeArrival(next)}`;
+}
+
+/** What everybody sees while they rest, between the last boss of a phase and the next one. */
+export function describeRest(phase: Phase): string {
+  const next = nextPhase(phase);
+
+  if (next === null || landOf(next) === landOf(phase)) {
+    return "A castanha brilha, e o dia passa.";
+  }
+
+  return nextPhase(next) === null
+    ? "O Riquinho levou a castanha para um tronco. Atrás dele!"
+    : "O Riquinho levou a castanha. Atrás dele!";
 }
 
 function describeFreedTree({ phase, freedTrees }: Progress): string {
@@ -176,6 +200,11 @@ export function describeNews(before: Progress, after: Progress): string | null {
     return `De novo! ${describePhase(phase)}`;
   }
 
+  const news = describeFinaleNews(after.finale);
+  if (news !== null && before.finale !== after.finale) {
+    return news;
+  }
+
   const defeated = findNew(before.defeatedBosses, after.defeatedBosses);
 
   if (defeated !== undefined) {
@@ -188,9 +217,14 @@ export function describeNews(before: Progress, after: Progress): string | null {
     return describeFreedTree(after);
   }
 
+  return after.sleep === before.sleep ? null : describeSleep(after);
+}
+
+function describeSleep(after: Progress): string | null {
+  const { phase } = after;
   const last = nameOf(ROSTERS[phase].last, phase);
 
-  if (after.sleep === before.sleep || after.sleep === "asleep") {
+  if (after.sleep === "asleep") {
     return null;
   }
 

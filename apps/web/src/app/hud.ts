@@ -95,7 +95,16 @@ function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
     showAilment(player);
     showSkills(player);
     showNotice(
-      stage === null ? null : { stage, hope, hero, rebirths, isAlone: friends.length === 0 },
+      stage === null
+        ? null
+        : {
+            stage,
+            hope,
+            hero,
+            rebirths,
+            inFinale: match.finale !== null,
+            isAlone: friends.length === 0,
+          },
     );
   };
 }

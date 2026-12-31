@@ -295,7 +295,7 @@ test("every boss of the game stands in some phase", () => {
 describe("the last boss", () => {
   const steps = stepsIn(ENEMY_LIFE.growing);
 
-  test.each(PHASES)(
+  test.each(PHASES.filter((phase) => !ENEMIES[hangLastBoss(phase).kind].isRooted))(
     "of the phase %i lands on free ground, away from who has just arrived",
     (phase) => {
       const { home, radius } = hangLastBoss(phase);

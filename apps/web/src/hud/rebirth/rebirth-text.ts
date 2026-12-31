@@ -15,6 +15,7 @@ export type FallStage = "waiting" | "taken" | "lying" | "helped";
 
 /** The one of this page, on the ground. */
 export interface Fall {
+  readonly inFinale?: boolean;
   readonly stage: FallStage;
   readonly hope: Hope;
   readonly hero: HeroKind;
@@ -25,6 +26,7 @@ export interface Fall {
 
 /** Somebody else on the ground, seen by who stands. */
 export interface Rescue {
+  readonly inFinale?: boolean;
   /** Of everybody who fell. */
   readonly names: readonly string[];
   /** The one to stay with now. Null while the cats still bring them. */
@@ -37,6 +39,10 @@ export interface Rescue {
 export interface Words {
   readonly title: string;
   readonly text: string;
+}
+
+export function fireName(inFinale = false): string {
+  return inFinale ? "fogueira, na beira da arena" : "fogueira da vila";
 }
 
 const STAGES: Readonly<Record<FallStage, string>> = {
@@ -55,11 +61,11 @@ function describeLeft(left: number): string {
 }
 
 /** Who plays alone stands as soon as the cats arrive. */
-function describeLonelyFall({ hope, hero, rebirths }: Fall): string {
+function describeLonelyFall({ inFinale, hope, hero, rebirths }: Fall): string {
   const health = mostHealthOf({ hero, rebirths: rebirths + 1 });
   const lost = FULL_HEALTHS[hero] - health;
 
-  return `Os gatos levam você para a fogueira da vila. Você levanta com ${health} de vida: ${lost} ficam perdidos até o fim da fase, e ${describeLeft(hope.rebirthsLeft - 1)}.`;
+  return `Os gatos levam você para a ${fireName(inFinale)}. Você levanta com ${health} de vida: ${lost} ficam perdidos até o fim da fase, e ${describeLeft(hope.rebirthsLeft - 1)}.`;
 }
 
 /** What happens now with who is on the ground, and what they wait for. */
@@ -69,7 +75,10 @@ export function describeFall(fall: Fall): Words {
   if (hope.isLost) {
     return {
       title: "Fase perdida",
-      text: "Ela recomeça do zero, sem as moedas e as bênçãos ganhas nela.",
+      text:
+        fall.inFinale === true
+          ? "A luta recomeça, e as castanhas continuam no altar."
+          : "Ela recomeça do zero, sem as moedas e as bênçãos ganhas nela.",
     };
   }
 
@@ -84,7 +93,10 @@ export function describeFall(fall: Fall): Words {
     return { title: "Você caiu", text: describeLonelyFall(fall) };
   }
 
-  return { title: stage === "helped" ? "Aguente firme" : "Você caiu", text: STAGES[stage] };
+  return {
+    title: stage === "helped" ? "Aguente firme" : "Você caiu",
+    text: STAGES[stage].replace("fogueira da vila", fireName(fall.inFinale)),
+  };
 }
 
 /** What tells everybody that somebody needs help. */
@@ -95,9 +107,9 @@ export function describeRescue({ names }: Pick<Rescue, "names">): string {
 }
 
 /** Where to go for a friend, and for how long to stay there. */
-export function describeHelp({ lying, meters, vigilSteps }: Rescue): string {
+export function describeHelp({ inFinale, lying, meters, vigilSteps }: Rescue): string {
   if (meters > (lying === null ? NEAR_FIRE_METERS : REBIRTH.reach)) {
-    return `Vá até a fogueira da vila: ${Math.round(meters)} m`;
+    return `Vá até a ${fireName(inFinale)}: ${Math.round(meters)} m`;
   }
 
   if (lying === null) {

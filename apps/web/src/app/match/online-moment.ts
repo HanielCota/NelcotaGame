@@ -172,5 +172,6 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     trees: state.trees,
     rite: state.rite,
     hope: { ...hope, haul: claimCare(hope.haul), vigil: claimCare(hope.vigil) },
+    finale: state.finale,
   };
 }

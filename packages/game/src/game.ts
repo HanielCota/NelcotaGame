@@ -65,6 +65,7 @@ export {
 export { type Whirlwind, WIND } from "./combat/called/whirlwind";
 export {
   dyingSecondsOf,
+  type BossPart,
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
@@ -94,7 +95,7 @@ export {
 export type { Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/mines";
 export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
-export { type BossWatch, LEASH_METERS, watchOf } from "./enemies/leash";
+export { type BossWatch, isInsideLeash, LEASH_METERS, watchOf } from "./enemies/leash";
 export {
   approach,
   clamp,
@@ -167,6 +168,15 @@ export {
 } from "./map/terrain";
 export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
 export { WILD_TREES } from "./map/wild-trees";
+export { CHESTNUT_PHASES, countChestnuts } from "./finale/chestnuts";
+export {
+  countFitted,
+  type Finale,
+  FINALE,
+  FINALE_ALTAR,
+  FINALE_STAGES,
+  type FinaleStage,
+} from "./finale/finale";
 export type { Surroundings } from "./surroundings";
 export { createMatch, type Match } from "./match";
 export type { TakeDrink } from "./fight";
