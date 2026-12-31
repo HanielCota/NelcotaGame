@@ -37,9 +37,9 @@ function isTold(
   const isNumber = NUMBERS.has(event.kind);
   const isCare = event.kind === "healed" || event.kind === "covered";
 
-  // Everybody of the match receives the coins, whoever gave the last blow.
+  // Everybody of the match receives the coins, whoever gave the last blow. Some give none.
   if (event.kind === "defeated") {
-    return true;
+    return event.coins > 0;
   }
 
   if (hero === "bonfireMage" && isCare) {
