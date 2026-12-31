@@ -33,7 +33,7 @@ const AURAS: Readonly<Record<LeafStage, AuraLook>> = {
 const WALL: AuraLook = { radius: 1.75, height: 2.4, pace: 4.2, share: 1, roundness: 1 };
 const WALL_MIDDLE = 1.3;
 
-/** The golden storm of the great release is as wide as the floor that opens. */
+/** The pink storm of the great release is as wide as the floor that opens. */
 const STORM: AuraLook = { radius: 5, height: 4, pace: 3.4, share: 1, roundness: 0 };
 const STORM_STARTS = 1.35;
 

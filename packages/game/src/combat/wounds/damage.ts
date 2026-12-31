@@ -1,10 +1,10 @@
-import { blessedDamage } from "../blessings/blessings";
-import type { Player } from "../players/player";
-import { strongerAtNight } from "./axe/bat-night";
-import { strongerWithLeaves } from "./leaves/leaf-guard";
-import { strongerInStorm } from "./storm/storm-guard";
-import { STRIKE_EFFECTS, type StrikeKind } from "./strikes";
-import { damageWith } from "./upgrades";
+import { blessedDamage } from "../../blessings/blessings";
+import type { Player } from "../../players/player";
+import { strongerAtNight } from "../axe/bat-night";
+import { strongerWithLeaves } from "../leaves/leaf-guard";
+import { strongerInStorm } from "../storm/storm-guard";
+import { STRIKE_EFFECTS, type StrikeKind } from "../strikes";
+import { damageWith } from "../upgrades";
 
 /** The damage of a blow with everything that who gave it has. */
 export function damageBy(

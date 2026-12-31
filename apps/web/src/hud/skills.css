@@ -404,6 +404,16 @@
   }
 }
 
+/* At tablet widths, put the stage switch above the row to leave the health panel clear. */
+@media (760px < width <= 900px) and (height > 480px) {
+  #moves:has(#form:not([hidden])) {
+    grid-template-areas:
+      "form . . ."
+      "drink swing whirlwind sky-sword"
+      "dash parry dodge sky-sword";
+  }
+}
+
 /* The right thumb rests on the attack, and the others are at the same distance around it. */
 @media (pointer: coarse), (max-height: 480px) {
   #moves {
