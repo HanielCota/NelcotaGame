@@ -15,7 +15,14 @@
 }
 
 #bar .logo {
+  width: max(206px, calc(270 * var(--u)));
   margin-right: calc(34 * var(--u));
+}
+
+@media (max-width: 1000px) {
+  #bar .logo {
+    width: 164px;
+  }
 }
 
 #tabs {
@@ -216,12 +223,10 @@
   }
 
   /* The cashew alone says it. */
-  #bar .logo span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  #bar .logo {
+    width: 36px;
+    aspect-ratio: 112 / 162;
+    background-image: url("../../../../assets/logo/cashew.webp");
   }
 
   #bar .in-bar {
@@ -244,8 +249,8 @@
   }
 
   #bar .logo {
+    width: 138px;
     margin-right: 4px;
-    font-size: 1.625rem;
   }
 
   #lobby:not([hidden]) ~ #menu-button {
@@ -255,16 +260,18 @@
 }
 
 @media (max-height: 480px) and (max-width: 760px) {
-  #bar .logo span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  #bar .logo {
+    width: 31px;
+    aspect-ratio: 112 / 162;
+    background-image: url("../../../../assets/logo/cashew.webp");
   }
 }
 
 @media (max-width: 360px) {
+  #bar .logo {
+    width: 26px;
+  }
+
   #tabs button {
     font-size: 1.125rem;
   }

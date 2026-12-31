@@ -183,6 +183,7 @@ test("installing from a room starts at home with the game icons", async () => {
   });
 
   await Promise.all([
+    checkIcon(link("icon"), 192),
     checkIcon(link("apple-touch-icon"), 180),
     checkIcon(new URL("/icon-192.png", invite), 192),
     checkIcon(new URL("/icon-512.png", invite), 512),

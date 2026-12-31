@@ -1,28 +1,6 @@
-/* The name of the game, with its cashew. The screens that follow each other show it in the same place. */
+/* The name of the game, painted. It is still a title for who listens to the page. */
 .logo {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: var(--snow);
-  font-size: 2.625rem;
-  line-height: 0.8;
-  white-space: nowrap;
-}
-
-.logo::before {
-  content: "";
-  width: 34px;
-  height: 44px;
-  background: url("../../../assets/icons/cashew.svg") center / contain no-repeat;
-}
-
-@media (max-width: 1000px), (max-height: 480px) {
-  .logo {
-    font-size: 2rem;
-  }
-
-  .logo::before {
-    width: 26px;
-    height: 34px;
-  }
+  flex: none;
+  aspect-ratio: 720 / 168;
+  background: url("../../../assets/logo/line.webp") center / contain no-repeat;
 }
