@@ -3,7 +3,8 @@ import { Group } from "three";
 import { Pool } from "../../drawing/pool";
 import { createDangerMark, type DangerMark } from "../../training/danger-mark";
 import type { ShownEnemy } from "../stance";
-import { blowsOf, blowsOfMine, flyingFrom, type ShownMine } from "./coming-blows";
+import { createAttackEchoes } from "./attack-echoes";
+import { blowsOf, blowsOfEcho, blowsOfMine, flyingFrom, type ShownMine } from "./coming-blows";
 import { createMineMaker, type MineNut } from "./mine-nut";
 import { createThornMaker, isShooting, type RoyalThorn } from "./royal-thorn";
 import { createNutMaker, type ThrownNut } from "./thrown-nut";
@@ -13,7 +14,7 @@ const READY_MARKS = 16;
 
 export interface AttackView {
   object: Group;
-  show: (enemies: readonly ShownEnemy[], mines: readonly ShownMine[]) => void;
+  show: (enemies: readonly ShownEnemy[], mines: readonly ShownMine[], seconds: number) => void;
 }
 
 /** What the attacks put on the ground and in the air, besides the bodies. */
@@ -23,12 +24,19 @@ export function createAttackView(): AttackView {
   const nuts = new Pool<ThrownNut>(object, createNutMaker());
   const thorns = new Pool<RoyalThorn>(object, createThornMaker());
   const traps = new Pool<MineNut>(object, createMineMaker());
+  const echoes = createAttackEchoes();
 
   return {
     object,
-    show(enemies, mines) {
-      marks.show([...enemies.flatMap(blowsOf), ...mines.flatMap(blowsOfMine)], (mark, blow) => {
-        mark.show(blow.shape, blow.moment);
+    show(enemies, mines, seconds) {
+      const blows = [
+        ...echoes.listen(enemies, seconds).flatMap(blowsOfEcho),
+        ...enemies.flatMap(blowsOf),
+        ...mines.flatMap(blowsOfMine),
+      ];
+
+      marks.show(blows, (mark, { shape, moment }) => {
+        mark.show(shape, moment);
       });
       nuts.show(enemies.flatMap(flyingFrom), (nut, flying) => {
         nut.show(flying);

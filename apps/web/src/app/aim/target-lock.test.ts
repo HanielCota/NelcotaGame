@@ -19,7 +19,11 @@ function farFrom(meters: number): Body {
 }
 
 /** Who is chosen with the mouse on this place of the ground. */
-function chooseAt(place: GroundPoint | null, foes: readonly Body[]): string | undefined {
+function chooseAt(
+  place: GroundPoint | null,
+  foes: readonly Body[],
+  isLocked = false,
+): string | undefined {
   const camera = new GameCamera();
 
   camera.lens.aspect = PICTURE.width / PICTURE.height;
@@ -28,7 +32,7 @@ function chooseAt(place: GroundPoint | null, foes: readonly Body[]): string | un
   camera.update(1 / 60);
   camera.lens.updateMatrixWorld();
 
-  const search = { picture: PICTURE, camera, feet: floorHeightAt(HERO) };
+  const search = { picture: PICTURE, camera, feet: floorHeightAt(HERO), isLocked };
 
   if (place === null) {
     return findLockable({ ...search, spot: null }, HERO, foes)?.id;
@@ -48,9 +52,23 @@ describe("who is chosen", () => {
     expect(chooseAt(FOE, [OTHER, FOE])).toBe("foe");
   });
 
-  test("may be a little away from the mouse, but not much", () => {
+  test("is who is closest to the mouse, however far it is from them", () => {
     expect(chooseAt({ x: FOE.x + 2, z: FOE.z }, [OTHER, FOE])).toBe("foe");
-    expect(chooseAt({ x: FOE.x, z: FOE.z + 4 }, [OTHER, FOE])).toBeUndefined();
+    expect(chooseAt({ x: FOE.x, z: FOE.z + 4 }, [OTHER, FOE])).toBe("foe");
+    expect(chooseAt({ x: OTHER.x - 3, z: OTHER.z + 3 }, [OTHER, FOE])).toBe("other");
+    expect(chooseAt(FOE, [])).toBeUndefined();
+  });
+
+  test("with somebody already chosen, is nobody when the mouse is far from everybody", () => {
+    expect(chooseAt({ x: FOE.x + 2, z: FOE.z }, [OTHER, FOE], true)).toBe("foe");
+    expect(chooseAt({ x: FOE.x, z: FOE.z + 4 }, [OTHER, FOE], true)).toBeUndefined();
+  });
+
+  test("with a mouse, is never somebody out of the picture", () => {
+    const hidden: Body = { ...FOE, id: "hidden", x: HERO.x, z: HERO.z + 17 };
+
+    expect(chooseAt(HERO, [hidden])).toBeUndefined();
+    expect(chooseAt(HERO, [hidden, FOE])).toBe("foe");
   });
 
   test("is who is closest when there is no mouse", () => {

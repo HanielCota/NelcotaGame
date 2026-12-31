@@ -51,6 +51,7 @@ export const MUD_ATTACKS = {
     seconds: 1.4,
     repeats: 1,
     motion: STILL,
+    ailment: "poisoned",
     zones: (aim) =>
       SPIT_TURNS.map((turn, spit) =>
         land(

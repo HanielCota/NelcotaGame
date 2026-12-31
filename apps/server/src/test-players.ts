@@ -26,6 +26,8 @@ export const TEST_PLAYERS: Players = {
 /** For the tests where nobody knows anybody. The ones about friends use a real database. */
 export const NO_FRIENDSHIPS: Friendships = {
   list: () => [],
+  close: () => undefined,
+  renew: () => undefined,
   areFriends: () => false,
   ask: () => ({ problem: "noAccount" }),
   accept: () => false,

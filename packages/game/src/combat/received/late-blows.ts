@@ -1,4 +1,5 @@
 import type { GroundPoint } from "../../geometry/shapes";
+import type { AilmentKind } from "../../players/vitals/ailments";
 import { stepsIn } from "../../time";
 import type { Foe } from "../foe";
 
@@ -9,6 +10,8 @@ export const MOST_LATE_STEPS = stepsIn(0.4);
 export interface LandedBlow {
   readonly foe: Foe;
   readonly damage: number;
+  /** What it leaves on who it hurts, or null. */
+  readonly ailment: AilmentKind | null;
   readonly reaches: (body: GroundPoint) => boolean;
 }
 

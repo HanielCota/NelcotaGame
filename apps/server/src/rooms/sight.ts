@@ -72,7 +72,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
 }
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
-  const { hero, outfit, x, z, heading, speed, health, unarmedSteps, night } = player;
+  const { hero, outfit, x, z, heading, speed, health, unarmedSteps, night, ailment } = player;
   const action: Action = player.action;
 
   return {
@@ -85,6 +85,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     heading: round(heading),
     speed: round(speed),
     health: round(health),
+    ailment,
     action,
     unarmedSteps,
     night,

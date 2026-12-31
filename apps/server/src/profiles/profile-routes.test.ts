@@ -54,6 +54,8 @@ async function read({ cookie }: TestVisitor): Promise<ReturnType<typeof readProf
   return readProfile(await (await ask({ cookie })).text());
 }
 
+const SLIDERS = { hudSize: 75, musicVolume: 0, soundVolume: 100 };
+
 describe("the profile", () => {
   test("starts without coins and choices, and keeps each change", async () => {
     const ana = await signUp(server);
@@ -70,7 +72,7 @@ describe("the profile", () => {
         cookie: ana.cookie,
         change: { hero: "iceArcher", hasShake: false },
       }),
-      await ask({ cookie: ana.cookie, change: { hasShake: true, hudSize: 75 } }),
+      await ask({ cookie: ana.cookie, change: { hasShake: true, ...SLIDERS } }),
       await ask({ cookie: ana.cookie, change: {} }),
     ];
 
@@ -79,7 +81,7 @@ describe("the profile", () => {
       ...NOTHING_CHOSEN,
       hero: "iceArcher",
       hasShake: true,
-      hudSize: 75,
+      ...SLIDERS,
     });
   });
 

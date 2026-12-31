@@ -1,0 +1,103 @@
+/* The hits in a row, at the left, where nothing else is during a fight. */
+#combo {
+  --fill: var(--common);
+
+  position: absolute;
+  top: 40%;
+  left: var(--from-left);
+  width: 156px;
+  transition:
+    opacity 160ms ease-out,
+    display 160ms allow-discrete;
+}
+
+#combo[hidden] {
+  opacity: 0;
+}
+
+#combo[data-rarity="uncommon"] {
+  --fill: var(--uncommon);
+}
+
+#combo[data-rarity="rare"] {
+  --fill: var(--rare);
+}
+
+#combo[data-rarity="epic"] {
+  --fill: var(--epic);
+}
+
+#combo[data-rarity="legendary"] {
+  --fill: var(--legendary);
+}
+
+#combo p {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  color: var(--snow);
+  font: italic 900 1.5rem/1 var(--display);
+  text-transform: uppercase;
+  paint-order: stroke;
+  -webkit-text-stroke: 5px var(--navy);
+}
+
+/* The color of the bar, lighter, so it reads over any ground. */
+#combo-hits {
+  color: color-mix(in oklab, var(--fill) 45%, var(--snow));
+  font-size: 4rem;
+  font-variant-numeric: tabular-nums;
+  transform-origin: left bottom;
+}
+
+#combo .bar {
+  height: 14px;
+}
+
+/* Upright, under the goal or the enemy. */
+@media (max-width: 760px) and (min-height: 481px) {
+  #combo {
+    top: calc(var(--from-top) + 208px);
+    width: 104px;
+  }
+
+  #combo p {
+    font-size: 1.25rem;
+  }
+
+  #combo-hits {
+    font-size: 3rem;
+  }
+}
+
+/* Sideways, beside the goal and under the enemy. */
+@media (max-height: 480px) {
+  #combo {
+    top: calc(var(--from-top) + 58px);
+    left: calc(var(--from-left) + 214px);
+    width: 96px;
+  }
+
+  #combo p {
+    font-size: 1.125rem;
+  }
+
+  #combo-hits {
+    font-size: 2.5rem;
+  }
+}
+
+/* On the small screens the first steps need the same place. */
+@media (max-height: 480px),
+  (pointer: coarse) and (max-width: 760px) and (min-height: 481px) and (max-height: 700px) {
+  #hud:has(#first-steps:not([hidden])) #combo {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #combo {
+    transition: none;
+  }
+}

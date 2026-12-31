@@ -17,6 +17,9 @@ const GROUND_METERS = GROUND_HALF_SIZE * 2;
 const POINTS_PER_METER = 4;
 const SIDE = GROUND_METERS * POINTS_PER_METER;
 
+/** The page answers again after these. They take about 15 ms, the time of one frame. */
+const ROWS_AT_ONCE = 32;
+
 /** The answers of terrainAt that the ground is painted with, inside a material. */
 export type TerrainHere = Record<Exclude<keyof TerrainPoint, "shallow">, Node<"float">>;
 
@@ -47,29 +50,50 @@ function createMask(points: Uint16Array<ArrayBuffer>): DataTexture {
   return mask;
 }
 
-function writePoint(points: Uint16Array, first: number, values: number[]): void {
-  values.forEach((value, channel) => {
-    points[first + channel] = DataUtils.toHalfFloat(value);
+/**
+ * Writes what there is in each point of a line of the ground. The channels are written one by one
+ * because there are millions of them, and this way it creates no lists.
+ */
+function writeRow(row: number, land: Uint16Array, water: Uint16Array): void {
+  const z = (row + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
+
+  for (let column = 0; column < SIDE; column += 1) {
+    const x = (column + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
+    const here = terrainAt(x, z);
+    const current = currentAt(x, z);
+    const first = (row * SIDE + column) * 4;
+
+    land[first] = DataUtils.toHalfFloat(here.path);
+    land[first + 1] = DataUtils.toHalfFloat(here.water);
+    land[first + 2] = DataUtils.toHalfFloat(here.gold);
+    land[first + 3] = DataUtils.toHalfFloat(here.soil);
+
+    water[first] = DataUtils.toHalfFloat(metersToShore(here));
+    water[first + 1] = DataUtils.toHalfFloat(current.x);
+    water[first + 2] = DataUtils.toHalfFloat(current.z);
+    water[first + 3] = DataUtils.toHalfFloat(deepnessOf(here));
+  }
+}
+
+/** Lets the page draw the progress and receive the files that arrived meanwhile. */
+function pause(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve);
   });
 }
 
-/** Writes what there is in each point of the ground, so the graphics card can read it. */
-export function readTerrain(): TerrainMask {
+/** Reads the whole map a few lines at a time, so the graphics card can ask it about any point. */
+export async function readTerrain(): Promise<TerrainMask> {
   const land = new Uint16Array(SIDE * SIDE * 4);
   const water = new Uint16Array(SIDE * SIDE * 4);
 
   for (let row = 0; row < SIDE; row += 1) {
-    const z = (row + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
-
-    for (let column = 0; column < SIDE; column += 1) {
-      const x = (column + 0.5) / POINTS_PER_METER - GROUND_HALF_SIZE;
-      const here = terrainAt(x, z);
-      const current = currentAt(x, z);
-      const first = (row * SIDE + column) * 4;
-
-      writePoint(land, first, [here.path, here.water, here.gold, here.soil]);
-      writePoint(water, first, [metersToShore(here), current.x, current.z, deepnessOf(here)]);
+    if (row % ROWS_AT_ONCE === 0) {
+      // eslint-disable-next-line no-await-in-loop -- the pause between the lines is the point
+      await pause();
     }
+
+    writeRow(row, land, water);
   }
 
   const landMask = createMask(land);

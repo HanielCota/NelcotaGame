@@ -42,6 +42,7 @@ export function hurtPlayer(player: Player, damage: number): Player {
     safeSteps: stepsIn(SAFE_SECONDS_AFTER_BLOW),
     breathlessSteps: stepsIn(RECOVERY.waitSeconds),
     action: health === 0 ? { kind: "fallen", steps: 0 } : player.action,
+    ailment: health === 0 ? null : player.ailment,
   };
 }
 

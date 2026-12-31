@@ -112,6 +112,31 @@ test.each(BOSS_ATTACKS)("the %s never has an impossible body in the %s", (kind, 
   expect(Math.max(...stances.map(({ stretch }) => stretch))).toBeLessThan(1.5);
 });
 
+/** The rest starts on its feet and facing its prey. */
+test.each(BOSS_ATTACKS)("the %s ends the %s without a leftover somersault", (kind, attack) => {
+  const { flip, limbs } = stanceOf(attackOf(kind, ATTACKS[attack].seconds, attack), 0);
+
+  expect(Math.cos(flip)).toBeCloseTo(1);
+  expect(limbs).toBeCloseTo(1);
+});
+
+test("the slide comes back head first, and not backwards", () => {
+  const turnAt = (seconds: number): number =>
+    stanceOf(attackOf("mudCashew", seconds, "mudSlide"), 0).turn;
+
+  expect(turnAt(0.4)).toBe(0);
+  expect(turnAt(1.2)).toBeCloseTo(Math.PI);
+  expect(Math.cos(turnAt(ATTACKS.mudSlide.seconds))).toBeCloseTo(1);
+});
+
+test("who charges stops its legs when the body stops", () => {
+  const stepsAt = (seconds: number): number =>
+    stanceOf(attackOf("kingCashew", seconds, "royalRush"), 0).steps;
+
+  expect(stepsAt(0.75)).toBe(stepsAt(0.8));
+  expect(stepsAt(0.3)).not.toBeCloseTo(stepsAt(0.35), 1);
+});
+
 test("only who throws moves the arms to the front in the attack", () => {
   expect(stanceOf(attackOf("greenNut", 0), 0).fling).toBeLessThan(0);
   expect(stanceOf(attackOf("greenNut", 0.65), 0).fling).toBeCloseTo(1);

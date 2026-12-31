@@ -42,6 +42,7 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
   "drank",
   "fell",
   "rose",
+  "blessed",
 ]);
 
 /** What leaves the body is drawn with the others, in the past. */
@@ -66,6 +67,8 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   nightfall: false,
   bleeding: true,
   frostNova: false, // the ice stays, but it opens under the feet
+  ember: true, // both are on the body of a foe, which is drawn in the past
+  thunder: true,
 };
 
 function complete<Any extends { readonly id: string }>(

@@ -43,6 +43,13 @@
       "when": 1798658239045,
       "tag": "0005_hud_size",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798671566187,
+      "tag": "0006_volumes",
+      "breakpoints": true
     }
   ]
 }

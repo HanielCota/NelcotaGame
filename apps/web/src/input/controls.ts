@@ -4,9 +4,10 @@ import { listenToGamepad } from "./gamepad";
 import { listenToKeys } from "./keys";
 import { listenToMouse, type MouseSpot } from "./mouse";
 import { listenToMouseButtons } from "./mouse-buttons";
+import { Picks } from "./picks";
 import { Presses } from "./presses";
-import { listenToStick } from "./stick";
-import { listenToButtons } from "./touch-buttons";
+import { listenToStick } from "./touch/stick";
+import { listenToButtons } from "./touch/touch-buttons";
 import { lengthOf, STOPPED, type Walk } from "./walk";
 import { listenToZoom } from "./zoom";
 
@@ -36,6 +37,8 @@ export interface Controls {
   readAim: () => MouseSpot | null;
   /** If somebody asked, since the last time, to lock the aim on a foe or to let go of it. */
   takeLock: () => boolean;
+  /** The place of the card that was picked since the last time. The next presses pick only while there are cards. */
+  takePick: (hasCards: boolean) => number | null;
   /** How far the camera should go since the last time: more than 0 is away. */
   takeZoom: () => number;
   /** Lets go of everything, because a window covers the game and hides the end of each press. */
@@ -44,6 +47,7 @@ export interface Controls {
 
 export function listenToControls({ box, stick, buttons, onMenu, onMap }: ControlParts): Controls {
   const presses = new Presses();
+  const picks = new Picks();
   const readMouse = listenToMouse(box);
   let isMouseAiming = true;
   let wantsLock = false;
@@ -65,8 +69,16 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
   listenToMouseButtons(box, presses, askLock);
   listenToButtons(buttons, presses, dropAim);
 
-  const keys = listenToKeys(presses, { onKeysAlone: dropAim, onMenu, onMap, onLock: askLock });
-  const gamepad = listenToGamepad(presses, dropAim);
+  const keys = listenToKeys(presses, {
+    onKeysAlone: dropAim,
+    onMenu,
+    onMap,
+    onLock: askLock,
+    onPick(place) {
+      picks.pick(place);
+    },
+  });
+  const gamepad = listenToGamepad(presses, picks, dropAim);
   const readers = [keys.readWalk, listenToStick(box, stick), gamepad.readWalk];
 
   return {
@@ -87,6 +99,7 @@ export function listenToControls({ box, stick, buttons, onMenu, onMap }: Control
 
       return isAsked;
     },
+    takePick: (hasCards) => picks.take(hasCards),
     takeZoom: listenToZoom(box),
     letGo() {
       presses.cancelAll();

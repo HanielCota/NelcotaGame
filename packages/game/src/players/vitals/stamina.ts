@@ -1,3 +1,4 @@
+import { shareOf } from "../../blessings/blessings";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import type { Want } from "../command";
 import { FULL_STAMINA, type Player } from "../player";
@@ -35,8 +36,9 @@ export function spendStamina(player: Player, want: Want): Player {
 }
 
 /** The stamina of somebody after one more step. */
-export function recoverStamina({ stamina, windedSteps }: Player): number {
-  return windedSteps > 0
-    ? stamina
-    : Math.min(stamina + STAMINA.perSecond * STEP_SECONDS, FULL_STAMINA);
+export function recoverStamina(player: Player): number {
+  const { stamina, windedSteps } = player;
+  const perSecond = STAMINA.perSecond * (1 + shareOf(player, "breath"));
+
+  return windedSteps > 0 ? stamina : Math.min(stamina + perSecond * STEP_SECONDS, FULL_STAMINA);
 }

@@ -159,4 +159,6 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     landingShake: 0.9,
   },
   bleeding: { ...PLAIN, wound: "drops" },
+  ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
+  thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

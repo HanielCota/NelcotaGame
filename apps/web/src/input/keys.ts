@@ -72,12 +72,20 @@ const MAP_KEY = "KeyM";
 /** Locks the aim, for who has no middle button. */
 const LOCK_KEY = "KeyT";
 
+/** Each one picks the card in its place. */
+const PICK_KEYS = [
+  ["Digit1", "Numpad1"],
+  ["Digit2", "Numpad2"],
+  ["Digit3", "Numpad3"],
+];
+
 interface KeyActions {
   /** Somebody plays without the mouse. */
   onKeysAlone: () => void;
   onMenu: () => void;
   onMap: () => void;
   onLock: () => void;
+  onPick: (place: number) => void;
 }
 
 /** What the keys that are held say. */
@@ -96,17 +104,25 @@ function walkWith(held: ReadonlySet<string>): Walk {
   });
 }
 
+/** What happens once for each press, and is not a move. */
+function listOnceKeys({ onMap, onLock, onPick }: KeyActions): ReadonlyMap<string, () => void> {
+  const picks = PICK_KEYS.flatMap((codes, place) =>
+    codes.map((code): [string, () => void] => [
+      code,
+      () => {
+        onPick(place);
+      },
+    ]),
+  );
+
+  return new Map([[MAP_KEY, onMap], [LOCK_KEY, onLock], ...picks]);
+}
+
 /** Reads the direction of the keys that are held, and what each key asks for. */
-export function listenToKeys(
-  presses: Presses,
-  { onKeysAlone, onMenu, onMap, onLock }: KeyActions,
-): Keys {
+export function listenToKeys(presses: Presses, actions: KeyActions): Keys {
+  const { onKeysAlone, onMenu } = actions;
   const held = new Set<string>();
-  /** They happen once for each press, and are not a move. */
-  const onceKeys = new Map([
-    [MAP_KEY, onMap],
-    [LOCK_KEY, onLock],
-  ]);
+  const onceKeys = listOnceKeys(actions);
 
   function act(event: KeyboardEvent): void {
     const { code, repeat } = event;

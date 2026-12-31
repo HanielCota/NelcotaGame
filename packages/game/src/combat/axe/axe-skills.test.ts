@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { type Enemy, type EnemyKind, hangEnemy } from "../../enemies/enemy";
+import { ENEMIES, type Enemy, type EnemyKind, hangEnemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
 import { Fight } from "../../fight";
 import { type GroundPoint, metersBetween, pointAhead } from "../../geometry/shapes";
@@ -235,7 +235,7 @@ describe("the pounce", () => {
 
     press(fight, "dash", BAT_POUNCE.landsAt + 0.05, { target: pointAhead(HERE, 0, 5) });
 
-    expect(enemyOf(fight).health).toBe(420 - BAT_POUNCE.damage);
+    expect(enemyOf(fight).health).toBe(ENEMIES.stoneCashew.health - BAT_POUNCE.damage);
     expect(enemyOf(fight).action.kind).not.toBe("dizzy");
   });
 

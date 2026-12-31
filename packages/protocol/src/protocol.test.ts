@@ -80,6 +80,17 @@ const JOIN = {
 };
 
 describe("what a page sends", () => {
+  test("may choose a blessing that exists, and says nothing else about it", () => {
+    const bless = (more: object): unknown =>
+      readPageMessage(JSON.stringify({ kind: "bless", ...more }));
+
+    expect(bless({ blessing: "thunder" })).toEqual({ kind: "bless", blessing: "thunder" });
+    expect(bless({ blessing: "immortality" })).toBeNull();
+    expect(bless({ blessing: ["thunder"] })).toBeNull();
+    expect(bless({ blessing: "thunder", who: "player-2" })).toBeNull();
+    expect(bless({})).toBeNull();
+  });
+
   test("has from one to the maximum of commands", () => {
     expect(readPageMessage(play(0))).toBeNull();
     expect(readPageMessage(play(1))).not.toBeNull();

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { NO_GIFTS } from "../blessings/blessings";
 import { Horde } from "../enemies/horde";
 import { Fight } from "../fight";
 import { pointAhead } from "../geometry/shapes";
@@ -116,10 +117,13 @@ describe("in the match", () => {
   ] as const)("the %s waits less for a better %s", (hero, move) => {
     const wait = Number(MOVE_NUMBERS[hero][move].wait);
 
-    expect(waitAfter({ hero, ...NO_KIT }, move)).toBe(stepsIn(wait) - 1);
-    expect(waitAfter({ hero, ...NO_KIT, levels: { ...NO_LEVELS, [move]: TOP_LEVEL } }, move)).toBe(
-      stepsIn(wait * 0.7) - 1,
-    );
+    expect(waitAfter({ hero, gifts: NO_GIFTS, ...NO_KIT }, move)).toBe(stepsIn(wait) - 1);
+    expect(
+      waitAfter(
+        { hero, gifts: NO_GIFTS, ...NO_KIT, levels: { ...NO_LEVELS, [move]: TOP_LEVEL } },
+        move,
+      ),
+    ).toBe(stepsIn(wait * 0.7) - 1);
   });
 
   test("a better blow does not fill the power sooner", () => {

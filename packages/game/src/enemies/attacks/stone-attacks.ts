@@ -8,7 +8,9 @@ const QUAKE_METERS = [2.8, 4.9, 7.2];
 const ROLL_SECONDS = 0.75;
 
 const CRACK_TURNS = [-0.55, 0, 0.55];
-const CRACK_METERS = [2.3, 3.9, 5.5, 7.1, 8.7];
+const CRACK_STARTS_METERS = 1.4;
+const CRACK_ENDS_METERS = 10.1;
+const CRACK_SECONDS = 0.75;
 
 /** The stone one is slow, and breaks the ground around it. */
 export const STONE_ATTACKS = {
@@ -46,6 +48,7 @@ export const STONE_ATTACKS = {
     seconds: 1.2,
     repeats: 1,
     motion: STILL,
+    ailment: "dazed",
     zones: (aim) => [
       land(0.15, slice(aim.from, headingOf(aim), { radius: 5.2, halfAngle: 1.05 })),
       land(0.95, slice(aim.from, headingOf(aim) + Math.PI, { radius: 4.6, halfAngle: 1.7 }), {
@@ -63,14 +66,17 @@ export const STONE_ATTACKS = {
     repeats: 1,
     motion: STILL,
     zones: (aim) =>
-      CRACK_TURNS.flatMap((turn) =>
-        CRACK_METERS.map((meters, step) =>
-          land(
-            0.15 + step * 0.15,
-            circle(pointAhead(aim.from, headingOf(aim) + turn, meters), 0.95 + step * 0.12),
-          ),
-        ),
-      ),
+      CRACK_TURNS.flatMap((turn) => {
+        const heading = headingOf(aim) + turn;
+
+        return runOver(
+          {
+            from: pointAhead(aim.from, heading, CRACK_STARTS_METERS),
+            target: pointAhead(aim.from, heading, CRACK_ENDS_METERS),
+          },
+          { halfWidth: 1.1, startsAt: 0, seconds: CRACK_SECONDS },
+        );
+      }),
   },
   /** Stones fall far around it. The safe place is beside it. */
   rockfall: {

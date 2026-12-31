@@ -41,6 +41,7 @@ export const QUEEN_ATTACKS = {
     seconds: 1.4,
     repeats: 1,
     motion: STILL,
+    ailment: "rooted",
     zones: ({ target }) => [
       land(0.3, ring(target, 1.9, 4.6)),
       land(1.2, circle(target, 2.1), { warns: 0.75 }),
@@ -54,6 +55,7 @@ export const QUEEN_ATTACKS = {
     seconds: 1.6,
     repeats: 1,
     motion: STILL,
+    ailment: "bleeding",
     zones: (aim) =>
       Array.from({ length: THORN_SLICES }, (_, index) =>
         land(

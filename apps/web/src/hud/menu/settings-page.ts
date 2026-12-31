@@ -13,6 +13,12 @@ const QUALITY_CHOICES: Readonly<Record<Quality, string>> = {
   high: "quality-high",
 };
 
+interface SettingsActions {
+  /** The person is still dragging, so nothing is kept yet. */
+  onTry: (choice: Partial<Settings>) => void;
+  onChoose: (choice: Partial<Settings>) => void;
+}
+
 /** The switch follows the window, because Esc also leaves the full screen. */
 function connectFullscreen(): void {
   const choice = findInput("setting-fullscreen");
@@ -38,33 +44,55 @@ function connectFullscreen(): void {
 
 /** The styles of the page draw everything over the match in this size. */
 function showHudSize(percent: number): void {
-  setText(findPart("setting-hud-size-value"), `${percent}%`);
   document.documentElement.style.setProperty("--hud-size", String(percent / 100));
 }
 
-/** The size changes while the person drags, and is kept when they let go. */
-function connectHudSize(onChoose: (hudSize: number) => void): (percent: number) => void {
-  const slider = findInput("setting-hud-size");
+const SLIDERS = {
+  hudSize: "setting-hud-size",
+  musicVolume: "setting-music",
+  soundVolume: "setting-sound",
+} as const;
+
+const SLIDER_NAMES = ["hudSize", "musicVolume", "soundVolume"] as const;
+
+type SliderName = (typeof SLIDER_NAMES)[number];
+
+/** What a slider changes is seen or heard while the person drags it, and is kept when they let go. */
+function connectSlider(
+  name: SliderName,
+  { onTry, onChoose }: SettingsActions,
+): (percent: number) => void {
+  const slider = findInput(SLIDERS[name]);
+  const value = findPart(`${SLIDERS[name]}-value`);
+
+  function show(percent: number): void {
+    setText(value, `${percent}%`);
+
+    if (name === "hudSize") {
+      showHudSize(percent);
+    }
+  }
 
   slider.addEventListener("input", () => {
-    showHudSize(slider.valueAsNumber);
+    show(slider.valueAsNumber);
+    onTry({ [name]: slider.valueAsNumber });
   });
   slider.addEventListener("change", () => {
-    onChoose(slider.valueAsNumber);
+    onChoose({ [name]: slider.valueAsNumber });
   });
 
   return (percent) => {
     slider.valueAsNumber = percent;
-    showHudSize(percent);
+    show(percent);
   };
 }
 
 const SWITCH_NAMES = ["hasShake", "hasNumbers", "hasBigCursor"] as const;
 
 /** Tells each new choice at once. Gives the way to show what is chosen. */
-export function connectSettings(
-  onChoose: (choice: Partial<Settings>) => void,
-): (settings: Settings) => void {
+export function connectSettings(actions: SettingsActions): (settings: Settings) => void {
+  const { onChoose } = actions;
+
   for (const name of SWITCH_NAMES) {
     const choice = findInput(SWITCHES[name]);
 
@@ -80,9 +108,7 @@ export function connectSettings(
     });
   }
 
-  const chooseHudSize = connectHudSize((hudSize) => {
-    onChoose({ hudSize });
-  });
+  const sliders = SLIDER_NAMES.map((name) => ({ name, show: connectSlider(name, actions) }));
 
   connectFullscreen();
 
@@ -91,7 +117,10 @@ export function connectSettings(
       findInput(SWITCHES[name]).checked = settings[name];
     }
 
-    chooseHudSize(settings.hudSize);
+    for (const { name, show } of sliders) {
+      show(settings[name]);
+    }
+
     findInput(QUALITY_CHOICES[settings.quality]).checked = true;
   };
 }

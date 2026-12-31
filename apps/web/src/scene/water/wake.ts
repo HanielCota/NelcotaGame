@@ -15,6 +15,7 @@ import {
 import type { Node } from "three/webgpu";
 
 import { createToonPaint } from "../drawing/paint/toon";
+import { NamedPool } from "../drawing/pool";
 import { createSwarm } from "../drawing/swarm";
 import { createRingPaint, RING } from "./ripples";
 import { WATER_LEVEL_METERS } from "./water-level";
@@ -168,6 +169,29 @@ export function createWake(): Wake {
       if (secondsSince > SECONDS_BETWEEN_RINGS) {
         addRing(walker, 0.8);
       }
+    },
+  };
+}
+
+/** Somebody who may walk in the water. */
+type Walker = GroundPoint & { readonly id: string };
+
+export interface Wakes {
+  object: Group;
+  show: (walkers: readonly Walker[], seconds: number) => void;
+}
+
+/** Everybody moves the water, and not only who plays here. */
+export function createWakes(): Wakes {
+  const object = new Group();
+  const wakes = new NamedPool(object, createWake);
+
+  return {
+    object,
+    show(walkers, seconds) {
+      wakes.show(walkers, (wake, walker) => {
+        wake.show(walker, seconds);
+      });
     },
   };
 }

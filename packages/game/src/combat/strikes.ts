@@ -28,12 +28,14 @@ export type StrikeKind =
   | "batPounce"
   | "batBite"
   | "nightfall"
-  | "bleeding";
+  | "bleeding"
+  | "ember"
+  | "thunder";
 
 /** What a blow does besides its damage. */
 interface StrikeEffect {
-  /** The button behind it, whose level makes it stronger. */
-  readonly move: UpgradedMove;
+  /** The button behind it, whose level makes it stronger. Null for what comes from a blessing. */
+  readonly move: UpgradedMove | null;
   /** Meters per second that it gives to who takes it. The wind carries instead of pushing. */
   readonly push: number;
   /** A common cut or arrow hurts who is about to attack, and only a strong blow stops the attack. */
@@ -96,6 +98,8 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
     isQuiet: true,
     givesPower: false,
   },
+  ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
+  thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
 
 /** A blade that reached its place in this step, with who was there. */

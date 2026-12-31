@@ -1,3 +1,4 @@
+import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
@@ -5,6 +6,7 @@ import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
+import type { Ailment } from "./vitals/ailments";
 
 /** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
@@ -41,6 +43,8 @@ export const NO_KIT: Kit = { levels: NO_LEVELS, outfit: null, drinks: 0 };
 /** What somebody brings to a match, and does not lose when they fall. */
 export interface Build extends Kit {
   readonly hero: HeroKind;
+  /** What the defeated bosses gave them. */
+  readonly gifts: Gifts;
 }
 
 export interface Player extends Build {
@@ -72,16 +76,26 @@ export interface Player extends Build {
   /** Steps until the axe that somebody threw is in their hands again. */
   readonly unarmedSteps: number;
   readonly night: Night;
+  /** What a blow of a boss left on them. Never two at once. */
+  readonly ailment: Ailment | null;
+  /** Steps in which no other one gets to them. */
+  readonly resistSteps: number;
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
-  const { hero, levels, outfit, drinks } = { hero: "swordswoman" as const, ...NO_KIT, ...build };
+  const { hero, levels, outfit, drinks, gifts } = {
+    hero: "swordswoman" as const,
+    gifts: NO_GIFTS,
+    ...NO_KIT,
+    ...build,
+  };
 
   return {
     hero,
     levels,
     outfit,
     drinks,
+    gifts,
     x,
     z,
     heading: 0,
@@ -97,6 +111,8 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     windedSteps: 0,
     unarmedSteps: 0,
     night: NO_NIGHT,
+    ailment: null,
+    resistSteps: 0,
   };
 }
 

@@ -19,9 +19,9 @@ import type { ShownEnemy } from "./stance";
 const SEEN_METERS = 30;
 
 /** The most that are this close at once. A body takes long to paint, so none is made in the fight. */
-const MOST_CASHEWS = 11;
-const MOST_GREEN_NUTS = 11;
-const MOST_BOMBS = 4;
+const MOST_CASHEWS = 20;
+const MOST_GREEN_NUTS = 24;
+const MOST_BOMBS = 8;
 
 export interface Enemies {
   object: Group;
@@ -90,7 +90,7 @@ export async function createEnemies(): Promise<Enemies> {
       areas.show(enemies.flatMap(watchedBy), (area, { home, watch }) => {
         area.show(home, watch, seconds);
       });
-      attacks.show(seen, mines);
+      attacks.show(seen, mines, seconds);
       ailments.show(seen, time);
     },
     hit(id) {

@@ -43,6 +43,7 @@ function pushedFrom(from: GroundPoint, enemy: GroundPoint, force: number): Groun
 /** Who is in the air has nowhere to stop, and nothing wakes up who is in the ice or dizzy. */
 function keepsGoing({ kind }: EnemyAction, strike: StrikeKind): boolean {
   return (
+    strike === "ember" ||
     kind === "attack" ||
     kind === "lifted" ||
     kind === "frozen" ||
@@ -103,17 +104,28 @@ function actionAfter(enemy: Enemy, health: number, strike: StrikeKind): EnemyAct
   return keepsGoing(action, strike) ? action : { kind: "hurt", steps: 0 };
 }
 
+/** A fire does not take away the push of the blow that lit it. */
+function pushAfter(enemy: Enemy, action: EnemyAction, { strike, from }: Blow): GroundPoint {
+  if (strike === "ember" || STRIKE_EFFECTS[strike].isQuiet) {
+    return enemy.push;
+  }
+
+  const isStill = ENEMIES[enemy.kind].isBoss || action.kind === "frozen";
+
+  return pushedFrom(from, enemy, isStill ? 0 : STRIKE_EFFECTS[strike].push);
+}
+
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
-export function hurtEnemy(enemy: Enemy, { who, strike, damage, from }: Blow): Enemy {
-  const { push, chillSeconds, bleeds, isQuiet } = STRIKE_EFFECTS[strike];
+export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
+  const { who, strike, damage } = blow;
+  const { chillSeconds, bleeds } = STRIKE_EFFECTS[strike];
   const health = Math.max(enemy.health - damage, 0);
   const action = actionAfter(enemy, health, strike);
-  const isStill = ENEMIES[enemy.kind].isBoss || action.kind === "frozen";
 
   return {
     ...enemy,
     health,
-    push: isQuiet ? enemy.push : pushedFrom(from, enemy, isStill ? 0 : push),
+    push: pushAfter(enemy, action, blow),
     chillSteps: Math.max(enemy.chillSteps, stepsIn(chillSeconds)),
     bleedSteps: bleeds ? renewedBleeding(enemy.bleedSteps) : enemy.bleedSteps,
     woundedBy: bleeds ? who : enemy.woundedBy,

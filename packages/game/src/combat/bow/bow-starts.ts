@@ -27,7 +27,7 @@ export function startArrowRain(player: Player, command: Command, foes: readonly 
     ...player,
     heading: headingTowards(player, target) ?? player.heading,
     action: { kind: "arrowRain", steps: 0, target },
-    waits: { ...player.waits, whirlwind: waitSteps(player.levels, "whirlwind", RAIN_SHOT.wait) },
+    waits: { ...player.waits, whirlwind: waitSteps(player, "whirlwind", RAIN_SHOT.wait) },
   };
 }
 

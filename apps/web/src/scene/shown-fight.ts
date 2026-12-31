@@ -30,7 +30,7 @@ export interface ShownFight {
   events: readonly MatchEvent[];
 }
 
-/** Who is under the mouse. */
+/** Who is under the mouse, or who the attack would turn to. */
 export interface Aimed {
   id: string;
   /** If the common attack gets to them from here. */

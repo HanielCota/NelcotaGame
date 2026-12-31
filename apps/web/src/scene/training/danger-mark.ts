@@ -16,6 +16,16 @@ const NOTCH_METERS = 0.45;
 /** After the blow, the whole shape shines for this long. */
 export const FLASH_SECONDS = 0.22;
 
+/** Something that lands along the way of a mark, from its start to its end. In shares of the way. */
+export interface Sweep {
+  /** How much of it already landed. Past 1, only the light behind it is left. */
+  readonly passed: number;
+  /** How long the light behind it is. */
+  readonly tail: number;
+  /** Up to where a guard raised now would meet the blow. */
+  readonly called: number;
+}
+
 /** How a mark is in this instant. */
 export interface MarkMoment {
   /** From 0, just announced, to 1, landing now. */
@@ -27,12 +37,18 @@ export interface MarkMoment {
   readonly isCalling: boolean;
   /** From 1, when the blow landed, to 0. */
   readonly flash: number;
+  /** Only when it does not land all at once. */
+  readonly sweep?: Sweep;
 }
 
 export interface DangerMark {
   object: Mesh;
   show: (shape: Shape, moment: MarkMoment) => void;
 }
+
+/** A share of the shape before its start, and another one after its end. */
+const NOWHERE = -1;
+const EVERYWHERE = 2;
 
 /** What the paint has to know about a shape, in meters and radians. */
 function createMeasures() {
@@ -42,15 +58,20 @@ function createMeasures() {
     halfAngle: uniform(Math.PI),
     isLane: uniform(0),
     fill: uniform(0),
-    calling: uniform(0),
-    flash: uniform(0),
+    /** Up to which share of the shape each of these goes. */
+    called: uniform(NOWHERE),
+    passed: uniform(NOWHERE),
+    /** The light where the shape starts, and how much more there is at its end. */
+    light: uniform(0),
+    lightGrowth: uniform(0),
   };
 }
 
 type Measures = ReturnType<typeof createMeasures>;
 
 /** Both shapes answer the same two questions: how far the border is, and how far the filling goes. */
-function createMarkPaint({ half, inner, halfAngle, isLane, fill, calling, flash }: Measures) {
+function createMarkPaint(measures: Measures) {
+  const { half, inner, halfAngle, isLane, fill, called, passed, light, lightGrowth } = measures;
   // The heading of the shape goes down in the plane.
   const spot = positionGeometry.xy.mul(half);
   const reach = spot.length();
@@ -70,7 +91,9 @@ function createMarkPaint({ half, inner, halfAngle, isLane, fill, calling, flash 
 
   const inside = past(gap, 0);
   const border = past(gap, BORDER_METERS).oneMinus();
-  const thick = past(gap, THICK_METERS).oneMinus().mul(calling);
+  const thick = past(gap, THICK_METERS)
+    .oneMinus()
+    .mul(past(called.sub(share), 0));
   const filled = past(fill.sub(share), 0);
   const along = mix(angle.mul(reach), spot.y, isLane);
   const notches = step(0.5, fract(along.div(NOTCH_METERS * 2)));
@@ -79,11 +102,14 @@ function createMarkPaint({ half, inner, halfAngle, isLane, fill, calling, flash 
   const gold = mix(red, paint("#ffe08a"), border.mul(notches.mul(0.5).add(0.5)));
   const lit = mix(gold, paint("#fff0b0"), thick);
 
+  const landed = past(passed.sub(share), 0);
+  const flash = light.add(share.mul(lightGrowth)).clamp(0, 1).mul(landed);
+
   return createGlowPaint({
     colorNode: mix(lit, paint("#fff8dc"), flash),
     opacityNode: mix(0.3, 0.6, filled)
       .max(border.max(thick).mul(0.95))
-      .mul(step(flash, 0.001))
+      .mul(landed.oneMinus())
       .add(flash.mul(0.85))
       .mul(inside),
   });
@@ -99,17 +125,37 @@ export function createDangerMark(): DangerMark {
   object.renderOrder = DRAW_ORDER.mark;
 
   function lay({ x, z }: GroundPoint, heading: number): void {
-    object.position.set(x, floorHeightAt({ x, z }) + MARK_HEIGHT, z);
+    // Over the water, and not at the bottom, where the banks would hide it.
+    object.position.set(x, Math.max(floorHeightAt({ x, z }), 0) + MARK_HEIGHT, z);
     object.rotation.set(-Math.PI / 2, 0, heading);
     object.scale.set(half.value.x, half.value.y, 1);
   }
 
+  /** All of it lands at once, or each part of it a little after the one before. */
+  function time({ fill, isCalling, flash, sweep }: MarkMoment): void {
+    const { called, passed, light, lightGrowth } = measures;
+
+    measures.fill.value = fill;
+
+    if (sweep === undefined) {
+      called.value = isCalling ? EVERYWHERE : NOWHERE;
+      passed.value = flash > 0 ? EVERYWHERE : NOWHERE;
+      light.value = flash;
+      lightGrowth.value = 0;
+
+      return;
+    }
+
+    called.value = sweep.called;
+    passed.value = sweep.passed;
+    light.value = 1 - sweep.passed / sweep.tail;
+    lightGrowth.value = 1 / sweep.tail;
+  }
+
   return {
     object,
-    show(shape, { fill, isCalling, flash }) {
-      measures.fill.value = fill;
-      measures.calling.value = Number(isCalling);
-      measures.flash.value = flash;
+    show(shape, moment) {
+      time(moment);
       isLane.value = Number(shape.kind === "lane");
 
       if (shape.kind === "lane") {

@@ -170,3 +170,12 @@ export function canWalkAway(action: Action): boolean {
 export function canSwing(action: Action): boolean {
   return action.kind === "free" || isPast(action, timingOf(action).swingsAt);
 }
+
+/** The move that began in the last step, or null. */
+export function startedMove(action: Action): MoveKind | null {
+  if (action.kind === "free" || action.kind === "fallen") {
+    return null;
+  }
+
+  return action.steps === 1 ? action.kind : null;
+}

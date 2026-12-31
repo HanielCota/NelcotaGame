@@ -8,8 +8,10 @@ import {
   MINE,
   type Mine,
   PARRY,
+  type Run,
   type Shape,
   warningSeconds,
+  type Zone,
 } from "@nelcota/game";
 import { MathUtils } from "three";
 
@@ -57,14 +59,69 @@ export function attackSeconds({ action, actionSeconds, isAngry }: ShownEnemy): n
   }
 }
 
-function zonesOf({ action }: Pick<Enemy, "action">) {
+function zonesOf({ action }: Pick<Enemy, "action">): Zone[] {
   return action.kind === "windup" || action.kind === "attack"
     ? ATTACKS[action.attack].zones(action)
     : [];
 }
 
-/** Every mark that the attack of an enemy has on the ground now. */
-export function blowsOf(enemy: ShownEnemy): ComingBlow[] {
+/** An attack that is over. Its clock goes on until the light of its last blow is gone. */
+export interface AttackEcho {
+  readonly enemy: ShownEnemy;
+  /** Null when it went to its end. */
+  readonly stoppedAt: number | null;
+}
+
+/** When a picture of an attack is taken, and since when it was announced. */
+interface Moment {
+  readonly seconds: number;
+  readonly warning: number;
+}
+
+function blowOf(zone: Zone, { seconds, warning }: Moment): ComingBlow[] {
+  const fill = fillOf(zone, seconds, warning);
+  const left = zone.landsAt - seconds;
+  const flash = flashAfter(-left);
+
+  return fill === null || (left <= 0 && flash === 0)
+    ? []
+    : [{ shape: zone.shape, moment: { fill, isCalling: left < PARRY.windowSeconds, flash } }];
+}
+
+/**
+ * The whole way of a charge is one mark: it is full when the body leaves, and fades behind it. Many
+ * small ones would blink one by one, like a ladder.
+ */
+function blowOfRun(run: Run, pieces: readonly Zone[], { seconds, warning }: Moment): ComingBlow[] {
+  const announcedAt = Math.min(...pieces.map(({ landsAt, warns }) => landsAt - warns));
+  const warns = run.startsAt - announcedAt;
+  const fill = fillOf({ landsAt: run.startsAt, warns }, seconds, warning);
+  const passed = Math.max(seconds - run.startsAt, 0) / run.seconds;
+  const tail = FLASH_SECONDS / run.seconds;
+  const called = pieces.filter(({ landsAt }) => landsAt - seconds < PARRY.windowSeconds);
+
+  if (fill === null || passed >= 1 + tail) {
+    return [];
+  }
+
+  return [
+    {
+      shape: run.way,
+      moment: {
+        fill: Math.min(fill, 1),
+        isCalling: called.length > 0,
+        flash: 0,
+        sweep: { passed, tail, called: called.length / pieces.length },
+      },
+    },
+  ];
+}
+
+function isRun(run: Run | null): run is Run {
+  return run !== null;
+}
+
+function blowsIn(enemy: ShownEnemy, zones: readonly Zone[]): ComingBlow[] {
   const { action, isAngry } = enemy;
   const seconds = attackSeconds(enemy);
 
@@ -72,17 +129,36 @@ export function blowsOf(enemy: ShownEnemy): ComingBlow[] {
     return [];
   }
 
-  const warning = warningSeconds(action.attack, isAngry);
+  const moment = { seconds, warning: warningSeconds(action.attack, isAngry) };
+  const runs = new Set(zones.map(({ run }) => run).filter(isRun));
 
-  return zonesOf(enemy).flatMap((zone) => {
-    const fill = fillOf(zone, seconds, warning);
-    const left = zone.landsAt - seconds;
-    const flash = flashAfter(-left);
+  return [
+    ...zones.filter(({ run }) => run === null).flatMap((zone) => blowOf(zone, moment)),
+    ...[...runs].flatMap((run) =>
+      blowOfRun(
+        run,
+        zones.filter((zone) => zone.run === run),
+        moment,
+      ),
+    ),
+  ];
+}
 
-    return fill === null || (left <= 0 && flash === 0)
-      ? []
-      : [{ shape: zone.shape, moment: { fill, isCalling: left < PARRY.windowSeconds, flash } }];
-  });
+/** Every mark that the attack of an enemy has on the ground now. */
+export function blowsOf(enemy: ShownEnemy): ComingBlow[] {
+  return blowsIn(enemy, zonesOf(enemy));
+}
+
+/** What still shines on the ground after an attack. Who was stopped lands nothing more. */
+export function blowsOfEcho({ enemy, stoppedAt }: AttackEcho): ComingBlow[] {
+  const zones = zonesOf(enemy);
+
+  return blowsIn(
+    enemy,
+    stoppedAt === null
+      ? zones
+      : zones.filter(({ run, landsAt }) => run === null && landsAt <= stoppedAt),
+  );
 }
 
 /** Only a mine that somebody lit has a mark. */
