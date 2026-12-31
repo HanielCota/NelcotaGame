@@ -1,8 +1,9 @@
+import type { Foe } from "../combat/foe";
 import type { GroundPoint } from "../geometry/shapes";
 import type { Land } from "../map/lands/land";
 import { landOf } from "../map/lands/lands";
 import type { Phase } from "../phase";
-import { type Enemy, hangEnemy } from "./enemy";
+import { type Enemy, hangEnemy, isEnemy } from "./enemy";
 import { type BossKind, ENEMIES, type EnemyKind } from "./traits";
 
 /** Who to defeat in a phase. */
@@ -104,4 +105,8 @@ export function hangLastBoss(phase: Phase): Enemy {
 /** Before the last fight it is nowhere to be seen. */
 export function hideLastBoss(phase: Phase): Enemy {
   return { ...hangLastBoss(phase), action: { kind: "gone", steps: 0 } };
+}
+
+export function isBossFoe(foe: Foe | undefined): foe is Enemy {
+  return foe !== undefined && isEnemy(foe) && ENEMIES[foe.kind].isBoss;
 }

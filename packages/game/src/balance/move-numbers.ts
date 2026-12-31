@@ -1,22 +1,41 @@
+import { AXE_THROW, BAT_CALL, BAT_POUNCE, CLEAVES, NIGHTFALL } from "../combat/axe/axe-skills";
+import { BAT_FLOCK } from "../combat/axe/bat-flock";
+import { THROWN_AXE } from "../combat/axe/thrown-axe";
+import { EMBER_CLOAK, FLAME_LANE, HEARTH_CALL } from "../combat/bonfire/bonfire-skills";
+import { HEARTH } from "../combat/bonfire/hearth";
+import { LAVA_METEOR } from "../combat/bonfire/lava-meteor";
+import { ARROWS } from "../combat/bow/arrow-kinds";
+import { ICE_RAIN } from "../combat/bow/arrow-rain";
+import { RAIN_SHOT } from "../combat/bow/bow-skills";
+import { FROST_LEAP, ICE_VOLLEY } from "../combat/bow/ice-skills";
+import { FALLING_SWORD } from "../combat/called/falling-sword";
+import { WIND } from "../combat/called/whirlwind";
+import {
+  CONSTELLATION,
+  SEAL_CALL,
+  TOTAL_ECLIPSE,
+  UMBRAL_STEP,
+} from "../combat/eclipse/eclipse-skills";
+import { SHARDS } from "../combat/eclipse/moon-seal";
+import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
+import {
+  ARCANE_MIRROR,
+  CRUSH,
+  HURL,
+  LEVITATION,
+  REPULSION,
+} from "../combat/gravity/gravity-skills";
+import {
+  EXECUTION,
+  EXTERMINATION,
+  FINAL_CUT,
+  FLASH_STEP,
+  LIGHT_PRISON,
+  WHITE_RAY,
+} from "../combat/leaves/leaf-skills";
+import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "../combat/skills";
+import type { UpgradedMove } from "../combat/upgrades";
 import type { HeroKind } from "../players/hero";
-import { AXE_THROW, BAT_CALL, BAT_POUNCE, CLEAVES, NIGHTFALL } from "./axe/axe-skills";
-import { BAT_FLOCK } from "./axe/bat-flock";
-import { THROWN_AXE } from "./axe/thrown-axe";
-import { EMBER_CLOAK, FLAME_LANE, HEARTH_CALL } from "./bonfire/bonfire-skills";
-import { HEARTH } from "./bonfire/hearth";
-import { LAVA_METEOR } from "./bonfire/lava-meteor";
-import { ARROWS } from "./bow/arrow-kinds";
-import { ICE_RAIN } from "./bow/arrow-rain";
-import { RAIN_SHOT } from "./bow/bow-skills";
-import { FROST_LEAP, ICE_VOLLEY } from "./bow/ice-skills";
-import { FALLING_SWORD } from "./called/falling-sword";
-import { WIND } from "./called/whirlwind";
-import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse/eclipse-skills";
-import { SHARDS } from "./eclipse/moon-seal";
-import { UMBRAL_RIFT } from "./eclipse/umbral-rift";
-import { ARCANE_MIRROR, CRUSH, HURL, LEVITATION, REPULSION } from "./gravity/gravity-skills";
-import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "./skills";
-import type { UpgradedMove } from "./upgrades";
 
 export interface MoveNumbers {
   /**
@@ -80,5 +99,13 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       // It gives back what it caught, and alone it hurts nobody.
       parry: { damage: null, wait: ARCANE_MIRROR.wait },
       skySword: { damage: CRUSH.damage, wait: null },
+    },
+    // The strongest of each button, whatever he holds. The waits are of the katana.
+    leafSwordsman: {
+      swing: { damage: ARROWS.seaWave.damage, wait: null },
+      whirlwind: { damage: ARROWS.whiteRay.damage, wait: WHITE_RAY.wait },
+      dash: { damage: EXTERMINATION.damage * EXTERMINATION.cuts, wait: LIGHT_PRISON.wait },
+      parry: { damage: EXECUTION.damage, wait: FLASH_STEP.secondsPerCharge },
+      skySword: { damage: FINAL_CUT.damage, wait: null },
     },
   };

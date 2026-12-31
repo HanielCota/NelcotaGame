@@ -5,6 +5,7 @@ import { findStyleProblems, readStyles } from "./styles";
 const PROJECT_ROOT = `${import.meta.dir}/..`;
 
 const BLOCKED = {
+  "small text without a final semicolon": "small { font-size: 10px }",
   "focus that disappears": "button {\n  outline: none;\n}",
   "focus without width": "button {\n  outline-width: 0;\n}",
   "small text in px": "small {\n  font-size: 13px;\n}",
@@ -14,6 +15,7 @@ const BLOCKED = {
 };
 
 const ACCEPTED = {
+  "a commented-out declaration": "a { /*\n outline: none;\n */ }",
   "focus replaced, with the reason": "a {\n  outline: none; /* the whole row shows it */\n}",
   "visible focus": "a {\n  outline: 2px solid;\n}",
   "the smallest text allowed": "small {\n  font-size: 14px;\n}",

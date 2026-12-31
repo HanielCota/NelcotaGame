@@ -7,6 +7,7 @@ import {
   type Refusal,
   type Result,
   type ServerMessage,
+  STATE_FORMAT,
   type TalkNews,
   type WaitingRoom,
   type Welcome,
@@ -79,7 +80,11 @@ class RoomConnection implements Connection {
   constructor(address: string, join: JoinMessage, listener: ConnectionListener) {
     this.join = join;
     this.listener = listener;
-    this.socket = openSteadySocket(address, LONGEST_WAIT_MS);
+    const endpoint = new URL(address);
+
+    endpoint.searchParams.set("state", STATE_FORMAT);
+    this.socket = openSteadySocket(endpoint.href, LONGEST_WAIT_MS);
+    this.socket.binaryType = "arraybuffer";
     this.watch = setInterval(() => {
       this.look();
     }, LOOK_MS);
@@ -156,7 +161,7 @@ class RoomConnection implements Connection {
   }
 
   private hear(text: unknown): void {
-    const message = typeof text === "string" ? readServerMessage(text) : null;
+    const message = readServerMessage(text);
 
     // One bad message is not worth a place in the room. If all of them are bad, it is a silence.
     if (message === null) {

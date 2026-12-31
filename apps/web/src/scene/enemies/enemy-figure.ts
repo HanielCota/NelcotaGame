@@ -7,12 +7,12 @@ import {
   warningSeconds,
 } from "@nelcota/game";
 import { type Bone, Color, Group, MathUtils, type Object3D, SkinnedMesh } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { attribute, texture } from "three/tsl";
 import { MeshToonNodeMaterial } from "three/webgpu";
 
 import { paintSkin } from "../characters/skin";
+import { createModelLoader } from "../drawing/model";
 import { Handover } from "../drawing/motion/handover";
 import { moveSpring, type Spring } from "../drawing/motion/spring";
 import { createHalo } from "../drawing/paint/halo";
@@ -367,7 +367,7 @@ class Figure implements EnemyFigure {
 
 /** Loads the models once. What it gives makes one more body of a kind. */
 export async function loadEnemyFigures(): Promise<(kind: EnemyKind) => EnemyFigure> {
-  const loader = new GLTFLoader();
+  const loader = createModelLoader();
   const createIceBlock = createIceBlockMaker();
   const parts = new Map(
     await Promise.all(

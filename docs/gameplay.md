@@ -304,7 +304,7 @@ The attack and the strongest move have no wait, so they only win damage. What th
 | Carcará           | Niri            | 600   |
 | Cajuína           | Any hero        | 60    |
 
-The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot and for the two mages yet. In a match, everybody keeps the clothes that they came in.
+The clothes only change how a hero looks, for everybody in the room and in the match. They are bought once, put on at once, and taken off or changed for nothing. Each hero remembers their own. There are none for Margot, for the two mages and for Caetano yet. In a match, everybody keeps the clothes that they came in.
 
 A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, and after one the next waits 20 seconds. It stays closed while nothing hurts and after a fall, so none is wasted. The button is only in the match while there is a drink in the bag.
 
@@ -312,13 +312,13 @@ A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, an
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      | Maga da Fogueira                                                                     | Niri                                                                       |
-| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, which leave who they hit bleeding           | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire | Disparo Arcano: three spells, also while he walks. The third one pushes    |
-| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              | Fogueira: a hearth that heals who is close and burns the enemies                     | Levitação Arcana: lifts an enemy or a stone, and throws it where he points |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, and hurts more who bleeds     | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         | Repulsão: a wave that throws everybody away                                |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close and leave them bleeding        | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         | Espelho Arcano: keeps what is thrown at him, and gives it back             |
-| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      | Meteoro de Lava: a rock from the sky, which leaves lava on the ground                | Colapso Gravitacional: lifts everybody and smashes them on one place       |
+| Button     | Espadachim    | Arqueira                                                           | Margot                                                                  | Maga do Eclipse                                                      | Maga da Fogueira                                                                     | Niri                                                                       | Caetano                                                           |
+| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, which leave who they hit bleeding           | Dardo Astral: darts, also while she walks. The third one is stronger | Fagulha: balls of fire, also while she walks. The third one sets who it hits on fire | Disparo Arcano: three spells, also while he walks. The third one pushes    | Corte Nobre: four cuts, and the last one goes all around          |
+| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              | Fogueira: a hearth that heals who is close and burns the enemies                     | Levitação Arcana: lifts an enemy or a stone, and throws it where he points | Raio Branco: a thin ray through everybody, for 15 meters          |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, and hurts more who bleeds     | Constelação Abissal: five flames that look for the sealed ones       | Labareda: a tongue of fire along the ground, which hurts more who is on fire         | Repulsão: a wave that throws everybody away                                | Prisão de Luz: bars of light that hold who is inside              |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close and leave them bleeding        | Ruptura Umbral: slides away and leaves a hole that pulls enemies     | Manto de Brasas: covers the friends around her, and the cape takes the blows         | Espelho Arcano: keeps what is thrown at him, and gives it back             | Passo Relâmpago: gone and back 8 meters ahead, with three charges |
+| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      | Meteoro de Lava: a rock from the sky, which leaves lava on the ground                | Colapso Gravitacional: lifts everybody and smashes them on one place       | Liberação Suprema: opens the Jardim do Imperador                  |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
@@ -407,9 +407,44 @@ Who floats takes 30% more from the whole group. When one of them dies in a colli
 
 The Colapso Gravitacional lifts everybody around, bosses too, and the whole group goes after the mouse for up to 4 seconds, while he walks. An attack closes his hand sooner. What falls leaves a crater, which is only a drawing.
 
-He is the strongest hero on purpose. In `packages/game/src/balance` he stays between 1.3 and 2 times the strongest of the others.
+He is strong on purpose. In `packages/game/src/balance` he stays between 1.3 and 2 times the strongest of the others, except Caetano.
 
 The page draws who its own person holds and throws ahead of the server, from the same rules, so they move together with the mouse. The server still decides who was hit.
+
+Caetano is a swordsman whose katana breaks into a thousand golden leaves. He has 100 of health, and no guard: he is safe while he steps, and each roll leaves something behind. What his buttons do depends on his stage, and the buttons change their name and picture with it. V goes from one stage to the next, at most once each 2 seconds, and a plate over the skills shows the transformation and how much is left of it. These are his numbers without upgrades:
+
+| Stage               | Move                 | Button     | Damage                       | Wait                    | More                                                                                  |
+| ------------------- | -------------------- | ---------- | ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| Katana              | Corte Nobre          | Left mouse | 12, 14, 16 and 24            | None                    | The last one goes all around                                                          |
+| Katana              | Raio Branco          | Right      | 45                           | 5 s                     | Through everybody, for 15 meters                                                      |
+| Katana              | Prisão de Luz        | Q          | 10                           | 10 s                    | Holds for 3 seconds. A boss only gets slow                                            |
+| Katana and leaves   | Passo Relâmpago      | E          | None                         | 4 s for each of 3       | 8 meters, and nothing hurts him on the way                                            |
+| Katana              | Imagem Residual      | Roll       | None                         | 8 s                     | A copy stays for 3 seconds, and the enemies go after it                               |
+| Leaves              | Corrente de Lâminas  | Left mouse | 18                           | None                    | A wave that goes through everybody                                                    |
+| Leaves              | Controle Absoluto    | Right      | 7 each 0.2 s                 | None                    | The leaves follow the pointer and spend the stamina                                   |
+| Leaves              | Explosão Celestial   | Q          | 65                           | 8 s                     | 5 meters around the place                                                             |
+| Leaves              | Muralha Espiritual   | Roll       | None                         | 12 s                    | Takes 200 of damage, for 4 seconds                                                    |
+| Jardim do Imperador | Mar de Lâminas       | Left mouse | 35                           | None                    | A wider wave, of swords                                                               |
+| Jardim do Imperador | Tempestade Imperial  | Right      | 15 each 0.2 s                | None                    | As the leaves, but larger, and it tires nobody                                        |
+| Jardim do Imperador | Esfera do Extermínio | Q          | 150 in ten cuts              | 7 s                     | Pulls who is around into it, for 2 seconds                                            |
+| Jardim do Imperador | Execução Relâmpago   | E          | 40 and 40                    | 3 s                     | Behind the target, up to 12 meters away                                               |
+| Garden and arena    | Proteção Imperial    | Roll       | None                         | 8 s                     | Nothing hurts him for 2 seconds                                                       |
+| Arena               | Lâminas Flutuantes   | Left mouse | 35                           | None                    | The swords of the circle fly to the pointer                                           |
+| Arena               | Espada Conjurada     | Right      | 60                           | 2.4 s                   | A wide cut                                                                            |
+| Arena               | Crucificação         | Q          | 60                           | 8 s                     | Four swords hold somebody for 2 seconds. A boss only gets slow                        |
+| Arena               | Dança Espiritual     | E          | None                         | 1.6 s                   | Goes to the sword that he points at                                                   |
+| Arena               | Mil Espadas          | V          | 50 for each sword, up to 450 | Ends the transformation | Every sword falls on one place                                                        |
+| Garden and arena    | Espada do Imperador  | R          | 600 on the line, 300 around  | Ends the transformation | 25 meters long, and 8 meters around the first one that it hits. A boss takes 20% more |
+
+One press of the right button sends the leaves, and another one calls them back, so nobody has to hold it. They also come back by themselves when he is tired.
+
+The Liberação Suprema fills with 900 of damage. For 25 seconds he gives 40% more damage, moves 35% faster, waits half of the time and takes 30% less, and the leaves stop one thing that flies at him in each second. V opens the arena, once in each transformation, and leaves at least 12 seconds to use it. The waits of the table are the ones before that half.
+
+With the Espada do Imperador he flies with two wings for up to 8 seconds, takes 80% less damage, and nothing slows or holds him. A press of the attack chooses where the last cut goes, and without it the cut goes by itself. Who is hit stays stunned for 3 seconds, bosses too. After it he has the katana again. Who falls in the middle of a transformation loses it.
+
+The longer he goes without a wound, the more his pride gives him: 10% more damage after 3 seconds, 20% faster attacks after 6, 25% more energy after 9, and after 12 the next blow counts twice. A wound ends it, but a blow that the Muralha takes does not.
+
+He is the strongest hero on purpose. In `packages/game/src/balance` he stays between 1.1 and 1.6 times Niri.
 
 ## Playing with friends
 
@@ -447,6 +482,7 @@ To see how long each picture takes, open the page of development with `?painel` 
 | Guard, or quick shots               | E                       | "Defesa"                               | RB                    |
 | Sky sword, filled by the blows      | R                       | "Espada do Céu"                        | RT                    |
 | Drink a cajuína, from the shop      | F                       | "Beber cajuína"                        | LB                    |
+| Change the stage, only Caetano      | V                       | The button with the leaves             | Right stick, pressed  |
 | Choose a blessing                   | 1, 2, 3 or a click      | Touch the card                         | Cross: up, side, down |
 | Watch another friend, on the ground | A and D, or the arrows  | The stick, or the arrows on the screen | Left stick or cross   |
 | Invite friends, or leave the match  | "Amigos", under the map | "Amigos", under the map                | Not available yet     |

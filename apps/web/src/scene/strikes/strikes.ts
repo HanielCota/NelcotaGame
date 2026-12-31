@@ -16,6 +16,12 @@ import { createHandHole } from "../gravity/hand-hole";
 import { createMirrorDome } from "../gravity/mirror-dome";
 import { createPresence } from "../gravity/presence";
 import { createIceCircle } from "../ice/ice-circle";
+import { createAfterImage } from "../imperial/form/after-image";
+import { createEmperorWings } from "../imperial/form/emperor-wings";
+import { createFlashTrail } from "../imperial/form/flash-trail";
+import { createGoldenShell } from "../imperial/form/golden-shell";
+import { createSwordGarden } from "../imperial/form/sword-garden";
+import { createLeafCompany } from "../imperial/leaves/leaf-company";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
 import { createDashWind } from "./dash-wind";
@@ -37,6 +43,17 @@ function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] 
 
   if (hero === "gravityMage" && palm !== null) {
     return [createHandHole(palm), createPresence(), createMirrorDome(), createWorldLift()];
+  }
+
+  if (hero === "leafSwordsman") {
+    return [
+      createLeafCompany(),
+      createSwordGarden(),
+      createGoldenShell(),
+      createEmperorWings(),
+      createFlashTrail(),
+      createAfterImage(object),
+    ];
   }
 
   if (hero !== "eclipseMage" || palm === null || orb === null) {

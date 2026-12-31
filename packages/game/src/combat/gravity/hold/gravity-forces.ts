@@ -1,3 +1,4 @@
+import { isBossFoe } from "../../../enemies/bosses";
 import { isEnemy } from "../../../enemies/enemy";
 import { feetOf } from "../../../enemies/mind/walk";
 import type { Player } from "../../../players/player";
@@ -5,7 +6,6 @@ import { stepsIn } from "../../../time";
 import type { Field } from "../../called/field";
 import type { Foe } from "../../foe";
 import { GRAVITY } from "../gravity-skills";
-import { isBossFoe } from "./carried";
 import {
   floatingAround,
   isCollapsing,

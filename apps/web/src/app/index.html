@@ -401,6 +401,11 @@
             <img src="../../assets/portraits/heroes/niri.webp" width="192" height="192" alt="" />
             <span>Niri</span>
           </label>
+          <label>
+            <input id="hero-leafSwordsman" type="radio" name="hero" />
+            <img src="../../assets/portraits/heroes/caetano.webp" width="192" height="192" alt="" />
+            <span>Caetano</span>
+          </label>
         </fieldset>
       </div>
       <div id="upgrades" hidden>
@@ -476,6 +481,15 @@
                 width="192"
                 height="192"
                 alt="Niri"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-leafSwordsman" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/caetano.webp"
+                width="192"
+                height="192"
+                alt="Caetano"
               />
             </label>
           </div>
@@ -1496,6 +1510,24 @@
                 Espelho Arcano: por 3 segundos, cada golpe volta para quem bateu.</span
               >
             </span>
+            <span data-hero="leafSwordsman" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para o Passo Relâmpago: você aparece à frente sem levar
+                dano.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Passo Relâmpago: você aparece à frente sem levar dano.</span
+              >
+            </span>
           </p>
           <p id="step-special" hidden>
             <span class="for-keys"
@@ -1519,7 +1551,25 @@
         </div>
       </section>
       <p id="sprint" class="for-keys"><kbd>Shift</kbd> Correr</p>
+      <p id="stage" hidden>
+        <span id="stage-name"></span>
+        <b id="stage-seconds"></b>
+      </p>
       <section id="moves" aria-label="Golpes">
+        <button id="form" class="skill" type="button" data-hero="leafSwordsman" hidden>
+          <span class="face ring">
+            <img
+              data-move-icon="form"
+              src="../../assets/icons/leaf-swordsman/katana/leaf-release.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span class="missing" aria-hidden="true"></span>
+          </span>
+          <kbd>V</kbd>
+          <span class="name" data-move-name="form">Liberação das Folhas</span>
+        </button>
         <button id="drink" class="skill" type="button" hidden>
           <span class="face ring">
             <img src="../../assets/icons/cajuina.webp" width="192" height="192" alt="" />
@@ -1527,7 +1577,7 @@
           </span>
           <kbd>F</kbd>
           <span class="name">Beber cajuína</span>
-          <span id="drink-count"></span>
+          <span id="drink-count" class="count"></span>
         </button>
         <button id="whirlwind" class="skill" type="button">
           <span class="face ring">
@@ -1576,6 +1626,7 @@
           </span>
           <kbd>E</kbd>
           <span class="name" data-move-name="parry">Defesa</span>
+          <span id="flash-count" class="count" hidden></span>
         </button>
         <button id="sky-sword" class="skill" type="button">
           <span class="face ring">
@@ -1597,7 +1648,8 @@
             <span class="missing" aria-hidden="true"></span>
           </span>
           <kbd>Espaço</kbd>
-          <span class="name">Rolar</span>
+          <span id="roll-name" class="name">Rolar</span>
+          <span id="guard-ready" aria-hidden="true" hidden></span>
         </button>
         <button id="swing" class="skill" type="button">
           <span class="face ring">
@@ -2138,6 +2190,19 @@
                 <td><kbd>R</kbd> com o botão cheio</td>
                 <td><kbd>RT</kbd></td>
               </tr>
+              <tr data-hero="leafSwordsman" hidden>
+                <th scope="row">
+                  <img
+                    data-move-icon="form"
+                    src="../../assets/icons/leaf-swordsman/katana/leaf-release.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  /><span data-move-name="form">Liberação das Folhas</span>
+                </th>
+                <td><kbd>V</kbd></td>
+                <td>Apertar o direcional direito</td>
+              </tr>
             </tbody>
             <tbody>
               <tr class="group">
@@ -2256,6 +2321,12 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-31">31 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Caetano:</strong> um novo herói, com uma katana que vira mil folhas de ouro. A
+              tecla V troca de estágio no meio da luta e, com a energia cheia, o R abre o Jardim do
+              Imperador, com mais golpes, uma arena de espadas e um corte final que atravessa o
+              campo.
+            </li>
             <li>
               <strong>O caminho da água:</strong> na Campina, o riacho agora nasce em uma cachoeira
               no penhasco, gira a roda do moinho e segue pela mata. Onde uma trilha cruza a água, há

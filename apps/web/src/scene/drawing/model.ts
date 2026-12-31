@@ -6,7 +6,12 @@ import {
   type Texture,
   type Vector3,
 } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+export function createModelLoader(): GLTFLoader {
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+}
 
 /** One painted shape made outside the game. */
 export interface PaintedModel {
@@ -28,7 +33,7 @@ function isGeometry(part: unknown): part is BufferGeometry {
 
 /** Loads a file whose painted meshes move apart from each other. */
 export async function loadParts(url: string): Promise<PaintedPart[]> {
-  const { scene: root } = await new GLTFLoader().loadAsync(url);
+  const { scene: root } = await createModelLoader().loadAsync(url);
   const painted: PaintedPart[] = [];
 
   root.updateMatrixWorld(true);

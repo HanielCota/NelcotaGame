@@ -27,3 +27,9 @@ Without Docker, `bun run build` and then `bun run start` run the same thing at t
 Open the published HTTPS site and choose **Menu → Instalar jogo**. The browser may offer a button or require its own menu. On iPhone and iPad, use **Share → Add to Home Screen** in Safari. On Android use the Chrome menu, and on a computer use the install icon in Chrome or Edge, or **File → Add to Dock** in Safari.
 
 The app opens at the root even when installed from a room invite. The production build registers `/worker.js` on HTTPS or localhost. It gives players a retry link if the site is unreachable after the first visit. It never stores pages, account responses or match state. All matches, including solo play, still need the server. Test with the production build, since the development server does not register the worker.
+
+## Browser error reporting
+
+Sentry is enabled by default on published pages. In [Dokploy](https://deploy.nelcota.com), set `SENTRY_BROWSER_DSN` to the public HTTPS client DSN from [Sentry project settings](https://sentry.io/settings/). Use the form `https://PUBLIC_KEY@HOST/PROJECT_NUMBER` and restart the application. Keep secret keys out of this variable. The server loads the SDK only when a destination exists and allows connections to that origin. Set `SENTRY_ENABLED=false` to stop reporting without removing the DSN.
+
+The [event filter](https://docs.sentry.io/platforms/javascript/configuration/filtering/) keeps the failure stage, generated bundle filenames, line and column numbers, event ID and time. It drops raw error text, account data, room URLs, chat and breadcrumbs. No replay or performance tracing is enabled. The receiving service still sees network metadata such as the sender's IP address. Review its retention settings before enabling reporting.

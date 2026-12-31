@@ -44,9 +44,11 @@ export class Care {
   ): void {
     const held = (barrier?.health ?? 0) - (after.barrier?.health ?? 0);
 
-    if (barrier !== null && held > 0 && isEnemy(hit.striker)) {
-      this.credit(barrier.owner, held, events);
-      hit.horde.blaze(hit.striker.id, barrier.owner);
+    const owner = barrier?.owner ?? null;
+
+    if (owner !== null && held > 0 && isEnemy(hit.striker)) {
+      this.credit(owner, held, events);
+      hit.horde.blaze(hit.striker.id, owner);
     }
   }
 

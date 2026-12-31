@@ -1,4 +1,10 @@
-import { approach, DODGE, RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "@nelcota/game";
+import {
+  approach,
+  DODGE,
+  isTransformed,
+  RUN_METERS_PER_SECOND,
+  SPRINT_METERS_PER_SECOND,
+} from "@nelcota/game";
 import {
   type AnimationAction,
   type AnimationClip,
@@ -13,7 +19,8 @@ import { type Move, moveOf, type PlayedMove } from "./moves";
 import { Settle } from "./settle";
 import { ShootingLegs } from "./shooting-legs";
 
-const STEADY = ["idle", "guard", "run", "sprint"] as const;
+/** The last two are only for who may float over the ground. */
+const STEADY = ["idle", "guard", "run", "sprint", "hover", "glide"] as const;
 
 type Steady = (typeof STEADY)[number];
 
@@ -38,12 +45,17 @@ const SETTLE_OUT_OF_MOVE = 15;
 /** Two readings of the same moment may differ by this much. */
 const SAME_MOMENT = 0.02;
 
-function sharesOf(speed: number, stillSeconds: number): Record<Steady, number> {
+function sharesOf({ speed, form }: Pose, stillSeconds: number): Record<Steady, number> {
   const moving = MathUtils.smoothstep(speed, 0, RUN_ALONE);
+
+  if (isTransformed({ form: form ?? null })) {
+    return { idle: 0, guard: 0, run: 0, sprint: 0, hover: 1 - moving, glide: moving };
+  }
+
   const sprint = MathUtils.smoothstep(speed, RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND);
   const idle = MathUtils.smoothstep(stillSeconds, RELAX_SECONDS, RELAX_SECONDS + 1) * (1 - moving);
 
-  return { idle, guard: 1 - moving - idle, run: moving - sprint, sprint };
+  return { idle, guard: 1 - moving - idle, run: moving - sprint, sprint, hover: 0, glide: 0 };
 }
 
 /** Moves a body: the feet at the pace of the ground, and each move at the moment of its action. */
@@ -59,6 +71,8 @@ export class Gait {
     guard: 0,
     run: 0,
     sprint: 0,
+    hover: 0,
+    glide: 0,
   };
   private last: PlayedMove | null = null;
   private stillSeconds = RELAX_SECONDS + 1;
@@ -132,18 +146,23 @@ export class Gait {
     action.time = Math.min(played.seconds * pace, duration);
   }
 
-  private steady({ speed }: Pose, isFree: boolean, seconds: number): void {
-    const isStill = isFree && speed < STILL_SPEED;
+  private steady(pose: Pose, isFree: boolean, seconds: number): void {
+    const isStill = isFree && pose.speed < STILL_SPEED;
 
     this.stillSeconds = isStill ? this.stillSeconds + seconds : 0;
 
-    const wanted = sharesOf(speed, this.stillSeconds);
+    const wanted = sharesOf(pose, this.stillSeconds);
     // Out of sight it changes at once, so a move ends in the right one.
     const change = isFree ? approach(CHANGE_PER_SECOND, seconds) : 1;
 
     for (const name of STEADY) {
       this.shares[name] += (wanted[name] - this.shares[name]) * change;
-      this.actionOf(name).weight = isFree ? this.shares[name] : 0;
+
+      const action = this.actions.get(name);
+
+      if (action !== undefined) {
+        action.weight = isFree ? this.shares[name] : 0;
+      }
     }
   }
 

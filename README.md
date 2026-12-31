@@ -13,7 +13,9 @@ A 3D action RPG with an anime look, for up to four people, right in the browser.
 ![Three.js with WebGPU](https://img.shields.io/badge/Three.js-WebGPU-bf3220?logo=threedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3f7a1c?logo=typescript&logoColor=white)
 
-[How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md)
+[Play Caju Bravo](https://game.nelcota.com/) · [How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md) · [Performance](docs/performance.md)
+
+[Server health](https://game.nelcota.com/health) · [Local metrics](http://localhost:4180/?stats) · [Load tests](docs/performance.md#multiplayer-load) · [Dokploy](https://deploy.nelcota.com) · [Sentry](https://nelcota.sentry.io/projects/caju-bravo/) · [Monitoring setup](docs/publishing.md#browser-error-reporting)
 
 </div>
 
@@ -29,6 +31,7 @@ Defeat four mini bosses, bring down the **Cajuzão**, king of the cashews, and d
 | <img src="apps/web/assets/portraits/heroes/eclipse-mage.webp" alt="Portrait of the eclipse mage" width="72"> | **Maga do Eclipse**  | Fights from far: seals enemies with the moon, and then black flames and a black sun find them |
 | <img src="apps/web/assets/portraits/heroes/bonfire-mage.webp" alt="Portrait of the bonfire mage" width="72"> | **Maga da Fogueira** | Takes care of the group: heals, shields, sets enemies on fire and calls a meteor of lava      |
 |           <img src="apps/web/assets/portraits/heroes/niri.webp" alt="Portrait of Niri" width="72">           | **Niri**             | Lifts enemies and stones, throws them at each other and gives back what is thrown at him      |
+|        <img src="apps/web/assets/portraits/heroes/caetano.webp" alt="Portrait of Caetano" width="72">        | **Caetano**          | A katana that breaks into a thousand leaves, and four stages, each with its own moves         |
 
 Run with <kbd>WASD</kbd>, aim with the mouse, attack with the left button, roll with <kbd>Space</kbd> and use the skills with the right button, <kbd>Q</kbd>, <kbd>E</kbd> and <kbd>R</kbd>. It also plays on phones and gamepads.
 
@@ -45,13 +48,16 @@ bun run dev
 
 Open http://localhost:4180 and create an account. It stays on your machine, and nothing needs to be configured.
 
-| Command                  | What it does                                |
-| ------------------------ | ------------------------------------------- |
-| `bun run dev:network`    | Opens the game to everybody on your network |
-| `bun run fix`            | Formats and fixes what it can               |
-| `bun run verify`         | Format, linter, types and fast tests        |
-| `bun run verify:browser` | Tests the screens in Edge or Chrome         |
-| `bun run build`          | Builds the page and the server into `dist/` |
+| Command                  | What it does                                 |
+| ------------------------ | -------------------------------------------- |
+| `bun run dev:network`    | Opens the game to everybody on your network  |
+| `bun run fix`            | Formats and fixes what it can                |
+| `bun run verify`         | Format, linter, types and fast tests         |
+| `bun run verify:browser` | Tests the screens in Edge or Chrome          |
+| `bun run build`          | Builds the page and the server into `dist/`  |
+| `bun run assets:outfits` | Rebuilds GPU textures from the outfit images |
+| `bun run load`           | Runs a local k6 match load test              |
+| `bun run load --json`    | Runs the same scenario using JSON            |
 
 ## Inside
 

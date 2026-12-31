@@ -7,7 +7,13 @@ export function createHeardMatch(changed: Partial<HeardMatch> = {}): HeardMatch 
   const { enemies } = createMatch().readSurroundings();
 
   return {
-    player: { ...PLACES.ranch, speed: 0, action: { kind: "free" }, actionSeconds: 0 },
+    player: {
+      ...PLACES.ranch,
+      speed: 0,
+      action: { kind: "free" },
+      actionSeconds: 0,
+      form: null,
+    },
     friends: [],
     enemies,
     events: [],

@@ -1,3 +1,4 @@
+import { Decoder, Encoder } from "@msgpack/msgpack";
 import type {
   Barrier,
   BossKind,
@@ -11,6 +12,7 @@ import type {
   Heart,
   HeroKind,
   Hope,
+  LeafForm,
   MatchEvent,
   Mine,
   Mirror,
@@ -22,7 +24,7 @@ import type {
   Tally,
   Want,
 } from "@nelcota/game";
-import { BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
+import { BOSSES, FINALE_STAGES, LEAF_STAGES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./match/actions";
@@ -94,6 +96,7 @@ export type Friend = Pick<
   | "mirror"
   | "ailment"
   | "barrier"
+  | "form"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -194,7 +197,25 @@ export const MAX_TALK_LINES = 50;
 const night = v.strictObject({ steps, heals: amount });
 
 const barrier: v.GenericSchema<unknown, Barrier | null> = v.nullable(
-  v.strictObject({ owner: id, health: amount, steps }),
+  v.strictObject({ owner: v.nullable(id), health: amount, steps }),
+);
+
+/** What the swordsman of the leaves holds. Null for everybody else. */
+const form: v.GenericSchema<unknown, LeafForm | null> = v.nullable(
+  v.strictObject({
+    stage: v.picklist(LEAF_STAGES),
+    steps,
+    cut: v.strictObject({ next: v.picklist([0, 1, 2, 3]), steps }),
+    flashes: steps,
+    flashSteps: steps,
+    calmSteps: steps,
+    resting: v.strictObject({ whirlwind: steps, dash: steps }),
+    guardWait: steps,
+    guardSteps: steps,
+    deflectWait: steps,
+    image: v.nullable(v.strictObject({ ...place, heading: amount, steps })),
+    arena: v.nullable(v.strictObject(place)),
+  }),
 );
 
 const mirror: v.GenericSchema<unknown, Mirror | null> = v.nullable(
@@ -224,6 +245,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
     dash: steps,
     parry: steps,
     drink: steps,
+    form: steps,
   }),
   power: amount,
   combo: v.strictObject({ next: v.picklist([0, 1, 2]), steps }),
@@ -239,6 +261,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   ailment,
   resistSteps: steps,
   barrier,
+  form,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -257,6 +280,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   mirror,
   ailment,
   barrier,
+  form,
   isAway: v.boolean(),
 });
 
@@ -416,4 +440,49 @@ export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
 export type TalkNews = Extract<ServerMessage, { kind: "talk" | "said" | "hushed" }>;
 
 /** Null when it is not a message of the game. */
-export const readServerMessage = createReader(serverMessage, MAX_SERVER_MESSAGE);
+const readText = createReader(serverMessage, MAX_SERVER_MESSAGE);
+
+/** Only the high-frequency states use this format. Commands and older clients remain JSON. */
+export const STATE_FORMAT = "msgpack-v1";
+const encoder = new Encoder({ ignoreUndefined: true });
+const decoder = new Decoder({
+  maxStrLength: MAX_SERVER_MESSAGE,
+  maxBinLength: 0,
+  maxExtLength: 0,
+  maxMapLength: 512,
+  maxArrayLength: 8192,
+});
+
+export function writeServerMessage(message: object, packed: boolean): string | Uint8Array {
+  if (packed && "kind" in message && message.kind === "state") {
+    const bytes = encoder.encode(message);
+
+    if (bytes.byteLength <= MAX_SERVER_MESSAGE) {
+      return bytes;
+    }
+  }
+
+  return JSON.stringify(message);
+}
+
+export function readServerMessage(message: unknown): ServerMessage | null {
+  if (typeof message === "string") {
+    return readText(message);
+  }
+
+  if (
+    !(message instanceof ArrayBuffer) ||
+    message.byteLength === 0 ||
+    message.byteLength > MAX_SERVER_MESSAGE
+  ) {
+    return null;
+  }
+
+  try {
+    const result = v.safeParse(serverMessage, decoder.decode(message), { abortEarly: true });
+
+    return result.success && result.output.kind === "state" ? result.output : null;
+  } catch {
+    return null;
+  }
+}

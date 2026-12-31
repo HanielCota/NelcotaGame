@@ -1,6 +1,5 @@
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { newSeal, sealAfter } from "../combat/eclipse/moon-seal";
-import type { UmbralRift } from "../combat/eclipse/umbral-rift";
 import { weaknessTo } from "../combat/gravity/weakness";
 import type { StrikeKind } from "../combat/strikes";
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
@@ -16,6 +15,7 @@ import {
   floatEnemy,
   hurtEnemy,
   isCaughtByWind,
+  type Pull,
   pullEnemy,
   releaseEnemy,
   setAblaze,
@@ -219,8 +219,8 @@ export class Horde {
     this.change([id], (enemy) => (isInReach(enemy) ? setAblaze(enemy, who) : enemy));
   }
 
-  pull(rift: UmbralRift): void {
-    this.replace((enemy) => (isInReach(enemy) ? pullEnemy(enemy, rift) : enemy));
+  pull(hole: GroundPoint, pull: Pull): void {
+    this.replace((enemy) => (isInReach(enemy) ? pullEnemy(enemy, hole, pull) : enemy));
   }
 
   /** Only in the step that comes. */

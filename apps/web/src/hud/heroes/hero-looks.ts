@@ -48,35 +48,8 @@ import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
 import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
 import niriPortrait from "../../../assets/portraits/heroes/niri.webp";
 import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.webp";
-
-/** The buttons that do something else with each hero. Everybody rolls in the same way. */
-export type HeroMove = "swing" | "whirlwind" | "dash" | "parry" | "skySword";
-
-interface MoveLook {
-  readonly name: string;
-  readonly about: string;
-  readonly icon: string;
-  /** What its damage is about. */
-  readonly blow: string;
-  /** What it gives to the friends, when it gives something. */
-  readonly care?: string;
-}
-
-interface HeroLook {
-  readonly role: string;
-  /** What comes before the role in a sentence. */
-  readonly article: "a" | "o";
-  /** The picture of the class. */
-  readonly icon: string;
-  readonly portrait: string;
-  /** The whole body, without a background. */
-  readonly art: string;
-  /** Behind the hero, dark enough for light words. */
-  readonly color: string;
-  /** How it is to play with this one. */
-  readonly about: string;
-  readonly moves: Readonly<Record<HeroMove, MoveLook>>;
-}
+import type { HeroLook } from "./hero-look";
+import { LEAF_SWORDSMAN_LOOK } from "./leaf-looks";
 
 export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   swordswoman: {
@@ -334,4 +307,5 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
     },
   },
+  leafSwordsman: LEAF_SWORDSMAN_LOOK,
 };

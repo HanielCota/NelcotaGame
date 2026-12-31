@@ -2,6 +2,8 @@ import { mkdir, mkdtemp, readdir, rename, rm, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
+import { packModel } from "./models";
+
 const { values } = parseArgs({
   options: { outdir: { type: "string", default: "dist/page" } },
 });
@@ -18,7 +20,39 @@ await mkdir(folder, { recursive: true });
 const stage = await mkdtemp(join(folder, ".build-"));
 
 try {
-  await Bun.$`bun build ${app}/index.html ${app}/install/worker.ts ${art}/card.jpg --production --root=${app} --entry-naming='[name].[ext]' --outdir=${stage}`;
+  await Bun.build({
+    entrypoints: [
+      `${app}/index.html`,
+      `${app}/monitoring/sentry.ts`,
+      `${app}/../scene/characters/transcode.ts`,
+      `${app}/install/worker.ts`,
+      `${art}/card.jpg`,
+    ],
+    root: app,
+    outdir: stage,
+    target: "browser",
+    minify: true,
+    define: { "process.env.NODE_ENV": JSON.stringify("production") },
+    naming: { entry: "[name].[ext]" },
+    plugins: [
+      {
+        name: "models",
+        setup(build) {
+          build.onLoad({ filter: /\.glb$/ }, async ({ path }) => ({
+            loader: "file",
+            contents: await packModel(path),
+          }));
+        },
+      },
+    ],
+  });
+
+  await Bun.write(
+    join(stage, "basis.wasm"),
+    Bun.file(
+      new URL(import.meta.resolve("@h00w/basis-universal-transcoder/basis_capi_transcoder.wasm")),
+    ),
+  );
 
   // The browser reads these names directly from the manifest, outside the bundler.
   await Promise.all(

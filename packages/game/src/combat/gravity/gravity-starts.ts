@@ -1,3 +1,4 @@
+import { isBossFoe } from "../../enemies/bosses";
 import { headingTo } from "../../geometry/shapes";
 import type { Command } from "../../players/command";
 import { hasFullPower, type Player } from "../../players/player";
@@ -17,7 +18,7 @@ import {
   LEVITATION,
   REPULSION,
 } from "./gravity-skills";
-import { isBossFoe, isHeldUp } from "./hold/carried";
+import { isHeldUp } from "./hold/carried";
 import { throwTarget } from "./hold/flight";
 import { findLifted } from "./hold/lifted";
 

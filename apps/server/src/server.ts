@@ -1,4 +1,4 @@
-import { CONTACTS_PATH, MATCH_PATH, MAX_PLAYERS } from "@nelcota/protocol";
+import { CONTACTS_PATH, MATCH_PATH, MAX_PLAYERS, STATE_FORMAT } from "@nelcota/protocol";
 
 import type { Players } from "./accounts/account-players";
 import type { AccountRoutes } from "./accounts/account-routes";
@@ -91,7 +91,14 @@ function createDoor(
       return new Response("Too many connections.", { status: 429 });
     }
 
-    const state = createSocketState(createVisitor(admission.player), readClock, admission.isActive);
+    const url = new URL(request.url);
+    const packed = url.pathname === MATCH_PATH && url.searchParams.get("state") === STATE_FORMAT;
+    const state = createSocketState(
+      createVisitor(admission.player),
+      readClock,
+      admission.isActive,
+      packed,
+    );
 
     return listener.upgrade(request, { data: state })
       ? undefined

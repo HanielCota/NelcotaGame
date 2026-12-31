@@ -68,4 +68,5 @@ export function listenToButtons(
   connect("skySword", buttons.skySword);
   connect("parry", buttons.parry);
   connect("drink", buttons.drink);
+  connect("form", buttons.form);
 }

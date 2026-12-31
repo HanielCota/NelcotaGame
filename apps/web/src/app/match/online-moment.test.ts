@@ -34,6 +34,7 @@ function quiet(phase: Phase): MatchState {
     umbralRifts: [],
     hearths: [],
     lavaMeteors: [],
+    leafSpheres: [],
     grasps: [],
     mines: [],
     hearts: [],

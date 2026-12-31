@@ -1,9 +1,13 @@
 import {
   BAT_POUNCE,
   CLEAVES,
+  CONJURED_SWORD,
   COUNTER,
   DASH,
+  EXECUTION,
+  FINAL_CUT,
   FINISH,
+  NOBLE_CUTS,
   SKY_SWORD,
   SWINGS,
   WHIRLWIND,
@@ -73,6 +77,13 @@ const CUTS: Partial<Record<Move, Cut>> = {
   cleaveRight: { start: 0.04, end: CLEAVES[0].landsAt * 1.9 },
   cleaveLeft: { start: 0.04, end: CLEAVES[1].landsAt * 1.9 },
   reap: { start: 0.06, end: CLEAVES[2].landsAt + 0.14 },
+  nobleRight: { start: 0.03, end: NOBLE_CUTS[0].landsAt * 1.8 },
+  nobleLeft: { start: 0.03, end: NOBLE_CUTS[1].landsAt * 1.8 },
+  nobleHigh: { start: 0.04, end: NOBLE_CUTS[2].landsAt * 1.8 },
+  nobleSpin: { start: 0.05, end: NOBLE_CUTS[3].landsAt * 1.6 },
+  conjuredCut: { start: 0.05, end: CONJURED_SWORD.landsAt + 0.1 },
+  execution: { start: EXECUTION.arrivesAt + 0.03, end: EXECUTION.cutsAt[1] + 0.08 },
+  finalCut: { start: FINAL_CUT.landsAt - 0.14, end: FINAL_CUT.landsAt + 0.08 },
   batPounce: { start: BAT_POUNCE.landsAt - 0.12, end: BAT_POUNCE.landsAt + 0.05 },
 };
 
@@ -126,9 +137,10 @@ function joinRows(shape: BufferGeometry, samples: readonly Sample[], rows: numbe
 
 /** Bends both sides of the piece that starts at a sample. A cut does not know the one before it. */
 function bendPieces(samples: readonly Sample[], index: number): void {
-  const [last, before, after, next] = [index - 1, index, index + 1, index + 2].map(
-    (place) => samples[place],
-  );
+  const last = samples[index - 1];
+  const before = samples[index];
+  const after = samples[index + 1];
+  const next = samples[index + 2];
 
   if (before === undefined || after === undefined) {
     return;

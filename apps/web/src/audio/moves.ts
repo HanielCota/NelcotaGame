@@ -1,6 +1,7 @@
 import {
   type Action,
   AXE_THROW,
+  FINAL_CUT,
   FLAME_LANE,
   HEARTH_CALL,
   ICE_VOLLEY,
@@ -9,6 +10,7 @@ import {
   SHOTS,
   SUN_SHOT,
   WHIRLWIND,
+  WHITE_RAY,
 } from "@nelcota/game";
 
 import type { Cue, HeardBody } from "./cue";
@@ -20,6 +22,9 @@ const RESTART_SECONDS = 0.12;
 const LAST_COMBO = 2;
 
 type SteadyKind = Exclude<Action["kind"], "swing" | "shot">;
+
+/** The blade is heard a little before its light. */
+const FINAL_CUT_GATHERS = 0.15;
 
 /** What each move sounds like, from its start. Null for what makes no sound of its own. */
 const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
@@ -57,11 +62,35 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   arcaneMirror: { name: "guard" },
   collapse: { name: "skyCall" },
   crush: { name: "moonClose" },
+  nobleCut: { name: "swing" },
+  leafVolley: { name: "swing" },
+  whiteRay: { name: "polarShot", waitSeconds: WHITE_RAY.releasesAt },
+  leafControl: { name: "whirlwind" },
+  leafRecall: null,
+  conjuredCut: { name: "swingSpin" },
+  lightPrison: { name: "moonCall" },
+  celestialBlast: { name: "starVolley" },
+  extermination: { name: "moonCall" },
+  crucifixion: { name: "starVolley" },
+  flashStep: { name: "shadowStep" },
+  spiritDance: { name: "shadowStep" },
+  execution: { name: "shadowStep" },
+  leafRelease: { name: "guard" },
+  leafRebuild: { name: "guard" },
+  supremeRelease: { name: "skyCall" },
+  swordArena: { name: "skyCall" },
+  sentence: { name: "skyCall" },
+  emperorRise: { name: "skyCall" },
+  finalCut: { name: "dash", waitSeconds: FINAL_CUT.landsAt - FINAL_CUT_GATHERS },
 };
 
 function cueOf(action: Action): Cue | null {
   if (action.kind === "swing") {
     return { name: action.combo === LAST_COMBO ? "swingSpin" : "swing" };
+  }
+
+  if (action.kind === "nobleCut" && action.combo > LAST_COMBO) {
+    return { name: "swingSpin" };
   }
 
   if (action.kind === "shot") {

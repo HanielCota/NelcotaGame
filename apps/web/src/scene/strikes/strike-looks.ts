@@ -3,6 +3,7 @@ import type { StrikeKind } from "@nelcota/game";
 import { BONFIRE_BURSTS } from "../bonfire/bonfire-bursts";
 import { BURSTS } from "../effects/burst-kinds";
 import type { Burst, Splash } from "../effects/bursts";
+import { IMPERIAL_BURSTS } from "../imperial/imperial-bursts";
 import type { ClashStar } from "./clash-star";
 
 /** What a blow that goes from one place to another leaves on its way. */
@@ -325,6 +326,91 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
   },
   wallCrash: { ...PLAIN, landing: BROKEN_GROUND, landingShake: 0.25, landingStar: 1.2 },
   collapse: { ...PLAIN, landing: BIG_BROKEN_GROUND, landingShake: 1 },
+  nobleCut: {
+    ...PLAIN,
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0.045 },
+  },
+  nobleFinish: {
+    ...PLAIN,
+    landing: [
+      { burst: BURSTS.spinDust, height: 0.12 },
+      { burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.1 },
+    ],
+    impact: { shake: SHAKE, biteSeconds: 0.065 },
+  },
+  whiteRay: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.goldenSparks, height: 1.4 }],
+    landingShake: 0.14,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+  },
+  leafWave: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.3 }],
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
+  },
+  seaWave: {
+    ...PLAIN,
+    landing: [
+      { burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.3 },
+      { burst: IMPERIAL_BURSTS.goldenSparks, height: 1.3 },
+    ],
+    impact: { shake: SHAKE, biteSeconds: 0 },
+  },
+  floatingBlade: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.goldenSparks, height: 1.3 }],
+    impact: { shake: SHAKE, biteSeconds: 0 },
+  },
+  // Many times in each second, and the leaves already say it.
+  leafSwarm: PLAIN,
+  leafStorm: PLAIN,
+  extermination: PLAIN,
+  conjuredCut: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.1 }],
+    landingShake: 0.3,
+    impact: { shake: SHAKE, biteSeconds: 0.08 },
+  },
+  lightPrison: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.goldenSparks, height: 1.3 }],
+    landingShake: 0.25,
+    landingFlash: { height: 1.3, size: 2.2, turn: 0.4 },
+  },
+  crucifixion: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.goldenSparks, height: 1.2 }],
+    landingShake: 0.4,
+    landingFlash: { height: 1.1, size: 2.6, turn: 0.2 },
+  },
+  celestialBlast: {
+    ...PLAIN,
+    landing: [
+      { burst: IMPERIAL_BURSTS.blueLeaves, height: 0.8 },
+      { burst: BURSTS.skyLight, height: 0.7 },
+    ],
+    landingShake: 0.6,
+  },
+  execution: {
+    ...PLAIN,
+    landing: [{ burst: IMPERIAL_BURSTS.bladeLeaves, height: 1.2 }],
+    landingShake: 0.2,
+    impact: { shake: SHAKE, biteSeconds: 0.05 },
+  },
+  sentence: {
+    ...PLAIN,
+    landing: [
+      { burst: IMPERIAL_BURSTS.goldenSparks, height: 0.5 },
+      { burst: BURSTS.fewDust, height: 0.2 },
+    ],
+    landingShake: 0.3,
+  },
+  finalCut: {
+    ...PLAIN,
+    trail: { burst: IMPERIAL_BURSTS.manyBladeLeaves, height: 1.1, shares: [0.1, 0.4, 0.75] },
+    landingShake: 1,
+  },
   ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
   thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

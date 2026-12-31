@@ -53,7 +53,7 @@
   --rarity: var(--uncommon);
 }
 
-:is(#dash, #parry) {
+:is(#dash, #parry, #form) {
   --rarity: var(--rare);
 }
 
@@ -147,7 +147,7 @@
 }
 
 /* How many are left, across from the key. */
-#drink-count {
+.count {
   position: absolute;
   top: 0;
   right: 0;
@@ -158,6 +158,44 @@
   color: var(--ink);
   font: 900 0.9375rem/24px var(--display);
   text-align: center;
+}
+
+/* The next roll leaves something behind it: a leaf over the medal says so. */
+#guard-ready {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--ink);
+  border-radius: 0 var(--pill);
+  background: var(--sun);
+}
+
+/* What he turned into, and for how many seconds more. */
+#stage {
+  position: absolute;
+  right: var(--from-right);
+  bottom: calc(var(--from-bottom) + 206px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 5px 7px 5px 18px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: 1.125rem;
+  font-weight: 700;
+
+  b {
+    min-width: 38px;
+    border-radius: var(--pill);
+    background: var(--sun);
+    color: var(--ink);
+    font: 900 1.5rem/34px var(--display);
+    text-align: center;
+  }
 }
 
 /* Over the moves: who runs all the time has to read it only once. */
@@ -183,6 +221,11 @@
 }
 
 @media (width <= 760px) {
+  #stage {
+    right: 12px;
+    bottom: calc(var(--from-bottom) + 142px);
+  }
+
   #sprint {
     right: auto;
     bottom: var(--over-moves);
@@ -197,10 +240,26 @@
 
 /* The skills take the whole corner, and who plays the middle. */
 @media (max-height: 480px) {
+  #stage {
+    right: auto;
+    bottom: calc(var(--from-bottom) + 76px);
+    left: var(--from-left);
+    font-size: 0.9375rem;
+  }
+
   #sprint {
     right: auto;
     bottom: calc(var(--from-bottom) + 76px);
     left: var(--from-left);
+  }
+}
+
+/* Over the arc of the thumb. */
+@media (pointer: coarse) and (min-height: 481px) {
+  #stage {
+    right: calc(var(--from-right) + 12px);
+    bottom: calc(var(--from-bottom) + 278px);
+    font-size: 0.9375rem;
   }
 }
 
@@ -272,6 +331,12 @@
     bottom: calc(100% + 10px);
   }
 
+  #form {
+    position: absolute;
+    right: calc(var(--face) + 22px);
+    bottom: calc(100% + 10px);
+  }
+
   #moves .mouse svg {
     width: 12px;
     height: 16px;
@@ -289,8 +354,20 @@
     gap: 14px 10px;
   }
 
+  #moves:has(#form:not([hidden])) {
+    --face: 58px;
+
+    grid-template-areas:
+      ". drink swing whirlwind sky-sword"
+      "form dash parry dodge sky-sword";
+  }
+
   #drink {
     grid-area: drink;
+  }
+
+  #form {
+    grid-area: form;
   }
 
   #whirlwind {
@@ -376,6 +453,12 @@
 
     right: calc(var(--hub) + cos(var(--turn)) * var(--arc) - var(--face) / 2);
     bottom: calc(var(--hub) + sin(var(--turn)) * var(--arc) - var(--face) / 2);
+  }
+
+  #form {
+    --face: 50px;
+    --arc: 194px;
+    --turn: 66deg;
   }
 
   #swing {
