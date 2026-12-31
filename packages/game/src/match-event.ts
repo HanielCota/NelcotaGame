@@ -60,8 +60,19 @@ export type MatchEvent =
     })
   /** The poison or a cut took this much health. */
   | (GroundPoint & Drain & { readonly kind: "drained"; readonly who: string })
-  /** A heart from the ground, or a blow in the night of the bat, gave somebody this much more health. */
+  /** A heart from the ground, or an enemy that they defeated, gave somebody this much more health. */
   | (GroundPoint & { readonly kind: "healed"; readonly who: string; readonly health: number })
+  /** In the night of the bat, the blood of who took a blow goes to who gave it. It comes right after that blow. */
+  | (GroundPoint & {
+      readonly kind: "fed";
+      readonly who: string;
+      /** 0 when who opens the night is already whole. */
+      readonly health: number;
+      /** If it is the blow that opens the night. */
+      readonly isOpening: boolean;
+      /** Where each one who was hit is. */
+      readonly sources: readonly GroundPoint[];
+    })
   /** Somebody drank one of theirs, and has this much more health. */
   | (GroundPoint & { readonly kind: "drank"; readonly who: string; readonly health: number })
   /** The health of somebody is over. It comes right after the blow that ended it. */

@@ -1,6 +1,6 @@
 import { blessedDamage, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
-import { feedOwner } from "./combat/axe/bat-night";
+import { drinkBlood, strongerAtNight } from "./combat/axe/bat-night";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
@@ -16,7 +16,7 @@ import {
 import { damageWith } from "./combat/upgrades";
 import { dropsOn } from "./combat/wounds/drops";
 import { readPrey } from "./enemies/attacks/choose-attack";
-import type { Enemy } from "./enemies/enemy";
+import { type Enemy, isEnemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { BLOCKED_SHARE } from "./enemies/shield";
@@ -326,6 +326,8 @@ export class Fight {
   private land(who: string, all: Strike): void {
     const { kind, from, to } = all;
 
+    let caused = 0;
+
     this.events.push({ kind: "landed", who, strike: kind, from, to });
 
     // The barks take their share first, and nothing that comes after counts them.
@@ -346,7 +348,10 @@ export class Fight {
       const before = this.horde.healthOf(foe.id);
       const defeated = this.horde.hurt(foe.id, { who, strike: kind, damage, from });
 
-      this.tallies.add(who, { damage: before - this.horde.healthOf(foe.id) });
+      const lost = before - this.horde.healthOf(foe.id);
+
+      this.tallies.add(who, { damage: lost });
+      caused += isEnemy(foe) ? lost : damage; // a dummy has no health to lose
 
       if (defeated !== null) {
         this.countDefeat(who, defeated);
@@ -355,7 +360,7 @@ export class Fight {
 
     // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
     gatherPower(this.players, who, powerFrom(strike), this.events);
-    feedOwner(this.players, who, strike, this.events);
+    drinkBlood(this.players, who, { strike, caused }, this.events);
 
     const answer = this.miracles.answer(who, strike, () => this.readFoes());
 
@@ -380,7 +385,8 @@ export class Fight {
       return usual;
     }
 
-    const damage = move === null ? usual : damageWith(player.levels[move], usual);
+    const now = strongerAtNight(player, kind, usual);
+    const damage = move === null ? now : damageWith(player.levels[move], now);
 
     return blessedDamage(player, damage, this.chance);
   }

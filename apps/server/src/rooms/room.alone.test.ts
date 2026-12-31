@@ -8,7 +8,8 @@ import {
   type ServerMessage,
 } from "@nelcota/protocol";
 
-import { type Link, Room, type Seat } from "./room";
+import { Room } from "./room";
+import type { Link, Seat } from "./seats/seat";
 import { fight, NOW } from "./test-fighter";
 
 const ANA = { player: "ana", place: "crossroads", hero: "swordswoman", nickname: "Ana" } as const;

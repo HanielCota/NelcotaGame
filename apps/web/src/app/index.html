@@ -96,6 +96,10 @@
           <span class="for-readers">Suas moedas:</span>
           <span id="lobby-coins-count"></span>
         </p>
+        <button id="room-chat-button" class="in-bar" type="button" title="Conversar" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chat" /></svg>
+          <span class="for-readers">Conversar</span>
+        </button>
         <button id="contacts-button" class="in-bar" type="button" title="Amigos" hidden>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-friends" />
@@ -636,6 +640,9 @@
         <path
           d="M2 20.5a7 6.5 0 0 1 14 0ZM15.5 4.5a3.8 3.8 0 0 1 0 7M18.5 14.5a7 6.5 0 0 1 3.5 6"
         />
+      </symbol>
+      <symbol id="icon-chat" viewBox="0 0 24 24">
+        <path d="M3 4h18v12.5H11.5L6.5 21v-4.5H3Z" />
       </symbol>
       <symbol id="icon-flag" viewBox="0 0 24 24">
         <path d="M5 21V3.5" fill="none" />
@@ -1233,6 +1240,11 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-friends" /></svg
           ><span id="friends-count" class="for-readers">Amigos</span>
         </button>
+        <button id="chat-button" class="button square" type="button" title="Conversar" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chat" /></svg
+          ><span class="for-readers">Conversar</span>
+          <kbd class="for-keys" aria-hidden="true">C</kbd>
+        </button>
       </section>
       <section id="world-map" class="window" popover aria-labelledby="world-map-title">
         <header>
@@ -1574,6 +1586,22 @@
       </section>
     </div>
     <div id="fight-texts" aria-hidden="true"></div>
+    <section id="chat" aria-label="Conversa da sala" hidden>
+      <ol id="chat-log" role="log" aria-label="Mensagens" tabindex="0"></ol>
+      <p id="chat-note" role="status"></p>
+      <form id="chat-form" hidden>
+        <label class="for-readers" for="chat-text">Mensagem para a sala</label>
+        <input
+          id="chat-text"
+          class="written"
+          type="text"
+          placeholder="Fale com a sala"
+          autocomplete="off"
+          enterkeyhint="send"
+        />
+        <button id="chat-send" class="button" type="submit">Enviar</button>
+      </form>
+    </section>
     <section id="call" class="window" aria-label="Convite de um amigo">
       <p id="call-text" role="status"></p>
       <div id="call-buttons" hidden>
@@ -2006,6 +2034,11 @@
                 <td class="none">Não tem</td>
               </tr>
               <tr>
+                <th scope="row">Conversar com a sala</th>
+                <td><kbd>C</kbd>, e <kbd>Enter</kbd> para enviar</td>
+                <td class="none">Não tem</td>
+              </tr>
+              <tr>
                 <th scope="row">Menu</th>
                 <td><kbd>Esc</kbd></td>
                 <td class="none">Não tem</td>
@@ -2016,6 +2049,7 @@
             <li><strong>Correr:</strong> segure o chão e arraste.</li>
             <li><strong>Lutar:</strong> use os botões no canto da tela.</li>
             <li><strong>Mapa inteiro:</strong> toque no mapa.</li>
+            <li><strong>Conversar:</strong> em grupo, toque no balão.</li>
             <li><strong>Bênção:</strong> toque na que você quer.</li>
             <li><strong>Golpe especial:</strong> segure para ver o alcance, e solte para usar.</li>
             <li><strong>Desistir do golpe:</strong> deslize o dedo para fora do botão.</li>
@@ -2069,6 +2103,20 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-31">31 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Margot sanguinária:</strong> os golpes de machado e os morcegos fazem sangrar,
+              e o Bote dói mais em quem já sangra. A Noite da Morcega dura 8 segundos, libera a
+              Revoada na hora e dobra os morcegos e o sangramento. O sangue dos inimigos voa até ela
+              para curar.
+            </li>
+            <li>
+              <strong>Machado da Margot:</strong> parada, ela apoia o machado no chão com uma mão.
+              Correndo, leva a lâmina baixa, quase arrastando.
+            </li>
+            <li>
+              <strong>Conversa da sala:</strong> em grupo, aperte C ou toque no balão para escrever
+              aos amigos, antes e durante a partida.
+            </li>
             <li>
               <strong>Maga do Eclipse mais forte e mais frágil:</strong> todos os golpes tiram mais,
               a Ruptura Umbral implode no final e a vida cai de 100 para 75. Os dardos e as chamas

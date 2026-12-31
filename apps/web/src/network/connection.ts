@@ -7,6 +7,7 @@ import {
   type Refusal,
   type Result,
   type ServerMessage,
+  type TalkNews,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
@@ -43,6 +44,8 @@ export interface ConnectionListener {
   onWon: (results: readonly Result[]) => void;
   /** How many coins this person has now. */
   onCoins: (coins: number) => void;
+  /** Somebody of the room said something, or this page has to know what was said before. */
+  onTalk: (news: TalkNews) => void;
   /** The connection fell, and it is already trying again. */
   onTrouble: () => void;
   /** Nothing else happens after this. */
@@ -52,8 +55,8 @@ export interface ConnectionListener {
 export interface Connection {
   /** Measures only while the match asks for it. Null until a reply comes back. */
   readPing: () => number | null;
-  /** What is said while the connection is down is lost. */
-  send: (message: PageMessage) => void;
+  /** What is said while the connection is down is lost, and then it answers false. */
+  send: (message: PageMessage) => boolean;
   /** Leaves the room. */
   leave: () => void;
 }
@@ -90,10 +93,14 @@ class RoomConnection implements Connection {
     return this.ping.read(performance.now());
   };
 
-  send(message: PageMessage): void {
-    if (this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(message));
+  send(message: PageMessage): boolean {
+    if (this.socket.readyState !== WebSocket.OPEN) {
+      return false;
     }
+
+    this.socket.send(JSON.stringify(message));
+
+    return true;
   }
 
   leave(): void {
@@ -189,6 +196,9 @@ class RoomConnection implements Connection {
         break;
       case "refused":
         this.end(this.lostAt === null ? message.reason : "lost");
+        break;
+      default:
+        this.listener.onTalk(message);
         break;
     }
   }

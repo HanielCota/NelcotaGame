@@ -3,7 +3,8 @@ import { expect, test } from "bun:test";
 import { createMatch, type Match, NO_KIT, type OutfitName, type TakeDrink } from "@nelcota/game";
 import type { ServerMessage } from "@nelcota/protocol";
 
-import { type Link, Room, type Seat } from "./room";
+import { Room } from "./room";
+import type { Link, Seat } from "./seats/seat";
 
 class FakePage implements Link {
   readonly messages: ServerMessage[] = [];

@@ -13,7 +13,7 @@ export const BAT_FLOCK = {
   /** Farther than the axe, so they also bite who does not come close. */
   reach: 5,
   damage: 3,
-  /** Each bat bites once per second, one after the other: 12 bites, and 36 of damage at most. */
+  /** Each bat bites once per second, one after the other: 12 bites, and 36 of damage without the night. */
   secondsPerBite: 0.5,
 } as const;
 

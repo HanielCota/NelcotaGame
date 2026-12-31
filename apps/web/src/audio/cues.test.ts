@@ -161,3 +161,18 @@ test("the bird of the ranch laughs from where it flies, and is quiet the rest of
   ]);
   expect(chooseCues(createHeardMatch({ laugh: null }), ME)).toEqual([]);
 });
+
+test("the blood that heals sounds when it arrives, and is quiet for who is already whole", () => {
+  function drinkOf(health: number, isOpening: boolean, sources = [HERE]): unknown {
+    const event: MatchEvent = { kind: "fed", who: ME, health, isOpening, sources, ...HERE };
+
+    return chooseCues(createHeardMatch({ events: [event] }), ME);
+  }
+
+  const heal = { name: "heal", spot: HERE };
+
+  expect(drinkOf(15, true)).toEqual([{ ...heal, share: 1, waitSeconds: 0.45 }]);
+  expect(drinkOf(2, false)).toEqual([{ ...heal, share: 0.4, waitSeconds: 0.45 }]);
+  expect(drinkOf(10, true, [])).toEqual([{ ...heal, share: 1, waitSeconds: 0 }]);
+  expect(drinkOf(0, true)).toEqual([]);
+});

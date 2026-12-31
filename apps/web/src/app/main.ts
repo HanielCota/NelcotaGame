@@ -205,7 +205,7 @@ function createPlay(
 
     hud.show(shown, { locked, watched }, seconds);
     showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
-    showTexts(events, player, hasNumbers);
+    showTexts({ events, player, hasNumbers }, seconds);
   };
 }
 
@@ -256,6 +256,7 @@ function createInputs(
         findPart("world-map").togglePopover();
       }
     },
+    onChat: room.talk.write,
   });
 
   function openMenu(): void {

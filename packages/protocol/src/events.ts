@@ -2,7 +2,7 @@ import type { ArrowKind, BossKind, EnemyKind, MatchEvent, Shape, StrikeKind } fr
 import * as v from "valibot";
 
 import { attackKind } from "./actions";
-import { ailmentKind, amount, blessing, coins, exactly, id, place, point } from "./values";
+import { ailmentKind, amount, blessing, coins, exactly, id, listOf, place, point } from "./values";
 
 const MOVES = [
   "dodge",
@@ -121,6 +121,9 @@ const shape = exactly<Shape>()(
   ]),
 );
 
+/** As many as the enemies and the dummies that a page may see. */
+const MAX_SOURCES = 400;
+
 /** What happened in the match, for who draws it. */
 export const matchEvent = exactly<MatchEvent>()(
   v.variant("kind", [
@@ -176,6 +179,14 @@ export const matchEvent = exactly<MatchEvent>()(
     }),
     v.strictObject({ kind: v.literal("afflicted"), who: id, ailment: ailmentKind, ...place }),
     v.strictObject({ kind: v.picklist(["healed", "drank"]), who: id, health: amount, ...place }),
+    v.strictObject({
+      kind: v.literal("fed"),
+      who: id,
+      health: amount,
+      isOpening: v.boolean(),
+      sources: v.pipe(listOf(point, MAX_SOURCES), v.readonly()),
+      ...place,
+    }),
     v.strictObject({ kind: v.picklist(["fell", "rose"]), who: id, ...place }),
     v.strictObject({
       kind: v.literal("barkStruck"),

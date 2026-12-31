@@ -12,11 +12,19 @@ import { FULL_HEALTH, placePlayer, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { reachOfSkill } from "../aiming/skill-reach";
 import type { StrikeKind } from "../strikes";
-import { BAT_NIGHT, BAT_POUNCE, CLEAVES, NIGHTFALL, REAP_ON_BLEEDING } from "./axe-skills";
+import { BAT_NIGHT, BAT_POUNCE, CLEAVES, NIGHTFALL } from "./axe-skills";
 import { BAT_FLOCK } from "./bat-flock";
 import { THROWN_AXE } from "./thrown-axe";
 
 const HERE: GroundPoint = PLACES.stoneCircle;
+
+/** Nothing but her night gives her health back. */
+const BREATHLESS = { breathlessSteps: stepsIn(60) } as const;
+
+const IN_NIGHT = {
+  ...BREATHLESS,
+  night: { steps: stepsIn(60), heals: BAT_NIGHT.healsAtMost },
+} as const;
 
 type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind }>;
 
@@ -96,15 +104,27 @@ function combo(fight: Fight): MatchEvent[] {
 
 describe("the common attack", () => {
   test("cuts for 16, 17 and 33", () => {
-    expect(damagesOf(combo(meet([stand("enemy-0", "stoneCashew", 3)])))).toEqual([16, 17, 33]);
+    const events = combo(meet([stand("enemy-0", "stoneCashew", 3)]));
+
+    expect(damagesOf(events, "cleave")).toEqual([16, 17]);
+    expect(damagesOf(events, "reap")).toEqual([33]);
   });
 
-  test("gives 40 in the third cut to who bleeds", () => {
+  test("opens a wound with every cut, and the third one gives 33 to who already bleeds", () => {
+    const fight = meet([stand("enemy-0", "stoneCashew", 3)]);
+
+    for (const { seconds } of CLEAVES) {
+      fight.enemies.forEach((enemy) => Object.assign(enemy, { bleedSteps: 0, woundedBy: null }));
+      press(fight, "swing", seconds + 0.02);
+
+      expect(enemyOf(fight)).toMatchObject({ woundedBy: "ana" });
+      expect(enemyOf(fight).bleedSteps).toBeGreaterThan(0);
+    }
+
     const bleeding = { bleedSteps: stepsIn(4), woundedBy: "ana" };
     const events = combo(meet([stand("enemy-0", "stoneCashew", 3, bleeding)]));
 
-    expect(damagesOf(events, "cleave")).toEqual([16, 17]);
-    expect(damagesOf(events, "reap")).toEqual([REAP_ON_BLEEDING]);
+    expect(damagesOf(events, "reap")).toEqual([33]);
   });
 
   test("reaches everybody in front of her, and nobody behind", () => {
@@ -230,6 +250,25 @@ describe("the pounce", () => {
     expect(enemyOf(fight).action.kind).not.toBe("dizzy");
   });
 
+  test("takes 40 from who bleeds, and leaves the wound open", () => {
+    const wound = { bleedSteps: stepsIn(4), woundedBy: "ana" };
+    const fight = meet([stand("enemy-0", "stoneCashew", 5, wound)]);
+    const events = press(fight, "dash", BAT_POUNCE.landsAt + 0.05, {
+      target: pointAhead(HERE, 0, 5),
+    });
+
+    expect(damagesOf(events, "batPounce")).toEqual([40]);
+    expect(enemyOf(fight).bleedSteps).toBeGreaterThan(stepsIn(3));
+  });
+
+  test("opens no wound by itself", () => {
+    const fight = meet([stand("enemy-0", "stoneCashew", 5)]);
+
+    press(fight, "dash", BAT_POUNCE.landsAt + 0.05, { target: pointAhead(HERE, 0, 5) });
+
+    expect(enemyOf(fight).bleedSteps).toBe(0);
+  });
+
   test("does not make a boss dizzy", () => {
     const awake = { action: { kind: "rest", steps: 0 } } as const;
     const fight = meet([stand("enemy-0", "stoneCashew", 5, awake)]);
@@ -257,6 +296,14 @@ describe("the bats", () => {
     expect(new Set(bites)).toEqual(new Set([BAT_FLOCK.damage]));
     expect(bites.reduce((sum, damage) => sum + damage, 0)).toBe(36);
     expect(fight.called.batFlocks).toEqual([]);
+  });
+
+  test("open a wound with each bite", () => {
+    const fight = meet([stand("enemy-0", "stoneCashew", 4)]);
+
+    expect(damagesOf(press(fight, "parry", 0.8), "batBite")).toHaveLength(1);
+    expect(enemyOf(fight)).toMatchObject({ woundedBy: "ana" });
+    expect(enemyOf(fight).bleedSteps).toBeGreaterThan(0);
   });
 
   test("bite two enemies when there are two, and nobody farther than 5 meters", () => {
@@ -294,26 +341,139 @@ describe("the night of the bat", () => {
     expect(damagesOf(press(fight, "skySword", 0.6), "nightfall")).toEqual([50, 50]);
     expect(playerOf(fight).power).toBe(0);
   });
+});
 
-  test("gives 4 of health for each blow, and never more than 60", () => {
-    const night = { steps: stepsIn(60), heals: BAT_NIGHT.healsAtMost };
-    const fight = meet([stand("enemy-0", "kingCashew", 3)], {
-      night,
-      health: 20,
-      breathlessSteps: stepsIn(60),
-    });
+describe("the health of the night", () => {
+  test("gives 10 of health, 5 more for each enemy, and never more than 20", () => {
+    const openAmong = (count: number): number => {
+      const around = Array.from({ length: count }, (_, index) =>
+        stand(`enemy-${index}`, "stoneCashew", 0, pointAhead(HERE, index * 2, 3.5)),
+      );
+      const fight = meet(around, { power: NIGHTFALL.damageToFill, health: 40, ...BREATHLESS });
+      const events = press(fight, "skySword", NIGHTFALL.landsAt + 0.05);
+      const [fed] = events.filter((event) => event.kind === "fed");
 
-    press(fight, "swing", 0.4);
-    expect(playerOf(fight).health).toBe(24);
+      expect(fed).toMatchObject({ who: "ana", isOpening: true });
+      expect(fed?.sources).toHaveLength(count);
 
-    for (let turn = 0; turn < 6; turn += 1) {
-      combo(fight);
-    }
+      return playerOf(fight).health - 40;
+    };
 
-    expect(playerOf(fight).health).toBe(80);
+    expect([0, 1, 2, 3].map(openAmong)).toEqual([10, 15, 20, 20]);
   });
 
-  test("ends after 11 seconds, and gives nothing to who is whole", () => {
+  test("gives back 15% of what the cuts, the skills, the bats and the blood take", () => {
+    const healedBy = (want: Want, seconds: number, kind: StrikeKind): unknown[] => {
+      const fight = meet([stand("enemy-0", "kingCashew", 4)], { ...IN_NIGHT, health: 20 });
+      const events = press(fight, want, seconds, { target: pointAhead(HERE, 0, 4) });
+      const [fed] = events.filter((event) => event.kind === "fed");
+
+      return [damagesOf(events, kind)[0], fed?.health];
+    };
+
+    const [axe, fromAxe] = healedBy("whirlwind", 0.8, "thrownAxe");
+    const [pounce, fromPounce] = healedBy("dash", 0.5, "batPounce");
+    const [bite, fromBite] = healedBy("parry", 0.8, "batBite");
+
+    expect([axe, pounce, bite]).toEqual([20, 32, 6]);
+    expect(fromAxe).toBeCloseTo(3);
+    expect(fromPounce).toBeCloseTo(4.8);
+    expect(fromBite).toBeCloseTo(0.9);
+
+    const wound = { bleedSteps: 1, woundedBy: "ana" };
+    const cutting = meet([stand("enemy-0", "kingCashew", 3)], { ...IN_NIGHT, health: 20 });
+    const bleeding = meet([stand("enemy-0", "kingCashew", 9, wound)], { ...IN_NIGHT, health: 20 });
+
+    press(cutting, "swing", 0.3);
+    run(bleeding, 0.1);
+
+    expect(playerOf(cutting).health).toBeCloseTo(20 + 16 * BAT_NIGHT.healsShare);
+    expect(playerOf(bleeding).health).toBeCloseTo(20 + 8 * BAT_NIGHT.healsShare);
+  });
+
+  test("only drinks the health that an enemy still had", () => {
+    const fight = meet([stand("enemy-0", "cashew", 2, { health: 4 })], { ...IN_NIGHT, health: 20 });
+
+    press(fight, "swing", 0.3);
+
+    expect(playerOf(fight).health).toBeCloseTo(20 + 4 * BAT_NIGHT.healsShare);
+  });
+
+  test("never gives more than 25, with the opening, and then says nothing more", () => {
+    const around = [stand("enemy-0", "kingCashew", 3), stand("enemy-1", "kingCashew", -3)];
+    const fight = meet(around, { power: NIGHTFALL.damageToFill, health: 20, ...BREATHLESS });
+
+    press(fight, "skySword", 1.05);
+    expect(playerOf(fight).health).toBe(40);
+
+    combo(fight);
+    combo(fight);
+    expect(playerOf(fight).health).toBeCloseTo(45);
+    expect(playerOf(fight).night.steps).toBeGreaterThan(0);
+
+    expect(combo(fight).filter((event) => event.kind === "fed")).toEqual([]);
+  });
+});
+
+describe("what the night changes", () => {
+  test("makes the wounds and the bats hurt twice as much, and nothing else", () => {
+    const wound = { bleedSteps: stepsIn(4), woundedBy: "ana" };
+    const fight = meet([stand("enemy-0", "kingCashew", 3, wound)], IN_NIGHT);
+    const events = press(fight, "parry", 3);
+
+    expect(new Set(damagesOf(events, "bleeding"))).toEqual(new Set([8]));
+    expect(new Set(damagesOf(events, "batBite"))).toEqual(new Set([6]));
+    expect(damagesOf(press(fight, "swing", 0.3), "cleave")).toEqual([16]);
+  });
+
+  test("lets her call the bats again at once, and no other skill", () => {
+    const waits = { dodge: 0, whirlwind: 400, dash: 300, parry: 500, drink: 200 };
+    const fight = meet([], { power: NIGHTFALL.damageToFill, waits });
+
+    press(fight, "skySword", 0.1);
+
+    const after = playerOf(fight).waits;
+
+    expect(after.parry).toBe(0);
+    expect(after.whirlwind).toBeGreaterThan(390);
+    expect(after.dash).toBeGreaterThan(290);
+    expect(after.drink).toBeGreaterThan(190);
+  });
+
+  test("never has more than two bats of the same person", () => {
+    const fight = meet([], { power: NIGHTFALL.damageToFill });
+
+    press(fight, "parry", 0.6);
+    press(fight, "skySword", 1);
+    press(fight, "parry", 0.6);
+
+    expect(playerOf(fight).waits.parry).toBeGreaterThan(0);
+    expect(fight.called.batFlocks).toHaveLength(1);
+  });
+
+  test("lasts 8 seconds, and nothing fills the next one before its end", () => {
+    const fight = meet([stand("enemy-0", "kingCashew", 3)], { power: NIGHTFALL.damageToFill });
+
+    press(fight, "parry", 0.6);
+    press(fight, "skySword", NIGHTFALL.landsAt);
+    expect(playerOf(fight).night.steps).toBeGreaterThan(0);
+
+    for (let blow = 0; blow < 7; blow += 1) {
+      press(fight, "swing", 1);
+    }
+
+    run(fight, 0.9);
+    expect(playerOf(fight).night.steps).toBeGreaterThan(0);
+    expect(playerOf(fight).power).toBe(0);
+
+    run(fight, 0.2);
+    expect(playerOf(fight).night).toEqual({ steps: 0, heals: 0 });
+
+    press(fight, "swing", 0.4);
+    expect(playerOf(fight).power).toBeGreaterThan(0);
+  });
+
+  test("gives nothing to who is whole, and keeps it for later", () => {
     const fight = meet([stand("enemy-0", "kingCashew", 3)], { power: NIGHTFALL.damageToFill });
 
     press(fight, "skySword", 1.1);
@@ -323,10 +483,6 @@ describe("the night of the bat", () => {
       health: FULL_HEALTH,
       night: { heals: BAT_NIGHT.healsAtMost },
     });
-
-    run(fight, BAT_NIGHT.seconds);
-
-    expect(playerOf(fight).night).toEqual({ steps: 0, heals: 0 });
   });
 });
 

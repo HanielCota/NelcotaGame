@@ -1,7 +1,7 @@
 import type { Match } from "@nelcota/game";
 import type { PageMessage } from "@nelcota/protocol";
 
-import type { Seat } from "./room";
+import type { Seat } from "./seats/seat";
 
 export type MatchMessage = Extract<PageMessage, { kind: "bless" | "play" | "watch" }>;
 

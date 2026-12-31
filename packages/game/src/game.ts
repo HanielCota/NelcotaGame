@@ -19,7 +19,6 @@ export {
   BAT_POUNCE,
   CLEAVES,
   NIGHTFALL,
-  REAP_ON_BLEEDING,
 } from "./combat/axe/axe-skills";
 export { BAT_FLOCK, type BatFlock } from "./combat/axe/bat-flock";
 export { isAxeAway, THROWN_AXE, type ThrownAxe } from "./combat/axe/thrown-axe";
