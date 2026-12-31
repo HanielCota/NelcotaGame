@@ -1,4 +1,4 @@
-import type { Want } from "@nelcota/game";
+import type { HeroKind, Want } from "@nelcota/game";
 
 import type { Picks } from "./picks";
 import type { Presses } from "./presses";
@@ -15,6 +15,16 @@ const ACTION_BUTTONS = [
   [7, "skySword"], // the right trigger
   [11, "form"], // the right stick, pressed
 ] as const satisfies [number, Want][];
+
+/** The paper angel has more moves, so the drink goes to the button on the left of the middle. */
+const HERO_BUTTONS: Partial<Record<HeroKind, readonly [number, Want][]>> = {
+  paperAngel: [
+    ...ACTION_BUTTONS.filter(([, want]) => want !== "drink"),
+    [4, "bomb"], // over the left trigger
+    [10, "clones"], // the left stick, pressed
+    [8, "drink"],
+  ],
+};
 /** The left trigger, held. */
 const SPRINT_BUTTON = 6;
 const CROSS = { up: 12, down: 13, left: 14, right: 15 };
@@ -72,7 +82,10 @@ export function listenToGamepad(presses: Presses, picks: Picks, onPress: () => v
   }
 
   function readButtons(buttons: readonly GamepadButton[]): void {
-    for (const [place, want] of ACTION_BUTTONS) {
+    const { hero } = presses;
+
+    for (const [place, want] of (hero === null ? undefined : HERO_BUTTONS[hero]) ??
+      ACTION_BUTTONS) {
       readButton(want, buttons[place]?.pressed ?? false);
     }
 

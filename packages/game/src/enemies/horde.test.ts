@@ -337,7 +337,7 @@ test("a strong blow puts out the fuse, which has to burn again from the start", 
 
 test("who sprints leaves a bomb behind in every phase, and who only walks does not in the last one", () => {
   const speeds = PHASES.map((phase) =>
-    speedOf({ kind: "bombCashew", phase, chillSteps: 0, slowSteps: 0 }),
+    speedOf({ kind: "bombCashew", phase, chillSteps: 0, slowSteps: 0, sunkSteps: 0 }),
   );
 
   expect(Math.max(...speeds)).toBeLessThan(SPRINT_METERS_PER_SECOND);

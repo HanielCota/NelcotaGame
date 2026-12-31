@@ -8,11 +8,10 @@ import { type Action, isNow } from "../action";
 import { SPARK, SPARKS } from "../bonfire/bonfire-skills";
 import { type Crystal, releasedCrystal } from "../eclipse/crystals";
 import { DART, DARTS } from "../eclipse/eclipse-skills";
-import { FALCON_CUT } from "../engraving/engraving-skills";
-import { isFalcon } from "../engraving/gouge-cut";
 import { type Foe, gapTo, gapToWay } from "../foe";
 import { isLeafAction, type LeafAction, paced } from "../leaves/leaf-action";
 import { LEAF_WAVE, WHITE_RAY } from "../leaves/leaf-skills";
+import { starTurn } from "../paper/star-throw";
 import type { Strike } from "../strikes";
 import { type ArrowKind, ARROWS } from "./arrow-kinds";
 import { SHOTS, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
@@ -81,18 +80,12 @@ function releasedLeaf(action: LeafAction): ArrowKind | null {
   }
 }
 
-function releasedFalcon(action: Extract<Action, { kind: "gougeCut" }>): ArrowKind | null {
-  return isFalcon(action) && isNow(action, FALCON_CUT.releasesAt) ? "paperFalcon" : null;
-}
-
 function releasedKind(action: Action): ArrowKind | null {
   switch (action.kind) {
     case "shot":
       return isNow(action, SHOTS[action.combo].releasesAt) ? ICE_SHOTS[action.combo] : null;
     case "sunShot":
       return isNow(action, SUN_SHOT.releasesAt) ? "winterArrow" : null;
-    case "gougeCut":
-      return releasedFalcon(action);
     case "astralDart":
     case "spark": {
       const { releasesAt, kinds } = SPELLS[action.kind];
@@ -109,6 +102,11 @@ function crystalShot(crystal: Crystal | null): Shot | null {
   return crystal === null ? null : { kind: "starCrystal", ...crystal };
 }
 
+/** One of many that open like a fan, or null when none leaves in this step. */
+function turnedShot(kind: ArrowKind, heading: number, turn: number | null): Shot | null {
+  return turn === null ? null : { kind, heading: heading + turn, prey: null };
+}
+
 /** The arrow that leaves the string in this step, or null. */
 export function releasedArrow(player: Player, foes: readonly Foe[]): Shot | null {
   const { action, heading } = player;
@@ -118,9 +116,11 @@ export function releasedArrow(player: Player, foes: readonly Foe[]): Shot | null
   }
 
   if (action.kind === "iceVolley") {
-    const turn = volleyTurn(action.steps);
+    return turnedShot("volleyArrow", heading, volleyTurn(action.steps));
+  }
 
-    return turn === null ? null : { kind: "volleyArrow", heading: heading + turn, prey: null };
+  if (action.kind === "starThrow") {
+    return turnedShot("paperStar", heading, starTurn(action));
   }
 
   const kind = isLeafAction(action) ? releasedLeaf(action) : releasedKind(action);

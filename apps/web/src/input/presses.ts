@@ -30,13 +30,18 @@ export class Presses {
   private readonly pressed = new Set<Want>();
   /** Everything that holds the attack now, by its own name. */
   private readonly holders = new Set<string>();
-  private hero: HeroKind | null = null;
+  private played: HeroKind | null = null;
   private aimed: AimedPress | null = null;
   private pointedAt: AimedSkill | null = null;
 
   /** The same button starts a skill at once for one hero, and only aims for another one. */
   playWith(hero: HeroKind): void {
-    this.hero = hero;
+    this.played = hero;
+  }
+
+  /** Whose buttons these are. Null before anybody is chosen. */
+  get hero(): HeroKind | null {
+    return this.played;
   }
 
   /** Without anything held, everything happens at once. */

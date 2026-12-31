@@ -15,6 +15,7 @@ import type {
   MatchEvent,
   Mine,
   OutfitName,
+  PaperBody,
   Phase,
   Player,
   Rite,
@@ -22,7 +23,7 @@ import type {
   Tally,
   Want,
 } from "@nelcota/game";
-import { BOSSES, FINALE_STAGES, LEAF_STAGES, PHASES, WANTS } from "@nelcota/game";
+import { BOSSES, FINALE_STAGES, FLIGHTS, LEAF_STAGES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./match/actions";
@@ -42,6 +43,7 @@ import {
   listOf,
   outfit,
   place,
+  point,
   rebirths,
   steps,
   total,
@@ -94,6 +96,7 @@ export type Friend = Pick<
   | "ailment"
   | "barrier"
   | "form"
+  | "paper"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -213,6 +216,17 @@ const form: v.GenericSchema<unknown, LeafForm | null> = v.nullable(
   }),
 );
 
+/** What only the paper angel has. Null for everybody else. */
+const paper: v.GenericSchema<unknown, PaperBody | null> = v.nullable(
+  v.strictObject({
+    flight: v.picklist(FLIGHTS),
+    floor: point,
+    torn: amount,
+    rebuildWait: steps,
+    oceanSteps: steps,
+  }),
+);
+
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
@@ -232,6 +246,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
     parry: steps,
     drink: steps,
     form: steps,
+    clones: steps,
   }),
   power: amount,
   combo: v.strictObject({ next: v.picklist([0, 1, 2]), steps }),
@@ -246,6 +261,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   resistSteps: steps,
   barrier,
   form,
+  paper,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -264,6 +280,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   ailment,
   barrier,
   form,
+  paper,
   isAway: v.boolean(),
 });
 

@@ -1,9 +1,8 @@
 import {
   type Action,
   type Arrow,
-  type Beast,
+  type Butterfly,
   changeCalled,
-  type Drawing,
   ENEMIES,
   type Enemy,
   type GroundPoint,
@@ -11,6 +10,8 @@ import {
   type Match,
   type MatchEvent,
   metersBetween,
+  type PaperBomb,
+  type PaperClone,
   type Player,
   RIPE,
   type ThrownAxe,
@@ -105,7 +106,7 @@ function describeEnemy(enemy: Enemy): SentEnemy {
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
   const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
-  const { unarmedSteps, night, ailment, barrier, form } = player;
+  const { unarmedSteps, night, ailment, barrier, form, paper } = player;
   const action: Action = player.action;
 
   return {
@@ -125,6 +126,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     night,
     barrier,
     form,
+    paper,
     isAway,
   };
 }
@@ -151,25 +153,14 @@ function eyesOf(match: Match, player: Player, watching: string | null): Player {
   return match.findPlayer(watching) ?? player;
 }
 
-function describeBeast({ x, z, heading, target, ...beast }: Beast): Beast {
-  const { id, owner, beast: kind, steps, isRisen, foe } = beast;
-
+/** Many sheets fly or wait at the same time, so what nobody sees of their places stays here. */
+function describeSheet<Sheet extends Butterfly | PaperBomb | PaperClone>(sheet: Sheet): Sheet {
   return {
-    id,
-    owner,
-    beast: kind,
-    x: round(x),
-    z: round(z),
-    heading: round(heading),
-    steps,
-    isRisen,
-    foe,
-    target: { x: round(target.x), z: round(target.z) },
+    ...sheet,
+    x: round(sheet.x),
+    z: round(sheet.z),
+    heading: round(sheet.heading),
   };
-}
-
-function describeDrawing({ id, owner, beast, x, z, heading, steps }: Drawing): Drawing {
-  return { id, owner, beast, x: round(x), z: round(z), heading: round(heading), steps };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -221,8 +212,9 @@ export function lookAround(
     arrows: seen.arrows.map(describeArrow),
     thrownAxes: seen.thrownAxes.map(describeAxe),
     lunarFields: seen.lunarFields.map(describeField),
-    beasts: seen.beasts.map(describeBeast),
-    drawings: seen.drawings.map(describeDrawing),
+    butterflies: seen.butterflies.map(describeSheet),
+    paperClones: seen.paperClones.map(describeSheet),
+    paperBombs: seen.paperBombs.map(describeSheet),
     mines: mines.filter((mine) => isNear(mine, eyes)),
     hearts: hearts.filter((heart) => isNear(heart, eyes)),
     phase,

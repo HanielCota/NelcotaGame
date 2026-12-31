@@ -3,13 +3,13 @@ import type { HeroKind } from "../../players/hero";
 
 /** The skills that start on the way down of their button, because they need no aim. */
 const AT_ONCE: Readonly<Partial<Record<HeroKind, readonly Want[]>>> = {
-  engraver: ["whirlwind", "dash", "skySword"],
+  paperAngel: ["whirlwind", "dash", "skySword", "form"],
   leafSwordsman: ["whirlwind", "form"],
 };
 
 /** What goes on after its button goes up, and stops when somebody attacks. */
 const ENDS_WITH_ATTACK: Readonly<Partial<Record<HeroKind, readonly Want[]>>> = {
-  engraver: ["dash", "parry"],
+  paperAngel: ["parry"],
   leafSwordsman: ["whirlwind", "form"],
 };
 

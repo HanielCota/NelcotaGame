@@ -11,6 +11,8 @@ export const WANTS = [
   "parry",
   "drink",
   "form",
+  "clones",
+  "bomb",
 ] as const;
 
 /** One thing that somebody can ask for with one key or one button. */

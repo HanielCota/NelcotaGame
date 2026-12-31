@@ -2,23 +2,24 @@ import type {
   Arrow,
   ArrowRain,
   BatFlock,
-  Beast,
+  Butterfly,
   Called,
-  Drawing,
+  Cocoon,
   FallingSword,
   Hearth,
   LavaMeteor,
   LeafSphere,
   LunarField,
-  PeacockPage,
+  PaperBomb,
+  PaperClone,
+  PaperOcean,
   ThrownAxe,
   UmbralRift,
   Whirlwind,
 } from "@nelcota/game";
-import { DRAWN_BEASTS } from "@nelcota/game";
 import * as v from "valibot";
 
-import { amount, id, listOf, place, point, steps } from "../values";
+import { amount, id, listOf, place, steps } from "../values";
 import { arrowKind } from "./events";
 
 /** More than this of anything never fits in what somebody sees. */
@@ -99,30 +100,46 @@ const lavaMeteor: v.GenericSchema<unknown, LavaMeteor> = v.strictObject({
   steps,
 });
 
-const drawnBeast = v.picklist(DRAWN_BEASTS);
-
-const beast: v.GenericSchema<unknown, Beast> = v.strictObject({
+const butterfly: v.GenericSchema<unknown, Butterfly> = v.strictObject({
   id,
   owner: id,
-  beast: drawnBeast,
   ...place,
   heading: amount,
   steps,
-  isRisen: v.boolean(),
+  isOrigami: v.boolean(),
   foe: v.nullable(id),
-  target: point,
+  fuse: v.nullable(steps),
 });
 
-const drawing: v.GenericSchema<unknown, Drawing> = v.strictObject({
+const cocoon: v.GenericSchema<unknown, Cocoon> = v.strictObject({
   id,
   owner: id,
-  beast: drawnBeast,
+  ...place,
+  steps,
+  foe: v.nullable(id),
+});
+
+const paperClone: v.GenericSchema<unknown, PaperClone> = v.strictObject({
+  id,
+  owner: id,
   ...place,
   heading: amount,
   steps,
+  foe: v.nullable(id),
 });
 
-const peacockPage: v.GenericSchema<unknown, PeacockPage> = v.strictObject({
+const paperBomb: v.GenericSchema<unknown, PaperBomb> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  heading: amount,
+  steps,
+  foe: v.nullable(id),
+  isOnWall: v.boolean(),
+  fuse: v.nullable(steps),
+});
+
+const paperOcean: v.GenericSchema<unknown, PaperOcean> = v.strictObject({
   id,
   owner: id,
   ...place,
@@ -148,8 +165,10 @@ export const called = {
   umbralRifts: listOf(umbralRift, MAX_THINGS),
   hearths: listOf(hearth, MAX_THINGS),
   lavaMeteors: listOf(lavaMeteor, MAX_THINGS),
-  beasts: listOf(beast, MAX_THINGS),
-  drawings: listOf(drawing, MAX_THINGS),
-  peacockPages: listOf(peacockPage, MAX_THINGS),
+  butterflies: listOf(butterfly, MAX_THINGS),
+  cocoons: listOf(cocoon, MAX_THINGS),
+  paperClones: listOf(paperClone, MAX_THINGS),
+  paperBombs: listOf(paperBomb, MAX_THINGS),
+  paperOceans: listOf(paperOcean, MAX_THINGS),
   leafSpheres: listOf(leafSphere, MAX_THINGS),
 } satisfies Record<keyof Called, v.GenericSchema>;

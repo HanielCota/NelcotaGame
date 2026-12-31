@@ -21,7 +21,7 @@ const RESTART_SECONDS = 0.12;
 /** The last combo is the strongest one. */
 const LAST_COMBO = 2;
 
-type SteadyKind = Exclude<Action["kind"], "swing" | "gougeCut" | "shot">;
+type SteadyKind = Exclude<Action["kind"], "swing" | "shot">;
 
 /** The blade is heard a little before its light. */
 const FINAL_CUT_GATHERS = 0.15;
@@ -55,10 +55,15 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   flameLane: { name: "swingSpin", waitSeconds: FLAME_LANE.landsAt },
   emberCloak: { name: "guard" },
   meteorCall: { name: "skyCall" },
-  jaguarCall: { name: "swingSpin" },
-  oxRide: { name: "dash" },
-  pageFold: { name: "shadowStep" },
-  peacockCall: { name: "skyCall" },
+  starThrow: { name: "swing" },
+  butterflyCall: { name: "whirlwind" },
+  whiteBurial: { name: "swingSpin" },
+  sheetDance: { name: "shadowStep" },
+  cloneCall: { name: "guard" },
+  bombThrow: { name: "swing" },
+  detonation: { name: "guard" },
+  oceanCall: { name: "skyCall" },
+  paperSwarm: { name: "shadowStep" },
   nobleCut: { name: "swing" },
   leafVolley: { name: "swing" },
   whiteRay: { name: "polarShot", waitSeconds: WHITE_RAY.releasesAt },
@@ -82,7 +87,7 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
 };
 
 function cueOf(action: Action): Cue | null {
-  if (action.kind === "swing" || action.kind === "gougeCut") {
+  if (action.kind === "swing") {
     return { name: action.combo === LAST_COMBO ? "swingSpin" : "swing" };
   }
 

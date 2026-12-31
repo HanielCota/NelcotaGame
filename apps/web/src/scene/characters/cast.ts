@@ -4,19 +4,19 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 
 import bonfireMageUrl from "../../../assets/models/characters/bonfire-mage.glb";
 import eclipseMageUrl from "../../../assets/models/characters/eclipse-mage.glb";
-import engraverUrl from "../../../assets/models/characters/engraver.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import leafSwordsmanUrl from "../../../assets/models/characters/leaf-swordsman.glb";
+import paperAngelUrl from "../../../assets/models/characters/paper-angel.glb";
 import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import iceBowUrl from "../../../assets/models/characters/weapons/ice-bow.glb";
 import { createModelLoader } from "../drawing/model";
+import { foldPaperBody } from "../paper/body/paper-body";
 import { BatWings } from "./bat-wings";
 import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
 import { holdBonfireStaff, loadBonfireStaff } from "./weapons/bonfire-staff";
 import { type HoldBow, loadBow } from "./weapons/bow";
-import { holdGouge, loadGouge } from "./weapons/gouge";
 import { holdKatana, loadKatana } from "./weapons/katana";
 import { holdScepter, loadScepter } from "./weapons/scepter";
 import { type Hand, type HeldBlade, loadSword } from "./weapons/sword";
@@ -86,7 +86,7 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBody(vampireMaidUrl),
     loadBody(eclipseMageUrl),
     loadBody(bonfireMageUrl),
-    loadBody(engraverUrl),
+    loadBody(paperAngelUrl),
     loadBody(leafSwordsmanUrl),
   ]);
   const weapons = Promise.all([
@@ -95,20 +95,18 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBatAxe(),
     loadScepter(),
     loadBonfireStaff(),
-    loadGouge(),
     loadKatana(),
   ]);
-  const [heroine, iceArcher, vampireMaid, eclipseMage, bonfireMage, engraver, leafSwordsman] =
+  const [heroine, iceArcher, vampireMaid, eclipseMage, bonfireMage, paperAngel, leafSwordsman] =
     await bodies;
-  const [createSword, holdBow, createAxe, createScepter, createStaff, createGouge, createKatana] =
-    await weapons;
+  const [createSword, holdBow, createAxe, createScepter, createStaff, createKatana] = await weapons;
   const models: Record<HeroKind, BodyModel> = {
     swordswoman: heroine,
     iceArcher,
     vampireMaid,
     eclipseMage,
     bonfireMage,
-    engraver,
+    paperAngel,
     leafSwordsman,
   };
   const arms: Record<HeroKind, (body: Group) => Weapons> = {
@@ -117,7 +115,7 @@ export async function loadCast(): Promise<CreateCharacter> {
     vampireMaid: (body) => armMaid(body, createAxe()),
     eclipseMage: (body) => holdScepter(body, createScepter()),
     bonfireMage: (body) => holdBonfireStaff(body, createStaff()),
-    engraver: (body) => holdGouge(body, createGouge()),
+    paperAngel: foldPaperBody,
     leafSwordsman: (body) => holdKatana(body, createKatana()),
   };
 

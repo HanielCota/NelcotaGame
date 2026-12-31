@@ -19,7 +19,7 @@ const SHOW: ReadonlySet<MatchEvent["kind"]> = new Set([
 
 /**
  * What the skills draw over the match. The rest of the fight is for everybody to see: the bonfires
- * that heal, the drawings where anybody may step, and what is part of a body, as a thrown axe is.
+ * that heal, and what is part of a body, as a thrown axe is.
  */
 type TeamEffects = Pick<
   ShownFight,
@@ -31,8 +31,11 @@ type TeamEffects = Pick<
   | "umbralRifts"
   | "lavaMeteors"
   | "leafSpheres"
-  | "beasts"
-  | "peacockPages"
+  | "butterflies"
+  | "cocoons"
+  | "paperClones"
+  | "paperBombs"
+  | "paperOceans"
   | "events"
 >;
 
@@ -49,8 +52,11 @@ export function onlyMine(effects: TeamEffects, me: string): TeamEffects {
     umbralRifts: effects.umbralRifts.filter(isMine),
     lavaMeteors: effects.lavaMeteors.filter(isMine),
     leafSpheres: effects.leafSpheres.filter(isMine),
-    beasts: effects.beasts.filter(isMine),
-    peacockPages: effects.peacockPages.filter(isMine),
+    butterflies: effects.butterflies.filter(isMine),
+    cocoons: effects.cocoons.filter(isMine),
+    paperClones: effects.paperClones.filter(isMine),
+    paperBombs: effects.paperBombs.filter(isMine),
+    paperOceans: effects.paperOceans.filter(isMine),
     events: effects.events.filter(
       (event) => !SHOW.has(event.kind) || !("who" in event) || event.who === me,
     ),

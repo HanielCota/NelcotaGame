@@ -76,6 +76,9 @@ const CHILLED_REST = 1.5;
 /** Inside the circle of the moons. The cold is slower, and they do not add up. */
 const SLOWED_PACE = 0.7;
 
+/** In the middle of an ocean of sheets. */
+const SUNK_PACE = 0.3;
+
 /** What an enemy is doing. Only one thing at a time. */
 export type EnemyAction =
   /** Still a fruit on its branch. */
@@ -137,6 +140,8 @@ export interface Enemy extends Foe {
   readonly chillSteps: number;
   /** Steps in which the moons still hold its feet. */
   readonly slowSteps: number;
+  /** The same, while they sink in sheets of paper. */
+  readonly sunkSteps: number;
   readonly seal: Seal | null;
   /** Steps in which its wound still hurts. */
   readonly bleedSteps: number;
@@ -244,8 +249,15 @@ export function dyingSecondsOf(kind: EnemyKind): number {
   return isBoss ? ENEMY_LIFE.bossDying : ENEMY_LIFE.dying;
 }
 
+/** What holds the feet of somebody. */
+type Held = Pick<Enemy, "chillSteps" | "slowSteps" | "sunkSteps">;
+
 /** The share of its speed that is left. */
-function paceOf({ chillSteps, slowSteps }: Pick<Enemy, "chillSteps" | "slowSteps">): number {
+function paceOf({ chillSteps, slowSteps, sunkSteps }: Held): number {
+  if (sunkSteps > 0) {
+    return SUNK_PACE;
+  }
+
   if (chillSteps > 0) {
     return CHILLED_PACE;
   }
@@ -254,7 +266,7 @@ function paceOf({ chillSteps, slowSteps }: Pick<Enemy, "chillSteps" | "slowSteps
 }
 
 /** Meters per second that it walks now. */
-export function speedOf(enemy: Pick<Enemy, "kind" | "phase" | "chillSteps" | "slowSteps">): number {
+export function speedOf(enemy: Pick<Enemy, "kind" | "phase"> & Held): number {
   const { kind, phase } = enemy;
 
   return ENEMIES[kind].speed * STRENGTH[phase].speed * paceOf(enemy);
@@ -331,6 +343,7 @@ export function hangEnemy(
     | "part"
     | "chillSteps"
     | "slowSteps"
+    | "sunkSteps"
     | "seal"
     | "bleedSteps"
     | "woundedBy"
@@ -361,6 +374,7 @@ export function hangEnemy(
     part: 1,
     chillSteps: 0,
     slowSteps: 0,
+    sunkSteps: 0,
     seal: null,
     bleedSteps: 0,
     woundedBy: null,

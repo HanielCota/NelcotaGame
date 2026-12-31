@@ -5,12 +5,8 @@ import { type AxeAction, axeTimingOf, isAxeAction } from "./axe/axe-action";
 import { type BonfireAction, bonfireTimingOf, isBonfireAction } from "./bonfire/bonfire-action";
 import { type BowAction, bowTimingOf, isBowAction } from "./bow/bow-action";
 import { type EclipseAction, eclipseTimingOf, isEclipseAction } from "./eclipse/eclipse-action";
-import {
-  type EngravingAction,
-  engravingTimingOf,
-  isEngravingAction,
-} from "./engraving/engraving-action";
 import { isLeafAction, type LeafAction, leafTimingOf } from "./leaves/leaf-action";
+import { isPaperAction, type PaperAction, paperTimingOf } from "./paper/paper-action";
 import {
   type ComboStep,
   COUNTER,
@@ -50,8 +46,8 @@ export type Action =
   | AxeAction
   | EclipseAction
   | BonfireAction
-  | EngravingAction
   | LeafAction
+  | PaperAction
   /** The health is over. It only ends beside the campfire, when somebody helps. */
   | (Underway & { readonly kind: "fallen" });
 
@@ -60,7 +56,7 @@ export type ActiveAction = Exclude<Action, { kind: "free" }>;
 /** The ones that no bow, no axe and no magic are needed for. */
 type SwordAction = Exclude<
   ActiveAction,
-  BowAction | AxeAction | EclipseAction | BonfireAction | EngravingAction | LeafAction
+  BowAction | AxeAction | EclipseAction | BonfireAction | LeafAction | PaperAction
 >;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
@@ -96,11 +92,14 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   flameLane: "dash",
   emberCloak: "parry",
   meteorCall: "skySword",
-  gougeCut: "swing",
-  jaguarCall: "whirlwind",
-  oxRide: "dash",
-  pageFold: "parry",
-  peacockCall: "skySword",
+  starThrow: "swing",
+  butterflyCall: "whirlwind",
+  whiteBurial: "dash",
+  sheetDance: "parry",
+  oceanCall: "skySword",
+  detonation: "form",
+  cloneCall: "clones",
+  bombThrow: "bomb",
   nobleCut: "swing",
   leafVolley: "swing",
   whiteRay: "whirlwind",
@@ -122,6 +121,7 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   emperorRise: "skySword",
   finalCut: "skySword",
   counter: null,
+  paperSwarm: null,
   fallen: null,
 };
 
@@ -206,8 +206,8 @@ function timingOf(action: ActiveAction): MoveTiming {
     return bonfireTimingOf(action);
   }
 
-  if (isEngravingAction(action)) {
-    return engravingTimingOf(action);
+  if (isPaperAction(action)) {
+    return paperTimingOf(action);
   }
 
   if (isLeafAction(action)) {

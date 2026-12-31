@@ -19,7 +19,7 @@ import { ENEMIES } from "./traits";
 const BOSS_DIZZY = 0.8;
 
 /** Strong enough to stop even a boss. */
-const STUNS_BOSSES: ReadonlySet<StrikeKind> = new Set(["finalCut", "oxTrample"]);
+const STUNS_BOSSES: ReadonlySet<StrikeKind> = new Set(["finalCut"]);
 
 /** The sword of the sky throws up everybody who has where to land. */
 const TOSS_CLIMB = 8;
@@ -130,6 +130,17 @@ function pushAfter(enemy: Enemy, action: EnemyAction, { strike, from }: Blow): G
 /** The enemy with the fire of who has this name, which starts its time again. */
 export function setAblaze(enemy: Enemy, who: string): Enemy {
   return { ...enemy, blazeSteps: renewedWound(enemy.blazeSteps, BLAZE), blazeBy: who };
+}
+
+/** Nobody walks or strikes with sheets around the whole body. A boss is too big for them, and only slower. */
+export function wrapEnemy(enemy: Enemy, seconds: number): Enemy {
+  if (ENEMIES[enemy.kind].isBoss) {
+    return { ...enemy, slowSteps: Math.max(enemy.slowSteps, stepsIn(seconds)) };
+  }
+
+  return enemy.action.kind === "frozen" || !canStandHere(enemy)
+    ? enemy
+    : { ...enemy, action: { kind: "dizzy", steps: 0, seconds } };
 }
 
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */

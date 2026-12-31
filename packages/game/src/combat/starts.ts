@@ -10,10 +10,10 @@ import { AXE_MOVES } from "./axe/axe-starts";
 import { BONFIRE_MOVES } from "./bonfire/bonfire-starts";
 import { ICE_MOVES } from "./bow/ice-starts";
 import { ECLIPSE_MOVES } from "./eclipse/eclipse-starts";
-import { ENGRAVING_MOVES } from "./engraving/engraving-starts";
 import type { Foe } from "./foe";
 import { hurryLastCut, LEAF_MOVES } from "./leaves/leaf-starts";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
+import { PAPER_MOVES } from "./paper/paper-starts";
 import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
 import { stepIntoSwing } from "./stride";
 import { waitSteps } from "./upgrades";
@@ -110,8 +110,8 @@ const MOVES: Record<HeroKind, readonly Move[]> = {
   vampireMaid: AXE_MOVES,
   eclipseMage: ECLIPSE_MOVES,
   bonfireMage: BONFIRE_MOVES,
-  engraver: ENGRAVING_MOVES,
   leafSwordsman: LEAF_MOVES,
+  paperAngel: PAPER_MOVES,
 };
 
 /** The player at the beginning of what they asked for, or as they were when nothing can start. */

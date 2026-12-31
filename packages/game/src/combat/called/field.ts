@@ -20,6 +20,10 @@ interface Crowd {
   readonly pull: (hole: GroundPoint, pull: Pull) => void;
   /** Holds the feet of who has these names, only in this step. */
   readonly slow: (foes: readonly string[]) => void;
+  /** Holds almost all of their feet, only in this step. */
+  readonly sink: (foes: readonly string[]) => void;
+  /** Holds somebody in their place for this long. A boss only gets slower. */
+  readonly wrap: (foe: string, seconds: number) => void;
 }
 
 /** Who the skills meet on their way. */
@@ -34,6 +38,4 @@ export interface Field {
   readonly gather: (owner: string, gain: Gain) => void;
   /** Null when they left the match or fell. */
   readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "heading" | "action"> | null;
-  /** Everybody of the match who is on their feet. */
-  readonly readPeople: () => readonly GroundPoint[];
 }

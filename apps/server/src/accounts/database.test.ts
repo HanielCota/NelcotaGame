@@ -61,10 +61,11 @@ test("what somebody chose and paid for goes with a hero that changes its name", 
     "insert into upgrade (user_id, hero, move, level) values ('ana', 'gravityMage', 'dash', 3)",
   );
   $client.run(await Bun.file(join(MIGRATIONS, "0010_rename_engraver.sql")).text());
+  $client.run(await Bun.file(join(MIGRATIONS, "0011_rename_paper_angel.sql")).text());
 
-  expect($client.query("select hero from preference").all()).toEqual([{ hero: "engraver" }]);
+  expect($client.query("select hero from preference").all()).toEqual([{ hero: "paperAngel" }]);
   expect($client.query("select hero, move, level from upgrade").all()).toEqual([
-    { hero: "engraver", move: "dash", level: 3 },
+    { hero: "paperAngel", move: "dash", level: 3 },
   ]);
 
   $client.close();

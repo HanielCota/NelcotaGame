@@ -10,6 +10,7 @@ export function tickEnemy(enemy: Enemy): Enemy {
     burnSteps: Math.max(enemy.burnSteps - 1, 0),
     blazeSteps: Math.max(enemy.blazeSteps - 1, 0),
     slowSteps: Math.max(enemy.slowSteps - 1, 0),
+    sunkSteps: Math.max(enemy.sunkSteps - 1, 0),
     seal: stepSeal(enemy.seal),
     action: { ...enemy.action, steps: enemy.action.steps + 1 },
   };

@@ -15,8 +15,11 @@ const NOTHING = {
   umbralRifts: [],
   lavaMeteors: [],
   leafSpheres: [],
-  beasts: [],
-  peacockPages: [],
+  butterflies: [],
+  cocoons: [],
+  paperClones: [],
+  paperBombs: [],
+  paperOceans: [],
   events: [],
 };
 

@@ -23,17 +23,16 @@ import { sealedInSight } from "../eclipse/crystals";
 import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE } from "../eclipse/eclipse-skills";
 import { LUNAR_FIELD } from "../eclipse/lunar-field";
 import { beamWay, litBy } from "../eclipse/total-eclipse";
-import { JAGUAR } from "../engraving/beasts/jaguar";
-import { OX } from "../engraving/beasts/ox";
-import { PEACOCK_PAGE } from "../engraving/beasts/peacock-page";
-import { JAGUAR_CALL, OX_RIDE, PEACOCK_CALL } from "../engraving/engraving-skills";
 import { type Foe, gapToWay } from "../foe";
 import { dashReach, strongestReach, whirlwindReach } from "../leaves/leaf-reach";
 import { speedOf } from "../pace";
+import { BUTTERFLY_CALL, WHITE_BURIAL } from "../paper/paper-skills";
+import { COCOON } from "../paper/sheets/cocoon";
+import { PAPER_OCEAN } from "../paper/sheets/ocean";
 import { DASH, SKY_SWORD } from "../skills";
 import { aimDash, aimFoe, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
 import { followLock } from "./lock";
-import { foesOnWay, wayToWall } from "./straight-way";
+import { foesOnWay } from "./straight-way";
 
 /** The skills that go to a place, which a person may want to see before using them. */
 export const AIMED_SKILLS = ["whirlwind", "dash", "skySword"] as const;
@@ -134,10 +133,10 @@ function aroundWay(halfWidth: number): FindWay {
   });
 }
 
-/** Who the jaguar would jump on, or the place where it would fall. */
-const jaguarWay: FindWay = (caller, command, foes) => {
-  const foe = aimFoe(caller, command, foes, JAGUAR_CALL.sight);
-  const way = placeWay(JAGUAR.reach, JAGUAR_CALL.farthest)(caller, command, foes);
+/** Who the sheets would close around, or the place where they would fall. */
+const burialWay: FindWay = (caller, command, foes) => {
+  const foe = aimFoe(caller, command, foes, WHITE_BURIAL.sight);
+  const way = placeWay(COCOON.reach, WHITE_BURIAL.farthest)(caller, command, foes);
 
   if (foe === undefined) {
     return way;
@@ -145,21 +144,7 @@ const jaguarWay: FindWay = (caller, command, foes) => {
 
   const place = { x: foe.x, z: foe.z };
 
-  return { ...way, from: place, to: place, farthest: JAGUAR_CALL.sight, caught: [foe] };
-};
-
-/** The whole ride of who never turns the ox. */
-const rideWay: FindWay = (caller, command, foes) => {
-  const here = { x: caller.x, z: caller.z };
-  const meters = OX_RIDE.metersPerSecond * OX_RIDE.seconds;
-
-  return {
-    shape: "run",
-    ...wayToWall(here, aimDash(caller, command, foes), meters),
-    halfWidth: OX.halfWidth,
-    core: 0,
-    farthest: null,
-  };
+  return { ...way, from: place, to: place, farthest: WHITE_BURIAL.sight };
 };
 
 const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
@@ -257,12 +242,12 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
     whirlwind: placeWay(HEARTH.reach, HEARTH_CALL.farthest),
     skySword: placeWay(LAVA_METEOR.reach, METEOR_CALL.farthest, LAVA_METEOR.coreRadius),
   },
-  engraver: {
-    dash: rideWay,
-    whirlwind: jaguarWay,
-    skySword: placeWay(PEACOCK_PAGE.reach, PEACOCK_CALL.farthest),
-  },
   leafSwordsman: { dash: dashReach, whirlwind: whirlwindReach, skySword: strongestReach },
+  paperAngel: {
+    dash: burialWay,
+    whirlwind: aroundWay(BUTTERFLY_CALL.sight),
+    skySword: aroundWay(PAPER_OCEAN.reach),
+  },
 };
 
 /** What a skill would touch if it started now. It uses the aim of the real one, and changes nothing. */

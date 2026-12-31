@@ -1,4 +1,4 @@
-import { MathUtils, Vector3 } from "three";
+import { type BufferGeometry, MathUtils, Vector3 } from "three";
 import {
   attribute,
   cos,
@@ -21,8 +21,18 @@ import { BLOSSOM } from "../imperial-paint";
 
 const FULL_TURN = Math.PI * 2;
 
-/** The petal is 0.3 meters long, and the camera is far. */
-const LEAF_SIZE = 1.05;
+/** What turns around: a shape of 0.3 meters with a color in each corner, and its tones. */
+export interface SwirlLook {
+  readonly createPiece: () => BufferGeometry;
+  readonly size: number;
+  readonly tones: { readonly dark: string; readonly middle: string; readonly light: string };
+}
+
+const PETALS: SwirlLook = {
+  createPiece: createBlossomPetal,
+  size: 1.05, // the camera is far
+  tones: { dark: BLOSSOM.rose, middle: BLOSSOM.pink, light: BLOSSOM.pale },
+};
 
 /** How the leaves that turn around a place are now. */
 export interface Swirl {
@@ -86,8 +96,11 @@ export interface LeafSwirl {
   readonly follow: (swirl: Swirl, seconds: number) => void;
 }
 
-/** Many pink petals that turn around a place. The card alone moves them. */
-export function createLeafSwirl(count: number): LeafSwirl {
+/** Many petals, or something else as light, that turn around a place. The card alone moves them. */
+export function createLeafSwirl(
+  count: number,
+  { createPiece, size: pieceSize, tones }: SwirlLook = PETALS,
+): LeafSwirl {
   const age = uniform(0);
   const shape: Shape = {
     age,
@@ -104,16 +117,16 @@ export function createLeafSwirl(count: number): LeafSwirl {
   const tumble = age.mul(chance.mul(3).add(1.5)).add(order.mul(40));
   const size = shape.share.sub(order).mul(9).clamp(0, 1).mul(chance.mul(0.7).add(0.65));
   const leaf = rotate(
-    positionGeometry.mul(size).mul(LEAF_SIZE),
+    positionGeometry.mul(size).mul(pieceSize),
     vec3(tumble, angle.add(Math.PI / 2), tumble.mul(0.6)),
   );
   const tone = mix(
-    mix(paint(BLOSSOM.rose), paint(BLOSSOM.pink), order.mul(3).clamp(0, 1)),
-    paint(BLOSSOM.pale),
+    mix(paint(tones.dark), paint(tones.middle), order.mul(3).clamp(0, 1)),
+    paint(tones.light),
     chance.sub(0.62).mul(6).clamp(0, 1),
   );
   const object = new InstancedMesh(
-    createBlossomPetal(),
+    createPiece(),
     createGlowPaint({
       transparent: false,
       depthWrite: true,

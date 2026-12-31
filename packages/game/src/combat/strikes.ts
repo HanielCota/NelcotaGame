@@ -8,11 +8,10 @@ import { landAxeBlow } from "./axe/axe-strikes";
 import { landFlameLane } from "./bonfire/flame-lane";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
-import { landGougeCut } from "./engraving/gouge-cut";
-import { landPageCut } from "./engraving/page-fold";
 import { type Foe, gapTo, gapToWay } from "./foe";
 import { isLeafAction } from "./leaves/leaf-action";
 import { landLeafBlow } from "./leaves/leaf-strikes";
+import { landDance } from "./paper/sheet-dance";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -49,13 +48,14 @@ export type StrikeKind =
   | "lavaMeteor"
   | "lava"
   | "blaze"
-  | "gougeCut"
-  | "jaguarLeap"
-  | "jaguarBite"
-  | "oxTrample"
-  | "risenOx"
-  | "pageCut"
-  | "pageClose"
+  | "butterflyBurst"
+  | "origamiBurst"
+  | "burialBurst"
+  | "sheetDance"
+  | "cloneBurst"
+  | "bombBurst"
+  | "oceanBlast"
+  | "oceanEnd"
   | "nobleCut"
   | "nobleFinish"
   | "conjuredCut"
@@ -186,14 +186,17 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   lavaMeteor: { ...SPELL, move: "skySword", push: 14, blazes: true },
   lava: { ...SPELL, move: "skySword", push: 0, isLight: true, isQuiet: true, blazes: true },
   blaze: { ...SPELL, move: "swing", push: 0, isLight: true, isQuiet: true },
-  gougeCut: { ...STEEL, move: "swing", push: 3.5, isLight: true },
-  paperFalcon: { ...STEEL, move: "swing", push: 6 },
-  jaguarLeap: { ...HOLD, move: "whirlwind", dizzySeconds: 2 },
-  jaguarBite: { ...HOLD, move: "whirlwind", isLight: true, isQuiet: true },
-  oxTrample: { ...STEEL, move: "dash", push: 12, dizzySeconds: 1.25 },
-  risenOx: { ...STEEL, move: "dash", push: 12 },
-  pageCut: { ...STEEL, move: "parry", push: 9 },
-  pageClose: { ...HOLD, move: "skySword", dizzySeconds: 1.5, givesPower: false },
+  paperStar: { ...STEEL, move: "swing", push: 1.5, isLight: true },
+  butterflyBurst: { ...STEEL, move: "whirlwind", push: 0, isLight: true },
+  origamiBurst: { ...STEEL, move: "parry", push: 1, isLight: true },
+  burialBurst: { ...STEEL, move: "dash", push: 10 },
+  // Without a push, or the dance would send away who it is cutting.
+  sheetDance: { ...STEEL, move: "parry", push: 0, isLight: true },
+  cloneBurst: { ...STEEL, move: "whirlwind", push: 7 },
+  // Many of them blow up together, and one alone does not throw anybody far.
+  bombBurst: { ...STEEL, move: "swing", push: 2.5 },
+  oceanBlast: { ...SPELL, move: "skySword", push: 0, isLight: true, isQuiet: true },
+  oceanEnd: { ...SPELL, move: "skySword", push: 16, dizzySeconds: 1.5 },
   nobleCut: { ...STEEL, move: "swing", push: 4, isLight: true },
   nobleFinish: { ...STEEL, move: "swing", push: 10 },
   leafWave: { ...STEEL, move: "swing", push: 3, isLight: true },
@@ -358,12 +361,8 @@ export function landStrike(
     return landFlameLane(player, foes);
   }
 
-  if (action.kind === "gougeCut") {
-    return landGougeCut(player, action, foes);
-  }
-
-  if (action.kind === "pageFold") {
-    return landPageCut(player, foes);
+  if (action.kind === "sheetDance") {
+    return landDance(player, foes);
   }
 
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;

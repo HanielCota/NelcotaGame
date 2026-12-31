@@ -18,10 +18,6 @@ import {
 } from "../combat/eclipse/eclipse-skills";
 import { SHARDS } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
-import { JAGUAR } from "../combat/engraving/beasts/jaguar";
-import { OX } from "../combat/engraving/beasts/ox";
-import { PEACOCK_PAGE } from "../combat/engraving/beasts/peacock-page";
-import { JAGUAR_CALL, OX_RIDE, PAGE_FOLD } from "../combat/engraving/engraving-skills";
 import {
   EXECUTION,
   EXTERMINATION,
@@ -30,6 +26,10 @@ import {
   LIGHT_PRISON,
   WHITE_RAY,
 } from "../combat/leaves/leaf-skills";
+import { BUTTERFLY_CALL, SHEET_DANCE, WHITE_BURIAL } from "../combat/paper/paper-skills";
+import { BUTTERFLY } from "../combat/paper/sheets/butterflies";
+import { COCOON } from "../combat/paper/sheets/cocoon";
+import { PAPER_OCEAN } from "../combat/paper/sheets/ocean";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "../combat/skills";
 import type { UpgradedMove } from "../combat/upgrades";
 import type { HeroKind } from "../players/hero";
@@ -89,12 +89,12 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       parry: { damage: null, care: EMBER_CLOAK.holds, wait: EMBER_CLOAK.wait },
       skySword: { damage: LAVA_METEOR.coreDamage, wait: null },
     },
-    engraver: {
-      swing: { damage: ARROWS.paperFalcon.damage, wait: null },
-      whirlwind: { damage: JAGUAR.damage, wait: JAGUAR_CALL.wait },
-      dash: { damage: OX.damage, wait: OX_RIDE.wait },
-      parry: { damage: PAGE_FOLD.damage, wait: PAGE_FOLD.wait },
-      skySword: { damage: PEACOCK_PAGE.damage, wait: null },
+    paperAngel: {
+      swing: { damage: ARROWS.paperStar.damage, wait: null },
+      whirlwind: { damage: BUTTERFLY.damage, wait: BUTTERFLY_CALL.wait },
+      dash: { damage: COCOON.damage, wait: WHITE_BURIAL.wait },
+      parry: { damage: SHEET_DANCE.damage, wait: SHEET_DANCE.wait },
+      skySword: { damage: PAPER_OCEAN.lastDamage, wait: null },
     },
     // The strongest of each button, whatever he holds. The waits are of the katana.
     leafSwordsman: {

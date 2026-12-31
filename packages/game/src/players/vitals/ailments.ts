@@ -62,7 +62,7 @@ const LEAPS: Readonly<Record<HeroKind, ReadonlySet<Want>>> = {
   vampireMaid: new Set(["dodge", "dash"]),
   eclipseMage: new Set(["dodge", "parry"]),
   bonfireMage: new Set(["dodge"]),
-  engraver: new Set(["dodge", "dash"]),
+  paperAngel: new Set(["dodge"]),
   leafSwordsman: new Set(["dodge", "parry"]),
 };
 

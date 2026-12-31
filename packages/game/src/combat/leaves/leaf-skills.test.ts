@@ -16,7 +16,7 @@ import {
   run,
   standAt,
 } from "../eclipse/test-mage";
-import { cashewAt, keep } from "../engraving/test-niri";
+import { cashewAt, keep } from "../paper/test-angel";
 import type { StrikeKind } from "../strikes";
 import type { LeafStage } from "./leaf-form";
 import { FINAL_CUT, FLASH_STEP, SENTENCE } from "./leaf-skills";

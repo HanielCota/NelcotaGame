@@ -21,7 +21,7 @@ const NO_HERO_LEVELS = {
   vampireMaid: NO_LEVELS,
   eclipseMage: NO_LEVELS,
   bonfireMage: NO_LEVELS,
-  engraver: NO_LEVELS,
+  paperAngel: NO_LEVELS,
   leafSwordsman: NO_LEVELS,
 };
 

@@ -24,7 +24,7 @@ import bladeCurrent from "../../../assets/icons/leaf-swordsman/petals/blade-curr
 import celestialBlast from "../../../assets/icons/leaf-swordsman/petals/celestial-blast.webp";
 import rebuild from "../../../assets/icons/leaf-swordsman/petals/rebuild.webp";
 import caetanoPortrait from "../../../assets/portraits/heroes/caetano.webp";
-import type { HeroLook, HeroMove, MoveLook } from "./hero-look";
+import type { ButtonLook, HeroLook, HeroMove } from "./hero-look";
 
 /** The swordsman whose blade becomes leaves. The moves are the ones of his first stage. */
 export const LEAF_SWORDSMAN_LOOK: HeroLook = {
@@ -72,17 +72,16 @@ export const LEAF_SWORDSMAN_LOOK: HeroLook = {
 };
 
 /** What a button does in one stage. */
-export type StageMove = Pick<MoveLook, "name" | "icon">;
 
 interface StageLook {
   readonly name: string;
   /** What the roll leaves behind, when it is ready. */
   readonly guard: string | null;
-  readonly moves: Readonly<Record<HeroMove | "form", StageMove>>;
+  readonly moves: Readonly<Record<HeroMove | "form", ButtonLook>>;
 }
 
 const { moves: KATANA_MOVES } = LEAF_SWORDSMAN_LOOK;
-const FINAL_CUT: StageMove = { name: "Corte Final", icon: emperorSword };
+const FINAL_CUT: ButtonLook = { name: "Corte Final", icon: emperorSword };
 
 export const STAGE_LOOKS: Readonly<Record<LeafStage, StageLook>> = {
   katana: {

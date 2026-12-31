@@ -78,6 +78,8 @@ function findButtons(): ControlParts["buttons"] {
     parry: findPart("parry"),
     drink: findPart("drink"),
     form: findPart("form"),
+    clones: findPart("clones"),
+    bomb: findPart("bomb"),
   };
 }
 
@@ -271,6 +273,7 @@ function createInputs(
     box,
     stick: findPart("stick"),
     buttons,
+    wings: findPart("wings"),
     onMenu: openMenu,
     onMap() {
       if (room.stage.kind === "playing") {

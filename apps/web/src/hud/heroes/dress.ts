@@ -1,12 +1,13 @@
 import type { HeroKind, LeafStage, OutfitName } from "@nelcota/game";
 
 import { findPart, setText } from "../page";
-import type { HeroMove } from "./hero-look";
+import { type ButtonLook, type HeroMove, USUAL_WORDS, type UsualWord } from "./hero-look";
 import { HERO_LOOKS } from "./hero-looks";
-import { STAGE_LOOKS, type StageMove } from "./leaf-looks";
+import { STAGE_LOOKS } from "./leaf-looks";
 import { artOf } from "./outfit-looks";
 
 const MOVES: readonly HeroMove[] = ["swing", "whirlwind", "dash", "parry", "skySword"];
+const WORDS: readonly UsualWord[] = ["drinkKey", "drinkButton", "chatKey", "sprint"];
 
 /** Every part of the page with this attribute, or only with this value of it. */
 function findAll(attribute: string, value?: string): NodeListOf<HTMLElement> {
@@ -29,7 +30,7 @@ function showTexts(parts: Iterable<HTMLElement>, text: string): void {
   }
 }
 
-function showMove(move: string, { name, icon }: StageMove): void {
+function showMove(move: string, { name, icon }: ButtonLook): void {
   showTexts(findAll("data-move-name", move), name);
   showPictures(findAll("data-move-icon", move), icon);
 }
@@ -79,8 +80,8 @@ export interface Dressed {
 
 /**
  * Puts the face, the names, the color and the pictures of a hero in the page. `data-move-name`,
- * `data-move-about` and `data-move-icon` say which move a part is about, and `data-hero` keeps a
- * part for one hero.
+ * `data-move-about` and `data-move-icon` say which move a part is about, `data-word` which word it
+ * tells, and `data-hero` keeps a part for some heroes, with a space between them.
  */
 export function createDress(): (dressed: Dressed) => void {
   const power = findPart("power");
@@ -92,7 +93,7 @@ export function createDress(): (dressed: Dressed) => void {
     worn = hero;
     showStage = createStageDress(); // the buttons were of somebody else
 
-    const { role, about, portrait, color, moves } = HERO_LOOKS[hero];
+    const { role, about, portrait, color, moves, more = {}, words = {} } = HERO_LOOKS[hero];
 
     document.documentElement.style.setProperty("--hero", color);
     showPictures(findAll("data-hero-face"), portrait);
@@ -105,8 +106,16 @@ export function createDress(): (dressed: Dressed) => void {
       showTexts(findAll("data-move-about", move), moves[move].about);
     }
 
+    for (const [move, look] of Object.entries(more)) {
+      showMove(move, look);
+    }
+
+    for (const word of WORDS) {
+      showTexts(findAll("data-word", word), words[word] ?? USUAL_WORDS[word]);
+    }
+
     for (const part of document.querySelectorAll<HTMLElement>("[data-hero]")) {
-      part.hidden = part.dataset["hero"] !== hero;
+      part.hidden = !(part.dataset["hero"] ?? "").split(" ").includes(hero);
     }
   }
 

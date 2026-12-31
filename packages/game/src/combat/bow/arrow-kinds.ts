@@ -9,7 +9,7 @@ export type ArrowKind =
   | "starCrystal"
   | "spark"
   | "strongSpark"
-  | "paperFalcon"
+  | "paperStar"
   | "whiteRay"
   | "leafWave"
   | "seaWave"
@@ -45,8 +45,7 @@ export const ARROWS = {
   spark: { metersPerSecond: 22, meters: 11, halfWidth: 0.35, damage: 7, isPiercing: false },
   /** The third of the combo, which sets who it hits on fire. */
   strongSpark: { metersPerSecond: 24, meters: 12, halfWidth: 0.5, damage: 11, isPiercing: false },
-  /** The third cut of the gouge, with the wings open. */
-  paperFalcon: { metersPerSecond: 24, meters: 14, halfWidth: 0.8, damage: 20, isPiercing: true },
+  paperStar: { metersPerSecond: 26, meters: 12, halfWidth: 0.35, damage: 6, isPiercing: false },
   whiteRay: { metersPerSecond: 75, meters: 15, halfWidth: 0.35, damage: 45, isPiercing: true },
   /** Leaves one behind the other, as wide as a person. */
   leafWave: { metersPerSecond: 22, meters: 11, halfWidth: 0.9, damage: 18, isPiercing: true },

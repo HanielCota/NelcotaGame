@@ -69,4 +69,37 @@ export function listenToButtons(
   connect("parry", buttons.parry);
   connect("drink", buttons.drink);
   connect("form", buttons.form);
+  connect("clones", buttons.clones);
+  connect("bomb", buttons.bomb);
+}
+
+/** A button that stays on until the next touch, because no finger is left to hold it. */
+export function listenToSwitch(button: HTMLElement): { isOn: () => boolean; turnOff: () => void } {
+  let isOn = false;
+
+  function turn(next: boolean): void {
+    isOn = next;
+    button.setAttribute("aria-pressed", String(next));
+  }
+
+  // On the way down, because a finger that is already walking makes the browser drop the click.
+  button.addEventListener("pointerdown", () => {
+    turn(!isOn);
+  });
+  button.addEventListener("click", ({ detail }) => {
+    // No pointer made this click: it came from the keyboard or from a screen reader.
+    if (detail === 0) {
+      turn(!isOn);
+    }
+  });
+  button.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+  });
+
+  return {
+    isOn: () => isOn,
+    turnOff() {
+      turn(false);
+    },
+  };
 }

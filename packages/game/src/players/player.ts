@@ -3,9 +3,10 @@ import { type Action, FREE } from "../combat/action";
 import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
 import { METEOR_CALL } from "../combat/bonfire/bonfire-skills";
 import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
-import { PEACOCK_CALL } from "../combat/engraving/engraving-skills";
 import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
 import { SUPREME_RELEASE } from "../combat/leaves/leaf-skills";
+import { foldBody, type PaperBody } from "../combat/paper/folded-body";
+import { OCEAN_CALL } from "../combat/paper/paper-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
@@ -24,6 +25,8 @@ export interface Waits {
   readonly drink: number;
   /** Only for who changes what they hold. */
   readonly form: number;
+  /** Only for who has a sixth skill. */
+  readonly clones: number;
 }
 
 /** The full health of almost every hero. */
@@ -39,7 +42,7 @@ export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   vampireMaid: FULL_HEALTH,
   eclipseMage: 75,
   bonfireMage: 80,
-  engraver: FULL_HEALTH,
+  paperAngel: FULL_HEALTH,
   leafSwordsman: FULL_HEALTH,
 };
 
@@ -57,7 +60,7 @@ export const FULL_STAMINAS: Readonly<Record<HeroKind, number>> = {
   vampireMaid: CLOSE_STAMINA,
   eclipseMage: FAR_STAMINA,
   bonfireMage: FAR_STAMINA,
-  engraver: FAR_STAMINA,
+  paperAngel: FAR_STAMINA,
   leafSwordsman: CLOSE_STAMINA,
 };
 
@@ -68,7 +71,7 @@ export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   vampireMaid: NIGHTFALL.damageToFill,
   eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
   bonfireMage: METEOR_CALL.powerToFill,
-  engraver: PEACOCK_CALL.damageToFill,
+  paperAngel: OCEAN_CALL.damageToFill,
   leafSwordsman: SUPREME_RELEASE.powerToFill,
 };
 
@@ -132,6 +135,8 @@ export interface Player extends Build {
   readonly barrier: Barrier | null;
   /** What the blade of the swordsman of the leaves is now. Null for everybody else. */
   readonly form: LeafForm | null;
+  /** What the body of the paper angel remembers. Null for everybody else. */
+  readonly paper: PaperBody | null;
 }
 
 /** The most health that somebody may have now. */
@@ -162,7 +167,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     heading: 0,
     speed: 0,
     action: FREE,
-    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0, form: 0 },
+    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0, form: 0, clones: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
     health: mostHealthOf({ hero, rebirths }),
@@ -176,6 +181,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     resistSteps: 0,
     barrier: null,
     form: hero === "leafSwordsman" ? KATANA_FORM : null,
+    paper: hero === "paperAngel" ? foldBody({ x, z }) : null,
   };
 }
 

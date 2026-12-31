@@ -49,7 +49,7 @@ const HANGING: Record<HeroKind, readonly Hanging[]> = {
   vampireMaid: LONG_HAIR_AND_SKIRT,
   eclipseMage: LONG_HAIR_AND_SKIRT,
   bonfireMage: LONG_HAIR_AND_SKIRT,
-  engraver: LONG_COAT,
+  paperAngel: LONG_COAT,
   leafSwordsman: LONG_HAIR_AND_CAPE,
 };
 

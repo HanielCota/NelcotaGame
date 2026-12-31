@@ -1,10 +1,24 @@
 /** The buttons that do something else with each hero. Everybody rolls in the same way. */
 export type HeroMove = "swing" | "whirlwind" | "dash" | "parry" | "skySword";
 
-export interface MoveLook {
+/** What a button needs to say. */
+export interface ButtonLook {
   readonly name: string;
-  readonly about: string;
   readonly icon: string;
+}
+
+/** The words of the page that change with the hero, as they are for most of them. */
+export const USUAL_WORDS = {
+  drinkKey: "F",
+  drinkButton: "LB",
+  chatKey: "C",
+  sprint: "Correr",
+} as const;
+
+export type UsualWord = keyof typeof USUAL_WORDS;
+
+export interface MoveLook extends ButtonLook {
+  readonly about: string;
   /** What its damage is about. */
   readonly blow: string;
   /** What it gives to the friends, when it gives something. */
@@ -25,4 +39,8 @@ export interface HeroLook {
   /** How it is to play with this one. */
   readonly about: string;
   readonly moves: Readonly<Record<HeroMove, MoveLook>>;
+  /** The buttons that only some heroes have. */
+  readonly more?: Readonly<Partial<Record<"form" | "clones" | "bomb", ButtonLook>>>;
+  /** Where the page tells of something else than usual, such as another key. */
+  readonly words?: Readonly<Partial<Record<UsualWord, string>>>;
 }

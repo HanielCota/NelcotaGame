@@ -13,6 +13,8 @@ export const STAMINA_COSTS: Readonly<Record<Want, number>> = {
   swing: 0,
   drink: 0,
   form: 0,
+  clones: 18,
+  bomb: 0, // its own time already holds it back
 };
 
 /** It starts to come back after a moment without spending, also in the middle of a fight. */

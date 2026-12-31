@@ -1,7 +1,7 @@
 import { hasStaminaFor, isAbleTo, type Player, POWER_TO_FILL, STEP_SECONDS } from "@nelcota/game";
 
 import { createLeafSign } from "./leaf-sign";
-import { findPart } from "./page";
+import { findPart, setText } from "./page";
 
 /** The button calls the eye once, when its skill is ready again. */
 const HOP = [{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }];
@@ -23,6 +23,8 @@ export interface SkillButtons {
   skySword: HTMLElement;
   drink: HTMLElement;
   form: HTMLElement;
+  clones: HTMLElement;
+  bomb: HTMLElement;
 }
 
 type Readiness = Pick<
@@ -144,18 +146,22 @@ function createDrinkButton(button: HTMLElement): (steps: number, drinks: number)
 }
 
 /** Shows on each button how much its skill still asks for. */
-export function createSkillBar(buttons: SkillButtons): (player: Readiness) => void {
-  const waiting = (["dodge", "whirlwind", "dash", "parry", "form"] as const).map((skill) => ({
-    skill,
-    button: new SkillButton(buttons[skill]),
-    read: readWait(),
-  }));
+export function createSkillBar(buttons: SkillButtons): (player: Readiness, bombs: number) => void {
+  const waiting = (["dodge", "whirlwind", "dash", "parry", "form", "clones"] as const).map(
+    (skill) => ({
+      skill,
+      button: new SkillButton(buttons[skill]),
+      read: readWait(),
+    }),
+  );
   const skySword = new SkillButton(buttons.skySword);
+  const bomb = new SkillButton(buttons.bomb);
+  const count = findPart("bomb-count");
 
   const showLeaves = createLeafSign();
   const showDrinks = createDrinkButton(buttons.drink);
 
-  return (player) => {
+  return (player, bombs) => {
     const { hero, waits, power, drinks } = player;
 
     for (const { skill, button, read } of waiting) {
@@ -167,5 +173,8 @@ export function createSkillBar(buttons: SkillButtons): (player: Readiness) => vo
     skySword.tire(!isAbleTo(player, "skySword"));
     showDrinks(waits.drink, drinks);
     showLeaves(player);
+    bomb.tire(!isAbleTo(player, "bomb"));
+    setText(count, String(bombs));
+    count.hidden = bombs === 0;
   };
 }

@@ -1,4 +1,4 @@
-import { isTransformed, turnBetween } from "@nelcota/game";
+import { turnBetween } from "@nelcota/game";
 import {
   type AnimationClip,
   type Interpolant,
@@ -11,21 +11,22 @@ import {
   Vector3,
 } from "three";
 
-import type { Pose } from "../pose";
+import { isFloating, type Pose } from "../pose";
 
 /** What people do with the arms while they walk. */
 const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set([
   "shot",
   "astralDart",
   "spark",
-  "gougeCut",
+  "starThrow",
+  "bombThrow",
   "leafVolley",
   "leafControl",
 ]);
 
 /** Nobody walks in the air. */
-function isWalkingShot({ action, form }: Pose): boolean {
-  return WALKING_SHOTS.has(action.kind) && !isTransformed({ form: form ?? null });
+function isWalkingShot(pose: Pose): boolean {
+  return WALKING_SHOTS.has(pose.action.kind) && !isFloating(pose);
 }
 
 const LEGS = ["UpLeg", "Leg", "Foot", "ToeBase"].flatMap((part) => [`Left${part}`, `Right${part}`]);
