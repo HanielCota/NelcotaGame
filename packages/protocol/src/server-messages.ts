@@ -34,6 +34,7 @@ import {
   amount,
   coins,
   drinks,
+  foeHealth,
   gifts,
   id,
   levels,
@@ -120,6 +121,25 @@ export type SeenEnemy = Pick<
   | "action"
 >;
 
+/** What most enemies have most of the time. It never travels, and the page fills in what is missing. */
+export const AT_REST = {
+  height: 0,
+  isAngry: false,
+  part: 1,
+  chillSteps: 0,
+  bleedSteps: 0,
+  burnSteps: 0,
+  blazeSteps: 0,
+  slowSteps: 0,
+  weakSteps: 0,
+  seal: null,
+} as const satisfies Partial<SeenEnemy>;
+
+/** An enemy as it travels. What is missing is at rest. */
+export type SentEnemy = Omit<SeenEnemy, keyof typeof AT_REST> & {
+  readonly [Key in keyof typeof AT_REST]?: SeenEnemy[Key] | undefined;
+};
+
 export type SeenDummy = Pick<Dummy, "id" | "strikeSteps">;
 
 /** What one person sees of the match after a step. */
@@ -147,6 +167,9 @@ export interface MatchState extends Called {
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
 }
+
+/** A state as it travels, before the page reads it. */
+export type SentState = Omit<MatchState, "enemies"> & { readonly enemies: readonly SentEnemy[] };
 
 /** What one person did in a match that was won. */
 export interface Result extends Tally {
@@ -242,18 +265,18 @@ const seal: v.GenericSchema<unknown, Seal> = v.strictObject({
 const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   id,
   ...place,
-  height: amount,
+  height: v.optional(amount, AT_REST.height),
   heading: amount,
-  health: amount,
-  isAngry: v.boolean(),
-  part: v.picklist([1, 2, 3]),
-  chillSteps: steps,
-  bleedSteps: steps,
-  burnSteps: steps,
-  blazeSteps: steps,
-  slowSteps: steps,
-  weakSteps: steps,
-  seal: v.nullable(seal),
+  health: foeHealth,
+  isAngry: v.optional(v.boolean(), AT_REST.isAngry),
+  part: v.optional(v.picklist([1, 2, 3]), AT_REST.part),
+  chillSteps: v.optional(steps, AT_REST.chillSteps),
+  bleedSteps: v.optional(steps, AT_REST.bleedSteps),
+  burnSteps: v.optional(steps, AT_REST.burnSteps),
+  blazeSteps: v.optional(steps, AT_REST.blazeSteps),
+  slowSteps: v.optional(steps, AT_REST.slowSteps),
+  weakSteps: v.optional(steps, AT_REST.weakSteps),
+  seal: v.optional(v.nullable(seal), AT_REST.seal),
   action: enemyAction,
 });
 
@@ -353,10 +376,13 @@ const refusal = v.picklist(["noRoom", "roomFull", "serverFull"]);
 export type Refusal = v.InferOutput<typeof refusal>;
 
 const serverMessage = v.variant("kind", [
-  /** The ticket belongs to this person only: with it they take their place back. */
-  v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id }),
+  /**
+   * The ticket belongs to this person only: with it they take their place back. The number is of the
+   * match that is played or waited for, so who was away during the end of one knows that it is over.
+   */
+  v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id, match: total }),
   v.strictObject({ kind: v.literal("refused"), reason: refusal }),
-  v.strictObject({ kind: v.literal("waiting"), room: waitingRoom }),
+  v.strictObject({ kind: v.literal("waiting"), match: total, room: waitingRoom }),
   v.strictObject({ kind: v.literal("pong"), sequence: total }),
   /** The first one tells that the match started. */
   v.strictObject({ kind: v.literal("state"), state: matchState }),
@@ -372,6 +398,10 @@ const serverMessage = v.variant("kind", [
 ]);
 
 export type ServerMessage = v.InferOutput<typeof serverMessage>;
+
+/** What the server says. Only the state is smaller than what the page reads from it. */
+export type SentMessage =
+  Exclude<ServerMessage, { kind: "state" }> | { readonly kind: "state"; readonly state: SentState };
 
 export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
 

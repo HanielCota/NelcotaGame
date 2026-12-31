@@ -42,8 +42,13 @@ export function headingTo(from: GroundPoint, to: GroundPoint): number {
   return Math.atan2(to.x - from.x, to.z - from.z);
 }
 
+/** The length of a way. `Math.hypot` is slower, and the language lets each browser round it differently. */
+export function lengthOf(x: number, z: number): number {
+  return Math.sqrt(x * x + z * z);
+}
+
 export function metersBetween(one: GroundPoint, other: GroundPoint): number {
-  return Math.hypot(one.x - other.x, one.z - other.z);
+  return lengthOf(one.x - other.x, one.z - other.z);
 }
 
 /** 0 in the middle of the area, 1 on its edge and more outside. */

@@ -85,9 +85,14 @@ export function softenedDamage(player: Gifted, damage: number): number {
   return damage * (1 - shareOf(player, "bark"));
 }
 
-/** Always a whole number, as the power is. */
-export function blessedPower(player: Gifted, power: number): number {
-  return Math.round(power * (1 + shareOf(player, "star")));
+/**
+ * Always a whole number, as the power is. What comes little by little says how much came before, or
+ * each small part would lose its own fraction.
+ */
+export function blessedPower(player: Gifted, power: number, before = 0): number {
+  const share = 1 + shareOf(player, "star");
+
+  return Math.round((before + power) * share) - Math.round(before * share);
 }
 
 /** The seconds of a wait, for who has quicker hands. */

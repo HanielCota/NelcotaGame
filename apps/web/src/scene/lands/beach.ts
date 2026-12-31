@@ -29,7 +29,7 @@ export async function createBeach(): Promise<Group> {
   await pause();
   group.add(createPebbles(land.middle, SHELLS));
   await pause();
-  group.add(createGrass(paint.meadow, { middle: land.middle, grows: growsOnSand }));
+  group.add(await createGrass(paint.meadow, { middle: land.middle, grows: growsOnSand }));
 
   return group;
 }

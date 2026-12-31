@@ -14,13 +14,13 @@ import {
   RIPE,
   type ThrownAxe,
 } from "@nelcota/game";
-import type { Friend, MatchState, SeenEnemy } from "@nelcota/protocol";
+import { AT_REST, type Friend, type SentEnemy, type SentState } from "@nelcota/protocol";
 
 /** A little farther than the camera and the map of the page show. */
 const SIGHT_METERS = 34;
 
 /** Everything about one person that only their own page has to know. */
-interface OwnState extends Pick<MatchState, "step" | "done" | "early" | "events"> {
+interface OwnState extends Pick<SentState, "step" | "done" | "early" | "events"> {
   /** The friend that they asked to follow. */
   readonly watching?: string | null;
 }
@@ -72,26 +72,33 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
   return enemy.action !== RIPE && (isNear(enemy, eyes) || isNear(enemy.perch, eyes));
 }
 
-function describeEnemy(enemy: Enemy): SeenEnemy {
-  const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
-  const { part, burnSteps, blazeSteps, slowSteps, weakSteps, seal } = enemy;
+/** Undefined leaves the message, and the page puts the usual value back. */
+function unlessAtRest<Key extends keyof typeof AT_REST>(
+  key: Key,
+  value: Enemy[Key],
+): Enemy[Key] | undefined {
+  return value === AT_REST[key] ? undefined : value;
+}
+
+function describeEnemy(enemy: Enemy): SentEnemy {
+  const { id, x, z, heading, health, action } = enemy;
 
   return {
     id,
     x: round(x),
     z: round(z),
-    height: round(height),
+    height: unlessAtRest("height", round(enemy.height)),
     heading: round(heading),
     health: round(health),
-    isAngry,
-    part,
-    chillSteps,
-    bleedSteps,
-    burnSteps,
-    blazeSteps,
-    slowSteps,
-    weakSteps,
-    seal,
+    isAngry: unlessAtRest("isAngry", enemy.isAngry),
+    part: unlessAtRest("part", enemy.part),
+    chillSteps: unlessAtRest("chillSteps", enemy.chillSteps),
+    bleedSteps: unlessAtRest("bleedSteps", enemy.bleedSteps),
+    burnSteps: unlessAtRest("burnSteps", enemy.burnSteps),
+    blazeSteps: unlessAtRest("blazeSteps", enemy.blazeSteps),
+    slowSteps: unlessAtRest("slowSteps", enemy.slowSteps),
+    weakSteps: unlessAtRest("weakSteps", enemy.weakSteps),
+    seal: unlessAtRest("seal", enemy.seal),
     action,
   };
 }
@@ -154,7 +161,7 @@ export function lookAround(
   me: string,
   people: readonly Presence[],
   { step, done, early, events, watching = null }: OwnState,
-): MatchState | null {
+): SentState | null {
   const body = match.findBody(me);
 
   if (body === undefined) {

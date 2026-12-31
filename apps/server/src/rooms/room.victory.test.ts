@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { createMatch, type Match, STANDING, type Tally } from "@nelcota/game";
-import { readServerMessage, type ServerMessage, STEPS_PER_STATE } from "@nelcota/protocol";
+import { readServerMessage, type SentMessage, STEPS_PER_STATE } from "@nelcota/protocol";
 
 import { Room } from "./room";
 import type { Link, Seat } from "./seats/seat";
@@ -9,9 +9,9 @@ import { NOW } from "./test-fighter";
 
 /** Everything that one page heard, after the same trip that a message makes over the network. */
 class FakePage implements Link {
-  readonly messages: ServerMessage[] = [];
+  readonly messages: SentMessage[] = [];
 
-  send(message: ServerMessage): void {
+  send(message: SentMessage): void {
     const received = readServerMessage(JSON.stringify(message));
 
     if (received === null) {
@@ -25,9 +25,9 @@ class FakePage implements Link {
     this.messages.push({ kind: "refused", reason: "noRoom" });
   }
 
-  hear<Kind extends ServerMessage["kind"]>(kind: Kind): Extract<ServerMessage, { kind: Kind }>[] {
+  hear<Kind extends SentMessage["kind"]>(kind: Kind): Extract<SentMessage, { kind: Kind }>[] {
     return this.messages.filter(
-      (message): message is Extract<ServerMessage, { kind: Kind }> => message.kind === kind,
+      (message): message is Extract<SentMessage, { kind: Kind }> => message.kind === kind,
     );
   }
 }
@@ -103,6 +103,39 @@ test("who comes back after the victory hears the results again", () => {
   room.comeBack({ ticket: seat.ticket, player: "ana" }, page);
 
   expect(page.hear("won")).toHaveLength(1);
+});
+
+test("who opens the page again after the victory hears the results too", () => {
+  const { room, seat } = win();
+  const page = new FakePage();
+
+  room.closePage(seat);
+  enter(room, page, "Ana");
+
+  expect(page.hear("won")).toEqual([{ kind: "won", results: [RESULT] }]);
+});
+
+test("each match of a room has its own number, which is also the one of who waits for it", () => {
+  const { room, ana, seat } = win();
+  const numberFor = (): number | undefined => {
+    const page = new FakePage();
+
+    seat.link = null;
+    room.comeBack({ ticket: seat.ticket, player: "ana" }, page);
+
+    return page.hear("welcome").at(-1)?.match;
+  };
+
+  expect([ana.hear("welcome").at(-1)?.match, numberFor()]).toEqual([0, 0]);
+
+  room.receive(seat, { kind: "again" });
+  expect(numberFor()).toBe(1);
+
+  const page = new FakePage();
+
+  enter(room, page, "Bia");
+  room.advance();
+  expect(page.hear("waiting").at(-1)?.match).toBe(1);
 });
 
 test("after the victory anybody calls everybody back to the room, where nobody is ready", () => {

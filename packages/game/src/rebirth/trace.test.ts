@@ -40,3 +40,16 @@ test("who comes back starts clean when the phase is another one", () => {
 
   expect(playerOf(fight, "ana")).toMatchObject({ health: 100, rebirths: 0 });
 });
+
+test("who comes back is not better than when they left", () => {
+  const fight = gather(["ana", "bia"]);
+
+  fight.place("ana", { ...playerOf(fight, "ana"), health: 8 });
+
+  const trace = fight.remove("ana");
+
+  fight.enter("ana-again", "lagoon", HERO);
+  fight.recall("ana-again", trace);
+
+  expect(playerOf(fight, "ana-again").health).toBe(8);
+});

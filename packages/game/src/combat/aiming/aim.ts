@@ -1,5 +1,11 @@
 import { turnBetween } from "../../geometry/blend";
-import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
+import {
+  type GroundPoint,
+  headingTo,
+  lengthOf,
+  metersBetween,
+  pointAhead,
+} from "../../geometry/shapes";
 import type { Command } from "../../players/command";
 import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
@@ -50,7 +56,7 @@ type Body = Pick<Player, "x" | "z" | "heading">;
 
 /** Where somebody asks to go, or null when they stand still. */
 export function walkHeading({ walk }: Command): number | null {
-  return Math.hypot(walk.x, walk.z) < SHORTEST_WALK ? null : Math.atan2(walk.x, walk.z);
+  return lengthOf(walk.x, walk.z) < SHORTEST_WALK ? null : Math.atan2(walk.x, walk.z);
 }
 
 /** Where a place is, or null when it is under the feet, which is no direction. */

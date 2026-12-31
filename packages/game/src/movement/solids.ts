@@ -1,5 +1,5 @@
 import { clamp } from "../geometry/blend";
-import { type GroundPoint, metersBetween, type Placement } from "../geometry/shapes";
+import { type GroundPoint, lengthOf, metersBetween, type Placement } from "../geometry/shapes";
 import type { LandmarkKind } from "../map/landmarks";
 import { type Land, THING_KINDS, type ThingKind } from "../map/lands/land";
 import { LANDS, metersFromMiddle } from "../map/lands/lands";
@@ -242,7 +242,7 @@ function wayOut(solid: Solid, body: GroundPoint, bodyRadius: number): GroundPoin
   const reach = footprint.round * scale + bodyRadius;
   const awayX = x - clamp(x, -halfX, halfX);
   const awayZ = z - clamp(z, -halfZ, halfZ);
-  const away = Math.hypot(awayX, awayZ);
+  const away = lengthOf(awayX, awayZ);
 
   if (away >= reach) {
     return null;
