@@ -201,3 +201,15 @@ body {
 #stick[hidden] {
   display: none;
 }
+
+#graphics-usage {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: 10000;
+  padding: 4px 8px;
+  color: var(--snow);
+  background: var(--navy);
+  font-size: 14px;
+  pointer-events: none;
+}

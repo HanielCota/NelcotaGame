@@ -1,4 +1,4 @@
-import { WebGPURenderer } from "three/webgpu";
+import { GPUTimer, WebGPURenderer } from "three/webgpu";
 
 /** In the address of the page: `?painel`. */
 const PANEL_PARAMETER = "painel";
@@ -18,6 +18,71 @@ async function openPanel(renderer: WebGPURenderer): Promise<void> {
   // Inside the box of the game, a click in the panel would also be a blow.
   document.body.append(inspector.domElement);
   renderer.inspector = inspector;
+}
+
+/** Developer-only timing. Using the regular renderer keeps the numbers comparable to gameplay. */
+export async function openStats(renderer: WebGPURenderer) {
+  try {
+    return await attachStats(renderer);
+  } catch (error) {
+    console.warn("Graphics metrics are unavailable", error);
+
+    return null;
+  }
+}
+
+async function attachStats(renderer: WebGPURenderer) {
+  if (!new URLSearchParams(location.search).has("stats")) {
+    return null;
+  }
+
+  const { default: Stats } = await import("stats-gl");
+  const stats = new Stats({ horizontal: true });
+  const timer = new GPUTimer(renderer);
+  let gpu = "—";
+  let measuring = false;
+  const usage = document.createElement("output");
+
+  // Three r188 exposes GPU time through GPUTimer instead of renderer.info.
+  usage.id = "graphics-usage";
+  document.body.append(stats.dom, usage);
+  let next = 0;
+
+  return {
+    begin(now: number) {
+      stats.begin();
+      measuring = now >= next;
+      if (measuring) {
+        timer.begin();
+      }
+    },
+    update(now: number) {
+      stats.end();
+      stats.update();
+      if (measuring) {
+        timer
+          .end()
+          .then((result) => {
+            gpu = result === null ? "—" : result.delta.toFixed(2) + " ms";
+          })
+          .catch(() => {
+            gpu = "—";
+          });
+      }
+
+      if (now >= next) {
+        const { memory, render } = renderer.info;
+
+        usage.textContent = `GPU ${gpu} · ${(memory.total / 1048576).toFixed(1)} MiB · ${memory.textures} texturas · ${render.drawCalls} chamadas · ${render.triangles} triângulos`;
+        next = now + 500;
+      }
+    },
+    close() {
+      usage.remove();
+      stats.dom.remove();
+      stats.dispose();
+    },
+  };
 }
 
 /** Three.js gives an object with the type of the error, although its types say that it is a text. */

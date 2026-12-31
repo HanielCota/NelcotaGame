@@ -187,10 +187,15 @@ test(
   TEST_MS,
 );
 
-test(
-  "in every size, each skill has room for a finger and covers no other",
-  async () => {
-    await using view = await openWithDrinks("Duda");
+test.each([
+  ["swordswoman", "Duda", 7],
+  ["leafSwordsman", "Beto", 8],
+] as const)(
+  "in every size, each skill for %s has room for a finger and covers no other",
+  async (hero, name, count) => {
+    await using view = await openWithDrinks(name);
+
+    await view.evaluate(`document.getElementById("hero-${hero}").click()`);
 
     await play(view);
 
@@ -202,7 +207,7 @@ test(
       await view.resize(width, height);
       // eslint-disable-next-line no-await-in-loop -- the reason above
       const problems = await view.evaluate(`(() => {
-        const skills = [...document.querySelectorAll("#moves > .skill")].map((skill) => {
+        const skills = [...document.querySelectorAll("#moves > .skill:not([hidden])")].map((skill) => {
           const { left, top, width } = skill.getBoundingClientRect();
 
           return { id: skill.id, x: left + width / 2, y: top + width / 2, radius: width / 2 };
@@ -222,7 +227,12 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], count: 7, over: [], small: [] });
+      expect(problems).toEqual({
+        size: [width, height],
+        count,
+        over: [],
+        small: [],
+      });
     }
   },
   TEST_MS,

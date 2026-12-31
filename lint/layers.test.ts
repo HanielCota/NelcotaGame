@@ -37,6 +37,14 @@ const SUPPORT_FILES: Record<string, string> = {
   "packages/game/src/combat/damage.ts": PART_CODE,
   "packages/game/node_modules/koota/package.json": packageJson("koota", "./index.js"),
   "packages/game/node_modules/koota/index.js": PART_CODE,
+  "packages/game/node_modules/three/package.json": JSON.stringify({
+    name: "three",
+    type: "module",
+    exports: { ".": "./index.js", "./addons/*": "./addons/*" },
+  }),
+  "packages/game/node_modules/three/index.js": PART_CODE,
+  "packages/game/node_modules/three/addons/math/ImprovedNoise.js": PART_CODE,
+  "packages/game/node_modules/three/addons/controls/OrbitControls.js": PART_CODE,
   "packages/protocol/package.json": packageJson("@nelcota/protocol", "./src/messages.ts"),
   "packages/protocol/src/messages.ts": PART_CODE,
   "apps/server/package.json": packageJson("@nelcota/server", "./src/main.ts"),
@@ -63,6 +71,7 @@ const LINKS = {
 
 const BLOCKED: Record<string, string> = {
   "packages/game/src/draws.ts": importOf("three"),
+  "packages/game/src/orbits.ts": importOf("three/addons/controls/OrbitControls.js"),
   "packages/game/src/moves-camera.ts": importOf("../../../apps/web/src/scene/camera"),
   "packages/game/src/sends.ts": importOf("../../protocol/src/messages"),
   "packages/game/src/waits.ts": "export const wait = () => setTimeout(() => 1, 10);\n",
@@ -94,6 +103,7 @@ const BLOCKED: Record<string, string> = {
 
 const ACCEPTED: Record<string, string> = {
   "packages/game/src/stores-entities.ts": importOf("koota"),
+  "packages/game/src/terrain.ts": importOf("three/addons/math/ImprovedNoise.js"),
   "packages/game/src/uses-combat.ts": importOf("./combat/damage"),
   "packages/protocol/src/uses-game.ts": importOf("@nelcota/game"),
   "apps/server/src/uses-game.ts": importOf("@nelcota/game"),
@@ -106,7 +116,7 @@ const ACCEPTED: Record<string, string> = {
   "apps/web/src/app/connects-network.ts": importOf("../network/connection"),
 };
 
-const LAYER_RULES = /no-restricted-(?:paths|globals|properties)|no-unresolved/;
+const LAYER_RULES = /no-restricted-(?:paths|globals|properties|imports)|no-unresolved/;
 
 let project = "";
 let problems: string[] = [];

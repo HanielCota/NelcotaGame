@@ -1,4 +1,4 @@
-import { createLoopPlayer } from "../apps/web/src/audio/mixer/loop-player";
+import { selectLoop } from "../apps/web/src/audio/mixer/loop-player";
 import { createAccountWindow } from "../apps/web/src/hud/account/account-window";
 import { createContactsWindow } from "../apps/web/src/hud/contacts/contacts-window";
 import { createInvite } from "../apps/web/src/hud/friends/invite";
@@ -118,7 +118,15 @@ async function changeName() {
 async function countStarts(): Promise<number> {
   const context = new AudioContext();
   const file = Promise.withResolvers<AudioBuffer>();
-  const play = createLoopPlayer(context, context.destination, () => file.promise, 1);
+  const play = selectLoop(
+    () => file.promise,
+    (buffer) => {
+      const source = new AudioBufferSourceNode(context, { buffer });
+
+      source.start();
+    },
+    () => undefined,
+  );
   const loop = { url: "first", volume: 0, loopSeconds: 1 };
   const start = Object.getOwnPropertyDescriptor(AudioBufferSourceNode.prototype, "start");
   let starts = 0;

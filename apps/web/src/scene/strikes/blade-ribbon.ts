@@ -137,9 +137,10 @@ function joinRows(shape: BufferGeometry, samples: readonly Sample[], rows: numbe
 
 /** Bends both sides of the piece that starts at a sample. A cut does not know the one before it. */
 function bendPieces(samples: readonly Sample[], index: number): void {
-  const [last, before, after, next] = [index - 1, index, index + 1, index + 2].map(
-    (place) => samples[place],
-  );
+  const last = samples[index - 1];
+  const before = samples[index];
+  const after = samples[index + 1];
+  const next = samples[index + 2];
 
   if (before === undefined || after === undefined) {
     return;

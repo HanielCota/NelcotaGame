@@ -1,45 +1,51 @@
+import { Howl } from "howler";
+import pMemoize from "p-memoize";
+
 const LOAD_TIMEOUT_MS = 30_000;
+/** Skip the silence at the edge of the MP3 when jumping back to the start. */
+const LOOP_START_MS = 1000;
 
-/** Returns null when a sound did not come. The game goes on without that one. */
-export type SoundLoader = (url: string) => Promise<AudioBuffer | null>;
+interface SoundFile {
+  readonly url: string;
+  readonly loopSeconds?: number;
+}
 
-/** Share pending and decoded files. A later selection can retry a missing file. */
-export function createSoundLoader(context: BaseAudioContext): SoundLoader {
-  const known = new Map<string, Promise<AudioBuffer | null>>();
+export type SoundLoader = (file: SoundFile) => Promise<Howl | null>;
 
-  async function load(url: string): Promise<AudioBuffer | null> {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
+async function loadSound({ url, loopSeconds }: SoundFile): Promise<Howl | null> {
+  const ready = Promise.withResolvers<void>();
+  const sound = new Howl({
+    src: [url],
+    preload: false,
+    volume: 0,
+    sprite: loopSeconds === undefined ? {} : { repeat: [LOOP_START_MS, loopSeconds * 1000, true] },
+    onload: () => ready.resolve(),
+    onloaderror: (_id, error) => ready.reject(error),
+  });
+  const timer = setTimeout(
+    () => ready.reject(new Error("Sound loading timed out")),
+    LOAD_TIMEOUT_MS,
+  );
 
-      if (!response.ok) {
-        throw new Error(`The sound answered with status ${response.status}`);
-      }
+  try {
+    sound.load();
+    await ready.promise;
 
-      return await context.decodeAudioData(await response.arrayBuffer());
-    } catch (error) {
-      console.warn(`The sound ${url} could not be loaded`, error);
+    return sound;
+  } catch (error) {
+    sound.unload();
+    console.warn(`The sound ${url} could not be loaded`, error);
 
-      return null;
-    }
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
+}
 
-  return (url) => {
-    const existing = known.get(url);
-
-    if (existing !== undefined) {
-      return existing;
-    }
-
-    const loading = load(url).then((buffer) => {
-      if (buffer === null) {
-        known.delete(url);
-      }
-
-      return buffer;
-    });
-
-    known.set(url, loading);
-
-    return loading;
-  };
+/** Share a single Howl across simultaneous requests, leaving failures available to retry. */
+export function createSoundLoader(): SoundLoader {
+  return pMemoize(loadSound, {
+    cacheKey: ([file]) => file.url,
+    shouldCache: (sound) => sound !== null,
+  });
 }

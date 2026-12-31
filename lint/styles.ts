@@ -1,3 +1,5 @@
+import { parse } from "postcss";
+
 import { listProject } from "./folders";
 
 /* Checks the rules of .claude/rules/design.md and frontend.md that CSS can break. */
@@ -13,7 +15,9 @@ export interface Style {
   text: string;
 }
 
-export interface Declaration {
+interface Declaration {
+  line: number;
+  explained: boolean;
   file: string;
   name: string;
   value: string;
@@ -28,15 +32,33 @@ export async function readStyles(root: string): Promise<Style[]> {
   );
 }
 
-export function declarationsOf({ file, text }: Style): Declaration[] {
-  const withoutComments = text.replaceAll(/\/\*.*?\*\//gs, "");
+function declarationsOf({ file, text }: Style): Declaration[] {
+  const sheet = parse(text, { from: file });
+  const comments = new Set<number>();
+  const declarations: Declaration[] = [];
 
-  return [...withoutComments.matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map(
-    ([, name = "", value = ""]) => ({ file, name, value: value.trim() }),
-  );
+  sheet.walkComments(({ source, text: reason }) => {
+    if (source?.start !== undefined && reason.trim() !== "") {
+      comments.add(source.start.line);
+    }
+  });
+
+  sheet.walkDecls(({ prop, value, source }) => {
+    const line = source?.start?.line ?? 1;
+
+    declarations.push({
+      file,
+      line,
+      name: prop.startsWith("--") ? prop : prop.toLowerCase(),
+      value,
+      explained: comments.has(line),
+    });
+  });
+
+  return declarations;
 }
 
-export function tokensIn(value: string): string[] {
+function tokensIn(value: string): string[] {
   return [...value.matchAll(/var\(\s*(--[\w-]+)/g)].map(([, name = ""]) => name);
 }
 
@@ -61,18 +83,16 @@ function findSmallTexts(declarations: Declaration[]): string[] {
     .map(({ file, name, value }) => `${file}: ${name}: ${value} is below ${MIN_TEXT_PX}px`);
 }
 
-function findHiddenFocus({ file, text }: Style): string[] {
-  return text.split("\n").flatMap((line, index) => {
-    const hidesFocus = /outline(?:-style|-width)?\s*:\s*(?:none|0)\b/.test(line);
+function findHiddenFocus({ name, value, file, line, explained }: Declaration): string[] {
+  if (explained || !/^outline(?:-style|-width)?$/.test(name) || !/^(?:none|0)\b/i.test(value)) {
+    return [];
+  }
 
-    if (!hidesFocus || /\/\*\s*\S.*\*\//.test(line)) {
-      return [];
-    }
-
-    return [`${file}:${index + 1}: keep the focus visible, or write the reason on the same line`];
-  });
+  return [`${file}:${line}: keep the focus visible, or write the reason on the same line`];
 }
 
 export function findStyleProblems(styles: Style[]): string[] {
-  return [...styles.flatMap(findHiddenFocus), ...findSmallTexts(styles.flatMap(declarationsOf))];
+  const declarations = styles.flatMap(declarationsOf);
+
+  return [...declarations.flatMap(findHiddenFocus), ...findSmallTexts(declarations)];
 }

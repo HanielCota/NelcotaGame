@@ -13,6 +13,13 @@
   width: min(460px, 100% - var(--from-left) - var(--from-right) - 386px); /* beside the skills */
 }
 
+/* Caetano has one more skill beside the three regular buttons and the ultimate. */
+@media (width > 760px) and (height > 480px) and (pointer: fine) {
+  #hud:has(#form:not([hidden])) #hero {
+    width: min(460px, 100% - var(--from-left) - var(--from-right) - 434px);
+  }
+}
+
 /* The bars come out from behind the picture, each one from where its curve is. */
 #hero .ring {
   z-index: 1;

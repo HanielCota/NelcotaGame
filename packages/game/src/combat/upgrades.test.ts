@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { MOVE_NUMBERS } from "../balance/move-numbers";
 import { NO_GIFTS } from "../blessings/blessings";
 import { Horde } from "../enemies/horde";
 import { Fight } from "../fight";
@@ -12,7 +13,6 @@ import { type Build, NO_KIT, placePlayer, POWER_TO_FILL } from "../players/playe
 import { HAUL } from "../rebirth/haul";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import { HERE, stand } from "./eclipse/test-mage";
-import { MOVE_NUMBERS } from "./move-numbers";
 import {
   damageWith,
   NO_LEVELS,
