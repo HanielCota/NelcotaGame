@@ -15,13 +15,35 @@ const PERFECT = "Perfeito!";
 
 type Teller = GroundPoint & { readonly hero: HeroKind };
 
-/** The page tells only what is about its own person, who may not want the numbers. */
-function isTold(event: MatchEvent, me: string, hasNumbers: boolean): boolean {
-  const isNumber = ["hit", "hurt", "drained", "healed", "drank", "fed"].includes(event.kind);
+const NUMBERS: ReadonlySet<MatchEvent["kind"]> = new Set([
+  "hit",
+  "hurt",
+  "drained",
+  "healed",
+  "drank",
+  "fed",
+  "covered",
+  "absorbed",
+]);
+
+/**
+ * The page tells only what is about its own person, who may not want the numbers. Who cares for the
+ * others also sees what the others received.
+ */
+function isTold(
+  event: MatchEvent,
+  { me, hero, hasNumbers }: { me: string; hero: HeroKind; hasNumbers: boolean },
+): boolean {
+  const isNumber = NUMBERS.has(event.kind);
+  const isCare = event.kind === "healed" || event.kind === "covered";
 
   // Everybody of the match receives the coins, whoever gave the last blow.
   if (event.kind === "defeated") {
     return true;
+  }
+
+  if (hero === "bonfireMage" && isCare) {
+    return hasNumbers;
   }
 
   return "who" in event && event.who === me && (hasNumbers || !isNumber);
@@ -83,10 +105,8 @@ export function createFightTexts(
       return;
     }
 
-    const { x, z } = event;
-
     texts.add(`${AILMENT_NAMES[event.ailment]}!`, "ailment", () =>
-      placeOnScreen(camera, { x, y: floorHeightAt(event), z }),
+      placeOnScreen(camera, { x: event.x, y: floorHeightAt(event), z: event.z }),
     );
   }
 
@@ -95,8 +115,15 @@ export function createFightTexts(
       texts.add(`−${Math.round(event.damage)}`, "wound", () => overHead(event));
     }
 
-    if (event.kind === "healed" || event.kind === "drank") {
-      texts.add(`+${Math.ceil(event.health)}`, "cure", () => overHead(here));
+    if (event.kind === "healed" || event.kind === "drank" || event.kind === "covered") {
+      const place = event.who === me ? here : event;
+      const look = event.kind === "covered" ? "shelter" : "cure";
+
+      texts.add(`+${Math.ceil(event.health)}`, look, () => overHead(place));
+    }
+
+    if (event.kind === "absorbed") {
+      texts.add(`−${Math.ceil(event.health)}`, "shelter", () => overHead(here));
     }
   }
 
@@ -107,7 +134,9 @@ export function createFightTexts(
       texts.add(`+${health}`, "cure", () => overHead(here));
     }
 
-    for (const event of events.filter((one) => isTold(one, me, hasNumbers))) {
+    const reader = { me, hero: player.hero, hasNumbers };
+
+    for (const event of events.filter((one) => isTold(one, reader))) {
       if (event.kind === "hit") {
         const look = event.damage >= STRONG_DAMAGE ? "strong-damage" : "damage";
 

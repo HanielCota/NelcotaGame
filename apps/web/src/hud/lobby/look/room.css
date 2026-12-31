@@ -68,6 +68,11 @@
   translate: -53%;
 }
 
+#spots [data-wears="bonfireMage"] img {
+  top: -3%;
+  translate: -51%;
+}
+
 #spots .plate {
   position: absolute;
   inset: auto 0 14.5%;

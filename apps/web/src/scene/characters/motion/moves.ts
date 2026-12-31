@@ -59,8 +59,25 @@ const ECLIPSE_MOVES = [
   "cheer",
 ] as const;
 
+const BONFIRE_MOVES = [
+  "dodge",
+  "fall",
+  "spark",
+  "strongSpark",
+  "hearthCall",
+  "flameLane",
+  "emberCloak",
+  "meteorCall",
+  "rise",
+  "cheer",
+] as const;
+
 export type Move = (
-  typeof SWORD_MOVES | typeof ICE_MOVES | typeof AXE_MOVES | typeof ECLIPSE_MOVES
+  | typeof SWORD_MOVES
+  | typeof ICE_MOVES
+  | typeof AXE_MOVES
+  | typeof ECLIPSE_MOVES
+  | typeof BONFIRE_MOVES
 )[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
@@ -69,6 +86,7 @@ export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   iceArcher: ICE_MOVES,
   vampireMaid: AXE_MOVES,
   eclipseMage: ECLIPSE_MOVES,
+  bonfireMage: BONFIRE_MOVES,
 };
 
 export interface PlayedMove {
@@ -83,6 +101,7 @@ const COMBOS = {
   shot: ["shotRight", "shotLow", "shotStrong"],
   cleave: ["cleaveRight", "cleaveLeft", "reap"],
   astralDart: ["astralDart", "astralDart", "strongDart"],
+  spark: ["spark", "spark", "strongSpark"],
 } as const satisfies Partial<Record<Action["kind"], readonly Move[]>>;
 
 /** A perfect answer turns around in the middle and strikes again. */

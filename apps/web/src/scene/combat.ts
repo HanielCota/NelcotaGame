@@ -3,6 +3,7 @@ import { Group, type Object3D } from "three";
 
 import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
+import { createBonfireGrounds } from "./bonfire/bonfire-grounds";
 import type { ShownPerson } from "./characters/people";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
@@ -160,6 +161,7 @@ function createFightView(
   const swords = new Pool(object, createSkySword);
   const showFlights = createFlights(object, (owner) => reactions.orbOf(owner));
   const showGrounds = createEclipseGrounds(object);
+  const showBonfires = createBonfireGrounds(object, feeling.me);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
   const flocks = new Pool(object, createBatFlockMaker());
@@ -180,29 +182,16 @@ function createFightView(
         fight.player,
         fight.fallingSwords.filter(({ owner }) => owner === feeling.me),
       );
-      winds.show(fight.whirlwinds, (drawing, wind) => {
-        drawing.show(wind);
-      });
-      seals.show(sealsOf(fight, feeling.me), (drawing, seal) => {
-        drawing.show(seal);
-      });
-      swords.show(fight.fallingSwords, (drawing, sword) => {
-        drawing.show(sword);
-      });
+      winds.show(fight.whirlwinds, (drawing, wind) => drawing.show(wind));
+      seals.show(sealsOf(fight, feeling.me), (drawing, seal) => drawing.show(seal));
+      swords.show(fight.fallingSwords, (drawing, sword) => drawing.show(sword));
       showFlights(fight.arrows, seconds);
       showGrounds(fight);
-      rains.show(fight.arrowRains, (drawing, rain) => {
-        drawing.show(rain);
-      });
-      axes.show(fight.thrownAxes, (drawing, axe) => {
-        drawing.show(axe);
-      });
-      flocks.show(fight.batFlocks, (drawing, flock) => {
-        drawing.show(flock);
-      });
-      hearts.show(fight.hearts, (drawing, heart) => {
-        drawing.show(heart);
-      });
+      showBonfires(fight);
+      rains.show(fight.arrowRains, (drawing, rain) => drawing.show(rain));
+      axes.show(fight.thrownAxes, (drawing, axe) => drawing.show(axe));
+      flocks.show(fight.batFlocks, (drawing, flock) => drawing.show(flock));
+      hearts.show(fight.hearts, (drawing, heart) => drawing.show(heart));
     },
   };
 }

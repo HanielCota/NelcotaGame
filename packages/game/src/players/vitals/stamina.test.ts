@@ -33,6 +33,7 @@ describe("the stamina", () => {
     { hero: "vampireMaid", rolls: 5 },
     { hero: "iceArcher", rolls: 4 },
     { hero: "eclipseMage", rolls: 4 },
+    { hero: "bonfireMage", rolls: 4 },
   ] as const)("$rolls rolls in a row empty the one of the $hero", ({ hero, rolls }) => {
     const rested = placePlayer(PLACES.ranch, { hero });
 

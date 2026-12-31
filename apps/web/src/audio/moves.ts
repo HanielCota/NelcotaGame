@@ -1,6 +1,8 @@
 import {
   type Action,
   AXE_THROW,
+  FLAME_LANE,
+  HEARTH_CALL,
   ICE_VOLLEY,
   RAIN_SHOT,
   SEAL_CALL,
@@ -43,6 +45,11 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   constellation: { name: "starVolley" },
   umbralStep: { name: "shadowStep" },
   totalEclipse: { name: "totalEclipse" },
+  spark: { name: "starShot" },
+  hearthCall: { name: "heal", waitSeconds: HEARTH_CALL.callsAt },
+  flameLane: { name: "swingSpin", waitSeconds: FLAME_LANE.landsAt },
+  emberCloak: { name: "guard" },
+  meteorCall: { name: "skyCall" },
 };
 
 function cueOf(action: Action): Cue | null {

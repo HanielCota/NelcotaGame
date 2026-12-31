@@ -27,6 +27,11 @@ const MOVES = [
   "constellation",
   "umbralStep",
   "totalEclipse",
+  "spark",
+  "hearthCall",
+  "flameLane",
+  "emberCloak",
+  "meteorCall",
 ] as const;
 
 const ARROW_KINDS = [
@@ -37,6 +42,8 @@ const ARROW_KINDS = [
   "astralDart",
   "strongDart",
   "starCrystal",
+  "spark",
+  "strongSpark",
 ] as const;
 
 export const arrowKind = exactly<ArrowKind>()(v.picklist(ARROW_KINDS));
@@ -69,6 +76,11 @@ const strike = exactly<StrikeKind>()(
     "riftImplosion",
     "eclipseBeam",
     "eclipseBurst",
+    "hearth",
+    "flameLane",
+    "lavaMeteor",
+    "lava",
+    "blaze",
     "ember",
     "thunder",
   ]),
@@ -179,7 +191,12 @@ export const matchEvent = exactly<MatchEvent>()(
       ...place,
     }),
     v.strictObject({ kind: v.literal("afflicted"), who: id, ailment: ailmentKind, ...place }),
-    v.strictObject({ kind: v.picklist(["healed", "drank"]), who: id, health: amount, ...place }),
+    v.strictObject({
+      kind: v.picklist(["healed", "drank", "covered", "absorbed"]),
+      who: id,
+      health: amount,
+      ...place,
+    }),
     v.strictObject({
       kind: v.literal("fed"),
       who: id,

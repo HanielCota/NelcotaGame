@@ -39,6 +39,16 @@ export function describeResults(
 
     return tally === undefined
       ? []
-      : [{ id, nickname, hero, outfit, ...tally, damage: Math.round(tally.damage) }];
+      : [
+          {
+            id,
+            nickname,
+            hero,
+            outfit,
+            ...tally,
+            damage: Math.round(tally.damage),
+            care: Math.round(tally.care),
+          },
+        ];
   });
 }

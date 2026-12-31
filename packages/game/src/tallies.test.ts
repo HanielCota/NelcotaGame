@@ -79,9 +79,10 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
     damage: fullHealthOf({ ...cashew, party: 2 }),
     defeats: 1,
     falls: 0,
+    care: 0,
     coins,
   });
-  expect(results.get("bia")).toEqual({ damage: 0, defeats: 0, falls: 0, coins });
+  expect(results.get("bia")).toEqual({ damage: 0, defeats: 0, falls: 0, care: 0, coins });
 });
 
 test("the dummies of the ranch give no damage to the results", () => {
@@ -110,4 +111,20 @@ test("each fall counts, and going to another place does not forget it", () => {
   fight.place("ana", { ...placePlayer(HERE), health: FULL_HEALTH });
 
   expect(finish(fight).get("ana")?.falls).toBe(1);
+});
+
+test("the health that somebody gives back is theirs in the results", () => {
+  const fight = new Fight(5, new Horde([]));
+
+  fight.enter("ana", "ranch", { hero: "bonfireMage", ...NO_KIT });
+  fight.enter("bia", "ranch", { hero: "swordswoman", ...NO_KIT });
+  fight.place("ana", placePlayer(HERE, { hero: "bonfireMage" }));
+  fight.place("bia", { ...placePlayer(HERE), health: 95, breathlessSteps: stepsIn(60) });
+  fight.wish("ana", { ...STANDING, target: HERE, wants: ["whirlwind"] });
+  run(fight, stepsIn(2));
+
+  const results = finish(fight);
+
+  expect(results.get("ana")?.care).toBe(5);
+  expect(results.get("bia")?.care).toBe(0);
 });

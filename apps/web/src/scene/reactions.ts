@@ -12,6 +12,7 @@ import { Group, type Object3D } from "three";
 
 import { BloodThreads } from "./bats/blood-threads";
 import { createNightBurst } from "./bats/night-burst";
+import { BONFIRE_BURSTS } from "./bonfire/bonfire-bursts";
 import { createAilmentWatch } from "./characters/ailments/ended-ailments";
 import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People, type ShownPerson } from "./characters/people";
@@ -58,6 +59,8 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "nightfall",
   "umbralStep",
   "totalEclipse",
+  "flameLane",
+  "meteorCall",
 ]);
 
 /** What an enemy that looks for a fight does. The others do not call the eyes. */
@@ -247,6 +250,15 @@ export class Reactions {
       this.throw(BURSTS.cure, event, 1.2);
     }
 
+    if (event.kind === "covered") {
+      this.throw(BONFIRE_BURSTS.goldenLeaves, event, 1.3);
+    }
+
+    if (event.kind === "absorbed") {
+      this.throw(BONFIRE_BURSTS.bonfireFlames, event, 1.3);
+      this.feel(event.who, 0.25);
+    }
+
     if (event.kind === "healed" || event.kind === "drank") {
       this.throw(BURSTS.cure, event, 0.9);
     }
@@ -362,9 +374,9 @@ export class Reactions {
     this.people.find(who)?.bite(impact.biteSeconds);
   }
 
-  /** The light of ice or of the eclipse where a blow hits. Returns if there is any. */
+  /** The light of ice, fire or the eclipse where a blow hits. Returns if there is any. */
   private shine({ strike, damage, x, z }: EventOf<"hit">): boolean {
-    const { snowflake, star, landingStar } = STRIKE_LOOKS[strike];
+    const { snowflake, star, landingStar, isFire } = STRIKE_LOOKS[strike];
 
     if (snowflake !== null) {
       this.ice.flash({ x, z }, snowflake, damage);
@@ -383,7 +395,7 @@ export class Reactions {
       this.eclipse.crown({ x, z });
     }
 
-    return snowflake !== null || star !== null || landingStar !== null;
+    return isFire || snowflake !== null || star !== null || landingStar !== null;
   }
 
   private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {

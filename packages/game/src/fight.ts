@@ -1,6 +1,7 @@
 import { blessedDamage, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
 import { drinkBlood, strongerAtNight } from "./combat/axe/bat-night";
+import { Care } from "./combat/bonfire/care";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
@@ -68,6 +69,7 @@ export class Fight {
   results: ReadonlyMap<string, Tally> | null = null;
   private readonly miracles: Miracles;
   private readonly tallies = new Tallies();
+  private readonly care = new Care(this.players, this.tallies);
   private events: MatchEvent[] = [];
   private named = 0;
   private readonly chance: () => number;
@@ -90,8 +92,8 @@ export class Fight {
     this.horde = horde;
     this.dummies = placeDummies(phase);
     this.chance = createChance(seed);
-    this.called = this.callNothing();
-    this.hearts = this.dropNothing();
+    this.called = new CalledSkills(() => this.createId(), this.chance);
+    this.hearts = new FallenHearts(this.chance, () => this.createId());
     this.rebirths = new Rebirths(phase);
     this.ritual = new Ritual(phase);
     this.miracles = new Miracles(this.players, this.chance);
@@ -188,6 +190,7 @@ export class Fight {
 
     this.horde.face(this.players.size);
     this.called.step(this.field);
+    this.care.warm(this.called.hearths, this.events);
     this.dripWounds();
     this.burn();
     this.moveDummies();
@@ -228,6 +231,7 @@ export class Fight {
 
     this.events.push(...newsOf(id, ready, player));
     this.called.call(id, player, foes);
+    this.care.cover(id, this.events);
 
     const reached = [...this.readFoes(), ...this.ritual.trees.readBarks()];
     const strike = landStrike(player, reached, this.blowAnsweredBy(player));
@@ -301,14 +305,6 @@ export class Fight {
     this.rebirths.spend(id);
     this.place(id, { ...born, safeSteps: stepsIn(REBIRTH.safeSeconds) });
     this.events.push({ kind: "rose", who: id, x, z });
-  }
-
-  private callNothing(): CalledSkills {
-    return new CalledSkills(() => this.createId(), this.chance);
-  }
-
-  private dropNothing(): FallenHearts {
-    return new FallenHearts(this.chance, () => this.createId());
   }
 
   /** The name of something that appears during the match. */
@@ -464,8 +460,8 @@ export class Fight {
     this.progress = new PhaseProgress(phase, losses);
     this.horde = new Horde(growEnemies(phase));
     this.dummies = placeDummies(phase);
-    this.called = this.callNothing();
-    this.hearts = this.dropNothing();
+    this.called = new CalledSkills(() => this.createId(), this.chance);
+    this.hearts = new FallenHearts(this.chance, () => this.createId());
     this.rebirths = new Rebirths(phase, losses);
     this.ritual = new Ritual(phase);
     this.miracles.putOut();
@@ -525,6 +521,8 @@ export class Fight {
 
       if (after !== player) {
         this.players.set(who, after);
+        const hit = { striker: blow.foe.id, horde: this.horde };
+        this.care.thankOwner(player, after, hit, this.events);
       }
 
       if (!isFallen(player) && isFallen(after)) {

@@ -2,6 +2,7 @@ import type { GroundPoint } from "../geometry/shapes";
 import type { Want } from "../players/command";
 import { STEP_SECONDS, stepsIn, type Underway } from "../time";
 import { type AxeAction, axeTimingOf, isAxeAction } from "./axe/axe-action";
+import { type BonfireAction, bonfireTimingOf, isBonfireAction } from "./bonfire/bonfire-action";
 import { type BowAction, bowTimingOf, isBowAction } from "./bow/bow-action";
 import { type EclipseAction, eclipseTimingOf, isEclipseAction } from "./eclipse/eclipse-action";
 import {
@@ -42,13 +43,14 @@ export type Action =
   | BowAction
   | AxeAction
   | EclipseAction
+  | BonfireAction
   /** The health is over. It only ends beside the campfire, when somebody helps. */
   | (Underway & { readonly kind: "fallen" });
 
 export type ActiveAction = Exclude<Action, { kind: "free" }>;
 
-/** The ones that no bow, no axe and no scepter are needed for. */
-type SwordAction = Exclude<ActiveAction, BowAction | AxeAction | EclipseAction>;
+/** The ones that no bow, no axe, no scepter and no staff are needed for. */
+type SwordAction = Exclude<ActiveAction, BowAction | AxeAction | EclipseAction | BonfireAction>;
 
 /** What somebody can start by asking for it, or by answering a blow. Nobody asks to fall. */
 export type MoveKind = Exclude<ActiveAction["kind"], "fallen">;
@@ -78,6 +80,11 @@ const WANTS_OF: Record<ActiveAction["kind"], Want | null> = {
   constellation: "dash",
   umbralStep: "parry",
   totalEclipse: "skySword",
+  spark: "swing",
+  hearthCall: "whirlwind",
+  flameLane: "dash",
+  emberCloak: "parry",
+  meteorCall: "skySword",
   counter: null,
   fallen: null,
 };
@@ -157,6 +164,10 @@ function timingOf(action: ActiveAction): MoveTiming {
 
   if (isEclipseAction(action)) {
     return eclipseTimingOf(action);
+  }
+
+  if (isBonfireAction(action)) {
+    return bonfireTimingOf(action);
   }
 
   return isBowAction(action) ? bowTimingOf(action) : swordTimingOf(action);

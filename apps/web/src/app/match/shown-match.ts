@@ -46,6 +46,7 @@ type Look = Pick<
   | "unarmedSteps"
   | "night"
   | "ailment"
+  | "barrier"
 >;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
@@ -254,6 +255,8 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     batFlocks: calledBetween(before.batFlocks, after.batFlocks, moment),
     lunarFields: calledBetween(before.lunarFields, after.lunarFields, moment),
     umbralRifts: calledBetween(before.umbralRifts, after.umbralRifts, moment),
+    hearths: calledBetween(before.hearths, after.hearths, moment),
+    lavaMeteors: calledBetween(before.lavaMeteors, after.lavaMeteors, moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),

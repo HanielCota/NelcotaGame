@@ -420,6 +420,16 @@
             />
             <span>Maga</span>
           </label>
+          <label>
+            <input id="hero-bonfireMage" type="radio" name="hero" />
+            <img
+              src="../../assets/portraits/heroes/bonfire-mage.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span>Fogueira</span>
+          </label>
         </fieldset>
       </div>
       <div id="upgrades" hidden>
@@ -479,6 +489,15 @@
                 alt="Maga do Eclipse"
               />
             </label>
+            <label>
+              <input id="upgrade-hero-bonfireMage" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/bonfire-mage.webp"
+                width="192"
+                height="192"
+                alt="Maga da Fogueira"
+              />
+            </label>
           </div>
         </fieldset>
         <div class="words">
@@ -496,6 +515,18 @@
                         <use href="#icon-forward" /></svg
                       ><span class="for-readers"> passa para </span
                       ><strong id="upgrade-damage-next"></strong
+                    ></span>
+                  </dd>
+                </div>
+                <div id="upgrade-care">
+                  <dt id="upgrade-care-name"></dt>
+                  <dd>
+                    <span id="upgrade-care-now"></span
+                    ><span id="upgrade-care-after"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#icon-forward" /></svg
+                      ><span class="for-readers"> passa para </span
+                      ><strong id="upgrade-care-next"></strong
                     ></span>
                   </dd>
                 </div>
@@ -1155,6 +1186,7 @@
             <div class="left"></div>
           </div>
           <span class="number"></span>
+          <span id="cover"></span>
         </div>
         <div
           id="power"
@@ -1461,6 +1493,24 @@
                   alt=""
                 />
                 Ruptura Umbral para deslizar para longe. O vórtice que fica puxa os inimigos.</span
+              >
+            </span>
+            <span data-hero="bonfireMage" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para se proteger. As brasas também cobrem os amigos por
+                perto.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Manto de Brasas para se proteger. As brasas também cobrem os amigos por perto.</span
               >
             </span>
           </p>
@@ -2106,6 +2156,11 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-31">31 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Maga da Fogueira:</strong> uma nova heroína, que cuida do grupo. A fogueira
+              dela cura quem está perto, o manto de brasas segura os golpes e, com o golpe mais
+              forte, um meteoro de lava cai do céu.
+            </li>
             <li>
               <strong>As cinco castanhas:</strong> cada chefe grande solta uma castanha quando cai.
               O grupo guarda, elas aparecem abaixo do mapa e ninguém as perde.

@@ -1,6 +1,7 @@
 import {
   type Action,
   FALLING_SWORD,
+  METEOR_CALL,
   NIGHTFALL,
   SKY_SWORD,
   smoothstep as stepOf,
@@ -31,10 +32,12 @@ const CLEAR_SECONDS = 0.8;
 const BLUE_NIGHT = new Color("#14204a");
 const RED_NIGHT = new Color("#3a0a26");
 const VIOLET_NIGHT = new Color("#241046");
+const LAVA_NIGHT = new Color("#2c0d08");
 
 const NIGHTS: Partial<Readonly<Record<Action["kind"], Color>>> = {
   nightfall: RED_NIGHT,
   totalEclipse: VIOLET_NIGHT,
+  meteorCall: LAVA_NIGHT,
 };
 
 /** The beam lasts longer than the others, so who fights is seen better in this night. */
@@ -82,6 +85,12 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
       stepOf(actionSeconds, 0, growsAt) *
       (1 - stepOf(actionSeconds, implodesAt, seconds))
     );
+  }
+
+  if (action.kind === "meteorCall") {
+    const { restsAt, seconds } = METEOR_CALL;
+
+    return stepOf(actionSeconds, 0, DARKEN_SECONDS) * (1 - stepOf(actionSeconds, restsAt, seconds));
   }
 
   const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;

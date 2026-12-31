@@ -202,7 +202,7 @@
 
   #victory-people {
     margin: 0 var(--side) 12px;
-    grid-auto-rows: minmax(142px, 240px);
+    grid-auto-rows: minmax(162px, 240px);
     grid-auto-columns: auto;
     grid-auto-flow: row;
     gap: 10px;
@@ -217,7 +217,7 @@
     right: auto;
     bottom: 0;
     left: 0;
-    width: 40%;
+    width: 36%;
     height: auto;
     overflow: hidden;
     background: var(--hero);
@@ -243,11 +243,16 @@
     translate: -54%;
   }
 
+  #victory [data-wears="bonfireMage"] .picture img {
+    top: -12%;
+    translate: -54%;
+  }
+
   #victory .plate {
-    inset: 0 0 0 40%;
+    inset: 0 0 0 36%;
     display: grid;
     align-content: center;
-    padding: 6px 14px;
+    padding: 6px 12px;
   }
 
   #victory .role {
@@ -255,7 +260,7 @@
   }
 
   #victory dl {
-    gap: 0 12px;
+    gap: 0 8px;
   }
 
   #victory footer {

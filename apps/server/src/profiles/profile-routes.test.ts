@@ -20,6 +20,7 @@ const NO_HERO_LEVELS = {
   iceArcher: NO_LEVELS,
   vampireMaid: NO_LEVELS,
   eclipseMage: NO_LEVELS,
+  bonfireMage: NO_LEVELS,
 };
 
 let server: TestServer;

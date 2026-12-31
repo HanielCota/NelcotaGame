@@ -1,10 +1,10 @@
 import { isEnemy } from "../../enemies/enemy";
-import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
-import { stopsArrow } from "../../movement/solids";
+import { type GroundPoint, pointAhead } from "../../geometry/shapes";
 import type { Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { isNow } from "../action";
-import { type Foe, gapToWay } from "../foe";
+import { foesOnWay, type StraightWay, wayToWall } from "../aiming/straight-way";
+import type { Foe } from "../foe";
 import type { Strike } from "../strikes";
 import { TOTAL_ECLIPSE } from "./eclipse-skills";
 import { isSealed } from "./moon-seal";
@@ -16,47 +16,24 @@ const IMPLOSION_STEP = stepsIn(implodesAt) - stepsIn(firesAt);
 const BURST_STEP = stepsIn(seconds) - stepsIn(firesAt);
 const PULSE_STEPS = stepsIn(secondsPerPulse);
 
-/** How often the beam looks for a wall. */
-const LOOK_METERS = 0.1;
-
 /** A beam that already left. It ends by itself, whatever happens to who called it. */
-export interface Eclipse {
+export interface Eclipse extends StraightWay {
   readonly owner: string;
-  readonly from: GroundPoint;
-  readonly to: GroundPoint;
   readonly steps: number;
   /** The names of whose seals it broke. */
   readonly doomed: readonly string[];
 }
 
 /** From the black sun to the first wall, which stops the light. */
-export function beamWay(
-  caller: GroundPoint,
-  heading: number,
-): { from: GroundPoint; to: GroundPoint } {
-  const from = pointAhead(caller, heading, TOTAL_ECLIPSE.handMeters);
-  let to = from;
+export function beamWay(caller: GroundPoint, heading: number): StraightWay {
+  const { handMeters, meters } = TOTAL_ECLIPSE;
 
-  for (let meters = 0; meters < TOTAL_ECLIPSE.meters && !stopsArrow(to); meters += LOOK_METERS) {
-    to = pointAhead(to, heading, LOOK_METERS);
-  }
-
-  return { from, to };
+  return wayToWall(pointAhead(caller, heading, handMeters), heading, meters);
 }
 
-/** Who is in the light. Nobody behind the wall that stops it is, not even right behind. */
-export function litBy(
-  { from, to }: Pick<Eclipse, "from" | "to">,
-  foes: readonly Foe[],
-): readonly Foe[] {
-  const heading = headingTo(from, to);
-  const length = metersBetween(from, to);
-
-  return foes.filter((foe) => {
-    const ahead = (foe.x - from.x) * Math.sin(heading) + (foe.z - from.z) * Math.cos(heading);
-
-    return ahead - foe.radius <= length && gapToWay(from, to, foe) <= TOTAL_ECLIPSE.halfWidth;
-  });
+/** Who is in the light. */
+export function litBy(way: StraightWay, foes: readonly Foe[]): readonly Foe[] {
+  return foesOnWay(way, TOTAL_ECLIPSE.halfWidth, foes);
 }
 
 /** The beam that leaves in this step, or null. */

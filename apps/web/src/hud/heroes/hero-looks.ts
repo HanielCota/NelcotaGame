@@ -1,14 +1,21 @@
 import type { HeroKind } from "@nelcota/game";
 
+import bonfireMageArt from "../../../assets/heroes/bonfire-mage.webp";
 import eclipseMageArt from "../../../assets/heroes/eclipse-mage.webp";
 import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
 import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
 import vampireMaidArt from "../../../assets/heroes/vampire-maid.webp";
+import emberCloak from "../../../assets/icons/bonfire-mage/ember-cloak.webp";
+import flameLane from "../../../assets/icons/bonfire-mage/flame-lane.webp";
+import hearth from "../../../assets/icons/bonfire-mage/hearth.webp";
+import lavaMeteor from "../../../assets/icons/bonfire-mage/lava-meteor.webp";
+import spark from "../../../assets/icons/bonfire-mage/spark.webp";
 import astralDart from "../../../assets/icons/eclipse-mage/astral-dart.webp";
 import constellation from "../../../assets/icons/eclipse-mage/constellation.webp";
 import lunarSeal from "../../../assets/icons/eclipse-mage/lunar-seal.webp";
 import totalEclipse from "../../../assets/icons/eclipse-mage/total-eclipse.webp";
 import umbralStep from "../../../assets/icons/eclipse-mage/umbral-step.webp";
+import bonfireMageIcon from "../../../assets/icons/heroes/bonfire-mage.svg";
 import eclipseMageIcon from "../../../assets/icons/heroes/eclipse-mage.svg";
 import iceArcherIcon from "../../../assets/icons/heroes/ice-archer.svg";
 import swordswomanIcon from "../../../assets/icons/heroes/swordswoman.svg";
@@ -28,6 +35,7 @@ import batCall from "../../../assets/icons/vampire-maid/bat-call.webp";
 import batPounce from "../../../assets/icons/vampire-maid/bat-pounce.webp";
 import cleave from "../../../assets/icons/vampire-maid/cleave.webp";
 import nightfall from "../../../assets/icons/vampire-maid/nightfall.webp";
+import bonfireMagePortrait from "../../../assets/portraits/heroes/bonfire-mage.webp";
 import eclipseMagePortrait from "../../../assets/portraits/heroes/eclipse-mage.webp";
 import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
 import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
@@ -42,6 +50,8 @@ interface MoveLook {
   readonly icon: string;
   /** What its damage is about. */
   readonly blow: string;
+  /** What it gives to the friends, when it gives something. */
+  readonly care?: string;
 }
 
 interface HeroLook {
@@ -220,6 +230,49 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
         about: "Um feixe de luz atravessa todos e faz as marcas explodirem no final.",
         icon: totalEclipse,
         blow: "Dano por marca",
+      },
+    },
+  },
+  bonfireMage: {
+    role: "Maga da Fogueira",
+    icon: bonfireMageIcon,
+    portrait: bonfireMagePortrait,
+    art: bonfireMageArt,
+    color: "#175c48",
+    about:
+      "Cuida do grupo de longe: cura, protege e bota fogo nos inimigos. Bate menos que as outras.",
+    moves: {
+      swing: {
+        name: "Fagulha",
+        about: "Dispara fagulhas na direção da mira, também andando. A terceira bota fogo no alvo.",
+        icon: spark,
+        blow: "Dano da terceira fagulha",
+      },
+      whirlwind: {
+        name: "Fogueira",
+        about: "Acende uma fogueira, que cura quem fica perto e queima os inimigos.",
+        icon: hearth,
+        blow: "Dano a cada meio segundo",
+        care: "Cura no total",
+      },
+      dash: {
+        name: "Labareda",
+        about: "Uma língua de fogo corre pelo chão. Dói mais em quem já está em chamas.",
+        icon: flameLane,
+        blow: "Dano em quem está em chamas",
+      },
+      parry: {
+        name: "Manto de Brasas",
+        about: "Protege você e os amigos por perto. Quem bater em alguém protegido pega fogo.",
+        icon: emberCloak,
+        blow: "Dano",
+        care: "Golpes que segura",
+      },
+      skySword: {
+        name: "Meteoro de Lava",
+        about: "Uma pedra de lava cai do céu e deixa o chão queimando. Cuidar também a prepara.",
+        icon: lavaMeteor,
+        blow: "Dano no centro",
       },
     },
   },

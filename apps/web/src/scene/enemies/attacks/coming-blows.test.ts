@@ -27,6 +27,8 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     bleedSteps: 0,
     burnSteps: 0,
     burntBy: null,
+    blazeSteps: 0,
+    blazeBy: null,
     slowSteps: 0,
     seal: null,
     woundedBy: null,

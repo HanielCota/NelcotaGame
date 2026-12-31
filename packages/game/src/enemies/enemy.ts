@@ -146,6 +146,10 @@ export interface Enemy extends Foe {
   readonly burnSteps: number;
   /** Who lit it, or null when there is none. */
   readonly burntBy: string | null;
+  /** Steps in which the fire of a bonfire mage still hurts. */
+  readonly blazeSteps: number;
+  /** Who lit that one, or null when there is none. */
+  readonly blazeBy: string | null;
   /** What it did before, so a boss does not repeat itself. */
   readonly lastAttack: AttackKind | null;
   /** The repeats of an attack are part of it. */
@@ -330,6 +334,8 @@ export function hangEnemy(
     | "woundedBy"
     | "burnSteps"
     | "burntBy"
+    | "blazeSteps"
+    | "blazeBy"
     | "lastAttack"
     | "attacksDone"
     | "action"
@@ -358,6 +364,8 @@ export function hangEnemy(
     woundedBy: null,
     burnSteps: 0,
     burntBy: null,
+    blazeSteps: 0,
+    blazeBy: null,
     lastAttack: null,
     attacksDone: 0,
     action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },

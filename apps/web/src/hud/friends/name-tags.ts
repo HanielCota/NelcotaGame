@@ -1,5 +1,5 @@
 import type { ScreenPoint } from "../floating-texts";
-import { setGone, setShare, setText } from "../page";
+import { setCover, setGone, setShare, setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
 
 export interface NameTag extends Named {
@@ -9,6 +9,8 @@ export interface NameTag extends Named {
   share: number;
   /** How much of it the falls took for the rest of the phase. */
   gone: number;
+  /** How much of it a barrier covers. */
+  cover: number;
   place: ScreenPoint;
 }
 
@@ -45,7 +47,7 @@ export function createNameTags(layer: HTMLElement): (friends: readonly NameTag[]
     }
 
     for (const friend of friends) {
-      const { id, share, gone, place } = friend;
+      const { id, share, gone, cover, place } = friend;
       const tag = tags.get(id) ?? createTag();
 
       if (!tags.has(id)) {
@@ -57,6 +59,7 @@ export function createNameTags(layer: HTMLElement): (friends: readonly NameTag[]
       tag.object.toggleAttribute("data-down", friend.isDown);
       setShare(tag.object, share);
       setGone(tag.object, gone);
+      setCover(tag.object, cover);
       tag.object.style.translate = `${place.x.toFixed(1)}px ${place.y.toFixed(1)}px`;
     }
   };

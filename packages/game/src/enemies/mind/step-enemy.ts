@@ -1,4 +1,3 @@
-import { stepSeal } from "../../combat/eclipse/moon-seal";
 import { pushFromFoes } from "../../combat/foe";
 import { approach, clamp, lerp, turnTowards } from "../../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
@@ -30,6 +29,7 @@ import { chaseMetersOf, isHome, isInsideLeash } from "../leash";
 import { ENEMIES } from "../traits";
 import { attacksOf, roarOf } from "./anger";
 import { findHurtFriend, findShelter, isCalled, sidestep, surround } from "./tactics";
+import { tickEnemy } from "./tick-enemy";
 import { feetOf, walkTo } from "./walk";
 
 /** A cashew falls from its tree when somebody gets this close to where it lands. */
@@ -130,10 +130,13 @@ function findPrey(enemy: Enemy, preys: readonly Prey[], meters: number): Prey | 
 
 /** Who a boss goes after now, so a group cannot leave all the danger to who is closest to it. */
 function pickPrey(enemy: Enemy, preys: readonly Prey[]): Prey | null {
-  const { isBoss } = ENEMIES[enemy.kind];
   const nearest = findPrey(enemy, preys, chaseMetersOf(enemy));
 
-  if (!isBoss || preys.length < 2 || enemy.attacksDone % FAR_TURN !== FAR_TURN - 1) {
+  if (
+    !ENEMIES[enemy.kind].isBoss ||
+    preys.length < 2 ||
+    enemy.attacksDone % FAR_TURN !== FAR_TURN - 1
+  ) {
     return nearest;
   }
 
@@ -529,12 +532,6 @@ export function stepEnemy(before: Enemy, around: Around): Outcome {
   }
 
   const slid = slide(before, around.others);
-  const chillSteps = Math.max(slid.chillSteps - 1, 0);
-  const bleedSteps = Math.max(slid.bleedSteps - 1, 0);
-  const burnSteps = Math.max(slid.burnSteps - 1, 0);
-  const slowSteps = Math.max(slid.slowSteps - 1, 0);
-  const seal = stepSeal(slid.seal);
-  const action = { ...slid.action, steps: slid.action.steps + 1 };
 
-  return act({ ...slid, chillSteps, bleedSteps, burnSteps, slowSteps, seal, action }, around);
+  return act(tickEnemy(slid), around);
 }

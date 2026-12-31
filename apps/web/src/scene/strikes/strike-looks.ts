@@ -1,5 +1,6 @@
 import type { StrikeKind } from "@nelcota/game";
 
+import { BONFIRE_BURSTS } from "../bonfire/bonfire-bursts";
 import { BURSTS } from "../effects/burst-kinds";
 import type { Burst, Splash } from "../effects/bursts";
 import type { ClashStar } from "./clash-star";
@@ -39,6 +40,8 @@ interface StrikeLook {
   star: number | null;
   /** The same star, but where a shot stops: on the skin that it hits, or on a wall. */
   landingStar: number | null;
+  /** A fire hits with its own flames, and not with the sparks of the steel. */
+  isFire: boolean;
   /** A blade that wounds, or only drops, for what hurts again and again. */
   wound: "deep" | "drops" | null;
 }
@@ -58,6 +61,7 @@ const PLAIN: StrikeLook = {
   snowflake: null,
   star: null,
   landingStar: null,
+  isFire: false,
   wound: null,
 };
 
@@ -79,6 +83,14 @@ const STAR_CHIPS: readonly Splash[] = [
 const ABYSS_CHIPS: readonly Splash[] = [
   { burst: BURSTS.abyssFlames, height: 1.3 },
   { burst: BURSTS.abyssEmbers, height: 1.3 },
+];
+
+/** What the fire of the bonfire mage has in common. */
+const BONFIRE_FIRE: StrikeLook = { ...PLAIN, isFire: true };
+
+const FLAME_CHIPS: readonly Splash[] = [
+  { burst: BONFIRE_BURSTS.bonfireFlames, height: 1.3 },
+  { burst: BONFIRE_BURSTS.bonfireEmbers, height: 1.3 },
 ];
 
 /** Everything about the look of each blow, so a new one is a new line here and nothing is forgotten. */
@@ -221,6 +233,35 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     star: 0.6,
   },
   eclipseBurst: { ...PLAIN, landingShake: 0.5 },
+  spark: {
+    ...BONFIRE_FIRE,
+    landing: [{ burst: BONFIRE_BURSTS.bonfireFlames, height: 1.3 }],
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
+  },
+  strongSpark: {
+    ...BONFIRE_FIRE,
+    landing: FLAME_CHIPS,
+    landingShake: 0.14,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+  },
+  blaze: { ...BONFIRE_FIRE, landing: [{ burst: BONFIRE_BURSTS.bonfireEmbers, height: 1.1 }] },
+  hearth: { ...BONFIRE_FIRE, landing: [{ burst: BONFIRE_BURSTS.bonfireEmbers, height: 0.7 }] },
+  flameLane: {
+    ...BONFIRE_FIRE,
+    trail: { burst: BONFIRE_BURSTS.bonfireEmbers, height: 0.5, shares: [0.25, 0.6, 0.95] },
+    landingShake: 0.35,
+    impact: { shake: SHAKE, biteSeconds: 0 },
+  },
+  lavaMeteor: {
+    ...BONFIRE_FIRE,
+    landing: [
+      { burst: BONFIRE_BURSTS.lavaRocks, height: 0.5 },
+      { burst: BONFIRE_BURSTS.lavaFlames, height: 0.5 },
+      { burst: BURSTS.skyDust, height: 0.25 },
+    ],
+    landingShake: 1,
+  },
+  lava: { ...BONFIRE_FIRE, landing: [{ burst: BONFIRE_BURSTS.lavaDrops, height: 0.3 }] },
   ember: { ...PLAIN, landing: [{ burst: BURSTS.fewFlames, height: 1 }] },
   thunder: { ...PLAIN, landing: [{ burst: BURSTS.skyLight, height: 0.5 }], landingShake: 0.4 },
 };

@@ -73,7 +73,7 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
   const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
-  const { part, burnSteps, slowSteps, seal } = enemy;
+  const { part, burnSteps, blazeSteps, slowSteps, seal } = enemy;
 
   return {
     id,
@@ -87,6 +87,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     chillSteps,
     bleedSteps,
     burnSteps,
+    blazeSteps,
     slowSteps,
     seal,
     action,
@@ -95,7 +96,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
   const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
-  const { unarmedSteps, night, ailment } = player;
+  const { unarmedSteps, night, ailment, barrier } = player;
   const action: Action = player.action;
 
   return {
@@ -113,6 +114,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     action,
     unarmedSteps,
     night,
+    barrier,
     isAway,
   };
 }

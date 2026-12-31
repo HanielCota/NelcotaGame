@@ -73,6 +73,13 @@ const HIT_SOUNDS: Record<StrikeKind, { name: EffectName; share: number } | null>
   riftImplosion: null, // it sounds where it lands
   eclipseBeam: null, // the voice of the beam is in its move
   eclipseBurst: null,
+  spark: { name: "hit", share: 0.5 },
+  strongSpark: { name: "hit", share: 0.8 },
+  hearth: null, // it hurts again and again
+  flameLane: { name: "hit", share: 0.8 },
+  lavaMeteor: null, // it sounds where it lands
+  lava: null,
+  blaze: null,
 };
 
 /** The sounds that are always the same, and come from where the thing happened. */
@@ -82,6 +89,7 @@ const PLACED_SOUNDS = {
   enraged: "bossAngry",
   healed: "heal",
   blocked: "deflect",
+  absorbed: "deflect",
   mended: "heal",
   drank: "heal",
   fell: "heroFall",
@@ -103,6 +111,7 @@ const LANDING_SOUNDS: Partial<Readonly<Record<StrikeKind, Pick<Cue, "name" | "sh
   riftImplosion: { name: "eclipseBurst", share: NOVA_SHARE },
   darkNova: { name: "eclipseBurst", share: NOVA_SHARE },
   eclipseBurst: { name: "eclipseBurst" },
+  lavaMeteor: { name: "bossBlast" },
 };
 
 function cuesOfLanding({ strike, to: spot }: EventOf<"landed">): Cue[] {

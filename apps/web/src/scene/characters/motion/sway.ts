@@ -35,6 +35,7 @@ const HANGING: Record<HeroKind, readonly Hanging[]> = {
   iceArcher: TAILS_AND_COAT,
   vampireMaid: LONG_HAIR_AND_SKIRT,
   eclipseMage: LONG_HAIR_AND_SKIRT,
+  bonfireMage: LONG_HAIR_AND_SKIRT,
 };
 
 /** Each link is softer than the one that holds it, so a movement runs down the hair as a wave. */

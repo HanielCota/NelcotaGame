@@ -1,4 +1,3 @@
-import { LUNAR_FIELD } from "@nelcota/game";
 import { InstancedMesh, PlaneGeometry } from "three";
 import {
   cos,
@@ -17,15 +16,24 @@ import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
 import { FACING_CAMERA } from "../view/camera";
-import { ECLIPSE } from "./eclipse-paint";
 
 const SPECKS = 34;
 const SIZE = 0.05;
 const HIGHEST_METERS = 1.5;
 const TURNS_PER_SECOND = 0.42;
 
+interface SpecksLook {
+  /** Of the circle, in meters. */
+  reach: number;
+  tones: readonly [string, string];
+}
+
 /** Little diamonds of light that go up slowly from the whole circle while it works. */
-export function createRisingSpecks(age: Node<"float">, shown: Node<"float">): InstancedMesh {
+export function createRisingSpecks(
+  age: Node<"float">,
+  shown: Node<"float">,
+  { reach, tones: [one, two] }: SpecksLook,
+): InstancedMesh {
   const chance = hash(float(instanceIndex));
   const other = hash(float(instanceIndex).add(307));
   const risen = fract(age.mul(TURNS_PER_SECOND).add(chance));
@@ -34,7 +42,7 @@ export function createRisingSpecks(age: Node<"float">, shown: Node<"float">): In
     .mul(7.13)
     .fract()
     .sqrt()
-    .mul(LUNAR_FIELD.reach * 0.95);
+    .mul(reach * 0.95);
   const size = risen.mul(Math.PI).sin().mul(shown);
   const specks = new InstancedMesh(
     new PlaneGeometry(SIZE * 2, SIZE * 2)
@@ -45,7 +53,7 @@ export function createRisingSpecks(age: Node<"float">, shown: Node<"float">): In
       positionNode: positionGeometry
         .mul(size)
         .add(vec3(sin(angle).mul(away), risen.mul(HIGHEST_METERS), cos(angle).mul(away))),
-      colorNode: mix(paint(ECLIPSE.pale), paint(ECLIPSE.light), other),
+      colorNode: mix(paint(one), paint(two), other),
     }),
     SPECKS,
   );

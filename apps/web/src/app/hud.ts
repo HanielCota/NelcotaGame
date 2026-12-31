@@ -10,6 +10,7 @@ import {
   isInReach,
   mostHealthOf,
   type Phase,
+  type Player,
   POWER_TO_FILL,
   watchOf,
 } from "@nelcota/game";
@@ -31,7 +32,7 @@ import { createMinimap } from "../hud/map/minimap";
 import { nameOfPlaceAt } from "../hud/map/place-names";
 import { createWorldMap } from "../hud/map/world-map";
 import { createMeter } from "../hud/meter";
-import { findPart, setText } from "../hud/page";
+import { findPart, setCover, setText } from "../hud/page";
 import { createFallNotice } from "../hud/rebirth/fall-notice";
 import { createWatchLine } from "../hud/rebirth/watch-line";
 import { createSkillBar } from "../hud/skill-bar";
@@ -62,6 +63,11 @@ export interface Hud {
   show: (match: ShownMatch, sight: Sight, seconds: number) => void;
 }
 
+/** How much of the bar of the health a barrier covers. */
+function coverOf({ hero, barrier }: Pick<Player, "hero" | "barrier">): number {
+  return Math.min((barrier?.health ?? 0) / FULL_HEALTHS[hero], 1);
+}
+
 /** What this page looks at. */
 interface Sight {
   /** The foe that the aim is locked on. */
@@ -77,7 +83,9 @@ interface HudActions {
 
 /** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and what happens with who fell. */
 function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
-  const health = createMeter(findPart("health"));
+  const healthBar = findPart("health");
+  const health = createMeter(healthBar);
+  const cover = findPart("cover");
   const power = createMeter(findPart("power"));
   const stamina = createMeter(findPart("stamina"));
   const showAilment = createAilmentPlate(findPart("ailment"));
@@ -90,6 +98,8 @@ function createPlayerParts(buttons: ControlParts["buttons"]): ShowPart {
     const stage = findFallStage(match);
 
     health.show(player.health, FULL_HEALTHS[player.hero], mostHealthOf(player));
+    setCover(healthBar, coverOf(player));
+    setText(cover, player.barrier === null ? "" : `+${Math.ceil(player.barrier.health)}`);
     power.show(player.power, POWER_TO_FILL[player.hero]);
     stamina.show(player.stamina, FULL_STAMINAS[player.hero]);
     showAilment(player);
@@ -184,16 +194,21 @@ function createFriendParts(camera: GameCamera): ShowPart {
   const showParty = createParty(findPart("party"));
 
   return ({ friends }) => {
-    const shown = friends.map(({ id, nickname, isAway, action, hero, health, rebirths, x, z }) => ({
-      id,
-      nickname,
-      isAway,
-      isDown: action.kind === "fallen",
-      hero,
-      share: health / FULL_HEALTHS[hero],
-      gone: 1 - mostHealthOf({ hero, rebirths }) / FULL_HEALTHS[hero],
-      place: placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }),
-    }));
+    const shown = friends.map((friend) => {
+      const { id, nickname, isAway, hero, x, z } = friend;
+
+      return {
+        id,
+        nickname,
+        isAway,
+        isDown: friend.action.kind === "fallen",
+        hero,
+        share: friend.health / FULL_HEALTHS[hero],
+        gone: 1 - mostHealthOf(friend) / FULL_HEALTHS[hero],
+        cover: coverOf(friend),
+        place: placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }),
+      };
+    });
 
     showParty(shown);
     showTags(shown);

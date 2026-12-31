@@ -8,8 +8,9 @@ import { brushNoise, createGlowPaint, past } from "../../drawing/paint/brush";
 import { paint } from "../../drawing/paint/paint";
 import type { DrawnArrow } from "../../ice/ice-arrow";
 import { ECLIPSE } from "../eclipse-paint";
+import { flownWay } from "../orb/flown-way";
 import { leadLeft } from "../orb/orb-births";
-import type { ShownSpell, SpellDrawing } from "../orb/spell-flights";
+import type { SpellDrawing } from "../orb/spell-flights";
 import { createDartGemMaker } from "./dart-gem";
 
 /** What the scepter throws with the common attack. */
@@ -63,18 +64,6 @@ function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Me
   return tail;
 }
 
-/** From where it was a moment ago to where it is, which is how long its light is. */
-function wayOf({ arrow, birth }: ShownSpell<DartKind>, meters: number, way: Vector3): Vector3 {
-  const { metersPerSecond } = ARROWS[arrow.kind];
-  const age = arrow.seconds - birth.bornAt;
-  const past = Math.min(age, meters / metersPerSecond);
-  const flown = past * metersPerSecond;
-
-  return way
-    .set(Math.sin(arrow.heading) * flown, 0, Math.cos(arrow.heading) * flown)
-    .addScaledVector(birth.lead, leadLeft(age) - leadLeft(age - past));
-}
-
 /** Prepares what every dart shares. */
 export function createDartShotMaker(): () => SpellDrawing<DartKind> {
   const createGem = createDartGemMaker();
@@ -96,7 +85,7 @@ export function createDartShotMaker(): () => SpellDrawing<DartKind> {
         const { arrow, birth, place } = dart;
         const { kind, heading, seconds, stoppedSeconds } = arrow;
         const { size, tail: line, hasRing } = DART_LOOKS[kind];
-        const flown = wayOf(dart, line.meters, way).length();
+        const flown = flownWay(dart, line.meters, way).length();
         const lost = (stoppedSeconds ?? 0) * ARROWS[kind].metersPerSecond;
 
         age.value = seconds;

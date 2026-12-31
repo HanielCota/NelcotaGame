@@ -92,7 +92,13 @@ describe("the results of a match", () => {
     expect(fight.results).toBeNull();
 
     run(fight, 0.6);
-    expect(fight.results?.get("ana")).toEqual({ damage: 0, defeats: 0, falls: 0, coins: 0 });
+    expect(fight.results?.get("ana")).toEqual({
+      damage: 0,
+      defeats: 0,
+      falls: 0,
+      care: 0,
+      coins: 0,
+    });
 
     fight.remove("ana");
     run(fight, 0.1);
