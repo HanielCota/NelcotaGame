@@ -5,6 +5,8 @@ const SWITCHES = {
   hasShake: "setting-shake",
   hasNumbers: "setting-numbers",
   hasBigCursor: "setting-cursor",
+  hasFps: "setting-fps",
+  hasPing: "setting-ping",
 } as const;
 
 const QUALITY_CHOICES: Readonly<Record<Quality, string>> = {
@@ -87,7 +89,7 @@ function connectSlider(
   };
 }
 
-const SWITCH_NAMES = ["hasShake", "hasNumbers", "hasBigCursor"] as const;
+const SWITCH_NAMES = ["hasShake", "hasNumbers", "hasBigCursor", "hasFps", "hasPing"] as const;
 
 /** Tells each new choice at once. Gives the way to show what is chosen. */
 export function connectSettings(actions: SettingsActions): (settings: Settings) => void {

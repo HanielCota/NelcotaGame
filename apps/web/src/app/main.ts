@@ -16,6 +16,7 @@ import { createDress } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
+import { createIndicators } from "../hud/performance/indicators";
 import { type ControlParts, type Controls, listenToControls } from "../input/controls";
 import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
@@ -310,11 +311,15 @@ function createFrames(
   { room, menu, controls, sound, dress }: FrameParts,
   clear: (isPlaying: boolean) => void,
   play: ShowMatch,
-): (seconds: number) => void {
-  return (seconds) => {
-    const { stage } = room;
+): (seconds: number, nowMs: number) => void {
+  const showIndicators = createIndicators();
 
-    sound.setVolumes(menu.readSettings());
+  return (seconds, nowMs) => {
+    const { stage } = room;
+    const settings = menu.readSettings();
+
+    showIndicators(settings, nowMs, stage.kind === "playing" ? stage.readPing : null);
+    sound.setVolumes(settings);
     sound.setQuiet(menu.isOpen());
     clear(stage.kind === "playing");
 

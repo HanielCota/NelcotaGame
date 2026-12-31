@@ -270,3 +270,13 @@ describe("the health of the server", () => {
     expect(await readRooms()).toEqual({ rooms: 0 });
   });
 });
+
+test("a match answers a ping with its sequence without waiting for a command", async () => {
+  await using page = new TestPage(server.url);
+
+  await page.send({ ...NEW_ROOM, isAlone: true });
+  await page.next("state");
+  await page.send({ kind: "ping", sequence: 7 });
+
+  expect(await page.next("pong")).toEqual({ kind: "pong", sequence: 7 });
+});

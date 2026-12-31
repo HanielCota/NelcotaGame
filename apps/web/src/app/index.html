@@ -1153,6 +1153,10 @@
         <p><span id="combo-hits"></span> combo</p>
         <div class="bar"><div class="left"></div></div>
       </div>
+      <div id="indicators" hidden>
+        <span id="fps" hidden>— FPS</span>
+        <span id="ping" hidden>Ping — ms</span>
+      </div>
       <ul id="party" aria-label="Amigos na partida"></ul>
       <section id="map" aria-label="Arredores">
         <button
@@ -1692,6 +1696,36 @@
                 />
                 <span id="setting-hud-size-value" aria-hidden="true">100%</span>
               </span>
+            </label>
+            <label class="option">
+              <span>
+                <span id="setting-fps-name">Mostrar FPS</span>
+                <span id="setting-fps-text" class="about"
+                  >Quadros por segundo durante a partida.</span
+                >
+              </span>
+              <input
+                id="setting-fps"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-fps-name"
+                aria-describedby="setting-fps-text"
+              />
+            </label>
+            <label class="option">
+              <span>
+                <span id="setting-ping-name">Mostrar ping</span>
+                <span id="setting-ping-text" class="about"
+                  >Tempo de ida e volta até o servidor da partida, em milissegundos.</span
+                >
+              </span>
+              <input
+                id="setting-ping"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="setting-ping-name"
+                aria-describedby="setting-ping-text"
+              />
             </label>
             <label class="option">
               <span
