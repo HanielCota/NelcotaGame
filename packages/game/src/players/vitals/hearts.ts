@@ -1,6 +1,6 @@
 import { type GroundPoint, metersBetween } from "../../geometry/shapes";
 import { stepsIn } from "../../time";
-import { FULL_HEALTH, type Player } from "../player";
+import { mostHealthOf, type Player } from "../player";
 import { isFallen } from "./health";
 
 /** What some enemies leave on the ground when they are defeated. */
@@ -31,12 +31,12 @@ export function stepHeart(heart: Heart): Heart | null {
 export function canTakeHeart(heart: Heart, player: Player): boolean {
   return (
     heart.steps >= stepsIn(HEART.hopSeconds) &&
-    player.health < FULL_HEALTH &&
+    player.health < mostHealthOf(player) &&
     !isFallen(player) &&
     metersBetween(heart, player) <= HEART.reach
   );
 }
 
 export function healPlayer(player: Player, health: number): Player {
-  return { ...player, health: Math.min(player.health + health, FULL_HEALTH) };
+  return { ...player, health: Math.min(player.health + health, mostHealthOf(player)) };
 }

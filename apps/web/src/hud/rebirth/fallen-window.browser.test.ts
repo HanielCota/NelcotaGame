@@ -4,13 +4,16 @@ const TEST_MS = 20_000;
 const PAGE = `<!doctype html>
   <body>
     <button id="before">Antes</button>
-    <dialog id="fallen"><button id="rise">Levantar</button></dialog>
+    <dialog id="fallen"><p id="fallen-text"></p><button id="rise">Levantar</button></dialog>
   </body>`;
 
 /** Shows somebody who stands, or who fell this many steps ago. */
-const STANDING = `show({ action: { kind: "free" } })`;
-const JUST_FELL = `show({ action: { kind: "fallen", steps: 5 } })`;
-const ON_THE_GROUND = `show({ action: { kind: "fallen", steps: 600 } })`;
+const FALL = { phase: 1, rebirths: 0, hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false } };
+const show = (action: object, isAlone = true, rebirthsLeft = 3): string =>
+  `show(${JSON.stringify({ action })}, ${JSON.stringify({ ...FALL, hope: { ...FALL.hope, rebirthsLeft } })}, ${isAlone})`;
+const STANDING = show({ kind: "free" });
+const JUST_FELL = show({ kind: "fallen", steps: 5 });
+const ON_THE_GROUND = show({ kind: "fallen", steps: 600 });
 
 const IS_OPEN = `document.getElementById("fallen").open`;
 const FOCUS = "document.activeElement.id";
@@ -67,6 +70,9 @@ test(
 
     expect(await view.evaluate(IS_OPEN)).toBe(true);
     expect(await view.evaluate(FOCUS)).toBe("rise");
+    expect(await view.evaluate(`document.getElementById("fallen-text").textContent`)).toContain(
+      "no altar com 90 de vida",
+    );
 
     await view.evaluate(`void ${STANDING}`);
 
@@ -91,6 +97,22 @@ test(
     await view.evaluate(`void ${ON_THE_GROUND}`);
 
     expect(await view.evaluate(IS_OPEN)).toBe(true);
+  },
+  TEST_MS,
+);
+
+test(
+  "stays closed for who waits for a friend, and for who has no rebirth left",
+  async () => {
+    await using view = await openWindow();
+
+    await view.evaluate(`void ${show({ kind: "fallen", steps: 600 }, false)}`);
+
+    expect(await view.evaluate(IS_OPEN)).toBe(false);
+
+    await view.evaluate(`void ${show({ kind: "fallen", steps: 600 }, true, 0)}`);
+
+    expect(await view.evaluate(IS_OPEN)).toBe(false);
   },
   TEST_MS,
 );

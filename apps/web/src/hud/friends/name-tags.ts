@@ -1,11 +1,13 @@
 import type { ScreenPoint } from "../floating-texts";
-import { setShare, setText } from "../page";
+import { setGone, setShare, setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
 
 export interface NameTag extends Named {
   isAway: boolean;
   /** How much health is left, from 0 to 1. */
   share: number;
+  /** How much of it the falls took for the rest of the phase. */
+  gone: number;
   place: ScreenPoint;
 }
 
@@ -42,7 +44,7 @@ export function createNameTags(layer: HTMLElement): (friends: readonly NameTag[]
     }
 
     for (const friend of friends) {
-      const { id, share, place } = friend;
+      const { id, share, gone, place } = friend;
       const tag = tags.get(id) ?? createTag();
 
       if (!tags.has(id)) {
@@ -52,6 +54,7 @@ export function createNameTags(layer: HTMLElement): (friends: readonly NameTag[]
 
       setText(tag.name, nameOfFriend(friend));
       setShare(tag.object, share);
+      setGone(tag.object, gone);
       tag.object.style.translate = `${place.x.toFixed(1)}px ${place.y.toFixed(1)}px`;
     }
   };

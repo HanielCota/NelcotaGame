@@ -215,6 +215,11 @@ export class Reactions {
       this.throw(BURSTS.gift, event, 1);
     }
 
+    if (event.kind === "rose") {
+      this.throw(BURSTS.gift, event, 0.6);
+      this.throw(BURSTS.cure, event, 1.2);
+    }
+
     if (event.kind === "healed" || event.kind === "drank") {
       this.throw(BURSTS.cure, event, 0.9);
     }

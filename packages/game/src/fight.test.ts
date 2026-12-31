@@ -235,7 +235,7 @@ test("a dummy that only stands beside somebody makes them fall in the end, even 
   expect(kindsOf(run(standBy(STRIKER, 2), 60)).filter((kind) => kind === "fell")).toHaveLength(1);
 });
 
-test("who fell rises at the ranch, with full health, only when they ask for it", () => {
+test("who fell alone rises on the altar, with a little less health, only when they ask for it", () => {
   const fight = standBy(STRIKER, 2);
 
   weaken(fight, 1);
@@ -246,11 +246,11 @@ test("who fell rises at the ranch, with full health, only when they ask for it",
 
   fight.wish("ana", ask("rise"));
 
-  expect(run(fight, 0.5)).toEqual([{ kind: "rose", who: "ana", ...PLACES.ranch }]);
-  expect(fight.players.get("ana")).toMatchObject({ health: FULL_HEALTH, action: { kind: "free" } });
+  expect(kindsOf(run(fight, 0.5))).toEqual(["rose"]);
+  expect(fight.players.get("ana")).toMatchObject({ health: 90, action: { kind: "free" } });
 });
 
-test("who stands does not go to the ranch by asking to rise", () => {
+test("who stands does not go to the altar by asking to rise", () => {
   const fight = standBy(STRAW, 9);
   const before = fight.players.get("ana");
 

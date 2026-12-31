@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 
-import { stepsIn } from "@nelcota/game";
+import { createMatch, stepsIn } from "@nelcota/game";
 import { AWAY_SECONDS } from "@nelcota/protocol";
 
 import { Room, type Seat } from "./room";
@@ -64,4 +64,33 @@ test("expects nobody after it ended", () => {
   room.leave(bia);
 
   expect([room.isOver, room.expects("ana")]).toEqual([true, false]);
+});
+
+test("opening the page again gives nobody a new life in the match", () => {
+  const traces: unknown[] = [];
+
+  room = new Room("ABCDEFGH", {
+    createMatch() {
+      const match = createMatch();
+
+      return {
+        ...match,
+        recall(id, trace) {
+          traces.push(trace);
+          match.recall(id, trace);
+        },
+      };
+    },
+  });
+
+  const bia = enter("bia");
+  const ana = enter("ana");
+
+  room.receive(ana, { kind: "ready", isReady: true });
+  room.receive(bia, { kind: "start" });
+  room.closePage(ana);
+  enter("ana");
+  enter("caio");
+
+  expect(traces).toMatchObject([{ player: { hero: "swordswoman" } }, null]);
 });

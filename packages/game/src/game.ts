@@ -168,7 +168,7 @@ export { createMatch, type Match } from "./match";
 export type { TakeDrink } from "./fight";
 export type { MatchEvent } from "./match-event";
 export { DEEPEST_STEP_METERS, floorHeightAt } from "./movement/floor";
-export { nextPhase, type Phase, PHASE_REST_SECONDS, PHASES } from "./phase";
+export { nextPhase, type Phase, PHASE_LOST_SECONDS, PHASE_REST_SECONDS, PHASES } from "./phase";
 export { type Body, guessStep, rememberWants } from "./players/body";
 export {
   type Ailment,
@@ -189,12 +189,15 @@ export {
   FULL_HEALTH,
   FULL_STAMINA,
   type Kit,
+  mostHealthOf,
   NO_KIT,
   type Player,
   placePlayer,
   POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
+export { ALTAR, altarOf, type Hope } from "./rebirth/altar";
+export type { Trace } from "./rebirth/trace";
 export type { Tally } from "./tallies";
 export { STEP_SECONDS, STEPS_PER_SECOND, stepsIn } from "./time";
 export { type Dummy, DUMMY_STRIKE, type DummyKind } from "./training/dummies";

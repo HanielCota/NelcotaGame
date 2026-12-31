@@ -8,10 +8,15 @@ export const VICTORY_NEWS = "Vitória! O sertão está livre";
 export interface Progress {
   readonly phase: Phase;
   readonly defeatedBosses: readonly BossKind[];
+  /** How many times this phase already started again. */
+  readonly losses: number;
 }
 
 /** Who the guide points to. Any order counts before the last one, but this one starts with the weakest. */
-export function findNextBoss({ phase, defeatedBosses }: Progress): BossKind | null {
+export function findNextBoss({
+  phase,
+  defeatedBosses,
+}: Pick<Progress, "phase" | "defeatedBosses">): BossKind | null {
   return bossesOf(phase).find((boss) => !defeatedBosses.includes(boss)) ?? null;
 }
 
@@ -29,6 +34,10 @@ export function describeNews(
 ): string | null {
   if (after.phase !== before.phase) {
     return describePhase(after.phase);
+  }
+
+  if (after.losses > before.losses) {
+    return `De novo! ${describePhase(after.phase)}`;
   }
 
   const latest = after.defeatedBosses.findLast((boss) => !before.defeatedBosses.includes(boss));

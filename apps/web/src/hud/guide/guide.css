@@ -7,6 +7,7 @@
   right: var(--from-right);
   display: grid;
   justify-items: end;
+  justify-content: end;
   width: 250px;
   text-align: right;
 }
@@ -60,6 +61,15 @@
   rotate: 45deg;
 }
 
+/* Who may still come back, and the coins. */
+#goal .gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: inherit;
+}
+
 #goal-count {
   margin: 0;
   font-weight: 700;
@@ -91,8 +101,8 @@
   stroke-width: 3.5;
 }
 
-/* In a fight nobody needs the way. */
-#hud:has(#target:not([hidden])) #way {
+/* In a fight nobody needs the way, unless a friend is on the ground. */
+#hud:has(#target:not([hidden])) #way:not([data-altar]) {
   display: none;
 }
 
@@ -256,6 +266,7 @@
     top: calc(var(--from-top) + 62px);
     right: auto;
     left: var(--from-left);
+    justify-content: start;
     justify-items: start;
     width: min(100% - var(--beside-map) - var(--from-left), 280px);
     text-align: left;
@@ -297,6 +308,7 @@
     top: var(--from-top);
     right: auto;
     left: var(--from-left);
+    justify-content: start;
     justify-items: start;
     width: 204px;
     text-align: left;

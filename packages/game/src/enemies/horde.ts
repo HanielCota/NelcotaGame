@@ -191,13 +191,14 @@ export class Horde {
     });
   }
 
-  step(preys: readonly Prey[]): EnemyDeed[] {
+  /** A boss heals after a fight that everybody left, but not while somebody waits to be born again. */
+  step(preys: readonly Prey[], canBossesHeal = true): EnemyDeed[] {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
     const healings: Healing[] = [];
 
     this.replace((before) => {
-      const { enemy, blasts, mines, mend } = stepEnemy(before, { preys, others });
+      const { enemy, blasts, mines, mend } = stepEnemy(before, { preys, others, canBossesHeal });
       const deed = deedBetween(before, enemy);
 
       if (deed !== null) {

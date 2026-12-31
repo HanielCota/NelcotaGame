@@ -2,6 +2,7 @@ import { bossesOf, type BossKind, isLastBoss, nextPhase, type Phase } from "@nel
 
 import { foeLookOf } from "../foes/foe-looks";
 import { findPart, setText } from "../page";
+import { describeHelp, describeRescue, type Rescue } from "../rebirth/rebirth-text";
 import { describeNews, findNextBoss, type Progress } from "./goal-text";
 import { describeGuard, describePhase } from "./phase-words";
 
@@ -12,8 +13,8 @@ const REST_TEXT = "A próxima fase já vai começar.";
 export interface Goal {
   /** Who has just entered a match hears the phase again. */
   start: () => void;
-  /** The meters go to the next boss. */
-  show: (progress: Progress, meters: number) => void;
+  /** The meters go to the next boss. A friend on the ground comes before it. */
+  show: (progress: Progress, meters: number, rescue: Rescue | null) => void;
 }
 
 function titleOf(progress: Progress): string {
@@ -112,6 +113,16 @@ export function createGoal(): Goal {
   const showRow = createBossRow(findPart("bosses"));
   const tell = createNews();
   let shown: Progress | null = null;
+  let isRescuing = false;
+
+  /** Said once, when the first friend falls. */
+  function showRescue(rescue: Rescue | null): void {
+    if (rescue !== null && !isRescuing) {
+      tell(`${describeRescue(rescue)}! Vá até o altar`);
+    }
+
+    isRescuing = rescue !== null;
+  }
 
   function showProgress(progress: Progress): void {
     // Who enters in the middle of a match hears where they are, and not the old news.
@@ -121,7 +132,6 @@ export function createGoal(): Goal {
         : describeNews(shown, progress, (boss) => foeLookOf(boss, progress.phase).name);
 
     showRow(progress);
-    setText(title, titleOf(progress));
     setText(count, `${progress.defeatedBosses.length}/${bossesOf(progress.phase).length}`);
     shown = progress;
 
@@ -133,16 +143,22 @@ export function createGoal(): Goal {
   return {
     start() {
       shown = null;
+      isRescuing = false;
     },
-    show({ phase, defeatedBosses }, meters) {
+    show({ phase, defeatedBosses, losses }, meters, rescue) {
+      const progress = { phase, defeatedBosses, losses };
       const isNews =
-        shown?.phase !== phase || shown.defeatedBosses.length !== defeatedBosses.length;
+        shown?.phase !== phase ||
+        shown.losses !== losses ||
+        shown.defeatedBosses.length !== defeatedBosses.length;
 
       if (isNews) {
-        showProgress({ phase, defeatedBosses });
+        showProgress(progress);
       }
 
-      setText(next, describeWay({ phase, defeatedBosses }, meters));
+      showRescue(rescue);
+      setText(title, rescue === null ? titleOf(progress) : describeRescue(rescue));
+      setText(next, rescue === null ? describeWay(progress, meters) : describeHelp(rescue));
     },
   };
 }

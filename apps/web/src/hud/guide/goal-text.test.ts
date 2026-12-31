@@ -9,7 +9,7 @@ const { minis } = ROSTERS[1];
 const nameOf = (boss: string): string => boss;
 
 function after(defeatedBosses: readonly BossKind[], phase: Phase = 1): Progress {
-  return { phase, defeatedBosses };
+  return { phase, defeatedBosses, losses: 0 };
 }
 
 test("the guide starts with the weakest boss and skips who was defeated in any order", () => {
@@ -51,4 +51,12 @@ test("each phase has its own bosses, and a boss of another one is not waited for
   expect(findNextBoss(after([], 4))).toBe("queenNut");
   expect(findNextBoss(after(ROSTERS[4].minis, 4))).toBe("coconutKing");
   expect(findNextBoss(after(ROSTERS[5].minis, 5))).toBe("fireSerpent");
+});
+
+test("a phase that starts again is told, and not the bosses that came back", () => {
+  const before = after(["queenNut", "mudCashew"]);
+
+  expect(describeNews(before, { ...after([]), losses: 1 }, nameOf)).toBe(
+    "De novo! Fase 1: Campina do Orvalho",
+  );
 });

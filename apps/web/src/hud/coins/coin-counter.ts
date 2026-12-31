@@ -14,3 +14,25 @@ export function showCoins(coins: number | null): void {
     }
   }
 }
+
+/** The coins of this phase, which are still lost with it. Whoever opens the menu to leave reads it too. */
+export function createPurse(): (coins: number) => void {
+  const purse = findPart("purse");
+  const count = findPart("purse-count");
+  const warning = findPart("menu-purse");
+  let shown: number | null = null;
+
+  return (coins) => {
+    if (coins === shown) {
+      return;
+    }
+
+    const amount = describeAmount(coins);
+
+    shown = coins;
+    purse.hidden = coins === 0;
+    warning.hidden = coins === 0;
+    count.textContent = `+${amount}`;
+    warning.textContent = `Quem sai agora perde as moedas desta fase: ${amount}.`;
+  };
+}

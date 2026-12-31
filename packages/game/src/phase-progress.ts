@@ -15,7 +15,8 @@ export class PhaseProgress {
     this.phase = phase;
   }
 
-  private get hasFallenLast(): boolean {
+  /** Nobody takes the phase away from who defeated its last boss. */
+  get hasFallenLast(): boolean {
     return this.defeatedBosses.some(isLastBoss);
   }
 

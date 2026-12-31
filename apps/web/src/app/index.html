@@ -1280,10 +1280,19 @@
           <ul id="bosses"></ul>
           <p id="goal-count"></p>
         </div>
-        <p id="coins" class="coins" hidden>
-          <span class="for-readers">Suas moedas:</span>
-          <span id="coins-count"></span>
-        </p>
+        <div class="gains">
+          <div id="hope" role="img"><span></span><span></span><span></span></div>
+          <p id="coins" class="coins" hidden>
+            <span class="for-readers">Suas moedas:</span>
+            <span id="coins-count"></span>
+            <span id="purse" hidden>
+              <span class="for-readers"
+                >Moedas desta fase, que entram na conta quando ela acabar:</span
+              >
+              <span id="purse-count"></span>
+            </span>
+          </p>
+        </div>
         <p id="goal-next"></p>
       </section>
       <div id="way" aria-hidden="true" hidden>
@@ -1292,6 +1301,11 @@
         </svg>
       </div>
       <p id="news" role="status"></p>
+      <div id="down" role="status">
+        <h2 id="down-title"></h2>
+        <p id="down-text"></p>
+        <div id="down-vigil" class="bar" hidden><div class="left"></div></div>
+      </div>
       <section id="gift" aria-labelledby="gift-title" hidden>
         <h2 id="gift-title" class="title">Escolha uma bênção</h2>
         <div id="gift-cards"></div>
@@ -1596,6 +1610,7 @@
           </svg>
         </button>
         <p id="menu-note" hidden>Seus amigos continuam jogando enquanto o menu está aberto.</p>
+        <p id="menu-purse" hidden></p>
         <button id="menu-leave" class="row" type="button">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#icon-door-out" /></svg
@@ -2036,6 +2051,17 @@
           <h4><time datetime="2026-12-30">30 de dezembro</time></h4>
           <ul>
             <li>
+              <strong>Cair e renascer:</strong> quem cai só volta no altar, o sol do chão onde fica
+              o último chefe, com um amigo parado nele por 5 segundos. São 3 renascimentos por fase
+              para o grupo todo, e cada volta tira 10 da vida máxima. Sozinho, você renasce direto
+              lá.
+            </li>
+            <li>
+              <strong>Perder a fase:</strong> se todos caírem, a fase recomeça do zero, sem as
+              moedas e as bênçãos dela. As moedas entram na conta quando o último chefe da fase
+              cair.
+            </li>
+            <li>
               <strong>Dois mapas novos:</strong> depois do Luar, a partida segue para a Praia do
               Cajueiro e termina no Sertão em Brasa. Agora são cinco fases.
             </li>
@@ -2184,8 +2210,8 @@
       aria-describedby="fallen-text"
     >
       <h2 id="fallen-title">Você caiu</h2>
-      <p id="fallen-text">Você acorda no rancho, com a vida cheia.</p>
-      <button id="rise" class="button main" type="button" autofocus>Levantar</button>
+      <p id="fallen-text"></p>
+      <button id="rise" class="button main" type="button" autofocus>Renascer</button>
     </dialog>
   </body>
 </html>
