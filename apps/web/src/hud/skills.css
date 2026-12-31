@@ -353,8 +353,9 @@
     gap: 14px 10px;
   }
 
-  /* Who changes his stage has one more. */
   #moves:has(#form:not([hidden])) {
+    --face: 58px;
+
     grid-template-areas:
       ". drink swing whirlwind sky-sword"
       "form dash parry dodge sky-sword";
@@ -400,16 +401,6 @@
     right: 0;
     left: auto;
     translate: none;
-  }
-}
-
-/* The health needs the place at the left, so the seventh one goes over the others. */
-@media (760px < width <= 900px) {
-  #moves:has(#form:not([hidden])) {
-    grid-template-areas:
-      "form . . ."
-      "drink swing whirlwind sky-sword"
-      "dash parry dodge sky-sword";
   }
 }
 

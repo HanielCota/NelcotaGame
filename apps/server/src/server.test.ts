@@ -1,11 +1,19 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import { STANDING } from "@nelcota/game";
-import { MATCH_PATH, MAX_COMMANDS, MAX_PLAYERS, type WaitingRoom } from "@nelcota/protocol";
+import {
+  MATCH_PATH,
+  MAX_COMMANDS,
+  MAX_PLAYERS,
+  readServerMessage,
+  type ServerMessage,
+  STATE_FORMAT,
+  type WaitingRoom,
+} from "@nelcota/protocol";
 
 import { NOW } from "./rooms/test-fighter";
 import { type GameServer, startServer } from "./server";
-import { TestPage } from "./test-page";
+import { TestLine, TestPage } from "./test-page";
 import {
   NO_FRIENDSHIPS,
   NO_SHOP,
@@ -60,6 +68,28 @@ test("two shutdown requests wait for the same final payout", async () => {
 
   expect(server.stop()).toBe(stopping);
   await stopping;
+});
+
+test("a binary state reaches a player with the ordinary JSON welcome", async () => {
+  let bytes = 0;
+  await using page = new TestLine<ServerMessage>(server.url, {
+    path: `${MATCH_PATH}?state=${STATE_FORMAT}`,
+    read: readServerMessage,
+    readBinary(buffer) {
+      bytes += buffer.byteLength;
+
+      return readServerMessage(buffer);
+    },
+  });
+
+  await page.send({ ...NEW_ROOM, isAlone: true });
+  const welcome = await page.next("welcome");
+  const { state } = await page.next("state");
+
+  expect(bytes).toBeGreaterThan(0);
+  expect(welcome.you).toBe("player-1");
+  expect(state.player.hero).toBe("swordswoman");
+  expect(state.friends).toEqual([]);
 });
 
 describe("the game server", () => {

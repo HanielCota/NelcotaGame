@@ -38,15 +38,17 @@ const NICKNAME = /^[\p{L}\p{N}._-]+(?: [\p{L}\p{N}._-]+)*$/u;
 
 export const nickname = v.pipe(v.string(), v.maxLength(MAX_NICKNAME), v.regex(NICKNAME));
 
-/** The nickname that somebody typed, without the spaces that do not count. Null when nobody could have it. */
+export const writtenNickname = v.pipe(
+  v.string(),
+  v.transform((text) => text.normalize("NFC").trim().replaceAll(/\s+/g, " ")),
+  nickname,
+);
+
+/** The nickname that somebody typed, without the spaces that do not count. */
 export function readNickname(text: unknown): string | null {
-  if (typeof text !== "string") {
-    return null;
-  }
+  const result = v.safeParse(writtenNickname, text);
 
-  const name = text.normalize("NFC").trim().replaceAll(/\s+/g, " ");
-
-  return v.is(nickname, name) ? name : null;
+  return result.success ? result.output : null;
 }
 
 /** What somebody says at once in the chat of a room. */

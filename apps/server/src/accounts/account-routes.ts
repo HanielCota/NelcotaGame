@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 
-import { ACCOUNTS_PATH, EXPECTED_ACCOUNT, readUsername } from "@nelcota/protocol";
+import { ACCOUNTS_PATH, EXPECTED_ACCOUNT, readOwnerName } from "@nelcota/protocol";
 
 import { answerPage, type PageAccess } from "../known-page";
 import { log } from "../log";
@@ -77,10 +77,7 @@ async function findOwner(
       .json()
       .catch(() => null);
 
-    const name =
-      typeof body === "object" && body !== null && "username" in body
-        ? readUsername(body.username)
-        : null;
+    const name = readOwnerName(body);
 
     return name === null ? null : accounts.findId(name);
   }

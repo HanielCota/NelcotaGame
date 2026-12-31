@@ -67,7 +67,7 @@ Create a folder only when its first file exists.
 
 | Part                                             | May import                                      |
 | ------------------------------------------------ | ----------------------------------------------- |
-| `packages/game`                                  | Only itself                                     |
+| `packages/game`                                  | Itself and Three.js ImprovedNoise only          |
 | `packages/protocol`                              | Itself and `@nelcota/game`                      |
 | `apps/server`                                    | Itself, `@nelcota/game` and `@nelcota/protocol` |
 | `scene/`, `hud/`, `input/`, `audio/` of the page | Itself and `@nelcota/game`, never each other    |
@@ -77,7 +77,7 @@ Create a folder only when its first file exists.
 - **`packages/game` hides everything behind `game.ts`**, the only file in the `exports` of its `package.json`. It starts a game from a seed, lets players join and leave, receives the commands of each one, advances one step and offers the state, for reading only, and the events of the step. How it stores the entities never appears in what it offers, so that can change without touching the rest.
 - **The screen never decides.** A layer that wants something to happen sends a command. What depends on two layers, such as the point of the ground under the mouse, is passed by `app/`.
 - **Numbers of the game live beside their rules:** the health of an enemy is in `enemies/` of the game. How it looks is in `scene/enemies/`, in a map from the enemy to its model. With `Record<EnemyKind, ...>`, a new enemy without a model is a type error.
-- **Each library is in the `package.json` of the part that uses it, never in the root.** Bun installs them apart, so `packages/game` cannot import Three.js by accident.
+- **Each library is in the `package.json` of the part that uses it, never in the root.** Bun installs them apart, and the import rule limits Three.js in `packages/game` to the deterministic ImprovedNoise math addon.
 - **`assets/` holds only what the game loads.** The original art, such as `.blend` files and full-size images, stays out of the repository.
 - The rules between folders are in `import/no-restricted-paths`, in `bunfig.toml`, and `lint/layers.test.ts` proves them. A new part needs its rules in both places.
 

@@ -23,22 +23,24 @@ afterAll(async () => {
 /** Writes down the file of each sound that starts, and how loud the last volumes were asked to be. */
 const LISTEN = `(() => {
   const files = new WeakMap();
-  const read = Response.prototype.arrayBuffer;
+  const send = XMLHttpRequest.prototype.send;
   const decode = BaseAudioContext.prototype.decodeAudioData;
   const start = AudioBufferSourceNode.prototype.start;
 
   window.heard = [];
+  window.loops = {};
   window.ready = [];
-  Response.prototype.arrayBuffer = async function () {
-    const bytes = await read.call(this);
-
-    files.set(bytes, this.url.split("/").at(-1));
-
-    return bytes;
+  XMLHttpRequest.prototype.send = function (...args) {
+    this.addEventListener("load", () => {
+      if (this.response instanceof ArrayBuffer) {
+        files.set(this.response, this.responseURL.split("/").at(-1));
+      }
+    }, { capture: true, once: true });
+    send.apply(this, args);
   };
   BaseAudioContext.prototype.decodeAudioData = async function (bytes) {
-    const name = files.get(bytes);
     const buffer = await decode.call(this, bytes);
+    const name = files.get(bytes);
 
     files.set(buffer, name);
     window.ready.push(name);
@@ -46,7 +48,11 @@ const LISTEN = `(() => {
     return buffer;
   };
   AudioBufferSourceNode.prototype.start = function (...when) {
-    window.heard.push(files.get(this.buffer));
+    const file = files.get(this.buffer);
+    if (file !== undefined) {
+      window.heard.push(file);
+      if (this.loop) window.loops[file.split("-")[0]] = [this.loopStart, this.loopEnd];
+    }
     start.apply(this, when);
   };
 })()`;
@@ -67,6 +73,7 @@ test(
 
     await press(view, "a", 65, "a"); // the browser gives the sound only after a person touches the page
     await waitUntil(view, wasHeard("music-theme"));
+    expect(await view.evaluate("window.loops.music")).toEqual([1, 62.08]);
     await waitUntil(
       view,
       `["press-", "swing-"].every((name) => ready.some((file) => file.startsWith(name)))`,
@@ -75,6 +82,7 @@ test(
     await waitUntil(view, wasHeard("press"));
     await waitUntil(view, `document.getElementById("here").textContent !== ""`);
     await waitUntil(view, wasHeard("farm"));
+    expect(await view.evaluate("window.loops.farm")).toEqual([1, 21]);
 
     await view.cdp("Input.dispatchKeyEvent", { type: "keyDown", code: "KeyJ", key: "j" });
     await waitUntil(view, wasHeard("swing"));

@@ -122,7 +122,7 @@ export {
   type SkillReach,
 } from "./combat/aiming/skill-reach";
 export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
-export { MOVE_NUMBERS, type MoveNumbers } from "./combat/move-numbers";
+export { MOVE_NUMBERS, type MoveNumbers } from "./balance/move-numbers";
 export type { StrikeKind } from "./combat/strikes";
 export {
   damageWith,

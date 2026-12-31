@@ -63,3 +63,33 @@ Four people fight in the second phase, from the same start, and every picture co
 - Compare positions, normals and indices of every ground tile and all eight terrain texture channels. The two common water depths share shoreline calculations. Intermediate depths still use the original search.
 - Only the initial fruit shares the frozen `RIPE` action. Each client knows those positions from the phase. Send falling and regrowing fruit and the king as usual, including when someone joins late. In the first match, removing just the 9,814 redundant initial fruit records from the baseline left all 800 messages identical.
 - Compare the same clean page build for compression. Skipping duplicate encodings of raster images and large MP3 files removed 12,593,483 bytes of retained response bodies across 166 routes. A client requesting every file with Brotli support would transfer 64,649 additional bytes. This counts stored payloads, excluding runtime overhead.
+
+## Production models and textures
+
+Run `bun run build` to optimize each GLB from the source files. [glTF Transform](https://gltf-transform.dev/modules/extensions/classes/EXTMeshoptCompression) applies Meshopt compression without quantizing vertex attributes. The build also resizes embedded WebP images over 1,536 pixels on their longest side when that saves bytes. The smaller of the original and rebuilt GLB is published. Keep editing the originals.
+
+The table uses the 47 assets present at `e418abd`. Including Caetano and his katana from `976e890`, the 49 models go from 32,796,308 to 20,763,184 bytes on disk and from 18,454,166 to 17,442,322 bytes with Brotli quality 9.
+
+| Payload                                       | Original bytes | Published bytes | Savings |
+| --------------------------------------------- | -------------: | --------------: | ------: |
+| 47 GLBs on disk                               |     30,215,820 |      19,022,012 |   37.0% |
+| Same GLBs with gzip                           |     18,538,139 |      16,283,680 |   12.2% |
+| Same GLBs with Brotli quality 9               |     16,956,857 |      16,079,772 |    5.2% |
+| Swordswoman GLB with Brotli quality 9         |      1,486,963 |       1,344,533 |    9.6% |
+| Seven alternative outfit images, WebP to KTX2 |      2,311,388 |       2,095,916 |    9.3% |
+
+Sum the compressed lengths of individual files in `dist/page/.assets` and match their names to the sources without the build hash. The totals exclude scripts, the one-time decoder download and HTTP headers. A player only loads the models needed by the scene. The six resized body textures bring the total number of embedded base-level pixels from 44,480,512 to 33,470,464.
+
+After editing outfit WebP images, run `bun run assets:outfits` and commit their generated KTX2 files under `outfits/gpu`. The production worker uses [Basis Universal](https://www.npmjs.com/package/@h00w/basis-universal-transcoder) for BC7, BC3 or ETC2, with 11 mip levels for the current 1,536-pixel images. WebP remains available in development, on unsupported devices and after a decoding failure. A full mip chain at 8 bits per pixel takes about 3 MiB per compressed outfit, compared with about 21.3 MiB for the 2,048-pixel image decoded to RGBA8. These are estimates of texture data alone.
+
+## Frame measurements
+
+Run `bun run dev`, open [the local game with metrics](http://localhost:4180/?stats) and start a solo match. [stats-gl](https://github.com/RenaudRohlinger/stats-gl) measures FPS and CPU time around rendering. Three.js GPUTimer samples GPU time twice a second. A dash means no result yet or no timer support. The other figures show renderer-tracked memory, textures, draw calls and triangles. Use the same map, resolution, settings and camera for comparisons. The production build excludes the metrics panel.
+
+## Multiplayer load
+
+Install [Grafana k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on PATH or set `K6_BIN` to its executable. The local test used k6 2.4.0. Run `bun run load` for [MessagePack](https://github.com/msgpack/msgpack-javascript) and `bun run load --json` for the original format. Set `LOAD_ROOMS` from 1 to 100 to adjust the default of 50. The runner starts a temporary loopback server with synthetic identities. Each virtual user opens one room with four WebSockets and sends movement and attacks for ten seconds. The generator defaults to three Go threads for simultaneous execution unless `GOMAXPROCS` is set.
+
+Only match states opt into binary encoding via `?state=msgpack-v1`. Older clients keep receiving JSON. Both formats use the same validation. The test checks that all players join, stay connected and receive at least 120 states each in the requested format. It also checks that the 95th percentile of intervals between state messages is under 150 ms. This is a local regression target. The interval includes scheduling and server tick delays. It measures neither a round trip nor production capacity.
+
+A local 200-player run on Windows completed with all players in both formats. The JSON run averaged 2,513 bytes per state and the binary run averaged 1,777 bytes, about 29% less. Their p95 intervals were 82 ms and 136 ms respectively. Time to first state at p95 was 296 ms and 671 ms respectively. These are separate, live matches. Workloads vary with timing. Another 200-player binary run reached 193 ms between updates at p95. Repeat on an idle host before drawing conclusions about capacity or latency. The generator and server share CPU time.

@@ -1,3 +1,5 @@
+import type { Howl } from "howler";
+
 import type { SoundLoader } from "./sound-loader";
 
 export interface Loop {
@@ -6,51 +8,60 @@ export interface Loop {
   readonly loopSeconds: number;
 }
 
-/** Where the loop begins inside the file, away from the silence that an MP3 may have at its edges. */
-const LOOP_START_SECONDS = 1;
+function fade(sound: Howl, id: number, target: number, milliseconds: number): void {
+  const from = sound.volume(id);
 
-/** After this many time constants, a sound that fades cannot be heard anymore. */
-const FADE_CONSTANTS = 5;
+  if (typeof from === "number" && from !== target) {
+    sound.fade(from, target, milliseconds, id);
 
-/** Plays one loop at a time, and a new one comes in while the last one goes out. */
-export function createLoopPlayer(
-  context: AudioContext,
-  output: AudioNode,
-  load: SoundLoader,
-  fadeSeconds: number,
-): (loop: Loop | null) => void {
-  const fadeConstant = fadeSeconds / FADE_CONSTANTS;
-  let stopCurrent: (() => void) | null = null;
-
-  function begin(buffer: AudioBuffer, { volume, loopSeconds }: Loop): void {
-    const source = new AudioBufferSourceNode(context, {
-      buffer,
-      loop: true,
-      loopStart: LOOP_START_SECONDS,
-      loopEnd: LOOP_START_SECONDS + loopSeconds,
-    });
-    const fader = new GainNode(context, { gain: 0 });
-
-    source.connect(fader).connect(output);
-    fader.gain.setTargetAtTime(volume, context.currentTime, fadeConstant);
-    source.start(0, LOOP_START_SECONDS);
-    source.addEventListener("ended", () => fader.disconnect(), { once: true });
-    stopCurrent = () => {
-      fader.gain.setTargetAtTime(0, context.currentTime, fadeConstant);
-      source.stop(context.currentTime + fadeSeconds);
-    };
+    return;
   }
 
-  return selectLoop(load, begin, () => {
-    stopCurrent?.();
-    stopCurrent = null;
-  });
+  sound.volume(target, id);
+}
+
+/** Howler plays the trimmed sprite. Each selection owns its own playback ID, even on a quick return. */
+export function createLoopPlayer(load: SoundLoader, fadeMs: number, initial: number) {
+  let gain = initial;
+  let current: { sound: Howl; id: number; volume: number } | undefined;
+
+  function begin(sound: Howl, { volume }: Loop): void {
+    const id = sound.play("repeat");
+
+    current = { sound, id, volume };
+    fade(sound, id, volume * gain, fadeMs);
+  }
+
+  function stop(): void {
+    if (current === undefined) {
+      return;
+    }
+
+    const { sound, id } = current;
+
+    current = undefined;
+    fade(sound, id, 0, fadeMs);
+    setTimeout(() => sound.stop(id), fadeMs);
+  }
+
+  return {
+    select: selectLoop(load, begin, stop),
+    setGain(next: number, milliseconds: number) {
+      gain = next;
+
+      if (current !== undefined) {
+        const { sound, id, volume } = current;
+
+        fade(sound, id, volume * gain, milliseconds);
+      }
+    },
+  };
 }
 
 /** Only the current selection may start or retry, even after switching away and back. */
-export function selectLoop(
-  load: SoundLoader,
-  begin: (buffer: AudioBuffer, loop: Loop) => void,
+export function selectLoop<Sound>(
+  load: (file: Loop) => Promise<Sound | null>,
+  begin: (sound: Sound, loop: Loop) => void,
   stop: () => void,
   delays: readonly number[] = [1000, 2000, 4000, 8000, 16000],
 ): (loop: Loop | null) => void {
@@ -59,14 +70,14 @@ export function selectLoop(
   let retry: ReturnType<typeof setTimeout> | undefined;
 
   function change(loop: Loop, requested: number, attempt: number): void {
-    load(loop.url)
-      .then((buffer) => {
+    load(loop)
+      .then((sound) => {
         if (requested !== revision) {
           return;
         }
 
-        if (buffer !== null) {
-          begin(buffer, loop);
+        if (sound !== null) {
+          begin(sound, loop);
 
           return;
         }

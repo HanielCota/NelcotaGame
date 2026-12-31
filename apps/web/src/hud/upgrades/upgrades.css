@@ -227,6 +227,7 @@
 
 #upgrade-hero label {
   position: relative;
+  min-width: 0;
   width: max(52px, calc(92 * var(--u)));
   border-radius: 50%;
 }
@@ -316,11 +317,10 @@
 
   #upgrade-hero {
     top: calc(var(--bar) + 62px);
+    max-width: calc(100% - 2 * var(--side));
     right: auto;
     bottom: auto;
     left: var(--side);
-    min-width: 0;
-    max-width: calc(100% - 2 * var(--side));
   }
 
   #upgrade-hero > div {
@@ -328,11 +328,8 @@
     padding: 6px;
   }
 
-  /* All of them fit side by side, a little smaller in a narrow window. */
   #upgrade-hero label {
-    flex: 0 1 48px;
-    width: auto;
-    min-width: 0;
+    width: 48px;
   }
 }
 
@@ -355,7 +352,7 @@
   }
 
   #upgrade-hero label {
-    flex-basis: 44px;
+    width: 44px;
   }
 }
 
@@ -434,6 +431,9 @@
 
   #upgrade-hero {
     top: calc(var(--bar) + 48px);
+    max-width: calc(
+      100% - min(52vw, 480px) - var(--side) - max(var(--side), env(safe-area-inset-right))
+    );
     bottom: auto;
   }
 
@@ -443,7 +443,7 @@
   }
 
   #upgrade-hero label {
-    width: 42px;
+    width: 46px;
   }
 }
 
@@ -453,8 +453,12 @@
     grid-template-columns: auto minmax(0, 1.9fr) minmax(0, 1fr) 60px;
   }
 
-  /* Room for the border of the chosen one. */
+  /* The heroes fit side by side, with room for the border of the chosen one. */
   #upgrade-hero > div {
     gap: 4px;
+  }
+
+  #upgrade-hero label {
+    width: 40px;
   }
 }

@@ -187,10 +187,15 @@ test(
   TEST_MS,
 );
 
-test(
-  "in every size, each skill has room for a finger and covers no other",
-  async () => {
-    await using view = await openWithDrinks("Duda");
+test.each([
+  ["swordswoman", "Duda", 7],
+  ["leafSwordsman", "Beto", 8],
+] as const)(
+  "in every size, each skill for %s has room for a finger and covers no other",
+  async (hero, name, count) => {
+    await using view = await openWithDrinks(name);
+
+    await view.evaluate(`document.getElementById("hero-${hero}").click()`);
 
     await play(view);
 
@@ -222,7 +227,12 @@ test(
         };
       })()`);
 
-      expect(problems).toEqual({ size: [width, height], count: 7, over: [], small: [] });
+      expect(problems).toEqual({
+        size: [width, height],
+        count,
+        over: [],
+        small: [],
+      });
     }
   },
   TEST_MS,

@@ -26,6 +26,7 @@ export interface PageOptions {
 interface Channel<Message> {
   path: string;
   read: (text: string) => Message | null;
+  readBinary?: (bytes: ArrayBuffer) => Message | null;
 }
 
 /** For the tests: one connection of a page, without the page. */
@@ -36,20 +37,22 @@ export class TestLine<Message extends { kind: string }> implements AsyncDisposab
 
   constructor(
     server: URL,
-    { path, read }: Channel<Message>,
+    { path, read, readBinary }: Channel<Message>,
     { origin = "http://127.0.0.1:4180", cookie = signedInAs("Ana") }: PageOptions = {},
   ) {
     this.socket = openSocket(new URL(path, server).href.replace("http", "ws"), {
       origin,
       cookie,
     });
+    this.socket.binaryType = "arraybuffer";
     this.closed = new Promise((resolve) => {
       this.socket.addEventListener("close", ({ code }) => {
         resolve(code);
       });
     });
     this.socket.addEventListener("message", ({ data: text }) => {
-      const message = read(String(text));
+      const message =
+        text instanceof ArrayBuffer ? (readBinary?.(text) ?? null) : read(String(text));
 
       if (message !== null) {
         this.received.push(message);

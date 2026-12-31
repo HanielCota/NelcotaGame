@@ -184,6 +184,10 @@ correctness = "error"
 files = ["packages/game/**"]
 
 [lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  { paths = [{ name = "node:child_process", importNames = ["exec", "execSync"], message = "Use Bun.spawn with a list of arguments." }, { name = "child_process", importNames = ["exec", "execSync"], message = "Use Bun.spawn with a list of arguments." }], patterns = [{ regex = "^three(?:$|/(?!addons/math/ImprovedNoise[.]js$))", message = "Only deterministic terrain noise belongs in the game." }, { regex = "^\\.{1,2}/(.*/)?(utils?|helpers?|common|misc)(\\.[a-z]+)?(/|$)", message = "Name the file after its subject, such as money.ts." }] },
+]
 "no-restricted-globals" = [
   "error",
   { checkGlobalObject = true, globals = [
