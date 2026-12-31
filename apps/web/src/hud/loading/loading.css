@@ -1,4 +1,4 @@
-/* The same light of the home. */
+/* The same place of the home. */
 
 #loading {
   --foot: max(24px, env(safe-area-inset-bottom));
@@ -30,7 +30,7 @@
   position: absolute;
   inset: auto 0 0;
   height: calc(var(--foot) + 148px);
-  background: linear-gradient(transparent, var(--navy) 45%);
+  background: linear-gradient(transparent, var(--navy) 52%);
 }
 
 /* The whole logo, in the space that the bar and the words leave free. */
@@ -76,11 +76,6 @@
   inset: 0 64px 0 0;
   transform: translateX(calc(var(--share) * 100%));
   transition: transform 300ms ease-out;
-}
-
-/* Round, as something that rolls along the bar. */
-#loading-track :is(.ring, .ring img) {
-  border-radius: 50%;
 }
 
 #loading-track .ring {

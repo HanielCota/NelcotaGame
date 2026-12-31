@@ -101,6 +101,7 @@
   margin-right: 2px;
   padding: 0;
   border: 0;
+  border-radius: 14px;
   background: none;
   color: var(--snow);
 }
@@ -133,7 +134,9 @@
 /* Everything about the person in one card. */
 #account .rows {
   margin-bottom: 8px;
-  background: var(--navy-2);
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--navy-3);
 }
 
 /* One line of the account: what it is, what it is now, and the pencil that changes it. */
@@ -157,13 +160,14 @@
 }
 
 #account .row:focus-visible {
+  border-radius: 20px;
   outline: 3px solid var(--sun);
   outline-offset: -5px;
 }
 
 @media (hover: hover) {
   #account .row:hover {
-    background: var(--navy-3);
+    background: var(--navy-4);
   }
 }
 

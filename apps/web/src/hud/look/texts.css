@@ -41,7 +41,7 @@
   display: none !important;
 }
 
-/* The titles, in every screen: heavy, narrow and in capitals. */
+/* The titles, in every screen: heavy, upright and in capitals. */
 :is(h1, h2, h3, .big) {
   margin: 0;
   font-family: var(--display);
@@ -50,7 +50,7 @@
   text-transform: uppercase;
 }
 
-/* Words straight over the world: the navy around them keeps them readable on any ground. */
+/* Words straight over the world, or over a painted place: the navy around them keeps them readable on any ground. */
 .title,
 .missing,
 #goal-next,
@@ -71,6 +71,14 @@
   white-space: nowrap;
 }
 
+/* The name of a page, cut out as a sticker. */
+.name-of-page {
+  color: var(--snow);
+  letter-spacing: 0.01em;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.14em var(--ink);
+}
+
 /* A key of the keyboard or of the gamepad. */
 kbd {
   display: inline-grid;
@@ -78,8 +86,10 @@ kbd {
   min-width: 26px;
   height: 26px;
   box-sizing: border-box;
-  padding: 2px 7px 0;
+  padding: 1px 7px 0;
   border: 2px solid currentColor;
+  border-bottom-width: 4px;
+  border-radius: 8px;
   font: 900 1rem/1 var(--display);
   text-transform: uppercase;
 }
@@ -96,8 +106,8 @@ kbd {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.6;
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Only for who listens to the page. */
