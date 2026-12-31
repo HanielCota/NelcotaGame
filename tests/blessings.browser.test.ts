@@ -87,6 +87,79 @@ test(
   TEST_MS,
 );
 
+/** Three friends and some hits in a row, which would take long to happen. */
+const FILL_LEFT_SIDE = `void (() => {
+  const friend = '<li><span class="ring"></span><p class="title">Bia</p><div class="bar"></div></li>';
+
+  document.getElementById("party").innerHTML = friend.repeat(3);
+  document.getElementById("combo-hits").textContent = "12";
+  document.getElementById("combo").hidden = false;
+})()`;
+
+/** What the cards cover when nothing is still moving, and the middle of the screen if they reach it. */
+const COVERED = `(async () => {
+  const moving = ["gift", "combo"].flatMap((id) => document.getElementById(id).getAnimations());
+
+  await Promise.all(moving.map(({ finished }) => finished));
+
+  const gift = document.getElementById("gift").getBoundingClientRect();
+  const covered = ["hero", "blessings", "party", "combo", "goal", "target", "map", "moves"].filter((id) => {
+    const part = document.getElementById(id);
+    const { left, right, top, bottom, width, height } = part.getBoundingClientRect();
+    const isShown = part.checkVisibility() && width > 0 && height > 0;
+
+    return isShown && left < gift.right && right > gift.left && top < gift.bottom && bottom > gift.top;
+  });
+
+  return gift.right > innerWidth * 0.36 ? ["middle", ...covered] : covered;
+})()`;
+
+test(
+  "the cards leave the middle of the screen free and cover nothing",
+  async () => {
+    await using view = await openAs(
+      { pages, game },
+      { name: "Caio", width: 1600, height: 900, isReady: IS_READY },
+    );
+
+    await view.evaluate(click("play-alone"));
+    await waitUntil(view, IS_PLAYING);
+
+    // The longest texts, at the last level.
+    const taken = ["embers", "embers", "breath", "breath", "star", "star"] as const;
+
+    offer({ taken, offer: ["embers", "breath", "star"], owed: 0 });
+    await waitUntil(view, IS_OFFERED);
+    await view.evaluate(FILL_LEFT_SIDE);
+
+    const covered = new Map<string, unknown>();
+
+    for (const [width, height] of [
+      [1600, 900],
+      [1366, 768],
+      [1280, 720],
+      [1100, 600],
+      [1000, 500],
+      [844, 390],
+    ] as const) {
+      // eslint-disable-next-line no-await-in-loop -- the same page has one size at a time
+      await view.resize(width, height);
+      // eslint-disable-next-line no-await-in-loop -- the same page has one size at a time
+      covered.set(`${width}x${height}`, await view.evaluate(COVERED));
+    }
+
+    expect(Object.fromEntries(covered)).toEqual({
+      "1600x900": [],
+      "1366x768": [],
+      "1280x720": [],
+      "1100x600": [],
+      "1000x500": [],
+      "844x390": [],
+    });
+  },
+  TEST_MS,
+);
+
 test(
   "on a phone 320 pixels wide the three cards fit and can be touched",
   async () => {

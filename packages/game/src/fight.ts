@@ -201,6 +201,7 @@ export class Fight {
       this.movePlayer(id, player, takeDrink);
     }
 
+    this.horde.face(this.players.size);
     this.called.step(this.field);
     this.dripWounds();
     this.burn();

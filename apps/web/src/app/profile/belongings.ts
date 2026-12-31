@@ -47,6 +47,7 @@ export class Belongings {
   private owned: Owned | null = null;
   /** What is on its way to the server. */
   private payment: Payment | null = null;
+  private refreshNumber = 0;
 
   /** `onDress` hears that a hero of theirs changed clothes. */
   constructor(line: ProfileLine, hero: HeroKind, onDress: () => void) {
@@ -80,11 +81,17 @@ export class Belongings {
 
   /** The matches use up the drinks, and only the server counts them. */
   async refresh(): Promise<void> {
-    const { owned, payment } = this;
-    const now = owned === null ? null : await this.line.read();
+    const { owned } = this;
+    const refresh = ++this.refreshNumber;
+
+    if (owned === null || this.payment !== null) {
+      return;
+    }
+
+    const now = await this.line.read();
 
     // Meanwhile somebody else may have signed in, or bought something.
-    if (now !== null && this.owned === owned && this.payment === payment) {
+    if (now !== null && this.owned === owned && this.refreshNumber === refresh) {
       this.owned = now;
       this.draw();
     }
@@ -158,11 +165,16 @@ export class Belongings {
       return;
     }
 
+    this.refreshNumber += 1;
     this.payment = payment;
     payment.tell("");
     this.draw();
 
-    const now = await this.confirm(payment, before);
+    const now = await this.confirm(payment, before).catch((error: unknown) => {
+      console.error(error);
+
+      return null;
+    });
 
     // Meanwhile somebody else may have signed in.
     if (this.owned === null || this.payment !== payment) {

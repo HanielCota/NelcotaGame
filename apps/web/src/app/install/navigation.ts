@@ -45,5 +45,9 @@ export function openGame(request: Request, origin: string): Promise<Response> | 
     return null;
   }
 
-  return fetch(request, { signal: AbortSignal.timeout(15_000) }).catch(offline);
+  const timeout = AbortSignal.timeout(15_000);
+  const signal =
+    typeof AbortSignal.any === "function" ? AbortSignal.any([request.signal, timeout]) : timeout;
+
+  return fetch(request, { signal }).catch(offline);
 }

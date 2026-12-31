@@ -76,7 +76,7 @@ export const NIGHTFALL = {
 } as const;
 
 /** After the night falls, each blow of the axe that hits somebody gives health back. */
-export const BAT_NIGHT = { seconds: 6, healsPerBlow: 3, healsAtMost: 30 } as const;
+export const BAT_NIGHT = { seconds: 11, healsPerBlow: 4, healsAtMost: 60 } as const;
 
 /** What is left of the night of somebody. */
 export interface Night {

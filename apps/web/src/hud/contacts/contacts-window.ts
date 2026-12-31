@@ -67,11 +67,12 @@ function describeStatus(status: ContactsStatus): string {
 
 /** Does one thing at a time, and tells how it ended. */
 function createTeller(): {
-  tell: (text: string, isProblem: boolean) => void;
+  reset: () => void;
   run: (button: HTMLElement, ask: () => Outcome, done: string) => Promise<boolean>;
 } {
   const news = findPart("contacts-news");
   let isBusy = false;
+  let revision = 0;
 
   function tell(text: string, isProblem: boolean): void {
     setText(news, text);
@@ -79,11 +80,16 @@ function createTeller(): {
   }
 
   return {
-    tell,
+    reset() {
+      revision += 1;
+      tell("", false);
+    },
     async run(button, ask, done) {
       if (isBusy) {
         return false;
       }
+
+      const asked = revision;
 
       isBusy = true;
       button.ariaDisabled = "true"; // it is never disabled, because it would lose the focus
@@ -92,12 +98,19 @@ function createTeller(): {
       try {
         const problem = await ask();
 
+        if (asked !== revision) {
+          return false;
+        }
+
         tell(problem ?? done, problem !== null);
 
         return problem === null;
       } catch (error) {
         console.error(error);
-        tell(LOST, true);
+
+        if (asked === revision) {
+          tell(LOST, true);
+        }
 
         return false;
       } finally {
@@ -120,7 +133,7 @@ function connectAddForm(
     const username = field.value.trim();
     const isDone = await run(submit, () => onAdd(username), `Pedido enviado para ${username}.`);
 
-    if (isDone) {
+    if (isDone && field.value.trim() === username) {
       field.value = "";
     }
   }
@@ -169,7 +182,11 @@ function closeWith(dialog: HTMLDialogElement, close: HTMLElement, onClosed: () =
   close.addEventListener("click", () => {
     dialog.close();
   });
-  dialog.addEventListener("close", onClosed);
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) {
+      onClosed();
+    }
+  });
 }
 
 /** The window where people find friends, see who is playing and call them. */
@@ -179,10 +196,11 @@ export function createContactsWindow(actions: ContactsActions): ContactsWindow {
   const state = findPart("contacts-state");
   const close = findPart("contacts-close");
   const showBadge = createBadge();
-  const { tell, run } = createTeller();
+  const { reset, run } = createTeller();
   const press = createPress(actions, run);
 
   function open(): void {
+    reset();
     dialog.showModal();
   }
 
@@ -200,9 +218,7 @@ export function createContactsWindow(actions: ContactsActions): ContactsWindow {
 
   connectAddForm(actions.onAdd, run);
   button.addEventListener("click", open);
-  closeWith(dialog, close, () => {
-    tell("", false);
-  });
+  closeWith(dialog, close, reset);
   findPart("contacts-copy").addEventListener("click", () => {
     dialog.close();
     actions.onCopy();
@@ -227,6 +243,8 @@ export function createContactsWindow(actions: ContactsActions): ContactsWindow {
       setText(findPart("contacts-own"), username ?? "");
 
       if (username === null) {
+        reset();
+        findInput("contacts-username").value = "";
         dialog.close();
       }
     },

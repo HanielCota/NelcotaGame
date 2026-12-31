@@ -9,7 +9,7 @@ Every place has a reason to be there, and the trails join them, so nobody has to
 - **The water** is born in a spring between rocks, south of the stone circle. The brook passes under the bridge, fills the pool of the marsh, leaves it on the other side and ends in the lagoon, where it turns the wheel of the mill. It never stops on the way, and turns from blue to green little by little. Blue water is too deep to walk in. The green pool is shallow, so everybody can cross it, with or without the planks.
 - **The marsh** is one field of black mud, wetter near the pool, with moss, reeds, palms and a fallen trunk that is sinking. No grass grows in it.
 - **The quarry** is open dust up to the foot of a wall without gaps. The blocks go from the wall to the hoist and then to the side of the trail.
-- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence.
+- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence. Riquinho, a small green bird, flies in a circle north of where everybody arrives and laughs at two cats, one all black and one black and white, who run after him, leap in turns and always miss. They are only drawn: nobody hits them, and each page has its own moment of the chase.
 - **The stone circle** keeps all the slabs of the four ways to its middle. The others were lost in groups, near the border.
 - **The woods** close where no trail goes. Close to the trails the fields stay open, so no crown hides a fight.
 
@@ -104,7 +104,16 @@ A common cashew has no line. It forgets who is 18 meters from it, or 22 from its
 
 ## The goal
 
-A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and there are more cashews in the trees. All the enemies get stronger: in the second phase 40% more health, 20% more damage and 8% more speed, and in the third 75%, 40% and 15%. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
+A match has three phases. In each one the four mini bosses fall first, in any order, and then the Cajuzão. Eight seconds later everybody goes back to the ranch, with full health, and the next phase begins: from the green Campina do Orvalho to the dry Campina do Poente and to the Campina do Luar, at night. The ground and the trails are the same, but the light, the colors, the names and the horns or crystals of the cashews change, and there are more cashews in the trees. All the enemies get stronger: in the second phase 40% more health, 20% more damage and 8% more speed, and in the third 75%, 40% and 15%. They also get stronger with each person in the match, as the next table shows. The match is won when the third Cajuzão falls. The game counts them for the whole room, each one once, even if it comes back later. Under the health, the page shows who is missing and how far the next one is, starting with the weakest; a golden arrow around who plays and a diamond on the map point to it. Four seconds later the results open: the damage, the enemies and the falls of each person, and the coins that they received. The damage is only the health that enemies lost, so the dummies do not count. "Jogar de novo" starts another match for who is alone, and takes a group back to its room, where nobody is ready and each one may choose another hero. Anybody may ask for it, and who is still reading keeps the results open. Closing them leaves the person in the meadow, where nothing hurts anymore.
+
+| People | Health of a boss | Health of a cashew | Damage    |
+| ------ | ---------------- | ------------------ | --------- |
+| 1      | The usual        | The usual          | The usual |
+| 2      | 60% more         | 25% more           | 5% more   |
+| 3      | 120% more        | 50% more           | 10% more  |
+| 4      | 180% more        | 75% more           | 15% more  |
+
+This changes as soon as somebody enters or leaves, and each enemy keeps the share of the health that it had. Who loses the connection counts while their place is kept. The coins are the same.
 
 Who opens the game for the first time also learns seven steps at the ranch, one at a time: walk, sprint, hit, roll, guard, use a special blow and leave for the first boss. Doing something teaches it, in any order. Who plays with the fingers has only one speed, and no step about the sprint. With keys, a small plate over the skills always shows the Shift, and lights up while it works. "Pular dicas" skips the rest, and the account remembers it.
 
@@ -125,7 +134,7 @@ Each boss that falls offers three blessings to each person of the match, whereve
 | Mãos de Rendeira   | The waits of the skills are 8% shorter                                            |
 | Estrela-Guia       | The strongest move fills 20% faster                                               |
 
-The match does not stop for the choice, and the choice has no end: it waits at the top of the screen, and another boss only puts one more behind it. The keys 1, 2 and 3, a click, a touch and the cross of a gamepad choose. The cross does not walk meanwhile, and the stick does. The ones that somebody has are over their name, with the level of each one, except on a phone held upright, which has no room for them.
+The match does not stop for the choice, and the choice has no end: it waits at the left of the screen, over what the person already has, so the middle stays free for the fight. On a phone it takes the corner of the goal. Another boss only puts one more behind it. The keys 1, 2 and 3, a click, a touch and the cross of a gamepad choose. The cross does not walk meanwhile, and the stick does. The ones that somebody has are over their name, with the level of each one, except on a phone held upright, which has no room for them.
 
 The fire and the lightning are blows too, so the fury and the luck change them, but they light no other fire, call no other lightning and fill no power. The server draws the three, keeps them and refuses any other one. Who enters in the middle of a match, or opens the page again, chooses once for each boss that already fell. The rules and all the numbers are in `packages/game/src/blessings`.
 
@@ -198,15 +207,15 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Dália fights up close with an axe taller than her. These are her numbers without upgrades:
+Dália fights up close with an axe that she holds in both hands. These are her numbers without upgrades:
 
-| Move             | Damage                        | Wait                     | More                                                                 |
-| ---------------- | ----------------------------- | ------------------------ | -------------------------------------------------------------------- |
-| Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                              |
-| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding              |
-| Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not         |
-| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 3 meters from her                      |
-| Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 6 seconds, each blow that lands gives back 3 of health, up to 30 |
+| Move             | Damage                        | Wait                     | More                                                                  |
+| ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                               |
+| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding               |
+| Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not          |
+| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her                       |
+| Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 11 seconds, each blow that lands gives back 4 of health, up to 60 |
 
 Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Dálias in the room. The blood does not fill the strongest move.
 
@@ -232,25 +241,25 @@ To see how long each picture takes, open the page of development with `?painel` 
 
 ## Controls
 
-| To                                  | Keyboard and mouse       | Phone                    | Gamepad                |
-| ----------------------------------- | ------------------------ | ------------------------ | ---------------------- |
-| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross    |
-| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                      |
-| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet      |
-| Sprint                              | Hold Shift               | Not available yet        | Hold LT                |
-| Roll                                | Space or K               | "Rolar"                  | A                      |
-| Whirlwind                           | Right button or L        | "Furacão"                | Y                      |
-| Dash that cuts                      | Q                        | "Investida"              | B                      |
-| Guard, or quick shots               | E                        | "Defesa"                 | RB                     |
-| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                     |
-| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                     |
-| Choose a blessing                   | 1, 2, 3 or a click       | Touch the card           | Cross: left, up, right |
-| Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                      |
-| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet      |
-| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet      |
-| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet      |
-| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet      |
-| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet      |
+| To                                  | Keyboard and mouse       | Phone                    | Gamepad               |
+| ----------------------------------- | ------------------------ | ------------------------ | --------------------- |
+| Walk                                | WASD or the arrows       | Hold the ground and drag | Left stick or cross   |
+| Attack, held for the combo of three | Left button, J or Enter  | "Atacar"                 | X                     |
+| Lock the aim on one foe             | Middle button or T       | Not available yet        | Not available yet     |
+| Sprint                              | Hold Shift               | Not available yet        | Hold LT               |
+| Roll                                | Space or K               | "Rolar"                  | A                     |
+| Whirlwind                           | Right button or L        | "Furacão"                | Y                     |
+| Dash that cuts                      | Q                        | "Investida"              | B                     |
+| Guard, or quick shots               | E                        | "Defesa"                 | RB                    |
+| Sky sword, filled by the blows      | R                        | "Espada do Céu"          | RT                    |
+| Drink a cajuína, from the shop      | F                        | "Beber cajuína"          | LB                    |
+| Choose a blessing                   | 1, 2, 3 or a click       | Touch the card           | Cross: up, side, down |
+| Rise after a fall                   | "Levantar", Enter or Esc | "Levantar"               | A                     |
+| Invite friends, or leave the match  | "Amigos", under the map  | "Amigos", under the map  | Not available yet     |
+| Call friends to a room              | "Convidar" or "Amigos"   | "Convidar" or "Amigos"   | Not available yet     |
+| Open the menu                       | Esc, or the gear         | The gear                 | Not available yet     |
+| Open the whole map, or close it     | M, or the small map      | The small map            | Not available yet     |
+| Zoom                                | Wheel, or + and -        | Not available yet        | Not available yet     |
 
 The mouse aims. An attack goes to the foe under it, or up to 1.2 meters from it. Farther than that, the attack turns by itself to who is near, and the direction of the mouse counts together with the distance. A light outline shows who the next attack would go to. The skills go exactly to the mouse. Without a mouse, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 
