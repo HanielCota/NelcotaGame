@@ -262,3 +262,48 @@ test("a page accepts what the bonfire mage leaves near it, and refuses what cann
     ].map(read),
   ).toEqual([null, null, null, null]);
 });
+
+test("what is at rest in an enemy does not travel, and the page reads it as it was", () => {
+  const match = createMatch(3);
+  const action = { kind: "calm", steps: 4 } as const;
+  const resting = { ...firstFruit(match), ...PLACES.ranch, height: 0, action };
+  const troubled: Enemy = {
+    ...resting,
+    height: 1.5,
+    isAngry: true,
+    chillSteps: 7,
+    slowSteps: 2,
+    seal: { kind: "moon", steps: 3, shards: [] },
+  };
+
+  match.join("ana", "ranch", "iceArcher");
+
+  const state = lookAround(
+    {
+      ...match,
+      readSurroundings: () => ({ ...match.readSurroundings(), enemies: [resting, troubled] }),
+    },
+    "ana",
+    [],
+    { step: 1, done: 0, early: 0, events: [] },
+  );
+  const text = JSON.stringify({ kind: "state", state });
+  const message = readServerMessage(text);
+
+  expect(text.match(/"seal"/g)).toHaveLength(1);
+  expect(text.match(/"bleedSteps"/g)).toBeNull();
+  expect(message).toMatchObject({
+    state: {
+      enemies: [resting, troubled].map((enemy) => ({
+        height: enemy.height,
+        isAngry: enemy.isAngry,
+        part: enemy.part,
+        chillSteps: enemy.chillSteps,
+        bleedSteps: enemy.bleedSteps,
+        slowSteps: enemy.slowSteps,
+        weakSteps: enemy.weakSteps,
+        seal: enemy.seal,
+      })),
+    },
+  });
+});

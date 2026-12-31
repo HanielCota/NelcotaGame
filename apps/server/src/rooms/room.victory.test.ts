@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { createMatch, type Match, STANDING, type Tally } from "@nelcota/game";
-import { readServerMessage, type ServerMessage, STEPS_PER_STATE } from "@nelcota/protocol";
+import { readServerMessage, type SentMessage, STEPS_PER_STATE } from "@nelcota/protocol";
 
 import { Room } from "./room";
 import type { Link, Seat } from "./seats/seat";
@@ -9,9 +9,9 @@ import { NOW } from "./test-fighter";
 
 /** Everything that one page heard, after the same trip that a message makes over the network. */
 class FakePage implements Link {
-  readonly messages: ServerMessage[] = [];
+  readonly messages: SentMessage[] = [];
 
-  send(message: ServerMessage): void {
+  send(message: SentMessage): void {
     const received = readServerMessage(JSON.stringify(message));
 
     if (received === null) {
@@ -25,9 +25,9 @@ class FakePage implements Link {
     this.messages.push({ kind: "refused", reason: "noRoom" });
   }
 
-  hear<Kind extends ServerMessage["kind"]>(kind: Kind): Extract<ServerMessage, { kind: Kind }>[] {
+  hear<Kind extends SentMessage["kind"]>(kind: Kind): Extract<SentMessage, { kind: Kind }>[] {
     return this.messages.filter(
-      (message): message is Extract<ServerMessage, { kind: Kind }> => message.kind === kind,
+      (message): message is Extract<SentMessage, { kind: Kind }> => message.kind === kind,
     );
   }
 }

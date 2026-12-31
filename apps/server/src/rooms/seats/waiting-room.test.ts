@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 
 import { createMatch, STANDING, stepsIn } from "@nelcota/game";
-import type { ServerMessage, WaitingRoom } from "@nelcota/protocol";
+import type { SentMessage, WaitingRoom } from "@nelcota/protocol";
 
 import { Room } from "../room";
 import type { Seat } from "./seat";
 
-function enter(room: Room, messages: ServerMessage[], place: "ranch" | "lagoon" = "ranch"): Seat {
-  const page = { send: (message: ServerMessage) => messages.push(message), close: () => undefined };
+function enter(room: Room, messages: SentMessage[], place: "ranch" | "lagoon" = "ranch"): Seat {
+  const page = { send: (message: SentMessage) => messages.push(message), close: () => undefined };
   const seat = room.enter({ player: "ana", nickname: "Ana", hero: "iceArcher", place }, page);
 
   if (seat === null) {
@@ -19,7 +19,7 @@ function enter(room: Room, messages: ServerMessage[], place: "ranch" | "lagoon" 
 
 test("an unchanged waiting room reuses its description until a seat changes", () => {
   const room = new Room("ABCDEFGH");
-  const messages: ServerMessage[] = [];
+  const messages: SentMessage[] = [];
   const seat = enter(room, messages);
 
   for (let step = 0; step < stepsIn(1); step += 1) {
