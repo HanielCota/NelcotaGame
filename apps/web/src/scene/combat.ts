@@ -12,7 +12,7 @@ import { createSpellFlights } from "./eclipse/orb/spell-flights";
 import { createUmbralRift } from "./eclipse/rift/umbral-rift";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
-import { createGravityView } from "./gravity/grasp/gravity-view";
+import { type EngravingView, loadEngraving } from "./engraving/engraving-view";
 import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
@@ -61,14 +61,15 @@ function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): Sh
 
 /** Loads what the fight needs. What it gives draws the fight of one person, and what everybody called around. */
 export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
-  const [createSkySword, createAxe, enemies, createTree] = await Promise.all([
+  const [createSkySword, createAxe, enemies, createTree, createEngraving] = await Promise.all([
     loadSkySword(),
     loadBatAxe(),
     createEnemies(),
     loadBoundTrees(),
+    loadEngraving(),
   ]);
   const createThrownAxe = createThrownAxeMaker(createAxe);
-  const makers = { createSkySword, createThrownAxe, createTree };
+  const makers = { createSkySword, createThrownAxe, createTree, createEngraving };
 
   return (feeling) => createFightView(feeling, enemies, makers);
 }
@@ -78,6 +79,7 @@ interface Makers {
   createSkySword: () => SkySword;
   createThrownAxe: () => FlyingAxe;
   createTree: CreateTree;
+  createEngraving: (parent: Group) => EngravingView;
 }
 
 /** Of one volley, so the first one does not build its arrows in the middle of the fight. */
@@ -87,6 +89,7 @@ const ARROWS_IN_THE_AIR = 9;
 function createFlights(
   parent: Group,
   orbOf: (owner: string) => Object3D | null,
+  engraving: EngravingView,
 ): (arrows: ShownFight["arrows"], seconds: number) => void {
   const echoes = createArrowEchoes();
   const arrows = new Pool(parent, createIceArrowMaker(), ARROWS_IN_THE_AIR);
@@ -101,6 +104,7 @@ function createFlights(
     });
     showSpells(drawn);
     showLeaves(drawn);
+    engraving.showFalcons(drawn);
   };
 }
 
@@ -157,7 +161,7 @@ function createRitual(createTree: CreateTree, reactions: Reactions): RitualView 
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
-  { createSkySword, createThrownAxe, createTree }: Makers,
+  { createSkySword, createThrownAxe, createTree, createEngraving }: Makers,
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
@@ -168,10 +172,10 @@ function createFightView(
   const winds = new Pool(object, createWindFunnel);
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
-  const showFlights = createFlights(object, (owner) => reactions.orbOf(owner));
+  const engraving = createEngraving(object);
+  const showFlights = createFlights(object, (owner) => reactions.orbOf(owner), engraving);
   const showGrounds = createEclipseGrounds(object);
   const showBonfires = createBonfireGrounds(object, feeling.me);
-  const showGravity = createGravityView(object, (owner) => reactions.orbOf(owner));
   const spheres = new Pool(object, createExterminationSphere);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
@@ -203,7 +207,7 @@ function createFightView(
       swords.show(fight.fallingSwords, (drawing, sword) => drawing.show(sword));
       showFlights(fight.arrows, seconds);
       showGrounds(fight);
-      showGravity(fight, feeling.me);
+      engraving.show(fight);
       showBonfires(fight);
       spheres.show(fight.leafSpheres, (drawing, sphere) => drawing.show(sphere));
       rains.show(fight.arrowRains, (drawing, rain) => drawing.show(rain));

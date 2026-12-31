@@ -7,7 +7,7 @@ import { afflictPlayer } from "../../players/vitals/ailments";
 import { stepsIn } from "../../time";
 import { damageBy } from "../damage";
 import { enemyOf, HERE, playerOf, press, run } from "../eclipse/test-mage";
-import { cashewAt } from "../gravity/test-niri";
+import { cashewAt } from "../engraving/test-niri";
 import { takeBlow } from "../received/take-blow";
 import { KATANA_FORM, type LeafForm, type LeafStage } from "./leaf-form";
 import { richerWithPride } from "./leaf-guard";

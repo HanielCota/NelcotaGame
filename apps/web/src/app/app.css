@@ -131,7 +131,7 @@ body {
     --strike: var(--axe-strike);
   }
 
-  #game:is([data-hero="eclipseMage"], [data-hero="bonfireMage"], [data-hero="gravityMage"]) {
+  #game:is([data-hero="eclipseMage"], [data-hero="bonfireMage"]) {
     --near: var(--star);
     --far: var(--star-far);
     --strike: var(--star-strike);

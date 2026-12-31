@@ -4,23 +4,22 @@ import type { Whirlwind } from "../combat/called/whirlwind";
 import { WIND } from "../combat/called/whirlwind";
 import { ABYSS_FIRE } from "../combat/eclipse/crystals";
 import { gapTo } from "../combat/foe";
-import { isFall } from "../combat/gravity/weakness";
 import { STRIKE_EFFECTS, type StrikeKind } from "../combat/strikes";
 import { renewedWound } from "../combat/wounds/wound";
 import { approach, lerp, wrapTurn } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
-import type { Enemy, EnemyAction, Perch } from "./enemy";
+import type { Enemy, EnemyAction } from "./enemy";
 import { feetOf } from "./mind/walk";
 import { isBlocked } from "./shield";
 import { ENEMIES } from "./traits";
 
-/** Of who falls from the air, a boss finds its feet in this share of the time. */
+/** A boss finds its feet in this share of the time. */
 const BOSS_DIZZY = 0.8;
 
-/** Strong enough to stop even a boss, once in a transformation. */
-const STUNS_BOSSES: ReadonlySet<StrikeKind> = new Set(["finalCut"]);
+/** Strong enough to stop even a boss. */
+const STUNS_BOSSES: ReadonlySet<StrikeKind> = new Set(["finalCut", "oxTrample"]);
 
 /** The sword of the sky throws up everybody who has where to land. */
 const TOSS_CLIMB = 8;
@@ -81,7 +80,7 @@ function iceAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
 function dizzyAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
   const { isBoss } = ENEMIES[enemy.kind];
   const seconds = STRIKE_EFFECTS[strike].dizzySeconds * (isBoss ? BOSS_DIZZY : 1);
-  const isUnmoved = isBoss && !isFall(enemy, strike) && !STUNS_BOSSES.has(strike);
+  const isUnmoved = isBoss && !STUNS_BOSSES.has(strike);
   const isHeld = isUnmoved || enemy.action.kind === "frozen";
 
   return seconds === 0 || isHeld || !canStandHere(enemy)
@@ -156,23 +155,6 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
     burnSteps: burns ? renewedWound(enemy.burnSteps, ABYSS_FIRE) : enemy.burnSteps,
     burntBy: burns ? who : enemy.burntBy,
     action,
-  };
-}
-
-/** Who the wand can take from the ground: not who grows out of it, nor who is leaping over the water. */
-export function canFloat(enemy: Enemy): boolean {
-  return !ENEMIES[enemy.kind].isRooted && canStandHere(enemy);
-}
-
-/** Somebody without weight, exactly where the wand holds them. */
-export function floatEnemy(enemy: Enemy, { x, z, height }: Perch): Enemy {
-  return {
-    ...enemy,
-    x,
-    z,
-    height,
-    push: { x: 0, z: 0 },
-    action: height === 0 ? { kind: "rest", steps: 0 } : { kind: "lifted", steps: 0, climb: 0 },
   };
 }
 

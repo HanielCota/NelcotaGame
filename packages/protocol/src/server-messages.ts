@@ -4,7 +4,6 @@ import type {
   BoundTree,
   Called,
   Care,
-  Carried,
   Dummy,
   Enemy,
   Finale,
@@ -14,7 +13,6 @@ import type {
   LeafForm,
   MatchEvent,
   Mine,
-  Mirror,
   OutfitName,
   Phase,
   Player,
@@ -92,7 +90,6 @@ export type Friend = Pick<
   | "rebirths"
   | "unarmedSteps"
   | "night"
-  | "mirror"
   | "ailment"
   | "barrier"
   | "form"
@@ -119,7 +116,6 @@ export type SeenEnemy = Pick<
   | "burnSteps"
   | "blazeSteps"
   | "slowSteps"
-  | "weakSteps"
   | "seal"
   | "action"
 >;
@@ -134,7 +130,6 @@ export const AT_REST = {
   burnSteps: 0,
   blazeSteps: 0,
   slowSteps: 0,
-  weakSteps: 0,
   seal: null,
 } as const satisfies Partial<SeenEnemy>;
 
@@ -217,15 +212,6 @@ const form: v.GenericSchema<unknown, LeafForm | null> = v.nullable(
   }),
 );
 
-const mirror: v.GenericSchema<unknown, Mirror | null> = v.nullable(
-  v.strictObject({ steps, caught: total }),
-);
-
-/** What somebody holds in the air, which only their own page draws ahead of the server. */
-const carried: v.GenericSchema<unknown, Carried | null> = v.nullable(
-  v.strictObject({ ...place, height: amount, foe: v.nullable(id), steps }),
-);
-
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
@@ -255,8 +241,6 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   windedSteps: steps,
   unarmedSteps: steps,
   night,
-  carried,
-  mirror,
   ailment,
   resistSteps: steps,
   barrier,
@@ -276,7 +260,6 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   rebirths,
   unarmedSteps: steps,
   night,
-  mirror,
   ailment,
   barrier,
   form,
@@ -305,7 +288,6 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   burnSteps: v.optional(steps, AT_REST.burnSteps),
   blazeSteps: v.optional(steps, AT_REST.blazeSteps),
   slowSteps: v.optional(steps, AT_REST.slowSteps),
-  weakSteps: v.optional(steps, AT_REST.weakSteps),
   seal: v.optional(v.nullable(seal), AT_REST.seal),
   action: enemyAction,
 });

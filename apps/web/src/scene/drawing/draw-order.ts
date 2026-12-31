@@ -12,6 +12,8 @@ export const DRAW_ORDER = {
   halo: 0.5,
   hidden: 1,
   smoke: 2,
+  /** Drawings that stay on the ground, under the marks that warn of a blow. */
+  print: 2.05,
   mark: 2.1,
   /** Covers the world, but not the light of the skills. */
   night: 2.5,

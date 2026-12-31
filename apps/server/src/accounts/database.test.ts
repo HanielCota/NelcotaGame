@@ -50,3 +50,22 @@ test("a session never exists without its person", () => {
 
   database.$client.close();
 });
+
+test("what somebody chose and paid for goes with a hero that changes its name", async () => {
+  const database = openDatabase(MEMORY, MIGRATIONS);
+  const { $client } = database;
+
+  database.insert(tables.user).values(ana).run();
+  $client.run("insert into preference (user_id, hero) values ('ana', 'gravityMage')");
+  $client.run(
+    "insert into upgrade (user_id, hero, move, level) values ('ana', 'gravityMage', 'dash', 3)",
+  );
+  $client.run(await Bun.file(join(MIGRATIONS, "0010_rename_engraver.sql")).text());
+
+  expect($client.query("select hero from preference").all()).toEqual([{ hero: "engraver" }]);
+  expect($client.query("select hero, move, level from upgrade").all()).toEqual([
+    { hero: "engraver", move: "dash", level: 3 },
+  ]);
+
+  $client.close();
+});

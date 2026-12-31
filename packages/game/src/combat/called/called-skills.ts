@@ -1,5 +1,4 @@
-import { type GroundPoint, headingTo } from "../../geometry/shapes";
-import type { MatchEvent } from "../../match-event";
+import type { GroundPoint } from "../../geometry/shapes";
 import type { Player } from "../../players/player";
 import { isNow } from "../action";
 import { type BatFlock, isCallingBats, landBatBite, stepBatFlock } from "../axe/bat-flock";
@@ -46,11 +45,11 @@ import {
   UMBRAL_RIFT,
   type UmbralRift,
 } from "../eclipse/umbral-rift";
+import type { Beast } from "../engraving/beasts/beast";
+import type { Drawing } from "../engraving/beasts/drawing";
+import { Engravings } from "../engraving/beasts/engravings";
+import type { PeacockPage } from "../engraving/beasts/peacock-page";
 import type { Foe } from "../foe";
-import { mirrorBlow } from "../gravity/arcane-mirror";
-import { ARCANE_MIRROR } from "../gravity/gravity-skills";
-import { GravityForces } from "../gravity/hold/gravity-forces";
-import type { Grasp } from "../gravity/hold/levitation-grasp";
 import {
   closedSphere,
   landSphere,
@@ -58,7 +57,6 @@ import {
   SPHERE_PULL,
   stepSphere,
 } from "../leaves/extermination";
-import type { LandedBlow } from "../received/late-blows";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
 import { type FallingSword, landFallingSword, stepFallingSword } from "./falling-sword";
@@ -83,7 +81,9 @@ export interface Called {
   readonly umbralRifts: readonly UmbralRift[];
   readonly hearths: readonly Hearth[];
   readonly lavaMeteors: readonly LavaMeteor[];
-  readonly grasps: readonly Grasp[];
+  readonly beasts: readonly Beast[];
+  readonly drawings: readonly Drawing[];
+  readonly peacockPages: readonly PeacockPage[];
   readonly leafSpheres: readonly LeafSphere[];
 }
 
@@ -109,7 +109,9 @@ export function changeCalled(
     umbralRifts: change(called.umbralRifts),
     hearths: change(called.hearths),
     lavaMeteors: change(called.lavaMeteors),
-    grasps: change(called.grasps),
+    beasts: change(called.beasts),
+    drawings: change(called.drawings),
+    peacockPages: change(called.peacockPages),
     leafSpheres: change(called.leafSpheres),
   };
 }
@@ -129,18 +131,26 @@ export class CalledSkills implements Called {
   leafSpheres: readonly LeafSphere[] = [];
   /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
   private eclipses: readonly Eclipse[] = [];
-  private readonly gravity: GravityForces;
+  private readonly engravings: Engravings;
   private readonly createId: () => string;
   private readonly chance: () => number;
 
   constructor(createId: () => string, chance: () => number) {
     this.createId = createId;
     this.chance = chance;
-    this.gravity = new GravityForces(createId, chance);
+    this.engravings = new Engravings(createId);
   }
 
-  get grasps(): readonly Grasp[] {
-    return this.gravity.grasps;
+  get beasts(): readonly Beast[] {
+    return this.engravings.beasts;
+  }
+
+  get drawings(): readonly Drawing[] {
+    return this.engravings.drawings;
+  }
+
+  get peacockPages(): readonly PeacockPage[] {
+    return this.engravings.pages;
   }
 
   /** Only what a page has to draw. */
@@ -158,7 +168,9 @@ export class CalledSkills implements Called {
       umbralRifts: this.umbralRifts,
       hearths: this.hearths,
       lavaMeteors: this.lavaMeteors,
-      grasps: this.grasps,
+      beasts: this.beasts,
+      drawings: this.drawings,
+      peacockPages: this.peacockPages,
       leafSpheres: this.leafSpheres,
     };
   }
@@ -192,7 +204,7 @@ export class CalledSkills implements Called {
 
     this.callEclipse(owner, player);
     this.callFire(owner, player);
-    this.gravity.call(owner, player, foes);
+    this.engravings.call(owner, player);
 
     const shot = releasedArrow(player, foes);
 
@@ -201,28 +213,6 @@ export class CalledSkills implements Called {
 
       this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
     }
-  }
-
-  /** If a barrier takes the blow. What its owner catches flies back to who gave it. */
-  mirror(
-    players: Map<string, Player>,
-    who: string,
-    blow: LandedBlow,
-    events: MatchEvent[],
-  ): boolean {
-    const answer = mirrorBlow(players, who, blow, events);
-    const player = players.get(who);
-
-    if (answer === "returned" && player !== undefined) {
-      const { foe, damage } = blow;
-      const heading = headingTo(player, foe);
-      const back = { kind: "mirrorBolt", heading, prey: foe.id } as const;
-      const arrow = shootArrow(this.createId(), who, back, player);
-
-      this.arrows = [...this.arrows, { ...arrow, damage: damage * ARCANE_MIRROR.returnedShare }];
-    }
-
-    return answer !== "none";
   }
 
   private callEclipse(owner: string, player: Player): void {
@@ -289,7 +279,7 @@ export class CalledSkills implements Called {
     this.lavaMeteors = this.lavaMeteors.map(stepLavaMeteor).filter((meteor) => meteor !== null);
     this.landAll(this.lavaMeteors, landLavaMeteor, field);
     this.moveSpheres(field);
-    this.gravity.step(field);
+    this.engravings.step(field);
   }
 
   /** What starts on a place, and stays there or follows its owner. */

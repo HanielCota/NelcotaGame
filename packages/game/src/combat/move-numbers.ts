@@ -14,7 +14,10 @@ import { WIND } from "./called/whirlwind";
 import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse/eclipse-skills";
 import { SHARDS } from "./eclipse/moon-seal";
 import { UMBRAL_RIFT } from "./eclipse/umbral-rift";
-import { ARCANE_MIRROR, CRUSH, HURL, LEVITATION, REPULSION } from "./gravity/gravity-skills";
+import { JAGUAR } from "./engraving/beasts/jaguar";
+import { OX } from "./engraving/beasts/ox";
+import { PEACOCK_PAGE } from "./engraving/beasts/peacock-page";
+import { JAGUAR_CALL, OX_RIDE, PAGE_FOLD } from "./engraving/engraving-skills";
 import {
   EXECUTION,
   EXTERMINATION,
@@ -81,13 +84,12 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       parry: { damage: null, care: EMBER_CLOAK.holds, wait: EMBER_CLOAK.wait },
       skySword: { damage: LAVA_METEOR.coreDamage, wait: null },
     },
-    gravityMage: {
-      swing: { damage: ARROWS.strongArcaneBolt.damage, wait: null },
-      whirlwind: { damage: HURL.thrownDamage, wait: LEVITATION.wait },
-      dash: { damage: REPULSION.damage, wait: REPULSION.wait },
-      // It gives back what it caught, and alone it hurts nobody.
-      parry: { damage: null, wait: ARCANE_MIRROR.wait },
-      skySword: { damage: CRUSH.damage, wait: null },
+    engraver: {
+      swing: { damage: ARROWS.paperFalcon.damage, wait: null },
+      whirlwind: { damage: JAGUAR.damage, wait: JAGUAR_CALL.wait },
+      dash: { damage: OX.damage, wait: OX_RIDE.wait },
+      parry: { damage: PAGE_FOLD.damage, wait: PAGE_FOLD.wait },
+      skySword: { damage: PEACOCK_PAGE.damage, wait: null },
     },
     // The strongest of each button, whatever he holds. The waits are of the katana.
     leafSwordsman: {

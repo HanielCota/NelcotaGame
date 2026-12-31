@@ -6,10 +6,12 @@ import { stepNight } from "../combat/axe/bat-night";
 import { SPARK } from "../combat/bonfire/bonfire-skills";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { DART, TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
+import { FALCON_CUT, GOUGE_CUT, PAGE_FOLD } from "../combat/engraving/engraving-skills";
+import { aimGouge } from "../combat/engraving/engraving-starts";
+import { isFalcon } from "../combat/engraving/gouge-cut";
+import { isFlat } from "../combat/engraving/page-fold";
+import { steerOx } from "../combat/engraving/ride";
 import { type Foe, pushFromFoes } from "../combat/foe";
-import { stepMirror } from "../combat/gravity/arcane-mirror";
-import { stepHold } from "../combat/gravity/gravity-hold";
-import { ARCANE_SHOT, COLLAPSE, LEVITATION } from "../combat/gravity/gravity-skills";
 import { paced } from "../combat/leaves/leaf-action";
 import { formPace, stepForm } from "../combat/leaves/leaf-form";
 import { EXECUTION, FINAL_CUT, LEAF_CONTROL, LEAF_WAVE } from "../combat/leaves/leaf-skills";
@@ -17,13 +19,7 @@ import { speedOf } from "../combat/pace";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
 import { approach, turnTowards } from "../geometry/blend";
-import {
-  type GroundPoint,
-  headingTo,
-  lengthOf,
-  metersBetween,
-  pointAhead,
-} from "../geometry/shapes";
+import { type GroundPoint, headingTo, lengthOf, metersBetween } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
 import { STEP_SECONDS, STEPS_PER_SECOND } from "../time";
 import type { Command } from "./command";
@@ -75,7 +71,7 @@ function walkOf(player: Player, command: Command): Intent {
 
 type WalkingShot = Extract<
   Action,
-  { kind: "shot" | "astralDart" | "spark" | "arcaneShot" | "leafVolley" }
+  { kind: "shot" | "astralDart" | "spark" | "gougeCut" | "leafVolley" }
 >;
 
 /** When the shot leaves the hand, in seconds. */
@@ -87,11 +83,22 @@ function releaseOf(action: WalkingShot): number {
       return DART.releasesAt;
     case "spark":
       return SPARK.releasesAt;
-    case "arcaneShot":
-      return ARCANE_SHOT.releasesAt;
+    case "gougeCut":
+      return isFalcon(action) ? FALCON_CUT.releasesAt : GOUGE_CUT.landsAt;
     case "leafVolley":
       return paced(action, LEAF_WAVE.releasesAt);
   }
+}
+
+function headingOfShot(
+  player: Player,
+  action: WalkingShot,
+  command: Command,
+  foes: readonly Foe[],
+): number {
+  return action.kind === "gougeCut"
+    ? aimGouge(player, action.combo, command, foes)
+    : aimShot(player, command, foes);
 }
 
 /** Until the shot leaves, the arms follow who it aims at. The feet may go to another side. */
@@ -101,8 +108,9 @@ function moveShooting(
   command: Command,
   foes: readonly Foe[],
 ): Intent {
-  const hasLeft = isPast(action, releaseOf(action));
-  const heading = hasLeft ? player.heading : aimShot(player, command, foes);
+  const heading = isPast(action, releaseOf(action))
+    ? player.heading
+    : headingOfShot(player, action, command, foes);
 
   return strafe(player, command, { heading, metersPerSecond: WALKING_SHOT.metersPerSecond });
 }
@@ -150,7 +158,7 @@ const WALKING_SHOTS: ReadonlySet<Action["kind"]> = new Set([
   "shot",
   "astralDart",
   "spark",
-  "arcaneShot",
+  "gougeCut",
   "leafVolley",
 ]);
 
@@ -159,7 +167,7 @@ function isWalkingShot(action: Action): action is WalkingShot {
   return WALKING_SHOTS.has(action.kind);
 }
 
-/** The feet are free while the wand holds somebody in the air, and the body turns to them. */
+/** The feet are free while the hand leads something else, and the body turns to it. */
 function carry(
   player: Player,
   { place, metersPerSecond }: { place: GroundPoint; metersPerSecond: number },
@@ -173,6 +181,17 @@ function carry(
   });
 }
 
+/** A drawing goes over the ground to any side, and looks to where it goes. */
+function slide(player: Player, command: Command): Intent {
+  const heading = turnTowards(
+    player.heading,
+    walkHeading(command) ?? player.heading,
+    approach(TURN_CHANGE, STEP_SECONDS),
+  );
+
+  return strafe(player, command, { heading, metersPerSecond: PAGE_FOLD.metersPerSecond });
+}
+
 /** What leaves the hands free of the feet. Null for a move that decides both. */
 function moveCasting(player: Player, command: Command, foes: readonly Foe[]): Intent | null {
   const { action } = player;
@@ -181,27 +200,17 @@ function moveCasting(player: Player, command: Command, foes: readonly Foe[]): In
     return moveShooting(player, action, command, foes);
   }
 
-  if (action.kind === "collapse") {
-    const { metersPerSecond } = COLLAPSE;
-
-    return carry(player, { place: action.target, metersPerSecond }, command);
+  if (action.kind === "oxRide") {
+    return steerOx(player, action, command, foes);
   }
 
-  if (action.kind === "leafControl") {
-    return carry(player, { place: action.target, metersPerSecond: LEAF_CONTROL.walk }, command);
+  if (isFlat(player)) {
+    return slide(player, command);
   }
 
-  if (action.kind !== "levitation" || player.carried === null) {
-    return null;
-  }
-
-  // Without a pointer it floats ahead of him, so the walk is what turns both.
-  const isPointing = command.target !== null;
-  const place = isPointing
-    ? player.carried
-    : pointAhead(player, walkHeading(command) ?? player.heading, 1);
-
-  return carry(player, { place, metersPerSecond: LEVITATION.metersPerSecond }, command);
+  return action.kind === "leafControl"
+    ? carry(player, { place: action.target, metersPerSecond: LEAF_CONTROL.walk }, command)
+    : null;
 }
 
 /** Who a strike that already went through somebody turns back to, or null. */
@@ -263,6 +272,8 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "flashStep",
   "spiritDance",
   "execution",
+  "oxRide",
+  "pageFold",
   "fallen",
 ]);
 
@@ -294,7 +305,7 @@ const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set([
   "cleave",
   "astralDart",
   "spark",
-  "arcaneShot",
+  "gougeCut",
   "nobleCut",
   "leafVolley",
 ]);
@@ -324,8 +335,7 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
 /** One step of 1/60 of a second of somebody's life. The command must be clean. */
 export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[]): Player {
   const command = followLock(asked, foes);
-  const held = stepHold(startOrLeave(player, command, foes), asked, foes);
-  const started = stepForm(held, command, foes);
+  const started = stepForm(startOrLeave(player, command, foes), command, foes);
   const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = isHeldInPlace(started) ? 0 : speed * STEP_SECONDS;
   const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
@@ -354,7 +364,6 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
     night: stepNight({ action, night: started.night }),
-    mirror: stepMirror(started.mirror),
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),
     resistSteps: Math.max(started.resistSteps - 1, 0),

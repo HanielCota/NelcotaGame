@@ -51,7 +51,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
       vampireMaid: NO_LEVELS,
       eclipseMage: NO_LEVELS,
       bonfireMage: NO_LEVELS,
-      gravityMage: NO_LEVELS,
+      engraver: NO_LEVELS,
       leafSwordsman: NO_LEVELS,
     },
     goods: {
@@ -64,7 +64,7 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
         vampireMaid: null,
         eclipseMage: null,
         bonfireMage: null,
-        gravityMage: null,
+        engraver: null,
         leafSwordsman: null,
       },
     },
