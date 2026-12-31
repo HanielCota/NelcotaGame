@@ -14,6 +14,7 @@ import { createUmbralShadows } from "../eclipse/umbral-shadows";
 import { createWorldLift } from "../gravity/collapse/world-lift";
 import { createHandHole } from "../gravity/hand-hole";
 import { createMirrorDome } from "../gravity/mirror-dome";
+import { createPresence } from "../gravity/presence";
 import { createIceCircle } from "../ice/ice-circle";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
@@ -35,7 +36,7 @@ function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] 
   }
 
   if (hero === "gravityMage" && palm !== null) {
-    return [createHandHole(palm), createMirrorDome(), createWorldLift()];
+    return [createHandHole(palm), createPresence(), createMirrorDome(), createWorldLift()];
   }
 
   if (hero !== "eclipseMage" || palm === null || orb === null) {

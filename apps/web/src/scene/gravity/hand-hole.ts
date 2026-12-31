@@ -25,6 +25,9 @@ function sizeOf({ action, actionSeconds: now }: Pose): number {
   switch (action.kind) {
     case "fallen":
       return 0;
+    // The hand goes around with him, and a big one would pass through the body.
+    case "dodge":
+      return 0.3;
     case "levitation":
       return 1.3;
     case "hurl":
