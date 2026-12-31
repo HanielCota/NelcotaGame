@@ -225,7 +225,7 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Dália fights up close with an axe that she holds in both hands. These are her numbers without upgrades:
+Dália fights up close with an axe that she holds in both hands. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 
 | Move             | Damage                        | Wait                     | More                                                                  |
 | ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
