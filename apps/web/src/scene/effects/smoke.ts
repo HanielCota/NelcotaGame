@@ -1,40 +1,75 @@
 import type { GroundPoint, Placement } from "@nelcota/game";
-import { IcosahedronGeometry, type InstancedMesh, Vector3 } from "three";
-import { float, instanceIndex, positionGeometry, sin, time, vec3 } from "three/tsl";
+import { type InstancedMesh, PlaneGeometry, Vector3 } from "three";
+import {
+  float,
+  instanceIndex,
+  mix,
+  positionGeometry,
+  sin,
+  smoothstep,
+  time,
+  uv,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { MeshLambertNodeMaterial } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { placeMatrix } from "../drawing/instances";
+import { brushNoise } from "../drawing/paint/brush";
 import { createSwarm } from "../drawing/swarm";
+import { FACING_CAMERA, TO_CAMERA } from "../view/camera";
 
-const PUFFS = 5;
-const RISE_METERS = 3.4;
+const PUFFS = 11;
+
+/** Low enough to be gone before it comes near the camera, which looks from above. */
+const RISE_METERS = 2.1;
+const WIND_METERS = 1.5;
+const RADIUS_METERS = { young: 0.2, old: 0.85 } as const;
+const THICKNESS = 0.72;
 
 /** The top of the chimney, measured from the feet of the house. */
-const CHIMNEY = new Vector3(-1.8, 6.4, -0.95);
+const CHIMNEY = new Vector3(-2, 6.4, -1.35);
 const OVER_THE_FIRE_METERS = 1.7;
 
-/** Round puffs that leave one place, grow, and shrink until they are gone. */
+/** Soft puffs that leave one place, open in the wind and thin out until they are gone. */
 function createPuffs(from: Vector3, size: number): InstancedMesh {
-  const age = time.mul(0.14).add(float(instanceIndex).div(PUFFS)).fract();
-  const radius = sin(age.mul(Math.PI))
-    .mul(0.36 * size)
-    .mul(age.add(0.45));
-  const drift = vec3(age.mul(age).mul(1.5), age.mul(RISE_METERS), sin(age.mul(5)).mul(0.18));
+  const number = float(instanceIndex);
+  const age = time.mul(0.14).add(number.div(PUFFS)).fract();
+  const radius = mix(RADIUS_METERS.young, RADIUS_METERS.old, age).mul(size);
+  const drift = vec3(
+    age.mul(age).mul(WIND_METERS),
+    age.mul(RISE_METERS),
+    sin(age.mul(5).add(number)).mul(0.14),
+  );
+
+  // Flat puffs would be cut by the border of the chimney, so each one comes a little closer.
+  const ahead = vec3(TO_CAMERA).mul(radius);
+
+  const place = uv().mul(2).sub(1);
+  const reach = place.length();
+  const curls = brushNoise(place.mul(1.5).add(vec2(number.mul(7.3), age.mul(-1.6))));
+  const body = reach.oneMinus().add(curls.sub(0.5).mul(0.8));
+  const isInside = smoothstep(0.7, 1, reach).oneMinus();
+  const isThere = smoothstep(0, 0.12, age).mul(age.oneMinus().pow(1.2));
 
   const puffs = createSwarm({
-    geometry: new IcosahedronGeometry(1, 3),
+    geometry: new PlaneGeometry(2, 2).applyQuaternion(FACING_CAMERA),
     material: new MeshLambertNodeMaterial({
       color: "#fbf3e2",
       emissive: "#8d8474",
+      transparent: true,
+      depthWrite: false,
+      opacityNode: smoothstep(0.1, 0.75, body).mul(isInside).mul(isThere).mul(THICKNESS),
       positionNode: positionGeometry
         .mul(radius)
+        .add(ahead)
         .add(drift.mul(size))
         .add(vec3(from.x, from.y, from.z)),
     }),
     count: PUFFS,
     middle: from.clone().add(new Vector3(0.7 * size, (RISE_METERS / 2) * size, 0)),
-    radius: RISE_METERS * size,
+    radius: (RISE_METERS + RADIUS_METERS.old) * size,
   });
 
   puffs.renderOrder = DRAW_ORDER.smoke;
