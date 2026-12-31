@@ -1,11 +1,11 @@
 import type { Enemy } from "../../enemies/enemy";
 import type { Fight } from "../../fight";
-import { FULL_HEALTH, type Player, POWER_TO_FILL } from "../../players/player";
+import { FULL_HEALTH, HERO_STATS, type Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { HERE, meet } from "../eclipse/test-mage";
 import { KATANA_FORM, type LeafForm, type LeafStage } from "./leaf-form";
 
-export const FULL = { power: POWER_TO_FILL.leafSwordsman };
+export const FULL = { power: HERO_STATS.leafSwordsman.power };
 /** To the south of him, where nothing stands. */
 export const SOUTH = { x: HERE.x, z: HERE.z + 4 };
 /** It rests for so long that it does nothing in a test. */

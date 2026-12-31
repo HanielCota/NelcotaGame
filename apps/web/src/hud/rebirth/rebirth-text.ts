@@ -1,5 +1,5 @@
 import {
-  FULL_HEALTHS,
+  HERO_STATS,
   type HeroKind,
   type Hope,
   mostHealthOf,
@@ -63,7 +63,7 @@ function describeLeft(left: number): string {
 /** Who plays alone stands as soon as the cats arrive. */
 function describeLonelyFall({ inFinale, hope, hero, rebirths }: Fall): string {
   const health = mostHealthOf({ hero, rebirths: rebirths + 1 });
-  const lost = FULL_HEALTHS[hero] - health;
+  const lost = HERO_STATS[hero].health - health;
 
   return `Os gatos levam você para a ${fireName(inFinale)}. Você levanta com ${health} de vida: ${lost} ficam perdidos até o fim da fase, e ${describeLeft(hope.rebirthsLeft - 1)}.`;
 }

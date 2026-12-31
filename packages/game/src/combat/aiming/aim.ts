@@ -7,10 +7,8 @@ import {
   pointAhead,
 } from "../../geometry/shapes";
 import type { Command } from "../../players/command";
-import type { HeroKind } from "../../players/hero";
 import type { Player } from "../../players/player";
 import { ARROWS } from "../bow/arrow-kinds";
-import { GOUGE_CUT } from "../engraving/engraving-skills";
 import { type Foe, gapTo } from "../foe";
 import { lockedFoe } from "./lock";
 import { findNextStriker } from "./next-blow";
@@ -27,7 +25,8 @@ interface Help {
   readonly metersPerRadian: number;
 }
 
-const SWING_HELP: Help = { meters: 3.4, angle: 1.1, metersPerRadian: 2.5 };
+export const SWING_METERS = 3.4;
+const SWING_HELP: Help = { meters: SWING_METERS, angle: 1.1, metersPerRadian: 2.5 };
 const SKILL_HELP: Help = { meters: 9, angle: 1.1, metersPerRadian: 2.5 };
 
 /** An arrow goes far, and an exact pointer needs only a little help with who moves. */
@@ -136,7 +135,7 @@ function swingHeading(player: Body, command: Command): number | null {
  * points with nothing and stands still has no wanted direction, and then any side will do. With a
  * locked aim it never turns to anybody else, even when nobody else is that far.
  */
-function foeOfSwing(player: Body, command: Command, foes: readonly Foe[]): Foe | undefined {
+export function foeOfSwing(player: Body, command: Command, foes: readonly Foe[]): Foe | undefined {
   return (
     lockedFoe(command, foes) ??
     pointedFoe(player, foes, command, SWING_HELP) ??
@@ -156,31 +155,8 @@ export function aimSwing(player: Body, command: Command, foes: readonly Foe[]): 
   return { heading: headingTo(player, foe), gap: gap < SWING_HELP.meters ? gap : null };
 }
 
-/** How far the common attack of each one gets: a swing goes with its step forward. */
-const ATTACK_METERS: Record<HeroKind, number> = {
-  swordswoman: SWING_HELP.meters,
-  iceArcher: SHOT_HELP.meters,
-  vampireMaid: SWING_HELP.meters,
-  eclipseMage: ARROWS.astralDart.meters,
-  bonfireMage: ARROWS.spark.meters,
-  engraver: GOUGE_CUT.reach,
-  leafSwordsman: SWING_HELP.meters,
-};
-
-/** If the common attack flies. It is not always so for who changes what they hold. */
-function isThrowing({ form }: Pick<Player, "form">): boolean {
-  return form !== null && form.stage !== "katana";
-}
-
-/** If an attack that starts now would get to the foe. */
-export function canAttackReach(from: Pick<Player, "x" | "z" | "hero" | "form">, foe: Foe): boolean {
-  const meters = isThrowing(from) ? ARROWS.leafWave.meters : ATTACK_METERS[from.hero];
-
-  return gapTo(from, foe) < meters;
-}
-
 /** Who a shot follows. A locked aim follows only its foe, wherever they are. */
-function foeOfShot(player: Body, command: Command, foes: readonly Foe[]): Foe | undefined {
+export function foeOfShot(player: Body, command: Command, foes: readonly Foe[]): Foe | undefined {
   const pointed = pointedHeading(player, command);
   const locked = lockedFoe(command, foes);
 
@@ -196,30 +172,6 @@ function foeOfShot(player: Body, command: Command, foes: readonly Foe[]): Foe | 
     pointedFoe(player, foes, command, POINTED_SHOT_HELP) ??
     closestFoe(player, foes, pointed, POINTED_SHOT_HELP)
   );
-}
-
-type FindFoe = (player: Body, command: Command, foes: readonly Foe[]) => Foe | undefined;
-
-const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
-  swordswoman: foeOfSwing,
-  iceArcher: foeOfShot,
-  vampireMaid: foeOfSwing,
-  eclipseMage: foeOfShot,
-  bonfireMage: foeOfShot,
-  engraver: foeOfSwing,
-  leafSwordsman: foeOfSwing,
-};
-
-/** Who a common attack that starts now would get to, or null when it would go to nobody. */
-export function foeOfAttack(
-  player: Body & Pick<Player, "hero" | "form">,
-  command: Command,
-  foes: readonly Foe[],
-): Foe | null {
-  const find = isThrowing(player) ? foeOfShot : FOE_OF_ATTACK[player.hero];
-  const foe = find(player, command, foes);
-
-  return foe !== undefined && canAttackReach(player, foe) ? foe : null;
 }
 
 /** A shot goes to who is pointed at, to who is almost in the way, or exactly to the pointer. */

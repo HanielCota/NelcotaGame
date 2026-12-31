@@ -1,7 +1,7 @@
-import { hasStaminaFor, isAbleTo, type Player, POWER_TO_FILL, STEP_SECONDS } from "@nelcota/game";
+import { hasStaminaFor, HERO_STATS, isAbleTo, type Player, STEP_SECONDS } from "@nelcota/game";
 
 import { createLeafSign } from "./leaf-sign";
-import { findPart } from "./page";
+import { findButton, findPart } from "./page";
 
 /** The button calls the eye once, when its skill is ready again. */
 const HOP = [{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }];
@@ -14,16 +14,6 @@ const SECONDS = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
-
-export interface SkillButtons {
-  dodge: HTMLElement;
-  whirlwind: HTMLElement;
-  dash: HTMLElement;
-  parry: HTMLElement;
-  skySword: HTMLElement;
-  drink: HTMLElement;
-  form: HTMLElement;
-}
 
 type Readiness = Pick<
   Player,
@@ -120,7 +110,7 @@ function readWait(): (steps: number) => SkillState {
 }
 
 function readPower({ power, hero }: Pick<Player, "power" | "hero">): SkillState {
-  const share = power / POWER_TO_FILL[hero];
+  const share = power / HERO_STATS[hero].power;
 
   return { share, text: share >= 1 ? "" : `${Math.floor(share * 100)}%`, isNews: true };
 }
@@ -144,16 +134,16 @@ function createDrinkButton(button: HTMLElement): (steps: number, drinks: number)
 }
 
 /** Shows on each button how much its skill still asks for. */
-export function createSkillBar(buttons: SkillButtons): (player: Readiness) => void {
+export function createSkillBar(): (player: Readiness) => void {
   const waiting = (["dodge", "whirlwind", "dash", "parry", "form"] as const).map((skill) => ({
     skill,
-    button: new SkillButton(buttons[skill]),
+    button: new SkillButton(findButton(skill)),
     read: readWait(),
   }));
-  const skySword = new SkillButton(buttons.skySword);
+  const skySword = new SkillButton(findButton("skySword"));
 
   const showLeaves = createLeafSign();
-  const showDrinks = createDrinkButton(buttons.drink);
+  const showDrinks = createDrinkButton(findButton("drink"));
 
   return (player) => {
     const { hero, waits, power, drinks } = player;

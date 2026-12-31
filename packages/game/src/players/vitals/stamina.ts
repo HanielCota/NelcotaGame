@@ -1,7 +1,7 @@
 import { shareOf } from "../../blessings/blessings";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import type { Want } from "../command";
-import { FULL_STAMINAS, type Player } from "../player";
+import { HERO_STATS, type Player } from "../player";
 
 /** What each move takes. A full bar has five rolls in a row for who fights up close, and four from far. */
 export const STAMINA_COSTS: Readonly<Record<Want, number>> = {
@@ -42,5 +42,5 @@ export function recoverStamina(player: Player): number {
 
   return windedSteps > 0
     ? stamina
-    : Math.min(stamina + perSecond * STEP_SECONDS, FULL_STAMINAS[hero]);
+    : Math.min(stamina + perSecond * STEP_SECONDS, HERO_STATS[hero].stamina);
 }

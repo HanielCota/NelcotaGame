@@ -1,18 +1,9 @@
-import type { Want } from "@nelcota/game";
-
+import { ACTIONS } from "./bindings";
 import type { Presses } from "./presses";
 
-interface MouseButton {
-  /** Its place in `event.buttons`, which holds all of them at once. */
-  place: number;
-  want: Want;
-  holder: string;
-}
-
-const BUTTONS: readonly MouseButton[] = [
-  { place: 1, want: "swing", holder: "mouse left" },
-  { place: 2, want: "whirlwind", holder: "mouse right" },
-];
+const BUTTONS = ACTIONS.flatMap(({ mouse, want }) =>
+  mouse === undefined ? [] : [{ place: mouse, want, holder: "mouse " + want }],
+);
 
 /** The place of the middle button in `event.buttons`, and its number in `event.button`. */
 const MIDDLE_PLACE = 4;

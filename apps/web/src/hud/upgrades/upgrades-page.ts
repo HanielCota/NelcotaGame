@@ -2,7 +2,7 @@ import {
   damageWith,
   type HeroKind,
   type Levels,
-  MOVE_NUMBERS,
+  numbersOfMove,
   priceOfLevel,
   TOP_LEVEL,
   UPGRADED_MOVES,
@@ -121,7 +121,7 @@ function showOffer({ hero, levels, coins, isPaying }: UpgradesView, move: Upgrad
   const improve = findPart("improve");
   const level = levels[move];
   const cost = priceOfLevel(move, level + 1);
-  const { damage, care = null, wait } = MOVE_NUMBERS[hero][move];
+  const { damage, care = null, wait } = numbersOfMove(hero, move);
   const look = HERO_LOOKS[hero].moves[move];
 
   setText(findPart("upgrade-damage-name"), look.blow);
