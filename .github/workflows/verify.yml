@@ -16,44 +16,88 @@ jobs:
   verify:
     runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 10
+    env:
+      # The lightest group leaves room for the checks that run first.
+      BROWSER_SHARD: 2/5
     steps:
       # A tag can be moved to other code; a commit cannot.
-      - uses: useblacksmith/checkout@v1 # v7.0.1
+      - &checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      # Compare the tested merge with the PR base, or the push with its previous tip.
+      # If the base is outside the shallow checkout, keep all checks running.
+      - &changes
+        name: Check for documentation-only changes
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          paths="$RUNNER_TEMP/changed-paths"
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] &&
+             git diff --no-renames --name-only -z "$BASE" HEAD > "$paths" &&
+             [[ -s "$paths" ]]; then
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                README.md|docs/*.md) ;;
+                *) exit 0 ;;
+              esac
+            done < "$paths"
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
-      - run: bun ci
+      - id: install
+        run: bun ci
 
       - run: bun run verify
 
-  # Drawing 3D without a graphics card is slow, so four machines share the files of these tests.
-  browser:
-    runs-on: blacksmith-4vcpu-ubuntu-2604
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false # a failure in one part does not hide the ones of the others
-      matrix:
-        part: [1, 2, 3, 4]
-    steps:
-      # A tag can be moved to other code; a commit cannot.
-      - uses: useblacksmith/checkout@v1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Reads the Bun version from "packageManager" in package.json.
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
-      - run: bun ci
-
-      # Uses the Chrome that comes with the runner, which has no graphics card. Chrome only draws 3D
-      # with the processor when asked to, and Bun has no variable for the arguments of the browser.
-      - name: Let Chrome draw 3D without a graphics card
+      # Keep reporting browser failures even when a different check failed.
+      - &chrome
+        name: Let Chrome draw 3D without a graphics card
+        id: chrome
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.changes.outputs.docs_only != 'true' }}
         run: |
           printf '#!/bin/sh\nexec google-chrome-stable --enable-unsafe-swiftshader "$@"\n' > "$RUNNER_TEMP/chrome"
           chmod +x "$RUNNER_TEMP/chrome"
           echo "BUN_CHROME_PATH=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
 
-      - run: bun run verify:browser --shard=${{ matrix.part }}/4
+      # Median milliseconds per file from successful Verify runs in #256–285.
+      # Bun still discovers and assigns new files without a recorded time.
+      - &browser-tests
+        name: Run browser tests
+        if: ${{ !cancelled() && steps.chrome.outcome == 'success' }}
+        run: bun run verify:browser --timings=.github/browser-timings.json --shard="$BROWSER_SHARD"
+
+  browser:
+    name: browser (${{ matrix.part }})
+    runs-on: blacksmith-4vcpu-ubuntu-2604
+    timeout-minutes: 10
+    env:
+      BROWSER_SHARD: ${{ matrix.shard }}
+    strategy:
+      fail-fast: false # a failure in one part does not hide the ones of the others
+      matrix:
+        # Keep the check names stable while verify takes shard 2.
+        include:
+          - { part: 1, shard: 1/5 }
+          - { part: 2, shard: 3/5 }
+          - { part: 3, shard: 4/5 }
+          - { part: 4, shard: 5/5 }
+    steps:
+      - *checkout
+      - *changes
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.changes.outputs.docs_only != 'true'
+
+      - id: install
+        if: steps.changes.outputs.docs_only != 'true'
+        run: bun ci
+
+      - *chrome
+      - *browser-tests

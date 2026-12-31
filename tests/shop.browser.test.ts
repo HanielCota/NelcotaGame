@@ -119,7 +119,7 @@ test(
 );
 
 test(
-  "the drinks go to the match with their number, and who has none sees no button",
+  "the drinks go to the match with their number",
   async () => {
     await using view = await openStall("Davi", 130);
 
@@ -140,13 +140,19 @@ test(
 
     expect(await view.evaluate(`document.getElementById("drink").hidden`)).toBe(false);
     expect(await view.evaluate(textOf("drink-count"))).toBe("2");
+  },
+  TEST_MS,
+);
 
-    await using other = await openStall("Edu", 0);
+test(
+  "a player without drinks sees no drink button in the match",
+  async () => {
+    await using view = await openStall("Edu", 0);
 
-    await other.evaluate(click("play-alone"));
-    await waitUntil(other, IS_PLAYING);
+    await view.evaluate(click("play-alone"));
+    await waitUntil(view, IS_PLAYING);
 
-    expect(await other.evaluate(`document.getElementById("drink").hidden`)).toBe(true);
+    expect(await view.evaluate(`document.getElementById("drink").hidden`)).toBe(true);
   },
   TEST_MS,
 );

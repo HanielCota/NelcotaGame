@@ -21,7 +21,7 @@
     "start": "bun ./dist/server/main.js --page ./dist/page",
     "fix": "bun fmt && bun lint --fix",
     "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test --path-ignore-patterns '**/*.browser.test.*'",
-    "verify:browser": "bun test --pass-with-no-tests .browser.test."
+    "verify:browser": "bun test .browser.test."
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "6.1.1",
