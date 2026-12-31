@@ -2,11 +2,22 @@ import type { OutfitName } from "@nelcota/game";
 import { type Texture, TextureLoader } from "three";
 
 import asaBranca from "../../../assets/models/characters/outfits/asa-branca.webp";
+import carcara from "../../../assets/models/characters/outfits/carcara.webp";
+import luarDoSertao from "../../../assets/models/characters/outfits/luar-do-sertao.webp";
 import mandacaru from "../../../assets/models/characters/outfits/mandacaru.webp";
 import pitanga from "../../../assets/models/characters/outfits/pitanga.webp";
+import reiDoCangaco from "../../../assets/models/characters/outfits/rei-do-cangaco.webp";
 import saoJoao from "../../../assets/models/characters/outfits/sao-joao.webp";
 
-const PICTURES: Readonly<Record<OutfitName, string>> = { saoJoao, mandacaru, asaBranca, pitanga };
+const PICTURES: Readonly<Record<OutfitName, string>> = {
+  saoJoao,
+  mandacaru,
+  asaBranca,
+  pitanga,
+  luarDoSertao,
+  reiDoCangaco,
+  carcara,
+};
 
 /** Everybody in the same clothes shares one picture. */
 const loaded = new Map<OutfitName, Promise<Texture>>();

@@ -116,7 +116,7 @@ test.each([
     "#upgrades h2, #upgrade-moves label, #upgrade-hero label, #upgrade-offer",
     [23, 23, 23, 23, 23],
   ],
-  ["to-shop", "#offer h2, #buy, #goods label", [17, 17, 17, 17, 17]],
+  ["to-shop", "#offer h2, #buy, #goods label", [20, 20, 20, 20, 20]],
 ] as const)(
   "in every size, no part of the page that %s opens covers another one or leaves the window",
   async (tab, parts, counts) => {
