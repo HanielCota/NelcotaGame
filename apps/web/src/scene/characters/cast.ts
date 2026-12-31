@@ -4,21 +4,21 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 
 import bonfireMageUrl from "../../../assets/models/characters/bonfire-mage.glb";
 import eclipseMageUrl from "../../../assets/models/characters/eclipse-mage.glb";
-import engraverUrl from "../../../assets/models/characters/engraver.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import leafSwordsmanUrl from "../../../assets/models/characters/leaf-swordsman.glb";
+import paperAngelUrl from "../../../assets/models/characters/paper-angel.glb";
 import stormRunnerUrl from "../../../assets/models/characters/storm-runner.glb";
 import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
 import iceBowUrl from "../../../assets/models/characters/weapons/ice-bow.glb";
 import { createModelLoader } from "../drawing/model";
+import { foldPaperBody } from "../paper/body/paper-body";
 import { holdDagger, loadDagger } from "../storm/dagger";
 import { BatWings } from "./bat-wings";
 import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
 import { holdBonfireStaff, loadBonfireStaff } from "./weapons/bonfire-staff";
 import { type HoldBow, loadBow } from "./weapons/bow";
-import { holdGouge, loadGouge } from "./weapons/gouge";
 import { holdKatana, loadKatana } from "./weapons/katana";
 import { holdScepter, loadScepter } from "./weapons/scepter";
 import { type Hand, type HeldBlade, loadSword } from "./weapons/sword";
@@ -89,7 +89,7 @@ async function loadBodies(): Promise<Record<HeroKind, BodyModel>> {
     vampireMaid,
     eclipseMage,
     bonfireMage,
-    engraver,
+    paperAngel,
     leafSwordsman,
     stormRunner,
   ] = await Promise.all([
@@ -98,7 +98,7 @@ async function loadBodies(): Promise<Record<HeroKind, BodyModel>> {
     loadBody(vampireMaidUrl),
     loadBody(eclipseMageUrl),
     loadBody(bonfireMageUrl),
-    loadBody(engraverUrl),
+    loadBody(paperAngelUrl),
     loadBody(leafSwordsmanUrl),
     loadBody(stormRunnerUrl),
   ]);
@@ -109,7 +109,7 @@ async function loadBodies(): Promise<Record<HeroKind, BodyModel>> {
     vampireMaid,
     eclipseMage,
     bonfireMage,
-    engraver,
+    paperAngel,
     leafSwordsman,
     stormRunner,
   };
@@ -117,25 +117,16 @@ async function loadBodies(): Promise<Record<HeroKind, BodyModel>> {
 
 /** How each hero holds what they fight with. */
 async function loadArms(): Promise<Record<HeroKind, Arm>> {
-  const [
-    createSword,
-    holdBow,
-    createAxe,
-    createScepter,
-    createStaff,
-    createGouge,
-    createKatana,
-    dagger,
-  ] = await Promise.all([
-    loadSword(),
-    loadBow(iceBowUrl),
-    loadBatAxe(),
-    loadScepter(),
-    loadBonfireStaff(),
-    loadGouge(),
-    loadKatana(),
-    loadDagger(),
-  ]);
+  const [createSword, holdBow, createAxe, createScepter, createStaff, createKatana, dagger] =
+    await Promise.all([
+      loadSword(),
+      loadBow(iceBowUrl),
+      loadBatAxe(),
+      loadScepter(),
+      loadBonfireStaff(),
+      loadKatana(),
+      loadDagger(),
+    ]);
 
   return {
     swordswoman: (body) => holdSwords(body, createSword),
@@ -143,7 +134,7 @@ async function loadArms(): Promise<Record<HeroKind, Arm>> {
     vampireMaid: (body) => armMaid(body, createAxe()),
     eclipseMage: (body) => holdScepter(body, createScepter()),
     bonfireMage: (body) => holdBonfireStaff(body, createStaff()),
-    engraver: (body) => holdGouge(body, createGouge()),
+    paperAngel: foldPaperBody,
     leafSwordsman: (body) => holdKatana(body, createKatana()),
     stormRunner: (body, animations) => holdDagger(body, dagger, animations),
   };

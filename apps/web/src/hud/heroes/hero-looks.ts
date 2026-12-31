@@ -3,7 +3,6 @@ import type { HeroKind } from "@nelcota/game";
 import bonfireMageArt from "../../../assets/heroes/bonfire-mage.webp";
 import eclipseMageArt from "../../../assets/heroes/eclipse-mage.webp";
 import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
-import niriArt from "../../../assets/heroes/niri.webp";
 import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
 import vampireMaidArt from "../../../assets/heroes/vampire-maid.webp";
 import emberCloak from "../../../assets/icons/bonfire-mage/ember-cloak.webp";
@@ -19,7 +18,6 @@ import umbralStep from "../../../assets/icons/eclipse-mage/umbral-step.webp";
 import bonfireMageIcon from "../../../assets/icons/heroes/bonfire-mage.svg";
 import eclipseMageIcon from "../../../assets/icons/heroes/eclipse-mage.svg";
 import iceArcherIcon from "../../../assets/icons/heroes/ice-archer.svg";
-import niriIcon from "../../../assets/icons/heroes/niri.svg";
 import swordswomanIcon from "../../../assets/icons/heroes/swordswoman.svg";
 import vampireMaidIcon from "../../../assets/icons/heroes/vampire-maid.svg";
 import frostLeap from "../../../assets/icons/ice-archer/frost-leap.webp";
@@ -27,11 +25,6 @@ import iceRain from "../../../assets/icons/ice-archer/ice-rain.webp";
 import iceShot from "../../../assets/icons/ice-archer/shot.webp";
 import volley from "../../../assets/icons/ice-archer/volley.webp";
 import winterArrow from "../../../assets/icons/ice-archer/winter-arrow.webp";
-import gougeCut from "../../../assets/icons/niri/gouge-cut.webp";
-import jaguar from "../../../assets/icons/niri/jaguar.webp";
-import ox from "../../../assets/icons/niri/ox.webp";
-import pageFold from "../../../assets/icons/niri/page-fold.webp";
-import peacock from "../../../assets/icons/niri/peacock.webp";
 import dash from "../../../assets/icons/swordswoman/dash.webp";
 import parry from "../../../assets/icons/swordswoman/parry.webp";
 import skySword from "../../../assets/icons/swordswoman/sky-sword.webp";
@@ -46,10 +39,10 @@ import bonfireMagePortrait from "../../../assets/portraits/heroes/bonfire-mage.w
 import eclipseMagePortrait from "../../../assets/portraits/heroes/eclipse-mage.webp";
 import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
 import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
-import niriPortrait from "../../../assets/portraits/heroes/niri.webp";
 import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.webp";
 import type { HeroLook } from "./hero-look";
 import { LEAF_SWORDSMAN_LOOK } from "./leaf-looks";
+import { PAPER_ANGEL_LOOK } from "./paper-looks";
 import { STORM_RUNNER_LOOK } from "./storm-looks";
 
 export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
@@ -265,53 +258,7 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
     },
   },
-  engraver: {
-    role: "Niri",
-    article: "o",
-    icon: niriIcon,
-    portrait: niriPortrait,
-    art: niriArt,
-    color: "#0f6f72",
-    about:
-      "Gravador de cordel. As feras que ele entalha saltam do papel, e o desenho fica no chão para atacar de novo.",
-    moves: {
-      swing: {
-        name: "Talho",
-        about:
-          "Dois cortes de tinta, também andando. O terceiro vira um carcará que atravessa todos.",
-        icon: gougeCut,
-        blow: "Dano do carcará",
-      },
-      whirlwind: {
-        name: "Onça",
-        about:
-          "Salta em quem você aponta e prende por 2 segundos. Em um chefe, ela fica agarrada e morde cinco vezes.",
-        icon: jaguar,
-        blow: "Dano do salto",
-      },
-      dash: {
-        name: "Boi Bravo",
-        about:
-          "Monte no boi e guie com a mira, atropelando todos. Interrompe até o golpe de um chefe. Outro toque salta.",
-        icon: ox,
-        blow: "Dano do atropelo",
-      },
-      parry: {
-        name: "Virar Papel",
-        about:
-          "Vira um desenho no chão, que nada acerta, desliza por 1,5 segundo e sai com um corte em volta.",
-        icon: pageFold,
-        blow: "Dano do corte",
-      },
-      skySword: {
-        name: "Pavão Encantado",
-        about:
-          "O chão vira uma página por 6 segundos, onde os desenhos não se gastam. No fim, ela se fecha em todos.",
-        icon: peacock,
-        blow: "Dano da página",
-      },
-    },
-  },
   leafSwordsman: LEAF_SWORDSMAN_LOOK,
+  paperAngel: PAPER_ANGEL_LOOK,
   stormRunner: STORM_RUNNER_LOOK,
 };

@@ -1,9 +1,9 @@
 import type { HeroKind, LeafStage, OutfitName } from "@nelcota/game";
 
 import { findPart, setText } from "../page";
-import type { HeroMove } from "./hero-look";
+import { type ButtonLook, type HeroMove, USUAL_WORDS, type UsualWord } from "./hero-look";
 import { HERO_LOOKS } from "./hero-looks";
-import { STAGE_LOOKS, type StageMove } from "./leaf-looks";
+import { STAGE_LOOKS } from "./leaf-looks";
 import { artOf } from "./outfit-looks";
 import { STORM_STAGE_MOVES, type StormStage } from "./storm-looks";
 
@@ -16,7 +16,7 @@ const FIRST_STAGES: Partial<Readonly<Record<HeroKind, Stage>>> = {
   stormRunner: "storm",
 };
 
-const STAGE_MOVES: Readonly<Record<Stage, Readonly<Record<string, StageMove>>>> = {
+const STAGE_MOVES: Readonly<Record<Stage, Readonly<Record<string, ButtonLook>>>> = {
   katana: STAGE_LOOKS.katana.moves,
   leaves: STAGE_LOOKS.leaves.moves,
   garden: STAGE_LOOKS.garden.moves,
@@ -32,6 +32,7 @@ const STAGES_OF: Partial<Readonly<Record<HeroKind, readonly Stage[]>>> = {
 };
 
 const MOVES: readonly HeroMove[] = ["swing", "whirlwind", "dash", "parry", "skySword"];
+const WORDS: readonly UsualWord[] = ["drinkKey", "drinkButton", "chatKey", "sprint"];
 
 /** Every part of the page with this attribute, or only with this value of it. */
 function findAll(attribute: string, value?: string): NodeListOf<HTMLElement> {
@@ -54,7 +55,7 @@ function showTexts(parts: Iterable<HTMLElement>, text: string): void {
   }
 }
 
-function showMove(move: string, { name, icon }: StageMove): void {
+function showMove(move: string, { name, icon }: ButtonLook): void {
   showTexts(findAll("data-move-name", move), name);
   showPictures(findAll("data-move-icon", move), icon);
 }
@@ -104,8 +105,8 @@ export interface Dressed {
 
 /**
  * Puts the face, the names, the color and the pictures of a hero in the page. `data-move-name`,
- * `data-move-about` and `data-move-icon` say which move a part is about, and `data-hero` keeps a
- * part for one hero, or for more with spaces between them.
+ * `data-move-about` and `data-move-icon` say which move a part is about, `data-word` which word it
+ * tells, and `data-hero` keeps a part for some heroes, with a space between them.
  */
 export function createDress(): (dressed: Dressed) => void {
   const power = findPart("power");
@@ -117,7 +118,7 @@ export function createDress(): (dressed: Dressed) => void {
     worn = hero;
     showStage = createStageDress(STAGES_OF[hero] ?? []); // the buttons were of somebody else
 
-    const { role, about, portrait, color, moves } = HERO_LOOKS[hero];
+    const { role, about, portrait, color, moves, more = {}, words = {} } = HERO_LOOKS[hero];
 
     document.documentElement.style.setProperty("--hero", color);
     showPictures(findAll("data-hero-face"), portrait);
@@ -128,6 +129,14 @@ export function createDress(): (dressed: Dressed) => void {
     for (const move of MOVES) {
       showMove(move, moves[move]);
       showTexts(findAll("data-move-about", move), moves[move].about);
+    }
+
+    for (const [move, look] of Object.entries(more)) {
+      showMove(move, look);
+    }
+
+    for (const word of WORDS) {
+      showTexts(findAll("data-word", word), words[word] ?? USUAL_WORDS[word]);
     }
 
     for (const part of document.querySelectorAll<HTMLElement>("[data-hero]")) {

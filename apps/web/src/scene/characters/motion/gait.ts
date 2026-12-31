@@ -1,10 +1,4 @@
-import {
-  approach,
-  DODGE,
-  isTransformed,
-  RUN_METERS_PER_SECOND,
-  SPRINT_METERS_PER_SECOND,
-} from "@nelcota/game";
+import { approach, DODGE, RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "@nelcota/game";
 import {
   type AnimationAction,
   type AnimationClip,
@@ -13,7 +7,7 @@ import {
   type Object3D,
 } from "three";
 
-import type { Pose } from "../pose";
+import { isFloating, type Pose } from "../pose";
 import { Gestures } from "./gesture";
 import { type Move, moveOf, type PlayedMove } from "./moves";
 import { Settle } from "./settle";
@@ -45,10 +39,11 @@ const SETTLE_OUT_OF_MOVE = 15;
 /** Two readings of the same moment may differ by this much. */
 const SAME_MOMENT = 0.02;
 
-function sharesOf({ speed, form }: Pose, stillSeconds: number): Record<Steady, number> {
+function sharesOf(pose: Pose, stillSeconds: number): Record<Steady, number> {
+  const { speed } = pose;
   const moving = MathUtils.smoothstep(speed, 0, RUN_ALONE);
 
-  if (isTransformed({ form: form ?? null })) {
+  if (isFloating(pose)) {
     return { idle: 0, guard: 0, run: 0, sprint: 0, hover: 1 - moving, glide: moving };
   }
 

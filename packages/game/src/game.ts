@@ -34,24 +34,24 @@ export { DARK_NOVA } from "./combat/eclipse/dark-nova";
 export { MOON_SEAL, placeOfShard, type Seal } from "./combat/eclipse/moon-seal";
 export { UMBRAL_RIFT, type UmbralRift } from "./combat/eclipse/umbral-rift";
 export {
-  FALCON_CUT,
-  GOUGE_CUT,
-  JAGUAR_CALL,
-  OX_RIDE,
-  PAGE_FOLD,
-  PEACOCK_CALL,
-} from "./combat/engraving/engraving-skills";
-export { isFlat } from "./combat/engraving/page-fold";
-export type { Beast } from "./combat/engraving/beasts/beast";
-export {
-  DRAWING,
-  type Drawing,
-  DRAWN_BEASTS,
-  type DrawnBeast,
-} from "./combat/engraving/beasts/drawing";
-export { JAGUAR } from "./combat/engraving/beasts/jaguar";
-export { OX } from "./combat/engraving/beasts/ox";
-export { PEACOCK_PAGE, type PeacockPage } from "./combat/engraving/beasts/peacock-page";
+  BOMB_THROW,
+  BUTTERFLY_CALL,
+  CLONE_CALL,
+  DETONATION,
+  OCEAN_CALL,
+  ORIGAMI_BODY,
+  PAPER_WINGS,
+  SHEET_DANCE,
+  STAR_THROW,
+  WHITE_BURIAL,
+} from "./combat/paper/paper-skills";
+export { FLIGHTS, type PaperBody } from "./combat/paper/folded-body";
+export { airSpeedOf, isAloft } from "./combat/paper/paper-body";
+export { PAPER_BOMB, type PaperBomb } from "./combat/paper/sheets/bombs";
+export { BUTTERFLY, type Butterfly } from "./combat/paper/sheets/butterflies";
+export { PAPER_CLONE, type PaperClone } from "./combat/paper/sheets/clones";
+export { COCOON, type Cocoon } from "./combat/paper/sheets/cocoon";
+export { PAPER_OCEAN, type PaperOcean } from "./combat/paper/sheets/ocean";
 export {
   arenaSwords,
   isTransformed,

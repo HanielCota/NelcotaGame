@@ -83,16 +83,20 @@ const BONFIRE_MOVES = [
   "cheer",
 ] as const;
 
-const ENGRAVER_MOVES = [
+const PAPER_MOVES = [
   "dodge",
   "fall",
-  "gougeRight",
-  "gougeLeft",
-  "falconCut",
-  "jaguarCall",
-  "oxRide",
-  "pageFold",
-  "peacockCall",
+  "starRight",
+  "starLeft",
+  "starStorm",
+  "butterflyCall",
+  "whiteBurial",
+  "sheetDance",
+  "cloneCall",
+  "bombThrow",
+  "detonation",
+  "oceanCall",
+  "paperSwarm",
   "rise",
   "cheer",
 ] as const;
@@ -135,7 +139,7 @@ export type Move = (
   | typeof AXE_MOVES
   | typeof ECLIPSE_MOVES
   | typeof BONFIRE_MOVES
-  | typeof ENGRAVER_MOVES
+  | typeof PAPER_MOVES
   | typeof LEAF_MOVES
   | typeof STORM_MOVES
 )[number];
@@ -147,7 +151,7 @@ export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   vampireMaid: AXE_MOVES,
   eclipseMage: ECLIPSE_MOVES,
   bonfireMage: BONFIRE_MOVES,
-  engraver: ENGRAVER_MOVES,
+  paperAngel: PAPER_MOVES,
   leafSwordsman: LEAF_MOVES,
   stormRunner: STORM_MOVES,
 };
@@ -165,7 +169,7 @@ const COMBOS = {
   cleave: ["cleaveRight", "cleaveLeft", "reap"],
   astralDart: ["astralDart", "astralDart", "strongDart"],
   spark: ["spark", "spark", "strongSpark"],
-  gougeCut: ["gougeRight", "gougeLeft", "falconCut"],
+  starThrow: ["starRight", "starLeft", "starStorm"],
   nobleCut: ["nobleRight", "nobleLeft", "nobleHigh", "nobleSpin"],
 } as const satisfies Partial<Record<Action["kind"], readonly Move[]>>;
 

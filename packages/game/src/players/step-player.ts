@@ -6,16 +6,14 @@ import { stepNight } from "../combat/axe/bat-night";
 import { SPARK } from "../combat/bonfire/bonfire-skills";
 import { SHOTS, WALKING_SHOT } from "../combat/bow/bow-skills";
 import { DART, TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
-import { FALCON_CUT, GOUGE_CUT, PAGE_FOLD } from "../combat/engraving/engraving-skills";
-import { aimGouge } from "../combat/engraving/engraving-starts";
-import { isFalcon } from "../combat/engraving/gouge-cut";
-import { isFlat } from "../combat/engraving/page-fold";
-import { steerOx } from "../combat/engraving/ride";
 import { type Foe, pushFromFoes } from "../combat/foe";
 import { paced } from "../combat/leaves/leaf-action";
 import { formPace, stepForm } from "../combat/leaves/leaf-form";
 import { EXECUTION, FINAL_CUT, LEAF_CONTROL, LEAF_WAVE } from "../combat/leaves/leaf-skills";
 import { speedOf } from "../combat/pace";
+import { lastStarAt } from "../combat/paper/paper-action";
+import { airSpeedOf, flyBody, isAloft, stepPaper } from "../combat/paper/paper-body";
+import { PAPER_WINGS } from "../combat/paper/paper-skills";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
 import { stormPace } from "../combat/storm/storm-form";
@@ -52,6 +50,13 @@ interface Intent extends Pick<Player, "heading" | "speed"> {
   readonly way?: number;
 }
 
+/** Who opens wings to go faster has no sprint: without breath for them he only runs. */
+function paceOnFoot(player: Player, command: Command): number {
+  const isSprinting = command.isSprinting && !isDazed(player) && player.paper === null;
+
+  return airSpeedOf(player) ?? (isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
+}
+
 function walkOf(player: Player, command: Command): Intent {
   const { heading, speed } = player;
   const effort =
@@ -60,8 +65,7 @@ function walkOf(player: Player, command: Command): Intent {
     formPace(player) *
     stormPace(player) *
     (1 + shareOf(player, "breeze"));
-  const isSprinting = command.isSprinting && !isDazed(player);
-  const wanted = effort * (isSprinting ? SPRINT_METERS_PER_SECOND : RUN_METERS_PER_SECOND);
+  const wanted = effort * paceOnFoot(player, command);
 
   return {
     heading: turnTowards(
@@ -77,7 +81,7 @@ const WALKING_SHOT_KINDS = [
   "shot",
   "astralDart",
   "spark",
-  "gougeCut",
+  "starThrow",
   "leafVolley",
 ] as const satisfies readonly Action["kind"][];
 
@@ -99,22 +103,11 @@ function releaseOf(action: WalkingShot): number {
       return DART.releasesAt;
     case "spark":
       return SPARK.releasesAt;
-    case "gougeCut":
-      return isFalcon(action) ? FALCON_CUT.releasesAt : GOUGE_CUT.landsAt;
+    case "starThrow":
+      return lastStarAt(action.combo);
     case "leafVolley":
       return paced(action, LEAF_WAVE.releasesAt);
   }
-}
-
-function headingOfShot(
-  player: Player,
-  action: WalkingShot,
-  command: Command,
-  foes: readonly Foe[],
-): number {
-  return action.kind === "gougeCut"
-    ? aimGouge(player, action.combo, command, foes)
-    : aimShot(player, command, foes);
 }
 
 /** Until the shot leaves, the arms follow who it aims at. The feet may go to another side. */
@@ -126,9 +119,10 @@ function moveShooting(
 ): Intent {
   const heading = isPast(action, releaseOf(action))
     ? player.heading
-    : headingOfShot(player, action, command, foes);
+    : aimShot(player, command, foes);
+  const metersPerSecond = airSpeedOf(player) ?? WALKING_SHOT.metersPerSecond;
 
-  return strafe(player, command, { heading, metersPerSecond: WALKING_SHOT.metersPerSecond });
+  return strafe(player, command, { heading, metersPerSecond });
 }
 
 /** The feet go to one side, and the body looks at another one. */
@@ -184,15 +178,36 @@ function carry(
   });
 }
 
-/** A drawing goes over the ground to any side, and looks to where it goes. */
-function slide(player: Player, command: Command): Intent {
-  const heading = turnTowards(
-    player.heading,
-    walkHeading(command) ?? player.heading,
-    approach(TURN_CHANGE, STEP_SECONDS),
+/** The wings close over the last place where he could stand, whatever he does meanwhile. */
+function glideBack(player: Player, floor: GroundPoint): Intent {
+  const speed = Math.min(
+    PAPER_WINGS.metersPerSecond,
+    metersBetween(player, floor) * STEPS_PER_SECOND,
   );
 
-  return strafe(player, command, { heading, metersPerSecond: PAGE_FOLD.metersPerSecond });
+  return { heading: player.heading, speed, way: headingTo(player, floor) };
+}
+
+/** The feet of who throws sheets are free, on the ground and in the air. Null for everybody else. */
+function movePaper(player: Player, command: Command): Intent | null {
+  const { paper, action, heading } = player;
+
+  if (paper?.flight === "landing") {
+    return glideBack(player, paper.floor);
+  }
+
+  // The rolls are of everybody, and nothing goes on with who fell.
+  if (paper === null || action.kind === "dodge" || action.kind === "fallen") {
+    return null;
+  }
+
+  if (action.kind === "sheetDance" || action.kind === "paperSwarm") {
+    return walkOf(player, command);
+  }
+
+  const metersPerSecond = airSpeedOf(player) ?? WALKING_SHOT.metersPerSecond;
+
+  return strafe(player, command, { heading, metersPerSecond });
 }
 
 /** What leaves the hands free of the feet. Null for a move that decides both. */
@@ -203,17 +218,9 @@ function moveCasting(player: Player, command: Command, foes: readonly Foe[]): In
     return moveShooting(player, action, command, foes);
   }
 
-  if (action.kind === "oxRide") {
-    return steerOx(player, action, command, foes);
-  }
-
-  if (isFlat(player)) {
-    return slide(player, command);
-  }
-
   return action.kind === "leafControl"
     ? carry(player, { place: action.target, metersPerSecond: LEAF_CONTROL.walk }, command)
-    : null;
+    : movePaper(player, command);
 }
 
 /** Who a strike that already went through somebody turns back to, or null. */
@@ -224,6 +231,24 @@ function turnsBackTo(action: Action): string | null {
   return isAnswering || isBehind ? action.foe : null;
 }
 
+/** A skill that lets its owner turn to where they point. Null for every other move. */
+function moveTurning(player: Player, command: Command, foes: readonly Foe[]): Intent | null {
+  const { action, heading } = player;
+  const skillTurn = skillTurnOf(action);
+
+  if (skillTurn <= 0) {
+    return null;
+  }
+
+  const aim = action.kind === "iceVolley" ? aimShot : aimSkill;
+  const turn = approach(skillTurn, STEP_SECONDS);
+
+  return {
+    heading: turnTowards(heading, aim(player, command, foes), turn),
+    speed: action.kind === "free" ? 0 : speedOf(action),
+  };
+}
+
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
   const { action, heading } = player;
 
@@ -231,27 +256,17 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return { heading, speed: 0 };
   }
 
-  if (action.kind === "free") {
+  if (action.kind === "free" && player.paper?.flight !== "landing") {
     return walkOf(player, command);
   }
 
-  const casting = moveCasting(player, command, foes);
+  const led = moveCasting(player, command, foes) ?? moveTurning(player, command, foes);
 
-  if (casting !== null) {
-    return casting;
+  if (led !== null) {
+    return led;
   }
 
-  const speed = speedOf(action);
-
-  const skillTurn = skillTurnOf(action);
-
-  if (skillTurn > 0) {
-    const aim = action.kind === "iceVolley" ? aimShot : aimSkill;
-    const turn = approach(skillTurn, STEP_SECONDS);
-
-    return { heading: turnTowards(heading, aim(player, command, foes), turn), speed };
-  }
-
+  const speed = action.kind === "free" ? 0 : speedOf(action);
   const wanted = turnsBackTo(action);
 
   if (wanted === null) {
@@ -275,13 +290,12 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "flashStep",
   "spiritDance",
   "execution",
+  "sheetDance",
   "thunderTop",
   "markJump",
   "stormReturn",
   "stormExecution",
   "judgement",
-  "oxRide",
-  "pageFold",
   "fallen",
 ]);
 
@@ -293,6 +307,7 @@ function countDown(waits: Waits): Waits {
     parry: Math.max(waits.parry - 1, 0),
     drink: Math.max(waits.drink - 1, 0),
     form: Math.max(waits.form - 1, 0),
+    clones: Math.max(waits.clones - 1, 0),
   };
 }
 
@@ -326,16 +341,27 @@ function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): P
   return isLeaving ? { ...player, action: FREE } : started;
 }
 
+/** Where somebody is after going this far to one side. The air has neither walls nor foes. */
+function placeAfter(player: Player, meters: GroundPoint, foes: readonly Foe[]): GroundPoint {
+  if (isAloft(player)) {
+    return flyBody(player, meters);
+  }
+
+  const ahead = moveBody(player, meters);
+
+  return THROUGH_FOES.has(player.action.kind)
+    ? ahead
+    : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
+}
+
 /** One step of 1/60 of a second of somebody's life. The command must be clean. */
 export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[]): Player {
   const command = followLock(asked, foes);
-  const started = stepForm(startOrLeave(player, command, foes), command, foes);
+  const formed = stepForm(startOrLeave(player, command, foes), command, foes);
+  const started = stepPaper(formed, command);
   const { heading, speed, way = heading } = intentOf(started, command, foes);
   const meters = isHeldInPlace(started) ? 0 : speed * STEP_SECONDS;
-  const ahead = moveBody(player, { x: Math.sin(way) * meters, z: Math.cos(way) * meters });
-  const place = THROUGH_FOES.has(started.action.kind)
-    ? ahead
-    : moveBody(ahead, pushFromFoes(ahead, BODY_RADIUS, foes));
+  const place = placeAfter(started, { x: Math.sin(way) * meters, z: Math.cos(way) * meters }, foes);
 
   const action = nextAction(started.action);
   const landing = landingOf({ ...place, heading }, action, foes);

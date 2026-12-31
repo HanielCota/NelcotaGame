@@ -3,6 +3,7 @@ import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type Night, NO_NIGHT } from "../combat/axe/axe-skills";
 import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
+import { foldBody, type PaperBody } from "../combat/paper/folded-body";
 import type { ComboStep } from "../combat/skills";
 import { CALM_STORM, type StormForm } from "../combat/storm/storm-form";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
@@ -23,6 +24,8 @@ export interface Waits {
   readonly drink: number;
   /** Only for who changes what they hold. */
   readonly form: number;
+  /** Only for who has a sixth skill. */
+  readonly clones: number;
 }
 
 /** Health lost on each rebirth until the phase ends. */
@@ -88,6 +91,8 @@ export interface Player extends Build {
   readonly barrier: Barrier | null;
   /** What the blade of the swordsman of the leaves is now. Null for everybody else. */
   readonly form: LeafForm | null;
+  /** What the body of the paper angel remembers. Null for everybody else. */
+  readonly paper: PaperBody | null;
   /** Only Raizen maintains marks, jumps and ascension. */
   readonly storm: StormForm | null;
 }
@@ -120,7 +125,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     heading: 0,
     speed: 0,
     action: FREE,
-    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0, form: 0 },
+    waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0, form: 0, clones: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
     health: mostHealthOf({ hero, rebirths }),
@@ -134,6 +139,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     resistSteps: 0,
     barrier: null,
     form: hero === "leafSwordsman" ? KATANA_FORM : null,
+    paper: hero === "paperAngel" ? foldBody({ x, z }) : null,
     storm: hero === "stormRunner" ? CALM_STORM : null,
   };
 }

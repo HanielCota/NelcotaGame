@@ -7,7 +7,7 @@ import { listenToMouseButtons } from "./mouse-buttons";
 import { Picks } from "./picks";
 import { Presses } from "./presses";
 import { listenToStick } from "./touch/stick";
-import { listenToButtons } from "./touch/touch-buttons";
+import { listenToButtons, listenToSwitch } from "./touch/touch-buttons";
 import { lengthOf, STOPPED, type Walk } from "./walk";
 import { listenToZoom } from "./zoom";
 
@@ -18,6 +18,8 @@ export interface ControlParts {
   /** The drawing of the stick. */
   stick: HTMLElement;
   findButton: (want: Want) => HTMLElement;
+  /** Opens and closes the wings of who has them, for who has no key to hold. */
+  wings: HTMLElement;
   /** Esc was pressed, with nothing else for it to close. */
   onMenu: () => void;
   /** The key of the whole map was pressed. */
@@ -50,7 +52,7 @@ export interface Controls {
 }
 
 export function listenToControls(parts: ControlParts): Controls {
-  const { box, stick, findButton, onMenu, onMap, onChat } = parts;
+  const { box, stick, findButton, wings, onMenu, onMap, onChat } = parts;
   const presses = new Presses();
   const picks = new Picks();
   const readMouse = listenToMouse(box);
@@ -74,6 +76,8 @@ export function listenToControls(parts: ControlParts): Controls {
   listenToMouseButtons(box, presses, askLock);
   listenToButtons(findButton, presses, dropAim);
 
+  const openWings = listenToSwitch(wings);
+
   const keys = listenToKeys(presses, {
     onKeysAlone: dropAim,
     onMenu,
@@ -94,8 +98,12 @@ export function listenToControls(parts: ControlParts): Controls {
       // Who holds two things at once walks with the strongest one.
       return walks.reduce((best, walk) => (lengthOf(walk) > lengthOf(best) ? walk : best), STOPPED);
     },
-    isSprinting: () => keys.isSprinting() || gamepad.isSprinting(),
+    isSprinting: () => keys.isSprinting() || gamepad.isSprinting() || openWings.isOn(),
     playWith(hero) {
+      if (hero !== presses.hero) {
+        openWings.turnOff();
+      }
+
       presses.playWith(hero);
     },
     takeWants: () => presses.take(),

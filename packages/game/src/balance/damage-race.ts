@@ -4,8 +4,6 @@ import { isBlazing } from "../combat/bonfire/blaze";
 import { FROST_LEAP, ICE_VOLLEY } from "../combat/bow/ice-skills";
 import { isSealed, MOON_SEAL } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
-import { DRAWING } from "../combat/engraving/beasts/drawing";
-import { OX_RIDE } from "../combat/engraving/engraving-skills";
 import { CALM_STORM } from "../combat/storm/storm-form";
 import { THUNDER_TOP } from "../combat/storm/storm-skills";
 import type { Levels } from "../combat/upgrades";
@@ -144,34 +142,19 @@ function planOfBonfire(player: Player, boss: Enemy): Plan {
   return { walk: comeTo(player, boss), wants: [...skills, "swing"] };
 }
 
-/** The closest drawing of his that nobody is on, or null. */
-function drawingOf({ called }: Fight, player: Player): GroundPoint | null {
-  return (
-    called.drawings
-      .filter((drawing) => metersBetween(drawing, player) > DRAWING.stepReach)
-      .toSorted((one, other) => metersBetween(one, player) - metersBetween(other, player))[0] ??
-    null
-  );
-}
+/** He dances only when nothing else is ready, and then nothing takes the place of the dance. */
+function planOfNiri(player: Player, boss: Enemy): Plan {
+  const { waits, action } = player;
+  const walk = comeTo(player, boss);
+  const isBusy = waits.whirlwind > 0 && waits.dash > 0 && waits.clones > 0;
 
-/**
- * He walks to his drawings while they are there. The ox only runs until it goes through the boss, and
- * then he jumps off.
- */
-function planOfNiri(player: Player, boss: Enemy, fight: Fight): Plan {
-  const { action } = player;
-
-  if (action.kind === "oxRide") {
-    return { walk: STANDING.walk, wants: isPast(action, OX_RIDE.readyAt) ? ["dash"] : [] };
+  if (action.kind === "sheetDance") {
+    return { walk, wants: [] };
   }
 
-  const drawing = drawingOf(fight, player);
-  const walk =
-    drawing === null
-      ? comeTo(player, boss)
-      : pointAhead({ x: 0, z: 0 }, headingTo(player, drawing), 1);
+  const skills = ["skySword", "whirlwind", "dash", "clones"] as const;
 
-  return { walk, wants: ["skySword", "whirlwind", "dash", "parry", "swing"] };
+  return { walk, wants: [...skills, ...(isBusy ? (["parry"] as const) : []), "swing"] };
 }
 
 /** The katana has nothing ready any more, and the leaves have. */
@@ -266,14 +249,14 @@ const TACTICS: Readonly<Record<HeroKind, Tactics>> = {
   },
   eclipseMage: { distance: CLOSE, plan: planOfMage },
   bonfireMage: { distance: FAR, plan: planOfBonfire },
-  engraver: { distance: CLOSE, plan: planOfNiri },
+  paperAngel: { distance: CLOSE, plan: planOfNiri },
   leafSwordsman: { distance: CLOSE, plan: planOfCaetano },
   stormRunner: { distance: CLOSE, plan: planOfRaizen },
 };
 
 /** Asking again for a move that still waits may call it back, as it happens with the whirlwind. */
 function isReady({ waits }: Player, want: Want): boolean {
-  const left: Readonly<Record<Want, number>> = { swing: 0, skySword: 0, ...waits };
+  const left: Readonly<Record<Want, number>> = { swing: 0, skySword: 0, bomb: 0, ...waits };
 
   return left[want] === 0;
 }

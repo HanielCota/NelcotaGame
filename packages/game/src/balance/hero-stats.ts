@@ -1,8 +1,8 @@
 import { NIGHTFALL } from "../combat/axe/axe-skills";
 import { METEOR_CALL } from "../combat/bonfire/bonfire-skills";
 import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
-import { PEACOCK_CALL } from "../combat/engraving/engraving-skills";
 import { SUPREME_RELEASE } from "../combat/leaves/leaf-skills";
+import { OCEAN_CALL } from "../combat/paper/paper-skills";
 import { SKY_SWORD } from "../combat/skills";
 import { ASCENSION } from "../combat/storm/storm-skills";
 import type { HeroKind } from "../players/hero";
@@ -26,7 +26,7 @@ export const HERO_STATS: Readonly<Record<HeroKind, HeroStats>> = {
   vampireMaid: { health: FULL_HEALTH, stamina: CLOSE_STAMINA, power: NIGHTFALL.damageToFill },
   eclipseMage: { health: 75, stamina: FAR_STAMINA, power: stepsIn(TOTAL_ECLIPSE.rechargeSeconds) },
   bonfireMage: { health: 80, stamina: FAR_STAMINA, power: METEOR_CALL.powerToFill },
-  engraver: { health: FULL_HEALTH, stamina: FAR_STAMINA, power: PEACOCK_CALL.damageToFill },
+  paperAngel: { health: FULL_HEALTH, stamina: FAR_STAMINA, power: OCEAN_CALL.damageToFill },
   stormRunner: { health: 80, stamina: CLOSE_STAMINA, power: ASCENSION.powerToFill },
   leafSwordsman: {
     health: FULL_HEALTH,

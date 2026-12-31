@@ -1,6 +1,6 @@
 import type { Want } from "@nelcota/game";
 
-import { ACTIONS } from "./bindings";
+import { bindingsOf } from "./bindings";
 import type { Picks } from "./picks";
 import type { Presses } from "./presses";
 import { ignoreTremble, limitWalk, STOPPED, type Walk } from "./walk";
@@ -62,7 +62,7 @@ export function listenToGamepad(presses: Presses, picks: Picks, onPress: () => v
   }
 
   function readButtons(buttons: readonly GamepadButton[]): void {
-    for (const { pad, want } of ACTIONS) {
+    for (const { pad, want } of bindingsOf(presses.hero)) {
       readButton(want, buttons[pad]?.pressed ?? false);
     }
 

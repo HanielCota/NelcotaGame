@@ -237,6 +237,7 @@ function createInputs(
     box,
     stick: findPart("stick"),
     findButton,
+    wings: findPart("wings"),
     onMenu: openMenu,
     onMap() {
       if (room.stage.kind === "playing") {

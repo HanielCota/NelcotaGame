@@ -4,7 +4,6 @@ import {
   type GroundPoint,
   type HeroKind,
   isStatue,
-  isTransformed,
   type OutfitName,
   RUN_METERS_PER_SECOND,
   turnBetween,
@@ -18,7 +17,7 @@ import { Gait } from "./motion/gait";
 import { Gaze } from "./motion/gaze";
 import { HERO_MOVES } from "./motion/moves";
 import { Sway } from "./motion/sway";
-import type { Pose } from "./pose";
+import { liftOf, type Pose } from "./pose";
 import { paintSkin } from "./skin";
 import { createStormHair } from "./storm-hair";
 import type { HeldBlade } from "./weapons/sword";
@@ -52,8 +51,6 @@ const AIM_PER_SECOND = 30;
 /** After a hit the blade stays in the target for a moment, and then runs to where it should be. */
 const CATCH_UP_PER_SECOND = 14;
 
-/** Who is stronger than the ground floats over it, in meters. */
-const FLOAT_METERS = 0.3;
 const FLOAT_CHANGE_PER_SECOND = 5;
 
 /** What a body holds in its hands or on its back. */
@@ -175,7 +172,6 @@ class Footing {
   stand(pose: Pose, seconds: number): void {
     const { position, rotation } = this.object;
     const climb = floorHeightAt(pose) - this.ground;
-    const height = isTransformed({ form: pose.form ?? null }) ? FLOAT_METERS : 0;
     const heading = this.aim.turn(pose.heading, seconds);
     const turn = turnBetween(rotation.y, heading);
     const lean = pose.action.kind === "free" ? leanOf(turn, pose.speed, seconds) : 0;
@@ -184,7 +180,7 @@ class Footing {
 
     this.flinched *= 1 - approach(FLINCH_FADE_PER_SECOND, seconds);
     this.ground += climb * approach(CLIMB_PER_SECOND, seconds);
-    this.floated = MathUtils.damp(this.floated, height, FLOAT_CHANGE_PER_SECOND, seconds);
+    this.floated = MathUtils.damp(this.floated, liftOf(pose), FLOAT_CHANGE_PER_SECOND, seconds);
     position.set(pose.x, this.ground + this.floated, pose.z);
     rotation.set(
       MathUtils.damp(rotation.x, bend, BEND_CHANGE_PER_SECOND, seconds),

@@ -3,8 +3,8 @@ import type { StrikeKind } from "@nelcota/game";
 import { BONFIRE_BURSTS } from "../bonfire/bonfire-bursts";
 import { BURSTS } from "../effects/burst-kinds";
 import type { Splash } from "../effects/bursts";
-import { ENGRAVING_BURSTS } from "../engraving/engraving-bursts";
 import { IMPERIAL_BURSTS } from "../imperial/imperial-bursts";
+import { PAPER_BURSTS } from "../paper/paper-bursts";
 import { STORM_STRIKE_LOOKS } from "../storm/storm-strike-looks";
 import { LIGHT_SHAKE, PLAIN, SHAKE, type StrikeLook } from "./strike-look";
 
@@ -36,9 +36,15 @@ const FLAME_CHIPS: readonly Splash[] = [
   { burst: BONFIRE_BURSTS.bonfireEmbers, height: 1.3 },
 ];
 
-const SCRAPS: readonly Splash[] = [
-  { burst: ENGRAVING_BURSTS.scraps, height: 1.1 },
-  { burst: ENGRAVING_BURSTS.inkDrops, height: 1.1 },
+/** Many of them may blow up at once, so each one throws only a few pieces. */
+const SMALL_BLAST: readonly Splash[] = [
+  { burst: PAPER_BURSTS.fewScraps, height: 1.2 },
+  { burst: PAPER_BURSTS.fewFlames, height: 1.2 },
+];
+
+const BLAST: readonly Splash[] = [
+  { burst: PAPER_BURSTS.scraps, height: 0.7 },
+  { burst: PAPER_BURSTS.flames, height: 0.7 },
 ];
 
 /** Everything about the look of each blow, so a new one is a new line here and nothing is forgotten. */
@@ -210,44 +216,51 @@ export const STRIKE_LOOKS: Record<StrikeKind, StrikeLook> = {
     landingShake: 1,
   },
   lava: { ...BONFIRE_FIRE, landing: [{ burst: BONFIRE_BURSTS.lavaDrops, height: 0.3 }] },
-  gougeCut: { ...PLAIN, impact: { shake: LIGHT_SHAKE, biteSeconds: 0.045 } },
-  paperFalcon: {
+  paperStar: {
     ...PLAIN,
-    landing: [{ burst: ENGRAVING_BURSTS.scraps, height: 1.3 }],
+    landing: [{ burst: PAPER_BURSTS.fewScraps, height: 1.3 }],
     impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
   },
-  jaguarLeap: {
-    ...PLAIN,
-    landing: [...SCRAPS, { burst: BURSTS.fewDust, height: 0.2 }],
-    landingShake: 0.35,
-    impact: { shake: SHAKE, biteSeconds: 0 },
-  },
-  jaguarBite: { ...PLAIN, landing: [{ burst: ENGRAVING_BURSTS.inkDrops, height: 1.2 }] },
-  oxTrample: {
-    ...PLAIN,
-    landing: [...SCRAPS, { burst: BURSTS.spinDust, height: 0.15 }],
-    landingShake: 0.35,
-    impact: { shake: SHAKE, biteSeconds: 0 },
-  },
-  risenOx: { ...PLAIN, landing: SCRAPS, landingShake: 0.15 },
-  pageCut: {
+  butterflyBurst: { ...PLAIN, landing: SMALL_BLAST },
+  origamiBurst: { ...PLAIN, landing: SMALL_BLAST },
+  burialBurst: {
     ...PLAIN,
     landing: [
-      { burst: ENGRAVING_BURSTS.manyScraps, height: 0.6 },
-      { burst: BURSTS.spinDust, height: 0.12 },
+      { burst: PAPER_BURSTS.manyScraps, height: 1.2 },
+      { burst: PAPER_BURSTS.manyFlames, height: 1 },
+      { burst: BURSTS.spinDust, height: 0.15 },
+    ],
+    landingShake: 0.6,
+    landingFlash: { height: 1.3, size: 3.2, turn: 0.3 },
+  },
+  sheetDance: {
+    ...PLAIN,
+    landing: [{ burst: PAPER_BURSTS.scraps, height: 1.2 }],
+    impact: { shake: LIGHT_SHAKE, biteSeconds: 0 },
+  },
+  cloneBurst: {
+    ...PLAIN,
+    landing: [
+      ...BLAST,
+      { burst: PAPER_BURSTS.scraps, height: 1.6 },
+      { burst: BURSTS.fewDust, height: 0.2 },
     ],
     landingShake: 0.35,
-    impact: { shake: SHAKE, biteSeconds: 0.06 },
+    landingFlash: { height: 1.2, size: 2.4, turn: 0.5 },
   },
-  pageClose: {
+  bombBurst: { ...PLAIN, landing: BLAST, landingShake: 0.2 },
+  // Five times in each second and everywhere: the sea of sheets draws its own explosions.
+  oceanBlast: PLAIN,
+  oceanEnd: {
     ...PLAIN,
     landing: [
-      { burst: ENGRAVING_BURSTS.manyScraps, height: 1.6 },
-      { burst: ENGRAVING_BURSTS.manyScraps, height: 0.5 },
+      { burst: PAPER_BURSTS.manyScraps, height: 2 },
+      { burst: PAPER_BURSTS.manyScraps, height: 0.6 },
+      { burst: PAPER_BURSTS.manyFlames, height: 1 },
       { burst: BURSTS.skyDust, height: 0.25 },
     ],
-    landingShake: 0.9,
-    landingFlash: { height: 1.4, size: 3.4, turn: 0.3 },
+    landingShake: 1,
+    landingFlash: { height: 1.6, size: 5, turn: 0.2 },
   },
   nobleCut: {
     ...PLAIN,

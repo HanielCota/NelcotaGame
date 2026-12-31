@@ -157,7 +157,8 @@ export function createGuide(me: string, camera: GameCamera, lessons: Lessons): G
     show(match, goal, eyes) {
       const { player, events, hope } = match;
       const rescue = findRescue(match);
-      const isSprinting = player.action.kind === "free" && player.speed > SPRINTING;
+      const isFlying = player.paper?.flight === "flying";
+      const isSprinting = isFlying || (player.action.kind === "free" && player.speed > SPRINTING);
       const meters = goal === null ? 0 : metersBetween(eyes, goal);
 
       goalPanel.show(readProgress(match), {

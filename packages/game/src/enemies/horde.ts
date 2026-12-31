@@ -16,6 +16,7 @@ import {
   pullEnemy,
   releaseEnemy,
   setAblaze,
+  wrapEnemy,
 } from "./blows";
 import { hangLastBoss, hideLastBoss, isLastBoss, placeMiniBosses } from "./bosses";
 import {
@@ -215,6 +216,16 @@ export class Horde {
   /** Only in the step that comes. */
   slow(ids: readonly string[]): void {
     this.change(ids, (enemy) => ({ ...enemy, slowSteps: SLOW_STEPS }));
+  }
+
+  /** The same, but almost nobody walks in it. */
+  sink(ids: readonly string[]): void {
+    this.change(ids, (enemy) => ({ ...enemy, sunkSteps: SLOW_STEPS }));
+  }
+
+  /** Holds somebody in their place for this long. */
+  wrap(id: string, seconds: number): void {
+    this.change([id], (enemy) => (isInReach(enemy) ? wrapEnemy(enemy, seconds) : enemy));
   }
 
   /** Moves who is inside the wind with it. Without an after, the wind is over and lets them go. */

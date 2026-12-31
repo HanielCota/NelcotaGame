@@ -45,10 +45,6 @@ import {
   UMBRAL_RIFT,
   type UmbralRift,
 } from "../eclipse/umbral-rift";
-import type { Beast } from "../engraving/beasts/beast";
-import type { Drawing } from "../engraving/beasts/drawing";
-import { Engravings } from "../engraving/beasts/engravings";
-import type { PeacockPage } from "../engraving/beasts/peacock-page";
 import type { Foe } from "../foe";
 import {
   closedSphere,
@@ -57,6 +53,12 @@ import {
   SPHERE_PULL,
   stepSphere,
 } from "../leaves/extermination";
+import type { PaperBomb } from "../paper/sheets/bombs";
+import type { Butterfly } from "../paper/sheets/butterflies";
+import type { PaperClone } from "../paper/sheets/clones";
+import type { Cocoon } from "../paper/sheets/cocoon";
+import type { PaperOcean } from "../paper/sheets/ocean";
+import { Sheets } from "../paper/sheets/sheets";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
 import { type FallingSword, landFallingSword, stepFallingSword } from "./falling-sword";
@@ -81,10 +83,12 @@ export interface Called {
   readonly umbralRifts: readonly UmbralRift[];
   readonly hearths: readonly Hearth[];
   readonly lavaMeteors: readonly LavaMeteor[];
-  readonly beasts: readonly Beast[];
-  readonly drawings: readonly Drawing[];
-  readonly peacockPages: readonly PeacockPage[];
   readonly leafSpheres: readonly LeafSphere[];
+  readonly butterflies: readonly Butterfly[];
+  readonly cocoons: readonly Cocoon[];
+  readonly paperClones: readonly PaperClone[];
+  readonly paperBombs: readonly PaperBomb[];
+  readonly paperOceans: readonly PaperOcean[];
 }
 
 /** What all of them have in common. */
@@ -109,15 +113,17 @@ export function changeCalled(
     umbralRifts: change(called.umbralRifts),
     hearths: change(called.hearths),
     lavaMeteors: change(called.lavaMeteors),
-    beasts: change(called.beasts),
-    drawings: change(called.drawings),
-    peacockPages: change(called.peacockPages),
     leafSpheres: change(called.leafSpheres),
+    butterflies: change(called.butterflies),
+    cocoons: change(called.cocoons),
+    paperClones: change(called.paperClones),
+    paperBombs: change(called.paperBombs),
+    paperOceans: change(called.paperOceans),
   };
 }
 
 /** Every skill that is on its way in a match. */
-export class CalledSkills implements Called {
+export class CalledSkills {
   whirlwinds: readonly Whirlwind[] = [];
   fallingSwords: readonly FallingSword[] = [];
   arrows: readonly FlyingArrow[] = [];
@@ -131,26 +137,14 @@ export class CalledSkills implements Called {
   leafSpheres: readonly LeafSphere[] = [];
   /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
   private eclipses: readonly Eclipse[] = [];
-  private readonly engravings: Engravings;
+  private readonly sheets: Sheets;
   private readonly createId: () => string;
   private readonly chance: () => number;
 
   constructor(createId: () => string, chance: () => number) {
     this.createId = createId;
     this.chance = chance;
-    this.engravings = new Engravings(createId);
-  }
-
-  get beasts(): readonly Beast[] {
-    return this.engravings.beasts;
-  }
-
-  get drawings(): readonly Drawing[] {
-    return this.engravings.drawings;
-  }
-
-  get peacockPages(): readonly PeacockPage[] {
-    return this.engravings.pages;
+    this.sheets = new Sheets(createId);
   }
 
   /** Only what a page has to draw. */
@@ -168,10 +162,12 @@ export class CalledSkills implements Called {
       umbralRifts: this.umbralRifts,
       hearths: this.hearths,
       lavaMeteors: this.lavaMeteors,
-      beasts: this.beasts,
-      drawings: this.drawings,
-      peacockPages: this.peacockPages,
       leafSpheres: this.leafSpheres,
+      butterflies: this.sheets.butterflies,
+      cocoons: this.sheets.cocoons,
+      paperClones: this.sheets.clones,
+      paperBombs: this.sheets.bombs,
+      paperOceans: this.sheets.oceans,
     };
   }
 
@@ -204,7 +200,7 @@ export class CalledSkills implements Called {
 
     this.callEclipse(owner, player);
     this.callFire(owner, player);
-    this.engravings.call(owner, player);
+    this.sheets.call(owner, player, foes);
 
     const shot = releasedArrow(player, foes);
 
@@ -251,6 +247,11 @@ export class CalledSkills implements Called {
     }
   }
 
+  /** The parts of a body of paper that a wound sets free. */
+  shed(owner: string, from: GroundPoint, butterflies: number, foes: readonly Foe[]): void {
+    this.sheets.shed(owner, from, butterflies, foes);
+  }
+
   /** Only a wind that already blows ends: a double press must not waste the one being called. */
   calm(owner: string): void {
     this.whirlwinds = this.whirlwinds.map((wind) =>
@@ -279,7 +280,7 @@ export class CalledSkills implements Called {
     this.lavaMeteors = this.lavaMeteors.map(stepLavaMeteor).filter((meteor) => meteor !== null);
     this.landAll(this.lavaMeteors, landLavaMeteor, field);
     this.moveSpheres(field);
-    this.engravings.step(field);
+    this.sheets.step(field);
   }
 
   /** What starts on a place, and stays there or follows its owner. */

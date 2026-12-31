@@ -1,3 +1,4 @@
+import { keepRebuildWait } from "../combat/paper/paper-body";
 import type { Phase } from "../phase";
 import type { Player } from "../players/player";
 import { isFallen } from "../players/vitals/health";
@@ -25,10 +26,8 @@ export function followTrace(
     return { ...arrived, rebirths, purse, x, z, action, health: 0 };
   }
 
-  return {
-    ...arrived,
-    rebirths,
-    purse,
-    health: Math.min(arrived.health, before.health),
-  };
+  return keepRebuildWait(
+    { ...arrived, rebirths, purse, health: Math.min(arrived.health, before.health) },
+    before,
+  );
 }

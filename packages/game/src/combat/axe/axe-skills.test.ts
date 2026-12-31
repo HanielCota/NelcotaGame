@@ -427,7 +427,8 @@ describe("what the night changes", () => {
   });
 
   test("lets her call the bats again at once, and no other skill", () => {
-    const waits = { dodge: 0, whirlwind: 400, dash: 300, parry: 500, drink: 200, form: 0 };
+    const { waits: ready } = playerOf(meet([]));
+    const waits = { ...ready, whirlwind: 400, dash: 300, parry: 500, drink: 200 };
     const fight = meet([], { power: NIGHTFALL.damageToFill, waits });
 
     press(fight, "skySword", 0.1);

@@ -63,8 +63,14 @@
   width: max(340px, calc(560 * var(--u)));
   box-sizing: border-box;
   padding: calc(26 * var(--u)) calc(32 * var(--u)) calc(18 * var(--u));
+  /* It ends over the yellow button, and who has more moves than the others scrolls. */
+  max-height: calc(100dvh - var(--bar) - 176 * var(--u));
   border-radius: max(var(--round), calc(44 * var(--u)));
   background: var(--glass);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rim) transparent;
+  scrollbar-width: thin;
 }
 
 #hero-moves > h2 {
@@ -78,7 +84,7 @@
   list-style: none;
 }
 
-#hero-moves li {
+#hero-moves li:not([hidden]) {
   display: grid;
   grid-template-columns: max(48px, calc(76 * var(--u))) minmax(0, 1fr) auto;
   gap: 0 max(12px, calc(20 * var(--u)));
@@ -248,6 +254,7 @@
     top: 0;
     right: 0;
     width: auto;
+    max-height: none;
     padding: 16px 20px 8px;
     border-radius: 0;
     background: var(--navy);
@@ -339,12 +346,9 @@
     right: 0;
     bottom: 0;
     width: 330px;
+    max-height: none;
     padding: 12px 20px;
     border-radius: 24px 0 0 24px;
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-color: var(--rim) transparent;
-    scrollbar-width: thin;
   }
 
   #hero-moves li {

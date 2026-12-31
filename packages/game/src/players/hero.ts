@@ -5,7 +5,7 @@ export const HEROES = [
   "vampireMaid",
   "eclipseMage",
   "bonfireMage",
-  "engraver",
+  "paperAngel",
   "leafSwordsman",
   "stormRunner",
 ] as const;

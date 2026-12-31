@@ -7,6 +7,7 @@ import type { Field } from "./combat/called/field";
 import type { Foe } from "./combat/foe";
 import { baitOf } from "./combat/leaves/leaf-form";
 import { spendPride } from "./combat/leaves/leaf-guard";
+import { butterfliesBetween, keepRebuildWait } from "./combat/paper/paper-body";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
 import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { takeBlow } from "./combat/received/take-blow";
@@ -87,7 +88,6 @@ export class Fight {
 
       return owner === undefined || isFallen(owner) ? null : owner;
     },
-    readPeople: () => [...this.players.values()].filter((player) => !isFallen(player)),
   };
 
   constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
@@ -305,8 +305,12 @@ export class Fight {
   }
 
   /** Who fell stands right there, with a little less health than before. */
-  private beBornAgain(id: string, { x, z, ...before }: Player): void {
-    const born = placePlayer({ x, z }, { ...before, rebirths: before.rebirths + 1 });
+  private beBornAgain(id: string, before: Player): void {
+    const { x, z, rebirths } = before;
+    const born = keepRebuildWait(
+      placePlayer({ x, z }, { ...before, rebirths: rebirths + 1 }),
+      before,
+    );
 
     this.rebirths.spend(id);
     this.place(id, { ...born, safeSteps: stepsIn(REBIRTH.safeSeconds) });
@@ -518,6 +522,7 @@ export class Fight {
 
       if (after !== player) {
         this.players.set(who, after);
+        this.called.shed(who, after, butterfliesBetween(player, after), this.readFoes());
         const hit = { striker: blow.foe, horde: this.horde };
         this.care.thankOwner(player, after, hit, this.events);
       }

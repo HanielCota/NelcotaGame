@@ -1,6 +1,6 @@
-import type { Want } from "@nelcota/game";
+import type { HeroKind, Want } from "@nelcota/game";
 
-import { ACTIONS } from "./bindings";
+import { bindingsOf } from "./bindings";
 import type { Presses } from "./presses";
 import { limitWalk, type Walk } from "./walk";
 
@@ -15,9 +15,10 @@ const WALK_KEYS = new Map<string, Walk>([
   ["ArrowRight", { right: 1, down: 0 }],
 ]);
 
-const ACTION_KEYS = new Map<string, Want>(
-  ACTIONS.flatMap(({ want, keys }) => keys.map((key) => [key, want] as const)),
-);
+/** What a key asks for, with this hero. */
+function wantOf(code: string, hero: HeroKind | null): Want | undefined {
+  return bindingsOf(hero).find(({ keys }) => keys.includes(code))?.want;
+}
 
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 
@@ -67,8 +68,8 @@ function leaveOrOpenMenu(event: KeyboardEvent, presses: Presses, onMenu: () => v
 /** Opens the whole map, and closes it. */
 const MAP_KEY = "KeyM";
 
-/** Opens the field of the chat. */
-const CHAT_KEY = "KeyC";
+/** Open the field of the chat. The first one is of a move for who has too many. */
+const CHAT_KEYS = ["KeyC", "KeyY"];
 
 /** Locks the aim, for who has no middle button. */
 const LOCK_KEY = "KeyT";
@@ -122,7 +123,12 @@ function listOnceKeys({
     ]),
   );
 
-  return new Map([[MAP_KEY, onMap], [CHAT_KEY, onChat], [LOCK_KEY, onLock], ...picks]);
+  return new Map([
+    [MAP_KEY, onMap],
+    ...CHAT_KEYS.map((code): [string, () => void] => [code, onChat]),
+    [LOCK_KEY, onLock],
+    ...picks,
+  ]);
 }
 
 /** Reads the direction of the keys that are held, and what each key asks for. */
@@ -133,7 +139,7 @@ export function listenToKeys(presses: Presses, actions: KeyActions): Keys {
 
   function act(event: KeyboardEvent): void {
     const { code, repeat } = event;
-    const want = ACTION_KEYS.get(code);
+    const want = wantOf(code, presses.hero);
 
     if (want === undefined) {
       return;
@@ -172,7 +178,8 @@ export function listenToKeys(presses: Presses, actions: KeyActions): Keys {
       leaveOrOpenMenu(event, presses, onMenu);
     }
 
-    const doOnce = onceKeys.get(event.code);
+    const isMove = wantOf(event.code, presses.hero) !== undefined;
+    const doOnce = isMove ? undefined : onceKeys.get(event.code);
 
     if (doOnce !== undefined && !event.repeat && !isForThePage(event.code)) {
       event.preventDefault(); // or the field that it opens would get the letter

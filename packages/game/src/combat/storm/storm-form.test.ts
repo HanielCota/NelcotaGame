@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { FULL_HEALTH } from "../../players/player";
 import { stepsIn } from "../../time";
 import { enemyOf, HERE, hold, playerOf, press, run } from "../eclipse/test-mage";
-import { keep } from "../engraving/test-niri";
+import { keep } from "../paper/test-angel";
 import { takeBlow } from "../received/take-blow";
 import { isAscended } from "./storm-form";
 import { MARK, MASSACRE } from "./storm-skills";

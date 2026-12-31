@@ -22,7 +22,7 @@ export const BARK = {
  * Each blow takes away the time since the last blow of the same person, between these two. So every
  * hero needs about the same time, whether their blows are quick or slow, strong or weak.
  */
-const SHORTEST_BLOW_SECONDS = 0.1;
+const SHORTEST_BLOW_SECONDS = 1 / 30;
 const FIRST_BLOW_SECONDS = 0.45;
 const LONGEST_BLOW_SECONDS = 0.8;
 

@@ -48,6 +48,7 @@ type Look = Pick<
   | "ailment"
   | "barrier"
   | "form"
+  | "paper"
   | "storm"
 >;
 
@@ -284,9 +285,11 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     leafSpheres: calledBetween(before.leafSpheres, after.leafSpheres, moment),
     hearths: calledBetween(before.hearths, after.hearths, moment),
     lavaMeteors: calledBetween(before.lavaMeteors, after.lavaMeteors, moment),
-    beasts: calledBetween(before.beasts, after.beasts, moment),
-    drawings: calledBetween(before.drawings, after.drawings, moment),
-    peacockPages: calledBetween(before.peacockPages, after.peacockPages, moment),
+    butterflies: calledBetween(before.butterflies, after.butterflies, moment),
+    cocoons: calledBetween(before.cocoons, after.cocoons, moment),
+    paperClones: calledBetween(before.paperClones, after.paperClones, moment),
+    paperBombs: calledBetween(before.paperBombs, after.paperBombs, moment),
+    paperOceans: calledBetween(before.paperOceans, after.paperOceans, moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),

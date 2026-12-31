@@ -382,6 +382,54 @@
                 <kbd class="for-keys">R</kbd>
                 <p data-move-about="skySword"></p>
               </li>
+              <li data-hero="paperAngel" hidden>
+                <img
+                  data-move-icon="clones"
+                  src="../../assets/icons/niri/paper-clones.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="clones">Clone Explosivo</h3>
+                <kbd class="for-keys">F</kbd>
+                <p>Três cópias correm até os inimigos e explodem. Cada uma tira 60.</p>
+              </li>
+              <li data-hero="paperAngel" hidden>
+                <img
+                  data-move-icon="bomb"
+                  src="../../assets/icons/niri/paper-bomb.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="bomb">Papel Bombardeiro</h3>
+                <kbd class="for-keys">C</kbd>
+                <p>Uma armadilha no chão, na parede ou no inimigo. Cabem 20, por 30 segundos.</p>
+              </li>
+              <li data-hero="paperAngel" hidden>
+                <img
+                  data-move-icon="form"
+                  src="../../assets/icons/niri/detonation.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3 data-move-name="form">Detonar</h3>
+                <kbd class="for-keys">V</kbd>
+                <p>Explode todas as armadilhas de uma vez, 25 cada uma.</p>
+              </li>
+              <li data-hero="paperAngel" hidden>
+                <img
+                  data-move-icon="wings"
+                  src="../../assets/icons/niri/paper-wings.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                <h3>Asas do Anjo</h3>
+                <kbd class="for-keys">Shift</kbd>
+                <p>Segure para voar por cima de tudo, também atacando. Gasta fôlego.</p>
+              </li>
             </ul>
           </section>
         </div>
@@ -433,7 +481,7 @@
             <span>Fogueira</span>
           </label>
           <label>
-            <input id="hero-engraver" type="radio" name="hero" />
+            <input id="hero-paperAngel" type="radio" name="hero" />
             <img src="../../assets/portraits/heroes/niri.webp" width="192" height="192" alt="" />
             <span>Niri</span>
           </label>
@@ -516,7 +564,7 @@
               />
             </label>
             <label>
-              <input id="upgrade-hero-engraver" type="radio" name="upgrade-hero" />
+              <input id="upgrade-hero-paperAngel" type="radio" name="upgrade-hero" />
               <img
                 src="../../assets/portraits/heroes/niri.webp"
                 width="192"
@@ -1324,7 +1372,7 @@
         <button id="chat-button" class="button square" type="button" title="Conversar" hidden>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chat" /></svg
           ><span class="for-readers">Conversar</span>
-          <kbd class="for-keys" aria-hidden="true">C</kbd>
+          <kbd class="for-keys" aria-hidden="true" data-word="chatKey">C</kbd>
         </button>
       </section>
       <section id="world-map" class="window" popover aria-labelledby="world-map-title">
@@ -1438,7 +1486,14 @@
             <span class="for-fingers">Segure o chão e arraste para andar.</span>
           </p>
           <p id="step-sprint" hidden>
-            Agora corra: segure <kbd>Shift</kbd> enquanto anda. Correr não gasta fôlego.
+            <span
+              data-hero="swordswoman iceArcher vampireMaid eclipseMage bonfireMage leafSwordsman stormRunner"
+              >Agora corra: segure <kbd>Shift</kbd> enquanto anda. Correr não gasta fôlego.</span
+            >
+            <span data-hero="paperAngel" hidden
+              >Agora voe: segure <kbd>Shift</kbd>. As asas passam por cima de tudo, e gastam
+              fôlego.</span
+            >
           </p>
           <p id="step-hit" hidden>
             <span class="for-keys"
@@ -1562,10 +1617,10 @@
                 Manto de Brasas para se proteger. As brasas também cobrem os amigos por perto.</span
               >
             </span>
-            <span data-hero="engraver" hidden>
+            <span data-hero="paperAngel" hidden>
               <span class="for-keys"
-                >Aperte <kbd>E</kbd> para virar papel: nada acerta você, e o ataque faz sair antes,
-                com um corte.</span
+                >Aperte <kbd>E</kbd> para se desfazer em folhas: nada acerta você, e quem você
+                atravessa se corta.</span
               >
               <span class="for-fingers"
                 >Toque em
@@ -1577,7 +1632,7 @@
                   height="192"
                   alt=""
                 />
-                Virar Papel: nada acerta você, e o ataque faz sair antes, com um corte.</span
+                Dança das Folhas: nada acerta você, e quem você atravessa se corta.</span
               >
             </span>
             <span data-hero="leafSwordsman" hidden>
@@ -1647,13 +1702,19 @@
           <p id="step-leave" hidden>Siga a seta dourada até o chefe.</p>
         </div>
       </section>
-      <p id="sprint" class="for-keys"><kbd>Shift</kbd> Correr</p>
+      <p id="sprint" class="for-keys"><kbd>Shift</kbd> <span data-word="sprint">Correr</span></p>
       <p id="stage" hidden>
         <span id="stage-name"></span>
         <b id="stage-seconds"></b>
       </p>
       <section id="moves" aria-label="Golpes">
-        <button id="form" class="skill" type="button" data-hero="leafSwordsman stormRunner" hidden>
+        <button
+          id="form"
+          class="skill"
+          type="button"
+          data-hero="leafSwordsman paperAngel stormRunner"
+          hidden
+        >
           <span class="face ring">
             <img
               data-move-icon="form"
@@ -1666,13 +1727,55 @@
           </span>
           <kbd>V</kbd>
           <span class="name" data-move-name="form">Liberação das Folhas</span>
+          <span id="bomb-count" class="count" hidden></span>
+        </button>
+        <button id="clones" class="skill" type="button" data-hero="paperAngel" hidden>
+          <span class="face ring">
+            <img
+              data-move-icon="clones"
+              src="../../assets/icons/niri/paper-clones.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span class="missing" aria-hidden="true"></span>
+          </span>
+          <kbd>F</kbd>
+          <span class="name" data-move-name="clones">Clone Explosivo</span>
+        </button>
+        <button id="bomb" class="skill" type="button" data-hero="paperAngel" hidden>
+          <span class="face ring">
+            <img
+              data-move-icon="bomb"
+              src="../../assets/icons/niri/paper-bomb.webp"
+              width="192"
+              height="192"
+              alt=""
+            />
+            <span class="missing" aria-hidden="true"></span>
+          </span>
+          <kbd>C</kbd>
+          <span class="name" data-move-name="bomb">Papel Bombardeiro</span>
+        </button>
+        <button
+          id="wings"
+          class="skill"
+          type="button"
+          aria-pressed="false"
+          data-hero="paperAngel"
+          hidden
+        >
+          <span class="face ring">
+            <img src="../../assets/icons/niri/paper-wings.webp" width="192" height="192" alt="" />
+          </span>
+          <span class="name">Asas do Anjo</span>
         </button>
         <button id="drink" class="skill" type="button" hidden>
           <span class="face ring">
             <img src="../../assets/icons/cajuina.webp" width="192" height="192" alt="" />
             <span class="missing" aria-hidden="true"></span>
           </span>
-          <kbd>F</kbd>
+          <kbd data-word="drinkKey">F</kbd>
           <span class="name">Beber cajuína</span>
           <span id="drink-count" class="count"></span>
         </button>
@@ -2208,7 +2311,7 @@
                 <td>Alavanca esquerda</td>
               </tr>
               <tr>
-                <th scope="row">Correr</th>
+                <th scope="row" data-word="sprint">Correr</th>
                 <td>Segure <kbd>Shift</kbd></td>
                 <td>Segure <kbd>LT</kbd></td>
               </tr>
@@ -2299,7 +2402,7 @@
                 <td><kbd>R</kbd> com o botão cheio</td>
                 <td><kbd>RT</kbd></td>
               </tr>
-              <tr data-hero="leafSwordsman stormRunner" hidden>
+              <tr data-hero="leafSwordsman paperAngel stormRunner" hidden>
                 <th scope="row">
                   <img
                     data-move-icon="form"
@@ -2312,6 +2415,32 @@
                 <td><kbd>V</kbd></td>
                 <td>Apertar o direcional direito</td>
               </tr>
+              <tr data-hero="paperAngel" hidden>
+                <th scope="row">
+                  <img
+                    data-move-icon="clones"
+                    src="../../assets/icons/niri/paper-clones.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  /><span data-move-name="clones">Clone Explosivo</span>
+                </th>
+                <td><kbd>F</kbd></td>
+                <td>Apertar o direcional esquerdo</td>
+              </tr>
+              <tr data-hero="paperAngel" hidden>
+                <th scope="row">
+                  <img
+                    data-move-icon="bomb"
+                    src="../../assets/icons/niri/paper-bomb.webp"
+                    width="192"
+                    height="192"
+                    alt=""
+                  /><span data-move-name="bomb">Papel Bombardeiro</span>
+                </th>
+                <td><kbd>C</kbd></td>
+                <td><kbd>LB</kbd></td>
+              </tr>
             </tbody>
             <tbody>
               <tr class="group">
@@ -2322,8 +2451,8 @@
                   <img src="../../assets/icons/cajuina.webp" width="192" height="192" alt="" />Beber
                   cajuína
                 </th>
-                <td><kbd>F</kbd></td>
-                <td><kbd>LB</kbd></td>
+                <td><kbd data-word="drinkKey">F</kbd></td>
+                <td><kbd data-word="drinkButton">LB</kbd></td>
               </tr>
             </tbody>
             <tbody>
@@ -2362,7 +2491,7 @@
               </tr>
               <tr>
                 <th scope="row">Conversar com a sala</th>
-                <td><kbd>C</kbd>, e <kbd>Enter</kbd> para enviar</td>
+                <td><kbd data-word="chatKey">C</kbd>, e <kbd>Enter</kbd> para enviar</td>
                 <td class="none">Não tem</td>
               </tr>
               <tr>
@@ -2374,6 +2503,9 @@
           </table>
           <ul class="for-fingers">
             <li><strong>Correr:</strong> segure o chão e arraste.</li>
+            <li data-hero="paperAngel" hidden>
+              <strong>Voar:</strong> toque no botão das asas para abrir, e de novo para fechar.
+            </li>
             <li><strong>Lutar:</strong> use os botões no canto da tela.</li>
             <li><strong>Mapa inteiro:</strong> toque no mapa.</li>
             <li><strong>Conversar:</strong> em grupo, toque no balão.</li>
@@ -2436,11 +2568,12 @@
               Trovão e, com a energia cheia, use o R para virar o Deus do Trovão por 20 segundos.
             </li>
             <li>
-              <strong>Niri, o Gravador:</strong> ele foi refeito do zero e largou a gravidade. Agora
-              entalha feras de cordel com uma goiva gigante: a Onça agarra, o Boi Bravo atropela com
-              ele montado e o Pavão Encantado fecha uma página em cima de todos. As feras deixam um
-              desenho no chão, e quem do grupo pisar nele faz a fera atacar de novo. As roupas
-              compradas continuam com quem comprou.
+              <strong>Niri, o Anjo de Papel:</strong> as habilidades dele são todas novas, e o
+              próprio corpo é a arma. Ele atira estrelas de papel, solta borboletas que explodem,
+              enterra inimigos em folhas, manda clones e espalha até vinte armadilhas para detonar
+              com V. No Shift ele abre asas e voa por cima de tudo, e quando cairia vira um enxame
+              de folhas e volta uma vez. Com ele, F e C são golpes: a cajuína fica no G e a conversa
+              no Y. Os aprimoramentos e as roupas compradas continuam com quem comprou.
             </li>
             <li>
               <strong>Caetano:</strong> um novo herói, com uma katana que solta mil pétalas rosas. A

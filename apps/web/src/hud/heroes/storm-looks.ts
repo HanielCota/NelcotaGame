@@ -13,7 +13,7 @@ import lightningCuts from "../../../assets/icons/storm-runner/storm/lightning-cu
 import execution from "../../../assets/icons/storm-runner/storm/lightning-execution.webp";
 import thunderTop from "../../../assets/icons/storm-runner/storm/thunder-top.webp";
 import raizenPortrait from "../../../assets/portraits/heroes/raizen.webp";
-import type { HeroLook, HeroMove, MoveLook } from "./hero-look";
+import type { ButtonLook, HeroLook, HeroMove } from "./hero-look";
 
 /** Who throws daggers and appears where they are. The moves are the ones before his supreme form. */
 export const STORM_RUNNER_LOOK: HeroLook = {
@@ -63,7 +63,7 @@ export const STORM_RUNNER_LOOK: HeroLook = {
 /** Before his supreme form, and in it. */
 export type StormStage = "storm" | "thunderGod";
 
-type StageMoves = Readonly<Record<HeroMove | "form", Pick<MoveLook, "name" | "icon">>>;
+type StageMoves = Readonly<Record<HeroMove | "form", ButtonLook>>;
 
 export const STORM_STAGE_MOVES: Readonly<Record<StormStage, StageMoves>> = {
   storm: {

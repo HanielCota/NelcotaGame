@@ -1,7 +1,8 @@
-import { ACTIONS } from "./bindings";
+import { bindingsOf } from "./bindings";
 import type { Presses } from "./presses";
 
-const BUTTONS = ACTIONS.flatMap(({ mouse, want }) =>
+/** The same for every hero. */
+const BUTTONS = bindingsOf(null).flatMap(({ mouse, want }) =>
   mouse === undefined ? [] : [{ place: mouse, want, holder: "mouse " + want }],
 );
 

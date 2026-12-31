@@ -82,7 +82,7 @@ interface HudActions {
 }
 
 /** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and what happens with who fell. */
-function createPlayerParts(): ShowPart {
+function createPlayerParts(me: string): ShowPart {
   const healthBar = findPart("health");
   const health = createMeter(healthBar);
   const cover = findPart("cover");
@@ -103,7 +103,7 @@ function createPlayerParts(): ShowPart {
     power.show(player.power, HERO_STATS[player.hero].power);
     stamina.show(player.stamina, HERO_STATS[player.hero].stamina);
     showAilment(player);
-    showSkills(player);
+    showSkills(player, match.paperBombs.filter(({ owner }) => owner === me).length);
     showNotice(
       stage === null
         ? null
@@ -281,7 +281,7 @@ export function createHud(
   camera: GameCamera,
   { lessons, onTurn }: HudActions & { lessons: Lessons },
 ): Hud {
-  const showPlayer = createPlayerParts();
+  const showPlayer = createPlayerParts(me);
   const foes = createFoeParts(me, camera);
   const combo = createComboCounter(me);
   const showCombo = createComboSign();

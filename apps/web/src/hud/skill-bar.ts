@@ -9,7 +9,7 @@ import {
 } from "@nelcota/game";
 
 import { createFormSign } from "./form-sign";
-import { findButton, findPart } from "./page";
+import { findButton, findPart, setText } from "./page";
 
 /** The button calls the eye once, when its skill is ready again. */
 const HOP = [{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }];
@@ -157,18 +157,22 @@ function createDrinkButton(button: HTMLElement): (steps: number, drinks: number)
 }
 
 /** Shows on each button how much its skill still asks for. */
-export function createSkillBar(): (player: Readiness) => void {
-  const waiting = (["dodge", "whirlwind", "dash", "parry", "form"] as const).map((skill) => ({
-    skill,
-    button: new SkillButton(findButton(skill)),
-    read: readWait(),
-  }));
+export function createSkillBar(): (player: Readiness, bombs: number) => void {
+  const waiting = (["dodge", "whirlwind", "dash", "parry", "form", "clones"] as const).map(
+    (skill) => ({
+      skill,
+      button: new SkillButton(findButton(skill)),
+      read: readWait(),
+    }),
+  );
   const skySword = new SkillButton(findButton("skySword"));
+  const bomb = new SkillButton(findButton("bomb"));
+  const count = findPart("bomb-count");
 
   const showForm = createFormSign();
   const showDrinks = createDrinkButton(findButton("drink"));
 
-  return (player) => {
+  return (player, bombs) => {
     const { hero, waits, power, drinks } = player;
 
     for (const { skill, button, read } of waiting) {
@@ -180,5 +184,8 @@ export function createSkillBar(): (player: Readiness) => void {
     skySword.tire(!isAbleTo(player, "skySword"));
     showDrinks(waits.drink, drinks);
     showForm(player);
+    bomb.tire(!isAbleTo(player, "bomb"));
+    setText(count, String(bombs));
+    count.hidden = bombs === 0;
   };
 }

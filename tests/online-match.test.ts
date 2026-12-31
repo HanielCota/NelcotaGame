@@ -6,7 +6,7 @@ import {
   type Command,
   createMatch,
   ICE_VOLLEY,
-  OX_RIDE,
+  PAPER_WINGS,
   PLACES,
   RUN_METERS_PER_SECOND,
   STANDING,
@@ -281,42 +281,46 @@ interface Start {
 
 const EAST: Command = { ...STANDING, walk: { x: 1, z: 0 } };
 
-/** Rides the ox in a circle around the place, and jumps off after a while. */
-function rideAround(step: number): Command {
+/** Leaves a sheet on the ground, and then flies in a circle around the place. */
+function flyAround(step: number): Command {
   const { x, z } = PLACES[QUIET_PLACE];
 
   return {
     ...STANDING,
-    target: { x: x + Math.sin(step / 25) * 6, z: z + Math.cos(step / 25) * 6 },
-    wants: [...pressAt("dash", 60)(step).wants, ...pressAt("dash", 140)(step).wants],
+    target: { x: x + 3, z },
+    walk: { x: Math.sin(step / 25), z: Math.cos(step / 25) },
+    isSprinting: step > 60,
+    wants: pressAt("bomb", 20)(step).wants,
   };
 }
 
-describe.each(NETWORKS)("the ox of the engraver, on %s", (_, delay, _mostMeters) => {
-  test("runs without a jump, and leaves the same drawing for everybody", () => {
+describe.each(NETWORKS)("the wings of the paper angel, on %s", (_, delay, _mostMeters) => {
+  test("go without a jump, and everybody sees the same sheets", () => {
     const room = new Room("ABCDEFGH");
-    const niri = new RemotePage(room, delay, QUIET_PLACE, "engraver");
+    const niri = new RemotePage(room, delay, QUIET_PLACE, "paperAngel");
     const friend = new RemotePage(room, delay, QUIET_PLACE);
 
     play(
       room,
       [
-        { page: niri, commandAt: rideAround },
+        { page: niri, commandAt: flyAround },
         { page: friend, commandAt: stand },
       ],
-      5,
+      4,
     );
 
     const places = niri.pictures.map(({ player }) => player);
-    const riding = places.filter(({ action }) => action.kind === "oxRide");
-    const drawingsOf = ({ pictures }: RemotePage) =>
-      pictures.at(-1)?.drawings.map(({ beast, x, z }) => ({ beast, x, z }));
+    const flying = places.filter(({ paper }) => paper?.flight === "flying");
+    const bombsOf = ({ pictures }: RemotePage) =>
+      pictures.at(-1)?.paperBombs.map(({ x, z, foe }) => ({ x, z, foe }));
 
-    expect(riding.length).toBeGreaterThan(stepsIn(1));
-    expect(riding.length).toBeLessThan(stepsIn(1.6));
-    expect(biggestStride(places)).toBeLessThan(OX_RIDE.metersPerSecond * STEP_SECONDS * 1.5);
-    expect(drawingsOf(niri)).toMatchObject([{ beast: "ox" }]);
-    expect(drawingsOf(friend)).toEqual(drawingsOf(niri));
+    expect(flying.length).toBeGreaterThan(stepsIn(2));
+    expect(biggestStride(places)).toBeLessThan(PAPER_WINGS.metersPerSecond * STEP_SECONDS * 1.5);
+    expect(bombsOf(niri)).toMatchObject([{ foe: null }]);
+    expect(bombsOf(friend)).toEqual(bombsOf(niri));
+    expect(friend.pictures.some(({ friends }) => friends[0]?.paper?.flight === "flying")).toBe(
+      true,
+    );
   });
 });
 

@@ -184,7 +184,7 @@ test("late lobby commands do not change the hero or readiness during a match", (
   const seat = enter(room, new FakePage(), "Ana");
 
   room.receive(seat, { kind: "start" });
-  room.receive(seat, { kind: "choose", hero: "engraver" });
+  room.receive(seat, { kind: "choose", hero: "paperAngel" });
   room.receive(seat, { kind: "ready", isReady: true });
 
   expect(seat.hero).toBe("swordswoman");

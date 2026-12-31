@@ -63,7 +63,7 @@ function prepareLevels(database: AccountsDatabase): Pick<Upgrades, "read" | "rea
         vampireMaid: { ...NO_LEVELS },
         eclipseMage: { ...NO_LEVELS },
         bonfireMage: { ...NO_LEVELS },
-        engraver: { ...NO_LEVELS },
+        paperAngel: { ...NO_LEVELS },
         leafSwordsman: { ...NO_LEVELS },
         stormRunner: { ...NO_LEVELS },
       };

@@ -53,11 +53,11 @@
   --rarity: var(--uncommon);
 }
 
-:is(#dash, #parry, #form) {
+:is(#dash, #parry, #form, #bomb, #wings) {
   --rarity: var(--rare);
 }
 
-#whirlwind {
+:is(#whirlwind, #clones) {
   --rarity: var(--epic);
 }
 
@@ -157,6 +157,15 @@
   color: var(--navy);
   font: 900 1.125rem/24px var(--display);
   text-align: center;
+}
+
+/* The key of the wings says it, and only a finger needs a button. */
+#wings {
+  display: none;
+}
+
+#wings[aria-pressed="true"] .face {
+  background: var(--sun);
 }
 
 /* The next roll leaves something behind it: a leaf over the medal says so. */
@@ -330,10 +339,20 @@
     bottom: calc(100% + 10px);
   }
 
-  #form {
+  :is(#form, #bomb, #clones) {
+    --place: 1;
+
     position: absolute;
-    right: calc(var(--face) + 22px);
+    right: calc(12px + var(--place) * (var(--face) + 10px));
     bottom: calc(100% + 10px);
+  }
+
+  #bomb {
+    --place: 2;
+  }
+
+  #clones {
+    --place: 3;
   }
 
   #moves .mouse svg {
@@ -361,8 +380,22 @@
       "form dash parry dodge sky-sword";
   }
 
+  #moves:has(#bomb:not([hidden])) {
+    grid-template-areas:
+      "drink bomb form swing whirlwind sky-sword"
+      ". clones dash parry dodge sky-sword";
+  }
+
   #drink {
     grid-area: drink;
+  }
+
+  #bomb {
+    grid-area: bomb;
+  }
+
+  #clones {
+    grid-area: clones;
   }
 
   #form {
@@ -409,6 +442,13 @@
   #moves:has(#form:not([hidden])) {
     grid-template-areas:
       "form . . ."
+      "drink swing whirlwind sky-sword"
+      "dash parry dodge sky-sword";
+  }
+
+  #moves:has(#bomb:not([hidden])) {
+    grid-template-areas:
+      "form bomb clones ."
       "drink swing whirlwind sky-sword"
       "dash parry dodge sky-sword";
   }
@@ -464,10 +504,31 @@
     bottom: calc(var(--hub) + sin(var(--turn)) * var(--arc) - var(--face) / 2);
   }
 
-  #form {
+  :is(#form, #bomb, #clones, #wings) {
     --face: 50px;
     --arc: 194px;
     --turn: 66deg;
+
+    right: calc(var(--hub) + cos(var(--turn)) * var(--arc) - var(--face) / 2);
+    bottom: calc(var(--hub) + sin(var(--turn)) * var(--arc) - var(--face) / 2);
+  }
+
+  #bomb {
+    --turn: 25deg;
+  }
+
+  #clones {
+    --turn: 84deg;
+  }
+
+  #wings {
+    --turn: 7deg;
+
+    display: block;
+  }
+
+  #wings[hidden] {
+    display: none;
   }
 
   #swing {

@@ -4,10 +4,10 @@ import {
   AXE_PATHS,
   BONFIRE_PATHS,
   ECLIPSE_PATHS,
-  ENGRAVING_PATHS,
   type FindWay,
   ICE_PATHS,
   LEAF_PATHS,
+  PAPER_PATHS,
   STORM_PATHS,
   SWORD_PATHS,
 } from "../combat/aiming/skill-paths";
@@ -35,11 +35,6 @@ import {
 import { ECLIPSE_MOVES } from "../combat/eclipse/eclipse-starts";
 import { SHARDS } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
-import { JAGUAR } from "../combat/engraving/beasts/jaguar";
-import { OX } from "../combat/engraving/beasts/ox";
-import { PEACOCK_PAGE } from "../combat/engraving/beasts/peacock-page";
-import { GOUGE_CUT, JAGUAR_CALL, OX_RIDE, PAGE_FOLD } from "../combat/engraving/engraving-skills";
-import { ENGRAVING_MOVES } from "../combat/engraving/engraving-starts";
 import {
   EXECUTION,
   EXTERMINATION,
@@ -50,6 +45,11 @@ import {
 } from "../combat/leaves/leaf-skills";
 import { hurryLastCut, LEAF_MOVES } from "../combat/leaves/leaf-starts";
 import type { Move } from "../combat/moves";
+import { BUTTERFLY_CALL, SHEET_DANCE, WHITE_BURIAL } from "../combat/paper/paper-skills";
+import { PAPER_MOVES } from "../combat/paper/paper-starts";
+import { BUTTERFLY } from "../combat/paper/sheets/butterflies";
+import { COCOON } from "../combat/paper/sheets/cocoon";
+import { PAPER_OCEAN } from "../combat/paper/sheets/ocean";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "../combat/skills";
 import { DAGGER_FLIGHT } from "../combat/storm/storm-marks";
 import {
@@ -163,18 +163,18 @@ export const HERO_COMBAT: Readonly<Record<HeroKind, HeroCombat>> = {
       skySword: { damage: LAVA_METEOR.coreDamage, wait: null },
     },
   },
-  engraver: {
-    moves: ENGRAVING_MOVES,
-    attack: { meters: GOUGE_CUT.reach, find: foeOfSwing },
-    paths: ENGRAVING_PATHS,
-    atOnce: ["whirlwind", "dash", "skySword"],
-    endsWithAttack: ["dash", "parry"],
+  paperAngel: {
+    moves: PAPER_MOVES,
+    attack: { meters: ARROWS.paperStar.meters, find: foeOfShot },
+    paths: PAPER_PATHS,
+    atOnce: ["whirlwind", "dash", "skySword", "form"],
+    endsWithAttack: ["parry"],
     numbers: {
-      swing: { damage: ARROWS.paperFalcon.damage, wait: null },
-      whirlwind: { damage: JAGUAR.damage, wait: JAGUAR_CALL.wait },
-      dash: { damage: OX.damage, wait: OX_RIDE.wait },
-      parry: { damage: PAGE_FOLD.damage, wait: PAGE_FOLD.wait },
-      skySword: { damage: PEACOCK_PAGE.damage, wait: null },
+      swing: { damage: ARROWS.paperStar.damage, wait: null },
+      whirlwind: { damage: BUTTERFLY.damage, wait: BUTTERFLY_CALL.wait },
+      dash: { damage: COCOON.damage, wait: WHITE_BURIAL.wait },
+      parry: { damage: SHEET_DANCE.damage, wait: SHEET_DANCE.wait },
+      skySword: { damage: PAPER_OCEAN.lastDamage, wait: null },
     },
   },
   leafSwordsman: {
