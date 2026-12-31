@@ -13,9 +13,9 @@ A 3D action RPG with an anime look, for up to four people, right in the browser.
 ![Three.js with WebGPU](https://img.shields.io/badge/Three.js-WebGPU-bf3220?logo=threedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3f7a1c?logo=typescript&logoColor=white)
 
-[How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md) · [Performance](docs/performance.md)
+[Play Caju Bravo](https://game.nelcota.com/) · [How to play](docs/gameplay.md) · [Accounts](docs/accounts.md) · [Publishing](docs/publishing.md) · [Performance](docs/performance.md)
 
-[Local metrics](http://localhost:4180/?stats) · [Load tests](docs/performance.md#multiplayer-load) · [Dokploy](https://deploy.nelcota.com) · [Sentry](https://sentry.io/settings/) · [Monitoring setup](docs/publishing.md#browser-error-reporting)
+[Server health](https://game.nelcota.com/health) · [Local metrics](http://localhost:4180/?stats) · [Load tests](docs/performance.md#multiplayer-load) · [Dokploy](https://deploy.nelcota.com) · [Sentry](https://sentry.io/settings/) · [Monitoring setup](docs/publishing.md#browser-error-reporting)
 
 </div>
 
@@ -47,13 +47,16 @@ bun run dev
 
 Open http://localhost:4180 and create an account. It stays on your machine, and nothing needs to be configured.
 
-| Command                  | What it does                                |
-| ------------------------ | ------------------------------------------- |
-| `bun run dev:network`    | Opens the game to everybody on your network |
-| `bun run fix`            | Formats and fixes what it can               |
-| `bun run verify`         | Format, linter, types and fast tests        |
-| `bun run verify:browser` | Tests the screens in Edge or Chrome         |
-| `bun run build`          | Builds the page and the server into `dist/` |
+| Command                  | What it does                                 |
+| ------------------------ | -------------------------------------------- |
+| `bun run dev:network`    | Opens the game to everybody on your network  |
+| `bun run fix`            | Formats and fixes what it can                |
+| `bun run verify`         | Format, linter, types and fast tests         |
+| `bun run verify:browser` | Tests the screens in Edge or Chrome          |
+| `bun run build`          | Builds the page and the server into `dist/`  |
+| `bun run assets:outfits` | Rebuilds GPU textures from the outfit images |
+| `bun run load`           | Runs a local k6 match load test              |
+| `bun run load --json`    | Runs the same scenario using JSON            |
 
 ## Inside
 

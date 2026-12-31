@@ -68,6 +68,8 @@ Four people fight in the second phase, from the same start, and every picture co
 
 Run `bun run build` to optimize each GLB from the source files. [glTF Transform](https://gltf-transform.dev/modules/extensions/classes/EXTMeshoptCompression) applies Meshopt compression without quantizing vertex attributes. The build also resizes embedded WebP images over 1,536 pixels on their longest side when that saves bytes. The smaller of the original and rebuilt GLB is published. Keep editing the originals.
 
+The table uses the 47 assets present at `e418abd`. Including Caetano and his katana from `976e890`, the 49 models go from 32,796,308 to 20,763,184 bytes on disk and from 18,454,166 to 17,442,322 bytes with Brotli quality 9.
+
 | Payload                                       | Original bytes | Published bytes | Savings |
 | --------------------------------------------- | -------------: | --------------: | ------: |
 | 47 GLBs on disk                               |     30,215,820 |      19,022,012 |   37.0% |

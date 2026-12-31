@@ -13,7 +13,7 @@ import { createGameSound, type GameSound } from "../audio/game-sound";
 import { createBlessings } from "../hud/blessings/blessings";
 import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress } from "../hud/heroes/dress";
-import { createLoadingScreen, type LoadingScreen } from "../hud/loading/loading-screen";
+import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
 import { findPart } from "../hud/page";
 import { createIndicators } from "../hud/performance/indicators";
@@ -41,6 +41,7 @@ import { offerInstall } from "./install/offer";
 import { foesOf } from "./match/online-moment";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
+import { recovery } from "./monitoring/recovery";
 import { forgetOldChoices } from "./profile/forget-old-choices";
 import { type Keeping, PreferenceDesk } from "./profile/preferences";
 import { Room, type Stage } from "./room/room";
@@ -414,17 +415,6 @@ function createFrames(
     sound.rest();
     controls.takeWants(); // what was pressed before the match does not count in it
     dress(stage.hero, stage.outfit);
-  };
-}
-
-function recovery(controls: Controls, loading: LoadingScreen): LoadingScreen["showRecovery"] {
-  return (state) => {
-    controls.letGo();
-    loading.showRecovery(state);
-
-    if (state === "failed") {
-      window.dispatchEvent(new Event("game-render-failed"));
-    }
   };
 }
 
