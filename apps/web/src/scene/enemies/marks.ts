@@ -46,7 +46,9 @@ export class Marks {
   }
 
   end(): void {
+    // The places of nobody are not sent to the graphics card.
+    this.object.visible = this.used > 0;
     this.object.count = this.used;
-    this.object.instanceMatrix.needsUpdate = true;
+    this.object.instanceMatrix.needsUpdate = this.used > 0;
   }
 }
