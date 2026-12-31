@@ -9,6 +9,8 @@ const compressSmallest = promisify(brotliCompress);
 const SMALLEST = { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } };
 
 const FIRST_FILE = "index.html";
+/** Limit the number of large models being read and compressed at the same time. */
+const FILES_AT_ONCE = 8;
 
 /** Only files with a content hash can keep their cached copies across releases. */
 const STABLE_NAMES = new Set(["worker.js", "icon-192.png", "icon-512.png"]);
@@ -118,15 +120,23 @@ export async function readPage(folder: string, origin?: string): Promise<PageRou
     throw new Error(`There is no ${FIRST_FILE} in "${folder}". Run "bun run build" first.`);
   }
 
-  const routes = await Promise.all(
-    names.map(async (name): Promise<[string, Answer]> => {
+  const pending = names.values();
+  const routes = new Map<string, Answer>();
+
+  async function prepareNext(): Promise<void> {
+    for (const name of pending) {
       const path = `${folder}/${name}`;
 
-      return name === FIRST_FILE
-        ? ["/", await prepareFirst(path, names, origin)]
-        : [`/${name}`, await prepareFile(path, name)];
-    }),
-  );
+      // eslint-disable-next-line no-await-in-loop -- each worker takes one file at a time
+      const answer = await (name === FIRST_FILE
+        ? prepareFirst(path, names, origin)
+        : prepareFile(path, name));
+
+      routes.set(name === FIRST_FILE ? "/" : `/${name}`, answer);
+    }
+  }
+
+  await Promise.all(Array.from({ length: FILES_AT_ONCE }, prepareNext));
 
   return Object.fromEntries(routes);
 }

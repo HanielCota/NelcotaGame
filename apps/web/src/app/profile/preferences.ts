@@ -91,9 +91,15 @@ export class PreferenceDesk {
     unsaved.queued = false;
     unsaved.saving.add(change);
 
-    const isKept = await this.save(change);
+    let isKept = false;
 
-    unsaved.saving.delete(change);
+    try {
+      isKept = await this.save(change);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      unsaved.saving.delete(change);
+    }
 
     if (unsaved !== this.unsaved) {
       return;

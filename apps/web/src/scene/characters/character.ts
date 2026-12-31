@@ -50,12 +50,12 @@ const AIM_PER_SECOND = 30;
 /** After a hit the blade stays in the target for a moment, and then runs to where it should be. */
 const CATCH_UP_PER_SECOND = 14;
 
-/** What a body holds. */
+/** What a body holds in its hands or on its back. */
 export interface Weapons {
   /** The blades that leave a trail when they cut. */
   blades: HeldBlade[];
   /** What moves or disappears in them, after the body. */
-  show?: (pose: Pose) => void;
+  show?: (pose: Pose, seconds: number) => void;
 }
 
 /** Someone who moves by themselves. */
@@ -233,7 +233,7 @@ export function createCharacter({ hero, object, animations, weapons }: Character
 
       gait.update({ ...pose, actionSeconds: Math.max(pose.actionSeconds - late, 0) }, seconds);
       gaze.update(pose, danger, seconds);
-      weapons.show?.(pose);
+      weapons.show?.(pose, seconds);
       sway.update(pose, seconds);
     },
     bite(seconds) {

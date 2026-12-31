@@ -92,6 +92,23 @@ test("each request receives its own answer", async () => {
   ).toEqual(["offline", null]);
 });
 
+test("a failed send does not take the next request's answer", async () => {
+  const { untilKnown } = visit((socket) => {
+    say(socket, { kind: "answered", problem: "gone" });
+  });
+
+  await untilKnown(1);
+
+  const failed = Object.defineProperty({ kind: "rename" } as const, "toJSON", {
+    value() {
+      throw new Error("Could not send");
+    },
+  });
+
+  await expect(line?.ask(failed)).rejects.toThrow("Could not send");
+  expect(await line?.ask({ kind: "remove", who: FRIEND })).toBe("gone");
+});
+
 test("a request without an answer fails when the connection falls, and is not made again", async () => {
   const { asked, troubles, untilKnown } = visit((socket) => {
     socket.terminate();

@@ -117,6 +117,31 @@ function payPrizes(rooms: Rooms): void {
   }
 }
 
+/** A single shutdown even when two signals arrive together. */
+function closeOnce(
+  server: Bun.Server<SocketState>,
+  rooms: Rooms,
+  timers: Timer[],
+): GameServer["stop"] {
+  let stopping: Promise<void> | undefined;
+
+  async function finish(): Promise<void> {
+    timers.forEach((timer) => clearInterval(timer));
+
+    try {
+      await server.stop(true);
+    } finally {
+      payPrizes(rooms);
+    }
+  }
+
+  return () => {
+    stopping ??= finish();
+
+    return stopping;
+  };
+}
+
 /** Runs the rooms and talks to their pages, until it is stopped. */
 export function startServer({
   hostname,
@@ -166,12 +191,6 @@ export function startServer({
 
   return {
     url: server.url,
-    async stop() {
-      clearInterval(loop);
-      clearInterval(news);
-      clearInterval(payday);
-      await server.stop(true);
-      payPrizes(rooms);
-    },
+    stop: closeOnce(server, rooms, [loop, news, payday]),
   };
 }

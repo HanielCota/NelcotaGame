@@ -37,6 +37,7 @@ import healUrl from "../../../assets/sounds/people/heal.mp3";
 import heroFallUrl from "../../../assets/sounds/people/hero-fall.mp3";
 import heroHurtUrl from "../../../assets/sounds/people/hero-hurt.mp3";
 import stepUrl from "../../../assets/sounds/people/step.mp3";
+import riquinhoLaughUrl from "../../../assets/sounds/pets/riquinho-laugh.mp3";
 import powerFullUrl from "../../../assets/sounds/sky/power-full.mp3";
 import skyCallUrl from "../../../assets/sounds/sky/sky-call.mp3";
 import skyLandUrl from "../../../assets/sounds/sky/sky-land.mp3";
@@ -96,6 +97,7 @@ export const EFFECT_FILES = {
   blessed: { url: blessedUrl, volume: 0.6, variation: 0 },
   questDone: { url: questDoneUrl, volume: 0.7, variation: 0 },
   victory: { url: victoryUrl, volume: 0.8, variation: 0 },
+  riquinhoLaugh: { url: riquinhoLaughUrl, volume: 0.22, variation: 0.06 },
   press: { url: pressUrl, volume: 0.4, variation: 0.03 },
 } as const satisfies Record<string, EffectFile>;
 

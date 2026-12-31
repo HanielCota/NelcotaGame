@@ -9,7 +9,7 @@ Every place has a reason to be there, and the trails join them, so nobody has to
 - **The water** is born in a spring between rocks, south of the stone circle. The brook passes under the bridge, fills the pool of the marsh, leaves it on the other side and ends in the lagoon, where it turns the wheel of the mill. It never stops on the way, and turns from blue to green little by little. Blue water is too deep to walk in. The green pool is shallow, so everybody can cross it, with or without the planks.
 - **The marsh** is one field of black mud, wetter near the pool, with moss, reeds, palms and a fallen trunk that is sinking. No grass grows in it.
 - **The quarry** is open dust up to the foot of a wall without gaps. The blocks go from the wall to the hoist and then to the side of the trail.
-- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence.
+- **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence. Riquinho, a small green bird, flies in a circle north of where everybody arrives and laughs at two cats, one all black and one black and white, who run after him, leap in turns and always miss. They are only drawn: nobody hits them, and each page has its own moment of the chase.
 - **The stone circle** keeps all the slabs of the four ways to its middle. The others were lost in groups, near the border.
 - **The woods** close where no trail goes. Close to the trails the fields stay open, so no crown hides a fight.
 
@@ -207,15 +207,15 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. The ice holds a boss for 40% of that time, and common blows do not break it.
 
-Dália fights up close with an axe taller than her. These are her numbers without upgrades:
+Dália fights up close with an axe that she holds in both hands. These are her numbers without upgrades:
 
-| Move             | Damage                        | Wait                     | More                                                                 |
-| ---------------- | ----------------------------- | ------------------------ | -------------------------------------------------------------------- |
-| Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                              |
-| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding              |
-| Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not         |
-| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 3 meters from her                      |
-| Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 6 seconds, each blow that lands gives back 3 of health, up to 30 |
+| Move             | Damage                        | Wait                     | More                                                                  |
+| ---------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| Atacar           | 16, 17 and 33                 | None                     | The third blow takes 40 from who bleeds                               |
+| Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding               |
+| Bote             | 32                            | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not          |
+| Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her                       |
+| Noite da Morcega | 50 around her                 | Fills with 200 of damage | For 11 seconds, each blow that lands gives back 4 of health, up to 60 |
 
 Who bleeds loses 4 of health per second for 4 seconds. Another wound only starts the time again, and there is one for each enemy, also with four Dálias in the room. The blood does not fill the strongest move.
 

@@ -25,4 +25,6 @@ export interface HeardMatch {
   readonly events: readonly MatchEvent[];
   readonly phase: Phase;
   readonly defeatedBosses: readonly string[];
+  /** Where the bird of the ranch starts to laugh. It is not in the match, only in the page. */
+  readonly laugh?: GroundPoint | null;
 }

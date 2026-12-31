@@ -55,9 +55,26 @@ function showToAnyLens(scene: Scene): () => void {
   };
 }
 
+/** Restore normal culling even if the graphics card fails to prepare the scene. */
+async function prepareScene(
+  renderer: Awaited<ReturnType<typeof createRenderer>>,
+  scene: Scene,
+  { camera, onProgress }: GameView,
+): Promise<void> {
+  const hideAgain = showToAnyLens(scene);
+
+  try {
+    await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
+      onProgress(loaded / total);
+    });
+  } finally {
+    hideAgain();
+  }
+}
+
 /** Opens the 3D view inside a box of the page and keeps it drawing. */
 export async function openGameView(box: HTMLElement, view: GameView): Promise<void> {
-  const { objects, camera, onFrame, isCovered, readQuality, readPhase, onProgress, onLost } = view;
+  const { objects, camera, onFrame, isCovered, readQuality, readPhase, onLost } = view;
   const renderer = await createRenderer(onLost);
   const scene = new Scene();
   const daylight = new Daylight();
@@ -116,17 +133,18 @@ export async function openGameView(box: HTMLElement, view: GameView): Promise<vo
   scene.add(...daylight.objects, ...objects);
   applyQuality();
   daylight.show(readPhase());
-  new ResizeObserver(fitToBox).observe(box);
 
-  // Everything is still visible here, so no skill makes the game stop on its first use.
-  const hideAgain = showToAnyLens(scene);
+  try {
+    await prepareScene(renderer, scene, view);
+    fitToBox();
+    drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
+    isReady = true;
+    await renderer.setAnimationLoop(drawFrame);
+    box.append(renderer.domElement);
+    new ResizeObserver(fitToBox).observe(box);
+  } catch (error) {
+    await renderer.dispose();
 
-  await renderer.compileAsync(scene, camera.lens, null, ({ loaded, total }) => {
-    onProgress(loaded / total);
-  });
-  hideAgain();
-  drawFrame(lastFrame); // the slowest picture, so it is ready before anybody sees the game
-  isReady = true;
-  box.append(renderer.domElement);
-  await renderer.setAnimationLoop(drawFrame);
+    throw error;
+  }
 }

@@ -3,6 +3,7 @@ import {
   ClampToEdgeWrapping,
   DataTexture,
   DataUtils,
+  DefaultLoadingManager,
   HalfFloatType,
   LinearFilter,
   RGBAFormat,
@@ -84,6 +85,7 @@ function pause(): Promise<void> {
 
 /** Reads the whole map a few lines at a time, so the graphics card can ask it about any point. */
 export async function readTerrain(): Promise<TerrainMask> {
+  const { signal } = DefaultLoadingManager.abortController;
   const land = new Uint16Array(SIDE * SIDE * 4);
   const water = new Uint16Array(SIDE * SIDE * 4);
 
@@ -91,6 +93,7 @@ export async function readTerrain(): Promise<TerrainMask> {
     if (row % ROWS_AT_ONCE === 0) {
       // eslint-disable-next-line no-await-in-loop -- the pause between the lines is the point
       await pause();
+      signal.throwIfAborted();
     }
 
     writeRow(row, land, water);

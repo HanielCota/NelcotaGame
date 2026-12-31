@@ -110,6 +110,25 @@ function listenToClose(dialog: HTMLDialogElement, onClose: () => void): void {
   });
 }
 
+/** Every form changes the same session, even after the window was closed and reopened. */
+function oneAtATime(sends: Readonly<Record<AccountPage, Send>>): (page: AccountPage) => Send {
+  let pending = false;
+
+  return (page) => async (values) => {
+    if (pending) {
+      return { field: null, text: "Espere a alteração anterior terminar e tente de novo." };
+    }
+
+    pending = true;
+
+    try {
+      return await sends[page](values);
+    } finally {
+      pending = false;
+    }
+  };
+}
+
 /** The window to sign in, to make an account, and to see and change everything in it. */
 export function createAccountWindow(
   limits: FieldLimits,
@@ -118,6 +137,7 @@ export function createAccountWindow(
   const dialog = findDialog();
   const button = findPart("account-button");
   const done = findPart("account-done");
+  const send = oneAtATime(sends);
   let openedAt: AccountPage = "signed-in";
   let isSignedIn = false;
 
@@ -143,7 +163,7 @@ export function createAccountWindow(
 
   const resets = PAGES.map((page) =>
     connectForm(page, limits, {
-      send: sends[page],
+      send: send(page),
       onDone() {
         finish(page);
       },
