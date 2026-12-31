@@ -20,7 +20,6 @@ const SWING_SECONDS = 0.22;
 
 const LANDING_FORCE = 0.38;
 const RUN_BEAT = 26; // in radians per second
-const ROLL_TURNS = 2;
 const ON_ITS_BELLY = 1.25;
 
 /** The slide turns around on its belly before it comes back, and stands up at its end. */
@@ -35,6 +34,9 @@ const SPINS: Partial<Record<AttackKind, number>> = {
   doubleFist: 0.5,
   royalFists: 0.5,
 };
+
+/** The charges in which the body rolls as a ball, and how many times. */
+const ROLLS: Partial<Record<AttackKind, number>> = { boulder: 2, roll: 3 };
 
 /** The arm of each blow of an attack, in order: 1 is the left one and -1 the right one. The others use both. */
 const LEADS: Partial<Record<AttackKind, readonly number[]>> = {
@@ -170,10 +172,12 @@ function charge(attack: AttackKind, seconds: number, motion: Motion): Stance {
   const all = motion.kind === "charge" ? motion.seconds : 1;
   const share = MathUtils.clamp(seconds / all, 0, 1);
 
-  if (attack === "boulder") {
+  const turns = ROLLS[attack];
+
+  if (turns !== undefined) {
     return {
       ...STANDING,
-      flip: smoothstep(share, 0, 1) * ROLL_TURNS * Math.PI * 2,
+      flip: smoothstep(share, 0, 1) * turns * Math.PI * 2,
       // The arms and the legs go in for the roll, and out again at its end.
       limbs: 1 - 0.4 * smoothstep(share, 0, 0.15) * (1 - smoothstep(share, 0.85, 1)),
     };

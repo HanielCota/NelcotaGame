@@ -3,9 +3,10 @@ import { expect, test } from "bun:test";
 import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import { PLACES } from "../map/places";
 import { stepsIn } from "../time";
-import { type Enemy, type EnemyKind, fullHealthOf, hangEnemy } from "./enemy";
+import { type Enemy, fullHealthOf, hangEnemy } from "./enemy";
 import { Horde } from "./horde";
 import { LEASH_METERS, watchOf } from "./leash";
+import { type EnemyKind } from "./traits";
 
 /** Open ground, with nothing to bump into. */
 const FIELD: GroundPoint = PLACES.stoneCircle;

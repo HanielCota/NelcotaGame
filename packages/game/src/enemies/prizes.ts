@@ -1,11 +1,15 @@
 import type { Phase } from "../phase";
-import type { EnemyKind } from "./enemy";
+import type { EnemyKind } from "./traits";
 
 /** The coins of each enemy in the first phase. */
 const PRIZES: Readonly<Record<EnemyKind, number>> = {
   cashew: 2,
   greenNut: 3,
   bombCashew: 4,
+  rollerCashew: 4,
+  thornNut: 4,
+  shieldCashew: 5,
+  healerNut: 6,
   mudCashew: 25,
   stoneCashew: 30,
   queenNut: 30,

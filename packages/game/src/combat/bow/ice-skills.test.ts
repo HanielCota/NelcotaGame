@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import { hurtEnemy } from "../../enemies/blows";
-import { type Enemy, type EnemyAction, type EnemyKind, hangEnemy } from "../../enemies/enemy";
+import { type Enemy, type EnemyAction, hangEnemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
+import { type EnemyKind } from "../../enemies/traits";
 import { Fight } from "../../fight";
 import { turnBetween } from "../../geometry/blend";
 import { type GroundPoint, headingTo, pointAhead } from "../../geometry/shapes";

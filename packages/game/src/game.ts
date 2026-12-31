@@ -52,16 +52,12 @@ export {
 } from "./combat/upgrades";
 export { type Whirlwind, WIND } from "./combat/called/whirlwind";
 export {
-  type BossKind,
   dyingSecondsOf,
-  ENEMIES,
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
   faceParty,
   fullHealthOf,
-  type EnemyKind,
-  type MiniBossKind,
   isFrozen,
   isEnemy,
   isInReach,
@@ -71,6 +67,7 @@ export {
   RIPE,
   warningSeconds,
 } from "./enemies/enemy";
+export { type BossKind, ENEMIES, type EnemyKind, type MiniBossKind } from "./enemies/traits";
 export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
 export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
 export {
@@ -147,7 +144,7 @@ export {
 } from "./map/terrain";
 export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
 export { WILD_TREES } from "./map/wild-trees";
-export type { Surroundings } from "./fight";
+export type { Surroundings } from "./surroundings";
 export { createMatch, type Match } from "./match";
 export type { TakeDrink } from "./fight";
 export type { MatchEvent } from "./match-event";

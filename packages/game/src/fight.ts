@@ -3,7 +3,7 @@ import { Miracles } from "./blessings/miracles";
 import { startedMove } from "./combat/action";
 import { feedOwner } from "./combat/axe/bat-night";
 import { BLEEDING } from "./combat/axe/bleeding";
-import { type Called, CalledSkills, type Field } from "./combat/called/called-skills";
+import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { takeBlow } from "./combat/received/take-blow";
@@ -18,10 +18,10 @@ import { damageWith } from "./combat/upgrades";
 import { ATTACKS } from "./enemies/attacks/attacks";
 import { readPrey } from "./enemies/attacks/choose-attack";
 import { isInShape } from "./enemies/attacks/shape";
-import type { BossKind, Enemy } from "./enemies/enemy";
+import type { Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
-import type { Mine } from "./enemies/mines";
 import { prizeOf } from "./enemies/prizes";
+import { BLOCKED_SHARE } from "./enemies/shield";
 import { createChance } from "./geometry/chance";
 import { distanceToArea, type GroundPoint } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
@@ -36,7 +36,7 @@ import { drainIn } from "./players/vitals/ailments";
 import { drinkCajuina } from "./players/vitals/cajuina";
 import { FallenHearts } from "./players/vitals/fallen-hearts";
 import { canRise, isFallen } from "./players/vitals/health";
-import type { Heart } from "./players/vitals/hearts";
+import type { Surroundings } from "./surroundings";
 import { Tallies, type Tally } from "./tallies";
 import {
   type Dummy,
@@ -46,18 +46,6 @@ import {
   placeDummies,
   stepDummy,
 } from "./training/dummies";
-
-/** What everybody sees in a match, besides the players. */
-export interface Surroundings extends Called {
-  readonly dummies: readonly Dummy[];
-  readonly enemies: readonly Enemy[];
-  /** What the bosses left on the ground, and blows up under who comes close. */
-  readonly mines: readonly Mine[];
-  readonly hearts: readonly Heart[];
-  readonly phase: Phase;
-  /** The goal of the phase: each boss counts once for everybody, even after it comes back. */
-  readonly defeatedBosses: readonly BossKind[];
-}
 
 /** What somebody wants, and for how many steps each press still counts. */
 interface Wish {
@@ -334,9 +322,14 @@ export class Fight {
 
     for (const { foe, damage: usual } of hits) {
       const { x, z } = foe;
-      const damage = this.damageOf(who, kind, usual);
+      const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
+      const damage = this.damageOf(who, kind, usual) * (isBlocked ? BLOCKED_SHARE : 1);
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
+
+      if (isBlocked) {
+        this.events.push({ kind: "blocked", foe: foe.id, x, z });
+      }
 
       const before = this.horde.healthOf(foe.id);
       const defeated = this.horde.hurt(foe.id, { who, strike: kind, damage, from });

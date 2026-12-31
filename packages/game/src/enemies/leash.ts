@@ -1,5 +1,6 @@
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
-import { ENEMIES, type Enemy, fullHealthOf, isInReach } from "./enemy";
+import { type Enemy, fullHealthOf, isInReach } from "./enemy";
+import { ENEMIES } from "./traits";
 
 /** Nobody goes after who is farther than this from their own place. */
 export const LEASH_METERS = 22;

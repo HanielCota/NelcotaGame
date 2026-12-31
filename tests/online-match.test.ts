@@ -30,6 +30,9 @@ function biggestStride(places: readonly { x: number; z: number }[]): number {
 const RUN_STRIDE = RUN_METERS_PER_SECOND * STEP_SECONDS;
 
 /** Runs from one side to the other, without a fight. */
+/** No cashew reaches who only walks around here, so nothing but the walk moves them. */
+const QUIET_PLACE = "bandstand";
+
 function pace(step: number): Command {
   return { ...STANDING, walk: { x: Math.sin(step / 40), z: Math.cos(step / 55) * 0.4 } };
 }
@@ -100,8 +103,8 @@ describe.each(NETWORKS)("the own body, on %s", (_, delay, mostMeters) => {
 describe.each(NETWORKS)("a friend, on %s", (_, delay, _mostMeters) => {
   test("is seen where they went, moving without jumps", () => {
     const room = new Room("ABCDEFGH");
-    const ana = new RemotePage(room, delay, "crossroads");
-    const bia = new RemotePage(room, delay, "crossroads");
+    const ana = new RemotePage(room, delay, QUIET_PLACE);
+    const bia = new RemotePage(room, delay, QUIET_PLACE);
     const watching = { page: bia, commandAt: stand };
 
     play(room, [{ page: ana, commandAt: pace }, watching], 6);
@@ -327,7 +330,7 @@ describe("on any screen", () => {
 
 test.each(NETWORKS)("a match alone, on %s, goes on from where the menu stopped it", (_, delay) => {
   const room = new Room("ABCDEFGH", { isAlone: true });
-  const page = new RemotePage(room, delay, "crossroads");
+  const page = new RemotePage(room, delay, QUIET_PLACE);
 
   play(room, [{ page, commandAt: pace }], 3);
   play(room, [{ page, commandAt: stand }], 1);

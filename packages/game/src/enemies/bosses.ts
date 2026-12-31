@@ -1,7 +1,8 @@
 import type { GroundPoint } from "../geometry/shapes";
 import { STONE_CIRCLE } from "../map/places";
 import type { Phase } from "../phase";
-import { type BossKind, type Enemy, type EnemyKind, hangEnemy, type MiniBossKind } from "./enemy";
+import { type Enemy, hangEnemy } from "./enemy";
+import { type BossKind, type EnemyKind, type MiniBossKind } from "./traits";
 
 /**
  * Where each mini boss stands guard: beside a side trail, and never where people arrive, so nobody

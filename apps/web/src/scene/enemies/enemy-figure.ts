@@ -30,6 +30,7 @@ import {
 } from "./enemy-looks";
 import { type Stance, STANDING } from "./pose";
 import { type ShownEnemy, stanceOf } from "./stance";
+import { createGear, type Gear } from "./wear/gear";
 import { createHeadwearMaker, type Headwear } from "./wear/headwear";
 
 /** The somersaults turn around this height, in meters. */
@@ -167,6 +168,7 @@ class Figure implements EnemyFigure {
   private readonly tint = createEnemyTint();
   private readonly headwear: Headwear;
   private readonly ice: IceBlock;
+  private readonly gear: Gear | null;
   private phase: Phase | null = null;
   private id = "";
   private flash = 0;
@@ -181,7 +183,13 @@ class Figure implements EnemyFigure {
     this.limbs = isBoss(kind) ? new BossJoints(model, kind) : new FruitLimbs(model);
     this.paints = paintBody(model, this.tint);
 
+    this.gear = createGear(kind);
     this.limbs.head.add(headwear.object);
+
+    if (this.gear !== null) {
+      this.limbs.head.add(this.gear.object);
+    }
+
     this.showHalo = createHalo(model);
 
     this.object.rotation.order = "YXZ"; // it leans to its own side, wherever it looks
@@ -212,6 +220,7 @@ class Figure implements EnemyFigure {
     this.flash *= Math.exp(-FLASH_FADE_PER_SECOND * seconds);
     this.glow(enemy, time);
     this.headwear.burn(fuseOf(enemy), time);
+    this.gear?.show(enemy.action.kind, this.stance.limbs, time, seconds);
     this.chill(enemy, seconds);
     this.ice.show(holdOf(enemy));
   }

@@ -1,6 +1,7 @@
 import { SWINGS } from "../combat/skills";
-import { type Enemy, type EnemyKind, hangEnemy } from "../enemies/enemy";
+import { type Enemy, hangEnemy } from "../enemies/enemy";
 import { Horde } from "../enemies/horde";
+import { type EnemyKind } from "../enemies/traits";
 import { Fight } from "../fight";
 import { type GroundPoint, pointAhead } from "../geometry/shapes";
 import { PLACES } from "../map/places";

@@ -7,8 +7,10 @@ import { approach, lerp, wrapTurn } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
-import { ENEMIES, type Enemy, type EnemyAction } from "./enemy";
-import { feetOf } from "./step-enemy";
+import { type Enemy, type EnemyAction } from "./enemy";
+import { feetOf } from "./mind/walk";
+import { isBlocked } from "./shield";
+import { ENEMIES } from "./traits";
 
 /** The ice holds a boss for only this share of the time. */
 const BOSS_FREEZE = 0.4;
@@ -120,6 +122,11 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   const { who, strike, damage } = blow;
   const { chillSeconds, bleeds } = STRIKE_EFFECTS[strike];
   const health = Math.max(enemy.health - damage, 0);
+
+  if (health > 0 && isBlocked(enemy, blow)) {
+    return { ...enemy, health };
+  }
+
   const action = actionAfter(enemy, health, strike);
 
   return {

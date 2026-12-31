@@ -17,13 +17,27 @@ The feet, the paint of the ground, the plants and the small map read the same de
 
 ## The cashews of the trees
 
-Each wild tree holds four of them in the first phase, five in the second and six in the third, or one or two fewer where the ground has no room. The groups take turns, so about as many fight from far as come close. From the second phase on, they also aim ahead of who runs, as the bosses do.
+Each wild tree holds four of them in the first phase, five in the second and six in the third, or one or two fewer where the ground has no room. The groups take turns, so about as many fight from far as come close. They all aim ahead of who runs, as the bosses do. The rollers are there from the start, the shields and the thorns come in the second phase, and the healers in the third.
 
-| Cashew | Health | Damage | Speed   | What it does                                                       |
-| ------ | ------ | ------ | ------- | ------------------------------------------------------------------ |
-| Ripe   | 85     | 21     | 3.7 m/s | Leaps on who is up to 4.2 meters away                              |
-| Green  | 55     | 18     | 3.1 m/s | Throws nuts from up to 8.5 meters, and backs off from who is close |
-| Bomb   | 45     | 34     | 5 m/s   | Lights its fuse at 1.7 meters, and blows up 0.7 seconds later      |
+| Cashew | Health | Damage | Speed   | What it does                                                                                         |
+| ------ | ------ | ------ | ------- | ---------------------------------------------------------------------------------------------------- |
+| Ripe   | 85     | 21     | 3.7 m/s | Leaps on who is up to 4.2 meters away                                                                |
+| Green  | 55     | 18     | 3.1 m/s | Throws nuts from up to 8.5 meters, and backs off from who is close                                   |
+| Bomb   | 45     | 34     | 5 m/s   | Lights its fuse at 1.7 meters, and blows up 0.7 seconds later                                        |
+| Roller | 75     | 25     | 3.4 m/s | Closes into a ball, crosses up to 9.5 meters in a straight way, and then rests for 1.4 seconds       |
+| Shield | 110    | 24     | 3.1 m/s | Runs with the shield ahead. It stops 80% of a common blow that comes from the front                  |
+| Thorns | 60     | 14     | 3 m/s   | Spits three thorns, one in the middle and then one to each side, which poison who they hit           |
+| Healer | 65     | 12     | 3.5 m/s | Gives 35% of their health back to the cashews up to 6 meters from it, or throws a nut if all is well |
+
+The shield is no wall: a strong blow, a blow from the side or from behind, and any blow while it rests go through it whole. It turns slowly, so who goes around it finds its back. A heart over the head shows the healer from far. It warns for 1.1 seconds before it heals, and a strong blow stops it, as it stops any other attack. It never heals a boss, nor twice in a row.
+
+How a group thinks:
+
+- **It surrounds.** Each one walks to a side of its own, away from the friends that are already on the same side, so they close a circle instead of making a line.
+- **It cuts the way.** It walks to where a runner is going, and not to where they are.
+- **It calls.** Who sees somebody wakes up the ones on the ground up to 9 meters from it.
+- **It moves between two throws.** Who fights from far walks to the side for a moment after each throw, always looking at who it fights.
+- **It looks for help.** With less than 45% of its health, one of them runs to a healer that is up to 14 meters away.
 
 The blast of a bomb reaches 2.3 meters around it. A roll or a sprint leaves it in time. Who cuts it down before the end gets coins and no blast, and a strong blow puts out the fuse, which has to burn again. A bomb that blows up is gone, gives no coins and does not hurt the other cashews. In the third phase it is faster than a common walk, and only the sprint leaves it behind.
 
@@ -151,6 +165,10 @@ Each enemy that is defeated gives coins to everybody who is in the match, whoeve
 | Ripe cashew   | 2       | 4       | 6       |
 | Green cashew  | 3       | 6       | 9       |
 | Bomb          | 4       | 8       | 12      |
+| Roller        | 4       | 8       | 12      |
+| Thorns        | 4       | 8       | 12      |
+| Shield        | 5       | 10      | 15      |
+| Healer        | 6       | 12      | 18      |
 | Caju do Brejo | 25      | 50      | 75      |
 | Caju de Pedra | 30      | 60      | 90      |
 | Rainha Maturi | 30      | 60      | 90      |

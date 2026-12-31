@@ -48,6 +48,12 @@ export type Motion =
   /** Up and down in the same place, once for each landing. Each jump is higher. */
   | { readonly kind: "jumps"; readonly meters: number; readonly landings: readonly number[] };
 
+/** Health for who stands around, as a share of all the health of each one. */
+export interface Mend {
+  readonly meters: number;
+  readonly share: number;
+}
+
 export interface AttackTraits {
   /** From how far it starts. */
   readonly nearest: number;
@@ -61,6 +67,8 @@ export interface AttackTraits {
   readonly motion: Motion;
   /** What it leaves on who it hurts, when it is one of the special ones. */
   readonly ailment?: AilmentKind;
+  /** What it gives back when it leaves, for the one attack that hurts nobody. */
+  readonly heals?: Mend;
   readonly zones: (aim: Aim) => Zone[];
 }
 

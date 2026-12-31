@@ -40,6 +40,13 @@ const PIECES: Record<EnemyKind, Splash[]> = {
     { burst: BURSTS.startDust, height: 0.12 },
   ],
   bombCashew: [],
+  shieldCashew: [{ burst: BURSTS.startDust, height: 0.15 }],
+  rollerCashew: [{ burst: BURSTS.spinDust, height: 0.15 }],
+  thornNut: [{ burst: BURSTS.thorns, height: 0.2 }],
+  healerNut: [
+    { burst: BURSTS.shell, height: 0.2 },
+    { burst: BURSTS.startDust, height: 0.12 },
+  ],
   stoneCashew: [
     { burst: BURSTS.rocks, height: 0.2 },
     { burst: BURSTS.fewDust, height: 0.15 },
@@ -156,6 +163,10 @@ export function splashesOf(event: MatchEvent, enemy: ShownEnemy): PlacedSplash[]
       return put(QUAKE, event);
     case "hit":
       return put([{ burst: juice, height: middle }], event);
+    case "blocked":
+      return put([{ burst: BURSTS.guardSparks, height: middle }], event);
+    case "mended":
+      return put([{ burst: BURSTS.mend, height: middle }], event);
     case "defeated":
       return put(
         [
