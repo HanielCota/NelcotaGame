@@ -74,11 +74,15 @@ function holdBoss(fight: Fight): Enemy {
   });
 }
 
-/** The way to a place that is this many meters from the skin of the boss. */
-function comeTo(player: Player, boss: Enemy, meters: number): GroundPoint {
-  const isFar = metersBetween(player, boss) - boss.radius > meters;
+function isOutOfRange(player: Player, boss: Enemy): boolean {
+  return metersBetween(player, boss) - boss.radius > TACTICS[player.hero].distance;
+}
 
-  return isFar ? pointAhead({ x: 0, z: 0 }, headingTo(player, boss), 1) : STANDING.walk;
+/** Approach until the boss is within the hero's preferred range. */
+function comeTo(player: Player, boss: Enemy): GroundPoint {
+  return isOutOfRange(player, boss)
+    ? pointAhead({ x: 0, z: 0 }, headingTo(player, boss), 1)
+    : STANDING.walk;
 }
 
 /** Around the boss, to the next side that still has its shard. */
@@ -87,10 +91,10 @@ function walkAround(player: Player, boss: Enemy): GroundPoint {
   const side = (Math.round(headingTo(boss, player) / QUARTER) + 4) % 4;
 
   if (shards.length === 0 || shards.includes(side)) {
-    return comeTo(player, boss, CLOSE);
+    return comeTo(player, boss);
   }
 
-  const lean = metersBetween(player, boss) - boss.radius > CLOSE ? QUARTER / 2 : QUARTER;
+  const lean = isOutOfRange(player, boss) ? QUARTER / 2 : QUARTER;
 
   return pointAhead({ x: 0, z: 0 }, headingTo(player, boss) + lean, 1);
 }
@@ -117,13 +121,14 @@ function planOfMage(player: Player, boss: Enemy): Plan {
 }
 
 /** Another skill would throw away the arrows that did not leave the bow yet. */
-function planOfArcher({ action, ...player }: Player, boss: Enemy): Plan {
+function planOfArcher(player: Player, boss: Enemy): Plan {
+  const { action } = player;
   const isShootingMany = action.kind === "iceVolley" && !isPast(action, ICE_VOLLEY.restsAt);
   const isClose = metersBetween(player, boss) - boss.radius <= FROST_LEAP.reach;
   const skills = ["skySword", "whirlwind", "dash", "swing"] as const;
 
   return {
-    walk: comeTo({ action, ...player }, boss, FAR),
+    walk: comeTo(player, boss),
     wants: isShootingMany ? [] : [...skills, ...(isClose ? (["parry"] as const) : [])],
   };
 }
@@ -136,7 +141,7 @@ function planOfBonfire(player: Player, boss: Enemy): Plan {
     ...(isBlazing(boss) ? (["dash"] as const) : []),
   ] as const;
 
-  return { walk: comeTo(player, boss, FAR), wants: [...skills, "swing"] };
+  return { walk: comeTo(player, boss), wants: [...skills, "swing"] };
 }
 
 /** The closest drawing of his that nobody is on, or null. */
@@ -163,7 +168,7 @@ function planOfNiri(player: Player, boss: Enemy, fight: Fight): Plan {
   const drawing = drawingOf(fight, player);
   const walk =
     drawing === null
-      ? comeTo(player, boss, CLOSE)
+      ? comeTo(player, boss)
       : pointAhead({ x: 0, z: 0 }, headingTo(player, drawing), 1);
 
   return { walk, wants: ["skySword", "whirlwind", "dash", "parry", "swing"] };
@@ -197,7 +202,7 @@ function planOfCaetano(player: Player, boss: Enemy): Plan {
   const wants = leafWants(player);
 
   return {
-    walk: comeTo(player, boss, CLOSE),
+    walk: comeTo(player, boss),
     wants: isControlling ? wants.filter((want) => want !== "whirlwind") : [...wants, "swing"],
   };
 }
@@ -226,7 +231,7 @@ function planOfRaizen(player: Player, boss: Enemy): Plan {
   const isMarked = marks.some(({ foe }) => foe === boss.id);
 
   return {
-    walk: comeTo(player, boss, CLOSE),
+    walk: comeTo(player, boss),
     wants: [
       ...(ascendedSteps < stepsIn(1) ? (["skySword"] as const) : []),
       isMarked ? "form" : "whirlwind",
@@ -237,33 +242,34 @@ function planOfRaizen(player: Player, boss: Enemy): Plan {
   };
 }
 
-function planOf(player: Player, boss: Enemy, fight: Fight): Plan {
-  switch (player.hero) {
-    case "eclipseMage":
-      return planOfMage(player, boss);
-    case "bonfireMage":
-      return planOfBonfire(player, boss);
-    case "iceArcher":
-      return planOfArcher(player, boss);
-    case "vampireMaid":
-      return {
-        walk: comeTo(player, boss, CLOSE),
-        wants: ["skySword", "parry", "whirlwind", "dash", "swing"],
-      };
-    case "engraver":
-      return planOfNiri(player, boss, fight);
-    case "leafSwordsman":
-      return planOfCaetano(player, boss);
-    case "stormRunner":
-      return planOfRaizen(player, boss);
-    default:
-      // Her guard needs a blow to answer, and this boss gives none.
-      return {
-        walk: comeTo(player, boss, CLOSE),
-        wants: ["skySword", "whirlwind", "dash", "swing"],
-      };
-  }
+interface Tactics {
+  readonly distance: number;
+  readonly plan: (player: Player, boss: Enemy, fight: Fight) => Plan;
 }
+
+const TACTICS: Readonly<Record<HeroKind, Tactics>> = {
+  swordswoman: {
+    distance: CLOSE,
+    // Her guard needs a blow to answer, and this boss gives none.
+    plan: (player, boss) => ({
+      walk: comeTo(player, boss),
+      wants: ["skySword", "whirlwind", "dash", "swing"],
+    }),
+  },
+  iceArcher: { distance: FAR, plan: planOfArcher },
+  vampireMaid: {
+    distance: CLOSE,
+    plan: (player, boss) => ({
+      walk: comeTo(player, boss),
+      wants: ["skySword", "parry", "whirlwind", "dash", "swing"],
+    }),
+  },
+  eclipseMage: { distance: CLOSE, plan: planOfMage },
+  bonfireMage: { distance: FAR, plan: planOfBonfire },
+  engraver: { distance: CLOSE, plan: planOfNiri },
+  leafSwordsman: { distance: CLOSE, plan: planOfCaetano },
+  stormRunner: { distance: CLOSE, plan: planOfRaizen },
+};
 
 /** Asking again for a move that still waits may call it back, as it happens with the whirlwind. */
 function isReady({ waits }: Player, want: Want): boolean {
@@ -272,14 +278,11 @@ function isReady({ waits }: Player, want: Want): boolean {
   return left[want] === 0;
 }
 
-function isFarFighter(hero: HeroKind): boolean {
-  return hero === "iceArcher" || hero === "bonfireMage";
-}
-
 /** The damage of each second, from full power to the end of the race. */
 export function damagePerSecond({ hero, seconds, levels, taken }: Race): number {
   const fight = new Fight(1, new Horde([placeBoss()]), SEED);
-  const start = pointAhead(HERE, 0, isFarFighter(hero) ? FAR + 1 : CLOSE + 1);
+  const { distance, plan } = TACTICS[hero];
+  const start = pointAhead(HERE, 0, distance + 1);
   const gifts = { ...NO_GIFTS, taken };
 
   fight.place("ana", {
@@ -298,7 +301,7 @@ export function damagePerSecond({ hero, seconds, levels, taken }: Race): number 
       throw new Error("Ana left the race.");
     }
 
-    const { walk, wants } = planOf(player, boss, fight);
+    const { walk, wants } = plan(player, boss, fight);
 
     fight.wish("ana", {
       ...STANDING,

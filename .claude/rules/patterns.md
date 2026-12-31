@@ -16,18 +16,19 @@ A pattern is an answer to a problem. Start from the problem, never from the name
 
 ## From the problem to the solution
 
-| Problem today                                               | Simple solution                                                                             | Not worth it when                               |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Several ways to do the same thing, chosen by a value        | A map from the value to a function; `match` in Rust (Strategy)                              | There are two cases: an `if` with an early exit |
-| An outside service has its own format, names or errors      | One file that calls it and translates it to the project's terms (Adapter)                   | It already speaks the project's terms           |
-| Several parts must know that something changed              | A list of functions to call, or the framework's own state (Observer)                        | Only one part cares: call it directly           |
-| Something has steps or states that must not mix             | A union with one shape per state, an `enum` with data in Rust (State)                       | It is only on or off                            |
-| One connection or configuration for the whole application   | A value created once and passed to who needs it, or exported by its module (Singleton)      | Each request or test needs its own              |
-| Creating something takes several steps or choices           | A function with a clear name, such as `createInvoice` (Factory)                             | An object literal says the same                 |
-| Many optional settings                                      | An options object with defaults; a builder in Rust (Builder)                                | There are three or fewer                        |
-| The same extra step around many operations, such as logging | The framework's middleware, or a function that receives another one (Decorator)             | It happens in one or two places                 |
-| One user action needs several parts in order                | One function that calls them, with the order visible (Facade)                               | It would only call one of them                  |
-| Business rules mixed with the database                      | Functions such as `findOpenOrders` in one file, with the rules apart from them (Repository) | It would only repeat the ORM, method by method  |
+| Problem today                                               | Simple solution                                                                             | Not worth it when                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Several ways to do the same thing, chosen by a value        | A typed map of functions with the same inputs and result (Strategy)                         | Each case needs different fields of a union    |
+| An action may wait before it runs                           | Store the request as a value and let the game decide its effect (Command)                   | A direct call finishes the work immediately    |
+| An outside service has its own format, names or errors      | One file that calls it and translates it to the project's terms (Adapter)                   | It already speaks the project's terms          |
+| Several parts must know that something changed              | A list of functions to call, or the framework's own state (Observer)                        | Only one part cares: call it directly          |
+| Something has steps or states that must not mix             | A discriminated union with one shape per state                                              | It is only on or off                           |
+| One connection or configuration for the whole application   | Create it at startup and pass it to the parts that need it                                  | Each match, request or test needs its own      |
+| Creating something takes several steps or choices           | A function with a clear name, such as `createMatch` (Factory)                               | An object literal says the same                |
+| Many optional settings                                      | A typed options object with defaults, such as `RoomOptions`                                 | A few required arguments are clear enough      |
+| The same extra step around many operations, such as logging | The framework's middleware, or a function that receives another one (Decorator)             | It happens in one or two places                |
+| One user action needs several parts in order                | One function that calls them, with the order visible (Facade)                               | It would only call one of them                 |
+| Business rules mixed with the database                      | Functions such as `findOpenOrders` in one file, with the rules apart from them (Repository) | It would only repeat the ORM, method by method |
 
 ## Limits
 
@@ -35,14 +36,26 @@ A pattern is an answer to a problem. Start from the problem, never from the name
 - Do not combine two patterns for one problem. If one is not enough, the problem may be another.
 - Prefer composition to inheritance. Extend a class only when the framework asks for it.
 - Create an interface for behavior, or a trait, when there are two real implementations. A fake for tests does not count as the second.
-- Name the code after its subject, not the pattern: `shipping-prices.ts`, not `ShippingStrategyFactory`. Follow the framework when it asks for a name.
+- Name the code after its subject, as in `damage-race.ts`. Follow the framework when it asks for a name.
 - If a pattern makes the code harder to follow than the problem it solves, take it out.
 - When you use one, tell the user in one line which problem it solves. Ask first when it adds a new layer to the whole project.
 
-## Examples
+## Applying these choices in NelcotaGame
 
-These files are in the repository of the rules. A project that copied only the rules does not have them.
+### Choosing how a hero fights
 
-- **Map of functions:** `VEHICLE_DRAWINGS` in `examples/ferry-booking/isometric-ferry.ts`. A new vehicle is one more line, and the code that draws does not change.
-- **Telling who cares:** `subscribe` in `examples/agent-test/app/state/store.ts`. The state changes in one place and the page updates itself.
-- **Closed list of states:** `Situation` in `examples/agent-test/app/state/app-state.ts`. A case is running, failed, untested or passed, never two at once.
+Use Strategy when the caller can ask every hero the same question. In [the damage race](../../packages/game/src/balance/damage-race.ts), `TACTICS` pairs each hero's fighting distance with a function that chooses movement and attacks. The race picks the plan once and runs it every step. A `Record<HeroKind, Tactics>` makes a missing hero a type error.
+
+Keep the simulation separate from [the moves available in a real fight](../../packages/game/src/balance/hero-combat.ts). The swordswoman skips her guard against the stationary boss because it never hits back. She still needs her guard in a match.
+
+### Following an attack from input to movement
+
+The page sends a [Command](../../packages/game/src/players/command.ts) with the player's intent. The server's [Inbox](../../apps/server/src/rooms/inbox.ts) holds commands until the next step. [Combat](../../packages/game/src/combat/starts.ts) checks which move can start.
+
+Before adding a list of actions, look for a rule that already answers the question. [Movement](../../packages/game/src/players/step-player.ts) uses [`wantOf`](../../packages/game/src/combat/action.ts) to tell whether holding attack keeps a combo going. Moving while shooting is a narrower rule. Its type and runtime check share one list, and the `switch` in `releaseOf` exposes the fields specific to each shot.
+
+### Keeping a round consistent
+
+The [room's `Phase`](../../apps/server/src/rooms/room.ts) groups the fields that belong together. Only a won round has results. A waiting room has no active round. Narrow the phase before reading those fields.
+
+Keep mutable state inside its owner. [`createMatch`](../../packages/game/src/match.ts) gives each match its own fight and exposes the operations the server needs through [the game package](../../packages/game/src/game.ts). A rematch starts with a fresh [Round](../../apps/server/src/rooms/round.ts) so queued events and return positions stay in the old round.
