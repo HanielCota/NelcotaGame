@@ -1,18 +1,22 @@
-import { groundHeightAt } from "@nelcota/game";
+import { landAt } from "@nelcota/game";
 import { BufferAttribute, BufferGeometry, Group, Mesh, Vector3 } from "three";
 import { MeshLambertNodeMaterial, type Node } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
+import { heightField, POINTS_PER_METER } from "./height-field";
 import { type GroundTile, TILE_METERS } from "./tiles";
 
-const STEPS_ON_THE_BANK = 50;
-const SLOPE_STEP_METERS = 0.1;
+const STEPS_ON_THE_BANK = (TILE_METERS * POINTS_PER_METER) / 2;
+const SLOPE_STEP_METERS = 1 / POINTS_PER_METER;
 
-function slopeAt(x: number, z: number, slope: Vector3): Vector3 {
-  const towardsX =
-    groundHeightAt(x - SLOPE_STEP_METERS, z) - groundHeightAt(x + SLOPE_STEP_METERS, z);
-  const towardsZ =
-    groundHeightAt(x, z - SLOPE_STEP_METERS) - groundHeightAt(x, z + SLOPE_STEP_METERS);
+function slopeAt(
+  x: number,
+  z: number,
+  slope: Vector3,
+  field: ReturnType<typeof heightField>,
+): Vector3 {
+  const towardsX = field.at(x - SLOPE_STEP_METERS, z) - field.at(x + SLOPE_STEP_METERS, z);
+  const towardsZ = field.at(x, z - SLOPE_STEP_METERS) - field.at(x, z + SLOPE_STEP_METERS);
 
   return slope.set(towardsX, SLOPE_STEP_METERS * 2, towardsZ).normalize();
 }
@@ -38,6 +42,7 @@ const BANK = triangles(STEPS_ON_THE_BANK);
 
 /** Only the banks need detail. The others are flat. */
 function createTile({ x: startX, z: startZ, isLevel }: GroundTile): BufferGeometry {
+  const field = heightField(landAt({ x: startX, z: startZ }).name);
   const steps = isLevel ? 1 : STEPS_ON_THE_BANK;
   const positions = new Float32Array((steps + 1) ** 2 * 3);
   const normals = new Float32Array(positions.length);
@@ -50,9 +55,9 @@ function createTile({ x: startX, z: startZ, isLevel }: GroundTile): BufferGeomet
       const index = (row * (steps + 1) + column) * 3;
 
       positions[index] = x;
-      positions[index + 1] = groundHeightAt(x, z);
+      positions[index + 1] = field.at(x, z);
       positions[index + 2] = z;
-      slopeAt(x, z, slope).toArray(normals, index);
+      slopeAt(x, z, slope, field).toArray(normals, index);
     }
   }
 

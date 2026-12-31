@@ -1,5 +1,5 @@
 import { UMBRAL_STEP } from "@nelcota/game";
-import { Group, InstancedMesh, type Object3D, PlaneGeometry, SkinnedMesh, Vector3 } from "three";
+import { Group, InstancedMesh, type Object3D, PlaneGeometry } from "three";
 import {
   attribute,
   float,
@@ -13,7 +13,7 @@ import {
   uniform,
   vec3,
 } from "three/tsl";
-import { InstancedBufferAttribute, type UniformNode } from "three/webgpu";
+import { type UniformNode, WebGPUBackend, WebGPURenderer } from "three/webgpu";
 
 import type { Pose } from "../characters/pose";
 import { DRAW_ORDER } from "../drawing/draw-order";
@@ -22,14 +22,10 @@ import { paint } from "../drawing/paint/paint";
 import type { StrikeEffect } from "../strikes/strike-effect";
 import { FACING_CAMERA } from "../view/camera";
 import { ECLIPSE } from "./eclipse-paint";
+import { createShadowShape, MOST_PIECES, PIECE_METERS } from "./shadow-shape";
 
 /** When each shadow is left, in seconds. The first one is where she was. */
 const LEFT_AT = [0, UMBRAL_STEP.slidesFor * 0.42] as const;
-
-const MOST_PIECES = 700;
-
-/** The body, as the camera sees it, is cut in squares of this size. In meters. */
-const PIECE_METERS = 0.085;
 
 /** They touch the next ones, so the shadow starts whole. */
 const PIECE_SIZE = PIECE_METERS * 1.9;
@@ -41,16 +37,12 @@ const WHOLE_SHARE = 0.18;
 interface Shadow {
   pieces: InstancedMesh;
   /** Where each piece was on the body, in the world. */
-  places: InstancedBufferAttribute;
+  capture: () => void;
   /** From 0 to 1, and 1 when there is nothing to see. */
   age: UniformNode<"float", number>;
 }
 
-function isSkin(part: Object3D): part is SkinnedMesh {
-  return part instanceof SkinnedMesh;
-}
-
-function createShadow(): Shadow {
+function createShadow(body: Object3D): Shadow {
   const age = uniform(1);
   const chance = hash(float(instanceIndex));
   const other = hash(float(instanceIndex).add(911));
@@ -65,7 +57,8 @@ function createShadow(): Shadow {
   const long = mix(1, gone.mul(5).add(1), isLine);
   const shape = vec3(mix(1, 0.22, isLine), long, long);
   const tone = mix(paint(ECLIPSE.deep), paint(ECLIPSE.violet), step(0.55, chance));
-  const places = new InstancedBufferAttribute(new Float32Array(MOST_PIECES * 3), 3);
+  const { places, capture, draw } = createShadowShape(body);
+  const start = attribute<"vec4">("start", "vec4");
   const pieces = new InstancedMesh(
     // A diamond that looks at the camera, which never turns.
     new PlaneGeometry(PIECE_SIZE, PIECE_SIZE)
@@ -74,8 +67,11 @@ function createShadow(): Shadow {
       .applyQuaternion(FACING_CAMERA)
       .setAttribute("start", places),
     createGlowPaint({
-      positionNode: rotate(positionGeometry.mul(size).mul(shape), turn.mul(isLine.oneMinus()))
-        .add(attribute<"vec3">("start", "vec3"))
+      positionNode: rotate(
+        positionGeometry.mul(size).mul(start.w).mul(shape),
+        turn.mul(isLine.oneMinus()),
+      )
+        .add(start.xyz)
         .add(drift),
       colorNode: mix(
         mix(tone, paint(ECLIPSE.pale), gone.max(step(0.7, other).mul(0.7))),
@@ -87,49 +83,23 @@ function createShadow(): Shadow {
     MOST_PIECES,
   );
 
+  pieces.onBeforeRender = (renderer) => {
+    draw(
+      renderer instanceof WebGPURenderer && renderer.backend instanceof WebGPUBackend
+        ? renderer
+        : null,
+    );
+  };
+
   pieces.renderOrder = DRAW_ORDER.effect;
   pieces.frustumCulled = false; // it stays where she was, and she is somewhere else
 
-  return { pieces, places, age };
-}
-
-const corner = new Vector3();
-const seen = new Vector3();
-const TO_PICTURE = FACING_CAMERA.clone().invert();
-
-/** Puts one piece on each part of the body, as it is in this instant. */
-function takeShape(body: Object3D, { pieces, places }: Shadow): void {
-  const taken = new Set<string>();
-
-  body.updateWorldMatrix(true, false);
-  body.updateMatrixWorld(true); // only this one also moves the skin, and not twice
-  body.traverse((part) => {
-    if (!isSkin(part)) {
-      return;
-    }
-
-    const { count } = part.geometry.getAttribute("position");
-
-    for (let index = 0; index < count && taken.size < MOST_PIECES; index += 1) {
-      part.getVertexPosition(index, corner).applyMatrix4(part.matrixWorld);
-
-      seen.copy(corner).applyQuaternion(TO_PICTURE);
-
-      const box = `${Math.round(seen.x / PIECE_METERS)},${Math.round(seen.y / PIECE_METERS)}`;
-
-      if (!taken.has(box)) {
-        places.setXYZ(taken.size, corner.x, corner.y, corner.z);
-        taken.add(box);
-      }
-    }
-  });
-  pieces.count = taken.size;
-  places.needsUpdate = true;
+  return { pieces, capture, age };
 }
 
 /** The violet shadows that the step leaves behind, which break into pieces. They hurt nobody. */
 export function createUmbralShadows(body: Object3D): StrikeEffect {
-  const shadows = LEFT_AT.map((leavesAt) => ({ leavesAt, ...createShadow() }));
+  const shadows = LEFT_AT.map((leavesAt) => ({ leavesAt, ...createShadow(body) }));
   const object = new Group().add(...shadows.map(({ pieces }) => pieces));
   let before = Infinity;
 
@@ -146,7 +116,7 @@ export function createUmbralShadows(body: Object3D): StrikeEffect {
         age.value = Math.min(age.value + seconds / LASTS, 1);
 
         if (now !== Infinity && last < leavesAt && now >= leavesAt) {
-          takeShape(body, shadow);
+          shadow.capture();
           age.value = 0;
         }
 
