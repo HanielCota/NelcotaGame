@@ -1,14 +1,23 @@
 import { describe, expect, test } from "bun:test";
 
-import type { Enemy } from "../../enemies/enemy";
-import type { EnemyKind } from "../../enemies/traits";
-import { metersBetween } from "../../geometry/shapes";
-import { fitsBody } from "../../movement/body";
-import { STANDING } from "../../players/command";
-import { placePlayer } from "../../players/player";
-import { enemyOf, foesOf, HERE, hitsOf, playerOf, press, run, standAt } from "../eclipse/test-mage";
-import { BOSS_LEVITATION, LEVITATION } from "./gravity-skills";
-import { cashewAt, keep, meetNiri } from "./test-niri";
+import type { Enemy } from "../../../enemies/enemy";
+import type { EnemyKind } from "../../../enemies/traits";
+import { metersBetween } from "../../../geometry/shapes";
+import { fitsBody } from "../../../movement/body";
+import { STANDING } from "../../../players/command";
+import { placePlayer } from "../../../players/player";
+import {
+  enemyOf,
+  foesOf,
+  HERE,
+  hitsOf,
+  playerOf,
+  press,
+  run,
+  standAt,
+} from "../../eclipse/test-mage";
+import { BOSS_LEVITATION, LEVITATION } from "../gravity-skills";
+import { cashewAt, keep, meetNiri } from "../test-niri";
 
 /** To the south of him, where nothing stands. */
 const SOUTH = { x: HERE.x, z: HERE.z + 4 };
