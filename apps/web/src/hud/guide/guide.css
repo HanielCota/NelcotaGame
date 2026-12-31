@@ -418,6 +418,46 @@
   }
 }
 
+/* Share one line with the suns and the purse to leave room for the party below. */
+@media (max-height: 480px) {
+  #hud:has(#party li) #goal {
+    grid-template-columns: auto 1fr;
+    column-gap: 6px;
+  }
+
+  #hud:has(#party li) #goal > :is(.title, .row, #goal-next) {
+    grid-column: 1 / -1;
+  }
+
+  #hud:has(#party li) #chestnuts {
+    align-self: center;
+    gap: 1px;
+    margin: 0;
+  }
+
+  #hud:has(#party li) #chestnuts span {
+    width: 14px;
+    height: 14px;
+  }
+
+  #hud:has(#party li) #hope span {
+    width: 16px;
+    height: 16px;
+  }
+
+  #hud:has(#party li) #coins {
+    --coin: 16px;
+
+    gap: 3px;
+    padding: 1px 4px;
+    font-size: 0.875rem;
+  }
+
+  #hud:has(#party li) #purse {
+    font-size: inherit;
+  }
+}
+
 /* A short phone: over the moves, the steps would hide who plays. */
 @media (pointer: coarse) and (max-width: 760px) and (min-height: 481px) and (max-height: 700px) {
   #first-steps,
