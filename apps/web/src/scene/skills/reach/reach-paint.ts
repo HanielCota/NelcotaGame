@@ -1,5 +1,5 @@
 import type { Color } from "three";
-import { atan, attribute, fract, mix, smoothstep, step, vec2 } from "three/tsl";
+import { atan, fract, mix, smoothstep, step, vec2 } from "three/tsl";
 import type { Node, UniformNode } from "three/webgpu";
 
 import { brushNoise, createGlowPaint, past } from "../../drawing/paint/brush";
@@ -96,9 +96,12 @@ function alongBorder({ length, halfWidth }: ReachLook, place: Node<"vec2">): Nod
 }
 
 /** Color at the border and a clean middle, so the ground and who stands on it are still seen. */
-export function createReachPaint(look: ReachLook): ReturnType<typeof createGlowPaint> {
+export function createReachPaint(
+  look: ReachLook,
+  { place, positionNode }: { place: Node<"vec2">; positionNode: Node<"vec3"> },
+): ReturnType<typeof createGlowPaint> {
   const { length, halfWidth, core, deep, light, ready, open, arrows, wind, star } = look;
-  const place = attribute<"vec2">("place", "vec2");
+
   const hairs = brushNoise(place.mul(HAIRS_PER_METER));
   const away = vec2(place.x.sub(place.x.clamp(0, length)), place.y).length();
   const inside = halfWidth.sub(away);
@@ -125,6 +128,7 @@ export function createReachPaint(look: ReachLook): ReturnType<typeof createGlowP
     .mul(mix(0.55, 1, ready));
 
   return createGlowPaint({
+    positionNode,
     colorNode: mix(paint("#2b1a12"), mix(deep.rgb, light.rgb, bright), body),
     opacityNode: fill.mul(body).max(bright.mul(0.92)).max(shade.mul(0.3)).mul(strength).mul(open),
   });

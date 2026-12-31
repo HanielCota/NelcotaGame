@@ -8,11 +8,11 @@ import { groundHeightAt } from "../map/terrain";
 import type { Deck } from "../map/waters";
 
 /** The feet stay this far from the edge of the planks. */
-const EDGE_METERS = 0.25;
+export const EDGE_METERS = 0.25;
 
 /** The planks of the bridge, measured in its model: an arch from one shore to the other. */
-const ARCH = { halfLength: 3.7, halfWidth: 1.45, endMeters: 0.76, middleMeters: 1.37 };
-const RAMP_METERS = 0.9;
+export const ARCH = { halfLength: 3.7, halfWidth: 1.45, endMeters: 0.76, middleMeters: 1.37 };
+export const RAMP_METERS = 0.9;
 
 /** Water up to the knees slows nobody. Deeper than this, nobody enters. */
 export const DEEPEST_STEP_METERS = 0.42;
