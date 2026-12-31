@@ -8,8 +8,9 @@ import { landAxeBlow } from "./axe/axe-strikes";
 import { landFlameLane } from "./bonfire/flame-lane";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
+import { landGougeCut } from "./engraving/gouge-cut";
+import { landPageCut } from "./engraving/page-fold";
 import { type Foe, gapTo, gapToWay } from "./foe";
-import { landRepulsion } from "./gravity/hold/repulsion";
 import { isLeafAction } from "./leaves/leaf-action";
 import { landLeafBlow } from "./leaves/leaf-strikes";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
@@ -50,12 +51,13 @@ export type StrikeKind =
   | "lavaMeteor"
   | "lava"
   | "blaze"
-  | "bump"
-  | "hurl"
-  | "barrel"
-  | "repulsion"
-  | "wallCrash"
-  | "collapse"
+  | "gougeCut"
+  | "jaguarLeap"
+  | "jaguarBite"
+  | "oxTrample"
+  | "risenOx"
+  | "pageCut"
+  | "pageClose"
   | "nobleCut"
   | "nobleFinish"
   | "conjuredCut"
@@ -112,7 +114,7 @@ interface StrikeEffect {
   readonly blazes: boolean;
   /** For how long something holds the feet of who is too big to be stopped. */
   readonly slowSeconds: number;
-  /** For how long it leaves somebody dizzy. A boss only when it falls from the air. */
+  /** For how long it leaves somebody dizzy. Almost nothing does it to a boss. */
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
   readonly feeds: boolean;
@@ -203,16 +205,14 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   lavaMeteor: { ...SPELL, move: "skySword", push: 14, blazes: true },
   lava: { ...SPELL, move: "skySword", push: 0, isLight: true, isQuiet: true, blazes: true },
   blaze: { ...SPELL, move: "swing", push: 0, isLight: true, isQuiet: true },
-  arcaneBolt: { ...STEEL, move: "swing", push: 2, isLight: true },
-  // It slides for two meters.
-  strongArcaneBolt: { ...STEEL, move: "swing", push: 18 },
-  mirrorBolt: { ...STEEL, move: "parry", push: 5 },
-  bump: { ...STEEL, move: "whirlwind", push: 13 },
-  hurl: { ...STEEL, move: "whirlwind", push: 14, dizzySeconds: 1.4 },
-  barrel: { ...STEEL, move: "whirlwind", push: 12 },
-  repulsion: { ...STEEL, move: "dash", push: 52 },
-  wallCrash: { ...STEEL, move: "dash", push: 0, dizzySeconds: 2 },
-  collapse: { ...STEEL, move: "skySword", push: 0, dizzySeconds: 3, givesPower: false },
+  gougeCut: { ...STEEL, move: "swing", push: 3.5, isLight: true },
+  paperFalcon: { ...STEEL, move: "swing", push: 6 },
+  jaguarLeap: { ...HOLD, move: "whirlwind", dizzySeconds: 2 },
+  jaguarBite: { ...HOLD, move: "whirlwind", isLight: true, isQuiet: true },
+  oxTrample: { ...STEEL, move: "dash", push: 12, dizzySeconds: 1.25 },
+  risenOx: { ...STEEL, move: "dash", push: 12 },
+  pageCut: { ...STEEL, move: "parry", push: 9 },
+  pageClose: { ...HOLD, move: "skySword", dizzySeconds: 1.5, givesPower: false },
   nobleCut: { ...STEEL, move: "swing", push: 4, isLight: true },
   nobleFinish: { ...STEEL, move: "swing", push: 10 },
   leafWave: { ...STEEL, move: "swing", push: 3, isLight: true },
@@ -364,6 +364,15 @@ function landFrost(
     : null;
 }
 
+/** The blows of the gouge itself. The beasts strike alone. */
+function landCarving(player: Player, action: Action, foes: readonly Foe[]): Strike | null {
+  if (action.kind === "gougeCut") {
+    return landGougeCut(player, action, foes);
+  }
+
+  return action.kind === "pageFold" ? landPageCut(player, foes) : null;
+}
+
 /** The blow that a player lands in this step, or null. The skills that fly alone are not here. */
 export function landStrike(
   player: Player,
@@ -400,11 +409,11 @@ export function landStrike(
     return landFlameLane(player, foes);
   }
 
-  if (action.kind === "repulsion") {
-    return landRepulsion(player, foes);
+  if (action.kind === "counter") {
+    return landCounter(player, action, foes, blowDamage);
   }
 
-  return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;
+  return landCarving(player, action, foes);
 }
 
 /** What a strike adds to the strongest skill of who gave it. A dummy gives nothing. */

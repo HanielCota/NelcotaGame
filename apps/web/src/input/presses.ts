@@ -1,6 +1,7 @@
 import {
   AIMED_SKILLS,
   type AimedSkill,
+  endsWithAttack,
   growsWhileHeld,
   type HeroKind,
   startsAtOnce,
@@ -55,21 +56,7 @@ export class Presses {
 
   /** Something went down, and `release` or `cancel` will tell when the same holder goes up. */
   hold(want: Want, holder: string): void {
-    if (this.hero !== null && growsWhileHeld(this.hero, want)) {
-      const skill = toAimedSkill(want);
-
-      this.aimed = null;
-      this.growing = skill === undefined ? null : { skill, holder };
-      this.press(want);
-
-      return;
-    }
-
-    if (this.hero !== null && startsAtOnce(this.hero, want)) {
-      this.aimed = null;
-      this.holders.clear(); // an attack that was already held would end the skill at once
-      this.press(want);
-
+    if (this.hero !== null && this.startAtOnce(this.hero, want, holder)) {
       return;
     }
 
@@ -90,6 +77,25 @@ export class Presses {
     }
 
     this.press(want); // even when it is released before the next picture
+  }
+
+  /** Tells if this move of this hero did not have to wait for its button to go up. */
+  private startAtOnce(hero: HeroKind, want: Want, holder: string): boolean {
+    if (endsWithAttack(hero, want)) {
+      this.holders.clear(); // an attack that was already held would end the skill at once
+    }
+
+    if (!startsAtOnce(hero, want)) {
+      return false;
+    }
+
+    const skill = growsWhileHeld(hero, want) ? toAimedSkill(want) : undefined;
+
+    this.aimed = null;
+    this.growing = skill === undefined ? this.growing : { skill, holder };
+    this.press(want);
+
+    return true;
   }
 
   release(holder: string): void {

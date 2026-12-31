@@ -2,21 +2,23 @@ import type {
   Arrow,
   ArrowRain,
   BatFlock,
+  Beast,
   Called,
+  Drawing,
   FallingSword,
-  Grasp,
   Hearth,
   LavaMeteor,
   LeafSphere,
   LunarField,
+  PeacockPage,
   ThrownAxe,
   UmbralRift,
   Whirlwind,
 } from "@nelcota/game";
-import { THROWABLES } from "@nelcota/game";
+import { DRAWN_BEASTS } from "@nelcota/game";
 import * as v from "valibot";
 
-import { amount, id, listOf, place, steps } from "../values";
+import { amount, id, listOf, place, point, steps } from "../values";
 import { arrowKind } from "./events";
 
 /** More than this of anything never fits in what somebody sees. */
@@ -97,14 +99,34 @@ const lavaMeteor: v.GenericSchema<unknown, LavaMeteor> = v.strictObject({
   steps,
 });
 
-const grasp: v.GenericSchema<unknown, Grasp> = v.strictObject({
+const drawnBeast = v.picklist(DRAWN_BEASTS);
+
+const beast: v.GenericSchema<unknown, Beast> = v.strictObject({
+  id,
+  owner: id,
+  beast: drawnBeast,
+  ...place,
+  heading: amount,
+  steps,
+  isRisen: v.boolean(),
+  foe: v.nullable(id),
+  target: point,
+});
+
+const drawing: v.GenericSchema<unknown, Drawing> = v.strictObject({
+  id,
+  owner: id,
+  beast: drawnBeast,
+  ...place,
+  heading: amount,
+  steps,
+});
+
+const peacockPage: v.GenericSchema<unknown, PeacockPage> = v.strictObject({
   id,
   owner: id,
   ...place,
-  height: amount,
   steps,
-  foe: v.nullable(id),
-  thing: v.nullable(v.picklist(THROWABLES)),
 });
 
 const leafSphere: v.GenericSchema<unknown, LeafSphere> = v.strictObject({
@@ -126,6 +148,8 @@ export const called = {
   umbralRifts: listOf(umbralRift, MAX_THINGS),
   hearths: listOf(hearth, MAX_THINGS),
   lavaMeteors: listOf(lavaMeteor, MAX_THINGS),
-  grasps: listOf(grasp, MAX_THINGS),
+  beasts: listOf(beast, MAX_THINGS),
+  drawings: listOf(drawing, MAX_THINGS),
+  peacockPages: listOf(peacockPage, MAX_THINGS),
   leafSpheres: listOf(leafSphere, MAX_THINGS),
 } satisfies Record<keyof Called, v.GenericSchema>;

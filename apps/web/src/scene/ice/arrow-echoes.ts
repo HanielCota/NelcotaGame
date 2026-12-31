@@ -3,7 +3,7 @@ import { ARROWS } from "@nelcota/game";
 import { SPARK_LOOKS } from "../bonfire/spark-shot";
 import { FLAME_LOOKS } from "../eclipse/abyss/flame-shot";
 import { DART_LOOKS } from "../eclipse/dart/dart-shot";
-import { BOLT_LOOKS } from "../gravity/arcane-bolt";
+import { FALCON_LOOKS } from "../engraving/beasts/paper-falcon";
 import { LEAF_SHOT_LOOKS } from "../imperial/blades/leaf-shots";
 import { ARROW_LOOKS, type DrawnArrow, type ShownArrow } from "./ice-arrow";
 
@@ -12,7 +12,7 @@ const LOOKS = {
   ...DART_LOOKS,
   ...FLAME_LOOKS,
   ...SPARK_LOOKS,
-  ...BOLT_LOOKS,
+  ...FALCON_LOOKS,
   ...LEAF_SHOT_LOOKS,
 };
 

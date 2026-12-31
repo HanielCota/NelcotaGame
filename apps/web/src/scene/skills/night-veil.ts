@@ -1,8 +1,6 @@
 import {
   type Action,
   ASCENSION,
-  COLLAPSE,
-  CRUSH,
   FALLING_SWORD,
   JUDGEMENT,
   METEOR_CALL,
@@ -45,15 +43,10 @@ const NIGHTS: Partial<Readonly<Record<Action["kind"], Color>>> = {
   meteorCall: LAVA_NIGHT,
   ascension: STORM_NIGHT,
   judgement: STORM_NIGHT,
-  collapse: VIOLET_NIGHT,
-  crush: VIOLET_NIGHT,
 };
 
 /** The beam lasts longer than the others, so who fights is seen better in this night. */
 const ECLIPSE_DARKNESS = 0.72;
-
-/** Only a little, because he still has to choose where everything falls. */
-const COLLAPSE_DARKNESS = 0.55;
 
 /** Before the light of the supreme form opens. */
 const ASCENSION_DARKNESS = 0.7;
@@ -110,14 +103,6 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
     const { landsAt } = FALLING_SWORD;
 
     return 1 - stepOf(sword.seconds, landsAt, landsAt + CLEAR_SECONDS);
-  }
-
-  if (action.kind === "collapse") {
-    return COLLAPSE_DARKNESS * stepOf(actionSeconds, 0, COLLAPSE.liftsAt);
-  }
-
-  if (action.kind === "crush") {
-    return COLLAPSE_DARKNESS * (1 - stepOf(actionSeconds, CRUSH.landsAt, CRUSH.seconds));
   }
 
   if (action.kind === "skySword") {

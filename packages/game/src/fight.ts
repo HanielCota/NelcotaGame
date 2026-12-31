@@ -5,7 +5,6 @@ import { Care } from "./combat/bonfire/care";
 import { CalledSkills } from "./combat/called/called-skills";
 import type { Field } from "./combat/called/field";
 import type { Foe } from "./combat/foe";
-import { rewardCollision } from "./combat/gravity/domain";
 import { baitOf } from "./combat/leaves/leaf-form";
 import { spendPride } from "./combat/leaves/leaf-guard";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
@@ -88,6 +87,7 @@ export class Fight {
 
       return owner === undefined || isFallen(owner) ? null : owner;
     },
+    readPeople: () => [...this.players.values()].filter((player) => !isFallen(player)),
   };
 
   constructor(phase: Phase = 1, horde = new Horde(growEnemies(phase)), seed = 1) {
@@ -333,7 +333,7 @@ export class Fight {
     for (const { foe, damage: usual } of strike.hits) {
       const { x, z } = foe;
       const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
-      const share = (isBlocked ? BLOCKED_SHARE : 1) * this.horde.weaknessOf(foe.id, kind);
+      const share = isBlocked ? BLOCKED_SHARE : 1;
       const damage = damageBy(this.players.get(who), kind, usual, this.chance) * share;
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
@@ -352,7 +352,6 @@ export class Fight {
 
       if (defeated !== null) {
         this.countDefeat(who, defeated);
-        rewardCollision(this.players, who, kind);
         rewardMark(this.players, who, defeated.id);
       }
     }
@@ -511,7 +510,7 @@ export class Fight {
         continue;
       }
 
-      if (this.called.mirror(this.players, who, blow, this.events) || !blow.reaches(player)) {
+      if (!blow.reaches(player)) {
         continue;
       }
 

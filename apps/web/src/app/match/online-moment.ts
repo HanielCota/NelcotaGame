@@ -66,7 +66,6 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
   "blessed",
   "covered",
   "absorbed",
-  "caught",
 ]);
 
 /** What leaves the body is drawn with the others, in the past. */
@@ -109,15 +108,14 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   lavaMeteor: true,
   lava: true,
   blaze: true,
-  arcaneBolt: true,
-  strongArcaneBolt: true,
-  mirrorBolt: true,
-  bump: true, // it goes with who is drawn in the past
-  hurl: true,
-  barrel: true,
-  repulsion: false,
-  wallCrash: true,
-  collapse: true,
+  gougeCut: false,
+  paperFalcon: true,
+  jaguarLeap: true,
+  jaguarBite: true,
+  oxTrample: true, // it goes with who is drawn in the past
+  risenOx: true,
+  pageCut: false,
+  pageClose: true,
   nobleCut: false,
   nobleFinish: false,
   conjuredCut: false,

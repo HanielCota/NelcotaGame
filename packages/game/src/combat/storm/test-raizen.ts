@@ -3,7 +3,7 @@ import type { Fight } from "../../fight";
 import { FULL_HEALTH, type Player, POWER_TO_FILL } from "../../players/player";
 import { stepsIn } from "../../time";
 import { HERE, hitsOf, meet, playerOf } from "../eclipse/test-mage";
-import { cashewAt } from "../gravity/test-niri";
+import { cashewAt } from "../engraving/test-niri";
 import type { StrikeKind } from "../strikes";
 import { CALM_STORM, type StormForm } from "./storm-form";
 import { markFoe, type StormMark } from "./storm-marks";

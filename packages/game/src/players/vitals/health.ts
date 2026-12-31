@@ -48,7 +48,6 @@ export function hurtPlayer(player: Player, damage: number): Player {
     action: health === 0 ? { kind: "fallen", steps: 0 } : player.action,
     ailment: health === 0 ? null : player.ailment,
     barrier: health === 0 ? null : player.barrier,
-    mirror: health === 0 ? null : player.mirror,
   };
 }
 

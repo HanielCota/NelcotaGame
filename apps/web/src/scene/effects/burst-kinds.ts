@@ -26,7 +26,6 @@ const STRAW = ["#f0c65f", "#e2b34f", "#c08d33"] as const;
 const BLEEDING = ["#ff4a5f", "#d8163a", "#8f0f2c"] as const;
 const STARS = ["#ffffff", "#e3d0ff", "#a66bff"] as const;
 const AMETHYST = ["#d3b5ff", "#a66bff", "#6a2fd6"] as const;
-const BLACK_ROCK = ["#2b2340", "#544776", "#a66bff"] as const;
 const ABYSS = ["#7536d6", "#b787f5", "#4a1fa0"] as const;
 const EMBERS = ["#ff7733", "#ffb066", "#b787f5"] as const;
 const NIGHT = ["#c2183f", "#7a1033", "#3a1330"] as const;
@@ -120,24 +119,6 @@ export const BURSTS = {
     rise: 1.2,
     size: 0.15,
     seconds: 0.8,
-  },
-  blackRocks: {
-    shape: "shard",
-    tones: BLACK_ROCK,
-    count: 8,
-    speed: 5.2,
-    rise: 1.3,
-    size: 0.16,
-    seconds: 0.65,
-  },
-  manyBlackRocks: {
-    shape: "shard",
-    tones: BLACK_ROCK,
-    count: 22,
-    speed: 8,
-    rise: 1.7,
-    size: 0.25,
-    seconds: 0.95,
   },
   starDust: {
     shape: "glint",

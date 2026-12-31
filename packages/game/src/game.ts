@@ -34,17 +34,24 @@ export { DARK_NOVA } from "./combat/eclipse/dark-nova";
 export { MOON_SEAL, placeOfShard, type Seal } from "./combat/eclipse/moon-seal";
 export { UMBRAL_RIFT, type UmbralRift } from "./combat/eclipse/umbral-rift";
 export {
-  ARCANE_MIRROR,
-  ARCANE_SHOT,
-  BUMP,
-  COLLAPSE,
-  CRUSH,
-  GRAVITY,
-  HURL,
-  LEVITATION,
-  REPULSION,
-} from "./combat/gravity/gravity-skills";
-export type { Mirror } from "./combat/gravity/arcane-mirror";
+  FALCON_CUT,
+  GOUGE_CUT,
+  JAGUAR_CALL,
+  OX_RIDE,
+  PAGE_FOLD,
+  PEACOCK_CALL,
+} from "./combat/engraving/engraving-skills";
+export { isFlat } from "./combat/engraving/page-fold";
+export type { Beast } from "./combat/engraving/beasts/beast";
+export {
+  DRAWING,
+  type Drawing,
+  DRAWN_BEASTS,
+  type DrawnBeast,
+} from "./combat/engraving/beasts/drawing";
+export { JAGUAR } from "./combat/engraving/beasts/jaguar";
+export { OX } from "./combat/engraving/beasts/ox";
+export { PEACOCK_PAGE, type PeacockPage } from "./combat/engraving/beasts/peacock-page";
 export {
   arenaSwords,
   isTransformed,
@@ -83,7 +90,7 @@ export {
   SWORD_ARENA,
   WHITE_RAY,
 } from "./combat/leaves/leaf-skills";
-export { growsWhileHeld, startsAtOnce } from "./combat/gravity/domain";
+export { endsWithAttack, growsWhileHeld, startsAtOnce } from "./combat/aiming/at-once";
 export {
   cutsOf,
   executionCutAt,
@@ -120,16 +127,6 @@ export {
   TRIANGLE_CAGE,
   UNTOUCHABLE,
 } from "./combat/storm/storm-skills";
-export type { Carried } from "./combat/gravity/hold/carried";
-export {
-  type Flight,
-  flightOf,
-  landingOfThrow,
-  placeInFlight,
-  throwTarget,
-} from "./combat/gravity/hold/flight";
-export type { Grasp } from "./combat/gravity/hold/levitation-grasp";
-export { type Throwable, THROWABLES } from "./combat/gravity/hold/throwables";
 export { ABYSS_FIRE, isBurning } from "./combat/eclipse/crystals";
 export { beamWay } from "./combat/eclipse/total-eclipse";
 export {

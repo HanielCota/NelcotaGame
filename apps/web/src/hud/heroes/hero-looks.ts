@@ -27,11 +27,11 @@ import iceRain from "../../../assets/icons/ice-archer/ice-rain.webp";
 import iceShot from "../../../assets/icons/ice-archer/shot.webp";
 import volley from "../../../assets/icons/ice-archer/volley.webp";
 import winterArrow from "../../../assets/icons/ice-archer/winter-arrow.webp";
-import levitation from "../../../assets/icons/niri/arcane-levitation.webp";
-import arcaneMirror from "../../../assets/icons/niri/arcane-mirror.webp";
-import arcaneShot from "../../../assets/icons/niri/arcane-shot.webp";
-import collapse from "../../../assets/icons/niri/gravitational-collapse.webp";
-import repulsion from "../../../assets/icons/niri/repulsion.webp";
+import gougeCut from "../../../assets/icons/niri/gouge-cut.webp";
+import jaguar from "../../../assets/icons/niri/jaguar.webp";
+import ox from "../../../assets/icons/niri/ox.webp";
+import pageFold from "../../../assets/icons/niri/page-fold.webp";
+import peacock from "../../../assets/icons/niri/peacock.webp";
 import dash from "../../../assets/icons/swordswoman/dash.webp";
 import parry from "../../../assets/icons/swordswoman/parry.webp";
 import skySword from "../../../assets/icons/swordswoman/sky-sword.webp";
@@ -265,46 +265,50 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
     },
   },
-  gravityMage: {
+  engraver: {
     role: "Niri",
     article: "o",
     icon: niriIcon,
     portrait: niriPortrait,
     art: niriArt,
-    color: "#3f4cb8",
-    about: "Prodígio da academia de magia. Tira o peso dos inimigos e usa cada um deles como arma.",
+    color: "#0f6f72",
+    about:
+      "Gravador de cordel. As feras que ele entalha saltam do papel, e o desenho fica no chão para atacar de novo.",
     moves: {
       swing: {
-        name: "Disparo Arcano",
-        about: "Três magias seguidas, também andando. A terceira empurra.",
-        icon: arcaneShot,
-        blow: "Dano da terceira magia",
+        name: "Talho",
+        about:
+          "Dois cortes de tinta, também andando. O terceiro vira um carcará que atravessa todos.",
+        icon: gougeCut,
+        blow: "Dano do carcará",
       },
       whirlwind: {
-        name: "Levitação Arcana",
+        name: "Onça",
         about:
-          "Um toque ergue um inimigo, até um chefe, e o mouse o leva pelo ar. O ataque arremessa, e outro toque solta.",
-        icon: levitation,
-        blow: "Dano do impacto",
+          "Salta em quem você aponta e prende por 2 segundos. Em um chefe, ela fica agarrada e morde cinco vezes.",
+        icon: jaguar,
+        blow: "Dano do salto",
       },
       dash: {
-        name: "Repulsão",
-        about: "Joga longe todos em volta. Quem bate em uma parede fica atordoado.",
-        icon: repulsion,
-        blow: "Dano da onda",
+        name: "Boi Bravo",
+        about:
+          "Monte no boi e guie com a mira, atropelando todos. Interrompe até o golpe de um chefe. Outro toque salta.",
+        icon: ox,
+        blow: "Dano do atropelo",
       },
       parry: {
-        name: "Espelho Arcano",
-        about: "Por 3 segundos nada machuca você: cada golpe volta sozinho, com o dobro do dano.",
-        icon: arcaneMirror,
-        blow: "Dano devolvido",
+        name: "Virar Papel",
+        about:
+          "Vira um desenho no chão, que nada acerta, desliza por 1,5 segundo e sai com um corte em volta.",
+        icon: pageFold,
+        blow: "Dano do corte",
       },
       skySword: {
-        name: "Colapso Gravitacional",
+        name: "Pavão Encantado",
         about:
-          "Ergue todos em volta, até os chefes, e o mouse leva o grupo. O ataque esmaga todos no chão.",
-        icon: collapse,
-        blow: "Dano da queda",
+          "O chão vira uma página por 6 segundos, onde os desenhos não se gastam. No fim, ela se fecha em todos.",
+        icon: peacock,
+        blow: "Dano da página",
       },
     },
   },

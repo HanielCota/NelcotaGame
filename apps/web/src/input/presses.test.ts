@@ -107,7 +107,7 @@ describe("a skill that needs no aim", () => {
   test("starts on the way down, and nobody has to hold its button", () => {
     const presses = new Presses();
 
-    presses.playWith("gravityMage");
+    presses.playWith("engraver");
     presses.hold("whirlwind", "mouse right");
 
     expect(presses.take()).toEqual(["whirlwind"]);
@@ -125,13 +125,31 @@ describe("a skill that needs no aim", () => {
   test("an attack that was already held waits for a new press", () => {
     const presses = new Presses();
 
-    presses.playWith("gravityMage");
+    presses.playWith("engraver");
+    presses.hold("swing", "mouse left");
+    presses.take();
+    presses.hold("dash", "KeyQ");
+
+    expect(presses.take()).toEqual(["dash"]);
+    expect(presses.take()).toEqual([]);
+
+    presses.hold("swing", "mouse left");
+    presses.take();
+    presses.hold("parry", "KeyE");
+
+    expect(presses.take()).toEqual(["parry"]);
+  });
+
+  test("an attack that ends nothing goes on by itself", () => {
+    const presses = new Presses();
+
+    presses.playWith("engraver");
     presses.hold("swing", "mouse left");
     presses.take();
     presses.hold("whirlwind", "mouse right");
 
-    expect(presses.take()).toEqual(["whirlwind"]);
-    expect(presses.take()).toEqual([]);
+    expect(presses.take()).toEqual(["whirlwind", "swing"]);
+    expect(presses.take()).toEqual(["swing"]);
   });
 
   test("the swordsman of the leaves changes his stage and calls his leaves on the way down", () => {

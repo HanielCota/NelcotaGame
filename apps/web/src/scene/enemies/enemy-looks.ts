@@ -74,6 +74,9 @@ const BOSS_METERS: Record<BossKind, number> = {
   cajuBravo: 9.6,
 };
 
+/** From the feet of a common fruit to its top. */
+const FRUIT_METERS = 1.25;
+
 /** The first phase has the colors of the models, and the light of the others changes everybody. */
 interface EnemyLook {
   /** From 0, gray, to 1, the colors of the model. */
@@ -169,6 +172,16 @@ export function sizeOf(kind: EnemyKind): number {
   return isBoss(kind)
     ? BOSS_METERS[kind] / BOSS_MODEL_METERS
     : ENEMIES[kind].radius / ENEMIES[FRUIT_MODELS[kind]].radius;
+}
+
+/** How big a body is, for what holds it. */
+export function bodyMetersOf(kind: EnemyKind): {
+  readonly radius: number;
+  readonly height: number;
+} {
+  const { radius } = ENEMIES[kind];
+
+  return { radius, height: isBoss(kind) ? BOSS_METERS[kind] : FRUIT_METERS * sizeOf(kind) };
 }
 
 /** The paint of one body, which changes with the phase. */

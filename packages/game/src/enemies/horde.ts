@@ -1,7 +1,5 @@
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { newSeal, sealAfter } from "../combat/eclipse/moon-seal";
-import { weaknessTo } from "../combat/gravity/weakness";
-import type { StrikeKind } from "../combat/strikes";
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
@@ -12,7 +10,6 @@ import { circle, middleOf } from "./attacks/shape";
 import {
   type Blow,
   carryEnemy,
-  floatEnemy,
   hurtEnemy,
   isCaughtByWind,
   type Pull,
@@ -30,7 +27,6 @@ import {
   isInReach,
   type PartySize,
   partySizeOf,
-  type Perch,
   RIPE,
 } from "./enemy";
 import { stepEnemy } from "./mind/step-enemy";
@@ -175,13 +171,6 @@ export class Horde {
     return enemy !== undefined && isBlocked(enemy, blow);
   }
 
-  /** How many times the usual damage this blow does to somebody without weight. */
-  weaknessOf(id: string, strike: StrikeKind): number {
-    const enemy = this.find(id);
-
-    return enemy === undefined ? 1 : weaknessTo(enemy, strike);
-  }
-
   /** Returns the enemy when this blow defeats it. Who is not an enemy, such as a dummy, is ignored. */
   hurt(id: string, blow: Blow): Enemy | null {
     const enemy = this.find(id);
@@ -226,14 +215,6 @@ export class Horde {
   /** Only in the step that comes. */
   slow(ids: readonly string[]): void {
     this.change(ids, (enemy) => ({ ...enemy, slowSteps: SLOW_STEPS }));
-  }
-
-  weaken(ids: readonly string[], steps: number): void {
-    this.change(ids, (enemy) => ({ ...enemy, weakSteps: Math.max(enemy.weakSteps, steps) }));
-  }
-
-  float(id: string, spot: Perch): void {
-    this.change([id], (enemy) => (isInReach(enemy) ? floatEnemy(enemy, spot) : enemy));
   }
 
   /** Moves who is inside the wind with it. Without an after, the wind is over and lets them go. */

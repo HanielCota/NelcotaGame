@@ -4,6 +4,8 @@ import { isBlazing } from "../combat/bonfire/blaze";
 import { FROST_LEAP, ICE_VOLLEY } from "../combat/bow/ice-skills";
 import { isSealed, MOON_SEAL } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
+import { DRAWING } from "../combat/engraving/beasts/drawing";
+import { OX_RIDE } from "../combat/engraving/engraving-skills";
 import { CALM_STORM } from "../combat/storm/storm-form";
 import { THUNDER_TOP } from "../combat/storm/storm-skills";
 import type { Levels } from "../combat/upgrades";
@@ -137,14 +139,34 @@ function planOfBonfire(player: Player, boss: Enemy): Plan {
   return { walk: comeTo(player, boss, FAR), wants: [...skills, "swing"] };
 }
 
-/** He throws the boss as soon as it floats. A second press of the same button would only let it go. */
-function planOfNiri(player: Player, boss: Enemy): Plan {
-  const lift = player.carried === null ? (["whirlwind"] as const) : [];
+/** The closest drawing of his that nobody is on, or null. */
+function drawingOf({ called }: Fight, player: Player): GroundPoint | null {
+  return (
+    called.drawings
+      .filter((drawing) => metersBetween(drawing, player) > DRAWING.stepReach)
+      .toSorted((one, other) => metersBetween(one, player) - metersBetween(other, player))[0] ??
+    null
+  );
+}
 
-  return {
-    walk: comeTo(player, boss, FAR),
-    wants: ["skySword", ...lift, "dash", "swing"],
-  };
+/**
+ * He walks to his drawings while they are there. The ox only runs until it goes through the boss, and
+ * then he jumps off.
+ */
+function planOfNiri(player: Player, boss: Enemy, fight: Fight): Plan {
+  const { action } = player;
+
+  if (action.kind === "oxRide") {
+    return { walk: STANDING.walk, wants: isPast(action, OX_RIDE.readyAt) ? ["dash"] : [] };
+  }
+
+  const drawing = drawingOf(fight, player);
+  const walk =
+    drawing === null
+      ? comeTo(player, boss, CLOSE)
+      : pointAhead({ x: 0, z: 0 }, headingTo(player, drawing), 1);
+
+  return { walk, wants: ["skySword", "whirlwind", "dash", "parry", "swing"] };
 }
 
 /** The katana has nothing ready any more, and the leaves have. */
@@ -215,7 +237,7 @@ function planOfRaizen(player: Player, boss: Enemy): Plan {
   };
 }
 
-function planOf(player: Player, boss: Enemy): Plan {
+function planOf(player: Player, boss: Enemy, fight: Fight): Plan {
   switch (player.hero) {
     case "eclipseMage":
       return planOfMage(player, boss);
@@ -228,8 +250,8 @@ function planOf(player: Player, boss: Enemy): Plan {
         walk: comeTo(player, boss, CLOSE),
         wants: ["skySword", "parry", "whirlwind", "dash", "swing"],
       };
-    case "gravityMage":
-      return planOfNiri(player, boss);
+    case "engraver":
+      return planOfNiri(player, boss, fight);
     case "leafSwordsman":
       return planOfCaetano(player, boss);
     case "stormRunner":
@@ -251,7 +273,7 @@ function isReady({ waits }: Player, want: Want): boolean {
 }
 
 function isFarFighter(hero: HeroKind): boolean {
-  return hero === "iceArcher" || hero === "bonfireMage" || hero === "gravityMage";
+  return hero === "iceArcher" || hero === "bonfireMage";
 }
 
 /** The damage of each second, from full power to the end of the race. */
@@ -276,7 +298,7 @@ export function damagePerSecond({ hero, seconds, levels, taken }: Race): number 
       throw new Error("Ana left the race.");
     }
 
-    const { walk, wants } = planOf(player, boss);
+    const { walk, wants } = planOf(player, boss, fight);
 
     fight.wish("ana", {
       ...STANDING,

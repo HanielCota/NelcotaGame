@@ -83,17 +83,16 @@ const BONFIRE_MOVES = [
   "cheer",
 ] as const;
 
-const GRAVITY_MOVES = [
+const ENGRAVER_MOVES = [
   "dodge",
   "fall",
-  "arcaneShot",
-  "strongArcaneShot",
-  "levitation",
-  "hurl",
-  "repulsion",
-  "arcaneMirror",
-  "collapse",
-  "crush",
+  "gougeRight",
+  "gougeLeft",
+  "falconCut",
+  "jaguarCall",
+  "oxRide",
+  "pageFold",
+  "peacockCall",
   "rise",
   "cheer",
 ] as const;
@@ -136,7 +135,7 @@ export type Move = (
   | typeof AXE_MOVES
   | typeof ECLIPSE_MOVES
   | typeof BONFIRE_MOVES
-  | typeof GRAVITY_MOVES
+  | typeof ENGRAVER_MOVES
   | typeof LEAF_MOVES
   | typeof STORM_MOVES
 )[number];
@@ -148,7 +147,7 @@ export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   vampireMaid: AXE_MOVES,
   eclipseMage: ECLIPSE_MOVES,
   bonfireMage: BONFIRE_MOVES,
-  gravityMage: GRAVITY_MOVES,
+  engraver: ENGRAVER_MOVES,
   leafSwordsman: LEAF_MOVES,
   stormRunner: STORM_MOVES,
 };
@@ -166,7 +165,7 @@ const COMBOS = {
   cleave: ["cleaveRight", "cleaveLeft", "reap"],
   astralDart: ["astralDart", "astralDart", "strongDart"],
   spark: ["spark", "spark", "strongSpark"],
-  arcaneShot: ["arcaneShot", "arcaneShot", "strongArcaneShot"],
+  gougeCut: ["gougeRight", "gougeLeft", "falconCut"],
   nobleCut: ["nobleRight", "nobleLeft", "nobleHigh", "nobleSpin"],
 } as const satisfies Partial<Record<Action["kind"], readonly Move[]>>;
 
@@ -181,7 +180,6 @@ function answerOf(
 }
 
 /** What lasts for as long as the person wants: a start, and then a movement that ends where it starts. */
-const LEVITATION_LOOP = { startsAt: 0.5, seconds: 2.4 } as const;
 const CONTROL_LOOP = { startsAt: 0.3, seconds: 1.8 } as const;
 
 function loopedAt(
@@ -232,8 +230,6 @@ function usualMoveOf(
       return { move: "shotStrong", seconds };
     case "umbralStep":
       return { move: action.isBack ? "umbralBack" : "umbralStep", seconds };
-    case "levitation":
-      return { move: "levitation", seconds: loopedAt(seconds, LEVITATION_LOOP) };
     case "fallen":
       return { move: "fall", seconds };
     case "counter":

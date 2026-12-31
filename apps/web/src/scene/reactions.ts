@@ -24,7 +24,6 @@ import { type Burst, createBursts } from "./effects/bursts";
 import { isGroundShaking, splashesOf } from "./enemies/attacks/splashes";
 import type { Enemies } from "./enemies/enemies";
 import type { ShownEnemy } from "./enemies/stance";
-import { Craters } from "./gravity/collapse/craters";
 import { IceEffects } from "./ice/ice-effects";
 import { ImperialEffects } from "./imperial/imperial-effects";
 import type { Aimed, ShownFight } from "./shown-fight";
@@ -103,7 +102,6 @@ export class Reactions {
   });
   private readonly eclipse = new EclipseEffects();
   private readonly threads = new BloodThreads();
-  private readonly craters = new Craters();
   private readonly imperial = new ImperialEffects();
   private readonly storm = new StormEffects();
   private readonly endedAilments = createAilmentWatch();
@@ -119,7 +117,6 @@ export class Reactions {
       this.ice.object,
       this.eclipse.object,
       this.threads.object,
-      this.craters.object,
       this.imperial.object,
       this.storm.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
@@ -179,7 +176,6 @@ export class Reactions {
       this.people.find(who)?.feed();
     }
 
-    this.craters.show(seconds);
     this.imperial.show(seconds);
     this.storm.show(seconds);
   }
@@ -222,10 +218,6 @@ export class Reactions {
         this.throw(BURSTS.hitSparks, event, 1.1);
         this.feel(event.who, 0.6);
         this.people.find(event.who)?.flinch();
-        break;
-      case "caught":
-        this.eclipse.flash(event, 1.5);
-        this.feel(event.who, 0.2);
         break;
       case "fell":
         this.feel(event.who, 1);
@@ -345,10 +337,6 @@ export class Reactions {
   private leave(strike: EventOf<"landed">["strike"], to: GroundPoint): void {
     if (strike === "frostNova") {
       this.ice.freeze(to);
-    }
-
-    if (strike === "collapse") {
-      this.craters.open(to);
     }
 
     if (strike === "nightfall") {

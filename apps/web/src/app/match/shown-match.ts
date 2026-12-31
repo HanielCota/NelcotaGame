@@ -45,7 +45,6 @@ type Look = Pick<
   | "rebirths"
   | "unarmedSteps"
   | "night"
-  | "mirror"
   | "ailment"
   | "barrier"
   | "form"
@@ -54,7 +53,7 @@ type Look = Pick<
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
 export type ShownPlayer = Look &
-  Pick<Player, "carried" | "waits" | "power" | "drinks" | "stamina" | "gifts" | "purse"> &
+  Pick<Player, "waits" | "power" | "drinks" | "stamina" | "gifts" | "purse"> &
   Clocks;
 
 /** Somebody else of the same room. */
@@ -181,16 +180,8 @@ function lookBetween<Any extends Look>({
   };
 }
 
-function carriedBetween({ before, after, share }: Between<Player>): Player["carried"] {
-  const [from, to] = [before.carried, after.carried];
-
-  return from === null || to === null || from.foe !== to.foe
-    ? to
-    : { ...to, ...placeBetween(from, to, share), height: lerp(from.height, to.height, share) };
-}
-
 export function playerBetween(moment: Between<Player>): ShownPlayer {
-  return { ...lookBetween(moment), carried: carriedBetween(moment) };
+  return lookBetween(moment);
 }
 
 /** A fruit that has never moved has the same pose in every snapshot of its phase. */
@@ -258,17 +249,6 @@ function riteBetween({ before, after, share, lag }: Between<World>): ShownMatch[
   };
 }
 
-/** What floats also goes up and down between two steps. */
-function graspsBetween(moment: Between<World>): ShownMatch["grasps"] {
-  const { before, after, share } = moment;
-
-  return calledBetween(before.grasps, after.grasps, moment).map((grasp) => {
-    const from = before.grasps.find(({ id }) => id === grasp.id) ?? grasp;
-
-    return { ...grasp, height: lerp(from.height, grasp.height, share) };
-  });
-}
-
 /**
  * The match always walks in steps of the same size, and the screen draws whenever it can. A picture
  * between two steps mixes both, so the movement is smooth on any screen.
@@ -304,7 +284,9 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     leafSpheres: calledBetween(before.leafSpheres, after.leafSpheres, moment),
     hearths: calledBetween(before.hearths, after.hearths, moment),
     lavaMeteors: calledBetween(before.lavaMeteors, after.lavaMeteors, moment),
-    grasps: graspsBetween(moment),
+    beasts: calledBetween(before.beasts, after.beasts, moment),
+    drawings: calledBetween(before.drawings, after.drawings, moment),
+    peacockPages: calledBetween(before.peacockPages, after.peacockPages, moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),

@@ -24,7 +24,7 @@ export const OUTFIT_GOODS: Readonly<Record<OutfitName, OutfitGood>> = {
   mandacaru: { hero: "swordswoman", price: 600 },
   asaBranca: { hero: "iceArcher", price: 900 },
   pitanga: { hero: "iceArcher", price: 600 },
-  luarDoSertao: { hero: "gravityMage", price: 900 },
-  reiDoCangaco: { hero: "gravityMage", price: 900 },
-  carcara: { hero: "gravityMage", price: 600 },
+  luarDoSertao: { hero: "engraver", price: 900 },
+  reiDoCangaco: { hero: "engraver", price: 900 },
+  carcara: { hero: "engraver", price: 600 },
 };

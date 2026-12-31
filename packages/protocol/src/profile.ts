@@ -107,7 +107,7 @@ const heroLevels = v.strictObject({
   vampireMaid: levels,
   eclipseMage: levels,
   bonfireMage: levels,
-  gravityMage: levels,
+  engraver: levels,
   leafSwordsman: levels,
   stormRunner: levels,
 });
@@ -134,7 +134,7 @@ const goods = v.strictObject({
     vampireMaid: outfit,
     eclipseMage: outfit,
     bonfireMage: outfit,
-    gravityMage: outfit,
+    engraver: outfit,
     leafSwordsman: outfit,
     stormRunner: outfit,
   }),
