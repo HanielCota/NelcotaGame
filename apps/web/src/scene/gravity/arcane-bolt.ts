@@ -1,8 +1,9 @@
-import type { ArrowKind } from "@nelcota/game";
+import { type ArrowKind, ARROWS } from "@nelcota/game";
 import { Group, PlaneGeometry, Vector3 } from "three";
 import { uniform } from "three/tsl";
 
-import { createTail, wayOf } from "../eclipse/dart/dart-shot";
+import { createTail } from "../eclipse/dart/dart-shot";
+import { flownWay } from "../eclipse/orb/flown-way";
 import { leadLeft } from "../eclipse/orb/orb-births";
 import type { SpellDrawing } from "../eclipse/orb/spell-flights";
 import type { DrawnArrow } from "../ice/ice-arrow";
@@ -48,7 +49,8 @@ export function createArcaneBoltMaker(): () => SpellDrawing<BoltKind> {
         const { arrow, birth, place } = spell;
         const { kind, heading, seconds, stoppedSeconds } = arrow;
         const { reach, tail: line } = BOLT_LOOKS[kind];
-        const { flown, lost } = wayOf(spell, line.meters, way);
+        const flown = flownWay(spell, line.meters, way).length();
+        const lost = (stoppedSeconds ?? 0) * ARROWS[kind].metersPerSecond;
 
         age.value = seconds;
         hole.age.value = seconds * 6;

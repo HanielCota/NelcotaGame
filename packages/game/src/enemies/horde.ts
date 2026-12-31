@@ -1,10 +1,12 @@
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { newSeal, sealAfter } from "../combat/eclipse/moon-seal";
 import type { UmbralRift } from "../combat/eclipse/umbral-rift";
+import { weaknessTo } from "../combat/gravity/weakness";
 import type { StrikeKind } from "../combat/strikes";
 import { type GroundPoint, metersBetween } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
+import { callGuests, hideGuests, isGuest } from "../ritual/guests";
 import type { Mend } from "./attacks/attack";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
@@ -16,6 +18,7 @@ import {
   isCaughtByWind,
   pullEnemy,
   releaseEnemy,
+  setAblaze,
 } from "./blows";
 import { hangLastBoss, hideLastBoss, isLastBoss, placeMiniBosses } from "./bosses";
 import {
@@ -35,7 +38,6 @@ import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
 import { isBlocked } from "./shield";
 import { ENEMIES } from "./traits";
-import { weaknessTo } from "./weakness";
 
 /** A mine needs this much free ground around it. */
 const MINE_FEET = 0.3;
@@ -93,7 +95,7 @@ function mendEnemy(enemy: Enemy, healings: readonly Healing[]): Enemy {
 export function growEnemies(phase: Phase): Enemy[] {
   const fruits = placeEnemies(phase).map((enemy) => ({ ...enemy, action: RIPE }));
 
-  return [...fruits, ...placeMiniBosses(phase), hideLastBoss(phase)];
+  return [...fruits, ...hideGuests(phase), ...placeMiniBosses(phase), hideLastBoss(phase)];
 }
 
 /** Every enemy of a phase, in the trees and on the ground. */
@@ -127,6 +129,11 @@ export class Horde {
         ? faceParty(hangLastBoss(enemy.phase), this.party)
         : enemy,
     );
+  }
+
+  /** The ritual brings common cashews around the altar, more of them to a bigger group. */
+  callGuests(): void {
+    this.enemies = callGuests(this.enemies, this.party);
   }
 
   /** Who a blade can reach now. */
@@ -201,6 +208,11 @@ export class Horde {
     }));
   }
 
+  /** Sets somebody on fire without a blow. */
+  blaze(id: string, who: string): void {
+    this.change([id], (enemy) => (isInReach(enemy) ? setAblaze(enemy, who) : enemy));
+  }
+
   pull(rift: UmbralRift): void {
     this.replace((enemy) => (isInReach(enemy) ? pullEnemy(enemy, rift) : enemy));
   }
@@ -229,13 +241,18 @@ export class Horde {
     });
   }
 
-  /** A boss heals after a fight that everybody left, but not while somebody waits to be born again. */
+  /** A boss heals after a fight that everybody left, but not while the match holds it for who fell. */
   step(preys: readonly Prey[], canBossesHeal = true): EnemyDeed[] {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
     const healings: Healing[] = [];
 
     this.replace((before) => {
+      // No fruit grows in its place: it comes back only when the ritual calls it.
+      if (isGuest(before) && before.action.kind === "gone") {
+        return before;
+      }
+
       const { enemy, blasts, mines, mend } = stepEnemy(before, { preys, others, canBossesHeal });
       const deed = deedBetween(before, enemy);
 

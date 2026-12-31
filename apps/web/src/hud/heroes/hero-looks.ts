@@ -1,15 +1,22 @@
 import type { HeroKind } from "@nelcota/game";
 
+import bonfireMageArt from "../../../assets/heroes/bonfire-mage.webp";
 import eclipseMageArt from "../../../assets/heroes/eclipse-mage.webp";
 import iceArcherArt from "../../../assets/heroes/ice-archer.webp";
 import niriArt from "../../../assets/heroes/niri.webp";
 import swordswomanArt from "../../../assets/heroes/swordswoman.webp";
 import vampireMaidArt from "../../../assets/heroes/vampire-maid.webp";
+import emberCloak from "../../../assets/icons/bonfire-mage/ember-cloak.webp";
+import flameLane from "../../../assets/icons/bonfire-mage/flame-lane.webp";
+import hearth from "../../../assets/icons/bonfire-mage/hearth.webp";
+import lavaMeteor from "../../../assets/icons/bonfire-mage/lava-meteor.webp";
+import spark from "../../../assets/icons/bonfire-mage/spark.webp";
 import astralDart from "../../../assets/icons/eclipse-mage/astral-dart.webp";
 import constellation from "../../../assets/icons/eclipse-mage/constellation.webp";
 import lunarSeal from "../../../assets/icons/eclipse-mage/lunar-seal.webp";
 import totalEclipse from "../../../assets/icons/eclipse-mage/total-eclipse.webp";
 import umbralStep from "../../../assets/icons/eclipse-mage/umbral-step.webp";
+import bonfireMageIcon from "../../../assets/icons/heroes/bonfire-mage.svg";
 import eclipseMageIcon from "../../../assets/icons/heroes/eclipse-mage.svg";
 import iceArcherIcon from "../../../assets/icons/heroes/ice-archer.svg";
 import niriIcon from "../../../assets/icons/heroes/niri.svg";
@@ -35,6 +42,7 @@ import batCall from "../../../assets/icons/vampire-maid/bat-call.webp";
 import batPounce from "../../../assets/icons/vampire-maid/bat-pounce.webp";
 import cleave from "../../../assets/icons/vampire-maid/cleave.webp";
 import nightfall from "../../../assets/icons/vampire-maid/nightfall.webp";
+import bonfireMagePortrait from "../../../assets/portraits/heroes/bonfire-mage.webp";
 import eclipseMagePortrait from "../../../assets/portraits/heroes/eclipse-mage.webp";
 import swordswomanPortrait from "../../../assets/portraits/heroes/heroine.webp";
 import iceArcherPortrait from "../../../assets/portraits/heroes/ice-archer.webp";
@@ -50,6 +58,8 @@ interface MoveLook {
   readonly icon: string;
   /** What its damage is about. */
   readonly blow: string;
+  /** What it gives to the friends, when it gives something. */
+  readonly care?: string;
 }
 
 interface HeroLook {
@@ -155,11 +165,11 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
     art: vampireMaidArt,
     color: "#8a2140",
     about:
-      "Uma vampira com um machado enorme. Faz os inimigos sangrarem e recupera vida enquanto bate.",
+      "Uma vampira com um machado enorme. Faz os inimigos sangrarem e bebe a vida deles na Noite da Morcega.",
     moves: {
       swing: {
         name: "Atacar",
-        about: "Três golpes de machado. O terceiro dói mais em quem está sangrando.",
+        about: "Três golpes de machado, que deixam quem é atingido sangrando.",
         icon: cleave,
         blow: "Dano do último golpe",
       },
@@ -171,19 +181,20 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
       },
       dash: {
         name: "Bote",
-        about: "Salta em cima dos inimigos e deixa todos tontos, menos os chefes.",
+        about: "Salta e deixa todos tontos, menos os chefes. Dói mais em quem está sangrando.",
         icon: batPounce,
         blow: "Dano",
       },
       parry: {
         name: "Revoada",
-        about: "Dois morcegos voam em volta dela e mordem quem chega perto.",
+        about: "Dois morcegos mordem quem chega perto e fazem sangrar.",
         icon: batCall,
         blow: "Dano das mordidas",
       },
       skySword: {
         name: "Noite da Morcega",
-        about: "Fere quem está em volta. Por um tempo, cada golpe que acerta devolve vida.",
+        about:
+          "Fere em volta e devolve vida. Por 8 segundos, o dano dela cura, e os morcegos e o sangramento doem o dobro.",
         icon: nightfall,
         blow: "Dano em volta",
       },
@@ -227,6 +238,49 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
         about: "Um feixe de luz atravessa todos e faz as marcas explodirem no final.",
         icon: totalEclipse,
         blow: "Dano por marca",
+      },
+    },
+  },
+  bonfireMage: {
+    role: "Maga da Fogueira",
+    icon: bonfireMageIcon,
+    portrait: bonfireMagePortrait,
+    art: bonfireMageArt,
+    color: "#175c48",
+    about:
+      "Cuida do grupo de longe: cura, protege e bota fogo nos inimigos. Bate menos que as outras.",
+    moves: {
+      swing: {
+        name: "Fagulha",
+        about: "Dispara fagulhas na direção da mira, também andando. A terceira bota fogo no alvo.",
+        icon: spark,
+        blow: "Dano da terceira fagulha",
+      },
+      whirlwind: {
+        name: "Fogueira",
+        about: "Acende uma fogueira, que cura quem fica perto e queima os inimigos.",
+        icon: hearth,
+        blow: "Dano a cada meio segundo",
+        care: "Cura no total",
+      },
+      dash: {
+        name: "Labareda",
+        about: "Uma língua de fogo corre pelo chão. Dói mais em quem já está em chamas.",
+        icon: flameLane,
+        blow: "Dano em quem está em chamas",
+      },
+      parry: {
+        name: "Manto de Brasas",
+        about: "Protege você e os amigos por perto. Quem bater em alguém protegido pega fogo.",
+        icon: emberCloak,
+        blow: "Dano",
+        care: "Golpes que segura",
+      },
+      skySword: {
+        name: "Meteoro de Lava",
+        about: "Uma pedra de lava cai do céu e deixa o chão queimando. Cuidar também a prepara.",
+        icon: lavaMeteor,
+        blow: "Dano no centro",
       },
     },
   },

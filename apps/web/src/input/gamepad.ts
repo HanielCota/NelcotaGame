@@ -7,7 +7,6 @@ import { ignoreTremble, limitWalk, STOPPED, type Walk } from "./walk";
 /** Places of the buttons in every gamepad that the browser calls "standard". */
 const ACTION_BUTTONS = [
   [0, "dodge"], // the bottom one
-  [0, "rise"], // the same one: nobody rolls on the ground
   [2, "swing"], // the left one
   [3, "whirlwind"], // the top one
   [1, "dash"], // the right one

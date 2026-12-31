@@ -3,6 +3,9 @@ import { Group } from "three";
 
 import { createBatPets } from "../bats/bat-pets";
 import { createNightAura } from "../bats/night-aura";
+import { createCloakWave, createEmberShell } from "../bonfire/ember-cloak";
+import { createFlameLane } from "../bonfire/flame-lane";
+import { createStaffLight } from "../bonfire/staff-light";
 import type { Character } from "../characters/character";
 import { createWaitingFlames } from "../eclipse/abyss/waiting-flames";
 import { createVoidOrb } from "../eclipse/orb/void-orb";
@@ -27,12 +30,16 @@ function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] 
     return [createBatPets(), createNightAura()];
   }
 
-  if (palm === null || orb === null) {
-    return [];
+  if (hero === "bonfireMage" && orb !== null) {
+    return [createStaffLight(orb), createFlameLane(), createCloakWave()];
   }
 
-  if (hero === "gravityMage") {
+  if (hero === "gravityMage" && palm !== null) {
     return [createHandHole(palm), createMirrorDome(), createWorldLift()];
+  }
+
+  if (hero !== "eclipseMage" || palm === null || orb === null) {
+    return [];
   }
 
   return [
@@ -51,6 +58,7 @@ export function createStrikes(hero: HeroKind, body: Body): StrikeEffect {
     createCounterLine(),
     createDashWind(),
     createIceCircle(),
+    createEmberShell(),
     ...companyOf(hero, body),
   ];
   const object = new Group();

@@ -40,6 +40,11 @@ export function setShare(part: HTMLElement, share: number): void {
   setNumber(part, "--share", share);
 }
 
+/** How much a barrier covers of a bar, from 0 to 1. */
+export function setCover(part: HTMLElement, share: number): void {
+  setNumber(part, "--cover", share);
+}
+
 /** How much of a bar nothing fills again, from 0 to 1. */
 export function setGone(part: HTMLElement, share: number): void {
   setNumber(part, "--gone", share);

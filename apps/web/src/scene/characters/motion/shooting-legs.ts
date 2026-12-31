@@ -17,6 +17,7 @@ import type { Pose } from "../pose";
 const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set([
   "shot",
   "astralDart",
+  "spark",
   "arcaneShot",
   "levitation",
 ]);

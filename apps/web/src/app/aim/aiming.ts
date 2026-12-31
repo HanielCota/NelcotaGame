@@ -1,12 +1,10 @@
-import { type Command, type Dummy, type Enemy, floorHeightAt } from "@nelcota/game";
+import { type Command, floorHeightAt, type Foe } from "@nelcota/game";
 
 import type { Controls } from "../../input/controls";
 import type { GameCamera } from "../../scene/view/camera";
 import type { ShownPlayer } from "../match/shown-match";
 import { findTarget } from "./find-target";
 import { createTargetLock, findLockable } from "./target-lock";
-
-type Foe = Dummy | Enemy;
 
 /** Where the person of this page aims, from what they saw in the last picture. */
 export interface Aiming {

@@ -3,7 +3,8 @@ import { beforeEach, expect, test } from "bun:test";
 import { createMatch, stepsIn } from "@nelcota/game";
 import { AWAY_SECONDS } from "@nelcota/protocol";
 
-import { Room, type Seat } from "./room";
+import { Room } from "./room";
+import type { Seat } from "./seats/seat";
 
 /* Who the room waits for, which is what keeps the calls to it. */
 

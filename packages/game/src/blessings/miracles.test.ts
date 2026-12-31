@@ -52,7 +52,7 @@ describe("a boss that falls", () => {
   });
 
   test("offers nothing when nobody is left to fight", () => {
-    const fight = meetWeakBoss("fireSerpent", 5);
+    const fight = meetWeakBoss("cajuBravo", 6);
 
     run(fight, SWING_STEPS, ["swing"]);
 

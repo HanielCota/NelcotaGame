@@ -9,7 +9,7 @@ import {
 import { Group } from "three";
 
 import { NamedPool } from "../drawing/pool";
-import { createBurnMarks } from "../eclipse/abyss/burn-marks";
+import { BODY_FIRES, createBurnMarks } from "../eclipse/abyss/burn-marks";
 import { createSealMarks } from "../eclipse/seal/seal-marks";
 import { createWeightlessMarks } from "../gravity/weightless-marks";
 import type { ShownFight } from "../shown-fight";
@@ -37,10 +37,7 @@ const KINDS = Object.keys(ENEMIES).filter((kind): kind is EnemyKind => kind in E
 
 export interface Enemies {
   object: Group;
-  show: (
-    fight: Pick<ShownFight, "enemies" | "mines" | "player" | "friends">,
-    seconds: number,
-  ) => void;
+  show: (fight: Pick<ShownFight, "enemies" | "mines" | "player" | "hope">, seconds: number) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
   hit: (id: string) => void;
   /** Draws a light line around one enemy, or around nobody. */
@@ -54,11 +51,12 @@ interface WatchedBoss {
   watch: BossWatch;
 }
 
-/** No boss heals while somebody is on the ground, so its circle does not promise it. */
-function watchedBy(enemy: ShownEnemy, isSomebodyDown: boolean): WatchedBoss[] {
+/** While the bosses wait for who fell, the circle of one does not promise that it heals. */
+function watchedBy(enemy: ShownEnemy, canHeal: boolean): WatchedBoss[] {
   const watch = watchOf(enemy);
 
-  return watch === null || (watch === "retreating" && isSomebodyDown)
+  // The last floor is all of one boss, who never goes home.
+  return watch === null || ENEMIES[enemy.kind].isRooted || (watch === "retreating" && !canHeal)
     ? []
     : [{ id: enemy.id, home: enemy.home, watch }];
 }
@@ -75,7 +73,7 @@ export async function createEnemies(): Promise<Enemies> {
   const marks = [
     createAilmentMarks(),
     createSealMarks(),
-    createBurnMarks(),
+    ...BODY_FIRES.map(createBurnMarks),
     createWeightlessMarks(),
   ];
   const areas = new NamedPool<BossArea>(object, createBossArea);
@@ -86,10 +84,11 @@ export async function createEnemies(): Promise<Enemies> {
 
   return {
     object,
-    show({ enemies, mines, player, friends }, seconds) {
-      const isSomebodyDown = [player, ...friends].some(({ action }) => action.kind === "fallen");
+    show({ enemies, mines, player, hope }, seconds) {
       const seen = enemies.filter(
-        (enemy) => enemy.action.kind !== "gone" && metersBetween(player, enemy) < SEEN_METERS,
+        ({ action, kind, x, z }) =>
+          action.kind !== "gone" &&
+          (ENEMIES[kind].isRooted || metersBetween(player, { x, z }) < SEEN_METERS),
       );
 
       time += seconds;
@@ -106,7 +105,7 @@ export async function createEnemies(): Promise<Enemies> {
       }
 
       areas.show(
-        enemies.flatMap((enemy) => watchedBy(enemy, isSomebodyDown)),
+        enemies.flatMap((enemy) => watchedBy(enemy, hope.canBossesHeal)),
         (area, { home, watch }) => {
           area.show(home, watch, seconds);
         },

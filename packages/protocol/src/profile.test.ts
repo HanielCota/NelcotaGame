@@ -32,6 +32,7 @@ const NO_GOODS = {
     iceArcher: null,
     vampireMaid: null,
     eclipseMage: null,
+    bonfireMage: null,
     gravityMage: null,
   },
 };
@@ -40,6 +41,7 @@ const NO_HERO_LEVELS = {
   iceArcher: NO_LEVELS,
   vampireMaid: NO_LEVELS,
   eclipseMage: NO_LEVELS,
+  bonfireMage: NO_LEVELS,
   gravityMage: NO_LEVELS,
 };
 

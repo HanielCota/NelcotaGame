@@ -1,7 +1,7 @@
 import type { MatchEvent, Tally } from "@nelcota/game";
 import type { Result } from "@nelcota/protocol";
 
-import type { Seat } from "./room";
+import type { Seat } from "./seats/seat";
 
 /** The coins of each account. One that plays in two windows of the same match still receives once. */
 export function findPrizes(
@@ -39,6 +39,16 @@ export function describeResults(
 
     return tally === undefined
       ? []
-      : [{ id, nickname, hero, outfit, ...tally, damage: Math.round(tally.damage) }];
+      : [
+          {
+            id,
+            nickname,
+            hero,
+            outfit,
+            ...tally,
+            damage: Math.round(tally.damage),
+            care: Math.round(tally.care),
+          },
+        ];
   });
 }

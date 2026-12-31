@@ -59,7 +59,7 @@ function grow(land: Land, growth: Growth): Placement[] {
       return outside < BORDER_METERS && chance < border;
     }
 
-    if (distanceToArea(home, x, z) < HOME_METERS) {
+    if (home !== null && distanceToArea(home, x, z) < HOME_METERS) {
       return false;
     }
 
@@ -120,6 +120,7 @@ const WILD: Readonly<Record<Land["name"], Partial<Record<ThingKind, Placement[]>
   meadow: {},
   beach: { palm: grow(BEACH, PALMS) },
   backlands: { dryTree: dryTrees, cactus: apartFrom(grow(BACKLANDS, CACTUSES), dryTrees, 1.8) },
+  heart: {},
 };
 
 /** All the things of one kind in a land: the ones that somebody placed, and the ones that grew alone. */

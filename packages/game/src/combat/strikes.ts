@@ -4,6 +4,7 @@ import type { Player } from "../players/player";
 import { type Action, isNow } from "./action";
 import { isAxeAction } from "./axe/axe-action";
 import { landAxeBlow } from "./axe/axe-strikes";
+import { landFlameLane } from "./bonfire/flame-lane";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
@@ -39,6 +40,11 @@ export type StrikeKind =
   | "riftImplosion"
   | "eclipseBeam"
   | "eclipseBurst"
+  | "hearth"
+  | "flameLane"
+  | "lavaMeteor"
+  | "lava"
+  | "blaze"
   | "slam"
   | "hurl"
   | "barrel"
@@ -68,10 +74,14 @@ interface StrikeEffect {
   readonly bleeds: boolean;
   /** It leaves a fire that goes on hurting for a moment. */
   readonly burns: boolean;
+  /** It leaves the fire of the bonfire mage, which is another one. */
+  readonly blazes: boolean;
   /** For how long it leaves somebody dizzy. Never a boss. */
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
   readonly feeds: boolean;
+  /** It is blood or teeth, which hurt more in the night of the bat. */
+  readonly growsAtNight: boolean;
 }
 
 const STEEL = {
@@ -82,10 +92,13 @@ const STEEL = {
   isQuiet: false,
   bleeds: false,
   burns: false,
+  blazes: false,
   dizzySeconds: 0,
   feeds: false,
+  growsAtNight: false,
 } as const;
 
+/** What comes from Margot, but not the blow that opens her night. */
 const AXE = { ...STEEL, feeds: true } as const;
 
 const SPELL = { ...STEEL, givesPower: false } as const;
@@ -104,20 +117,29 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   winterArrow: { ...STEEL, move: "skySword", push: 14, chillSeconds: 3, givesPower: false },
   iceRain: { ...STEEL, move: "whirlwind", push: 0, chillSeconds: 4, freezeSeconds: 2.5 },
   frostNova: { ...STEEL, move: "parry", push: 0, chillSeconds: 3, freezeSeconds: 1.4 },
-  cleave: { ...AXE, move: "swing", push: 4.5, isLight: true },
-  reap: { ...AXE, move: "swing", push: 10 },
+  cleave: { ...AXE, move: "swing", push: 4.5, isLight: true, bleeds: true },
+  reap: { ...AXE, move: "swing", push: 10, bleeds: true },
   thrownAxe: { ...AXE, move: "whirlwind", push: 2, bleeds: true },
   batPounce: { ...AXE, move: "dash", push: 3, dizzySeconds: 0.8 },
-  batBite: { ...STEEL, move: "parry", push: 0, isLight: true, isQuiet: true },
+  batBite: {
+    ...AXE,
+    move: "parry",
+    push: 0,
+    isLight: true,
+    isQuiet: true,
+    bleeds: true,
+    growsAtNight: true,
+  },
   nightfall: { ...STEEL, move: "skySword", push: 12, givesPower: false },
-  // It grows with the throw that opens it.
+  // Whatever opens it, it grows with the throw.
   bleeding: {
-    ...STEEL,
+    ...AXE,
     move: "whirlwind",
     push: 0,
     isLight: true,
     isQuiet: true,
     givesPower: false,
+    growsAtNight: true,
   },
   // Time fills the power of the mage, and not her blows.
   astralDart: { ...SPELL, move: "swing", push: 2, isLight: true },
@@ -133,6 +155,14 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   riftImplosion: { ...SPELL, move: "parry", push: 0 },
   eclipseBeam: { ...SPELL, move: "skySword", push: 1 },
   eclipseBurst: { ...SPELL, move: "skySword", push: 9 },
+  spark: { ...STEEL, move: "swing", push: 2, isLight: true },
+  strongSpark: { ...STEEL, move: "swing", push: 4, isLight: true, blazes: true },
+  // Without a push, or nobody would stay on the fire.
+  hearth: { ...STEEL, move: "whirlwind", push: 0, isLight: true, isQuiet: true, blazes: true },
+  flameLane: { ...STEEL, move: "dash", push: 5, blazes: true },
+  lavaMeteor: { ...SPELL, move: "skySword", push: 14, blazes: true },
+  lava: { ...SPELL, move: "skySword", push: 0, isLight: true, isQuiet: true, blazes: true },
+  blaze: { ...SPELL, move: "swing", push: 0, isLight: true, isQuiet: true },
   arcaneBolt: { ...STEEL, move: "swing", push: 2, isLight: true },
   // It slides for two meters.
   strongArcaneBolt: { ...STEEL, move: "swing", push: 18 },
@@ -201,6 +231,45 @@ function landCounter(
   );
 }
 
+/** Only who is in front takes a cut. */
+function landSwing(
+  player: Player,
+  action: Extract<Action, { kind: "swing" }>,
+  foes: readonly Foe[],
+): Strike | null {
+  const { landsAt, reach, halfArc, damage } = SWINGS[action.combo];
+  const here = { x: player.x, z: player.z };
+  const isInFront = (foe: Foe): boolean =>
+    Math.abs(turnBetween(player.heading, headingTo(player, foe))) <= halfArc;
+
+  return isNow(action, landsAt)
+    ? strike(
+        action.combo === 2 ? "spin" : "swing",
+        { from: here, to: here },
+        foes.filter((foe) => gapTo(player, foe) <= reach && isInFront(foe)),
+        damage,
+      )
+    : null;
+}
+
+/** It cuts the whole way that it opened. */
+function landDash(
+  { x, z }: Player,
+  action: Extract<Action, { kind: "dash" }>,
+  foes: readonly Foe[],
+): Strike | null {
+  const here = { x, z };
+
+  return isNow(action, DASH.landsAt)
+    ? strike(
+        "dash",
+        { from: action.from, to: here },
+        foes.filter((foe) => gapToWay(action.from, here, foe) <= DASH.halfWidth),
+        DASH.damage,
+      )
+    : null;
+}
+
 /** The ice that stays where a leap started. */
 function landFrost(
   { x, z }: Player,
@@ -225,33 +294,14 @@ export function landStrike(
   foes: readonly Foe[],
   blowDamage: number,
 ): Strike | null {
-  const { action, heading } = player;
-  const here = { x: player.x, z: player.z };
+  const { action } = player;
 
   if (action.kind === "swing") {
-    const { landsAt, reach, halfArc, damage } = SWINGS[action.combo];
-    const isInFront = (foe: Foe): boolean =>
-      Math.abs(turnBetween(heading, headingTo(player, foe))) <= halfArc;
-
-    return isNow(action, landsAt)
-      ? strike(
-          action.combo === 2 ? "spin" : "swing",
-          { from: here, to: here },
-          foes.filter((foe) => gapTo(player, foe) <= reach && isInFront(foe)),
-          damage,
-        )
-      : null;
+    return landSwing(player, action, foes);
   }
 
   if (action.kind === "dash") {
-    return isNow(action, DASH.landsAt)
-      ? strike(
-          "dash",
-          { from: action.from, to: here },
-          foes.filter((foe) => gapToWay(action.from, here, foe) <= DASH.halfWidth),
-          DASH.damage,
-        )
-      : null;
+    return landDash(player, action, foes);
   }
 
   if (isAxeAction(action)) {
@@ -260,6 +310,10 @@ export function landStrike(
 
   if (action.kind === "frostLeap") {
     return landFrost(player, action, foes);
+  }
+
+  if (action.kind === "flameLane") {
+    return landFlameLane(player, foes);
   }
 
   if (action.kind === "repulsion") {

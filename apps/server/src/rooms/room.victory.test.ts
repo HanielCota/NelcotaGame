@@ -3,7 +3,8 @@ import { expect, test } from "bun:test";
 import { createMatch, type Match, STANDING, type Tally } from "@nelcota/game";
 import { readServerMessage, type ServerMessage, STEPS_PER_STATE } from "@nelcota/protocol";
 
-import { type Link, Room, type Seat } from "./room";
+import { Room } from "./room";
+import type { Link, Seat } from "./seats/seat";
 import { NOW } from "./test-fighter";
 
 /** Everything that one page heard, after the same trip that a message makes over the network. */
@@ -31,7 +32,7 @@ class FakePage implements Link {
   }
 }
 
-const TALLY: Tally = { damage: 1234.6, defeats: 38, falls: 2, coins: 1500 };
+const TALLY: Tally = { damage: 1234.6, defeats: 38, falls: 2, care: 87.4, coins: 1500 };
 
 /** A match that is won when the test says so. */
 class WonMatch {
@@ -82,6 +83,7 @@ const RESULT = {
   hero: "swordswoman",
   outfit: null,
   damage: 1235,
+  care: 87,
 } as const;
 
 test("everybody hears once what each one did in the match that they won", () => {

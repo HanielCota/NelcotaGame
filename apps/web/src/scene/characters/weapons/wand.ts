@@ -1,6 +1,6 @@
 import { Group, Matrix4, Object3D } from "three";
 
-import wandUrl from "../../../../assets/models/characters/wand.glb";
+import wandUrl from "../../../../assets/models/characters/weapons/wand.glb";
 import { createInstances } from "../../drawing/instances";
 import { loadModel } from "../../drawing/model";
 import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";

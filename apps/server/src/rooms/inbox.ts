@@ -27,6 +27,8 @@ export class Inbox {
   early = 0;
   /** The step of the match that the page was drawing in the last command. Null before the first one. */
   seen: number | null = null;
+  /** The friend that they asked to follow while they are on the ground. */
+  watching: string | null = null;
   private waiting: SeenCommand[] = [];
   private held: Command = STANDING;
   private readonly wants = new Set<Want>();

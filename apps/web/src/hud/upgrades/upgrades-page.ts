@@ -121,13 +121,21 @@ function showOffer({ hero, levels, coins, isPaying }: UpgradesView, move: Upgrad
   const improve = findPart("improve");
   const level = levels[move];
   const cost = priceOfLevel(move, level + 1);
-  const { damage, wait } = MOVE_NUMBERS[hero][move];
+  const { damage, care = null, wait } = MOVE_NUMBERS[hero][move];
+  const look = HERO_LOOKS[hero].moves[move];
 
-  setText(findPart("upgrade-damage-name"), HERO_LOOKS[hero].moves[move].blow);
+  setText(findPart("upgrade-damage-name"), look.blow);
   findPart("upgrade-damage").hidden = damage === null;
 
   if (damage !== null) {
     showChange("upgrade-damage", level, (one) => describeMeasure(damageWith(one, damage)));
+  }
+
+  setText(findPart("upgrade-care-name"), look.care ?? "");
+  findPart("upgrade-care").hidden = care === null;
+
+  if (care !== null) {
+    showChange("upgrade-care", level, (one) => describeMeasure(damageWith(one, care)));
   }
 
   findPart("upgrade-wait").hidden = wait === null;

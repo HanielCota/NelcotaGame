@@ -11,6 +11,7 @@ import {
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { SMALLEST } from "../body/limbs";
+import { createGiantEyes } from "./giant-eyes";
 import { createPiece } from "./piece";
 
 /** What a fruit carries that tells what it does, before it does anything. */
@@ -162,6 +163,7 @@ const MAKERS: Partial<Record<EnemyKind, () => Gear>> = {
   rollerCashew: createHelmet,
   thornNut: createSpines,
   healerNut: createHeart,
+  cajuBravo: createGiantEyes,
 };
 
 /** Null for who carries nothing. */

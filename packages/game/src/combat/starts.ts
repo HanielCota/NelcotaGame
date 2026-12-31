@@ -7,6 +7,7 @@ import { stepsIn } from "../time";
 import { canCut, canSwing } from "./action";
 import { aimDash, aimGuard, aimPlace, aimSkill, headingTowards } from "./aiming/aim";
 import { AXE_MOVES } from "./axe/axe-starts";
+import { BONFIRE_MOVES } from "./bonfire/bonfire-starts";
 import { ICE_MOVES } from "./bow/ice-starts";
 import { ECLIPSE_MOVES } from "./eclipse/eclipse-starts";
 import type { Foe } from "./foe";
@@ -107,6 +108,7 @@ const MOVES: Record<HeroKind, readonly Move[]> = {
   iceArcher: ICE_MOVES,
   vampireMaid: AXE_MOVES,
   eclipseMage: ECLIPSE_MOVES,
+  bonfireMage: BONFIRE_MOVES,
   gravityMage: GRAVITY_MOVES,
 };
 

@@ -5,6 +5,7 @@ import { stopsArrow } from "../../movement/solids";
 import type { Player } from "../../players/player";
 import { STEP_SECONDS, stepsIn } from "../../time";
 import { type Action, isNow } from "../action";
+import { SPARK, SPARKS } from "../bonfire/bonfire-skills";
 import { type Crystal, releasedCrystal } from "../eclipse/crystals";
 import { DART, DARTS } from "../eclipse/eclipse-skills";
 import { type Foe, gapTo, gapToWay } from "../foe";
@@ -59,6 +60,13 @@ function volleyTurn(steps: number): number | null {
   return isLeaving ? Math.sin(arrow * VOLLEY_WAVE) * spread : null;
 }
 
+/** The common spells: when each one leaves the hand, and what flies in each combo. */
+const SPELLS = {
+  astralDart: { releasesAt: DART.releasesAt, kinds: DARTS },
+  spark: { releasesAt: SPARK.releasesAt, kinds: SPARKS },
+  arcaneShot: { releasesAt: ARCANE_SHOT.releasesAt, kinds: ARCANE_SHOTS },
+} as const;
+
 function releasedKind(action: Action): ArrowKind | null {
   switch (action.kind) {
     case "shot":
@@ -66,9 +74,13 @@ function releasedKind(action: Action): ArrowKind | null {
     case "sunShot":
       return isNow(action, SUN_SHOT.releasesAt) ? "winterArrow" : null;
     case "astralDart":
-      return isNow(action, DART.releasesAt) ? DARTS[action.combo] : null;
-    case "arcaneShot":
-      return isNow(action, ARCANE_SHOT.releasesAt) ? ARCANE_SHOTS[action.combo] : null;
+    case "spark":
+    case "arcaneShot": {
+      const { releasesAt, kinds } = SPELLS[action.kind];
+
+      return isNow(action, releasesAt) ? kinds[action.combo] : null;
+    }
+
     default:
       return null;
   }

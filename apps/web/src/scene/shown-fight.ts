@@ -1,7 +1,9 @@
-import type { MatchEvent, Surroundings } from "@nelcota/game";
+import type { Finale, MatchEvent, Surroundings } from "@nelcota/game";
 
 import type { ShownFlock } from "./bats/bat-flock";
 import type { ShownAxe } from "./bats/thrown-axe";
+import type { ShownHearth } from "./bonfire/hearth-fire";
+import type { CalledMeteor } from "./bonfire/lava/lava-meteor";
 import type { ShownPerson } from "./characters/people";
 import type { ShownField } from "./eclipse/moon-circle";
 import type { ShownRift } from "./eclipse/rift/umbral-rift";
@@ -11,9 +13,13 @@ import type { ShownEnemy } from "./enemies/stance";
 import type { ShownGrasp } from "./gravity/grasp/grasp-view";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
+import type { ShownRitual } from "./ritual/ritual-view";
 import type { ShownSword } from "./skills/sky-sword";
 import type { ShownWind } from "./skills/wind-funnel";
 import type { ShownDummy } from "./training/dummies";
+
+/** What happens in the last phase, with the seconds since its stage started. */
+export type ShownFinale = Finale & { readonly seconds: number };
 
 /** Everything of the fight at the moment of the picture. */
 export interface ShownFight {
@@ -29,12 +35,18 @@ export interface ShownFight {
   batFlocks: readonly ShownFlock[];
   lunarFields: readonly ShownField[];
   umbralRifts: readonly ShownRift[];
+  hearths: readonly ShownHearth[];
+  lavaMeteors: readonly CalledMeteor[];
   grasps: readonly ShownGrasp[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];
-  /** Who may still come back, which the altar shows. */
+  trees: Surroundings["trees"];
+  rite: ShownRitual["rite"];
+  /** Who may still come back, which the light over a fallen friend shows. */
   hope: Surroundings["hope"];
+  defeatedBosses: Surroundings["defeatedBosses"];
+  finale: ShownFinale | null;
   /** What happened since the last picture. */
   events: readonly MatchEvent[];
 }

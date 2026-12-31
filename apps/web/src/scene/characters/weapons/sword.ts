@@ -1,6 +1,6 @@
 import { Group, Matrix4, Vector3 } from "three";
 
-import swordUrl from "../../../../assets/models/characters/sword.glb";
+import swordUrl from "../../../../assets/models/characters/weapons/sword.glb";
 import { createInstances } from "../../drawing/instances";
 import { loadModel } from "../../drawing/model";
 import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";

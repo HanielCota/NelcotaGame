@@ -166,6 +166,7 @@ export function createShop(database: AccountsDatabase): Shop {
           iceArcher: wornBy("iceArcher"),
           vampireMaid: wornBy("vampireMaid"),
           eclipseMage: wornBy("eclipseMage"),
+          bonfireMage: wornBy("bonfireMage"),
           gravityMage: wornBy("gravityMage"),
         },
       };

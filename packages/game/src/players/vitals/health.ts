@@ -16,7 +16,7 @@ export const RECOVERY = {
   ranch: { perSecond: 9, upToShare: 1 },
 } as const;
 
-/** How long a body takes to reach the ground. Only then it may rise. */
+/** How long a body takes to reach the ground. Only then somebody takes it to the campfire. */
 export const FALL = { seconds: 1.05 } as const;
 
 export function isFallen({ action }: Pick<Player, "action">): boolean {
@@ -27,9 +27,14 @@ export function canRise({ action }: Pick<Player, "action">): boolean {
   return action.kind === "fallen" && isPast(action, FALL.seconds);
 }
 
+/** If a blow that lands now does something to them. */
+export function canBeHurt(player: Pick<Player, "action" | "safeSteps">): boolean {
+  return player.safeSteps === 0 && !isFallen(player);
+}
+
 /** The player after a blow, or the same one when nothing could hurt them. */
 export function hurtPlayer(player: Player, damage: number): Player {
-  if (player.safeSteps > 0 || isFallen(player)) {
+  if (!canBeHurt(player)) {
     return player;
   }
 
@@ -42,6 +47,7 @@ export function hurtPlayer(player: Player, damage: number): Player {
     breathlessSteps: stepsIn(RECOVERY.waitSeconds),
     action: health === 0 ? { kind: "fallen", steps: 0 } : player.action,
     ailment: health === 0 ? null : player.ailment,
+    barrier: health === 0 ? null : player.barrier,
   };
 }
 

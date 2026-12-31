@@ -287,6 +287,16 @@ export const BURSTS = {
     size: 0.24,
     seconds: 1,
   },
+  /** From the great tree, while the last boss wakes up in it. */
+  goldenLeaves: {
+    shape: "petal",
+    tones: COINS,
+    count: 5,
+    speed: 1.6,
+    rise: 0.1,
+    size: 0.42,
+    seconds: 2.4,
+  },
   shell: {
     shape: "petal",
     tones: SHELL,

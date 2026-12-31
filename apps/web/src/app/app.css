@@ -12,6 +12,7 @@
 @import "../hud/combo/combo.css";
 @import "../hud/map/map.css";
 @import "../hud/friends/friends.css";
+@import "../hud/chat/chat.css";
 @import "../hud/performance/indicators.css";
 @import "../hud/lobby/look/lobby.css";
 @import "../hud/lobby/look/bar.css";
@@ -130,7 +131,7 @@ body {
     --strike: var(--axe-strike);
   }
 
-  #game:is([data-hero="eclipseMage"], [data-hero="gravityMage"]) {
+  #game:is([data-hero="eclipseMage"], [data-hero="bonfireMage"], [data-hero="gravityMage"]) {
     --near: var(--star);
     --far: var(--star-far);
     --strike: var(--star-strike);

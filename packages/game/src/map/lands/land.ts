@@ -13,7 +13,7 @@ import type { DummySpot } from "../training-yard";
 import type { Deck } from "../waters";
 
 /** Every terrain of the game. The first phases share the meadow, and each of the others has its own. */
-export const LAND_NAMES = ["meadow", "beach", "backlands"] as const;
+export const LAND_NAMES = ["meadow", "beach", "backlands", "heart"] as const;
 
 export type LandName = (typeof LAND_NAMES)[number];
 
@@ -59,10 +59,14 @@ export type ThingKind = (typeof THING_KINDS)[number];
 export interface Land {
   readonly name: LandName;
   readonly middle: GroundPoint;
-  /** Where everybody arrives and heals, and where no enemy lives. */
-  readonly home: GroundArea;
+  /** Nobody walks farther than this from the middle, a little before the plants close the land. */
+  readonly walkRadius: number;
+  /** Where everybody arrives and heals, and where no enemy lives. Null where there is no village. */
+  readonly home: GroundArea | null;
   /** The floor of the last fight. */
   readonly arena: GroundArea;
+  /** Where who fell is born again. */
+  readonly altar: GroundPoint;
   /** Where people arrive. Each land has a place of its own under each of these names. */
   readonly places: Readonly<Record<PlaceName, GroundPoint>>;
   /** The cashew trees, where the enemies grow. */
@@ -76,6 +80,8 @@ export interface Land {
   readonly dummies: readonly DummySpot[];
   /** Where each boss of this land stands guard. */
   readonly bossSpots: Readonly<Partial<Record<BossKind, GroundPoint>>>;
+  /** The small tree that each mini boss holds in a bark, beside where it stands guard. */
+  readonly boundTrees: Readonly<Partial<Record<BossKind, Placement>>>;
   /** Where the last boss waits, before it falls on the arena. */
   readonly lastPerch: GroundPoint & { readonly height: number };
 }

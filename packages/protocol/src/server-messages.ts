@@ -1,36 +1,33 @@
 import type {
-  Arrow,
-  ArrowRain,
-  BatFlock,
+  Barrier,
   BossKind,
+  BoundTree,
   Called,
+  Care,
   Dummy,
   Enemy,
-  FallingSword,
-  Grasp,
+  Finale,
   Heart,
   HeroKind,
   Hope,
-  LunarField,
   MatchEvent,
   Mine,
   Mirror,
   OutfitName,
   Phase,
   Player,
+  Rite,
   Seal,
   Tally,
-  ThrownAxe,
-  UmbralRift,
   Want,
-  Whirlwind,
 } from "@nelcota/game";
-import { ARCANE_MIRROR, BOSSES, PHASES, THROWABLES, WANTS } from "@nelcota/game";
+import { ARCANE_MIRROR, BOSSES, FINALE_STAGES, PHASES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
-import { action, enemyAction } from "./actions";
-import { arrowKind, bossKind, matchEvent } from "./events";
-import { hero, nickname, roomCode, ticket } from "./page-messages";
+import { action, enemyAction } from "./match/actions";
+import { called, MAX_THINGS } from "./match/called";
+import { bossKind, matchEvent } from "./match/events";
+import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
 import { createReader } from "./read-message";
 import {
   ailment,
@@ -55,7 +52,6 @@ export const MAX_PLAYERS = 4;
 export const STEPS_PER_STATE = 3;
 
 const MAX_SERVER_MESSAGE = 256_000;
-const MAX_THINGS = 200;
 const MAX_EVENTS = 1000;
 
 /** Somebody in the room, before the match starts. */
@@ -95,6 +91,7 @@ export type Friend = Pick<
   | "night"
   | "mirror"
   | "ailment"
+  | "barrier"
 > & {
   readonly id: string;
   readonly nickname: string;
@@ -112,9 +109,11 @@ export type SeenEnemy = Pick<
   | "heading"
   | "health"
   | "isAngry"
+  | "part"
   | "chillSteps"
   | "bleedSteps"
   | "burnSteps"
+  | "blazeSteps"
   | "slowSteps"
   | "weakSteps"
   | "seal"
@@ -141,7 +140,10 @@ export interface MatchState extends Called {
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
   readonly defeatedBosses: readonly BossKind[];
+  readonly trees: readonly BoundTree[];
+  readonly rite: Rite;
   readonly hope: Hope;
+  readonly finale: Finale | null;
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
 }
@@ -154,7 +156,22 @@ export interface Result extends Tally {
   readonly outfit: OutfitName | null;
 }
 
+/** What somebody said in the chat of the room. */
+export interface TalkLine {
+  readonly who: string;
+  /** The one of that moment, because it may change or leave. */
+  readonly nickname: string;
+  readonly text: string;
+}
+
+/** How many lines a room remembers, for who enters or comes back. */
+export const MAX_TALK_LINES = 50;
+
 const night = v.strictObject({ steps, heals: amount });
+
+const barrier: v.GenericSchema<unknown, Barrier | null> = v.nullable(
+  v.strictObject({ owner: id, health: amount, steps }),
+);
 
 const mirror: v.GenericSchema<unknown, Mirror | null> = v.nullable(
   v.strictObject({ steps, caught: listOf(amount, ARCANE_MIRROR.most) }),
@@ -191,6 +208,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   mirror,
   ailment,
   resistSteps: steps,
+  barrier,
 });
 
 const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
@@ -208,6 +226,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   night,
   mirror,
   ailment,
+  barrier,
   isAway: v.boolean(),
 });
 
@@ -227,83 +246,15 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   heading: amount,
   health: amount,
   isAngry: v.boolean(),
+  part: v.picklist([1, 2, 3]),
   chillSteps: steps,
   bleedSteps: steps,
   burnSteps: steps,
+  blazeSteps: steps,
   slowSteps: steps,
   weakSteps: steps,
   seal: v.nullable(seal),
   action: enemyAction,
-});
-
-const whirlwind: v.GenericSchema<unknown, Whirlwind> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  heading: amount,
-  steps,
-});
-
-const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const arrowRain: v.GenericSchema<unknown, ArrowRain> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
-  id,
-  owner: id,
-  kind: arrowKind,
-  ...place,
-  heading: amount,
-  steps,
-  isSteady: v.boolean(),
-});
-
-const thrownAxe: v.GenericSchema<unknown, ThrownAxe> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  heading: amount,
-  steps,
-});
-
-const batFlock: v.GenericSchema<unknown, BatFlock> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const lunarField: v.GenericSchema<unknown, LunarField> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const umbralRift: v.GenericSchema<unknown, UmbralRift> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  steps,
-});
-
-const grasp: v.GenericSchema<unknown, Grasp> = v.strictObject({
-  id,
-  owner: id,
-  ...place,
-  height: amount,
-  steps,
-  thing: v.nullable(v.picklist(THROWABLES)),
 });
 
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
@@ -316,11 +267,30 @@ const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
   fuseSteps: v.nullable(steps),
 });
 
+const care: v.GenericSchema<unknown, Care> = v.strictObject({ who: id, steps });
+
 const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
   rebirthsLeft: rebirths,
-  vigilSteps: steps,
+  haul: v.nullable(care),
+  vigil: v.nullable(care),
+  canBossesHeal: v.boolean(),
   isLost: v.boolean(),
   losses: total,
+});
+
+const finale: v.GenericSchema<unknown, Finale> = v.strictObject({
+  stage: v.picklist(FINALE_STAGES),
+  steps,
+});
+
+const boundTree: v.GenericSchema<unknown, BoundTree> = v.strictObject({
+  boss: bossKind,
+  bark: steps,
+});
+
+const rite: v.GenericSchema<unknown, Rite> = v.strictObject({
+  share: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+  wakingSteps: v.nullable(steps),
 });
 
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
@@ -332,20 +302,15 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   friends: listOf(friend, MAX_PLAYERS - 1),
   dummies: listOf(v.strictObject({ id, strikeSteps: steps }), MAX_THINGS),
   enemies: listOf(seenEnemy, MAX_THINGS),
-  whirlwinds: listOf(whirlwind, MAX_THINGS),
-  fallingSwords: listOf(fallingSword, MAX_THINGS),
-  arrows: listOf(arrow, MAX_THINGS),
-  arrowRains: listOf(arrowRain, MAX_THINGS),
-  thrownAxes: listOf(thrownAxe, MAX_THINGS),
-  batFlocks: listOf(batFlock, MAX_THINGS),
-  lunarFields: listOf(lunarField, MAX_THINGS),
-  umbralRifts: listOf(umbralRift, MAX_THINGS),
-  grasps: listOf(grasp, MAX_THINGS),
+  ...called,
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
+  trees: listOf(boundTree, BOSSES.length),
+  rite,
   hope,
+  finale: v.nullable(finale),
   events: listOf(matchEvent, MAX_EVENTS),
 });
 
@@ -372,7 +337,14 @@ const result: v.GenericSchema<unknown, Result> = v.strictObject({
   damage: total,
   defeats: total,
   falls: total,
+  care: total,
   coins,
+});
+
+const talkLine: v.GenericSchema<unknown, TalkLine> = v.strictObject({
+  who: id,
+  nickname,
+  text: speech,
 });
 
 /** Why nobody entered: the code opens no room, the room has no place, or no room fits anymore. */
@@ -390,6 +362,11 @@ const serverMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("state"), state: matchState }),
   /** The match was won, and this is what each one did. */
   v.strictObject({ kind: v.literal("won"), results: listOf(result, MAX_PLAYERS) }),
+  /** The last lines of the chat, after each welcome. Who plays alone has no chat and never hears this. */
+  v.strictObject({ kind: v.literal("talk"), lines: listOf(talkLine, MAX_TALK_LINES) }),
+  v.strictObject({ kind: v.literal("said"), line: talkLine }),
+  /** This person said too much in a short time, and nobody heard the last line. */
+  v.strictObject({ kind: v.literal("hushed") }),
   /** All the coins of this person, when they enter and each time that they receive more. */
   v.strictObject({ kind: v.literal("coins"), coins }),
 ]);
@@ -397,6 +374,9 @@ const serverMessage = v.variant("kind", [
 export type ServerMessage = v.InferOutput<typeof serverMessage>;
 
 export type Welcome = Extract<ServerMessage, { kind: "welcome" }>;
+
+/** Everything about the chat of the room. */
+export type TalkNews = Extract<ServerMessage, { kind: "talk" | "said" | "hushed" }>;
 
 /** Null when it is not a message of the game. */
 export const readServerMessage = createReader(serverMessage, MAX_SERVER_MESSAGE);

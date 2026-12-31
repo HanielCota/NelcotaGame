@@ -114,6 +114,7 @@
   margin: 0;
   padding: 0 max(var(--side), env(safe-area-inset-left));
   border: 0;
+  min-width: 0; /* a fieldset does not get narrower than its content by itself */
   background: var(--glass);
 }
 
@@ -242,6 +243,17 @@
   }
 }
 
+/* The names do not fit side by side, and the title already says the chosen one. */
+@media (max-width: 480px) {
+  #hero-choice span {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* Sideways: the name at the left, and the moves scroll at the right. */
 @media (max-height: 480px) {
   #heroes {
@@ -298,7 +310,7 @@
 }
 
 /* The longest name still fits under its face. */
-@media (max-width: 480px) {
+@media (max-width: 360px) {
   #hero-choice {
     gap: 4px;
   }
@@ -306,17 +318,5 @@
   #hero-choice span {
     padding-inline: 0;
     font-size: 0.875rem;
-  }
-}
-
-/* Here it does not fit anymore. The name of the chosen one is over them, and a screen reader says all. */
-@media (max-width: 360px) {
-  #hero-choice span {
-    position: absolute;
-    inset: auto;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }

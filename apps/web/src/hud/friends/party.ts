@@ -1,16 +1,19 @@
 import type { HeroKind } from "@nelcota/game";
 
 import { HERO_LOOKS } from "../heroes/hero-looks";
-import { setGone, setShare, setText } from "../page";
+import { setCover, setGone, setShare, setText } from "../page";
 import { type Named, nameOfFriend } from "./friend-names";
 
 interface Friend extends Named {
   readonly hero: HeroKind;
   readonly isAway: boolean;
+  readonly isDown: boolean;
   /** How much health is left, from 0 to 1. */
   readonly share: number;
   /** How much of it the falls took for the rest of the phase. */
   readonly gone: number;
+  /** How much of it a barrier covers. */
+  readonly cover: number;
 }
 
 interface Line {
@@ -55,8 +58,10 @@ function createLine(): Line {
     object,
     show(friend) {
       setText(name, nameOfFriend(friend));
+      object.toggleAttribute("data-down", friend.isDown);
       setShare(object, friend.share);
       setGone(object, friend.gone);
+      setCover(object, friend.cover);
 
       if (friend.hero === shown) {
         return;

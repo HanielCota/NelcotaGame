@@ -126,7 +126,10 @@ function paintCircle(life: Life): ReturnType<typeof createGlowPaint> {
 export function createMoonCircle(): MoonCircle {
   const life: Life = { closed: uniform(0), active: uniform(0), left: uniform(1), age: uniform(0) };
   const circle = createGroundDisc(paintCircle(life), LUNAR_FIELD.reach * PAST_THE_REACH);
-  const specks = createRisingSpecks(life.age, life.active.mul(life.left));
+  const specks = createRisingSpecks(life.age, life.active.mul(life.left), {
+    reach: LUNAR_FIELD.reach,
+    tones: [ECLIPSE.pale, ECLIPSE.light],
+  });
   const object = new Group().add(circle.object, specks);
 
   return {

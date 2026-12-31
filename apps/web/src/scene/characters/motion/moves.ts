@@ -59,6 +59,19 @@ const ECLIPSE_MOVES = [
   "cheer",
 ] as const;
 
+const BONFIRE_MOVES = [
+  "dodge",
+  "fall",
+  "spark",
+  "strongSpark",
+  "hearthCall",
+  "flameLane",
+  "emberCloak",
+  "meteorCall",
+  "rise",
+  "cheer",
+] as const;
+
 const GRAVITY_MOVES = [
   "dodge",
   "fall",
@@ -81,6 +94,7 @@ export type Move = (
   | typeof ICE_MOVES
   | typeof AXE_MOVES
   | typeof ECLIPSE_MOVES
+  | typeof BONFIRE_MOVES
   | typeof GRAVITY_MOVES
 )[number];
 
@@ -90,6 +104,7 @@ export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   iceArcher: ICE_MOVES,
   vampireMaid: AXE_MOVES,
   eclipseMage: ECLIPSE_MOVES,
+  bonfireMage: BONFIRE_MOVES,
   gravityMage: GRAVITY_MOVES,
 };
 
@@ -105,6 +120,7 @@ const COMBOS = {
   shot: ["shotRight", "shotLow", "shotStrong"],
   cleave: ["cleaveRight", "cleaveLeft", "reap"],
   astralDart: ["astralDart", "astralDart", "strongDart"],
+  spark: ["spark", "spark", "strongSpark"],
   arcaneShot: ["arcaneShot", "arcaneShot", "strongArcaneShot"],
 } as const satisfies Partial<Record<Action["kind"], readonly Move[]>>;
 

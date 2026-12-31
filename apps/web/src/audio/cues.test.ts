@@ -49,16 +49,36 @@ describe("a blow that takes somebody", () => {
   });
 });
 
+describe("the bound trees and the ritual", () => {
+  const strike = (isCracked: boolean): MatchEvent => ({
+    kind: "barkStruck",
+    who: ME,
+    boss: "queenNut",
+    isCracked,
+    ...HERE,
+  });
+
+  test("a bark sounds as metal while its boss lives, and as a blow when it cracks", () => {
+    expect(namesOf(strike(false))).toEqual(["deflect"]);
+    expect(namesOf(strike(true))).toEqual(["hit"]);
+  });
+
+  test("a free tree is good news, and the full sun ends with the roar of the last boss", () => {
+    expect(namesOf({ kind: "treeFreed", who: ME, boss: "queenNut", ...HERE })).toContain("blessed");
+    expect(namesOf({ kind: "sunFilled", ...HERE }).at(-1)).toBe("bossAngry");
+  });
+});
+
 describe("a defeat", () => {
   test("gives a coin, and good news when it is a boss", () => {
     expect(namesOf(defeat("cashew"))).toEqual(["cashewDefeated", "coin"]);
     expect(namesOf(defeat("queenNut"))).toEqual(["bossDefeated", "questDone", "coin"]);
   });
 
-  test("is the victory only with the last boss of the last phase", () => {
+  test("of the last boss of any phase is not the victory yet, because a chestnut is left", () => {
     expect(namesOf(defeat("kingCashew"), 3)).toContain("questDone");
     expect(namesOf(defeat("coconutKing"), 4)).toContain("questDone");
-    expect(namesOf(defeat("fireSerpent"), 5)).toEqual(["bossDefeated", "victory", "coin"]);
+    expect(namesOf(defeat("cajuBravo"), 6)).toEqual(["bossDefeated", "questDone", "coin"]);
   });
 });
 
@@ -141,4 +161,19 @@ test("the bird of the ranch laughs from where it flies, and is quiet the rest of
     { name: "riquinhoLaugh", spot: HERE },
   ]);
   expect(chooseCues(createHeardMatch({ laugh: null }), ME)).toEqual([]);
+});
+
+test("the blood that heals sounds when it arrives, and is quiet for who is already whole", () => {
+  function drinkOf(health: number, isOpening: boolean, sources = [HERE]): unknown {
+    const event: MatchEvent = { kind: "fed", who: ME, health, isOpening, sources, ...HERE };
+
+    return chooseCues(createHeardMatch({ events: [event] }), ME);
+  }
+
+  const heal = { name: "heal", spot: HERE };
+
+  expect(drinkOf(15, true)).toEqual([{ ...heal, share: 1, waitSeconds: 0.45 }]);
+  expect(drinkOf(2, false)).toEqual([{ ...heal, share: 0.4, waitSeconds: 0.45 }]);
+  expect(drinkOf(10, true, [])).toEqual([{ ...heal, share: 1, waitSeconds: 0 }]);
+  expect(drinkOf(0, true)).toEqual([]);
 });

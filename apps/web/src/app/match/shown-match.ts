@@ -5,6 +5,7 @@ import {
   type Dummy,
   type Enemy,
   ENEMY_LIFE,
+  type Finale,
   type GroundPoint,
   type Heart,
   lerp,
@@ -46,6 +47,7 @@ type Look = Pick<
   | "night"
   | "mirror"
   | "ailment"
+  | "barrier"
 >;
 
 /** Where somebody is between two steps of the match, ready to be drawn. */
@@ -68,6 +70,8 @@ type ShownCalled = {
   [Kind in keyof Called]: readonly (Called[Kind][number] & { seconds: number })[];
 };
 
+export type ShownFinale = Finale & { readonly seconds: number };
+
 /** The whole match between two steps, and what happened since the last picture. */
 export interface ShownMatch extends ShownCalled {
   player: ShownPlayer;
@@ -80,7 +84,12 @@ export interface ShownMatch extends ShownCalled {
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
+  trees: Surroundings["trees"];
+  /** `wakingSeconds` counts since the sun was full. */
+  rite: Surroundings["rite"] & { wakingSeconds: number | null };
   hope: Surroundings["hope"];
+  /** `seconds` counts since its stage started. */
+  finale: ShownFinale | null;
   events: MatchEvent[];
 }
 
@@ -88,9 +97,11 @@ export interface ShownMatch extends ShownCalled {
 export interface PlayedMatch {
   /** Others may be in it, so it goes on while the menu of this page is open. */
   readonly isShared: boolean;
-  /** Lets this time pass and tells how everything is now. */
   /** Asks for one of the blessings that are offered. The answer comes with the next states. */
   bless: (blessing: Blessing) => void;
+  /** Who is on the ground follows this friend, so the next states show what is around them. */
+  watch: (friend: string | null) => void;
+  /** Lets this time pass and tells how everything is now. */
   advance: (command: Command, seconds: number) => ShownMatch;
 }
 
@@ -201,6 +212,18 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
   }));
 }
 
+/** The sun fills without steps, and goes back to nothing at once. */
+function riteBetween({ before, after, share, lag }: Between<World>): ShownMatch["rite"] {
+  const { rite } = after;
+  const isFilling = rite.share > before.rite.share;
+
+  return {
+    ...rite,
+    share: isFilling ? lerp(before.rite.share, rite.share, share) : rite.share,
+    wakingSeconds: rite.wakingSteps === null ? null : secondsAt(rite.wakingSteps, lag),
+  };
+}
+
 /** What floats also goes up and down between two steps. */
 function graspsBetween(moment: Between<World>): ShownMatch["grasps"] {
   const { before, after, share } = moment;
@@ -244,6 +267,8 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     batFlocks: calledBetween(before.batFlocks, after.batFlocks, moment),
     lunarFields: calledBetween(before.lunarFields, after.lunarFields, moment),
     umbralRifts: calledBetween(before.umbralRifts, after.umbralRifts, moment),
+    hearths: calledBetween(before.hearths, after.hearths, moment),
+    lavaMeteors: calledBetween(before.lavaMeteors, after.lavaMeteors, moment),
     grasps: graspsBetween(moment),
     mines: after.mines.map((mine) => ({
       ...mine,
@@ -253,6 +278,12 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,
+    trees: after.trees,
+    rite: riteBetween(moment),
     hope: after.hope,
+    finale:
+      after.finale === null
+        ? null
+        : { ...after.finale, seconds: secondsAt(after.finale.steps, lag) },
   };
 }

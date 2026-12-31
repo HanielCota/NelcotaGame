@@ -13,8 +13,14 @@ export const CAJUINA = {
   most: 3,
 } as const;
 
-/** The player after a drink, or the same one when they have none, do not need it or have to wait. */
-export function drinkCajuina(player: Player): Player {
+/**
+ * The player after a drink, or the same one when they have none, do not need it or have to wait. The
+ * last drink may already be gone with another seat of the same person, who then has none.
+ */
+export function drinkCajuina(
+  player: Player,
+  spend: () => number | null = () => player.drinks - 1,
+): Player {
   const { drinks, waits, health } = player;
   const most = mostHealthOf(player);
   const isUnable = isFallen(player) || isStatue(player);
@@ -23,9 +29,15 @@ export function drinkCajuina(player: Player): Player {
     return player;
   }
 
+  const left = spend();
+
+  if (left === null) {
+    return { ...player, drinks: 0 };
+  }
+
   return {
     ...player,
-    drinks: drinks - 1,
+    drinks: left,
     health: Math.min(health + CAJUINA.heals, most),
     waits: { ...waits, drink: stepsIn(CAJUINA.waitSeconds) },
   };

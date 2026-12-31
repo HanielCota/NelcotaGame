@@ -20,7 +20,8 @@ import {
   type WaitingRoom,
 } from "@nelcota/protocol";
 
-import { type Link, Room, type Seat } from "./room";
+import { Room } from "./room";
+import type { Link, Seat } from "./seats/seat";
 import { NOW } from "./test-fighter";
 
 interface FakePage extends Link {
@@ -288,6 +289,7 @@ describe("while people gather", () => {
 
     expect(page.messages.map(({ kind }) => kind)).toEqual([
       "welcome",
+      "talk",
       ...Array.from({ length: 4 }, () => "waiting" as const),
     ]);
   });

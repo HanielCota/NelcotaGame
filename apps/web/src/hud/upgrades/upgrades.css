@@ -406,4 +406,13 @@
   #upgrade-moves label {
     grid-template-columns: auto minmax(0, 1.9fr) minmax(0, 1fr) 60px;
   }
+
+  /* Six heroes fit side by side, with room for the border of the chosen one. */
+  #upgrade-hero > div {
+    gap: 6px;
+  }
+
+  #upgrade-hero label {
+    width: 40px;
+  }
 }

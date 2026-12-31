@@ -1,30 +1,37 @@
 import {
-  ALTAR,
   FULL_HEALTHS,
   type HeroKind,
   type Hope,
   mostHealthOf,
-  type Phase,
+  REBIRTH,
   stepsIn,
 } from "@nelcota/game";
 
-import { describeAltar } from "../guide/phase-words";
+/** Closer than this, who came to help only has to wait for the cats. */
+const NEAR_FIRE_METERS = 6;
+
+/** In line for the cats, on the way with them, beside the campfire, or with a friend beside them. */
+export type FallStage = "waiting" | "taken" | "lying" | "helped";
 
 /** The one of this page, on the ground. */
 export interface Fall {
-  readonly phase: Phase;
+  readonly inFinale?: boolean;
+  readonly stage: FallStage;
   readonly hope: Hope;
   readonly hero: HeroKind;
   /** How many times they already came back in this phase. */
   readonly rebirths: number;
+  readonly isAlone: boolean;
 }
 
 /** Somebody else on the ground, seen by who stands. */
 export interface Rescue {
-  readonly phase: Phase;
+  readonly inFinale?: boolean;
   /** Of everybody who fell. */
   readonly names: readonly string[];
-  /** To the altar. */
+  /** The one to stay with now. Null while the cats still bring them. */
+  readonly lying: string | null;
+  /** To them, or to the campfire. */
   readonly meters: number;
   readonly vigilSteps: number;
 }
@@ -34,6 +41,17 @@ export interface Words {
   readonly text: string;
 }
 
+export function fireName(inFinale = false): string {
+  return inFinale ? "fogueira, na beira da arena" : "fogueira da vila";
+}
+
+const STAGES: Readonly<Record<FallStage, string>> = {
+  waiting: "Os gatos e o Riquinho já voltam para buscar você.",
+  taken: "Os gatos e o Riquinho estão levando você para a fogueira da vila.",
+  lying: `Para você levantar, um amigo precisa ficar ${REBIRTH.vigilSeconds} segundos ao seu lado, na fogueira da vila.`,
+  helped: "Um amigo está ao seu lado.",
+};
+
 function describeLeft(left: number): string {
   if (left === 0) {
     return "não sobra nenhum renascimento";
@@ -42,20 +60,25 @@ function describeLeft(left: number): string {
   return left === 1 ? "sobra 1 renascimento" : `sobram ${left} renascimentos`;
 }
 
-/** Who plays alone goes to the altar with one press. */
-export function describeRise({ hope, hero, rebirths }: Fall): string {
+/** Who plays alone stands as soon as the cats arrive. */
+function describeLonelyFall({ inFinale, hope, hero, rebirths }: Fall): string {
   const health = mostHealthOf({ hero, rebirths: rebirths + 1 });
   const lost = FULL_HEALTHS[hero] - health;
 
-  return `Você renasce no altar com ${health} de vida: ${lost} ficam perdidos até o fim da fase. Depois disso, ${describeLeft(hope.rebirthsLeft - 1)} nesta fase.`;
+  return `Os gatos levam você para a ${fireName(inFinale)}. Você levanta com ${health} de vida: ${lost} ficam perdidos até o fim da fase, e ${describeLeft(hope.rebirthsLeft - 1)}.`;
 }
 
-/** Who has friends waits for them, and who has nobody waits for the phase to start again. */
-export function describeWait({ hope, phase }: Fall): Words {
+/** What happens now with who is on the ground, and what they wait for. */
+export function describeFall(fall: Fall): Words {
+  const { hope, stage, isAlone } = fall;
+
   if (hope.isLost) {
     return {
       title: "Fase perdida",
-      text: "Ela recomeça do zero, sem as moedas e as bênçãos ganhas nela.",
+      text:
+        fall.inFinale === true
+          ? "A luta recomeça, e as castanhas continuam no altar."
+          : "Ela recomeça do zero, sem as moedas e as bênçãos ganhas nela.",
     };
   }
 
@@ -66,13 +89,13 @@ export function describeWait({ hope, phase }: Fall): Words {
     };
   }
 
-  if (hope.vigilSteps > 0) {
-    return { title: "Aguente firme", text: "Um amigo já está no altar." };
+  if (isAlone) {
+    return { title: "Você caiu", text: describeLonelyFall(fall) };
   }
 
   return {
-    title: "Você caiu",
-    text: `Para você voltar, um amigo precisa ficar ${ALTAR.vigilSeconds} segundos no altar, ${describeAltar(phase)}.`,
+    title: stage === "helped" ? "Aguente firme" : "Você caiu",
+    text: STAGES[stage].replace("fogueira da vila", fireName(fall.inFinale)),
   };
 }
 
@@ -84,14 +107,18 @@ export function describeRescue({ names }: Pick<Rescue, "names">): string {
 }
 
 /** Where to go for a friend, and for how long to stay there. */
-export function describeHelp({ phase, meters, vigilSteps }: Rescue): string {
-  if (meters > ALTAR.radius) {
-    return `Vá até o altar, ${describeAltar(phase)}: ${Math.round(meters)} m`;
+export function describeHelp({ inFinale, lying, meters, vigilSteps }: Rescue): string {
+  if (meters > (lying === null ? NEAR_FIRE_METERS : REBIRTH.reach)) {
+    return `Vá até a ${fireName(inFinale)}: ${Math.round(meters)} m`;
   }
 
-  const seconds = Math.ceil((stepsIn(ALTAR.vigilSeconds) - vigilSteps) / stepsIn(1));
+  if (lying === null) {
+    return "Espere na fogueira: os gatos estão trazendo quem caiu.";
+  }
 
-  return `Fique no altar, sem levar dano: ${seconds} s`;
+  const seconds = Math.ceil((stepsIn(REBIRTH.vigilSeconds) - vigilSteps) / stepsIn(1));
+
+  return `Fique ao lado de ${lying}, sem levar dano: ${seconds} s`;
 }
 
 /** The suns beside the goal, for who does not see them. */

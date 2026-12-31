@@ -1,4 +1,5 @@
 import { BLEEDING } from "../combat/axe/bleeding";
+import { BLAZE } from "../combat/bonfire/blaze";
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { WIND } from "../combat/called/whirlwind";
 import { ABYSS_FIRE } from "../combat/eclipse/crystals";
@@ -120,10 +121,15 @@ function pushAfter(enemy: Enemy, action: EnemyAction, { strike, from }: Blow): G
   return pushedFrom(from, enemy, isStill ? 0 : STRIKE_EFFECTS[strike].push);
 }
 
+/** The enemy with the fire of who has this name, which starts its time again. */
+export function setAblaze(enemy: Enemy, who: string): Enemy {
+  return { ...enemy, blazeSteps: renewedWound(enemy.blazeSteps, BLAZE), blazeBy: who };
+}
+
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
 export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   const { who, strike, damage } = blow;
-  const { chillSeconds, bleeds, burns } = STRIKE_EFFECTS[strike];
+  const { chillSeconds, bleeds, burns, blazes } = STRIKE_EFFECTS[strike];
   const health = Math.max(enemy.health - damage, 0);
 
   if (health > 0 && isBlocked(enemy, blow)) {
@@ -133,7 +139,7 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   const action = actionAfter(enemy, health, strike);
 
   return {
-    ...enemy,
+    ...(blazes ? setAblaze(enemy, who) : enemy),
     health,
     push: pushAfter(enemy, action, blow),
     chillSteps: Math.max(enemy.chillSteps, stepsIn(chillSeconds)),

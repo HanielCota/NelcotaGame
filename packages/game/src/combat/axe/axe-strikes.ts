@@ -5,7 +5,7 @@ import { isNow } from "../action";
 import { type Foe, gapTo } from "../foe";
 import type { Strike } from "../strikes";
 import type { AxeAction } from "./axe-action";
-import { BAT_POUNCE, CLEAVES, NIGHTFALL, REAP_ON_BLEEDING, REAP_STEP } from "./axe-skills";
+import { BAT_POUNCE, CLEAVES, NIGHTFALL, REAP_STEP } from "./axe-skills";
 import { isBleeding } from "./bleeding";
 
 function landCleave(
@@ -20,7 +20,6 @@ function landCleave(
   }
 
   const here = { x: player.x, z: player.z };
-  const isReaping = action.combo === REAP_STEP;
   const reached = foes.filter(
     (foe) =>
       gapTo(here, foe) <= reach &&
@@ -28,13 +27,10 @@ function landCleave(
   );
 
   return {
-    kind: isReaping ? "reap" : "cleave",
+    kind: action.combo === REAP_STEP ? "reap" : "cleave",
     from: here,
     to: here,
-    hits: reached.map((foe) => ({
-      foe,
-      damage: isReaping && isBleeding(foe) ? REAP_ON_BLEEDING : damage,
-    })),
+    hits: reached.map((foe) => ({ foe, damage })),
   };
 }
 
@@ -49,19 +45,24 @@ export function landAxeBlow(
   }
 
   const here = { x: player.x, z: player.z };
-  const hitsWithin = (reach: number, damage: number): Strike["hits"] =>
-    foes.filter((foe) => gapTo(here, foe) <= reach).map((foe) => ({ foe, damage }));
+  const within = (reach: number): Foe[] => foes.filter((foe) => gapTo(here, foe) <= reach);
 
   if (action.kind === "batPounce" && isNow(action, BAT_POUNCE.landsAt)) {
-    const { reach, damage } = BAT_POUNCE;
+    const { reach, damage, damageOnBleeding } = BAT_POUNCE;
+    const hits = within(reach).map((foe) => ({
+      foe,
+      damage: isBleeding(foe) ? damageOnBleeding : damage,
+    }));
 
-    return { kind: "batPounce", from: action.from, to: here, hits: hitsWithin(reach, damage) };
+    return { kind: "batPounce", from: action.from, to: here, hits };
   }
 
   if (action.kind === "nightfall" && isNow(action, NIGHTFALL.landsAt)) {
     const { reach, damage } = NIGHTFALL;
 
-    return { kind: "nightfall", from: here, to: here, hits: hitsWithin(reach, damage) };
+    const hits = within(reach).map((foe) => ({ foe, damage }));
+
+    return { kind: "nightfall", from: here, to: here, hits };
   }
 
   return null;

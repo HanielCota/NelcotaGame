@@ -152,6 +152,7 @@ const ATTACK_METERS: Record<HeroKind, number> = {
   iceArcher: SHOT_HELP.meters,
   vampireMaid: SWING_HELP.meters,
   eclipseMage: ARROWS.astralDart.meters,
+  bonfireMage: ARROWS.spark.meters,
   gravityMage: ARROWS.arcaneBolt.meters,
 };
 
@@ -186,6 +187,7 @@ const FOE_OF_ATTACK: Record<HeroKind, FindFoe> = {
   iceArcher: foeOfShot,
   vampireMaid: foeOfSwing,
   eclipseMage: foeOfShot,
+  bonfireMage: foeOfShot,
   gravityMage: foeOfShot,
 };
 

@@ -1,16 +1,11 @@
 import { STEP_SECONDS, TOTAL_ECLIPSE } from "@nelcota/game";
-import { Group, Matrix4, type Object3D, Vector3 } from "three";
+import { type Group, type Object3D, Vector3 } from "three";
 
-import scepterUrl from "../../../../assets/models/characters/scepter.glb";
-import { createInstances } from "../../drawing/instances";
-import { loadParts, type PaintedPart } from "../../drawing/model";
-import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
-import { createToonPaint } from "../../drawing/paint/toon";
+import scepterUrl from "../../../../assets/models/characters/weapons/scepter.glb";
 import type { Weapons } from "../character";
 import type { Pose } from "../pose";
+import { loadHeld, markOf } from "./held-parts";
 import { Pendulum } from "./pendulum";
-
-const HERE = [new Matrix4()];
 
 /** The ring around the black sun is never level, and turns slowly. */
 const RING_TILT = 0.42;
@@ -23,34 +18,9 @@ const CHARMS = { hatCharm: 0.1, hipCharm: 0.13, scepterCharm: 0.1 } as const;
 const BEAM_WIND = 24;
 const FLUTTER = 0.45;
 
-function markOf(body: Object3D, name: string): Object3D {
-  const mark = body.getObjectByName(name);
-
-  if (mark === undefined) {
-    throw new Error(`The model of the eclipse mage or of her scepter has no "${name}" mark.`);
-  }
-
-  return mark;
-}
-
-function drawPart({ name, geometry, map, position }: PaintedPart): Group {
-  const part = new Group().add(
-    createOutlines(geometry, HERE, THIN_OUTLINE),
-    createInstances({ geometry, material: createToonPaint({ map }) }, HERE),
-  );
-
-  part.name = name;
-  part.position.copy(position);
-
-  return part;
-}
-
 /** Makes scepters with the hand at the origin and the black sun up. */
-export async function loadScepter(): Promise<() => Group> {
-  const parts = await loadParts(scepterUrl);
-  const drawn = new Group().add(...parts.map(drawPart));
-
-  return () => drawn.clone();
+export function loadScepter(): Promise<() => Group> {
+  return loadHeld(scepterUrl);
 }
 
 /** The wind of the beam, which blows from the hand to behind her. */

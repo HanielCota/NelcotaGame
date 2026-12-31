@@ -154,17 +154,12 @@ test("left alone, it gets its health back and forgets that it was angry", () => 
   expect(only(horde)).toMatchObject({ health: ENEMIES.stoneCashew.health, isAngry: false });
 });
 
-test("a defeated mini boss takes minutes to come back, on its feet", () => {
-  const { returnSeconds, health } = ENEMIES.queenNut;
+test("a defeated mini boss never comes back in the same phase", () => {
   const horde = guard("queenNut", { action: { kind: "gone", steps: 0 }, health: 0, isAngry: true });
 
-  run(horde, returnSeconds - 1, []);
+  run(horde, 600, []);
 
   expect(only(horde).action.kind).toBe("gone");
-
-  run(horde, 1.1, []);
-
-  expect(only(horde)).toMatchObject({ health, isAngry: false, action: { kind: "calm" } });
 });
 
 /** The attacks of one boss, in order, with the steps that it rested before each one. */
@@ -300,7 +295,7 @@ test("every boss of the game stands in some phase", () => {
 describe("the last boss", () => {
   const steps = stepsIn(ENEMY_LIFE.growing);
 
-  test.each(PHASES)(
+  test.each(PHASES.filter((phase) => !ENEMIES[hangLastBoss(phase).kind].isRooted))(
     "of the phase %i lands on free ground, away from who has just arrived",
     (phase) => {
       const { home, radius } = hangLastBoss(phase);

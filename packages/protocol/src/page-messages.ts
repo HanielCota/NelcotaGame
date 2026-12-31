@@ -49,6 +49,34 @@ export function readNickname(text: unknown): string | null {
   return v.is(nickname, name) ? name : null;
 }
 
+/** What somebody says at once in the chat of a room. */
+export const MAX_SPEECH = 120;
+
+/** Something to see: a letter, a number, a sign or a drawing. */
+const SEEN = /[\p{L}\p{N}\p{P}\p{S}]/u;
+
+/** One line only, whatever was pasted. */
+function toOneLine(text: string): string {
+  return text
+    .normalize("NFC")
+    .replaceAll(/[\s\p{Cc}]+/gu, " ")
+    .trim();
+}
+
+export const speech = v.pipe(
+  v.string(),
+  v.maxLength(MAX_SPEECH),
+  v.regex(SEEN),
+  v.check((text) => toOneLine(text) === text),
+);
+
+/** What somebody typed, ready to be said. Null when there is nothing in it, or too much. */
+export function readSpeech(text: string): string | null {
+  const said = toOneLine(text);
+
+  return v.is(speech, said) ? said : null;
+}
+
 const placeName = exactly<PlaceName>()(
   v.picklist(["ranch", "crossroads", "bandstand", "lagoon", "marsh", "quarry", "stoneCircle"]),
 );
@@ -85,6 +113,8 @@ const pageMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("ready"), isReady: v.boolean() }),
   /** Only the host starts the match, and only when nobody is missing. */
   v.strictObject({ kind: v.literal("start") }),
+  /** For everybody of the room. Who says it comes from the connection. */
+  v.strictObject({ kind: v.literal("say"), text: speech }),
   /** After the victory: the match ends, and everybody finds the others in the room again. */
   v.strictObject({ kind: v.literal("again") }),
   /**
@@ -98,6 +128,8 @@ const pageMessage = v.variant("kind", [
   }),
   /** One of the blessings that the match offers to this person. */
   v.strictObject({ kind: v.literal("bless"), blessing }),
+  /** Who is on the ground sees the match around this friend. Null for around their own body. */
+  v.strictObject({ kind: v.literal("watch"), friend: v.nullable(id) }),
 ]);
 
 export type PageMessage = v.InferOutput<typeof pageMessage>;

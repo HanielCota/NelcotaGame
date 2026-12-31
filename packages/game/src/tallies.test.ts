@@ -5,16 +5,17 @@ import { type Enemy, fullHealthOf, hangEnemy } from "./enemies/enemy";
 import { Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { Fight } from "./fight";
+import { FINALE } from "./finale/finale";
 import { type GroundPoint, pointAhead } from "./geometry/shapes";
 import { LANDS } from "./map/lands/lands";
 import type { DummySpot } from "./map/training-yard";
-import { VICTORY_REST_SECONDS } from "./phase";
+import { PHASE_REST_SECONDS } from "./phase";
 import { STANDING } from "./players/command";
 import { FULL_HEALTH, NO_KIT, placePlayer } from "./players/player";
 import type { Tally } from "./tallies";
 import { stepsIn } from "./time";
 
-/** The last phase is the only one that ends in results. */
+/** The last phase with a village. */
 const { dummies, places } = LANDS.backlands;
 const HERE = places.stoneCircle;
 
@@ -47,9 +48,12 @@ function healthOfCashew({ enemies }: Fight): number {
   return enemies.find(({ id }) => id === "enemy")?.health ?? 0;
 }
 
+/** Only the last fight ends in results. */
 function finish(fight: Fight): ReadonlyMap<string, Tally> {
   fight.progress.defeatedBosses = BOSSES;
-  run(fight, stepsIn(VICTORY_REST_SECONDS));
+  run(fight, stepsIn(PHASE_REST_SECONDS));
+  fight.progress.defeatedBosses = BOSSES;
+  run(fight, stepsIn(FINALE.seedSeconds + FINALE.bloomSeconds + 0.1));
 
   return fight.results ?? new Map();
 }
@@ -75,9 +79,10 @@ test("the damage and the defeat are of who struck, and the coins are of everybod
     damage: fullHealthOf({ ...cashew, party: 2 }),
     defeats: 1,
     falls: 0,
+    care: 0,
     coins,
   });
-  expect(results.get("bia")).toEqual({ damage: 0, defeats: 0, falls: 0, coins });
+  expect(results.get("bia")).toEqual({ damage: 0, defeats: 0, falls: 0, care: 0, coins });
 });
 
 test("the dummies of the ranch give no damage to the results", () => {
@@ -106,4 +111,20 @@ test("each fall counts, and going to another place does not forget it", () => {
   fight.place("ana", { ...placePlayer(HERE), health: FULL_HEALTH });
 
   expect(finish(fight).get("ana")?.falls).toBe(1);
+});
+
+test("the health that somebody gives back is theirs in the results", () => {
+  const fight = new Fight(5, new Horde([]));
+
+  fight.enter("ana", "ranch", { hero: "bonfireMage", ...NO_KIT });
+  fight.enter("bia", "ranch", { hero: "swordswoman", ...NO_KIT });
+  fight.place("ana", placePlayer(HERE, { hero: "bonfireMage" }));
+  fight.place("bia", { ...placePlayer(HERE), health: 95, breathlessSteps: stepsIn(60) });
+  fight.wish("ana", { ...STANDING, target: HERE, wants: ["whirlwind"] });
+  run(fight, stepsIn(2));
+
+  const results = finish(fight);
+
+  expect(results.get("ana")?.care).toBe(5);
+  expect(results.get("bia")?.care).toBe(0);
 });

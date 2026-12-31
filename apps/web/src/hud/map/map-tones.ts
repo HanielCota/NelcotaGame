@@ -65,6 +65,20 @@ export const MAP_TONES: Readonly<Record<LandName, MapTones>> = {
     waterLip: [52, 78, 78],
     arena: "#5a3734",
   },
+  heart: {
+    outside: [24, 14, 16],
+    field: [40, 24, 22],
+    darkField: [40, 24, 22],
+    paleField: [40, 24, 22],
+    leaves: [40, 24, 22],
+    trail: [92, 58, 42],
+    darkTrail: [92, 58, 42],
+    paleTrail: [92, 58, 42],
+    trailLip: [150, 96, 58],
+    water: [24, 14, 16],
+    waterLip: [24, 14, 16],
+    arena: "#6a4530",
+  },
 };
 
 export function toColor(tone: Tone): string {

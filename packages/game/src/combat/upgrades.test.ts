@@ -9,6 +9,7 @@ import type { MatchEvent } from "../match-event";
 import { STANDING, type Want } from "../players/command";
 import { HEROES, type HeroKind } from "../players/hero";
 import { type Build, NO_KIT, placePlayer, POWER_TO_FILL } from "../players/player";
+import { HAUL } from "../rebirth/haul";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import { MOVE_NUMBERS } from "./move-numbers";
 import {
@@ -94,6 +95,10 @@ const HERO_MOVES = HEROES.flatMap((hero) =>
   }),
 );
 
+const WAITING_MOVES = (["swordswoman", "iceArcher", "eclipseMage", "bonfireMage"] as const).flatMap(
+  (hero) => (["dash", "whirlwind", "parry"] as const).map((move) => [hero, move] as const),
+);
+
 describe("in the match", () => {
   // The guard needs a blow to answer, the last arrow of the combo needs the first two, and the shards
   // of the moons need a dart.
@@ -118,17 +123,7 @@ describe("in the match", () => {
     },
   );
 
-  test.each([
-    ["swordswoman", "dash"],
-    ["swordswoman", "whirlwind"],
-    ["swordswoman", "parry"],
-    ["iceArcher", "dash"],
-    ["iceArcher", "whirlwind"],
-    ["iceArcher", "parry"],
-    ["eclipseMage", "dash"],
-    ["eclipseMage", "whirlwind"],
-    ["eclipseMage", "parry"],
-  ] as const)("the %s waits less for a better %s", (hero, move) => {
+  test.each(WAITING_MOVES)("the %s waits less for a better %s", (hero, move) => {
     const wait = Number(MOVE_NUMBERS[hero][move].wait);
 
     expect(waitAfter({ hero, gifts: NO_GIFTS, ...NO_KIT }, move)).toBe(stepsIn(wait) - 1);
@@ -159,7 +154,7 @@ describe("in the match", () => {
       action: fallen,
       health: 0,
     });
-    run(fight, "rise", 0.1);
+    run(fight, "dodge", HAUL.laysAt + 0.1);
     expect(fight.players.get("ana")).toMatchObject({ hero: "iceArcher", levels, health: 90 });
   });
 });

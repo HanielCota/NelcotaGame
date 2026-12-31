@@ -9,6 +9,13 @@ import {
   throwAxe,
   type ThrownAxe,
 } from "../axe/thrown-axe";
+import { calledHearth, type Hearth, landHearth, stepHearth } from "../bonfire/hearth";
+import {
+  calledMeteor,
+  landLavaMeteor,
+  type LavaMeteor,
+  stepLavaMeteor,
+} from "../bonfire/lava-meteor";
 import { type ArrowRain, landArrowRain, stepArrowRain } from "../bow/arrow-rain";
 import {
   type Arrow,
@@ -63,6 +70,8 @@ export interface Called {
   readonly batFlocks: readonly BatFlock[];
   readonly lunarFields: readonly LunarField[];
   readonly umbralRifts: readonly UmbralRift[];
+  readonly hearths: readonly Hearth[];
+  readonly lavaMeteors: readonly LavaMeteor[];
   readonly grasps: readonly Grasp[];
 }
 
@@ -86,6 +95,8 @@ export function changeCalled(
     batFlocks: change(called.batFlocks),
     lunarFields: change(called.lunarFields),
     umbralRifts: change(called.umbralRifts),
+    hearths: change(called.hearths),
+    lavaMeteors: change(called.lavaMeteors),
     grasps: change(called.grasps),
   };
 }
@@ -100,6 +111,8 @@ export class CalledSkills implements Called {
   batFlocks: readonly BatFlock[] = [];
   lunarFields: readonly OpenField[] = [];
   umbralRifts: readonly UmbralRift[] = [];
+  hearths: readonly Hearth[] = [];
+  lavaMeteors: readonly LavaMeteor[] = [];
   /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
   private eclipses: readonly Eclipse[] = [];
   private readonly gravity: GravityForces;
@@ -129,6 +142,8 @@ export class CalledSkills implements Called {
       batFlocks,
       lunarFields: this.lunarFields,
       umbralRifts: this.umbralRifts,
+      hearths: this.hearths,
+      lavaMeteors: this.lavaMeteors,
       grasps: this.grasps,
     };
   }
@@ -154,10 +169,14 @@ export class CalledSkills implements Called {
     }
 
     if (isCallingBats(player)) {
-      this.batFlocks = [...this.batFlocks, this.dropOn(player, owner)];
+      // The night may call them again while they still fly, and nobody has more than two.
+      const others = this.batFlocks.filter((flock) => flock.owner !== owner);
+
+      this.batFlocks = [...others, this.dropOn(player, owner)];
     }
 
     this.callEclipse(owner, player);
+    this.callFire(owner, player);
     this.gravity.call(owner, player, foes);
 
     const shot = releasedArrow(player, foes);
@@ -194,6 +213,19 @@ export class CalledSkills implements Called {
     }
   }
 
+  private callFire(owner: string, player: Player): void {
+    const hearth = calledHearth(player);
+    const meteor = calledMeteor(player);
+
+    if (hearth !== null) {
+      this.hearths = [...this.hearths, this.dropOn(hearth, owner)];
+    }
+
+    if (meteor !== null) {
+      this.lavaMeteors = [...this.lavaMeteors, this.dropOn(meteor, owner)];
+    }
+  }
+
   /** Only a wind that already blows ends: a double press must not waste the one being called. */
   calm(owner: string): void {
     this.whirlwinds = this.whirlwinds.map((wind) =>
@@ -217,6 +249,10 @@ export class CalledSkills implements Called {
     this.moveFields(field);
     this.moveRifts(field);
     this.moveEclipses(field);
+    this.hearths = this.hearths.map(stepHearth).filter((hearth) => hearth !== null);
+    this.landAll(this.hearths, landHearth, field);
+    this.lavaMeteors = this.lavaMeteors.map(stepLavaMeteor).filter((meteor) => meteor !== null);
+    this.landAll(this.lavaMeteors, landLavaMeteor, field);
     this.gravity.step(field);
   }
 
@@ -224,7 +260,7 @@ export class CalledSkills implements Called {
   private dropOn(
     { x, z }: GroundPoint,
     owner: string,
-  ): FallingSword & ArrowRain & BatFlock & UmbralRift {
+  ): FallingSword & ArrowRain & BatFlock & UmbralRift & Hearth & LavaMeteor {
     return { id: this.createId(), owner, x, z, steps: 0 };
   }
 

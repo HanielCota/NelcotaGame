@@ -1,4 +1,5 @@
 import { blessedPower } from "../blessings/blessings";
+import { isInNight } from "../combat/axe/bat-night";
 import type { MatchEvent } from "../match-event";
 import { gainPower, hasFullPower, type Player } from "./player";
 
@@ -12,7 +13,7 @@ export function gatherPower(
   const player = players.get(who);
 
   // Who left the match may still have a wind blowing in it.
-  if (player === undefined || more === 0 || hasFullPower(player)) {
+  if (player === undefined || more === 0 || hasFullPower(player) || isInNight(player)) {
     return;
   }
 

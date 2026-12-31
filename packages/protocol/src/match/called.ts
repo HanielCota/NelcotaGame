@@ -1,0 +1,121 @@
+import type {
+  Arrow,
+  ArrowRain,
+  BatFlock,
+  Called,
+  FallingSword,
+  Grasp,
+  Hearth,
+  LavaMeteor,
+  LunarField,
+  ThrownAxe,
+  UmbralRift,
+  Whirlwind,
+} from "@nelcota/game";
+import { THROWABLES } from "@nelcota/game";
+import * as v from "valibot";
+
+import { amount, id, listOf, place, steps } from "../values";
+import { arrowKind } from "./events";
+
+/** More than this of anything never fits in what somebody sees. */
+export const MAX_THINGS = 200;
+
+const whirlwind: v.GenericSchema<unknown, Whirlwind> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  heading: amount,
+  steps,
+});
+
+const fallingSword: v.GenericSchema<unknown, FallingSword> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const arrowRain: v.GenericSchema<unknown, ArrowRain> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const arrow: v.GenericSchema<unknown, Arrow> = v.strictObject({
+  id,
+  owner: id,
+  kind: arrowKind,
+  ...place,
+  heading: amount,
+  steps,
+  isSteady: v.boolean(),
+});
+
+const thrownAxe: v.GenericSchema<unknown, ThrownAxe> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  heading: amount,
+  steps,
+});
+
+const batFlock: v.GenericSchema<unknown, BatFlock> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const lunarField: v.GenericSchema<unknown, LunarField> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const umbralRift: v.GenericSchema<unknown, UmbralRift> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const hearth: v.GenericSchema<unknown, Hearth> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const lavaMeteor: v.GenericSchema<unknown, LavaMeteor> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  steps,
+});
+
+const grasp: v.GenericSchema<unknown, Grasp> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  height: amount,
+  steps,
+  thing: v.nullable(v.picklist(THROWABLES)),
+});
+
+/** Everything that the heroes called and that now goes on without them. */
+export const called = {
+  whirlwinds: listOf(whirlwind, MAX_THINGS),
+  fallingSwords: listOf(fallingSword, MAX_THINGS),
+  arrows: listOf(arrow, MAX_THINGS),
+  arrowRains: listOf(arrowRain, MAX_THINGS),
+  thrownAxes: listOf(thrownAxe, MAX_THINGS),
+  batFlocks: listOf(batFlock, MAX_THINGS),
+  lunarFields: listOf(lunarField, MAX_THINGS),
+  umbralRifts: listOf(umbralRift, MAX_THINGS),
+  hearths: listOf(hearth, MAX_THINGS),
+  lavaMeteors: listOf(lavaMeteor, MAX_THINGS),
+  grasps: listOf(grasp, MAX_THINGS),
+} satisfies Record<keyof Called, v.GenericSchema>;

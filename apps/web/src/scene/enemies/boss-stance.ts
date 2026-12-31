@@ -1,4 +1,4 @@
-import { type BossKind, smoothstep } from "@nelcota/game";
+import { type BossKind, ENEMIES, smoothstep } from "@nelcota/game";
 import { MathUtils } from "three";
 
 import { hill, jelly, type Stance, STANDING } from "./pose";
@@ -29,6 +29,7 @@ const WALKS: Record<BossKind, Walk> = {
   kingCashew: { pace: 1.9, lift: 0.05, sway: 0.08, tilt: 0.12, stride: 0.9, bounce: 0.03 },
   coconutKing: { pace: 1.9, lift: 0.06, sway: 0.1, tilt: 0.12, stride: 0.9, bounce: 0.04 },
   fireSerpent: { pace: 1.3, lift: 0.02, sway: 0.09, tilt: 0.16, stride: 0.5, bounce: 0.05 },
+  cajuBravo: { pace: 0, lift: 0, sway: 0, tilt: 0, stride: 0, bounce: 0 }, // he never leaves the wall
 };
 
 const FALLEN_TILT = -1.42;
@@ -44,6 +45,7 @@ const BACKS: Record<BossKind, number> = {
   kingCashew: 0.24,
   coconutKing: 0.26,
   fireSerpent: 0.34,
+  cajuBravo: 0,
 };
 
 export function walkAsBoss(kind: BossKind, meters: number): Stance {
@@ -84,8 +86,48 @@ export function catchBreath(actionSeconds: number, time: number): Stance {
   };
 }
 
+/** His arms leave the floor first, and then he roars with all that is in him. */
+const RISE = { armsStart: 2.9, armsEnd: 4.4, roars: 4.7, ends: 6.4 } as const;
+
+/** Wakes up in the dark. The eyes come before anything else. */
+export function riseFromTheWall(seconds: number, time: number): Stance {
+  const arms = smoothstep(seconds, RISE.armsStart, RISE.armsEnd);
+  const roars = hill(seconds, RISE.roars, RISE.ends);
+
+  return {
+    ...STANDING,
+    fling: -arms * (1 - smoothstep(seconds, RISE.roars, RISE.roars + 0.4)),
+    fists: arms,
+    stretch: 1 + roars * 0.07,
+    sway: Math.sin(time * 52) * 0.012 * roars,
+    bow: 0.12 * roars, // over them, and not to the roof, where nobody sees his face
+    voice: roars,
+  };
+}
+
+/** What was a giant dries, shakes and shrinks, until it is only a chestnut. */
+function wither(share: number): Stance {
+  const gone = smoothstep(share, 0.3, 1);
+
+  return {
+    ...STANDING,
+    size: Math.max(1 - gone, 0.02),
+    stretch: 1 - hill(share, 0, 0.3) * 0.12 + hill(share, 0.3, 1) * 0.1,
+    turn: gone ** 2 * Math.PI * 2,
+    sway: Math.sin(share * 60) * 0.05 * (1 - gone),
+    limbs: 1 - smoothstep(share, 0.15, 0.6),
+    fists: 1,
+    bow: 0.4 * hill(share, 0, 0.9),
+    voice: hill(share, 0, 0.5),
+  };
+}
+
 /** Staggers, falls on its back and goes away. */
 export function fallDefeated(kind: BossKind, share: number): Stance {
+  if (ENEMIES[kind].isRooted) {
+    return wither(share);
+  }
+
   const falling = MathUtils.clamp((share - 0.16) / 0.34, 0, 1);
   const size = 1 - smoothstep(share, 0.76, 1);
 

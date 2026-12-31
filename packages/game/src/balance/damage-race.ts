@@ -1,5 +1,6 @@
 import { type Blessing, NO_GIFTS } from "../blessings/blessings";
 import { isPast } from "../combat/action";
+import { isBlazing } from "../combat/bonfire/blaze";
 import { FROST_LEAP, ICE_VOLLEY } from "../combat/bow/ice-skills";
 import { isSealed, MOON_SEAL } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
@@ -121,6 +122,17 @@ function planOfArcher({ action, ...player }: Player, boss: Enemy): Plan {
   };
 }
 
+/** The tongue of fire waits for somebody who burns, and the cloak only when nothing else is ready. */
+function planOfBonfire(player: Player, boss: Enemy): Plan {
+  const skills = [
+    "skySword",
+    "whirlwind",
+    ...(isBlazing(boss) ? (["dash"] as const) : []),
+  ] as const;
+
+  return { walk: comeTo(player, boss, FAR), wants: [...skills, "swing"] };
+}
+
 /** He holds the stone for as long as it takes to slam it three times. */
 function planOfNiri(player: Player, boss: Enemy): Plan {
   const { action } = player;
@@ -137,6 +149,8 @@ function planOf(player: Player, boss: Enemy): Plan {
   switch (player.hero) {
     case "eclipseMage":
       return planOfMage(player, boss);
+    case "bonfireMage":
+      return planOfBonfire(player, boss);
     case "iceArcher":
       return planOfArcher(player, boss);
     case "vampireMaid":
@@ -157,16 +171,19 @@ function planOf(player: Player, boss: Enemy): Plan {
 
 /** Asking again for a move that still waits may call it back, as it happens with the whirlwind. */
 function isReady({ waits }: Player, want: Want): boolean {
-  const left: Readonly<Record<Want, number>> = { swing: 0, skySword: 0, rise: 0, ...waits };
+  const left: Readonly<Record<Want, number>> = { swing: 0, skySword: 0, ...waits };
 
   return left[want] === 0;
+}
+
+function isFarFighter(hero: HeroKind): boolean {
+  return hero === "iceArcher" || hero === "bonfireMage" || hero === "gravityMage";
 }
 
 /** The damage of each second, from full power to the end of the race. */
 export function damagePerSecond({ hero, seconds, levels, taken }: Race): number {
   const fight = new Fight(1, new Horde([placeBoss()]), SEED);
-  const isFar = hero === "iceArcher" || hero === "gravityMage";
-  const start = pointAhead(HERE, 0, isFar ? FAR + 1 : CLOSE + 1);
+  const start = pointAhead(HERE, 0, isFarFighter(hero) ? FAR + 1 : CLOSE + 1);
   const gifts = { ...NO_GIFTS, taken };
 
   fight.place("ana", {

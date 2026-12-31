@@ -10,7 +10,9 @@ import {
 } from "@nelcota/game";
 import { Group, type Object3D } from "three";
 
+import { BloodThreads } from "./bats/blood-threads";
 import { createNightBurst } from "./bats/night-burst";
+import { BONFIRE_BURSTS } from "./bonfire/bonfire-bursts";
 import { createAilmentWatch } from "./characters/ailments/ended-ailments";
 import type { CreateCharacter } from "./characters/cast";
 import { createPeople, type People, type ShownPerson } from "./characters/people";
@@ -58,6 +60,8 @@ const DUSTY_MOVES: ReadonlySet<EventOf<"started">["move"]> = new Set([
   "nightfall",
   "umbralStep",
   "totalEclipse",
+  "flameLane",
+  "meteorCall",
   "repulsion",
   "collapse",
 ]);
@@ -71,6 +75,9 @@ const DANGEROUS: ReadonlySet<ShownEnemy["action"]["kind"]> = new Set([
   "rest",
   "roar",
 ]);
+
+/** How long the arms stop on the bark of a tree. */
+const KNOCK_SECONDS = 0.05;
 
 const PARTING_HEIGHTS = [0.5, 1.2, 2, 2.8, 3.6];
 
@@ -107,6 +114,7 @@ export class Reactions {
     this.throw(burst, place, height);
   });
   private readonly eclipse = new EclipseEffects();
+  private readonly threads = new BloodThreads();
   private readonly craters = new Craters();
   private readonly endedAilments = createAilmentWatch();
   /** The winds that already raised dust and the swords that already came apart. */
@@ -120,6 +128,7 @@ export class Reactions {
     this.object.add(
       this.ice.object,
       this.eclipse.object,
+      this.threads.object,
       this.craters.object,
       ...[...this.stars, ...this.bolts, ...this.nights].map(({ object }) => object),
     );
@@ -161,6 +170,20 @@ export class Reactions {
     this.watch(fight.whirlwinds, fight.fallingSwords);
     this.ice.show(fight.arrows, enemies, seconds);
     this.eclipse.show(seconds);
+    this.feed(everybody, seconds);
+  }
+
+  /** The threads of blood go on, and who they reach shines. */
+  private feed(everybody: readonly ShownPerson[], seconds: number): void {
+    const reached = this.threads.show(
+      seconds,
+      (who) => everybody.find(({ id }) => id === who) ?? null,
+    );
+
+    for (const who of reached) {
+      this.people.find(who)?.feed();
+    }
+
     this.craters.show(seconds);
   }
 
@@ -190,6 +213,9 @@ export class Reactions {
         break;
       case "hit":
         this.hit(event);
+        break;
+      case "barkStruck":
+        this.knock(event);
         break;
       case "deflected":
         this.deflect(event, foes);
@@ -235,8 +261,34 @@ export class Reactions {
       this.throw(BURSTS.cure, event, 1.2);
     }
 
+    if (event.kind === "covered") {
+      this.throw(BONFIRE_BURSTS.goldenLeaves, event, 1.3);
+    }
+
+    if (event.kind === "absorbed") {
+      this.throw(BONFIRE_BURSTS.bonfireFlames, event, 1.3);
+      this.feel(event.who, 0.25);
+    }
+
     if (event.kind === "healed" || event.kind === "drank") {
       this.throw(BURSTS.cure, event, 0.9);
+    }
+
+    if (event.kind === "fed") {
+      this.drink(event);
+    }
+  }
+
+  /** With nobody around, the health of the night does not come from anywhere. */
+  private drink(event: EventOf<"fed">): void {
+    if (event.sources.length > 0) {
+      this.threads.fly(event);
+
+      return;
+    }
+
+    if (event.health > 0) {
+      this.people.find(event.who)?.feed();
     }
   }
 
@@ -340,9 +392,9 @@ export class Reactions {
     this.people.find(who)?.bite(impact.biteSeconds);
   }
 
-  /** The light of ice or of the eclipse where a blow hits. Returns if there is any. */
+  /** The light of ice, fire or the eclipse where a blow hits. Returns if there is any. */
   private shine({ strike, damage, x, z }: EventOf<"hit">): boolean {
-    const { snowflake, star, landingStar } = STRIKE_LOOKS[strike];
+    const { snowflake, star, landingStar, isFire } = STRIKE_LOOKS[strike];
 
     if (snowflake !== null) {
       this.ice.flash({ x, z }, snowflake, damage);
@@ -361,7 +413,7 @@ export class Reactions {
       this.eclipse.crown({ x, z });
     }
 
-    return snowflake !== null || star !== null || landingStar !== null;
+    return isFire || snowflake !== null || star !== null || landingStar !== null;
   }
 
   private deflect(event: EventOf<"deflected">, foes: readonly (ShownDummy | ShownEnemy)[]): void {
@@ -402,7 +454,20 @@ export class Reactions {
     }
   }
 
-  private throw(burst: Burst, { x, z }: GroundPoint, height: number): void {
+  /** A blade on the bark of a tree, which answers as something hard. */
+  private knock({ who, x, z, isCracked }: EventOf<"barkStruck">): void {
+    this.throw(BURSTS.hitSparks, { x, z }, 1.1);
+    this.flash({ x, z }, { height: 1.15, size: 0.95, turn: x });
+    this.feel(who, isCracked ? 0.3 : 0.15);
+    this.people.find(who)?.bite(KNOCK_SECONDS);
+  }
+
+  /** Shakes the camera of this page, whoever did it. */
+  quake(strength: number): void {
+    this.feel(this.feeling.me, strength);
+  }
+
+  throw(burst: Burst, { x, z }: GroundPoint, height: number): void {
     this.bursts.throw(burst, { x, y: floorHeightAt({ x, z }) + height, z });
   }
 

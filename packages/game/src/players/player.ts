@@ -1,6 +1,7 @@
 import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
+import { METEOR_CALL } from "../combat/bonfire/bonfire-skills";
 import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
 import type { Mirror } from "../combat/gravity/arcane-mirror";
 import { COLLAPSE } from "../combat/gravity/gravity-skills";
@@ -11,6 +12,7 @@ import { stepsIn } from "../time";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
 import type { Ailment } from "./vitals/ailments";
+import type { Barrier } from "./vitals/barrier";
 
 /** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
@@ -24,19 +26,35 @@ export interface Waits {
 /** The full health of almost every hero. */
 export const FULL_HEALTH = 100;
 
-/** What each hero starts a phase with, and never has more than. The mage pays for how hard she hits. */
+/**
+ * What each hero starts a phase with, and never has more than. The mage of the eclipse pays for how
+ * hard she hits, and the one of the bonfire for what she gives back.
+ */
 export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   swordswoman: FULL_HEALTH,
   iceArcher: FULL_HEALTH,
   vampireMaid: FULL_HEALTH,
   eclipseMage: 75,
+  bonfireMage: 80,
   gravityMage: FULL_HEALTH,
 };
 
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
 const HEALTH_PER_REBIRTH = 10;
 
-export const FULL_STAMINA = 100;
+/** Who fights up close has to leave the blows more often, so they hold one roll more. */
+const CLOSE_STAMINA = 150;
+const FAR_STAMINA = 120;
+
+/** What each hero may spend in rolls and skills before a rest. */
+export const FULL_STAMINAS: Readonly<Record<HeroKind, number>> = {
+  swordswoman: CLOSE_STAMINA,
+  iceArcher: FAR_STAMINA,
+  vampireMaid: CLOSE_STAMINA,
+  eclipseMage: FAR_STAMINA,
+  bonfireMage: FAR_STAMINA,
+  gravityMage: FAR_STAMINA,
+};
 
 /** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
 export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
@@ -44,6 +62,7 @@ export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   iceArcher: SKY_SWORD.damageToFill,
   vampireMaid: NIGHTFALL.damageToFill,
   eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
+  bonfireMage: METEOR_CALL.powerToFill,
   gravityMage: COLLAPSE.damageToFill,
 };
 
@@ -92,7 +111,7 @@ export interface Player extends Build {
   readonly safeSteps: number;
   /** Steps until the health starts to come back. */
   readonly breathlessSteps: number;
-  /** What the roll and the skills spend, from 0 to `FULL_STAMINA`. */
+  /** What the roll and the skills spend, from 0 to the one of the hero in `FULL_STAMINAS`. */
   readonly stamina: number;
   /** Steps until the stamina starts to come back. */
   readonly windedSteps: number;
@@ -105,6 +124,8 @@ export interface Player extends Build {
   readonly ailment: Ailment | null;
   /** Steps in which no other one gets to them. */
   readonly resistSteps: number;
+  /** What takes the blows in their place, or null. */
+  readonly barrier: Barrier | null;
 }
 
 /** The most health that somebody may have now. */
@@ -141,13 +162,14 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     health: mostHealthOf({ hero, rebirths }),
     safeSteps: 0,
     breathlessSteps: 0,
-    stamina: FULL_STAMINA,
+    stamina: FULL_STAMINAS[hero],
     windedSteps: 0,
     unarmedSteps: 0,
     night: NO_NIGHT,
     mirror: null,
     ailment: null,
     resistSteps: 0,
+    barrier: null,
   };
 }
 

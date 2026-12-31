@@ -19,6 +19,7 @@ export function createHeardMatch(changed: Partial<HeardMatch> = {}): HeardMatch 
     events: [],
     phase: 1,
     defeatedBosses: [],
+    finale: null,
     ...changed,
   };
 }

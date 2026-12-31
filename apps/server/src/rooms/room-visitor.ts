@@ -3,8 +3,9 @@ import { type JoinMessage, readPageMessage } from "@nelcota/protocol";
 import type { Players } from "../accounts/account-players";
 import type { Wallets } from "../profiles/wallets";
 import type { CloseReason, Goodbye, SocketLink, Visitor } from "../sockets";
-import type { Room, Seat } from "./room";
+import type { Room } from "./room";
 import type { Rooms } from "./rooms";
+import type { Seat } from "./seats/seat";
 
 const JOIN_MILLISECONDS = 10_000;
 
