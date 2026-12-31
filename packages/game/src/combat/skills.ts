@@ -36,7 +36,7 @@ export const SWINGS = [
     restsAt: 0.22,
     reach: 2.3,
     halfArc: 1.25,
-    damage: 10,
+    damage: 12,
     stride: 0.31,
   },
   {
@@ -45,7 +45,7 @@ export const SWINGS = [
     restsAt: 0.22,
     reach: 2.3,
     halfArc: 1.25,
-    damage: 11,
+    damage: 13,
     stride: 0.31,
   },
   {
@@ -54,7 +54,7 @@ export const SWINGS = [
     restsAt: 0.4,
     reach: 2.8,
     halfArc: Math.PI,
-    damage: 22,
+    damage: 26,
     stride: 0.75,
   },
 ] as const satisfies Swing[];
@@ -97,8 +97,8 @@ export const SKY_SWORD = {
 
 /** Waits for a blow behind the blades. Too late, and the body stays open until the end. */
 export const PARRY = {
-  perfectSeconds: 0.2,
-  windowSeconds: 0.5,
+  perfectSeconds: 0.14,
+  windowSeconds: 0.35,
   seconds: 0.74,
   wait: 4,
   /** A guard that worked is ready almost at once. */

@@ -137,7 +137,7 @@ test("a guard is called only over the pieces that are about to land", () => {
     blowsOf(doing({ kind: "windup", ...RUSH }, seconds))[0]?.moment.sweep?.called;
 
   expect(calledAt(0)).toBe(0);
-  expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeGreaterThan(0.4);
+  expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeGreaterThan(0.3);
   expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeLessThan(1);
 });
 
