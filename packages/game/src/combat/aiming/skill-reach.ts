@@ -20,9 +20,10 @@ import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE } from "../eclipse/eclipse-skil
 import { LUNAR_FIELD } from "../eclipse/lunar-field";
 import { beamWay, litBy } from "../eclipse/total-eclipse";
 import { type Foe, gapToWay } from "../foe";
+import { COLLAPSE, HURL, LEVITATION, REPULSION } from "../gravity/gravity-skills";
 import { speedOf } from "../pace";
 import { DASH, SKY_SWORD } from "../skills";
-import { aimDash, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
+import { aimDash, aimFoe, aimPlace, aimShot, aimSkill, headingTowards } from "./aim";
 import { followLock } from "./lock";
 
 /** The skills that go to a place, which a person may want to see before using them. */
@@ -112,6 +113,27 @@ const crystalWay: FindWay = (caller, command, foes) => {
   return sealed.length === 0 ? way : { ...way, caught: sealed };
 };
 
+/** A circle around the feet of who calls it. */
+function aroundWay(halfWidth: number): FindWay {
+  return ({ x, z }) => ({
+    shape: "sky",
+    from: { x, z },
+    to: { x, z },
+    halfWidth,
+    core: 0,
+    farthest: null,
+  });
+}
+
+/** Who would float, or the place of what leaves the ground. */
+const levitationWay: FindWay = (caller, command, foes) => {
+  const foe = aimFoe(caller, command, foes, LEVITATION.sight);
+  const way = placeWay(HURL.coreRadius, LEVITATION.sight)(caller, command, foes);
+  const { x, z } = foe ?? way.to;
+
+  return { ...way, from: { x, z }, to: { x, z }, caught: foe === undefined ? [] : [foe] };
+};
+
 const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
   swordswoman: {
     dash: ({ x, z, heading }, command, foes) => ({
@@ -183,14 +205,7 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
       core: 0,
       farthest: null,
     }),
-    skySword: ({ x, z }) => ({
-      shape: "sky",
-      from: { x, z },
-      to: { x, z },
-      halfWidth: NIGHTFALL.reach,
-      core: 0,
-      farthest: null,
-    }),
+    skySword: aroundWay(NIGHTFALL.reach),
   },
   eclipseMage: {
     dash: crystalWay,
@@ -207,6 +222,11 @@ const WAYS: Record<HeroKind, Record<AimedSkill, FindWay>> = {
         caught: litBy(way, foes),
       };
     },
+  },
+  gravityMage: {
+    dash: aroundWay(REPULSION.reach),
+    whirlwind: levitationWay,
+    skySword: aroundWay(COLLAPSE.reach),
   },
 };
 

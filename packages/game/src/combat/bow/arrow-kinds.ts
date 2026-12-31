@@ -6,7 +6,10 @@ export type ArrowKind =
   | "winterArrow"
   | "astralDart"
   | "strongDart"
-  | "starCrystal";
+  | "starCrystal"
+  | "arcaneBolt"
+  | "strongArcaneBolt"
+  | "mirrorBolt";
 
 interface ArrowLook {
   readonly metersPerSecond: number;
@@ -35,4 +38,14 @@ export const ARROWS = {
   /** The third of the combo, which also hurts who is around the one that it hits. */
   strongDart: { metersPerSecond: 28, meters: 12, halfWidth: 0.45, damage: 20, isPiercing: false },
   starCrystal: { metersPerSecond: 24, meters: 14, halfWidth: 0.35, damage: 18, isPiercing: false },
+  arcaneBolt: { metersPerSecond: 26, meters: 11, halfWidth: 0.3, damage: 10, isPiercing: false },
+  strongArcaneBolt: {
+    metersPerSecond: 28,
+    meters: 12,
+    halfWidth: 0.45,
+    damage: 18,
+    isPiercing: false,
+  },
+  /** What the barrier gives back. Its damage is the one of the blow that it caught, twice. */
+  mirrorBolt: { metersPerSecond: 28, meters: 16, halfWidth: 0.5, damage: 0, isPiercing: false },
 } as const satisfies Record<ArrowKind, ArrowLook>;

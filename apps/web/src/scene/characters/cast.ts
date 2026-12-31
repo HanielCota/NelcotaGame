@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 
 import eclipseMageUrl from "../../../assets/models/characters/eclipse-mage.glb";
+import gravityMageUrl from "../../../assets/models/characters/gravity-mage.glb";
 import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import iceBowUrl from "../../../assets/models/characters/ice-bow.glb";
@@ -14,6 +15,7 @@ import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
 import { type HoldBow, loadBow } from "./weapons/bow";
 import { holdScepter, loadScepter } from "./weapons/scepter";
 import { type Hand, type HeldBlade, loadSword } from "./weapons/sword";
+import { holdWand, loadWand } from "./weapons/wand";
 
 /** Marks inside the model, in the palms, where the swords go. */
 const GRIPS: Record<Hand, string> = { left: "leftGrip", right: "rightGrip" };
@@ -79,21 +81,30 @@ export async function loadCast(): Promise<CreateCharacter> {
     loadBody(iceArcherUrl),
     loadBody(vampireMaidUrl),
     loadBody(eclipseMageUrl),
+    loadBody(gravityMageUrl),
   ]);
-  const weapons = Promise.all([loadSword(), loadBow(iceBowUrl), loadBatAxe(), loadScepter()]);
-  const [heroine, iceArcher, vampireMaid, eclipseMage] = await bodies;
-  const [createSword, holdBow, createAxe, createScepter] = await weapons;
+  const weapons = Promise.all([
+    loadSword(),
+    loadBow(iceBowUrl),
+    loadBatAxe(),
+    loadScepter(),
+    loadWand(),
+  ]);
+  const [heroine, iceArcher, vampireMaid, eclipseMage, gravityMage] = await bodies;
+  const [createSword, holdBow, createAxe, createScepter, createWand] = await weapons;
   const models: Record<HeroKind, BodyModel> = {
     swordswoman: heroine,
     iceArcher,
     vampireMaid,
     eclipseMage,
+    gravityMage,
   };
   const arms: Record<HeroKind, (body: Object3D) => Weapons> = {
     swordswoman: (body) => holdSwords(body, createSword),
     iceArcher: (body) => holdOnlyBow(body, holdBow),
     vampireMaid: (body) => armMaid(body, createAxe()),
     eclipseMage: (body) => holdScepter(body, createScepter()),
+    gravityMage: (body) => holdWand(body, createWand()),
   };
 
   return (hero) => {

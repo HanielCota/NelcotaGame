@@ -63,6 +63,7 @@ const BODY: ReadonlySet<MatchEvent["kind"]> = new Set([
   "fell",
   "rose",
   "blessed",
+  "caught",
 ]);
 
 /** What leaves the body is drawn with the others, in the past. */
@@ -98,6 +99,15 @@ const LEAVES_BODY: Record<StrikeKind, boolean> = {
   starCrystal: true,
   eclipseBeam: false,
   eclipseBurst: true,
+  arcaneBolt: true,
+  strongArcaneBolt: true,
+  mirrorBolt: true,
+  slam: true, // it falls with who is drawn in the past
+  hurl: true,
+  barrel: true,
+  repulsion: false,
+  wallCrash: true,
+  collapse: true,
   frostNova: false, // the ice stays, but it opens under the feet
   ember: true, // both are on the body of a foe, which is drawn in the past
   thunder: true,

@@ -1,4 +1,12 @@
-import { DARK_NOVA, type GroundPoint, type StrikeKind } from "@nelcota/game";
+import {
+  CRUSH,
+  DARK_NOVA,
+  type GroundPoint,
+  HURL,
+  REPULSION,
+  SLAM,
+  type StrikeKind,
+} from "@nelcota/game";
 import { Group } from "three";
 
 import type { Flash } from "../effects/flash";
@@ -24,6 +32,11 @@ const WAVE_METERS: Partial<Readonly<Record<StrikeKind, number>>> = {
   darkNova: DARK_NOVA.reach,
   lastShard: 1.8,
   eclipseBurst: 1.5,
+  slam: SLAM.reach * 1.5,
+  hurl: HURL.reach,
+  barrel: HURL.barrelReach,
+  repulsion: REPULSION.reach,
+  collapse: CRUSH.reach,
 };
 
 /** Drawings that take turns, because each one is free again in an instant. */
@@ -41,7 +54,7 @@ class Turns {
   }
 }
 
-/** The lights that open where the moon, the void and the eclipse hit. */
+/** The lights that open where the moon, the void, the eclipse and the gravity hit. */
 export class EclipseEffects {
   readonly object = new Group();
   private readonly stars = new Turns(createStarFlash, STARS);
@@ -64,7 +77,7 @@ export class EclipseEffects {
     this.stars.flash(place, { height: HIT_HEIGHT, size });
   }
 
-  /** Where a strike of the mage arrives, with the size of the star of a shot that stops there. */
+  /** Where a strike of a mage arrives, with the size of the star of a shot that stops there. */
   land(strike: StrikeKind, place: GroundPoint, star: number | null): void {
     const meters = WAVE_METERS[strike];
 

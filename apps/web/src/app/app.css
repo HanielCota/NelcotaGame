@@ -130,7 +130,7 @@ body {
     --strike: var(--axe-strike);
   }
 
-  #game[data-hero="eclipseMage"] {
+  #game:is([data-hero="eclipseMage"], [data-hero="gravityMage"]) {
     --near: var(--star);
     --far: var(--star-far);
     --strike: var(--star-strike);

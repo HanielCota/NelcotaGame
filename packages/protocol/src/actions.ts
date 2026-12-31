@@ -1,4 +1,4 @@
-import { type Action, ATTACK_KINDS, type AttackKind, type EnemyAction } from "@nelcota/game";
+import { type Action, ATTACK_KINDS, type AttackKind, type EnemyAction, SLAM } from "@nelcota/game";
 import * as v from "valibot";
 
 import { amount, exactly, id, point, steps } from "./values";
@@ -18,6 +18,9 @@ export const action = exactly<Action>()(
         "batCall",
         "nightfall",
         "totalEclipse",
+        "repulsion",
+        "arcaneMirror",
+        "mirrorReturn",
         "fallen",
       ]),
       steps,
@@ -31,13 +34,29 @@ export const action = exactly<Action>()(
     v.strictObject({ kind: v.literal("dash"), steps, from: point }),
     v.strictObject({ kind: v.literal("batPounce"), steps, from: point, meters: amount }),
     v.strictObject({
-      kind: v.picklist(["skySword", "arrowRain", "lunarSeal", "constellation"]),
+      kind: v.picklist([
+        "skySword",
+        "arrowRain",
+        "lunarSeal",
+        "constellation",
+        "hurl",
+        "collapse",
+        "crush",
+      ]),
       steps,
       target: point,
     }),
+    v.strictObject({
+      kind: v.literal("levitation"),
+      steps,
+      foe: v.nullable(id),
+      target: point,
+      slams: v.pipe(steps, v.maxValue(SLAM.most)),
+      slamAt: steps,
+    }),
     v.strictObject({ kind: v.literal("umbralStep"), steps, isBack: v.boolean(), from: point }),
     v.strictObject({
-      kind: v.picklist(["shot", "astralDart"]),
+      kind: v.picklist(["shot", "astralDart", "arcaneShot"]),
       steps,
       combo: v.picklist([0, 1, 2]),
     }),

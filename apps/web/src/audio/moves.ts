@@ -2,6 +2,7 @@ import {
   type Action,
   AXE_THROW,
   ICE_VOLLEY,
+  MIRROR_RETURN,
   RAIN_SHOT,
   SEAL_CALL,
   SHOTS,
@@ -43,6 +44,14 @@ const MOVE_CUES: Readonly<Record<SteadyKind, Cue | null>> = {
   constellation: { name: "starVolley" },
   umbralStep: { name: "shadowStep" },
   totalEclipse: { name: "totalEclipse" },
+  arcaneShot: { name: "starShot" },
+  levitation: { name: "moonCall" },
+  hurl: { name: "swingSpin" },
+  repulsion: { name: "shadowStep" },
+  arcaneMirror: { name: "guard" },
+  mirrorReturn: { name: "starVolley", waitSeconds: MIRROR_RETURN.releasesAt },
+  collapse: { name: "skyCall" },
+  crush: { name: "moonClose" },
 };
 
 function cueOf(action: Action): Cue | null {

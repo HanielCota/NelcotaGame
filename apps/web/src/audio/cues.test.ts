@@ -88,6 +88,7 @@ test("a blast is louder from a boss or a bomb", () => {
       attack: null,
       shape: circle(HERE, 2),
       damage: 5,
+      isThrown: false,
       ...HERE,
     });
   }

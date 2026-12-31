@@ -35,7 +35,7 @@ const ROUND_HEAD = 4;
 const STEADY_WIDTH = 1.8;
 
 /** What the ice archer shoots. */
-type IceKind = Exclude<ArrowKind, "astralDart" | "strongDart" | "starCrystal">;
+type IceKind = Extract<ArrowKind, "iceArrow" | "strongIceArrow" | "volleyArrow" | "winterArrow">;
 
 interface IceArrowLook {
   /** How many times bigger than the shape. The camera is far. */

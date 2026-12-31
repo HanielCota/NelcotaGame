@@ -7,12 +7,14 @@ import type {
   Dummy,
   Enemy,
   FallingSword,
+  Grasp,
   Heart,
   HeroKind,
   Hope,
   LunarField,
   MatchEvent,
   Mine,
+  Mirror,
   OutfitName,
   Phase,
   Player,
@@ -23,7 +25,7 @@ import type {
   Want,
   Whirlwind,
 } from "@nelcota/game";
-import { BOSSES, PHASES, WANTS } from "@nelcota/game";
+import { ARCANE_MIRROR, BOSSES, PHASES, THROWABLES, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./actions";
@@ -91,6 +93,7 @@ export type Friend = Pick<
   | "rebirths"
   | "unarmedSteps"
   | "night"
+  | "mirror"
   | "ailment"
 > & {
   readonly id: string;
@@ -113,6 +116,7 @@ export type SeenEnemy = Pick<
   | "bleedSteps"
   | "burnSteps"
   | "slowSteps"
+  | "weakSteps"
   | "seal"
   | "action"
 >;
@@ -152,6 +156,10 @@ export interface Result extends Tally {
 
 const night = v.strictObject({ steps, heals: amount });
 
+const mirror: v.GenericSchema<unknown, Mirror | null> = v.nullable(
+  v.strictObject({ steps, caught: listOf(amount, ARCANE_MIRROR.most) }),
+);
+
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
   levels,
@@ -180,6 +188,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   windedSteps: steps,
   unarmedSteps: steps,
   night,
+  mirror,
   ailment,
   resistSteps: steps,
 });
@@ -197,6 +206,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   rebirths,
   unarmedSteps: steps,
   night,
+  mirror,
   ailment,
   isAway: v.boolean(),
 });
@@ -221,6 +231,7 @@ const seenEnemy: v.GenericSchema<unknown, SeenEnemy> = v.strictObject({
   bleedSteps: steps,
   burnSteps: steps,
   slowSteps: steps,
+  weakSteps: steps,
   seal: v.nullable(seal),
   action: enemyAction,
 });
@@ -286,6 +297,15 @@ const umbralRift: v.GenericSchema<unknown, UmbralRift> = v.strictObject({
   steps,
 });
 
+const grasp: v.GenericSchema<unknown, Grasp> = v.strictObject({
+  id,
+  owner: id,
+  ...place,
+  height: amount,
+  steps,
+  thing: v.nullable(v.picklist(THROWABLES)),
+});
+
 const heart: v.GenericSchema<unknown, Heart> = v.strictObject({ id, ...place, steps });
 
 const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
@@ -320,6 +340,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   batFlocks: listOf(batFlock, MAX_THINGS),
   lunarFields: listOf(lunarField, MAX_THINGS),
   umbralRifts: listOf(umbralRift, MAX_THINGS),
+  grasps: listOf(grasp, MAX_THINGS),
   mines: listOf(mine, MAX_THINGS),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),

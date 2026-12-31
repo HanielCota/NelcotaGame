@@ -8,6 +8,9 @@ import { createWaitingFlames } from "../eclipse/abyss/waiting-flames";
 import { createVoidOrb } from "../eclipse/orb/void-orb";
 import { createTotalEclipse } from "../eclipse/total/total-eclipse";
 import { createUmbralShadows } from "../eclipse/umbral-shadows";
+import { createWorldLift } from "../gravity/collapse/world-lift";
+import { createHandHole } from "../gravity/hand-hole";
+import { createMirrorDome } from "../gravity/mirror-dome";
 import { createIceCircle } from "../ice/ice-circle";
 import { createBladeRibbon } from "./blade-ribbon";
 import { createCounterLine } from "./counter-line";
@@ -26,6 +29,10 @@ function companyOf(hero: HeroKind, { object, palm, orb }: Body): StrikeEffect[] 
 
   if (palm === null || orb === null) {
     return [];
+  }
+
+  if (hero === "gravityMage") {
+    return [createHandHole(palm), createMirrorDome(), createWorldLift()];
   }
 
   return [

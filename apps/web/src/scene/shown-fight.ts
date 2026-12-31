@@ -8,6 +8,7 @@ import type { ShownRift } from "./eclipse/rift/umbral-rift";
 import type { ShownHeart } from "./effects/heart";
 import type { ShownMine } from "./enemies/attacks/coming-blows";
 import type { ShownEnemy } from "./enemies/stance";
+import type { ShownGrasp } from "./gravity/grasp/grasp-view";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
 import type { ShownSword } from "./skills/sky-sword";
@@ -28,6 +29,7 @@ export interface ShownFight {
   batFlocks: readonly ShownFlock[];
   lunarFields: readonly ShownField[];
   umbralRifts: readonly ShownRift[];
+  grasps: readonly ShownGrasp[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];

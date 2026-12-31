@@ -9,6 +9,8 @@ import { type ComboStep, DODGE } from "./skills";
 /** What one button does for somebody. */
 export interface Move {
   readonly want: Want;
+  /** It spends no stamina. */
+  readonly isFree?: boolean;
   readonly isReady: (player: Player) => boolean;
   readonly start: (player: Player, command: Command, foes: readonly Foe[]) => Player;
 }

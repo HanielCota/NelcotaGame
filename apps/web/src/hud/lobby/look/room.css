@@ -68,6 +68,11 @@
   translate: -53%;
 }
 
+#spots [data-wears="gravityMage"] img {
+  top: 2%;
+  translate: -52%;
+}
+
 #spots .plate {
   position: absolute;
   inset: auto 0 14.5%;

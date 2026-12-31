@@ -3,6 +3,7 @@ import {
   type Arrow,
   changeCalled,
   type Enemy,
+  type Grasp,
   type GroundPoint,
   type LunarField,
   type Match,
@@ -60,7 +61,7 @@ function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
 
 function describeEnemy(enemy: Enemy): SeenEnemy {
   const { id, x, z, height, heading, health, isAngry, chillSteps, bleedSteps, action } = enemy;
-  const { burnSteps, slowSteps, seal } = enemy;
+  const { burnSteps, slowSteps, weakSteps, seal } = enemy;
 
   return {
     id,
@@ -74,6 +75,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
     bleedSteps,
     burnSteps,
     slowSteps,
+    weakSteps,
     seal,
     action,
   };
@@ -81,7 +83,7 @@ function describeEnemy(enemy: Enemy): SeenEnemy {
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
   const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
-  const { unarmedSteps, night, ailment } = player;
+  const { unarmedSteps, night, mirror, ailment } = player;
   const action: Action = player.action;
 
   return {
@@ -99,6 +101,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     action,
     unarmedSteps,
     night,
+    mirror,
     isAway,
   };
 }
@@ -114,6 +117,10 @@ function describeAxe({ id, owner, x, z, heading, steps }: ThrownAxe): ThrownAxe 
 
 function describeField({ id, owner, x, z, steps }: LunarField): LunarField {
   return { id, owner, x: round(x), z: round(z), steps };
+}
+
+function describeGrasp({ id, owner, x, z, height, steps, thing }: Grasp): Grasp {
+  return { id, owner, x: round(x), z: round(z), height: round(height), steps, thing };
 }
 
 /** What somebody sees of the match now. Null when they are not in it. */
@@ -153,6 +160,7 @@ export function lookAround(
     arrows: seen.arrows.map(describeArrow),
     thrownAxes: seen.thrownAxes.map(describeAxe),
     lunarFields: seen.lunarFields.map(describeField),
+    grasps: seen.grasps.map(describeGrasp),
     mines: mines.filter((mine) => isNear(mine, player)),
     hearts: hearts.filter((heart) => isNear(heart, player)),
     phase,

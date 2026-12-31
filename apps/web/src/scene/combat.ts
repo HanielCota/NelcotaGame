@@ -10,6 +10,8 @@ import { createSpellFlights } from "./eclipse/orb/spell-flights";
 import { createUmbralRift } from "./eclipse/rift/umbral-rift";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
+import { createGraspViewMaker } from "./gravity/grasp/grasp-view";
+import { createThrowMark, throwsOf } from "./gravity/grasp/throw-mark";
 import { createArrowEchoes } from "./ice/arrow-echoes";
 import { createBlizzard } from "./ice/ground/blizzard";
 import { createIceArrowMaker, isIce } from "./ice/ice-arrow";
@@ -103,6 +105,21 @@ function createEclipseGrounds(parent: Group): (fight: ShownFight) => void {
   };
 }
 
+/** What the gravity mages hold in the air, and where it falls. */
+function createGravityView(parent: Group): (fight: ShownFight, me: string) => void {
+  const grasps = new Pool(parent, createGraspViewMaker());
+  const marks = new Pool(parent, createThrowMark);
+
+  return ({ grasps: held, player, friends }, me) => {
+    grasps.show(held, (drawing, grasp) => {
+      drawing.show(grasp);
+    });
+    marks.show(throwsOf([{ ...player, id: me }, ...friends], held), (drawing, place) => {
+      drawing.show(place);
+    });
+  };
+}
+
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
@@ -118,6 +135,7 @@ function createFightView(
   const swords = new Pool(object, createSkySword);
   const showFlights = createFlights(object, (owner) => reactions.orbOf(owner));
   const showGrounds = createEclipseGrounds(object);
+  const showGravity = createGravityView(object);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
   const flocks = new Pool(object, createBatFlockMaker());
@@ -147,6 +165,7 @@ function createFightView(
       });
       showFlights(fight.arrows, seconds);
       showGrounds(fight);
+      showGravity(fight, feeling.me);
       rains.show(fight.arrowRains, (drawing, rain) => {
         drawing.show(rain);
       });

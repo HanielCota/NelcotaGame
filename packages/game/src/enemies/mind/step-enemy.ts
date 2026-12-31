@@ -377,10 +377,11 @@ function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly Prey[]
 
   return {
     enemy: isOver ? finishAttack({ ...moved, height: 0 }, action, preys) : moved,
-    blasts: landed.map(({ shape, share }) => ({
+    blasts: landed.map(({ shape, share, isThrown }) => ({
       attack: action.attack,
       shape,
       damage: Math.round(damage * share),
+      isThrown,
     })),
     mines: landed.filter(({ isMine }) => isMine).map(({ shape }) => middleOf(shape)),
     mend: action.steps === 1 && heals !== undefined ? heals : null,
@@ -527,8 +528,11 @@ export function stepEnemy(before: Enemy, around: Around): Outcome {
   const bleedSteps = Math.max(slid.bleedSteps - 1, 0);
   const burnSteps = Math.max(slid.burnSteps - 1, 0);
   const slowSteps = Math.max(slid.slowSteps - 1, 0);
+  const weakSteps = Math.max(slid.weakSteps - 1, 0);
   const seal = stepSeal(slid.seal);
   const action = { ...slid.action, steps: slid.action.steps + 1 };
 
-  return act({ ...slid, chillSteps, bleedSteps, burnSteps, slowSteps, seal, action }, around);
+  const left = { chillSteps, bleedSteps, burnSteps, slowSteps, weakSteps, seal, action };
+
+  return act({ ...slid, ...left }, around);
 }

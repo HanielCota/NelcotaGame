@@ -14,7 +14,12 @@ import {
 import type { Pose } from "../pose";
 
 /** What people do with the arms while they walk. */
-const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set(["shot", "astralDart"]);
+const WALKING_SHOTS: ReadonlySet<Pose["action"]["kind"]> = new Set([
+  "shot",
+  "astralDart",
+  "arcaneShot",
+  "levitation",
+]);
 
 const LEGS = ["UpLeg", "Leg", "Foot", "ToeBase"].flatMap((part) => [`Left${part}`, `Right${part}`]);
 

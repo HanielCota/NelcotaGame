@@ -44,6 +44,7 @@ type Look = Pick<
   | "rebirths"
   | "unarmedSteps"
   | "night"
+  | "mirror"
   | "ailment"
 >;
 
@@ -200,6 +201,17 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
   }));
 }
 
+/** What floats also goes up and down between two steps. */
+function graspsBetween(moment: Between<World>): ShownMatch["grasps"] {
+  const { before, after, share } = moment;
+
+  return calledBetween(before.grasps, after.grasps, moment).map((grasp) => {
+    const from = before.grasps.find(({ id }) => id === grasp.id) ?? grasp;
+
+    return { ...grasp, height: lerp(from.height, grasp.height, share) };
+  });
+}
+
 /**
  * The match always walks in steps of the same size, and the screen draws whenever it can. A picture
  * between two steps mixes both, so the movement is smooth on any screen.
@@ -232,6 +244,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
     batFlocks: calledBetween(before.batFlocks, after.batFlocks, moment),
     lunarFields: calledBetween(before.lunarFields, after.lunarFields, moment),
     umbralRifts: calledBetween(before.umbralRifts, after.umbralRifts, moment),
+    grasps: graspsBetween(moment),
     mines: after.mines.map((mine) => ({
       ...mine,
       seconds: secondsAt(mine.steps, lag),

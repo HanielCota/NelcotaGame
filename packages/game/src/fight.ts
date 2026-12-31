@@ -1,8 +1,11 @@
 import { blessedDamage, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
 import { feedOwner } from "./combat/axe/bat-night";
-import { CalledSkills, type Field } from "./combat/called/called-skills";
+import { CalledSkills } from "./combat/called/called-skills";
+import type { Field } from "./combat/called/field";
 import type { Foe } from "./combat/foe";
+import { catchThrown } from "./combat/gravity/arcane-mirror";
+import { rewardCollision } from "./combat/gravity/domain";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
 import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { takeBlow } from "./combat/received/take-blow";
@@ -72,6 +75,9 @@ export class Fight {
     readCrowd: () => this.horde, // another one comes with each phase
     land: (owner, strike) => {
       this.land(owner, strike);
+    },
+    gather: (owner, power) => {
+      gatherPower(this.players, owner, power, this.events);
     },
     findOwner: (id) => {
       const owner = this.players.get(id);
@@ -323,7 +329,8 @@ export class Fight {
     for (const { foe, damage: usual } of hits) {
       const { x, z } = foe;
       const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
-      const damage = this.damageOf(who, kind, usual) * (isBlocked ? BLOCKED_SHARE : 1);
+      const share = (isBlocked ? BLOCKED_SHARE : 1) * this.horde.weaknessOf(foe.id, kind);
+      const damage = this.damageOf(who, kind, usual) * share;
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
@@ -338,6 +345,7 @@ export class Fight {
 
       if (defeated !== null) {
         this.countDefeat(who, defeated);
+        rewardCollision(this.players, who, kind);
       }
     }
 
@@ -504,10 +512,14 @@ export class Fight {
   }
 
   private landBlows(): void {
-    for (const { who, reaches, ...blow } of this.blows.take((id) => this.wishes.of(id).delay)) {
+    for (const { who, ...blow } of this.blows.take((id) => this.wishes.of(id).delay)) {
       const player = this.players.get(who);
 
-      if (player === undefined || this.progress.isWon || !reaches(player)) {
+      if (player === undefined || this.progress.isWon) {
+        continue;
+      }
+
+      if (catchThrown(this.players, who, blow, this.events) || !blow.reaches(player)) {
         continue;
       }
 

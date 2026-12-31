@@ -6,6 +6,7 @@ const BLOW = {
   foe: { id: "enemy-0-0", x: 0, z: 0, radius: 1 },
   damage: 10,
   ailment: null,
+  thrownTo: null,
   reaches: () => true,
 };
 

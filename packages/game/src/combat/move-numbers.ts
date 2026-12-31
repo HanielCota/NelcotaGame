@@ -11,6 +11,7 @@ import { WIND } from "./called/whirlwind";
 import { CONSTELLATION, SEAL_CALL, TOTAL_ECLIPSE, UMBRAL_STEP } from "./eclipse/eclipse-skills";
 import { SHARDS } from "./eclipse/moon-seal";
 import { UMBRAL_RIFT } from "./eclipse/umbral-rift";
+import { ARCANE_MIRROR, CRUSH, HURL, LEVITATION, REPULSION } from "./gravity/gravity-skills";
 import { COUNTER, DASH, PARRY, SWINGS, WHIRLWIND } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -55,5 +56,13 @@ export const MOVE_NUMBERS: Readonly<Record<HeroKind, Readonly<Record<UpgradedMov
       dash: { damage: ARROWS.starCrystal.damage, wait: CONSTELLATION.wait },
       parry: { damage: UMBRAL_RIFT.implosionDamage, wait: UMBRAL_STEP.wait },
       skySword: { damage: TOTAL_ECLIPSE.burstDamage, wait: null },
+    },
+    gravityMage: {
+      swing: { damage: ARROWS.strongArcaneBolt.damage, wait: null },
+      whirlwind: { damage: HURL.impactDamage, wait: LEVITATION.wait },
+      dash: { damage: REPULSION.damage, wait: REPULSION.wait },
+      // It gives back what it caught, and alone it hurts nobody.
+      parry: { damage: null, wait: ARCANE_MIRROR.wait },
+      skySword: { damage: CRUSH.damage, wait: null },
     },
   };

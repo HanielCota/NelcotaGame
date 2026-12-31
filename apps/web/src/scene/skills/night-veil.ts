@@ -1,5 +1,7 @@
 import {
   type Action,
+  COLLAPSE,
+  CRUSH,
   FALLING_SWORD,
   NIGHTFALL,
   SKY_SWORD,
@@ -35,10 +37,15 @@ const VIOLET_NIGHT = new Color("#241046");
 const NIGHTS: Partial<Readonly<Record<Action["kind"], Color>>> = {
   nightfall: RED_NIGHT,
   totalEclipse: VIOLET_NIGHT,
+  collapse: VIOLET_NIGHT,
+  crush: VIOLET_NIGHT,
 };
 
 /** The beam lasts longer than the others, so who fights is seen better in this night. */
 const ECLIPSE_DARKNESS = 0.72;
+
+/** Only a little, because he still has to choose where everything falls. */
+const COLLAPSE_DARKNESS = 0.55;
 
 /** The sword of a match that runs far from this page arrives a little after the gesture. */
 export const LATE_SECONDS = 0.4;
@@ -82,6 +89,14 @@ function darknessOf({ action, actionSeconds }: Pose, swords: readonly ShownSword
       stepOf(actionSeconds, 0, growsAt) *
       (1 - stepOf(actionSeconds, implodesAt, seconds))
     );
+  }
+
+  if (action.kind === "collapse") {
+    return COLLAPSE_DARKNESS * stepOf(actionSeconds, 0, COLLAPSE.liftsAt);
+  }
+
+  if (action.kind === "crush") {
+    return COLLAPSE_DARKNESS * (1 - stepOf(actionSeconds, CRUSH.landsAt, CRUSH.seconds));
   }
 
   const isWaiting = action.kind === "skySword" && actionSeconds <= SKY_SWORD.callsAt + LATE_SECONDS;

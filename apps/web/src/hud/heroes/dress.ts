@@ -57,7 +57,7 @@ export function createDress(): (hero: HeroKind, outfit: OutfitName | null) => vo
     showPictures(findAll("data-hero-face"), portrait);
     showTexts(findAll("data-hero-role"), role);
     showTexts(findAll("data-hero-about"), about);
-    power.ariaLabel = `Força da ${moves.skySword.name}`;
+    power.ariaLabel = `Força do golpe ${moves.skySword.name}`;
 
     for (const move of MOVES) {
       showTexts(findAll("data-move-name", move), moves[move].name);

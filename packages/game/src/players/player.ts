@@ -2,6 +2,8 @@ import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
 import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
 import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
+import type { Mirror } from "../combat/gravity/arcane-mirror";
+import { COLLAPSE } from "../combat/gravity/gravity-skills";
 import { type ComboStep, SKY_SWORD } from "../combat/skills";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
@@ -28,6 +30,7 @@ export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
   iceArcher: FULL_HEALTH,
   vampireMaid: FULL_HEALTH,
   eclipseMage: 75,
+  gravityMage: FULL_HEALTH,
 };
 
 /** What each rebirth takes from the most health that somebody may have, until the phase ends. */
@@ -41,6 +44,7 @@ export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
   iceArcher: SKY_SWORD.damageToFill,
   vampireMaid: NIGHTFALL.damageToFill,
   eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
+  gravityMage: COLLAPSE.damageToFill,
 };
 
 /** What somebody bought before a match. */
@@ -95,6 +99,8 @@ export interface Player extends Build {
   /** Steps until the axe that somebody threw is in their hands again. */
   readonly unarmedSteps: number;
   readonly night: Night;
+  /** The barrier that catches what the enemies throw, or null when it is not open. */
+  readonly mirror: Mirror | null;
   /** What a blow of a boss left on them. Never two at once. */
   readonly ailment: Ailment | null;
   /** Steps in which no other one gets to them. */
@@ -139,6 +145,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     windedSteps: 0,
     unarmedSteps: 0,
     night: NO_NIGHT,
+    mirror: null,
     ailment: null,
     resistSteps: 0,
   };

@@ -8,6 +8,7 @@ import { type Action, isNow } from "../action";
 import { type Crystal, releasedCrystal } from "../eclipse/crystals";
 import { DART, DARTS } from "../eclipse/eclipse-skills";
 import { type Foe, gapTo, gapToWay } from "../foe";
+import { ARCANE_SHOT, ARCANE_SHOTS } from "../gravity/gravity-skills";
 import type { Strike } from "../strikes";
 import { type ArrowKind, ARROWS } from "./arrow-kinds";
 import { SHOTS, STEADY_SHOT, SUN_SHOT, WALKING_SHOT } from "./bow-skills";
@@ -66,6 +67,8 @@ function releasedKind(action: Action): ArrowKind | null {
       return isNow(action, SUN_SHOT.releasesAt) ? "winterArrow" : null;
     case "astralDart":
       return isNow(action, DART.releasesAt) ? DARTS[action.combo] : null;
+    case "arcaneShot":
+      return isNow(action, ARCANE_SHOT.releasesAt) ? ARCANE_SHOTS[action.combo] : null;
     default:
       return null;
   }

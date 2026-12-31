@@ -7,6 +7,7 @@ import { landAxeBlow } from "./axe/axe-strikes";
 import type { ArrowKind } from "./bow/arrow-kinds";
 import { FROST_LEAP } from "./bow/ice-skills";
 import { type Foe, gapTo, gapToWay } from "./foe";
+import { landRepulsion } from "./gravity/hold/repulsion";
 import { COUNTER, DASH, FINISH, SWINGS } from "./skills";
 import type { UpgradedMove } from "./upgrades";
 
@@ -38,6 +39,12 @@ export type StrikeKind =
   | "riftImplosion"
   | "eclipseBeam"
   | "eclipseBurst"
+  | "slam"
+  | "hurl"
+  | "barrel"
+  | "repulsion"
+  | "wallCrash"
+  | "collapse"
   | "ember"
   | "thunder";
 
@@ -126,6 +133,16 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   riftImplosion: { ...SPELL, move: "parry", push: 0 },
   eclipseBeam: { ...SPELL, move: "skySword", push: 1 },
   eclipseBurst: { ...SPELL, move: "skySword", push: 9 },
+  arcaneBolt: { ...STEEL, move: "swing", push: 2, isLight: true },
+  // It slides for two meters.
+  strongArcaneBolt: { ...STEEL, move: "swing", push: 18 },
+  mirrorBolt: { ...STEEL, move: "parry", push: 5 },
+  slam: { ...STEEL, move: "whirlwind", push: 0 },
+  hurl: { ...STEEL, move: "whirlwind", push: 7 },
+  barrel: { ...STEEL, move: "whirlwind", push: 12 },
+  repulsion: { ...STEEL, move: "dash", push: 46 },
+  wallCrash: { ...STEEL, move: "dash", push: 0, dizzySeconds: 2 },
+  collapse: { ...STEEL, move: "skySword", push: 0, dizzySeconds: 3, givesPower: false },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },
   thunder: { ...STEEL, move: null, push: 6, givesPower: false },
 };
@@ -243,6 +260,10 @@ export function landStrike(
 
   if (action.kind === "frostLeap") {
     return landFrost(player, action, foes);
+  }
+
+  if (action.kind === "repulsion") {
+    return landRepulsion(player, foes);
   }
 
   return action.kind === "counter" ? landCounter(player, action, foes, blowDamage) : null;

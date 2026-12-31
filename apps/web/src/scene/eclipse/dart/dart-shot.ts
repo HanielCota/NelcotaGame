@@ -36,7 +36,7 @@ export function isDart(arrow: DrawnArrow): arrow is DrawnArrow & { kind: DartKin
 }
 
 /** One thin white line inside a violet light, which comes apart in little pieces. */
-function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Mesh {
+export function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Mesh {
   const place = uv(); // y goes from 0, at the dart, to 1, far behind
   const aside = place.x.sub(0.5).abs().mul(2);
   const width = place.y.oneMinus().mul(smoothstep(0, 0.12, place.y));
@@ -63,16 +63,22 @@ function createTail(shape: PlaneGeometry, age: UniformNode<"float", number>): Me
   return tail;
 }
 
-/** From where it was a moment ago to where it is, which is how long its light is. */
-function wayOf({ arrow, birth }: ShownSpell<DartKind>, meters: number, way: Vector3): Vector3 {
+/** From where it was a moment ago to where it is, which is how long its light is. What stopped loses it. */
+export function wayOf(
+  { arrow, birth }: ShownSpell<ArrowKind>,
+  meters: number,
+  way: Vector3,
+): { flown: number; lost: number } {
   const { metersPerSecond } = ARROWS[arrow.kind];
   const age = arrow.seconds - birth.bornAt;
   const past = Math.min(age, meters / metersPerSecond);
   const flown = past * metersPerSecond;
 
-  return way
+  way
     .set(Math.sin(arrow.heading) * flown, 0, Math.cos(arrow.heading) * flown)
     .addScaledVector(birth.lead, leadLeft(age) - leadLeft(age - past));
+
+  return { flown: way.length(), lost: (arrow.stoppedSeconds ?? 0) * metersPerSecond };
 }
 
 /** Prepares what every dart shares. */
@@ -96,8 +102,7 @@ export function createDartShotMaker(): () => SpellDrawing<DartKind> {
         const { arrow, birth, place } = dart;
         const { kind, heading, seconds, stoppedSeconds } = arrow;
         const { size, tail: line, hasRing } = DART_LOOKS[kind];
-        const flown = wayOf(dart, line.meters, way).length();
-        const lost = (stoppedSeconds ?? 0) * ARROWS[kind].metersPerSecond;
+        const { flown, lost } = wayOf(dart, line.meters, way);
 
         age.value = seconds;
         stone.visible = stoppedSeconds === null;

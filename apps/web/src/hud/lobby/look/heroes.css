@@ -231,6 +231,7 @@
 
   #hero-choice {
     align-items: start;
+    min-width: 0; /* a fieldset is never narrower than what it holds, unless it is told so */
     padding-top: 14px;
   }
 
@@ -297,7 +298,7 @@
 }
 
 /* The longest name still fits under its face. */
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   #hero-choice {
     gap: 4px;
   }
@@ -305,5 +306,17 @@
   #hero-choice span {
     padding-inline: 0;
     font-size: 0.875rem;
+  }
+}
+
+/* Here it does not fit anymore. The name of the chosen one is over them, and a screen reader says all. */
+@media (max-width: 360px) {
+  #hero-choice span {
+    position: absolute;
+    inset: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

@@ -13,6 +13,8 @@ export interface LandedBlow {
   /** What it leaves on who it hurts, or null. */
   readonly ailment: AilmentKind | null;
   readonly reaches: (body: GroundPoint) => boolean;
+  /** Where something that flew there fell. Null for a body, or for what leaves the ground. */
+  readonly thrownTo: GroundPoint | null;
 }
 
 interface WaitingBlow extends LandedBlow {

@@ -122,6 +122,8 @@ export interface Enemy extends Foe {
   readonly chillSteps: number;
   /** Steps in which the moons still hold its feet. */
   readonly slowSteps: number;
+  /** Steps in which every blow hurts it more, because it lost its weight. */
+  readonly weakSteps: number;
   readonly seal: Seal | null;
   /** Steps in which its wound still hurts. */
   readonly bleedSteps: number;
@@ -144,6 +146,8 @@ export interface Blast {
   readonly attack: AttackKind | null;
   readonly shape: Shape;
   readonly damage: number;
+  /** It flew there from the hands of the enemy. */
+  readonly isThrown: boolean;
 }
 
 type Born = Pick<Enemy, "kind" | "phase">;
@@ -302,6 +306,7 @@ export function hangEnemy(
     | "isAngry"
     | "chillSteps"
     | "slowSteps"
+    | "weakSteps"
     | "seal"
     | "bleedSteps"
     | "woundedBy"
@@ -329,6 +334,7 @@ export function hangEnemy(
     isAngry: false,
     chillSteps: 0,
     slowSteps: 0,
+    weakSteps: 0,
     seal: null,
     bleedSteps: 0,
     woundedBy: null,

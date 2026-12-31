@@ -10,7 +10,7 @@ import { deflect } from "./parry";
 export function takeBlow(
   who: string,
   player: Player,
-  { foe, damage: usual, ailment }: Omit<LandedBlow, "reaches">,
+  { foe, damage: usual, ailment }: Omit<LandedBlow, "reaches" | "thrownTo">,
   events: MatchEvent[],
 ): Player {
   const { x, z } = player;

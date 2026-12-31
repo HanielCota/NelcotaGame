@@ -38,9 +38,13 @@ import {
   type UmbralRift,
 } from "../eclipse/umbral-rift";
 import type { Foe } from "../foe";
+import { returnedShots } from "../gravity/arcane-mirror";
+import { GravityForces } from "../gravity/hold/gravity-forces";
+import type { Grasp } from "../gravity/hold/levitation-grasp";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
 import { type FallingSword, landFallingSword, stepFallingSword } from "./falling-sword";
+import type { Field } from "./field";
 import {
   callWhirlwind,
   calmWhirlwind,
@@ -59,6 +63,7 @@ export interface Called {
   readonly batFlocks: readonly BatFlock[];
   readonly lunarFields: readonly LunarField[];
   readonly umbralRifts: readonly UmbralRift[];
+  readonly grasps: readonly Grasp[];
 }
 
 /** What all of them have in common. */
@@ -81,35 +86,8 @@ export function changeCalled(
     batFlocks: change(called.batFlocks),
     lunarFields: change(called.lunarFields),
     umbralRifts: change(called.umbralRifts),
+    grasps: change(called.grasps),
   };
-}
-
-/** What a skill does to many enemies at once, besides hurting them. */
-interface Crowd {
-  /** Moves who is inside the wind with it. Without an after, the wind is over. */
-  readonly blow: (before: Whirlwind, after: Whirlwind | null) => void;
-  /** Leaves a new seal on who has these names. */
-  readonly seal: (foes: readonly string[]) => void;
-  /** Turns their seals into small eclipses, which break in this many steps. */
-  readonly doom: (foes: readonly string[], steps: number) => void;
-  /** Takes away one side of a seal. */
-  readonly breakShard: (foe: string, side: number) => void;
-  /** Brings who is around closer to the hole, only in this step. */
-  readonly pull: (rift: UmbralRift) => void;
-  /** Holds the feet of who has these names, only in this step. */
-  readonly slow: (foes: readonly string[]) => void;
-}
-
-/** Who the skills meet on their way. */
-export interface Field {
-  /** Everybody that a blow can reach now. One blow may change it for the next one. */
-  readonly readFoes: () => readonly Foe[];
-  /** Who the wind does not lift, and stays around instead. */
-  readonly readHeavy: () => readonly Foe[];
-  readonly readCrowd: () => Crowd;
-  readonly land: (owner: string, strike: Strike) => void;
-  /** Null when they left the match or fell. */
-  readonly findOwner: (id: string) => Pick<Player, "x" | "z" | "action"> | null;
 }
 
 /** Every skill that is on its way in a match. */
@@ -124,12 +102,18 @@ export class CalledSkills implements Called {
   umbralRifts: readonly UmbralRift[] = [];
   /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
   private eclipses: readonly Eclipse[] = [];
+  private readonly gravity: GravityForces;
   private readonly createId: () => string;
   private readonly chance: () => number;
 
   constructor(createId: () => string, chance: () => number) {
     this.createId = createId;
     this.chance = chance;
+    this.gravity = new GravityForces(createId, chance);
+  }
+
+  get grasps(): readonly Grasp[] {
+    return this.gravity.grasps;
   }
 
   /** Only what a page has to draw. */
@@ -145,6 +129,7 @@ export class CalledSkills implements Called {
       batFlocks,
       lunarFields: this.lunarFields,
       umbralRifts: this.umbralRifts,
+      grasps: this.grasps,
     };
   }
 
@@ -173,6 +158,7 @@ export class CalledSkills implements Called {
     }
 
     this.callEclipse(owner, player);
+    this.gravity.call(owner, player, foes);
 
     const shot = releasedArrow(player, foes);
 
@@ -181,6 +167,13 @@ export class CalledSkills implements Called {
 
       this.arrows = [...this.arrows, steadyArrow(straight, player, this.chance)];
     }
+
+    const returned = returnedShots(player).map(({ damage, ...back }) => ({
+      ...shootArrow(this.createId(), owner, back, player),
+      damage,
+    }));
+
+    this.arrows = [...this.arrows, ...returned];
   }
 
   private callEclipse(owner: string, player: Player): void {
@@ -224,6 +217,7 @@ export class CalledSkills implements Called {
     this.moveFields(field);
     this.moveRifts(field);
     this.moveEclipses(field);
+    this.gravity.step(field);
   }
 
   /** What starts on a place, and stays there or follows its owner. */

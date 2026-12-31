@@ -61,6 +61,7 @@ const LEAPS: Readonly<Record<HeroKind, ReadonlySet<Want>>> = {
   iceArcher: new Set(["dodge", "parry"]),
   vampireMaid: new Set(["dodge", "dash"]),
   eclipseMage: new Set(["dodge", "parry"]),
+  gravityMage: new Set(["dodge"]),
 };
 
 type Sufferer = Pick<Player, "ailment">;

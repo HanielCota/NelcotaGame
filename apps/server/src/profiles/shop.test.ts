@@ -30,7 +30,13 @@ const NOTHING: Goods = {
   drinks: 0,
   purchases: 0,
   outfits: [],
-  worn: { swordswoman: null, iceArcher: null, vampireMaid: null, eclipseMage: null },
+  worn: {
+    swordswoman: null,
+    iceArcher: null,
+    vampireMaid: null,
+    eclipseMage: null,
+    gravityMage: null,
+  },
 };
 
 let server: TestServer;
@@ -92,7 +98,13 @@ describe("the clothes", () => {
     const pitanga = { ...NOTHING, outfits: ["pitanga"] };
     const worn = {
       ...pitanga,
-      worn: { swordswoman: null, iceArcher: "pitanga", vampireMaid: null, eclipseMage: null },
+      worn: {
+        swordswoman: null,
+        iceArcher: "pitanga",
+        vampireMaid: null,
+        eclipseMage: null,
+        gravityMage: null,
+      },
     };
 
     expect(await order(ana, PITANGA)).toEqual({ coins: 1000, goods: worn });

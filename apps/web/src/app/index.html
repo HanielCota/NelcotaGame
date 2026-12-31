@@ -416,6 +416,11 @@
             />
             <span>Maga</span>
           </label>
+          <label>
+            <input id="hero-gravityMage" type="radio" name="hero" />
+            <img src="../../assets/portraits/heroes/niri.webp" width="192" height="192" alt="" />
+            <span>Niri</span>
+          </label>
         </fieldset>
       </div>
       <div id="upgrades" hidden>
@@ -473,6 +478,15 @@
                 width="192"
                 height="192"
                 alt="Maga do Eclipse"
+              />
+            </label>
+            <label>
+              <input id="upgrade-hero-gravityMage" type="radio" name="upgrade-hero" />
+              <img
+                src="../../assets/portraits/heroes/niri.webp"
+                width="192"
+                height="192"
+                alt="Niri"
               />
             </label>
           </div>
@@ -1153,7 +1167,7 @@
           id="power"
           class="meter"
           role="meter"
-          aria-label="Força da Espada do Céu"
+          aria-label="Força do golpe Espada do Céu"
           aria-valuemin="0"
           aria-valuenow="0"
         >
@@ -1431,6 +1445,24 @@
                   alt=""
                 />
                 Ruptura Umbral para deslizar para longe. O vórtice que fica puxa os inimigos.</span
+              >
+            </span>
+            <span data-hero="gravityMage" hidden>
+              <span class="for-keys"
+                >Aperte <kbd>E</kbd> para guardar o que atiram em você, e de novo para
+                devolver.</span
+              >
+              <span class="for-fingers"
+                >Toque em
+                <img
+                  class="move"
+                  data-move-icon="parry"
+                  src="../../assets/icons/swordswoman/parry.webp"
+                  width="192"
+                  height="192"
+                  alt=""
+                />
+                Espelho Arcano para guardar o que atiram em você, e de novo para devolver.</span
               >
             </span>
           </p>
@@ -2054,6 +2086,10 @@
           <h3 id="updates-title">Atualizações</h3>
           <h4><time datetime="2026-12-31">31 de dezembro</time></h4>
           <ul>
+            <li>
+              <strong>Niri:</strong> um novo herói, que levanta os inimigos e as pedras e escolhe
+              onde eles caem. Quem está no ar leva mais dano do grupo todo.
+            </li>
             <li>
               <strong>Maga do Eclipse mais forte e mais frágil:</strong> todos os golpes tiram mais,
               a Ruptura Umbral implode no final e a vida cai de 100 para 75. Os dardos e as chamas

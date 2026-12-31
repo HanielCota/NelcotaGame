@@ -27,6 +27,14 @@ const MOVES = [
   "constellation",
   "umbralStep",
   "totalEclipse",
+  "arcaneShot",
+  "levitation",
+  "hurl",
+  "repulsion",
+  "arcaneMirror",
+  "mirrorReturn",
+  "collapse",
+  "crush",
 ] as const;
 
 const ARROW_KINDS = [
@@ -37,6 +45,9 @@ const ARROW_KINDS = [
   "astralDart",
   "strongDart",
   "starCrystal",
+  "arcaneBolt",
+  "strongArcaneBolt",
+  "mirrorBolt",
 ] as const;
 
 export const arrowKind = exactly<ArrowKind>()(v.picklist(ARROW_KINDS));
@@ -69,6 +80,12 @@ const strike = exactly<StrikeKind>()(
     "riftImplosion",
     "eclipseBeam",
     "eclipseBurst",
+    "slam",
+    "hurl",
+    "barrel",
+    "repulsion",
+    "wallCrash",
+    "collapse",
     "ember",
     "thunder",
   ]),
@@ -137,8 +154,10 @@ export const matchEvent = exactly<MatchEvent>()(
       attack: v.nullable(attackKind),
       shape,
       damage: amount,
+      isThrown: v.boolean(),
       ...place,
     }),
+    v.strictObject({ kind: v.literal("caught"), who: id, foe: id, ...place }),
     v.strictObject({
       kind: v.literal("defeated"),
       who: id,
