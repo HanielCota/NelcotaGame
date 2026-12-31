@@ -66,7 +66,6 @@ function closeWindow(id: string): void {
 function closeMatchWindows(): void {
   findPart("friends").hidePopover();
   findPart("world-map").hidePopover();
-  closeWindow("fallen");
 }
 
 /** Everything about who plays together: the screen of the room and the start of the match. */

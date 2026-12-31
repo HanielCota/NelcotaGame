@@ -40,8 +40,22 @@ test(
       await view.evaluate(`void showParty(${JSON.stringify(friends)})`);
     };
 
-    const bia = { nickname: "Bia", isAway: false, hero: "swordswoman", share: 0.35, gone: 0.2 };
-    const caio = { nickname: "Caio", isAway: false, hero: "iceArcher", share: 1, gone: 0 };
+    const bia = {
+      nickname: "Bia",
+      isAway: false,
+      isDown: false,
+      hero: "swordswoman",
+      share: 0.35,
+      gone: 0.2,
+    };
+    const caio = {
+      nickname: "Caio",
+      isAway: false,
+      isDown: false,
+      hero: "iceArcher",
+      share: 1,
+      gone: 0,
+    };
 
     await view.navigate(server.url.href);
     await view.evaluate(`import("/file.js").then(({ createParty }) => {
@@ -54,9 +68,9 @@ test(
       ["Caio", "Arqueira", "1.000", "0.000"],
     ]);
 
-    await show([{ ...bia, share: 0 }]);
+    await show([{ ...bia, share: 0, isDown: true }]);
 
-    expect(await view.evaluate(LINES)).toEqual([["Bia", "Espadachim", "0.000", "0.200"]]);
+    expect(await view.evaluate(LINES)).toEqual([["Bia caiu", "Espadachim", "0.000", "0.200"]]);
   },
   TEST_MS,
 );

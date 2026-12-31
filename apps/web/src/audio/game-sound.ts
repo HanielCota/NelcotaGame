@@ -85,10 +85,10 @@ function connectGame(mixer: Mixer, me: string): GameSound {
 
   return {
     play(match, seconds) {
-      const { player } = match;
+      const { player, ear = player } = match;
 
       for (const cue of [...hearMoves(match), ...chooseCues(match, me)]) {
-        play(cue, player);
+        play(cue, ear);
       }
 
       if (hasStepped(player, seconds)) {
@@ -101,7 +101,7 @@ function connectGame(mixer: Mixer, me: string): GameSound {
       }
 
       mixer.playMusic(chooseMusic(match));
-      mixer.playAmbience(chooseAmbience(player));
+      mixer.playAmbience(chooseAmbience(ear));
     },
     rest() {
       mixer.playMusic("theme");

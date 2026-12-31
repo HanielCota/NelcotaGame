@@ -23,6 +23,7 @@ export function chooseMusic({
   defeatedBosses,
   enemies,
   player,
+  ear = player,
 }: HeardMatch): MusicName | null {
   if (nextPhase(phase) === null && defeatedBosses.includes(ROSTERS[phase].last)) {
     return null;
@@ -30,7 +31,7 @@ export function chooseMusic({
 
   // A friend may fight another boss at the other side of the map.
   const isInFight = enemies.some(
-    (enemy) => watchOf(enemy) === "fighting" && metersBetween(enemy.home, player) <= LEASH_METERS,
+    (enemy) => watchOf(enemy) === "fighting" && metersBetween(enemy.home, ear) <= LEASH_METERS,
   );
 
   return isInFight ? "boss" : "theme";

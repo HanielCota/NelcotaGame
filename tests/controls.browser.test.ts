@@ -20,7 +20,6 @@ const PAGE = `<!doctype html>
     <button id="skySword">Espada do Céu</button>
     <button id="parry">Defesa</button>
     <button id="drink">Beber cajuína</button>
-    <button id="rise">Levantar</button>
   </body>`;
 
 /** Opens an empty page that has a box to drag and the functions of one of our files. */

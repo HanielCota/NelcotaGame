@@ -507,8 +507,8 @@ export class Room {
         continue;
       }
 
-      const { done, early } = inbox;
-      const own = { step: this.step, done, early, events: this.news };
+      const { done, early, watching } = inbox;
+      const own = { step: this.step, done, early, watching, events: this.news };
       const state = lookAround(match, id, people, own);
 
       if (state !== null) {

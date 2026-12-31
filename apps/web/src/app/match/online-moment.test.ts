@@ -11,6 +11,7 @@ import {
 import type { Friend, MatchState } from "@nelcota/protocol";
 
 import { openState } from "./online-moment";
+import { ME } from "./shown-match";
 
 /** A state in which nothing changed since the phase started. */
 function quiet(phase: Phase): MatchState {
@@ -35,7 +36,16 @@ function quiet(phase: Phase): MatchState {
     hearts: [],
     phase,
     defeatedBosses: [],
-    hope: { rebirthsLeft: 3, vigilSteps: 0, isLost: false, losses: 0 },
+    trees: [],
+    rite: { share: 0, wakingSteps: null },
+    hope: {
+      rebirthsLeft: 3,
+      haul: null,
+      vigil: null,
+      canBossesHeal: true,
+      isLost: false,
+      losses: 0,
+    },
     events: [],
   };
 }
@@ -45,6 +55,18 @@ test.each([1, 2, 3] as const)("the enemies that nobody sees are the ones of phas
 
   expect(enemies).toEqual([...createMatch(phase).readSurroundings().enemies]);
   expect(enemies.every((enemy) => enemy.phase === phase)).toBe(true);
+});
+
+test("who is taken to the campfire and who is helped have the names of the page", () => {
+  const { hope } = quiet(1);
+  const read = (who: string) =>
+    openState(
+      { ...quiet(1), hope: { ...hope, haul: { who, steps: 4 }, vigil: { who, steps: 5 } } },
+      "ana",
+    ).hope;
+
+  expect(read("ana")).toMatchObject({ haul: { who: ME, steps: 4 }, vigil: { who: ME, steps: 5 } });
+  expect(read("bia")).toMatchObject({ haul: { who: "bia" }, vigil: { who: "bia" } });
 });
 
 const FRIEND: Friend = {

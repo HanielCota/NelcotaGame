@@ -70,6 +70,9 @@ const DANGEROUS: ReadonlySet<ShownEnemy["action"]["kind"]> = new Set([
   "roar",
 ]);
 
+/** How long the arms stop on the bark of a tree. */
+const KNOCK_SECONDS = 0.05;
+
 const PARTING_HEIGHTS = [0.5, 1.2, 2, 2.8, 3.6];
 
 /** Where the steel meets a blow: before the body, on the side that it comes from. */
@@ -200,6 +203,9 @@ export class Reactions {
         break;
       case "hit":
         this.hit(event);
+        break;
+      case "barkStruck":
+        this.knock(event);
         break;
       case "deflected":
         this.deflect(event, foes);
@@ -418,7 +424,20 @@ export class Reactions {
     }
   }
 
-  private throw(burst: Burst, { x, z }: GroundPoint, height: number): void {
+  /** A blade on the bark of a tree, which answers as something hard. */
+  private knock({ who, x, z, isCracked }: EventOf<"barkStruck">): void {
+    this.throw(BURSTS.hitSparks, { x, z }, 1.1);
+    this.flash({ x, z }, { height: 1.15, size: 0.95, turn: x });
+    this.feel(who, isCracked ? 0.3 : 0.15);
+    this.people.find(who)?.bite(KNOCK_SECONDS);
+  }
+
+  /** Shakes the camera of this page, whoever did it. */
+  quake(strength: number): void {
+    this.feel(this.feeling.me, strength);
+  }
+
+  throw(burst: Burst, { x, z }: GroundPoint, height: number): void {
     this.bursts.throw(burst, { x, y: floorHeightAt({ x, z }) + height, z });
   }
 

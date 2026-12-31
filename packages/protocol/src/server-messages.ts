@@ -3,7 +3,9 @@ import type {
   ArrowRain,
   BatFlock,
   BossKind,
+  BoundTree,
   Called,
+  Care,
   Dummy,
   Enemy,
   FallingSword,
@@ -16,6 +18,7 @@ import type {
   OutfitName,
   Phase,
   Player,
+  Rite,
   Seal,
   Tally,
   ThrownAxe,
@@ -137,6 +140,8 @@ export interface MatchState extends Called {
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
   readonly defeatedBosses: readonly BossKind[];
+  readonly trees: readonly BoundTree[];
+  readonly rite: Rite;
   readonly hope: Hope;
   /** What happened since the last state. */
   readonly events: readonly MatchEvent[];
@@ -307,11 +312,25 @@ const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
   fuseSteps: v.nullable(steps),
 });
 
+const care: v.GenericSchema<unknown, Care> = v.strictObject({ who: id, steps });
+
 const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
   rebirthsLeft: rebirths,
-  vigilSteps: steps,
+  haul: v.nullable(care),
+  vigil: v.nullable(care),
+  canBossesHeal: v.boolean(),
   isLost: v.boolean(),
   losses: total,
+});
+
+const boundTree: v.GenericSchema<unknown, BoundTree> = v.strictObject({
+  boss: bossKind,
+  bark: steps,
+});
+
+const rite: v.GenericSchema<unknown, Rite> = v.strictObject({
+  share: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+  wakingSteps: v.nullable(steps),
 });
 
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
@@ -335,6 +354,8 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),
+  trees: listOf(boundTree, BOSSES.length),
+  rite,
   hope,
   events: listOf(matchEvent, MAX_EVENTS),
 });

@@ -9,6 +9,7 @@ import type { MatchEvent } from "../match-event";
 import { STANDING, type Want } from "../players/command";
 import { HEROES, type HeroKind } from "../players/hero";
 import { type Build, NO_KIT, placePlayer, POWER_TO_FILL } from "../players/player";
+import { HAUL } from "../rebirth/haul";
 import { STEPS_PER_SECOND, stepsIn } from "../time";
 import { MOVE_NUMBERS } from "./move-numbers";
 import {
@@ -159,7 +160,7 @@ describe("in the match", () => {
       action: fallen,
       health: 0,
     });
-    run(fight, "rise", 0.1);
+    run(fight, "dodge", HAUL.laysAt + 0.1);
     expect(fight.players.get("ana")).toMatchObject({ hero: "iceArcher", levels, health: 90 });
   });
 });

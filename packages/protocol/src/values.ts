@@ -1,7 +1,6 @@
 import {
   type Ailment,
   AILMENT_KINDS,
-  ALTAR,
   BLESSINGS,
   CAJUINA,
   type Gifts,
@@ -9,6 +8,7 @@ import {
   type Levels,
   OFFER_SIZE,
   OUTFITS,
+  REBIRTH,
   TOP_BLESSING,
   TOP_LEVEL,
 } from "@nelcota/game";
@@ -62,7 +62,7 @@ export const rebirths = v.pipe(
   v.number(),
   v.safeInteger(),
   v.minValue(0),
-  v.maxValue(ALTAR.rebirthsPerPhase),
+  v.maxValue(REBIRTH.perPhase),
 );
 
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));

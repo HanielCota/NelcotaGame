@@ -141,5 +141,11 @@ export const BACKLANDS: Land = {
     stoneCashew: at(-29, -26),
     fireSerpent: at(28, -28),
   },
+  boundTrees: {
+    queenNut: at(3.9, 30.3),
+    cactusCashew: at(0.6, -23.5),
+    goldCashew: at(41.5, -13.7),
+    stoneCashew: at(-35.6, -26.9),
+  },
   lastPerch: { ...at(28, -35.4), height: 5.2 },
 };

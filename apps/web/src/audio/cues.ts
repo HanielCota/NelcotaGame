@@ -8,6 +8,7 @@ import {
   type MatchEvent,
   metersBetween,
   nextPhase,
+  RITUAL,
   type StrikeKind,
 } from "@nelcota/game";
 
@@ -27,6 +28,8 @@ const PULSE_SHARE = 0.5;
 const NEWS_WAIT_SECONDS = 0.9;
 const COIN_WAIT_SECONDS = 0.12;
 
+/** Wood answers again and again, and is never as loud as somebody. */
+const BARK_SHARE = 0.6;
 /** The blood takes this long to get to who drinks it, as in the drawing. */
 const BLOOD_WAIT_SECONDS = 0.45;
 const SMALL_DRINK_SHARE = 0.4;
@@ -153,6 +156,28 @@ function cuesOfDefeat({ enemy, x, z }: EventOf<"defeated">, { phase }: HeardMatc
   ];
 }
 
+/** The bound trees and the altar. Null for everything else. */
+function cuesOfRitual(event: MatchEvent): Cue[] | null {
+  switch (event.kind) {
+    case "barkStruck":
+      return [{ name: event.isCracked ? "hit" : "deflect", share: BARK_SHARE, spot: event }];
+    case "treeFreed":
+      return [
+        { name: "blast", spot: event },
+        { name: "blessed", spot: event },
+      ];
+    // The sun calls, the great tree shakes and, at the end, the last boss roars in it.
+    case "sunFilled":
+      return [
+        { name: "skyCall", spot: event },
+        { name: "branchShake", spot: event, waitSeconds: RITUAL.wakingSeconds / 2 },
+        { name: "bossAngry", spot: event, waitSeconds: RITUAL.wakingSeconds },
+      ];
+    default:
+      return null;
+  }
+}
+
 function isLoud(enemy: EnemyKind | null): boolean {
   return enemy !== null && (ENEMIES[enemy].isBoss || enemy === "bombCashew");
 }
@@ -192,6 +217,12 @@ function kindOf(event: MatchEvent, { enemies }: HeardMatch): EnemyKind | null {
 function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
   if (isPlaced(event)) {
     return [{ name: PLACED_SOUNDS[event.kind], spot: event }];
+  }
+
+  const ritual = cuesOfRitual(event);
+
+  if (ritual !== null) {
+    return ritual;
   }
 
   const enemy = kindOf(event, match);

@@ -135,7 +135,7 @@ describe("what a page sends", () => {
       isSprinting: false,
       target: { x: -99.123_456_789_012_34, z: -99.123_456_789_012_34 },
       lockedOn: "x".repeat(40),
-      wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "rise"],
+      wants: ["swing", "dodge", "whirlwind", "dash", "skySword", "parry", "drink"],
     };
 
     expect(play(MAX_COMMANDS, longest).length).toBeLessThan(MAX_PAGE_MESSAGE);
@@ -166,6 +166,21 @@ describe("what a page sends", () => {
     expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE))).not.toBeNull();
     expect(readPageMessage(text.padEnd(MAX_PAGE_MESSAGE + 1))).toBeNull();
   });
+});
+
+test("a page watches a friend or nobody, by a name of the usual size", () => {
+  const watch = (friend: unknown): unknown =>
+    readPageMessage(JSON.stringify({ kind: "watch", friend }));
+
+  expect(watch("player-2")).toEqual({ kind: "watch", friend: "player-2" });
+  expect(watch(null)).toEqual({ kind: "watch", friend: null });
+  expect(["", "x".repeat(41), 2, ["player-2"], undefined].map(watch)).toEqual([
+    null,
+    null,
+    null,
+    null,
+    null,
+  ]);
 });
 
 describe("what a page says about its person", () => {

@@ -58,7 +58,7 @@ const WITHOUT_PICTURE = `for (const draw of ["drawArrays", "drawElements", "draw
 
 const HEALTH = `Number(document.getElementById("health").getAttribute("aria-valuenow"))`;
 const SPENT_SUNS = `document.querySelectorAll("#hope [data-spent]").length`;
-const IS_FALLEN = `document.getElementById("fallen").open`;
+const DOWN_TEXT = `document.getElementById("down-text").textContent`;
 
 const IS_READY = `document.getElementById("status").textContent === "" && document.getElementById("play").ariaDisabled === "false"`;
 
@@ -189,7 +189,7 @@ async function fallBesideStriker(view: Bun.WebView): Promise<void> {
 
   expect(await view.evaluate(HEALTH)).toBe(FULL_HEALTH - DUMMY_STRIKE.damage);
 
-  await waitUntil(view, IS_FALLEN);
+  await waitUntil(view, `${DOWN_TEXT} !== ""`);
 }
 
 test(
@@ -202,8 +202,10 @@ test(
 
     expect(await view.evaluate(HEALTH)).toBe(0);
 
-    await press(view, { code: "Enter", key: "Enter", text: "\r", windowsVirtualKeyCode: 13 });
-    await waitUntil(view, `!${IS_FALLEN}`);
+    // The words come when the fall ends, a moment after the last of the health.
+    await waitUntil(view, `${DOWN_TEXT}.includes("Você levanta com 90 de vida")`);
+
+    await waitUntil(view, `${DOWN_TEXT} === ""`);
 
     expect(await view.evaluate(HEALTH)).toBe(mostHealthOf({ hero: "swordswoman", rebirths: 1 }));
     // The page stands up at once, and the server says a moment later how many are left.
