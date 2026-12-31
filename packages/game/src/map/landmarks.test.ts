@@ -9,7 +9,7 @@ import {
   metersBetween,
   type Placement,
 } from "../geometry/shapes";
-import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL } from "./landmarks";
+import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL, QUARRY_WALL } from "./landmarks";
 import { MAP_RADIUS, RANCH } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
 import { STANDING_STONES } from "./stone-circle";
@@ -64,9 +64,8 @@ const lostSunflowers = SUNFLOWERS.filter(({ x, z }) => {
 /** Half of the side of a rock of the quarry, measured in its model. */
 const LEDGE_HALF_METERS = 2.3;
 
-const wall = LANDMARKS.ledge.places;
-const wallGaps = wall.slice(1).map((ledge, index) => {
-  const before = wall[index] ?? ledge;
+const wallGaps = QUARRY_WALL.slice(1).map((ledge, index) => {
+  const before = QUARRY_WALL[index] ?? ledge;
 
   return metersBetween(before, ledge) - LEDGE_HALF_METERS * (before.scale + ledge.scale);
 });

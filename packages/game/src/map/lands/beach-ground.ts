@@ -103,6 +103,13 @@ export const BEACH_GROUND: LandGround = {
       [34, -25],
       [32, -19],
     ]),
+    // And goes on between the roots, under the planks of the trail, to the last pool.
+    line(0.9, [
+      [32, -19],
+      [28.8, -16],
+      [24.5, -18.1],
+      [18.6, -19.4],
+    ]),
   ],
   fords: [
     // A bank of sand under the water, from one bay to the other.

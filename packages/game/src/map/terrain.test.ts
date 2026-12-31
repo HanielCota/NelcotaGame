@@ -7,15 +7,15 @@ import { BANDSTAND, BRIDGE, LANDMARKS } from "./landmarks";
 import { KING_TREE, MAP_RADIUS, MARSH, PLACES, QUARRY, STONE_CIRCLE } from "./places";
 import { distanceToDeck, heightAt, terrainAt } from "./terrain";
 import { TRAILS } from "./trails";
-import { BOARDWALK, PIER } from "./waters";
+import { BOARDWALKS, PIER } from "./waters";
 
-/** The bridge, the boardwalk and the pier, where people walk over the water. */
+/** The bridge, the boardwalks and the pier, where people walk over the water. */
 function hasWoodUnderTheFeet(step: GroundPoint): boolean {
   const isOnBridge = LANDMARKS.bridge.places.some(
     ({ x, z }) => Math.hypot(step.x - x, step.z - z) < 3.7,
   );
 
-  return isOnBridge || distanceToDeck(BOARDWALK, step) < 0 || distanceToDeck(PIER, step) < 0;
+  return isOnBridge || [PIER, ...BOARDWALKS].some((deck) => distanceToDeck(deck, step) < 0);
 }
 
 /** For a point seen from the bridge: X runs along it, and Z from one rail to the other. */

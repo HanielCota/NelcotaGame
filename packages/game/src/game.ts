@@ -200,7 +200,7 @@ export {
   type TerrainPoint,
   waterAt,
 } from "./map/terrain";
-export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
+export { currentAt, type Deck, LAGOON, PIER, type Waterfall, WATERFALL } from "./map/waters";
 export { WILD_TREES } from "./map/wild-trees";
 export { CHESTNUT_PHASES, countChestnuts } from "./finale/chestnuts";
 export {

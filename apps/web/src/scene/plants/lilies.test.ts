@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { distanceToDeck, PIER, terrainAt } from "@nelcota/game";
+import { currentAt, distanceToDeck, PIER, terrainAt } from "@nelcota/game";
 
 import { metersToShore } from "../water/water-level";
 import { placeLilyPads } from "./lilies";
@@ -31,4 +31,14 @@ test("every pad is whole in the water, away from the sand and from the pier", ()
     expect(metersToShore(terrainAt(x, z))).toBeLessThan(-radius);
     expect(distanceToDeck(PIER, { x, z })).toBeGreaterThan(radius);
   }
+});
+
+test("no pad stays where the brook runs through the lagoon", () => {
+  const running = pads.filter(({ x, z }) => {
+    const current = currentAt(x, z);
+
+    return Math.hypot(current.x, current.z) > 0.5;
+  });
+
+  expect(running).toEqual([]);
 });
