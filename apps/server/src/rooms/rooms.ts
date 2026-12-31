@@ -7,6 +7,9 @@ import type { Shop } from "../profiles/shop";
 import type { Upgrades } from "../profiles/upgrades";
 import { Room } from "./room";
 
+/** As many simultaneous rooms as pages that may follow the same account's friends. */
+const MOST_ROOMS_EACH = 5;
+
 /** The code is what opens a room, so it cannot be guessed. The alphabet has 32 signs: no bias. */
 function createCode(): string {
   return Array.from(
@@ -38,20 +41,30 @@ export class Rooms {
   }
 
   /** Null when the server is full. */
-  open(isAlone: boolean): Room | null {
+  open(isAlone: boolean, player: string): Room | null {
     if (this.rooms.size >= this.mostRooms) {
       return null;
     }
 
-    const room = new Room(createCode(), {
+    const occupied = this.rooms.values().filter((room) => room.expects(player));
+
+    if (occupied.take(MOST_ROOMS_EACH).toArray().length >= MOST_ROOMS_EACH) {
+      return null;
+    }
+
+    let code = createCode();
+
+    while (this.rooms.has(code)) {
+      code = createCode();
+    }
+
+    const room = new Room(code, {
       isAlone,
       onPrize: (players, coins) => {
         this.belongings.payments.promise(players, coins);
       },
       readKit: (player, hero) => this.readKit(player, hero),
-      onDrink: (player) => {
-        this.countDrink(player);
-      },
+      onDrink: (player) => this.countDrink(player),
     });
 
     this.rooms.set(room.code, room);
@@ -105,12 +118,14 @@ export class Rooms {
   }
 
   /** The same bag goes to every match of an account, so all of them know what is left in it. */
-  private countDrink(player: string): void {
+  private countDrink(player: string): number | null {
     const left = this.belongings.shop.drink(player);
 
     for (const room of this.rooms.values()) {
-      room.restock(player, left);
+      room.restock(player, left ?? 0);
     }
+
+    return left;
   }
 
   /** An error in one match never stops the others. */

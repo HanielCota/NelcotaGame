@@ -10,7 +10,8 @@ type Follower = (preferences: Preferences, keeping: Keeping) => void;
 /** The choices of one account that the server did not keep yet. */
 interface Unsaved {
   change: PreferenceChange;
-  isSaving: boolean;
+  readonly saving: Set<PreferenceChange>;
+  queued: boolean;
 }
 
 /** What the person of this page chose. It lives in the server, and here only while the page is open. */
@@ -35,7 +36,7 @@ export class PreferenceDesk {
 
   /** Who has just signed in finds what they chose, wherever it was. */
   signIn(preferences: Preferences): void {
-    this.unsaved = { change: {}, isSaving: false };
+    this.unsaved = { change: {}, saving: new Set(), queued: false };
     this.tell(preferences, "kept");
   }
 
@@ -51,18 +52,19 @@ export class PreferenceDesk {
 
     this.tell({ ...this.now, ...change }, this.keeping);
 
-    if (unsaved === null) {
+    if (unsaved === null || unsaved !== this.unsaved) {
       return;
     }
 
     unsaved.change = { ...unsaved.change, ...change };
+    unsaved.queued = true;
 
-    if (!unsaved.isSaving) {
+    if (unsaved.saving.size === 0) {
       this.keep(unsaved).catch(console.error);
     }
   }
 
-  /** The page is closing, so what waits for its turn goes now. */
+  /** A hidden page may close. Flush independent fields immediately, preserving order per field. */
   async leave(): Promise<void> {
     const { unsaved } = this;
 
@@ -70,14 +72,15 @@ export class PreferenceDesk {
       return;
     }
 
-    const { change } = unsaved;
+    const fields = Object.keys(unsaved.change);
 
-    unsaved.change = {};
-
-    // Only a page that did not close hears the answer.
-    if (!(await this.save(change))) {
-      unsaved.change = { ...change, ...unsaved.change };
+    for (const pending of unsaved.saving) {
+      if (fields.some((field) => Object.hasOwn(pending, field))) {
+        return;
+      }
     }
+
+    await this.keep(unsaved);
   }
 
   /** One change after the other, or an old choice could arrive last. What fails goes with the next one. */
@@ -85,24 +88,32 @@ export class PreferenceDesk {
     const { change } = unsaved;
 
     unsaved.change = {};
-    unsaved.isSaving = true;
+    unsaved.queued = false;
+    unsaved.saving.add(change);
 
     const isKept = await this.save(change);
 
-    unsaved.isSaving = false;
+    unsaved.saving.delete(change);
+
+    if (unsaved !== this.unsaved) {
+      return;
+    }
 
     if (!isKept) {
       unsaved.change = { ...change, ...unsaved.change };
     }
 
-    // Meanwhile somebody else may have signed in.
-    if (unsaved === this.unsaved) {
-      this.tell(this.now, isKept ? "kept" : "lost");
+    if (unsaved.saving.size > 0) {
+      return;
     }
 
-    if (isKept && Object.keys(unsaved.change).length > 0) {
+    if (unsaved.queued) {
       await this.keep(unsaved);
+
+      return;
     }
+
+    this.tell(this.now, Object.keys(unsaved.change).length === 0 ? "kept" : "lost");
   }
 
   private tell(preferences: Preferences, keeping: Keeping): void {

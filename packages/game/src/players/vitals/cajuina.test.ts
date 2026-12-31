@@ -24,6 +24,32 @@ function drinkFor(fight: Fight, seconds: number): MatchEvent[] {
     .filter(({ kind }) => kind === "drank");
 }
 
+function lastDrink(): () => number | null {
+  const remaining = [0];
+
+  return () => remaining.shift() ?? null;
+}
+
+test("two seats sharing the last drink cannot both heal in one step", () => {
+  const fight = new Fight();
+
+  fight.place("without", wounded({ drinks: 0 }));
+
+  for (const id of ["one", "two"]) {
+    fight.place(id, wounded({ drinks: 1 }));
+    fight.wish(id, { ...STANDING, wants: ["drink"] });
+  }
+
+  const events = fight.step(lastDrink());
+
+  expect(events.filter(({ kind }) => kind === "drank")).toHaveLength(1);
+  expect(fight.players.get("one")).toMatchObject({ health: 30 + CAJUINA.heals, drinks: 0 });
+  expect(fight.players.get("two")).toMatchObject({
+    health: fight.players.get("without")?.health,
+    drinks: 0,
+  });
+});
+
 describe("a cajuina", () => {
   test("heals, leaves the bag and makes the next one wait", () => {
     const player = drinkCajuina(wounded());

@@ -33,7 +33,10 @@ function nameBuiltImage(page: string, files: readonly string[]): string {
 }
 
 /** The address that was shared, without what others added to it, such as the marks of an ad. */
-function readSharedAddress(request: Request): { address: URL; isInvite: boolean } | null {
+function readSharedAddress(
+  request: Request,
+  origin?: string,
+): { address: URL; isInvite: boolean } | null {
   const asked = URL.parse(request.url);
 
   if (asked === null) {
@@ -41,10 +44,10 @@ function readSharedAddress(request: Request): { address: URL; isInvite: boolean 
   }
 
   const room = readRoomCode(asked.searchParams.get(ROOM_PARAMETER) ?? "");
-  const address = new URL("/", asked);
+  const address = new URL("/", origin ?? asked);
 
   // The proxy receives the HTTPS and talks to this server without it.
-  if (request.headers.get("x-forwarded-proto") === "https") {
+  if (origin === undefined && request.headers.get("x-forwarded-proto") === "https") {
     address.protocol = "https:";
   }
 
@@ -62,11 +65,12 @@ function readSharedAddress(request: Request): { address: URL; isInvite: boolean 
 export function createPreviewWriter(
   page: string,
   files: readonly string[],
+  origin?: string,
 ): (request: Request) => string {
   const built = nameBuiltImage(page, files);
 
   return (request) => {
-    const shared = readSharedAddress(request);
+    const shared = readSharedAddress(request, origin);
 
     if (shared === null) {
       return built;

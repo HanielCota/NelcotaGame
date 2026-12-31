@@ -87,6 +87,31 @@ describe("the owner of an account", () => {
 });
 
 describe("the owner of an account also", () => {
+  test("the server always signs out other devices on password change", async () => {
+    const ana = await signUp(server);
+    const phone = await signIn("ana");
+    const changed = await ana.ask("/change-password", {
+      currentPassword: PASSWORD,
+      newPassword: NEW_PASSWORD,
+      revokeOtherSessions: false,
+    });
+
+    expect(changed.status).toBe(200);
+    expect(await readSession(phone)).toBeNull();
+    expect(await readSession(ana)).not.toBeNull();
+  });
+
+  test("only one concurrent password change can use the old password", async () => {
+    const ana = await signUp(server);
+    const answers = await Promise.all(
+      [NEW_PASSWORD, "fresh-password-99"].map((newPassword) =>
+        ana.ask("/change-password", { currentPassword: PASSWORD, newPassword }),
+      ),
+    );
+
+    expect(answers.filter(({ ok }) => ok)).toHaveLength(1);
+  });
+
   test("signs out the other devices, and not somebody else", async () => {
     const [ana, bia] = await Promise.all([signUp(server), signUp(server, "Bia")]);
     const phone = await signIn("ana");

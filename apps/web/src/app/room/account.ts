@@ -108,10 +108,12 @@ function createSends({ accounts, settle, readNow }: SendParts): Record<AccountPa
 
 /** Lets people sign in and change their account, and tells who is signed in each time it changes. */
 export function openAccount(onChange: (account: Account | null) => void): AccountDesk {
-  const accounts = connectToAccounts(findAccounts(location));
   let now: Account | null = null;
+  const accounts = connectToAccounts(findAccounts(location), () => now?.id ?? null);
+  let revision = 0;
 
   function show(account: Account | null): void {
+    revision += 1;
     now = account;
     page.show(account);
   }
@@ -142,7 +144,12 @@ export function openAccount(onChange: (account: Account | null) => void): Accoun
 
   return {
     async read() {
+      const reading = ++revision;
       const session = await accounts.read();
+
+      if (reading !== revision) {
+        return { problem: "unreachable" };
+      }
 
       if ("account" in session) {
         show(session.account);

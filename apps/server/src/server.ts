@@ -5,8 +5,8 @@ import type { AccountRoutes } from "./accounts/account-routes";
 import { createContactVisitor } from "./contacts/contact-visitor";
 import { Contacts } from "./contacts/contacts";
 import type { Friendships } from "./contacts/friendships";
-import { findKnownPage } from "./known-page";
-import { createPace } from "./pace";
+import { findKnownPage, type PageAccess } from "./known-page";
+import { createAttemptLimit, createPace } from "./pace";
 import type { PageRoutes } from "./page";
 import { Payments } from "./profiles/payments";
 import type { ProfileRoutes } from "./profiles/profile-routes";
@@ -48,6 +48,7 @@ interface ServerOptions {
   port: number;
   /** While the game is developed, another server gives the page. */
   page?: PageRoutes;
+  access?: PageAccess;
   accounts?: AccountRoutes;
   profiles?: ProfileRoutes;
   players: Players;
@@ -64,12 +65,15 @@ type Upgrader = Pick<Bun.Server<SocketState>, "upgrade" | "pendingWebSockets">;
 /** Gives the way to open one kind of connection, only for who is signed in and in a page of the game. */
 function createDoor(
   players: Players,
+  access: PageAccess,
   readClock: () => number,
   createVisitor: (player: string) => Visitor,
 ): (request: Request, listener: Upgrader) => Promise<Response | undefined> {
+  const mayConnect = createAttemptLimit({ most: 60, milliseconds: 60_000 }, readClock);
+
   return async (request, listener) => {
     // A browser lets any site open a WebSocket.
-    if (findKnownPage(request) === null) {
+    if (findKnownPage(request, access) === null) {
       return new Response("This page may not play here.", { status: 403 });
     }
 
@@ -77,13 +81,19 @@ function createDoor(
       return new Response("The server is full.", { status: 503 });
     }
 
-    const player = await players.find(request);
+    const admission = await players.find(request);
 
-    if (player === null) {
+    if (admission === null) {
       return new Response("Only for who is signed in.", { status: 401 });
     }
 
-    return listener.upgrade(request, { data: createSocketState(createVisitor(player), readClock) })
+    if (listener.pendingWebSockets >= MOST_CONNECTIONS || !mayConnect(admission.player)) {
+      return new Response("Too many connections.", { status: 429 });
+    }
+
+    const state = createSocketState(createVisitor(admission.player), readClock, admission.isActive);
+
+    return listener.upgrade(request, { data: state })
       ? undefined
       : new Response("Only for WebSocket.", { status: 426 });
   };
@@ -112,6 +122,7 @@ export function startServer({
   hostname,
   port,
   page = {},
+  access = { developmentPort: "4180" },
   accounts = {},
   profiles = {},
   players,
@@ -135,10 +146,11 @@ export function startServer({
       "/health": () => Response.json({ rooms: rooms.count }),
       [MATCH_PATH]: createDoor(
         players,
+        access,
         readClock,
         (player) => new RoomVisitor({ rooms, players, wallets }, player),
       ),
-      [CONTACTS_PATH]: createDoor(players, readClock, (player) =>
+      [CONTACTS_PATH]: createDoor(players, access, readClock, (player) =>
         createContactVisitor({ contacts, players }, player),
       ),
     },

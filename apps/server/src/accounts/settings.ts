@@ -41,6 +41,10 @@ function readAddress(variables: Variables): string {
     throw new Error("The variable BETTER_AUTH_URL is not the address of a site.");
   }
 
+  if (address.href !== `${address.origin}/`) {
+    throw new Error("The variable BETTER_AUTH_URL must contain only the public origin.");
+  }
+
   // Over plain HTTP anybody on the way reads the passwords.
   if (address.protocol === "http:" && address.hostname !== "localhost") {
     throw new Error("The variable BETTER_AUTH_URL needs https, except on localhost.");

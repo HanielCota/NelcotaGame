@@ -12,7 +12,9 @@ Make a backup of the volume: the accounts, the coins and the choices of everybod
 
 HTTPS is not optional: without it the browser neither uses WebGPU nor copies the invite.
 
-An app that shows shared links, such as WhatsApp or Discord, finds the name, a text and an image of the game in the page, and an invite to a room has its own words. The texts are in `apps/web/src/app/index.html` and the image in `apps/web/assets/preview/`, so make it again when the name, the heroes or the look of the screens change. The server completes the addresses with the domain that was asked for, so the proxy must send `Host` and `X-Forwarded-Proto`, as the one of Dokploy does. These apps keep what they saw for days: to test a change, use another address, such as `/?v=2`.
+Set `BETTER_AUTH_URL` to the exact public origin, including a nonstandard port if needed. Omit credentials, paths, query strings and fragments. Account changes, profile changes and both WebSocket routes check this origin. Redirect any domain aliases to the public site at the proxy. The HTTPS proxy must set or append the actual client address as the last entry in `X-Forwarded-For`. Direct local HTTP connections use the peer address.
+
+An app that shows shared links, such as WhatsApp or Discord, finds the name, a text and an image of the game in the page, and an invite to a room has its own words. The texts are in `apps/web/src/app/index.html` and the image in `apps/web/assets/preview/`, so make it again when the name, the heroes or the look of the screens change. The server uses the configured public origin for the preview and keeps only a valid room code from the request. These apps keep what they saw for days. To test a change, use another address, such as `/?v=2`.
 
 Keep a single replica. The rooms live in the memory of the server, so two of them would not find the rooms of each other, and each new version ends the matches in progress. The coins of those matches are kept.
 

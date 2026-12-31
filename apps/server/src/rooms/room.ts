@@ -8,6 +8,7 @@ import {
   type OutfitName,
   type PlaceName,
   stepsIn,
+  type TakeDrink,
 } from "@nelcota/game";
 import {
   AWAY_SECONDS,
@@ -30,7 +31,7 @@ const STEPS_PER_SIGN = stepsIn(1);
 /** The way to the page of somebody. */
 export interface Link {
   send: (message: ServerMessage) => void;
-  close: () => void;
+  close: (reason?: "notAllowed") => void;
 }
 
 interface Newcomer {
@@ -63,8 +64,8 @@ export interface Seat {
 }
 
 /** Nobody guesses where the hearts fall. */
-function openMatch(): Match {
-  return createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0]);
+function openMatch(takeDrink: TakeDrink): Match {
+  return createMatch(1, crypto.getRandomValues(new Uint32Array(1))[0], takeDrink);
 }
 
 interface RoomOptions {
@@ -74,10 +75,10 @@ interface RoomOptions {
   onPrize?: (players: ReadonlySet<string>, coins: number) => void;
   /** What this account bought for this hero. */
   readKit?: (player: string, hero: HeroKind) => Kit;
-  /** Somebody of this account drank one of theirs. */
-  onDrink?: (player: string) => void;
+  /** Take one from this account before the match heals the player. */
+  onDrink?: (player: string) => number | null;
   /** A test may bring one that is almost won. */
-  createMatch?: () => Match;
+  createMatch?: typeof openMatch;
 }
 
 /** People who gather, and then the match that they play. It has no clock: who holds it decides when each step happens. */
@@ -98,9 +99,9 @@ export class Room {
   private stoppedSteps = 0;
   private readonly isAlone: boolean;
   private readonly onPrize: (players: ReadonlySet<string>, coins: number) => void;
-  private readonly createMatch: () => Match;
+  private readonly createMatch: typeof openMatch;
   private readonly readKit: (player: string, hero: HeroKind) => Kit;
-  private readonly onDrink: (player: string) => void;
+  private readonly onDrink: (player: string) => number | null;
   /** What each one did, after the match is won. */
   private results: Result[] | null = null;
 
@@ -110,7 +111,7 @@ export class Room {
       isAlone = false,
       onPrize = () => undefined,
       readKit = () => NO_KIT,
-      onDrink = () => undefined,
+      onDrink = () => null,
       createMatch: create = openMatch,
     }: RoomOptions = {},
   ) {
@@ -194,8 +195,10 @@ export class Room {
       return null;
     }
 
-    seat.link?.close(); // the server may notice a lost connection after the person came back
+    const previous = seat.link;
+
     seat.link = link;
+    previous?.close("notAllowed"); // the previous page must not try to reclaim this seat
     seat.inbox = new Inbox();
     seat.awaySteps = 0;
     this.welcome(seat, link);
@@ -309,7 +312,6 @@ export class Room {
 
     this.news.push(...events);
     this.givePrizes(events);
-    this.countDrinks(events);
     this.celebrate(match);
 
     if (this.step % STEPS_PER_STATE === 0) {
@@ -392,18 +394,11 @@ export class Room {
     }
   }
 
-  private countDrinks(events: readonly MatchEvent[]): void {
-    for (const event of events) {
-      const seat =
-        event.kind === "drank"
-          ? [...this.seats.values()].find(({ id }) => id === event.who)
-          : undefined;
+  private readonly takeDrink = (who: string): number | null => {
+    const seat = [...this.seats.values()].find(({ id }) => id === who);
 
-      if (seat !== undefined) {
-        this.onDrink(seat.player);
-      }
-    }
-  }
+    return seat === undefined ? null : this.onDrink(seat.player);
+  };
 
   private findHost(): Seat | undefined {
     return [...this.seats.values()].find(({ link }) => link !== null);
@@ -431,7 +426,7 @@ export class Room {
       return;
     }
 
-    this.match = this.createMatch();
+    this.match = this.createMatch(this.takeDrink);
 
     for (const seat of this.seats.values()) {
       const kit = this.readKit(seat.player, seat.hero);

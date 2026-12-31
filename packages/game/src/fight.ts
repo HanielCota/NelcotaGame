@@ -56,6 +56,9 @@ interface Wish {
 
 const NO_WISH: Wish = { held: STANDING, delay: 0, presses: new Map() };
 
+/** Null when another seat already used the last drink. */
+export type TakeDrink = (id: string) => number | null;
+
 /** The move that began in the last step, or null. */
 function startedMove(action: Action): MoveKind | null {
   if (action.kind === "free" || action.kind === "fallen") {
@@ -182,11 +185,11 @@ export class Fight {
     this.blows.forget(id);
   }
 
-  step(): MatchEvent[] {
+  step(takeDrink?: TakeDrink): MatchEvent[] {
     this.events = [];
 
     for (const [id, player] of this.players) {
-      this.movePlayer(id, player);
+      this.movePlayer(id, player, takeDrink);
     }
 
     this.called.step(this.field);
@@ -208,7 +211,7 @@ export class Fight {
     }
   }
 
-  private movePlayer(id: string, before: Player): void {
+  private movePlayer(id: string, before: Player, takeDrink?: TakeDrink): void {
     const wish = this.wishes.get(id) ?? NO_WISH;
     const { held, presses } = wish;
 
@@ -220,7 +223,7 @@ export class Fight {
 
     const foes = this.readFoes();
     const { player, presses: left } = stepBody(
-      { player: presses.has("drink") ? this.drink(id, before) : before, presses },
+      { player: presses.has("drink") ? this.drink(id, before, takeDrink) : before, presses },
       held,
       foes,
     );
@@ -243,16 +246,24 @@ export class Fight {
     }
   }
 
-  private drink(who: string, before: Player): Player {
+  private drink(who: string, before: Player, takeDrink?: TakeDrink): Player {
     const player = drinkCajuina(before);
 
-    if (player !== before) {
-      const { x, z, health } = player;
-
-      this.events.push({ kind: "drank", who, health: health - before.health, x, z });
+    if (player === before) {
+      return before;
     }
 
-    return player;
+    const drinks = takeDrink === undefined ? player.drinks : takeDrink(who);
+
+    if (drinks === null) {
+      return { ...before, drinks: 0 };
+    }
+
+    const { x, z, health } = player;
+
+    this.events.push({ kind: "drank", who, health: health - before.health, x, z });
+
+    return { ...player, drinks };
   }
 
   /** Everybody that a blade can reach now. */

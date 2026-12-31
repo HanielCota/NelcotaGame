@@ -41,10 +41,11 @@ export function startTestServer({
   readClock,
 }: TestServerOptions = {}): TestServer {
   const database = openDatabase(MEMORY, MIGRATIONS);
+  const access = isPageElsewhere ? { developmentPort: null } : { origin: address };
   const accounts = createAccounts(database, {
     address,
     secret: "only-for-the-tests-of-the-accounts",
-    isPageElsewhere,
+    access,
   });
   const players = createAccountPlayers(accounts, database);
   const wallets = createWallets(database);
@@ -53,10 +54,11 @@ export function startTestServer({
   const server = startServer({
     hostname: "127.0.0.1",
     port: 0,
-    accounts: createAccountRoutes(accounts, isPageElsewhere),
+    access,
+    accounts: createAccountRoutes(accounts, access, true),
     profiles: createProfileRoutes(
       { players, preferences: createPreferenceBook(database), wallets, upgrades, shop },
-      isPageElsewhere,
+      access,
     ),
     players,
     friendships: createFriendships(database),

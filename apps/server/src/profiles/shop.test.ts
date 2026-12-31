@@ -171,7 +171,9 @@ describe("the drinks", () => {
     await order(ana, ONE_DRINK);
 
     expect([shop.drink(idOf("Ana")), shop.drink(idOf("Ana")), shop.drink("nobody")]).toEqual([
-      0, 0, 0,
+      0,
+      null,
+      null,
     ]);
     expect(server.database.select().from(bag).get()?.drinks).toBe(0);
   });
