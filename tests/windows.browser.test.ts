@@ -145,8 +145,8 @@ function checkFocus(name: WindowName): string {
 
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
-    const navy = brightness(getComputedStyle(box).getPropertyValue("--navy"));
-    const [light, dark] = [brightness(outlineColor), navy].toSorted((one, other) => other - one);
+    const ground = brightness(getComputedStyle(box).getPropertyValue("--surface"));
+    const [light, dark] = [brightness(outlineColor), ground].toSorted((one, other) => other - one);
     const name = part.id || part.ariaLabel || part.dataset.page || part.textContent.trim();
 
     return Object.entries({

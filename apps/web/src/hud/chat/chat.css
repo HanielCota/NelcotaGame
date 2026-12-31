@@ -210,20 +210,14 @@
     max-height: 260px;
   }
 
-  /* In the row of the other two. */
+  /* Under the other two, because what to do is beside them. The friends go down with it. */
   #chat-button {
-    top: 152px;
-    right: 112px;
-  }
-
-  #hud:has(#chat-button:not([hidden])) #goal-next {
-    max-width: calc(100% - 52px);
-  }
-
-  /* The cards need that place, and leave the one of the friends. */
-  #hud:has(#gift:not([hidden])) #chat-button {
     top: 208px;
     right: 0;
+  }
+
+  #hud:has(#chat-button:not([hidden])) #party {
+    top: calc(var(--from-top) + 264px);
   }
 }
 
@@ -238,12 +232,26 @@
   #hud:not([hidden]) ~ #chat:not([data-open]) {
     max-height: 64px;
   }
+
+  /* The friends stay beside the button, and the next step alone says what to do. */
+  #hud:has(#chat-button:not([hidden])) #party {
+    top: calc(var(--from-top) + 208px);
+    right: calc(var(--from-right) + 56px);
+  }
+
+  #hud:has(#party li) #goal > .title {
+    display: none;
+  }
 }
 
 /* With fingers, the steps are over the friends there. */
 @media (max-width: 760px) and (min-height: 481px) and (max-height: 700px) and (pointer: coarse) {
   #hud:not([hidden]):has(#first-steps:not([hidden])) ~ #chat {
     --under: 8px;
+  }
+
+  #hud:has(#chat-button:not([hidden])) #first-steps {
+    top: calc(var(--from-top) + 264px);
   }
 }
 

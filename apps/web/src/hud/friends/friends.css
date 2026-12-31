@@ -194,10 +194,18 @@
 
 /* Under the goal. */
 @media (max-height: 480px) {
+  #friends {
+    padding-block: 14px 22px;
+  }
+
+  #friends:popover-open {
+    gap: 10px;
+  }
+
   #party {
     --face: 34px;
 
-    top: calc(var(--from-top) + 138px);
+    top: calc(var(--from-top) + 162px);
     gap: 4px;
   }
 
@@ -209,6 +217,11 @@
 
 /* Keep all three health bars above the sprint hint on a short landscape screen. */
 @media (max-height: 420px) {
+  /* The next step is right under it, and says the same. */
+  #hud:has(#party li) #goal > .title {
+    display: none;
+  }
+
   #party {
     --face: 30px;
 

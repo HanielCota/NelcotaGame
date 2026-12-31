@@ -289,6 +289,14 @@
   }
 }
 
+@media (max-height: 480px) and (max-width: 800px) {
+  #tabs button,
+  #tabs button[aria-current] {
+    padding-inline: 5px;
+    font-size: 1.0625rem;
+  }
+}
+
 @media (max-width: 360px) {
   #bar {
     gap: 0 4px;
