@@ -42,16 +42,21 @@ describe("the end of a phase", () => {
     }
   });
 
-  test("brings the same enemies back, stronger", () => {
-    const enemies = PHASES.map((phase) => new Fight(phase).enemies);
-    const [first = [], second = [], third = []] = enemies;
-    const names = first.map(({ id }) => id);
+  test("brings the same enemies back, stronger, and more of them", () => {
+    const [first = [], second = [], third = []] = PHASES.map((phase) => new Fight(phase).enemies);
+    const pairs = [
+      [first, second],
+      [second, third],
+    ] as const;
 
-    expect(enemies.map((all) => all.map(({ id }) => id))).toEqual([names, names, names]);
+    for (const [before, after] of pairs) {
+      const healthOf = new Map(after.map(({ id, health }) => [id, health]));
 
-    for (const [index, { health }] of first.entries()) {
-      expect(second[index]?.health).toBeGreaterThan(health);
-      expect(third[index]?.health).toBeGreaterThan(Number(second[index]?.health));
+      expect(after.length).toBeGreaterThan(before.length + 5);
+
+      for (const { id, health } of before) {
+        expect(healthOf.get(id)).toBeGreaterThan(health);
+      }
     }
   });
 

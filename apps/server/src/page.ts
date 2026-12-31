@@ -1,4 +1,12 @@
+import { promisify } from "node:util";
+import { brotliCompress, constants } from "node:zlib";
+
 import { createPreviewWriter } from "./preview";
+
+const compressSmallest = promisify(brotliCompress);
+
+/** The two levels above this one take ten times longer and much more memory, for a little less. */
+const SMALLEST = { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } };
 
 const FIRST_FILE = "index.html";
 
@@ -26,8 +34,10 @@ type Answer = (request: Request) => Response;
 
 export type PageRoutes = Record<string, Answer>;
 
-function acceptsGzip(request: Request): boolean {
-  return (request.headers.get("accept-encoding") ?? "").includes("gzip");
+type Encoding = "br" | "gzip";
+
+function accepts(request: Request, encoding: Encoding): boolean {
+  return (request.headers.get("accept-encoding") ?? "").includes(encoding);
 }
 
 function headersFor(file: Bun.BunFile, cacheControl: string): Record<string, string> {
@@ -39,17 +49,33 @@ function headersFor(file: Bun.BunFile, cacheControl: string): Record<string, str
   };
 }
 
-/** The compressed copy stays in memory, so nothing is compressed twice. */
+interface Copy {
+  encoding: Encoding;
+  bytes: Uint8Array<ArrayBuffer>;
+}
+
+/**
+ * The compressed copies stay in memory, so nothing is compressed twice. The smallest is Brotli, but
+ * browsers only accept it over HTTPS.
+ */
 async function prepareFile(path: string): Promise<Answer> {
   const file = Bun.file(path);
   const plain = await file.bytes();
-  const small = Bun.gzipSync(plain);
+  const smallest = new Uint8Array(await compressSmallest(plain, SMALLEST));
   const headers = headersFor(file, KEEP_FOREVER);
+  const copies: Copy[] = [
+    { encoding: "br", bytes: smallest },
+    { encoding: "gzip", bytes: Bun.gzipSync(plain) },
+  ];
+  const smaller = copies.filter(({ bytes }) => bytes.length < plain.length);
 
-  return (request) =>
-    small.length < plain.length && acceptsGzip(request)
-      ? new Response(small, { headers: { ...headers, "content-encoding": "gzip" } })
-      : new Response(plain, { headers });
+  return (request) => {
+    const copy = smaller.find(({ encoding }) => accepts(request, encoding));
+
+    return copy === undefined
+      ? new Response(plain, { headers })
+      : new Response(copy.bytes, { headers: { ...headers, "content-encoding": copy.encoding } });
+  };
 }
 
 /** The page itself changes with the address that was asked for, because of the link preview. */
@@ -61,7 +87,7 @@ async function prepareFirst(path: string, files: readonly string[]): Promise<Ans
   return (request) => {
     const page = write(request);
 
-    return acceptsGzip(request)
+    return accepts(request, "gzip")
       ? new Response(Bun.gzipSync(page), { headers: { ...headers, "content-encoding": "gzip" } })
       : new Response(page, { headers });
   };

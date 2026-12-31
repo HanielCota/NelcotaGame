@@ -150,13 +150,17 @@ test("each defeat pays everybody of the match, and an account in two places only
 
   play(room, ana, stepsIn(0.1)); // until the page sees where the enemies are
   play(room, ana, stepsIn(AWAY_SECONDS / 2), () => fight(page.lastState));
+  play(room, ana, stepsIn(0.1)); // until the page hears about the last ones
 
-  const [first] = page.states
+  // One blow may defeat more than one, and then their coins come together.
+  const earned = page.states
     .flatMap(({ events }) => events)
-    .filter((event) => event.kind === "defeated");
+    .filter((event) => event.kind === "defeated")
+    .reduce((sum, { coins }) => sum + coins, 0);
 
-  expect(first?.coins).toBeGreaterThan(0);
-  expect(prizes[0]).toEqual({ players: ["ana", "bia"], coins: Number(first?.coins) });
+  expect(earned).toBeGreaterThan(0);
+  expect(prizes.reduce((sum, { coins }) => sum + coins, 0)).toBe(earned);
+  expect(prizes.filter(({ players }) => players.join() !== "ana,bia")).toEqual([]);
 });
 
 test("the new coins are told only to who received them", () => {

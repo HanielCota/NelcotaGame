@@ -250,6 +250,19 @@ test("the friends see a name as soon as it changes", async () => {
   await Promise.all([ana[Symbol.asyncDispose](), bia[Symbol.asyncDispose]()]);
 });
 
+test("a new name reaches the list of a friend who opens the game again, without any message", async () => {
+  const people = await Promise.all([signUp(server), signUp(server, "Bia")]);
+  const { ana, bia } = await befriend(server, ...people);
+
+  await people[0].ask("/update-user", { name: "Ana Clara" });
+
+  await using again = new TestContacts(server.url, people[1]);
+
+  expect(await again.see({ "Ana Clara": "online" })).toHaveLength(1);
+
+  await Promise.all([ana[Symbol.asyncDispose](), bia[Symbol.asyncDispose]()]);
+});
+
 describe("the connection is closed for", () => {
   test("who is signed out, comes from another site or writes something else", async () => {
     const { cookie } = await signUp(server);

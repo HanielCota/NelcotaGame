@@ -168,6 +168,8 @@ function calledBetween<Called extends GroundPoint & { readonly id: string; steps
  */
 export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" | "events"> {
   const { before, after, share, lag } = moment;
+  // The list of enemies keeps its order and its size during a phase, and each phase has its own.
+  const enemiesBefore = before.phase === after.phase ? before.enemies : [];
 
   return {
     friends: after.friends.map((friend) =>
@@ -182,10 +184,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
       ...dummy,
       strikeSeconds: secondsAt(dummy.strikeSteps, lag),
     })),
-    // The list of enemies never changes its order or its size.
-    enemies: after.enemies.map((enemy, index) =>
-      enemyBetween(before.enemies[index], enemy, moment),
-    ),
+    enemies: after.enemies.map((enemy, index) => enemyBetween(enemiesBefore[index], enemy, moment)),
     whirlwinds: calledBetween(before.whirlwinds, after.whirlwinds, moment),
     fallingSwords: calledBetween(before.fallingSwords, after.fallingSwords, moment),
     arrows: calledBetween(before.arrows, after.arrows, moment),

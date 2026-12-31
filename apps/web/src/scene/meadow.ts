@@ -1,5 +1,5 @@
 import { disc, MAP_RADIUS, MARSH, STONE_CIRCLE } from "@nelcota/game";
-import { Group } from "three";
+import { Group, type Object3D } from "three";
 import { float, positionWorld } from "three/tsl";
 
 import { fallingLeaves, fireflies } from "./drawing/season";
@@ -21,8 +21,8 @@ import { createPaving } from "./stones/paving";
 import { createPebbles } from "./stones/pebbles";
 import { createGround } from "./terrain/ground";
 import { paintGround } from "./terrain/ground-color";
-import { readTerrain } from "./terrain/terrain-mask";
-import { tilesOfGround } from "./terrain/tiles";
+import { readTerrain, type TerrainMask } from "./terrain/terrain-mask";
+import { type GroundTile, tilesOfGround } from "./terrain/tiles";
 import { createBuritis } from "./trees/buriti";
 import { createCashewTrees } from "./trees/cashew-tree";
 import { createCrownPainter } from "./trees/crown";
@@ -46,13 +46,21 @@ function createAir(): Group {
   return air;
 }
 
+/** The water waits for the map of the ground, while the files of the rest arrive. */
+async function createWetLand(
+  tiles: GroundTile[],
+): Promise<{ terrain: TerrainMask; water: Object3D }> {
+  const terrain = await readTerrain();
+
+  return { terrain, water: await createWater(tiles, terrain) };
+}
+
 /** Everything of the Campina do Orvalho that is there before the players arrive. */
 export async function createMeadow(): Promise<Group> {
   const paintCrown = createCrownPainter();
-  const terrain = readTerrain();
   const tiles = tilesOfGround();
-  const models = await Promise.all([
-    createWater(tiles, terrain),
+  const [{ terrain, water }, ...models] = await Promise.all([
+    createWetLand(tiles),
     createFurniture(),
     createCashewTrees(paintCrown),
     createKingTree(paintCrown),
@@ -65,7 +73,7 @@ export async function createMeadow(): Promise<Group> {
   meadow.add(createGround(tiles, paint.ground), createPaving(), createPebbles());
   meadow.add(createGrass(paint.meadow), createFlowers(), createFallenLeaves());
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
-  meadow.add(createDecks(), createFences(), createPartyFlags(), ...models);
+  meadow.add(createDecks(), createFences(), createPartyFlags(), water, ...models);
   meadow.add(createFire(), ...createSmoke(), createAir());
 
   return meadow;

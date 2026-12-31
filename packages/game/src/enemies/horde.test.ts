@@ -45,6 +45,17 @@ function firstOf(horde: Horde): Enemy {
   return enemy;
 }
 
+/** Where the attack that it announces goes. */
+function targetOf(horde: Horde): GroundPoint {
+  const { action } = firstOf(horde);
+
+  if (action.kind !== "windup") {
+    throw new Error("It is not about to attack.");
+  }
+
+  return action.target;
+}
+
 test("every cashew lands on free ground, away from the ranch", () => {
   const enemies = placeEnemies(1);
 
@@ -314,6 +325,32 @@ test("who sprints leaves a bomb behind in every phase, and who only walks does n
   expect(speeds[0]).toBeLessThan(RUN_METERS_PER_SECOND);
   expect(speeds[2]).toBeGreaterThan(RUN_METERS_PER_SECOND);
 });
+
+test("each phase brings one more to the trees with room for it", () => {
+  const [first = 0, second = 0, third = 0] = PHASES.map((phase) => placeEnemies(phase).length);
+
+  expect(first).toBeGreaterThan(40);
+  expect(second).toBeGreaterThan(first + 5);
+  expect(third).toBeGreaterThan(second + 5);
+});
+
+test.each([
+  [1, 0],
+  [2, 2],
+] as const)(
+  "in phase %i the green cashew throws %i meters or more ahead of who runs",
+  (phase, meters) => {
+    const horde = new Horde([standing("greenNut", { phase })]);
+    const prey = pointAhead(FIELD, 0, 6);
+
+    horde.step([{ ...prey, pace: { x: RUN_METERS_PER_SECOND, z: 0 } }]);
+
+    const ahead = targetOf(horde).x - prey.x;
+
+    expect(ahead).toBeGreaterThanOrEqual(meters);
+    expect(ahead === 0).toBe(meters === 0);
+  },
+);
 
 test("the trees hold almost as many who fight from far as who comes close, and a few bombs", () => {
   const kinds = placeEnemies(1).map(({ kind }) => kind);

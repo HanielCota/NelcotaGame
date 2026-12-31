@@ -1119,6 +1119,10 @@
           <span class="state">Recuperando vida</span>
         </div>
       </section>
+      <div id="combo" hidden>
+        <p><span id="combo-hits"></span> combo</p>
+        <div class="bar"><div class="left"></div></div>
+      </div>
       <ul id="party" aria-label="Amigos na partida"></ul>
       <section id="map" aria-label="Arredores">
         <button
@@ -1713,7 +1717,7 @@
                 <td>Quem está perto</td>
               </tr>
               <tr>
-                <th scope="row">Travar a mira</th>
+                <th scope="row">Selecionar um alvo</th>
                 <td>Botão do meio ou <kbd>T</kbd></td>
                 <td class="none">Não tem</td>
               </tr>
@@ -1874,10 +1878,22 @@
               Configurações.
             </li>
             <li>
+              <strong>Combo:</strong> um contador mostra seus acertos seguidos, até você levar um
+              golpe ou ficar 3 segundos sem acertar.
+            </li>
+            <li>
+              <strong>Mira:</strong> o botão do meio escolhe o alvo mais perto do mouse, e um
+              contorno mostra quem o próximo golpe acerta.
+            </li>
+            <li>
               <strong>Loja:</strong> roupas para cada herói e a cajuína, que devolve vida no meio da
               luta.
             </li>
             <li><strong>Melhorias:</strong> troque moedas por golpes mais fortes.</li>
+            <li>
+              <strong>Dificuldade:</strong> mais cajus nas árvores a cada fase, e chefes que atacam
+              em sequência e miram para onde você corre.
+            </li>
             <li><strong>Moedas:</strong> cada inimigo derrotado dá moedas para o grupo todo.</li>
             <li>
               <strong>Vitória:</strong> o fim da partida mostra o dano, os inimigos e as quedas de

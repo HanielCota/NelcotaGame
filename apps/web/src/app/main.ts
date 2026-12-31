@@ -27,7 +27,7 @@ import { GameCamera } from "../scene/view/camera";
 import { openGameView } from "../scene/view/game-view";
 import { createWake } from "../scene/water/wake";
 import { createAiming } from "./aim/aiming";
-import { createBattleCursor } from "./aim/battle-cursor";
+import { createBattleCursor, findHelped } from "./aim/battle-cursor";
 import { createFightTexts } from "./fight-texts";
 import { createHud } from "./hud";
 import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
@@ -156,7 +156,7 @@ function createPlay(
     const locked = aiming.follow(player, foes);
 
     drawMatch(shown, seconds, {
-      aimed: showAim(player, foes, locked, seconds),
+      aimed: showAim(player, foes, locked, seconds) ?? findHelped(player, command, foes),
       reach: findReach(controls, player, command, foes),
       foes,
     });
@@ -164,7 +164,7 @@ function createPlay(
     camera.zoom(controls.takeZoom());
     camera.goWith(player);
 
-    hud.show(shown, locked);
+    hud.show(shown, locked, seconds);
     showBlessings(player.gifts, controls.takePick(player.gifts.offer.length > 0));
     showTexts(events, player, hasNumbers);
   };

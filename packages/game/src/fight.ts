@@ -8,13 +8,14 @@ import { deflect } from "./combat/received/parry";
 import { SKY_SWORD } from "./combat/skills";
 import { landStrike, type Strike, STRIKE_EFFECTS, type StrikeKind } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
+import { readPrey } from "./enemies/attacks/choose-attack";
 import { isInShape } from "./enemies/attacks/shape";
 import type { BossKind, Enemy } from "./enemies/enemy";
 import { type EnemyDeed, growEnemies, Horde } from "./enemies/horde";
 import type { Mine } from "./enemies/mines";
 import { prizeOf } from "./enemies/prizes";
 import { createChance } from "./geometry/chance";
-import { distanceToArea } from "./geometry/shapes";
+import { distanceToArea, type GroundPoint } from "./geometry/shapes";
 import { type PlaceName, RANCH } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
@@ -190,6 +191,8 @@ export class Fight {
   }
 
   step(): MatchEvent[] {
+    const before = new Map<string, GroundPoint>(this.players);
+
     this.events = this.miracles.takeNews();
 
     for (const [id, player] of this.players) {
@@ -199,7 +202,7 @@ export class Fight {
     this.called.step(this.field);
     this.burn();
     this.moveDummies();
-    this.moveEnemies();
+    this.moveEnemies(before);
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
     this.movePhase();
@@ -443,10 +446,10 @@ export class Fight {
   }
 
   /** The ranch is home: no cashew goes after who is there. */
-  private moveEnemies(): void {
-    const preys = [...this.players.values()].filter(
-      (player) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0,
-    );
+  private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
+    const preys = [...this.players]
+      .filter(([, player]) => !isFallen(player) && distanceToArea(RANCH, player.x, player.z) > 0)
+      .map(([id, player]) => readPrey(player, before.get(id) ?? player));
 
     for (const deed of this.horde.step(preys)) {
       this.events.push(deed);
