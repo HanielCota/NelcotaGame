@@ -109,6 +109,7 @@ const LEAF_MOVES = [
   "seaWave",
   "floatingBlade",
   "leafControl",
+  "imperialStorm",
   "leafRecall",
   "celestialBlast",
   "supremeRelease",
@@ -193,7 +194,11 @@ function leafMoveOf(action: LeafAction, seconds: number): PlayedMove {
     case "nobleCut":
       return { move: COMBOS.nobleCut[action.combo], seconds: hurried(action, seconds) };
     case "leafControl":
-      return { move: "leafControl", seconds: loopedAt(seconds, CONTROL_LOOP) };
+      // In the garden there is no katana to point with.
+      return {
+        move: action.isStorm ? "imperialStorm" : "leafControl",
+        seconds: loopedAt(seconds, CONTROL_LOOP),
+      };
     case "leafVolley":
       return { move: action.shot, seconds: hurried(action, seconds) };
     case "spiritDance":

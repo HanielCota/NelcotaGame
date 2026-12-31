@@ -7,6 +7,7 @@ import { loadModel } from "../../drawing/model";
 import { createOutlines, THIN_OUTLINE } from "../../drawing/paint/outline";
 import { createToonPaint } from "../../drawing/paint/toon";
 import { createLightSword, createSwordPaint } from "../../imperial/blades/light-sword";
+import { BLOSSOM } from "../../imperial/imperial-paint";
 import type { Weapons } from "../character";
 import type { Pose } from "../pose";
 import type { BladeTrail } from "./sword";
@@ -16,7 +17,7 @@ const HERE = [new Matrix4()];
 const KATANA_TRAIL: BladeTrail = {
   start: new Vector3(0, 0.2, 0.02),
   end: new Vector3(0, 0.9, -0.05),
-  colors: ["#b8741a", "#ffcf3f", "#fff6cf"],
+  colors: [BLOSSOM.wine, BLOSSOM.rose, BLOSSOM.pale],
 };
 
 /** How many times bigger than the katana the swords of light are. */
@@ -30,6 +31,9 @@ const FALL = { startsAt: 0.3, endsAt: SUPREME_RELEASE.sinksAt + 0.3 } as const;
 const FALL_PLACE = { x: -0.34, z: 0.3 } as const;
 const FALL_FROM = 1.35;
 const FALL_TO = -0.35;
+
+/** The petals come out of the katana, so it stays in his hand to command them. */
+const STEEL_STAGES: ReadonlySet<LeafStage | null> = new Set([null, "katana", "leaves"]);
 
 const CONJURING: ReadonlySet<Pose["action"]["kind"]> = new Set(["conjuredCut", "execution"]);
 
@@ -71,7 +75,7 @@ function lightSizeOf({ action }: Pose, stage: LeafStage | null): number | null {
   return CONJURING.has(action.kind) ? CONJURED_SIZE : null;
 }
 
-/** The katana is in his hand only while it is not leaves, a garden or an arena. */
+/** The katana is in his hand until it falls and becomes a garden or an arena. */
 export function holdKatana(body: Object3D, { steel, falling, light }: KatanaParts): Weapons {
   const grip = body.getObjectByName("katanaGrip");
   const palm = body.getObjectByName("leftPalm");
@@ -94,7 +98,7 @@ export function holdKatana(body: Object3D, { steel, falling, light }: KatanaPart
       const size = lightSizeOf(pose, stage);
       const isDropped = isFalling(pose);
 
-      steel.visible = size === null && !isDropped && (stage === null || stage === "katana");
+      steel.visible = size === null && !isDropped && STEEL_STAGES.has(stage);
       light.visible = size !== null;
       falling.visible = isDropped && pose.actionSeconds < FALL.endsAt;
       object.scale.setScalar(size ?? 1);

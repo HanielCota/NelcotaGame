@@ -37,7 +37,7 @@ import {
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint } from "../drawing/paint/brush";
 import { createFlatPaint, createToonPaint } from "../drawing/paint/toon";
-import { createPetal } from "../drawing/shapes/petal";
+import { createBlossomPetal, createPetal } from "../drawing/shapes/petal";
 import { TO_CAMERA } from "../view/camera";
 
 const MOST_PIECES = 160; // of each shape at the same time
@@ -58,7 +58,7 @@ const BALLS = [
   [0.1, -0.1, 0.56, 0.44],
 ] as const;
 
-export type PieceShape = "puff" | "petal" | "spark" | "shard" | "glint";
+export type PieceShape = "puff" | "petal" | "blossom" | "spark" | "shard" | "glint";
 
 /** Some pieces thrown at once from one point. */
 export interface Burst {
@@ -134,10 +134,35 @@ function followFlight(clock: UniformNode<"float", number>, { brake, fall }: Weig
 const WEIGHTS: Record<PieceShape, Weight> = {
   puff: { brake: 4.2, fall: 0 },
   petal: { brake: 2.6, fall: 2.4 },
+  blossom: { brake: 2.6, fall: 2 },
   spark: { brake: 3.4, fall: 9 },
   shard: { brake: 1.8, fall: 15 },
   glint: { brake: 2.8, fall: 0.5 },
 };
+
+/** A petal that turns while it falls. The one of a blossom shines, as what comes from a blade does. */
+function createPetalPaint({ place, share, size, tone }: Flight, isShining: boolean): Material {
+  const chance = hash(float(instanceIndex));
+  const swing = share.mul(chance.mul(9).add(4)).add(chance.mul(40));
+  const grown = smoothstep(0, 0.1, share).mul(smoothstep(0.7, 1, share).oneMinus());
+  const turned = rotate(
+    positionGeometry.mul(size.mul(grown)),
+    vec3(swing, swing.mul(0.7), swing.mul(1.3)),
+  );
+  const flutter = vec3(swing.sin(), 0, swing.mul(0.8).cos()).mul(share.mul(0.22));
+
+  const positionNode = turned.add(place).add(flutter);
+  const shade = attribute<"vec3">("color", "vec3");
+
+  return isShining
+    ? createGlowPaint({
+        transparent: false,
+        depthWrite: true,
+        positionNode,
+        colorNode: tone.mul(shade.mul(0.6).add(0.4)),
+      })
+    : createFlatPaint({ positionNode, colorNode: tone.mul(shade) });
+}
 
 const PAINTS: Record<PieceShape, (flight: Flight) => Material> = {
   puff({ place, share, size, tone }) {
@@ -152,21 +177,8 @@ const PAINTS: Record<PieceShape, (flight: Flight) => Material> = {
       colorNode: tone,
     });
   },
-  petal({ place, share, size, tone }) {
-    const chance = hash(float(instanceIndex));
-    const swing = share.mul(chance.mul(9).add(4)).add(chance.mul(40));
-    const grown = smoothstep(0, 0.1, share).mul(smoothstep(0.7, 1, share).oneMinus());
-    const turned = rotate(
-      positionGeometry.mul(size.mul(grown)),
-      vec3(swing, swing.mul(0.7), swing.mul(1.3)),
-    );
-    const flutter = vec3(swing.sin(), 0, swing.mul(0.8).cos()).mul(share.mul(0.22));
-
-    return createFlatPaint({
-      positionNode: turned.add(place).add(flutter),
-      colorNode: tone.mul(attribute<"vec3">("color", "vec3")),
-    });
-  },
+  petal: (flight) => createPetalPaint(flight, false),
+  blossom: (flight) => createPetalPaint(flight, true),
   shard({ place, share, size, tone }) {
     const chance = hash(float(instanceIndex));
     const swing = share.mul(chance.mul(14).add(6)).add(chance.mul(40));
@@ -233,6 +245,7 @@ const SHAPES: Record<PieceShape, () => BufferGeometry> = {
       BALLS.map(([x, y, z, radius]) => new SphereGeometry(radius, 9, 7).translate(x, y, z)),
     ),
   petal: () => createPetal().scale(3.3, 3.3, 3.3), // so its size is in meters, from end to end
+  blossom: () => createBlossomPetal().scale(3.3, 3.3, 3.3),
   /** A long splinter with flat faces. */
   shard: () => new OctahedronGeometry(1).scale(0.42, 1.25, 0.3),
   glint: createStar,
@@ -310,6 +323,7 @@ export function createBursts(): Bursts {
   const pieces: Record<PieceShape, Pieces> = {
     puff: new Pieces("puff"),
     petal: new Pieces("petal"),
+    blossom: new Pieces("blossom"),
     spark: new Pieces("spark"),
     shard: new Pieces("shard"),
     glint: new Pieces("glint"),

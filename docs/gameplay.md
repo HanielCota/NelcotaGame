@@ -407,7 +407,7 @@ He is strong on purpose. In `packages/game/src/balance` he stays between 1.3 and
 
 The page draws the ride of its own person ahead of the server, from the same rules, so the ox turns together with the mouse. The server still decides who was hit.
 
-Caetano is a swordsman whose katana breaks into a thousand golden leaves. He has 100 of health, and no guard: he is safe while he steps, and each roll leaves something behind. What his buttons do depends on his stage, and the buttons change their name and picture with it. V goes from one stage to the next, at most once each 2 seconds, and a plate over the skills shows the transformation and how much is left of it. These are his numbers without upgrades:
+Caetano is a swordsman whose katana lets go of a thousand pink cherry petals. The moves call them leaves. He has 100 of health, and no guard: he is safe while he steps, and each roll leaves something behind. What his buttons do depends on his stage, and the buttons change their name and picture with it. V goes from one stage to the next, at most once each 2 seconds, and a plate over the skills shows the transformation and how much is left of it. These are his numbers without upgrades:
 
 | Stage               | Move                 | Button     | Damage                       | Wait                    | More                                                                                  |
 | ------------------- | -------------------- | ---------- | ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------- |
@@ -432,7 +432,7 @@ Caetano is a swordsman whose katana breaks into a thousand golden leaves. He has
 | Arena               | Mil Espadas          | V          | 50 for each sword, up to 450 | Ends the transformation | Every sword falls on one place                                                        |
 | Garden and arena    | Espada do Imperador  | R          | 600 on the line, 300 around  | Ends the transformation | 25 meters long, and 8 meters around the first one that it hits. A boss takes 20% more |
 
-One press of the right button sends the leaves, and another one calls them back, so nobody has to hold it. They also come back by themselves when he is tired.
+With the leaves he still fights with the katana: each cut throws a wave of petals, and its point shows them the way. It leaves his hand only in the Jardim do Imperador, where it falls through the floor. One press of the right button sends the petals, and another one calls them back, so nobody has to hold it. They also come back by themselves when he is tired.
 
 The Liberação Suprema fills with 900 of damage. For 25 seconds he gives 40% more damage, moves 35% faster, waits half of the time and takes 30% less, and the leaves stop one thing that flies at him in each second. V opens the arena, once in each transformation, and leaves at least 12 seconds to use it. The waits of the table are the ones before that half.
 
