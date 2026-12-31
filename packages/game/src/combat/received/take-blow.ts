@@ -6,6 +6,7 @@ import { holdBlow } from "../../players/vitals/barrier";
 import { canBeHurt, hurtPlayer, isFallen } from "../../players/vitals/health";
 import { breakPride, softenedByLeaves, stopWithLeaves } from "../leaves/leaf-guard";
 import { tearBody } from "../paper/paper-body";
+import { missedInStorm, softenedByStorm } from "../storm/storm-guard";
 import type { LandedBlow } from "./late-blows";
 import { deflect } from "./parry";
 
@@ -16,7 +17,8 @@ function afflict(
   ailment: LandedBlow["ailment"],
   events: MatchEvent[],
 ): Player {
-  if (ailment === null) {
+  // There is no body left to poison while it is only sheets.
+  if (ailment === null || hurt.action.kind === "paperSwarm") {
     return hurt;
   }
 
@@ -55,7 +57,7 @@ export function takeBlow(
     return player;
   }
 
-  const untouched = stopWithLeaves(player, blow);
+  const untouched = missedInStorm(player, blow) ?? stopWithLeaves(player, blow);
 
   if (untouched !== null) {
     events.push({ kind: "absorbed", who, health: usual, x, z });
@@ -63,7 +65,7 @@ export function takeBlow(
     return untouched;
   }
 
-  const softened = softenedByLeaves(player, softenedDamage(player, usual));
+  const softened = softenedByStorm(player, softenedByLeaves(player, softenedDamage(player, usual)));
   const { player: covered, held, left: damage } = holdBlow(player, softened);
   const hurt = tearBody(player, hurtPlayer(damage > 0 ? breakPride(covered) : covered, damage));
 
@@ -83,6 +85,5 @@ export function takeBlow(
     return hurt;
   }
 
-  // There is no body left to poison while it is only sheets.
-  return hurt.action.kind === "paperSwarm" ? hurt : afflict(who, hurt, ailment, events);
+  return afflict(who, hurt, ailment, events);
 }

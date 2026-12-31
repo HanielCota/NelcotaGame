@@ -4,7 +4,7 @@ import { PLACES } from "../../map/places";
 import { stepsIn } from "../../time";
 import { STANDING, type Want } from "../command";
 import { HEROES } from "../hero";
-import { FULL_STAMINAS, placePlayer, type Player } from "../player";
+import { HERO_STATS, placePlayer, type Player } from "../player";
 import { stepPlayer } from "../step-player";
 import { STAMINA, STAMINA_COSTS } from "./stamina";
 
@@ -52,7 +52,7 @@ describe("the stamina", () => {
   test.each(HEROES)("the whole bar of the %s comes back with a rest, and never more", (hero) => {
     const spent = { ...placePlayer(PLACES.ranch, { hero }), stamina: 0 };
 
-    expect(insist(spent, [], 10).at(-1)?.stamina).toBe(FULL_STAMINAS[hero]);
+    expect(insist(spent, [], 10).at(-1)?.stamina).toBe(HERO_STATS[hero].stamina);
   });
 
   test("it comes back only after a moment without spending", () => {
@@ -65,9 +65,10 @@ describe("the stamina", () => {
   });
 
   test.each(
+    // The jump of the runner of the storm needs a mark, so it is tested with him.
     HEROES.flatMap((hero) =>
       (["whirlwind", "dash", "parry"] as const).map((want) => ({ hero, want })),
-    ),
+    ).filter(({ hero, want }) => hero !== "stormRunner" || want !== "parry"),
   )("$hero pays for the $want, and it does not start without enough", ({ hero, want }) => {
     const cost = STAMINA_COSTS[want];
     const player = placePlayer(PLACES.ranch, { hero });

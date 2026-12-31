@@ -1,20 +1,19 @@
+import { HERO_STATS } from "../balance/hero-stats";
 import { type Gifts, NO_GIFTS } from "../blessings/blessings";
 import { type Action, FREE } from "../combat/action";
-import { type Night, NIGHTFALL, NO_NIGHT } from "../combat/axe/axe-skills";
-import { METEOR_CALL } from "../combat/bonfire/bonfire-skills";
-import { TOTAL_ECLIPSE } from "../combat/eclipse/eclipse-skills";
+import { type Night, NO_NIGHT } from "../combat/axe/axe-skills";
 import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
-import { SUPREME_RELEASE } from "../combat/leaves/leaf-skills";
 import { foldBody, type PaperBody } from "../combat/paper/folded-body";
-import { OCEAN_CALL } from "../combat/paper/paper-skills";
-import { type ComboStep, SKY_SWORD } from "../combat/skills";
+import type { ComboStep } from "../combat/skills";
+import { CALM_STORM, type StormForm } from "../combat/storm/storm-form";
 import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
-import { stepsIn } from "../time";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
 import type { Ailment } from "./vitals/ailments";
 import type { Barrier } from "./vitals/barrier";
+
+export { FULL_HEALTH, HERO_STATS } from "../balance/hero-stats";
 
 /** Steps until each move can start again. Each hero has their own one behind these buttons. */
 export interface Waits {
@@ -29,51 +28,8 @@ export interface Waits {
   readonly clones: number;
 }
 
-/** The full health of almost every hero. */
-export const FULL_HEALTH = 100;
-
-/**
- * What each hero starts a phase with, and never has more than. The mage of the eclipse pays for how
- * hard she hits, and the one of the bonfire for what she gives back.
- */
-export const FULL_HEALTHS: Readonly<Record<HeroKind, number>> = {
-  swordswoman: FULL_HEALTH,
-  iceArcher: FULL_HEALTH,
-  vampireMaid: FULL_HEALTH,
-  eclipseMage: 75,
-  bonfireMage: 80,
-  paperAngel: FULL_HEALTH,
-  leafSwordsman: FULL_HEALTH,
-};
-
-/** What each rebirth takes from the most health that somebody may have, until the phase ends. */
+/** Health lost on each rebirth until the phase ends. */
 const HEALTH_PER_REBIRTH = 10;
-
-/** Who fights up close has to leave the blows more often, so they hold one roll more. */
-const CLOSE_STAMINA = 150;
-const FAR_STAMINA = 120;
-
-/** What each hero may spend in rolls and skills before a rest. */
-export const FULL_STAMINAS: Readonly<Record<HeroKind, number>> = {
-  swordswoman: CLOSE_STAMINA,
-  iceArcher: FAR_STAMINA,
-  vampireMaid: CLOSE_STAMINA,
-  eclipseMage: FAR_STAMINA,
-  bonfireMage: FAR_STAMINA,
-  paperAngel: FAR_STAMINA,
-  leafSwordsman: CLOSE_STAMINA,
-};
-
-/** The damage that makes the strongest skill of each hero ready. For the mage they are steps. */
-export const POWER_TO_FILL: Readonly<Record<HeroKind, number>> = {
-  swordswoman: SKY_SWORD.damageToFill,
-  iceArcher: SKY_SWORD.damageToFill,
-  vampireMaid: NIGHTFALL.damageToFill,
-  eclipseMage: stepsIn(TOTAL_ECLIPSE.rechargeSeconds),
-  bonfireMage: METEOR_CALL.powerToFill,
-  paperAngel: OCEAN_CALL.damageToFill,
-  leafSwordsman: SUPREME_RELEASE.powerToFill,
-};
 
 /** What somebody bought before a match. */
 export interface Kit {
@@ -108,7 +64,7 @@ export interface Player extends Build {
   readonly action: Action;
   readonly waits: Waits;
   /**
-   * What was gathered for the strongest skill, from 0 to `POWER_TO_FILL`, and never a share of it:
+   * What was gathered for the strongest skill, from 0 to the power of this hero, and never a share of it:
    * shares such as 11/160 added one by one may stop at 0.9999999999999999, never full.
    */
   readonly power: number;
@@ -120,7 +76,7 @@ export interface Player extends Build {
   readonly safeSteps: number;
   /** Steps until the health starts to come back. */
   readonly breathlessSteps: number;
-  /** What the roll and the skills spend, from 0 to the one of the hero in `FULL_STAMINAS`. */
+  /** What the roll and the skills spend, from 0 to the full stamina of this hero. */
   readonly stamina: number;
   /** Steps until the stamina starts to come back. */
   readonly windedSteps: number;
@@ -137,11 +93,13 @@ export interface Player extends Build {
   readonly form: LeafForm | null;
   /** What the body of the paper angel remembers. Null for everybody else. */
   readonly paper: PaperBody | null;
+  /** Only Raizen maintains marks, jumps and ascension. */
+  readonly storm: StormForm | null;
 }
 
 /** The most health that somebody may have now. */
 export function mostHealthOf({ hero, rebirths }: Pick<Player, "hero" | "rebirths">): number {
-  return FULL_HEALTHS[hero] - rebirths * HEALTH_PER_REBIRTH;
+  return HERO_STATS[hero].health - rebirths * HEALTH_PER_REBIRTH;
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
@@ -173,7 +131,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     health: mostHealthOf({ hero, rebirths }),
     safeSteps: 0,
     breathlessSteps: 0,
-    stamina: FULL_STAMINAS[hero],
+    stamina: HERO_STATS[hero].stamina,
     windedSteps: 0,
     unarmedSteps: 0,
     night: NO_NIGHT,
@@ -182,16 +140,17 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     barrier: null,
     form: hero === "leafSwordsman" ? KATANA_FORM : null,
     paper: hero === "paperAngel" ? foldBody({ x, z }) : null,
+    storm: hero === "stormRunner" ? CALM_STORM : null,
   };
 }
 
 export function hasFullPower({ hero, power }: Pick<Player, "hero" | "power">): boolean {
-  return power >= POWER_TO_FILL[hero];
+  return power >= HERO_STATS[hero].power;
 }
 
 /** The player with more of the power that the blows gather. */
 export function gainPower(player: Player, more: number): Player {
-  return { ...player, power: Math.min(player.power + more, POWER_TO_FILL[player.hero]) };
+  return { ...player, power: Math.min(player.power + more, HERO_STATS[player.hero].power) };
 }
 
 export function isDodging({ action }: Player): boolean {

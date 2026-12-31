@@ -29,6 +29,8 @@ import { createReachView, type Standing } from "./skills/reach/reach-view";
 import { createSkySeal, type ShownSeal } from "./skills/sky-seal";
 import { loadSkySword, type SkySword } from "./skills/sky-sword";
 import { createWindFunnel } from "./skills/wind-funnel";
+import { type DaggerModel, loadDagger } from "./storm/dagger";
+import { createStormGrounds } from "./storm/storm-grounds";
 import { onlyMine } from "./team-effects";
 
 /** Who the person points at, and what a skill would touch while they still aim it. */
@@ -36,6 +38,8 @@ interface Aiming {
   aimed: Aimed | null;
   reach: SkillReach | null;
   foes: readonly Standing[];
+  /** The mark that the next jump of the runner of the storm goes to. */
+  pointedMark: number | null;
 }
 
 export interface FightView {
@@ -62,14 +66,15 @@ function sealsOf({ player, friends, fallingSwords }: ShownFight, me: string): Sh
 
 /** Loads what the fight needs. What it gives draws the fight of one person, and what everybody called around. */
 export async function loadFight(): Promise<(feeling: Feeling) => FightView> {
-  const [createSkySword, createAxe, enemies, createTree] = await Promise.all([
+  const [createSkySword, createAxe, enemies, createTree, dagger] = await Promise.all([
     loadSkySword(),
     loadBatAxe(),
     createEnemies(),
     loadBoundTrees(),
+    loadDagger(),
   ]);
   const createThrownAxe = createThrownAxeMaker(createAxe);
-  const makers = { createSkySword, createThrownAxe, createTree };
+  const makers = { createSkySword, createThrownAxe, createTree, dagger };
 
   return (feeling) => createFightView(feeling, enemies, makers);
 }
@@ -79,6 +84,7 @@ interface Makers {
   createSkySword: () => SkySword;
   createThrownAxe: () => FlyingAxe;
   createTree: CreateTree;
+  dagger: DaggerModel;
 }
 
 /** Of one volley, so the first one does not build its arrows in the middle of the fight. */
@@ -160,7 +166,7 @@ function createRitual(createTree: CreateTree, reactions: Reactions): RitualView 
 function createFightView(
   feeling: Feeling,
   enemies: Enemies,
-  { createSkySword, createThrownAxe, createTree }: Makers,
+  { createSkySword, createThrownAxe, createTree, dagger }: Makers,
 ): FightView {
   const object = new Group();
   const reactions = new Reactions(feeling, enemies);
@@ -175,6 +181,7 @@ function createFightView(
   const showFlights = createFlights(object, (owner) => reactions.orbOf(owner), paper);
   const showGrounds = createEclipseGrounds(object);
   const showBonfires = createBonfireGrounds(object, feeling.me);
+  const showStorm = createStormGrounds(object, dagger, feeling.me);
   const spheres = new Pool(object, createExterminationSphere);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
@@ -185,7 +192,7 @@ function createFightView(
 
   return {
     object,
-    show(whole, { aimed, reach, foes }, seconds) {
+    show(whole, { aimed, reach, foes, pointedMark }, seconds) {
       const hasTeamEffects = feeling.readTeamEffects();
       const mine = hasTeamEffects ? whole : { ...whole, ...onlyMine(whole, feeling.me) };
       // Their gestures also call seals and marks before the skill itself arrives.
@@ -208,6 +215,7 @@ function createFightView(
       showGrounds(fight);
       paper.show(fight, seconds);
       showBonfires(fight);
+      showStorm(fight, pointedMark, seconds);
       spheres.show(fight.leafSpheres, (drawing, sphere) => drawing.show(sphere));
       rains.show(fight.arrowRains, (drawing, rain) => drawing.show(rain));
       axes.show(fight.thrownAxes, (drawing, axe) => drawing.show(axe));

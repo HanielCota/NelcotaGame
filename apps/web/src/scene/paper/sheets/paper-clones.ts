@@ -18,18 +18,18 @@ const LIMBS_EACH = 4;
 const HIP = 1.02;
 const SHOULDER = 1.86;
 const HEAD = 2.3;
-const RUN = { pace: 15, reach: 0.95, lean: 0.24, hop: 0.12 } as const;
+const RUN = { pace: 15, reach: 0.85, lean: 0.16, hop: 0.12 } as const;
 const UNFOLDS_SECONDS = 0.18;
 
 /** The seal hangs over the face, and moves with the wind of the run. */
-const SEAL = { size: 0.7, out: 0.36, up: HEAD - 0.42, sway: 0.18 } as const;
+const SEAL = { size: 0.62, out: 0.32, up: HEAD - 0.38, sway: 0.18 } as const;
 
 /** The legs go against each other, and each arm against its leg. */
 const LIMBS = [
-  { aside: 0.19, height: HIP, phase: 0 },
-  { aside: -0.19, height: HIP, phase: Math.PI },
-  { aside: 0.52, height: SHOULDER, phase: Math.PI },
-  { aside: -0.52, height: SHOULDER, phase: 0 },
+  { aside: 0.19, height: HIP, phase: 0, width: 1, length: 1 },
+  { aside: -0.19, height: HIP, phase: Math.PI, width: 1, length: 1 },
+  { aside: 0.5, height: SHOULDER, phase: Math.PI, width: 0.68, length: 0.78 },
+  { aside: -0.5, height: SHOULDER, phase: 0, width: 0.68, length: 0.78 },
 ] as const;
 
 /** Only the corners, in triangles that share nothing, so pieces of any kind go together. */
@@ -46,11 +46,11 @@ function loosen(shape: BufferGeometry): BufferGeometry {
 function foldTrunk(): BufferGeometry {
   return mergeGeometries(
     [
-      new CylinderGeometry(0.58, 0.17, SHOULDER - HIP + 0.08, 4)
-        .scale(1, 1, 0.62)
+      new CylinderGeometry(0.54, 0.16, SHOULDER - HIP + 0.08, 4)
+        .scale(1, 1, 0.5)
         .translate(0, (SHOULDER + HIP) / 2, 0),
       new CylinderGeometry(0.17, 0.4, 0.36, 4).scale(1, 1, 0.8).translate(0, HIP - 0.1, 0),
-      new OctahedronGeometry(0.42).scale(0.92, 1.05, 0.92).translate(0, HEAD, 0.04),
+      new OctahedronGeometry(0.34, 1).scale(0.95, 1.12, 0.95).translate(0, HEAD, 0.04),
     ].map(loosen),
   );
 }
@@ -150,7 +150,7 @@ export function createPaperClones(): {
             clone.heading,
             0,
           );
-          each.scale.setScalar(sizeOf(clone));
+          each.scale.set(limb.width, limb.length, limb.width).multiplyScalar(sizeOf(clone));
         });
       }
     },

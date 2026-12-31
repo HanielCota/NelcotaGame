@@ -1,4 +1,4 @@
-import type { Want } from "@nelcota/game";
+import { type Want, WANTS } from "@nelcota/game";
 
 import type { Presses } from "../presses";
 
@@ -9,7 +9,7 @@ function hasSlidOut(button: HTMLElement, { pointerType, clientX, clientY }: Poin
 
 /** Connects the buttons of the page, for fingers, for the mouse and for the keyboard. */
 export function listenToButtons(
-  buttons: Record<Want, HTMLElement>,
+  findButton: (want: Want) => HTMLElement,
   presses: Presses,
   onPress: () => void,
 ): void {
@@ -61,16 +61,9 @@ export function listenToButtons(
     });
   }
 
-  connect("swing", buttons.swing);
-  connect("dodge", buttons.dodge);
-  connect("whirlwind", buttons.whirlwind);
-  connect("dash", buttons.dash);
-  connect("skySword", buttons.skySword);
-  connect("parry", buttons.parry);
-  connect("drink", buttons.drink);
-  connect("form", buttons.form);
-  connect("clones", buttons.clones);
-  connect("bomb", buttons.bomb);
+  for (const want of WANTS) {
+    connect(want, findButton(want));
+  }
 }
 
 /** A button that stays on until the next touch, because no finger is left to hold it. */

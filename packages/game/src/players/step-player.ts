@@ -16,6 +16,9 @@ import { airSpeedOf, flyBody, isAloft, stepPaper } from "../combat/paper/paper-b
 import { PAPER_WINGS } from "../combat/paper/paper-skills";
 import { FINISH } from "../combat/skills";
 import { startMove } from "../combat/starts";
+import { stormPace } from "../combat/storm/storm-form";
+import { landingOf } from "../combat/storm/storm-jumps";
+import { stepStorm } from "../combat/storm/storm-step";
 import { approach, turnTowards } from "../geometry/blend";
 import { type GroundPoint, headingTo, lengthOf, metersBetween } from "../geometry/shapes";
 import { BODY_RADIUS, moveBody } from "../movement/body";
@@ -60,6 +63,7 @@ function walkOf(player: Player, command: Command): Intent {
     lengthOf(command.walk.x, command.walk.z) *
     paceOf(player) *
     formPace(player) *
+    stormPace(player) *
     (1 + shareOf(player, "breeze"));
   const wanted = effort * paceOnFoot(player, command);
 
@@ -288,6 +292,11 @@ const THROUGH_FOES: ReadonlySet<Action["kind"]> = new Set([
   "spiritDance",
   "execution",
   "sheetDance",
+  "thunderTop",
+  "markJump",
+  "stormReturn",
+  "stormExecution",
+  "judgement",
   "fallen",
 ]);
 
@@ -323,6 +332,7 @@ const COMBO_ACTIONS: ReadonlySet<Action["kind"]> = new Set([
   "starThrow",
   "nobleCut",
   "leafVolley",
+  "stormCut",
 ]);
 
 /** The power of the mage comes back with time, and sooner with the star. */
@@ -370,15 +380,17 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
   const place = placeAfter(started, { x: Math.sin(way) * meters, z: Math.cos(way) * meters }, foes);
 
   const action = nextAction(started.action);
+  const landing = landingOf({ ...place, heading }, action, foes);
 
   // A wall takes the speed away. Being pushed out of a corner is not running, and gives none.
   const moved = Math.min(metersBetween(player, place) * STEPS_PER_SECOND, speed);
 
-  return {
+  const stepped: Player = {
     ...started,
     x: place.x,
     z: place.z,
     heading,
+    ...landing,
     speed: moved < STILL_METERS_PER_SECOND ? 0 : moved,
     action,
     waits: countDown(started.waits),
@@ -395,4 +407,6 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     resistSteps: Math.max(started.resistSteps - 1, 0),
     barrier: stepBarrier(started.barrier),
   };
+
+  return stepStorm(stepped, foes);
 }

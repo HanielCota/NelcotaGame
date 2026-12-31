@@ -1,5 +1,6 @@
 import type { HeroKind, Want } from "@nelcota/game";
 
+import { bindingsOf } from "./bindings";
 import type { Presses } from "./presses";
 import { limitWalk, type Walk } from "./walk";
 
@@ -14,33 +15,9 @@ const WALK_KEYS = new Map<string, Walk>([
   ["ArrowRight", { right: 1, down: 0 }],
 ]);
 
-const ACTION_KEYS = new Map<string, Want>([
-  ["Space", "dodge"],
-  ["KeyK", "dodge"],
-  ["KeyJ", "swing"],
-  ["Enter", "swing"],
-  ["KeyL", "whirlwind"],
-  ["KeyQ", "dash"],
-  ["KeyR", "skySword"],
-  ["KeyE", "parry"],
-  ["KeyF", "drink"],
-  ["KeyG", "drink"],
-  ["KeyV", "form"],
-]);
-
-/** The paper angel has more moves than the others, and they take the best places. */
-const HERO_KEYS: Partial<Record<HeroKind, ReadonlyMap<string, Want>>> = {
-  paperAngel: new Map([
-    ["KeyF", "clones"],
-    ["KeyC", "bomb"],
-  ]),
-};
-
 /** What a key asks for, with this hero. */
 function wantOf(code: string, hero: HeroKind | null): Want | undefined {
-  const own = hero === null ? undefined : HERO_KEYS[hero]?.get(code);
-
-  return own ?? ACTION_KEYS.get(code);
+  return bindingsOf(hero).find(({ keys }) => keys.includes(code))?.want;
 }
 
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];

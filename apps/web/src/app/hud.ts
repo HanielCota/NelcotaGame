@@ -2,17 +2,15 @@ import {
   type Enemy,
   floorHeightAt,
   type Foe,
-  FULL_HEALTHS,
-  FULL_STAMINAS,
   fullHealthOf,
   type GroundPoint,
+  HERO_STATS,
   isEnemy,
   isInReach,
   mostHealthOf,
   nextPhase,
   type Phase,
   type Player,
-  POWER_TO_FILL,
   watchOf,
 } from "@nelcota/game";
 
@@ -37,7 +35,6 @@ import { findPart, setCover, setText } from "../hud/page";
 import { createFallNotice } from "../hud/rebirth/fall-notice";
 import { createWatchLine } from "../hud/rebirth/watch-line";
 import { createSkillBar } from "../hud/skill-bar";
-import type { ControlParts } from "../input/controls";
 import { sizeOf } from "../scene/enemies/enemy-looks";
 import type { GameCamera } from "../scene/view/camera";
 import { placeOnScreen } from "../scene/view/place-on-screen";
@@ -68,7 +65,7 @@ export interface Hud {
 
 /** How much of the bar of the health a barrier covers. */
 function coverOf({ hero, barrier }: Pick<Player, "hero" | "barrier">): number {
-  return Math.min((barrier?.health ?? 0) / FULL_HEALTHS[hero], 1);
+  return Math.min((barrier?.health ?? 0) / HERO_STATS[hero].health, 1);
 }
 
 /** What this page looks at. */
@@ -85,14 +82,14 @@ interface HudActions {
 }
 
 /** The health, the strength of the sword of the sky, the stamina, the ailment, the skills and what happens with who fell. */
-function createPlayerParts(me: string, buttons: ControlParts["buttons"]): ShowPart {
+function createPlayerParts(me: string): ShowPart {
   const healthBar = findPart("health");
   const health = createMeter(healthBar);
   const cover = findPart("cover");
   const power = createMeter(findPart("power"));
   const stamina = createMeter(findPart("stamina"));
   const showAilment = createAilmentPlate(findPart("ailment"));
-  const showSkills = createSkillBar(buttons);
+  const showSkills = createSkillBar();
   const showNotice = createFallNotice();
 
   return (match) => {
@@ -100,11 +97,11 @@ function createPlayerParts(me: string, buttons: ControlParts["buttons"]): ShowPa
     const { hero, rebirths } = player;
     const stage = findFallStage(match);
 
-    health.show(player.health, FULL_HEALTHS[player.hero], mostHealthOf(player));
+    health.show(player.health, HERO_STATS[player.hero].health, mostHealthOf(player));
     setCover(healthBar, coverOf(player));
     setText(cover, player.barrier === null ? "" : `+${Math.ceil(player.barrier.health)}`);
-    power.show(player.power, POWER_TO_FILL[player.hero]);
-    stamina.show(player.stamina, FULL_STAMINAS[player.hero]);
+    power.show(player.power, HERO_STATS[player.hero].power);
+    stamina.show(player.stamina, HERO_STATS[player.hero].stamina);
     showAilment(player);
     showSkills(player, match.paperBombs.filter(({ owner }) => owner === me).length);
     showNotice(
@@ -206,8 +203,8 @@ function createFriendParts(camera: GameCamera): ShowPart {
         isAway,
         isDown: friend.action.kind === "fallen",
         hero,
-        share: friend.health / FULL_HEALTHS[hero],
-        gone: 1 - mostHealthOf(friend) / FULL_HEALTHS[hero],
+        share: friend.health / HERO_STATS[hero].health,
+        gone: 1 - mostHealthOf(friend) / HERO_STATS[hero].health,
         cover: coverOf(friend),
         place: placeOnScreen(camera, { x, y: floorHeightAt({ x, z }) + FRIEND_METERS, z }),
       };
@@ -282,10 +279,9 @@ function createMapParts(): MapParts {
 export function createHud(
   me: string,
   camera: GameCamera,
-  buttons: ControlParts["buttons"],
   { lessons, onTurn }: HudActions & { lessons: Lessons },
 ): Hud {
-  const showPlayer = createPlayerParts(me, buttons);
+  const showPlayer = createPlayerParts(me);
   const foes = createFoeParts(me, camera);
   const combo = createComboCounter(me);
   const showCombo = createComboSign();

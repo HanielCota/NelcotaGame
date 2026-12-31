@@ -2,6 +2,7 @@ import { blessedDamage } from "../../blessings/blessings";
 import type { Player } from "../../players/player";
 import { strongerAtNight } from "../axe/bat-night";
 import { strongerWithLeaves } from "../leaves/leaf-guard";
+import { strongerInStorm } from "../storm/storm-guard";
 import { STRIKE_EFFECTS, type StrikeKind } from "../strikes";
 import { damageWith } from "../upgrades";
 
@@ -18,7 +19,8 @@ export function damageBy(
   }
 
   const { move } = STRIKE_EFFECTS[kind];
-  const now = strongerWithLeaves(player, kind, strongerAtNight(player, kind, usual));
+  const atNight = strongerAtNight(player, kind, usual);
+  const now = strongerInStorm(player, kind, strongerWithLeaves(player, kind, atNight));
   const damage = move === null ? now : damageWith(player.levels[move], now);
 
   return blessedDamage(player, damage, chance);

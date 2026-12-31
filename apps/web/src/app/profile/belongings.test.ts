@@ -22,6 +22,7 @@ const initial: Profile = {
       bonfireMage: null,
       paperAngel: null,
       leafSwordsman: null,
+      stormRunner: null,
     },
   },
   levels: {
@@ -32,6 +33,7 @@ const initial: Profile = {
     bonfireMage: NO_LEVELS,
     paperAngel: NO_LEVELS,
     leafSwordsman: NO_LEVELS,
+    stormRunner: NO_LEVELS,
   },
   preferences: readPreferences(),
 };

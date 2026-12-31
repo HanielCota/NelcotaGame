@@ -11,7 +11,7 @@ export {
 } from "./blessings/blessings";
 export { OFFER_SIZE } from "./blessings/offers";
 export { type Action, type ActiveAction, canCut } from "./combat/action";
-export { canAttackReach, foeOfAttack } from "./combat/aiming/aim";
+export { canAttackReach, foeOfAttack } from "./combat/aiming/attack";
 export {
   BAT_NIGHT,
   AXE_THROW,
@@ -90,7 +90,43 @@ export {
   SWORD_ARENA,
   WHITE_RAY,
 } from "./combat/leaves/leaf-skills";
-export { endsWithAttack, startsAtOnce } from "./combat/aiming/at-once";
+export { endsWithAttack, growsWhileHeld, startsAtOnce } from "./combat/aiming/at-once";
+export {
+  cutsOf,
+  executionCutAt,
+  isStormAction,
+  quickened,
+  type StormAction,
+} from "./combat/storm/storm-action";
+export {
+  CALM_STORM,
+  hasSpeed,
+  hasUseFor,
+  isAscended,
+  mostMarks,
+  type StormForm,
+} from "./combat/storm/storm-form";
+export { pointedMark } from "./combat/storm/storm-starts";
+export { DAGGER_FLIGHT, type StormMark, type Triangle } from "./combat/storm/storm-marks";
+export {
+  ABSOLUTE_JUMP,
+  ASCENSION,
+  DAGGER_FAN,
+  DIVINE_SPEED,
+  GREAT_TOP,
+  JUDGEMENT,
+  MARK,
+  MARK_JUMP,
+  MARKED_DAGGER,
+  MASSACRE,
+  STORM_CUTS,
+  STORM_EXECUTION,
+  STORM_RETURN,
+  THOUSAND_CUTS,
+  THUNDER_TOP,
+  TRIANGLE_CAGE,
+  UNTOUCHABLE,
+} from "./combat/storm/storm-skills";
 export { ABYSS_FIRE, isBurning } from "./combat/eclipse/crystals";
 export { beamWay } from "./combat/eclipse/total-eclipse";
 export {
@@ -119,7 +155,7 @@ export {
   type SkillReach,
 } from "./combat/aiming/skill-reach";
 export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
-export { MOVE_NUMBERS, type MoveNumbers } from "./balance/move-numbers";
+export { numbersOfMove, type MoveNumbers } from "./balance/hero-combat";
 export type { StrikeKind } from "./combat/strikes";
 export {
   damageWith,
@@ -277,14 +313,12 @@ export { HEROES, type HeroKind } from "./players/hero";
 export { OUTFIT_GOODS, type OutfitName, OUTFITS } from "./players/outfits";
 export {
   FULL_HEALTH,
-  FULL_HEALTHS,
-  FULL_STAMINAS,
+  HERO_STATS,
   type Kit,
   mostHealthOf,
   NO_KIT,
   type Player,
   placePlayer,
-  POWER_TO_FILL,
 } from "./players/player";
 export { RUN_METERS_PER_SECOND, SPRINT_METERS_PER_SECOND } from "./players/step-player";
 export { findLying, HAUL } from "./rebirth/haul";

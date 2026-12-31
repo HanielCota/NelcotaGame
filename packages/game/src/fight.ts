@@ -11,6 +11,8 @@ import { butterfliesBetween, keepRebuildWait } from "./combat/paper/paper-body";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
 import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
 import { takeBlow } from "./combat/received/take-blow";
+import { rewardMark, settleStorm } from "./combat/storm/storm-guard";
+import { landStorm } from "./combat/storm/storm-strikes";
 import { landStrike, powerFrom, type Strike } from "./combat/strikes";
 import { damageBy } from "./combat/wounds/damage";
 import { dropsOn } from "./combat/wounds/drops";
@@ -239,6 +241,10 @@ export class Fight {
     if (strike !== null) {
       this.land(id, strike);
     }
+
+    for (const more of landStorm(ready, player, this.field.readFoes())) {
+      this.land(id, more);
+    }
   }
 
   private drink(who: string, before: Player, takeDrink?: TakeDrink): Player {
@@ -350,6 +356,7 @@ export class Fight {
 
       if (defeated !== null) {
         this.countDefeat(who, defeated);
+        rewardMark(this.players, who, defeated.id);
       }
     }
 
@@ -358,6 +365,7 @@ export class Fight {
     // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
     gatherPower(this.players, who, { power: powerFrom(strike) }, this.events);
     drinkBlood(this.players, who, { strike, caused }, this.events);
+    settleStorm(this.players, who, { strike, caused });
 
     const answer = this.miracles.answer(who, strike, () => this.readFoes());
 

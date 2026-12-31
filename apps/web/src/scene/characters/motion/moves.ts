@@ -2,12 +2,16 @@ import {
   type Action,
   FINISH,
   type HeroKind,
+  isAscended,
   isLeafAction,
+  isStormAction,
   type LeafAction,
   PRIDE,
+  type StormAction,
 } from "@nelcota/game";
 
 import type { Pose } from "../pose";
+import { STORM_MOVES, stormMoveOf } from "./storm-moves";
 
 const SWORD_MOVES = [
   "dodge",
@@ -137,6 +141,7 @@ export type Move = (
   | typeof BONFIRE_MOVES
   | typeof PAPER_MOVES
   | typeof LEAF_MOVES
+  | typeof STORM_MOVES
 )[number];
 
 /** The names of the animations inside each model that show one action from start to end. */
@@ -148,6 +153,7 @@ export const HERO_MOVES: Record<HeroKind, readonly Move[]> = {
   bonfireMage: BONFIRE_MOVES,
   paperAngel: PAPER_MOVES,
   leafSwordsman: LEAF_MOVES,
+  stormRunner: STORM_MOVES,
 };
 
 export interface PlayedMove {
@@ -212,12 +218,11 @@ function leafMoveOf(action: LeafAction, seconds: number): PlayedMove {
   }
 }
 
-/** Which animation shows the action of a body. Null while it only stands or runs. */
-export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | null {
-  if (isLeafAction(action)) {
-    return leafMoveOf(action, seconds);
-  }
-
+/** The ones that mean the same for everybody. */
+function usualMoveOf(
+  action: Exclude<Action, LeafAction | StormAction>,
+  seconds: number,
+): PlayedMove | null {
   if ("combo" in action) {
     return { move: COMBOS[action.kind][action.combo], seconds };
   }
@@ -236,4 +241,19 @@ export function moveOf({ action, actionSeconds: seconds }: Pose): PlayedMove | n
     default:
       return { move: action.kind, seconds };
   }
+}
+
+/** Which animation shows the action of a body. Null while it only stands or runs. */
+export function moveOf(pose: Pose): PlayedMove | null {
+  const { action, actionSeconds: seconds, storm = null } = pose;
+
+  if (isLeafAction(action)) {
+    return leafMoveOf(action, seconds);
+  }
+
+  if (isStormAction(action)) {
+    return stormMoveOf(action, seconds, isAscended({ storm }));
+  }
+
+  return usualMoveOf(action, seconds);
 }

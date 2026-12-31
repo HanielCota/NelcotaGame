@@ -1,7 +1,15 @@
-import { hasStaminaFor, isAbleTo, type Player, POWER_TO_FILL, STEP_SECONDS } from "@nelcota/game";
+import {
+  hasStaminaFor,
+  hasUseFor,
+  HERO_STATS,
+  isAbleTo,
+  type Player,
+  STEP_SECONDS,
+  type Want,
+} from "@nelcota/game";
 
-import { createLeafSign } from "./leaf-sign";
-import { findPart, setText } from "./page";
+import { createFormSign } from "./form-sign";
+import { findButton, findPart, setText } from "./page";
 
 /** The button calls the eye once, when its skill is ready again. */
 const HOP = [{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }];
@@ -15,21 +23,9 @@ const SECONDS = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
-export interface SkillButtons {
-  dodge: HTMLElement;
-  whirlwind: HTMLElement;
-  dash: HTMLElement;
-  parry: HTMLElement;
-  skySword: HTMLElement;
-  drink: HTMLElement;
-  form: HTMLElement;
-  clones: HTMLElement;
-  bomb: HTMLElement;
-}
-
 type Readiness = Pick<
   Player,
-  "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment" | "form"
+  "hero" | "waits" | "power" | "drinks" | "stamina" | "ailment" | "form" | "storm"
 >;
 
 interface SkillState {
@@ -122,9 +118,24 @@ function readWait(): (steps: number) => SkillState {
 }
 
 function readPower({ power, hero }: Pick<Player, "power" | "hero">): SkillState {
-  const share = power / POWER_TO_FILL[hero];
+  const share = power / HERO_STATS[hero].power;
 
   return { share, text: share >= 1 ? "" : `${Math.floor(share * 100)}%`, isNews: true };
+}
+
+/** If the button would do nothing now, even with its wait over. */
+function isUseless(
+  player: Readiness,
+  skill: Exclude<Want, "skySword" | "drink" | "swing">,
+): boolean {
+  // What is already in the hand was paid by the press that called it.
+  const isPaid = skill === "dash" && player.storm !== null && player.storm.topSteps !== null;
+
+  return (
+    !(isPaid || hasStaminaFor(player, skill)) ||
+    !isAbleTo(player, skill) ||
+    !hasUseFor(player, skill)
+  );
 }
 
 /** The drinks of the bag. Without any there is no button. */
@@ -146,33 +157,33 @@ function createDrinkButton(button: HTMLElement): (steps: number, drinks: number)
 }
 
 /** Shows on each button how much its skill still asks for. */
-export function createSkillBar(buttons: SkillButtons): (player: Readiness, bombs: number) => void {
+export function createSkillBar(): (player: Readiness, bombs: number) => void {
   const waiting = (["dodge", "whirlwind", "dash", "parry", "form", "clones"] as const).map(
     (skill) => ({
       skill,
-      button: new SkillButton(buttons[skill]),
+      button: new SkillButton(findButton(skill)),
       read: readWait(),
     }),
   );
-  const skySword = new SkillButton(buttons.skySword);
-  const bomb = new SkillButton(buttons.bomb);
+  const skySword = new SkillButton(findButton("skySword"));
+  const bomb = new SkillButton(findButton("bomb"));
   const count = findPart("bomb-count");
 
-  const showLeaves = createLeafSign();
-  const showDrinks = createDrinkButton(buttons.drink);
+  const showForm = createFormSign();
+  const showDrinks = createDrinkButton(findButton("drink"));
 
   return (player, bombs) => {
     const { hero, waits, power, drinks } = player;
 
     for (const { skill, button, read } of waiting) {
       button.show(read(waits[skill]));
-      button.tire(!hasStaminaFor(player, skill) || !isAbleTo(player, skill));
+      button.tire(isUseless(player, skill));
     }
 
     skySword.show(readPower({ power, hero }));
     skySword.tire(!isAbleTo(player, "skySword"));
     showDrinks(waits.drink, drinks);
-    showLeaves(player);
+    showForm(player);
     bomb.tire(!isAbleTo(player, "bomb"));
     setText(count, String(bombs));
     count.hidden = bombs === 0;

@@ -37,7 +37,8 @@ test.each([...HEROES])("%s learns every button of the first steps", (hero) => {
 
   match.join("me", "ranch", hero);
 
-  for (const want of ["dodge", "parry", "whirlwind"] as const) {
+  // Who jumps to a dagger throws one first, and what grows in the hand needs a second press.
+  for (const want of ["dodge", "whirlwind", "parry", "dash", "dash"] as const) {
     match.command("me", { ...STANDING, wants: [want] });
 
     for (let step = 0; step < stepsIn(5); step += 1) {
@@ -48,7 +49,7 @@ test.each([...HEROES])("%s learns every button of the first steps", (hero) => {
   }
 
   learned.delete("hit"); // a blow may find one of the dummies of the ranch
-  expect([...learned]).toEqual(["dodge", "parry", "special"]);
+  expect([...learned].toSorted()).toEqual(["dodge", "parry", "special"]);
 });
 
 test("a blow that arrives teaches how to hit", () => {

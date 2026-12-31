@@ -169,6 +169,7 @@ export function createShop(database: AccountsDatabase): Shop {
           bonfireMage: wornBy("bonfireMage"),
           paperAngel: wornBy("paperAngel"),
           leafSwordsman: wornBy("leafSwordsman"),
+          stormRunner: wornBy("stormRunner"),
         },
       };
     },

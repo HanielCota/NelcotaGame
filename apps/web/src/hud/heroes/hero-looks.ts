@@ -43,6 +43,7 @@ import vampireMaidPortrait from "../../../assets/portraits/heroes/vampire-maid.w
 import type { HeroLook } from "./hero-look";
 import { LEAF_SWORDSMAN_LOOK } from "./leaf-looks";
 import { PAPER_ANGEL_LOOK } from "./paper-looks";
+import { STORM_RUNNER_LOOK } from "./storm-looks";
 
 export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   swordswoman: {
@@ -259,4 +260,5 @@ export const HERO_LOOKS: Readonly<Record<HeroKind, HeroLook>> = {
   },
   leafSwordsman: LEAF_SWORDSMAN_LOOK,
   paperAngel: PAPER_ANGEL_LOOK,
+  stormRunner: STORM_RUNNER_LOOK,
 };

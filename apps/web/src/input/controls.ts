@@ -17,7 +17,7 @@ export interface ControlParts {
   box: HTMLElement;
   /** The drawing of the stick. */
   stick: HTMLElement;
-  buttons: Record<Want, HTMLElement>;
+  findButton: (want: Want) => HTMLElement;
   /** Opens and closes the wings of who has them, for who has no key to hold. */
   wings: HTMLElement;
   /** Esc was pressed, with nothing else for it to close. */
@@ -52,7 +52,7 @@ export interface Controls {
 }
 
 export function listenToControls(parts: ControlParts): Controls {
-  const { box, stick, buttons, wings, onMenu, onMap, onChat } = parts;
+  const { box, stick, findButton, wings, onMenu, onMap, onChat } = parts;
   const presses = new Presses();
   const picks = new Picks();
   const readMouse = listenToMouse(box);
@@ -74,7 +74,7 @@ export function listenToControls(parts: ControlParts): Controls {
   }
 
   listenToMouseButtons(box, presses, askLock);
-  listenToButtons(buttons, presses, dropAim);
+  listenToButtons(findButton, presses, dropAim);
 
   const openWings = listenToSwitch(wings);
 

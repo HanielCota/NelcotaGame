@@ -1,5 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 
+import { buttonId } from "../apps/web/src/hud/page";
+import { WANTS as COMMANDS } from "../packages/game/src/game";
+
 const TEST_MS = 20_000;
 let server: ReturnType<typeof Bun.serve> | undefined;
 
@@ -13,14 +16,8 @@ const PAGE = `<!doctype html>
   <body style="margin: 0">
     <div id="box" style="height: 400px"></div>
     <div id="stick" hidden></div>
-    <button id="swing">Atacar</button>
-    <button id="dodge">Esquivar</button>
-    <button id="whirlwind">Furacão</button>
-    <button id="dash">Investida</button>
-    <button id="skySword">Espada do Céu</button>
-    <button id="parry">Defesa</button>
-    <button id="drink">Beber cajuína</button>
-    <button id="form">Trocar de estágio</button>
+    <button id="wings" aria-pressed="false">wings</button>
+    ${COMMANDS.map((want) => `<button id="${buttonId(want)}" data-want="${want}">${want}</button>`).join("")}
   </body>`;
 
 /** Opens an empty page that has a box to drag and the functions of one of our files. */
@@ -60,12 +57,11 @@ const LISTEN = `void (
   globalThis.controls = file.listenToControls({
     box: ${BOX},
     stick: document.getElementById("stick"),
+    wings: document.getElementById("wings"),
     onMenu: () => (globalThis.menus = (globalThis.menus ?? 0) + 1),
     onMap: () => {},
     onChat: () => (globalThis.chats = (globalThis.chats ?? 0) + 1),
-    buttons: Object.fromEntries(
-      [...document.querySelectorAll("button")].map((button) => [button.id, button]),
-    ),
+    findButton: (want) => document.querySelector('[data-want="' + want + '"]'),
   })
 )`;
 
@@ -147,6 +143,31 @@ test(
     await view.evaluate(write("keyup", `code: "KeyD"`));
 
     expect(await view.evaluate(WALK)).toEqual(STILL);
+  },
+  TEST_MS,
+);
+
+test(
+  "one touch opens the wings and another one closes them, and so does another hero",
+  async () => {
+    await using view = await openWith(CONTROLS);
+    const wings = `document.getElementById("wings")`;
+    const touch = `${wings}.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))`;
+
+    await view.evaluate(LISTEN);
+    await view.evaluate(touch);
+
+    expect(await view.evaluate(SPRINTING)).toBe(true);
+    expect(await view.evaluate(`${wings}.ariaPressed`)).toBe("true");
+
+    await view.evaluate(touch);
+
+    expect(await view.evaluate(SPRINTING)).toBe(false);
+
+    await view.evaluate(touch);
+    await view.evaluate(`controls.playWith("swordswoman")`);
+
+    expect(await view.evaluate(SPRINTING)).toBe(false);
   },
   TEST_MS,
 );

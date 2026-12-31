@@ -172,3 +172,65 @@ describe("a skill that needs no aim", () => {
     expect(presses.readAimedSkill()).toBe("whirlwind");
   });
 });
+
+describe("a skill that grows while its button is down", () => {
+  function playRaizen(): Presses {
+    const presses = new Presses();
+
+    presses.playWith("stormRunner");
+
+    return presses;
+  }
+
+  test("is asked for on the way down and on the way up, and shows its reach in between", () => {
+    const presses = playRaizen();
+
+    presses.hold("dash", "KeyQ");
+    expect(presses.take()).toEqual(["dash"]);
+    expect(presses.readAimedSkill()).toBe("dash");
+    expect(presses.take()).toEqual([]);
+
+    presses.release("KeyQ");
+    expect(presses.take()).toEqual(["dash"]);
+    expect(presses.readAimedSkill()).toBeNull();
+    expect(presses.take()).toEqual([]);
+  });
+
+  test("a press shorter than a picture still has two ends", () => {
+    const presses = playRaizen();
+
+    presses.hold("dash", "KeyQ");
+    presses.release("KeyQ");
+
+    expect([presses.take(), presses.take(), presses.take()]).toEqual([["dash"], ["dash"], []]);
+  });
+
+  test("sliding off the charged button clears the preview without an early throw", () => {
+    const presses = playRaizen();
+
+    presses.hold("dash", "button dash");
+    expect(presses.take()).toEqual(["dash"]);
+    presses.cancel("button dash");
+    expect(presses.readAimedSkill()).toBeNull();
+
+    presses.release("button dash");
+    expect(presses.take()).toEqual([]);
+  });
+
+  test("stays in the hand while he attacks, throws and jumps", () => {
+    const presses = playRaizen();
+
+    presses.hold("swing", "mouse left");
+    presses.hold("dash", "KeyQ");
+    presses.take();
+    presses.hold("whirlwind", "mouse right");
+    presses.release("mouse right");
+    presses.hold("parry", "KeyE");
+
+    expect(new Set(presses.take())).toEqual(new Set(["whirlwind", "parry", "swing"]));
+
+    presses.release("KeyQ");
+
+    expect(presses.take()).toContain("dash");
+  });
+});

@@ -125,10 +125,10 @@ describe("who fell", () => {
   });
 });
 
-test("the mage has less health than the others, and loses the same with each rebirth", () => {
+test("the mages and the runner of the storm have less health, and lose the same with each rebirth", () => {
   const healthOf = (hero: HeroKind, rebirths: number): number =>
     placePlayer(FIELD, { hero, rebirths }).health;
 
-  expect(HEROES.map((hero) => healthOf(hero, 0))).toEqual([100, 100, 100, 75, 80, 100, 100]);
+  expect(HEROES.map((hero) => healthOf(hero, 0))).toEqual([100, 100, 100, 75, 80, 100, 100, 80]);
   expect([1, 2, 3].map((rebirths) => healthOf("eclipseMage", rebirths))).toEqual([65, 55, 45]);
 });

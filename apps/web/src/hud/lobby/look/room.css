@@ -85,6 +85,11 @@
   translate: -50%;
 }
 
+#spots [data-wears="stormRunner"] img {
+  top: -2%;
+  translate: -50%;
+}
+
 #spots .plate {
   position: absolute;
   inset: auto 0 14.5%;

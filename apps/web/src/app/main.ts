@@ -1,10 +1,8 @@
 import {
   type Command,
-  type Foe,
   type GroundPoint,
+  isAscended,
   isLastBoss,
-  reachOfSkill,
-  type SkillReach,
   STANDING,
   STEP_SECONDS,
 } from "@nelcota/game";
@@ -15,13 +13,13 @@ import { type Lessons } from "../hud/guide/first-steps-panel";
 import { createDress, type Dressed } from "../hud/heroes/dress";
 import { createLoadingScreen } from "../hud/loading/loading-screen";
 import { createMenu, type Menu, type Situation } from "../hud/menu/menu";
-import { findPart } from "../hud/page";
+import { findButton, findPart } from "../hud/page";
 import { createIndicators } from "../hud/performance/indicators";
-import { type ControlParts, type Controls, listenToControls } from "../input/controls";
+import { type Controls, listenToControls } from "../input/controls";
 import { connectToProfile, type ProfileLine } from "../network/profile";
 import { findProfile } from "../network/server-address";
 import { type CreateCharacter, loadCast } from "../scene/characters/cast";
-import { type FightView, loadFight } from "../scene/combat";
+import { loadFight } from "../scene/combat";
 import { loadFiles } from "../scene/files";
 import { createFinaleView, type FinaleView, type ShownEnding } from "../scene/finale/finale-view";
 import { createMeadow } from "../scene/lands/meadow";
@@ -34,12 +32,13 @@ import type { Setting } from "../scene/view/weather";
 import { createWakes } from "../scene/water/wake";
 import { createAiming } from "./aim/aiming";
 import { createBattleCursor, findHelped } from "./aim/battle-cursor";
+import { type FightAim, NO_AIM, readFightAim } from "./aim/fight-aim";
 import { createFightTexts } from "./fight-texts";
 import { glanceAt } from "./glance";
 import { createHud } from "./hud";
 import { offerInstall } from "./install/offer";
 import { foesOf } from "./match/online-moment";
-import { ME, type PlayedMatch, type ShownMatch, type ShownPlayer } from "./match/shown-match";
+import { ME, type PlayedMatch, type ShownMatch } from "./match/shown-match";
 import { createStillMatch } from "./match/still-match";
 import { recovery } from "./monitoring/recovery";
 import { forgetOldChoices } from "./profile/forget-old-choices";
@@ -60,43 +59,11 @@ const KEEPING: Readonly<Record<Keeping, string>> = {
 const FILES_SHARE = 0.7;
 
 /** Who plays, as the buttons and the pictures of the page have to show them. */
-function dressedAs({ player: { hero, outfit, form } }: ShownMatch): Dressed {
-  return { hero, outfit, stage: form?.stage ?? "katana" };
-}
+function dressedAs({ player }: ShownMatch): Dressed {
+  const { hero, outfit, form } = player;
+  const stormStage = isAscended(player) ? "thunderGod" : null;
 
-type FightAim = Parameters<FightView["show"]>[1];
-
-const NO_AIM: FightAim = { aimed: null, reach: null, foes: [] };
-
-function findButtons(): ControlParts["buttons"] {
-  return {
-    swing: findPart("swing"),
-    dodge: findPart("dodge"),
-    whirlwind: findPart("whirlwind"),
-    dash: findPart("dash"),
-    skySword: findPart("sky-sword"),
-    parry: findPart("parry"),
-    drink: findPart("drink"),
-    form: findPart("form"),
-    clones: findPart("clones"),
-    bomb: findPart("bomb"),
-  };
-}
-
-/** What the skill that is being aimed would touch now. Who fell uses none. */
-function findReach(
-  { readAimedSkill }: Controls,
-  player: ShownPlayer,
-  command: Command,
-  foes: readonly Foe[],
-): SkillReach | null {
-  const skill = readAimedSkill();
-
-  if (skill === null || player.action.kind === "fallen") {
-    return null;
-  }
-
-  return reachOfSkill(player, skill, command, foes);
+  return { hero, outfit, stage: form?.stage ?? stormStage };
 }
 
 /** Who the cats carry to the campfire now. */
@@ -170,11 +137,10 @@ interface PlayParts {
 /** What the person of this page does in the match, and what they see of it. */
 function createPlay(
   { box, camera, controls, menu, lessons, room }: PlayParts,
-  buttons: ControlParts["buttons"],
   drawMatch: DrawMatch,
 ): Play {
   const spectator = new Spectator();
-  const hud = createHud(ME, camera, buttons, {
+  const hud = createHud(ME, camera, {
     lessons,
     onTurn(places) {
       spectator.turn(places);
@@ -212,9 +178,8 @@ function createPlay(
     controls.playWith(player.hero);
     match.watch(watched?.id ?? null);
     drawMatch(shown, eyes, seconds, {
+      ...readFightAim(controls, player, command, foes),
       aimed: showAim(player, foes, locked, seconds) ?? findHelped(player, command, foes),
-      reach: findReach(controls, player, command, foes),
-      foes,
     });
     camera.isStill = !hasShake;
     camera.zoom(controls.takeZoom());
@@ -252,7 +217,6 @@ function listenToMenuButton(openMenu: () => void, isPlaying: () => boolean): voi
 /** Every way to ask for something. The menu and the controls know each other: Esc opens it, and it lets go of them. */
 function createInputs(
   box: HTMLElement,
-  buttons: ControlParts["buttons"],
   room: Room,
   preferences: PreferenceDesk,
 ): { menu: Menu; controls: Controls } {
@@ -272,7 +236,7 @@ function createInputs(
   const controls = listenToControls({
     box,
     stick: findPart("stick"),
-    buttons,
+    findButton,
     wings: findPart("wings"),
     onMenu: openMenu,
     onMap() {
@@ -437,8 +401,7 @@ async function start(): Promise<void> {
     const profiles = connectToProfile(findProfile(location));
     const preferences = openPreferences(profiles);
     const room = new Room(profiles, preferences);
-    const buttons = findButtons();
-    const { menu, controls } = createInputs(box, buttons, room, preferences);
+    const { menu, controls } = createInputs(box, room, preferences);
 
     let setting: Setting = { phase: 1, restSeconds: null, finale: null, part: 1 };
     const wakes = createWakes();
@@ -466,7 +429,7 @@ async function start(): Promise<void> {
 
     const lessons = createLessons(preferences);
     const clear = createClearing(camera, drawMatch);
-    const play = createPlay({ box, camera, controls, menu, lessons, room }, buttons, drawMatch);
+    const play = createPlay({ box, camera, controls, menu, lessons, room }, drawMatch);
 
     await openGameView(box, {
       objects: [fight.object, ending.object, wakes.object, pets.object],

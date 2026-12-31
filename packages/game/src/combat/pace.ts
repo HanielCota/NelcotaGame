@@ -7,6 +7,8 @@ import { UMBRAL_STEP } from "./eclipse/eclipse-skills";
 import { type LeafLeap, paced } from "./leaves/leaf-action";
 import { EXECUTION, FLASH_STEP, NOBLE_CUTS, SPIRIT_DANCE } from "./leaves/leaf-skills";
 import { COUNTER, DASH, DODGE, SWINGS } from "./skills";
+import { quickened } from "./storm/storm-action";
+import { STORM_CUTS, THUNDER_TOP } from "./storm/storm-skills";
 
 /** The roll starts fast and loses more than half of its speed until the end. */
 const DODGE_METERS_PER_SECOND = 11;
@@ -45,6 +47,19 @@ function cutMeters(cut: Extract<ActiveAction, { kind: "nobleCut" }>, elapsed: nu
   return cut.meters * smoothstep(elapsed, 0, paced(cut, NOBLE_CUTS[cut.combo].landsAt));
 }
 
+/** The jumps of the storm go through space, and no meters. Only these two run. */
+function stormMeters(action: ActiveAction, elapsed: number): number {
+  if (action.kind === "stormCut") {
+    const landsAt = quickened(action, STORM_CUTS[action.combo].landsAt);
+
+    return action.meters * smoothstep(elapsed, 0, landsAt);
+  }
+
+  return action.kind === "thunderTop"
+    ? THUNDER_TOP.meters * smoothstep(elapsed, 0, THUNDER_TOP.landsAt)
+    : 0;
+}
+
 function leafMeters(action: ActiveAction, elapsed: number): number {
   switch (action.kind) {
     case "nobleCut":
@@ -54,7 +69,7 @@ function leafMeters(action: ActiveAction, elapsed: number): number {
     case "execution":
       return leaptMeters(action, elapsed);
     default:
-      return 0;
+      return stormMeters(action, elapsed);
   }
 }
 

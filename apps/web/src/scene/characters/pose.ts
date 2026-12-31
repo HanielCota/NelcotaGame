@@ -31,6 +31,8 @@ export interface Pose {
   form?: Player["form"];
   /** What the body of the paper angel is doing by itself, or null for the others. */
   paper?: Player["paper"];
+  /** The daggers, the jumps and the supreme form of the runner of the storm, or null for the others. */
+  storm?: Player["storm"];
   /** What takes the blows for them, or null. Who only shows themselves has none. */
   barrier?: Player["barrier"];
   /** What a blow of a boss left on them. */
