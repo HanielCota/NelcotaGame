@@ -1,4 +1,4 @@
-/* The surroundings, the name of the place, where to travel and the whole map. */
+/* The surroundings, the name of the place and the whole map. */
 
 #map {
   position: absolute;
@@ -28,98 +28,17 @@
 }
 
 /* The lower edge of the frame of the map. */
-#open-places {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
+#place {
+  display: grid;
+  place-content: center;
   width: 100%;
   min-height: 44px;
   box-sizing: border-box;
-  margin-top: -3px; /* one line, and not two */
-  padding: 0 9px;
+  margin: -3px 0 0; /* one line, and not two */
   border: 3px solid var(--snow);
   background: var(--navy);
-  color: var(--snow);
   font: 700 1rem/1 var(--font);
   white-space: nowrap;
-}
-
-#hud:has(#places:popover-open) #open-places {
-  background: var(--navy-3);
-}
-
-@media (hover: hover) {
-  #open-places:hover {
-    background: var(--navy-3);
-  }
-}
-
-/* The map is right over it. */
-#hud #open-places:focus-visible {
-  outline-offset: -3px;
-}
-
-#open-places svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-}
-
-/* Beside the map and its buttons, so they stay in sight. */
-#places {
-  position: fixed;
-  inset: var(--from-top) calc(var(--beside-map) + 58px) auto auto;
-  width: 232px;
-  max-height: calc(100dvh - 2 * var(--edge));
-  margin: 0;
-  padding: 20px 18px 18px;
-  overflow: auto;
-}
-
-#places header {
-  margin-bottom: 8px;
-  padding-left: 10px;
-}
-
-#places h2 {
-  font-size: 1.75rem;
-}
-
-#places a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 0 10px;
-  color: var(--snow);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-#places a:hover {
-  background: var(--navy-3);
-}
-
-/* Said in words too, so nobody has to tell it by the color. */
-#places a[aria-current] {
-  background: var(--snow);
-  color: var(--navy);
-}
-
-#places a[aria-current]::after {
-  content: "aqui" / "";
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-#places a:focus-visible {
-  outline-offset: -3px;
-}
-
-#places a[aria-current]:focus-visible {
-  outline-color: var(--navy);
 }
 
 /* As big as the window lets a square be. */
@@ -183,38 +102,9 @@
   translate: -50% 8px;
 }
 
-/* The longest name fits between the edges, and the whole list in two columns, without scrolling. */
+/* The longest name fits between the edges. */
 @media (max-width: 760px), (max-height: 480px) {
-  #open-places {
-    justify-content: center;
-    padding: 0 4px;
+  #place {
     font: 900 1.125rem/1 var(--display);
-  }
-
-  #open-places svg {
-    display: none;
-  }
-
-  #places {
-    width: 340px;
-    max-width: calc(100% - 2 * var(--edge));
-  }
-
-  #places:popover-open {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  #places header {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Held upright, the list goes under the buttons of the map. */
-@media (max-width: 760px) and (min-height: 481px) {
-  #places {
-    top: calc(var(--from-top) + 208px);
-    right: var(--from-right);
-    max-height: calc(100dvh - 232px);
   }
 }

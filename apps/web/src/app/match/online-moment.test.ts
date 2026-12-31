@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { createMatch, type Phase, placePlayer } from "@nelcota/game";
-import type { MatchState } from "@nelcota/protocol";
+import { createMatch, fullHealthOf, type Phase, placePlayer } from "@nelcota/game";
+import type { Friend, MatchState } from "@nelcota/protocol";
 
 import { openState } from "./online-moment";
 
@@ -36,4 +36,21 @@ test.each([1, 2, 3] as const)("the enemies that nobody sees are the ones of phas
 
   expect(enemies).toEqual([...createMatch(phase).readSurroundings().enemies]);
   expect(enemies.every((enemy) => enemy.phase === phase)).toBe(true);
+});
+
+const FRIEND: Friend = {
+  ...placePlayer({ x: 0, z: 0 }),
+  id: "bia",
+  nickname: "Bia",
+  isAway: false,
+};
+
+test("the enemies that nobody sees are whole, and as strong as the group asks", () => {
+  const alone = openState(quiet(1), "ana").enemies;
+  const together = openState({ ...quiet(1), friends: [FRIEND] }, "ana").enemies;
+  const again = openState(quiet(1), "ana").enemies;
+
+  expect(together.every((enemy) => enemy.health === fullHealthOf(enemy))).toBe(true);
+  expect(together.map(({ party }) => party)).toEqual(alone.map(() => 2));
+  expect(again).toEqual(alone);
 });

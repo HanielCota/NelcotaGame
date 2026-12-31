@@ -334,6 +334,7 @@ const serverMessage = v.variant("kind", [
   v.strictObject({ kind: v.literal("welcome"), room: roomCode, ticket, you: id }),
   v.strictObject({ kind: v.literal("refused"), reason: refusal }),
   v.strictObject({ kind: v.literal("waiting"), room: waitingRoom }),
+  v.strictObject({ kind: v.literal("pong"), sequence: total }),
   /** The first one tells that the match started. */
   v.strictObject({ kind: v.literal("state"), state: matchState }),
   /** The match was won, and this is what each one did. */

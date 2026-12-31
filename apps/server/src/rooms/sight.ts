@@ -9,6 +9,7 @@ import {
   type MatchEvent,
   metersBetween,
   type Player,
+  RIPE,
   type ThrownAxe,
 } from "@nelcota/game";
 import type { Friend, MatchState, SeenEnemy } from "@nelcota/protocol";
@@ -52,7 +53,8 @@ function isSeen(event: MatchEvent, me: string, eyes: GroundPoint): boolean {
 
 /** The camera shows the enemy or the branch where it would be hanging. */
 function isEnemySeen(enemy: Enemy, eyes: GroundPoint): boolean {
-  return isNear(enemy, eyes) || isNear(enemy.perch, eyes);
+  // The page already has the initial fruit. A new one on the same branch still needs its own clock.
+  return enemy.action !== RIPE && (isNear(enemy, eyes) || isNear(enemy.perch, eyes));
 }
 
 function describeEnemy(enemy: Enemy): SeenEnemy {

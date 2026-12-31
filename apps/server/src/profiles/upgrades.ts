@@ -1,6 +1,13 @@
-import { type HeroKind, type Levels, NO_LEVELS, priceOfLevel } from "@nelcota/game";
+import {
+  HEROES,
+  type HeroKind,
+  type Levels,
+  NO_LEVELS,
+  priceOfLevel,
+  UPGRADED_MOVES,
+} from "@nelcota/game";
 import type { HeroLevels, UpgradeOrder } from "@nelcota/protocol";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import type { AccountsDatabase } from "../accounts/database";
 import { upgrade } from "./tables";
@@ -20,27 +27,55 @@ export interface Upgrades {
   buy: (player: string, order: UpgradeOrder) => UpgradeRefusal | null;
 }
 
-export function createUpgrades(database: AccountsDatabase): Upgrades {
-  function readHero(player: string, hero: HeroKind): Levels {
-    const rows = database
-      .select({ move: upgrade.move, level: upgrade.level })
-      .from(upgrade)
-      .where(and(eq(upgrade.userId, player), eq(upgrade.hero, hero)))
-      .all();
-
-    return { ...NO_LEVELS, ...Object.fromEntries(rows.map(({ move, level }) => [move, level])) };
-  }
+/** Prepare the queries once. Only the full profile needs the moves of every hero. */
+function prepareLevels(database: AccountsDatabase): Pick<Upgrades, "read" | "readHero"> {
+  const owned = and(
+    eq(upgrade.userId, sql.placeholder("player")),
+    inArray(upgrade.move, UPGRADED_MOVES),
+  );
+  const all = database
+    .select({ hero: upgrade.hero, move: upgrade.move, level: upgrade.level })
+    .from(upgrade)
+    .where(and(owned, inArray(upgrade.hero, HEROES)))
+    .limit(HEROES.length * UPGRADED_MOVES.length)
+    .prepare();
+  const one = database
+    .select({ move: upgrade.move, level: upgrade.level })
+    .from(upgrade)
+    .where(and(owned, eq(upgrade.hero, sql.placeholder("hero"))))
+    .limit(UPGRADED_MOVES.length)
+    .prepare();
 
   return {
-    readHero,
-    read(player) {
-      return {
-        swordswoman: readHero(player, "swordswoman"),
-        iceArcher: readHero(player, "iceArcher"),
-        vampireMaid: readHero(player, "vampireMaid"),
-        eclipseMage: readHero(player, "eclipseMage"),
-      };
+    readHero(player, hero) {
+      const levels = { ...NO_LEVELS };
+
+      for (const { move, level } of one.all({ player, hero })) {
+        levels[move] = level;
+      }
+
+      return levels;
     },
+    read(player) {
+      const levels = {
+        swordswoman: { ...NO_LEVELS },
+        iceArcher: { ...NO_LEVELS },
+        vampireMaid: { ...NO_LEVELS },
+        eclipseMage: { ...NO_LEVELS },
+      };
+
+      for (const { hero, move, level } of all.all({ player })) {
+        levels[hero][move] = level;
+      }
+
+      return levels;
+    },
+  };
+}
+
+export function createUpgrades(database: AccountsDatabase): Upgrades {
+  return {
+    ...prepareLevels(database),
     buy: (player, { hero, move, level }) =>
       database.transaction(
         (transaction) => {

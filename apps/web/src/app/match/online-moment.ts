@@ -3,8 +3,11 @@ import {
   createMatch,
   type Dummy,
   type Enemy,
+  faceParty,
   isInReach,
   type MatchEvent,
+  type PartySize,
+  partySizeOf,
   type Phase,
   type StrikeKind,
   type Surroundings,
@@ -22,15 +25,32 @@ export interface OnlineMoment extends World {
   readonly ownEvents: readonly MatchEvent[];
 }
 
-const starts = new Map<Phase, Surroundings>();
+interface Start {
+  readonly phase: Phase;
+  readonly party: PartySize;
+  readonly surroundings: Surroundings;
+}
 
-/** The server says only what changed since the start of a phase, which is the same for everybody. */
-function startOf(phase: Phase): Surroundings {
-  const start = starts.get(phase) ?? createMatch(phase).readSurroundings();
+/** Only the last one, because the phase and the group seldom change. */
+let lastStart: Start | null = null;
 
-  starts.set(phase, start);
+/** The server says only what changed since the start of a phase, which is the same for each size of group. */
+function startOf(phase: Phase, party: PartySize): Surroundings {
+  if (lastStart?.phase === phase && lastStart.party === party) {
+    return lastStart.surroundings;
+  }
 
-  return start;
+  const start = createMatch(phase).readSurroundings();
+  const enemies = start.enemies.map((enemy) => faceParty(enemy, party));
+
+  // States share the unchanged bodies, so a later picture cannot edit an earlier one.
+  for (const body of [...start.dummies, ...enemies]) {
+    Object.freeze(body);
+  }
+
+  lastStart = { phase, party, surroundings: { ...start, enemies } };
+
+  return lastStart.surroundings;
 }
 
 /** They only depend on the body, whatever happened before. */
@@ -82,7 +102,11 @@ function complete<Any extends { readonly id: string }>(
 ): Any[] {
   const news = new Map(seen.map((one) => [one.id, one]));
 
-  return known.map((one) => ({ ...one, ...news.get(one.id) }));
+  return known.map((one) => {
+    const change = news.get(one.id);
+
+    return change === undefined ? one : { ...one, ...change };
+  });
 }
 
 /** Everybody that a blow can reach, in the same order of the match. */
@@ -94,7 +118,7 @@ export function foesOf({ dummies, enemies }: Surroundings): (Dummy | Enemy)[] {
 export function openState(state: MatchState, you: string): OnlineMoment {
   const events: MatchEvent[] = [];
   const ownEvents: MatchEvent[] = [];
-  const start = startOf(state.phase);
+  const start = startOf(state.phase, partySizeOf(state.friends.length + 1));
   let isFromSkill = false;
 
   for (const event of state.events) {

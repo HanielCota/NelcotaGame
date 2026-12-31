@@ -56,6 +56,17 @@ function targetOf(horde: Horde): GroundPoint {
   return action.target;
 }
 
+test("a ripe fruit keeps its starting state until somebody approaches its landing", () => {
+  const horde = new Horde(growEnemies(3));
+  const fruit = firstOf(horde);
+
+  run(horde, 1, []);
+  expect(firstOf(horde)).toBe(fruit);
+
+  horde.step([fruit.home]);
+  expect(firstOf(horde).action.kind).toBe("falling");
+});
+
 test("every cashew lands on free ground, away from the ranch", () => {
   const enemies = placeEnemies(1);
 

@@ -133,3 +133,10 @@ test("a blessing sounds when it is chosen, and the lightning once for everybody 
   expect(namesOf(hit("thunder", "a dummy"))).toEqual([]);
   expect(namesOf(hit("ember", "a dummy"))).toEqual([]);
 });
+
+test("the bird of the ranch laughs from where it flies, and is quiet the rest of the time", () => {
+  expect(chooseCues(createHeardMatch({ laugh: HERE }), ME)).toEqual([
+    { name: "riquinhoLaugh", spot: HERE },
+  ]);
+  expect(chooseCues(createHeardMatch({ laugh: null }), ME)).toEqual([]);
+});

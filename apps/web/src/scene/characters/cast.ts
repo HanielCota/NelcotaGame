@@ -8,6 +8,7 @@ import heroineUrl from "../../../assets/models/characters/heroine.glb";
 import iceArcherUrl from "../../../assets/models/characters/ice-archer.glb";
 import iceBowUrl from "../../../assets/models/characters/ice-bow.glb";
 import vampireMaidUrl from "../../../assets/models/characters/vampire-maid.glb";
+import { BatWings } from "./bat-wings";
 import { type Character, createCharacter, type Weapons } from "./character";
 import { holdBatAxe, loadBatAxe } from "./weapons/bat-axe";
 import { type HoldBow, loadBow } from "./weapons/bow";
@@ -57,6 +58,20 @@ function holdOnlyBow(body: Object3D, holdBow: HoldBow): Weapons {
   return { blades: [], show };
 }
 
+/** The axe goes in the hand, and the wings are already in the body. */
+function armMaid(body: Object3D, axe: Group): Weapons {
+  const { blades, show } = holdBatAxe(body, axe);
+  const wings = new BatWings(body);
+
+  return {
+    blades,
+    show(pose, seconds) {
+      show?.(pose, seconds);
+      wings.update(pose, seconds);
+    },
+  };
+}
+
 /** Loads everybody that people may play with. */
 export async function loadCast(): Promise<CreateCharacter> {
   const bodies = Promise.all([
@@ -77,7 +92,7 @@ export async function loadCast(): Promise<CreateCharacter> {
   const arms: Record<HeroKind, (body: Object3D) => Weapons> = {
     swordswoman: (body) => holdSwords(body, createSword),
     iceArcher: (body) => holdOnlyBow(body, holdBow),
-    vampireMaid: (body) => holdBatAxe(body, createAxe()),
+    vampireMaid: (body) => armMaid(body, createAxe()),
     eclipseMage: (body) => holdScepter(body, createScepter()),
   };
 

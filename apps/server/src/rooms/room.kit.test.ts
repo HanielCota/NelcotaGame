@@ -34,6 +34,27 @@ function enter(room: Room, page: FakePage, player: string): Seat {
   return seat;
 }
 
+test("a solo match reads the account only once for the seat and the first state", () => {
+  let reads = 0;
+  const room = new Room("ABCDEFGH", {
+    isAlone: true,
+    readKit() {
+      reads += 1;
+
+      return { ...NO_KIT, drinks: 2, outfit: "saoJoao" };
+    },
+  });
+  const page = new FakePage();
+  const seat = enter(room, page, "ana");
+
+  expect(reads).toBe(1);
+  expect(seat.outfit).toBe("saoJoao");
+  expect(page.messages.at(-1)).toMatchObject({
+    kind: "state",
+    state: { player: { outfit: "saoJoao", drinks: 2 } },
+  });
+});
+
 test("the others see the new clothes as soon as somebody chooses their hero again", () => {
   let outfit: OutfitName | null = null;
   const room = new Room("ABCDEFGH", { readKit: () => ({ ...NO_KIT, outfit }) });

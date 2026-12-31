@@ -12,12 +12,8 @@ const HALVINGS = 12; // less than a millimeter
 
 type WaterBed = Pick<TerrainPoint, "water" | "shallow">;
 
-/**
- * Meters from one point to where the surface touches the bank. Negative under water. It is not the
- * same as the water of the map, because the surface is lower than the ground, and the bed of the
- * marsh is not as deep as the others.
- */
-export function metersToShore({ water, shallow }: WaterBed): number {
+/** Where the surface touches a bank of this depth, measured from the water of the map. */
+function shoreAt(shallow: number): number {
   let dry = DRY_METERS;
   let wet = DEEP_METERS;
 
@@ -29,7 +25,20 @@ export function metersToShore({ water, shallow }: WaterBed): number {
     wet = isUnder ? middle : wet;
   }
 
-  return water - (dry + wet) / 2;
+  return (dry + wet) / 2;
+}
+
+// Only the edges of the marsh and the ford have intermediate depths.
+const DEEP_SHORE = shoreAt(0);
+const SHALLOW_SHORE = shoreAt(1);
+
+/** Meters to where the surface touches the bank. Negative under water. */
+export function metersToShore({ water, shallow }: WaterBed): number {
+  if (shallow === 0) {
+    return water - DEEP_SHORE;
+  }
+
+  return water - (shallow === 1 ? SHALLOW_SHORE : shoreAt(shallow));
 }
 
 /** 0 where feet can go and 1 where the water is too deep, so its color tells where the way ends. */

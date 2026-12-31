@@ -32,16 +32,14 @@ function outfitsOf(hero: HeroKind): OutfitName[] {
   return OUTFITS.filter((name) => OUTFIT_GOODS[name].hero === hero);
 }
 
-function readOutfits(
-  database: Pick<Queries, "select">,
-  player: string,
-): { name: OutfitName; isWorn: boolean }[] {
-  return database
-    .select({ name: outfit.name, isWorn: outfit.isWorn })
-    .from(outfit)
-    .where(eq(outfit.userId, player))
-    .all()
-    .flatMap(({ name, isWorn }) => (isOutfit(name) ? [{ name, isWorn }] : []));
+function owns(database: Queries, player: string, name: OutfitName): boolean {
+  return (
+    database
+      .select({ name: outfit.name })
+      .from(outfit)
+      .where(and(eq(outfit.userId, player), eq(outfit.name, name)))
+      .get() !== undefined
+  );
 }
 
 function readDrinks(database: Pick<Queries, "select">, player: string): number {
@@ -63,7 +61,7 @@ function undress(database: Queries, player: string, hero: HeroKind): void {
 function buyOutfit(database: Queries, player: string, name: OutfitName): ShopRefusal | null {
   const { hero, price } = OUTFIT_GOODS[name];
 
-  if (readOutfits(database, player).some((owned) => owned.name === name)) {
+  if (owns(database, player, name)) {
     return null;
   }
 
@@ -83,9 +81,7 @@ function wear(
   { hero, outfit: wanted }: Extract<ShopOrder, { kind: "wear" }>,
 ): ShopRefusal | null {
   const isTheirs =
-    wanted === null ||
-    (OUTFIT_GOODS[wanted].hero === hero &&
-      readOutfits(database, player).some(({ name }) => name === wanted));
+    wanted === null || (OUTFIT_GOODS[wanted].hero === hero && owns(database, player, wanted));
 
   if (!isTheirs) {
     return "notOwned";
@@ -140,15 +136,29 @@ function serveOrder(database: Queries, player: string, order: ShopOrder): ShopRe
 }
 
 export function createShop(database: AccountsDatabase): Shop {
+  const clothes = database
+    .select({ name: outfit.name, isWorn: outfit.isWorn })
+    .from(outfit)
+    .where(and(eq(outfit.userId, sql.placeholder("player")), inArray(outfit.name, OUTFITS)))
+    .limit(OUTFITS.length)
+    .prepare();
+  const supplies = database
+    .select({ drinks: bag.drinks })
+    .from(bag)
+    .where(eq(bag.userId, sql.placeholder("player")))
+    .prepare();
+
   return {
     read(player) {
-      const outfits = readOutfits(database, player);
+      const outfits = clothes
+        .all({ player })
+        .flatMap(({ name, isWorn }) => (isOutfit(name) ? [{ name, isWorn }] : []));
       const wornBy = (hero: HeroKind): OutfitName | null =>
         outfits.find(({ name, isWorn }) => isWorn && OUTFIT_GOODS[name].hero === hero)?.name ??
         null;
 
       return {
-        drinks: readDrinks(database, player),
+        drinks: supplies.get({ player })?.drinks ?? 0,
         outfits: outfits.map(({ name }) => name),
         worn: {
           swordswoman: wornBy("swordswoman"),

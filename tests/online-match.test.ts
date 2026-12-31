@@ -15,6 +15,7 @@ import {
   type Want,
 } from "../packages/game/src/game";
 import { FAST, NETWORKS, play, RemotePage, UNEVEN } from "./remote-page";
+import { watchFights } from "./test-fight";
 
 /** The biggest distance between one picture and the next one. */
 function biggestStride(places: readonly { x: number; z: number }[]): number {
@@ -204,7 +205,8 @@ test.each(NETWORKS)("the ice of an archer, on %s, is the same for everybody", (_
   expect(hitsOf(ana).length).toBe(hitsOf(bia).length);
 });
 
-test("traveling arrives at once, and the friend sees it without a slide over the map", () => {
+test("who is taken to another place arrives at once, and the friend sees it without a slide over the map", () => {
+  using fights = watchFights();
   const room = new Room("ABCDEFGH");
   const ana = new RemotePage(room, UNEVEN, "ranch");
   const bia = new RemotePage(room, UNEVEN, "ranch");
@@ -214,7 +216,7 @@ test("traveling arrives at once, and the friend sees it without a slide over the
   ];
 
   play(room, both, 1);
-  ana.match?.travel("lagoon");
+  fights.moveTo("player-1", "lagoon");
   play(room, both, 2);
 
   const isOnTheWay = ({ x, z }: { x: number; z: number }): boolean =>

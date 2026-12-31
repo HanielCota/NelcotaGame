@@ -6,10 +6,12 @@ import {
   readServerMessage,
   type Refusal,
   type Result,
+  type ServerMessage,
   type WaitingRoom,
   type Welcome,
 } from "@nelcota/protocol";
 
+import { Ping } from "./ping";
 import { openSteadySocket, type SteadySocket } from "./steady-socket";
 
 /**
@@ -48,6 +50,8 @@ export interface ConnectionListener {
 }
 
 export interface Connection {
+  /** Measures only while the match asks for it. Null until a reply comes back. */
+  readPing: () => number | null;
   /** What is said while the connection is down is lost. */
   send: (message: PageMessage) => void;
   /** Leaves the room. */
@@ -64,6 +68,9 @@ class RoomConnection implements Connection {
   private join: JoinMessage;
   private silentLooks = 0;
   private lostAt: number | null = null;
+  private readonly ping = new Ping((sequence) => {
+    this.send({ kind: "ping", sequence });
+  });
 
   constructor(address: string, join: JoinMessage, listener: ConnectionListener) {
     this.join = join;
@@ -74,6 +81,14 @@ class RoomConnection implements Connection {
     }, LOOK_MS);
     this.listen();
   }
+
+  readonly readPing = (): number | null => {
+    if (this.socket.readyState !== WebSocket.OPEN || this.lostAt !== null) {
+      return null;
+    }
+
+    return this.ping.read(performance.now());
+  };
 
   send(message: PageMessage): void {
     if (this.socket.readyState === WebSocket.OPEN) {
@@ -142,8 +157,18 @@ class RoomConnection implements Connection {
       return;
     }
 
-    this.silentLooks = 0;
+    // A pong alone does not mean that the room is still sending match states.
+    if (message.kind === "pong") {
+      this.ping.receive(message.sequence, performance.now());
 
+      return;
+    }
+
+    this.silentLooks = 0;
+    this.tell(message);
+  }
+
+  private tell(message: Exclude<ServerMessage, { kind: "pong" }>): void {
     switch (message.kind) {
       case "welcome":
         this.join = { ...this.join, room: message.room, ticket: message.ticket };
@@ -171,6 +196,7 @@ class RoomConnection implements Connection {
   /** The socket tries again, for as long as the server keeps the place. Who never entered has none. */
   private lose(): void {
     this.silentLooks = 0;
+    this.ping.reset();
 
     if (this.join.ticket === null) {
       this.end("unreachable");

@@ -68,6 +68,7 @@ export {
   type Enemy,
   type EnemyAction,
   ENEMY_LIFE,
+  faceParty,
   fullHealthOf,
   type EnemyKind,
   type MiniBossKind,
@@ -75,6 +76,9 @@ export {
   isEnemy,
   isInReach,
   isMarked,
+  type PartySize,
+  partySizeOf,
+  RIPE,
   warningSeconds,
 } from "./enemies/enemy";
 export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
@@ -149,6 +153,7 @@ export {
   heightAt,
   terrainAt,
   type TerrainPoint,
+  waterAt,
 } from "./map/terrain";
 export { BOARDWALK, currentAt, type Deck, LAGOON, PIER } from "./map/waters";
 export { WILD_TREES } from "./map/wild-trees";

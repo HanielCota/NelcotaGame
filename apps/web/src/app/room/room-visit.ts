@@ -13,7 +13,6 @@ import { type Connection, connectToRoom, type Ending } from "../../network/conne
 import { findServer } from "../../network/server-address";
 import { OnlineMatch } from "../match/online-match";
 import type { PlayedMatch } from "../match/shown-match";
-import { readPlaceOfAddress } from "../place-links";
 import { writeRoomInAddress } from "./room-address";
 
 /** Who this person is in the room, and the address that brings friends to it. */
@@ -26,7 +25,7 @@ interface VisitListener {
   /** The room is open, for the first time or after the connection came back. */
   onWelcome: () => void;
   onWaiting: (room: WaitingRoom, seat: Seat) => void;
-  onMatch: (match: PlayedMatch) => void;
+  onMatch: (match: PlayedMatch, readPing: Connection["readPing"]) => void;
   onCompany: (company: Company) => void;
   /** Once for each match that is won. */
   onWon: (results: readonly Result[], you: string) => void;
@@ -72,7 +71,7 @@ export class RoomVisit {
     this.destination = destination;
     this.connection = connectToRoom(
       findServer(location),
-      { room, place: readPlaceOfAddress() ?? "ranch", hero: readHero(), isAlone },
+      { room, place: "ranch", hero: readHero(), isAlone },
       {
         onWelcome: (welcome) => {
           this.settle(welcome);
@@ -194,7 +193,7 @@ export class RoomVisit {
         this.send(message);
       },
     );
-    this.listener.onMatch(inside.match);
+    this.listener.onMatch(inside.match, this.connection.readPing);
   }
 
   private describeCompany(invite: string, people: number): Company {

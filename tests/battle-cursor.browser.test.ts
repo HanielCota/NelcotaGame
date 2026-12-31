@@ -38,6 +38,17 @@ function cursorOfButton(id: string): string {
   return `getComputedStyle(document.getElementById("${id}")).cursor`;
 }
 
+/** Where the middle of a part of the page is. */
+async function middleOf(view: Bun.WebView, id: string): Promise<{ x: number; y: number }> {
+  const [x, y] = await view.evaluate<[number, number]>(`(() => {
+    const { x, y, width, height } = document.getElementById("${id}").getBoundingClientRect();
+
+    return [x + width / 2, y + height / 2];
+  })()`);
+
+  return { x, y };
+}
+
 async function openMatch(hero: HeroKind): Promise<Bun.WebView> {
   const view = await openAs(
     { pages, game },
@@ -57,7 +68,7 @@ async function openMatch(hero: HeroKind): Promise<Bun.WebView> {
 }
 
 test(
-  "the sword is gray over a far dummy, bright when it gets near, and gone over a link",
+  "the sword is gray over a far dummy, bright when it gets near, and gone over a button",
   async () => {
     await using view = await openMatch("swordswoman");
 
@@ -88,12 +99,9 @@ test(
     expect(new Set([arrow, gray, bright]).size).toBe(3);
     expect(bright).toMatch(/^url\(.+\) 1 1, crosshair$/);
 
-    const link = `document.querySelector("#places a").getBoundingClientRect()`;
-
     await view.cdp("Input.dispatchMouseEvent", {
       type: "mouseMoved",
-      x: Number(await view.evaluate(`${link}.x`)) + 20,
-      y: Number(await view.evaluate(`${link}.y`)) + 20,
+      ...(await middleOf(view, "open-map")),
     });
     await waitUntil(view, `document.getElementById("game").dataset.aim === "free"`);
 

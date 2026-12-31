@@ -4,12 +4,21 @@ import { type Seal, sealAfter } from "../combat/eclipse/moon-seal";
 import type { GroundPoint } from "../geometry/shapes";
 import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
-import { stepsIn } from "../time";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import { type Blow, carryEnemy, hurtEnemy, isCaughtByWind, releaseEnemy } from "./blows";
 import { hangKing, hideKing, placeMiniBosses } from "./bosses";
-import { type Blast, damageOf, ENEMIES, type Enemy, ENEMY_LIFE, isInReach } from "./enemy";
+import {
+  type Blast,
+  damageOf,
+  ENEMIES,
+  type Enemy,
+  faceParty,
+  isInReach,
+  type PartySize,
+  partySizeOf,
+  RIPE,
+} from "./enemy";
 import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
 import { stepEnemy } from "./step-enemy";
@@ -50,10 +59,7 @@ function deedBetween(before: Enemy, after: Enemy): EnemyDeed | null {
 
 /** Who lives in the map when a phase starts. It is always the same for the same phase. */
 export function growEnemies(phase: Phase): Enemy[] {
-  const fruits = placeEnemies(phase).map((enemy) => ({
-    ...enemy,
-    action: { kind: "hanging", steps: stepsIn(ENEMY_LIFE.growing) } as const, // already grown
-  }));
+  const fruits = placeEnemies(phase).map((enemy) => ({ ...enemy, action: RIPE }));
 
   return [...fruits, ...placeMiniBosses(phase), hideKing(phase)];
 }
@@ -64,16 +70,29 @@ export class Horde {
   /** What the bosses left on the ground. */
   mines: readonly Mine[] = [];
   private minesLeft = 0;
+  private party: PartySize = 1;
 
   constructor(enemies: readonly Enemy[]) {
     this.enemies = enemies;
+  }
+
+  /** Everybody gets stronger or weaker as people enter and leave the match. */
+  face(people: number): void {
+    const party = partySizeOf(people);
+
+    if (party === this.party) {
+      return;
+    }
+
+    this.party = party;
+    this.replace((enemy) => faceParty(enemy, party));
   }
 
   /** The king grows in his tree. He comes only once. */
   callKing(): void {
     this.replace((enemy) =>
       enemy.kind === "kingCashew" && enemy.action.kind === "gone" && enemy.health > 0
-        ? hangKing(enemy.phase)
+        ? faceParty(hangKing(enemy.phase), this.party)
         : enemy,
     );
   }

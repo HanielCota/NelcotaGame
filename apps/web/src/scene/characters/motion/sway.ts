@@ -23,7 +23,7 @@ const TAILS_AND_COAT: readonly Hanging[] = [
   { bones: ["coatTail", "coatTip"], lift: 0.06, throw: 0.03, hold: 0.5 },
 ];
 
-/** Loose hair down to the calves, which is heavier, and the back of a skirt. */
+/** Loose hair down to the end of the skirt, which is heavier, and the back of a skirt. */
 const LONG_HAIR_AND_SKIRT: readonly Hanging[] = [
   { bones: ["hairLeft", "hairLeftMiddle", "hairLeftTip"], lift: 0.06, throw: 0.035, hold: 0.3 },
   { bones: ["hairRight", "hairRightMiddle", "hairRightTip"], lift: 0.06, throw: 0.035, hold: 0.3 },

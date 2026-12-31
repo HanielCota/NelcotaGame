@@ -31,6 +31,7 @@ import { createCrownPainter } from "./trees/crown";
 import { createForest } from "./trees/forest";
 import { createKingTree } from "./trees/king-tree";
 import { createWater } from "./water/water";
+import { loadWaterPattern } from "./water/water-pattern";
 
 const WHOLE_MAP = disc(0, 0, MAP_RADIUS);
 
@@ -48,13 +49,13 @@ function createAir(): Group {
   return air;
 }
 
-/** The water waits for the map of the ground, while the files of the rest arrive. */
+/** Only the material needs the ground. Its texture can arrive while the map is being read. */
 async function createWetLand(
   tiles: GroundTile[],
 ): Promise<{ terrain: TerrainMask; water: Object3D }> {
-  const terrain = await readTerrain();
+  const [terrain, pattern] = await Promise.all([readTerrain(), loadWaterPattern()]);
 
-  return { terrain, water: await createWater(tiles, terrain) };
+  return { terrain, water: createWater(tiles, terrain, pattern) };
 }
 
 /** Everything of the Campina do Orvalho that is there before the players arrive. */
@@ -79,6 +80,13 @@ export async function createMeadow(): Promise<Group> {
   meadow.add(createDecks(), createFences(), createPartyFlags(), water, ...models);
   meadow.add(createFire(), ...createSmoke(), createAir());
   meadow.add(createButterflies(choosePerches(SUNFLOWERS, beds)));
+
+  // The meadow stays at the world origin. Its wind, water and insects move in the shaders.
+  meadow.updateMatrixWorld(true);
+  meadow.traverse((part) => {
+    part.matrixAutoUpdate = false;
+    part.matrixWorldAutoUpdate = false;
+  });
 
   return meadow;
 }

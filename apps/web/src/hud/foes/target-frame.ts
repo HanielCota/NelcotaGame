@@ -22,7 +22,7 @@ interface TargetState {
 
 /** The picture, the name and the health of who is being fought. */
 export function createTargetFrame(): (
-  target: Pick<Enemy, "id" | "kind" | "phase" | "health"> | null,
+  target: Pick<Enemy, "id" | "kind" | "phase" | "party" | "health"> | null,
   state: TargetState,
 ) => void {
   const frame = findPart("target");

@@ -3,9 +3,9 @@ import { Mesh, PlaneGeometry } from "three";
 import { positionGeometry, uniform } from "three/tsl";
 import type { Node } from "three/webgpu";
 
+import { DRAW_ORDER } from "../drawing/draw-order";
+import { createGlowPaint } from "../drawing/paint/brush";
 import { FACING_CAMERA } from "../view/camera";
-import { DRAW_ORDER } from "./draw-order";
-import { createGlowPaint } from "./paint/brush";
 
 export interface Flash {
   object: Mesh;

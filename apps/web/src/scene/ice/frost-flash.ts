@@ -1,8 +1,8 @@
 import { float, mix, smoothstep, vec3 } from "three/tsl";
 
-import { createFlash, type Flash, type PaintFlash } from "../drawing/flash";
 import { past, ring } from "../drawing/paint/brush";
 import { paint } from "../drawing/paint/paint";
+import { createFlash, type Flash, type PaintFlash } from "../effects/flash";
 import { ICE } from "./ice-paint";
 import { drawSnowflake } from "./snowflake";
 

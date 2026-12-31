@@ -16,7 +16,7 @@ const MOST_PENDING = 60;
 /** How fast a wrong guess slides to where the body really is. */
 const FIX_PER_SECOND = 10;
 
-/** Farther than this it is a trip, or a fall that ended at the ranch, and not a wrong guess. */
+/** Farther than this it is a new phase, or a fall that ended at the ranch, and not a wrong guess. */
 const TRIP_METERS = 3;
 
 type Foes = readonly (Dummy | Enemy)[];

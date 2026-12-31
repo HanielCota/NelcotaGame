@@ -7,7 +7,7 @@ import { createLobbyScreen, type LobbyScreen } from "../../hud/lobby/lobby-scree
 import { findPart, setText } from "../../hud/page";
 import { createVictoryWindow } from "../../hud/victory/victory-window";
 import type { Account, Session } from "../../network/accounts";
-import type { Ending } from "../../network/connection";
+import type { Connection, Ending } from "../../network/connection";
 import type { ProfileLine } from "../../network/profile";
 import type { PlayedMatch } from "../match/shown-match";
 import { Belongings } from "../profile/belongings";
@@ -30,7 +30,7 @@ const PROBLEMS: Record<Ending, string> = {
 /** What the page shows now: the screens before the match, or a match. */
 export type Stage =
   | { kind: "gathering"; hero: HeroKind; outfit: OutfitName | null }
-  | { kind: "playing"; match: PlayedMatch };
+  | { kind: "playing"; match: PlayedMatch; readPing: Connection["readPing"] };
 
 /** Where this person is. Each one holds only what exists while they are there. */
 type Where =
@@ -64,7 +64,6 @@ function closeWindow(id: string): void {
 /** What was open in the match would stay over the room, where nothing closes it anymore. */
 function closeMatchWindows(): void {
   findPart("friends").hidePopover();
-  findPart("places").hidePopover();
   findPart("world-map").hidePopover();
   closeWindow("fallen");
 }
@@ -191,6 +190,17 @@ export class Room {
   }
 
   private async arrive(): Promise<Arrival> {
+    // Start handling a rejection now, even if the scene fails before open() can await it.
+    try {
+      return await this.readArrival();
+    } catch (error) {
+      console.error(error);
+
+      return { session: { problem: "unreachable" }, profile: null };
+    }
+  }
+
+  private async readArrival(): Promise<Arrival> {
     const session = await this.desk.read();
 
     if ("problem" in session || session.account === null) {
@@ -307,7 +317,8 @@ export class Room {
       where.kind === "visiting" &&
       !where.isAlone &&
       (await where.visit.hasOpened) &&
-      this.where === where
+      this.where.kind === "visiting" &&
+      this.where.visit === where.visit
     );
   }
 
@@ -357,8 +368,8 @@ export class Room {
           findPart("play").focus();
         }
       },
-      onMatch: (match) => {
-        this.play(match);
+      onMatch: (match, readPing) => {
+        this.showStage({ kind: "playing", match, readPing });
       },
       onCompany: this.showCompany,
       onWon: (results, you) => {
@@ -463,10 +474,6 @@ export class Room {
     setText(this.title, name);
     this.showStage(this.gather());
     this.screen.show({ kind: "alone", problem, nickname: name });
-  }
-
-  private play(match: PlayedMatch): void {
-    this.showStage({ kind: "playing", match });
   }
 
   private showStage(stage: Stage): void {

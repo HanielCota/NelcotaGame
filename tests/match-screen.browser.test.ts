@@ -12,6 +12,7 @@ import {
   pointAhead,
 } from "../packages/game/src/game";
 import { findPixel } from "./test-camera";
+import { watchFights } from "./test-fight";
 import { openAs } from "./test-game";
 
 const TEST_MS = 90_000; // more than a page may take to open, so the test says what was missing
@@ -221,21 +222,21 @@ test(
 );
 
 test(
-  "the plate of the map tells the place, and its list travels and closes",
+  "the plate of the map tells the place, and nothing there or in the address travels",
   async () => {
+    using fights = watchFights();
     await using view = await openGame(WIDTH, HEIGHT);
-    const isListOpen = `document.getElementById("places").matches(":popover-open")`;
     const here = `document.getElementById("here").textContent`;
 
     await waitUntil(view, `${here} === "Rancho"`);
-    await view.evaluate(`document.querySelector("[popovertarget=places]").click()`);
+    await view.evaluate(`document.getElementById("place").click()`);
+    await view.evaluate(`void (location.hash = "#pedreira")`);
+    await Bun.sleep(500);
 
-    expect(await view.evaluate(isListOpen)).toBe(true);
+    expect(await view.evaluate(here)).toBe("Rancho");
 
-    await view.evaluate(`document.querySelector('#places a[href="#lagoa"]').click()`);
+    fights.moveTo("player-1", "lagoon");
     await waitUntil(view, `${here} === "Lagoa"`);
-
-    expect(await view.evaluate(isListOpen)).toBe(false);
   },
   TEST_MS,
 );
@@ -243,6 +244,7 @@ test(
 test(
   "M opens the whole map, which clears where people go, and M or Esc closes it",
   async () => {
+    using fights = watchFights();
     await using view = await openGame(WIDTH, HEIGHT);
     const isOpen = `document.getElementById("world-map").matches(":popover-open")`;
     const explored = `parseInt(document.getElementById("explored").textContent)`;
@@ -259,7 +261,7 @@ test(
 
     expect(await view.evaluate(isOpen)).toBe(true);
 
-    await view.evaluate(`document.querySelector('#places a[href="#lagoa"]').click()`);
+    fights.moveTo("player-1", "lagoon");
     await waitUntil(view, `${explored} > ${String(atStart)}`);
 
     expect(await view.evaluate(names)).toEqual(["Rancho", "Lagoa"]);
