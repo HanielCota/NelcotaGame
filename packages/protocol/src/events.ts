@@ -35,6 +35,7 @@ const ARROW_KINDS = [
   "volleyArrow",
   "winterArrow",
   "astralDart",
+  "strongDart",
   "starCrystal",
 ] as const;
 
@@ -59,7 +60,12 @@ const strike = exactly<StrikeKind>()(
     "batBite",
     "nightfall",
     "bleeding",
+    "darkNova",
     "lunarSeal",
+    "shardBreak",
+    "lastShard",
+    "abyssFire",
+    "riftPulse",
     "eclipseBeam",
     "eclipseBurst",
     "ember",

@@ -4,6 +4,7 @@ import type { ShownFlock } from "./bats/bat-flock";
 import type { ShownAxe } from "./bats/thrown-axe";
 import type { ShownPerson } from "./characters/people";
 import type { ShownField } from "./eclipse/moon-circle";
+import type { ShownRift } from "./eclipse/rift/umbral-rift";
 import type { ShownHeart } from "./effects/heart";
 import type { ShownMine } from "./enemies/attacks/coming-blows";
 import type { ShownEnemy } from "./enemies/stance";
@@ -26,6 +27,7 @@ export interface ShownFight {
   thrownAxes: readonly ShownAxe[];
   batFlocks: readonly ShownFlock[];
   lunarFields: readonly ShownField[];
+  umbralRifts: readonly ShownRift[];
   mines: readonly ShownMine[];
   hearts: readonly ShownHeart[];
   /** What happened since the last picture. */

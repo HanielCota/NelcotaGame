@@ -1,9 +1,6 @@
-import { DodecahedronGeometry, InstancedMesh, Object3D } from "three";
-import { mix, normalWorld, step, vec3 } from "three/tsl";
-import { MeshBasicNodeMaterial } from "three/webgpu";
+import { type InstancedMesh, Object3D } from "three";
 
-import { DRAW_ORDER } from "../../drawing/draw-order";
-import { paint } from "../../drawing/paint/paint";
+import { createStones } from "../stones";
 import type { EclipseMoment } from "./moments";
 
 const STONES = 16;
@@ -22,23 +19,8 @@ export interface FloatingStones {
 
 /** Little stones that leave the ground around her, while the light grows. */
 export function createFloatingStones(): FloatingStones {
-  const lit = normalWorld.dot(vec3(-0.4, 0.75, 0.5).normalize());
-  const object = new InstancedMesh(
-    new DodecahedronGeometry(0.1),
-    new MeshBasicNodeMaterial({
-      transparent: true, // only to be drawn after the night
-      colorNode: mix(
-        mix(paint("#4b3f6b"), paint("#85779f"), step(0.05, lit)),
-        paint("#cdbfe6"),
-        step(0.7, lit),
-      ),
-    }),
-    STONES,
-  );
+  const object = createStones(STONES);
   const stone = new Object3D();
-
-  object.renderOrder = DRAW_ORDER.effect;
-  object.frustumCulled = false;
 
   return {
     object,

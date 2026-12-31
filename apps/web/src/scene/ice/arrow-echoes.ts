@@ -1,9 +1,10 @@
 import { ARROWS } from "@nelcota/game";
 
-import { STAR_LOOKS } from "../eclipse/star-shot";
+import { FLAME_LOOKS } from "../eclipse/abyss/flame-shot";
+import { DART_LOOKS } from "../eclipse/dart/dart-shot";
 import { ARROW_LOOKS, type DrawnArrow, type ShownArrow } from "./ice-arrow";
 
-const LOOKS = { ...ARROW_LOOKS, ...STAR_LOOKS };
+const LOOKS = { ...ARROW_LOOKS, ...DART_LOOKS, ...FLAME_LOOKS };
 
 export interface ArrowEchoes {
   /** The arrows in the air, and the ones that stopped so recently that their tail is still there. */

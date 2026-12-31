@@ -31,7 +31,10 @@ export {
   UMBRAL_STEP,
 } from "./combat/eclipse/eclipse-skills";
 export { LUNAR_FIELD, type LunarField } from "./combat/eclipse/lunar-field";
-export { MOON_SEAL, type Seal } from "./combat/eclipse/moon-seal";
+export { DARK_NOVA } from "./combat/eclipse/dark-nova";
+export { MOON_SEAL, placeOfShard, type Seal } from "./combat/eclipse/moon-seal";
+export { UMBRAL_RIFT, type UmbralRift } from "./combat/eclipse/umbral-rift";
+export { ABYSS_FIRE, isBurning } from "./combat/eclipse/crystals";
 export { beamWay } from "./combat/eclipse/total-eclipse";
 export { type ArrowRain, ICE_RAIN } from "./combat/bow/arrow-rain";
 export { type ArrowKind, ARROWS } from "./combat/bow/arrow-kinds";

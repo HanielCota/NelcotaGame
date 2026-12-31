@@ -19,6 +19,7 @@ import {
   stepArrow,
 } from "../bow/arrows";
 import { RAIN_SHOT } from "../bow/bow-skills";
+import { novaAfter } from "../eclipse/dark-nova";
 import {
   calledField,
   caughtBy,
@@ -27,8 +28,15 @@ import {
   type OpenField,
   stepLunarField,
 } from "../eclipse/lunar-field";
-import { NEW_SEAL, type Seal } from "../eclipse/moon-seal";
+import { shardBrokenBy } from "../eclipse/moon-seal";
 import { type Eclipse, firedEclipse, stepEclipse } from "../eclipse/total-eclipse";
+import {
+  isPulling,
+  landRiftPulse,
+  openedRift,
+  stepUmbralRift,
+  type UmbralRift,
+} from "../eclipse/umbral-rift";
 import type { Foe } from "../foe";
 import { SKY_SWORD, WHIRLWIND } from "../skills";
 import type { Strike } from "../strikes";
@@ -50,6 +58,7 @@ export interface Called {
   readonly thrownAxes: readonly ThrownAxe[];
   readonly batFlocks: readonly BatFlock[];
   readonly lunarFields: readonly LunarField[];
+  readonly umbralRifts: readonly UmbralRift[];
 }
 
 /** What all of them have in common. */
@@ -60,17 +69,18 @@ interface CalledSkill extends GroundPoint {
 
 /** The same change for everything that was called, whatever it is. */
 export function changeCalled(
-  { whirlwinds, fallingSwords, arrows, arrowRains, thrownAxes, batFlocks, lunarFields }: Called,
+  called: Called,
   change: <Skill extends CalledSkill>(skills: readonly Skill[]) => readonly Skill[],
 ): Called {
   return {
-    whirlwinds: change(whirlwinds),
-    fallingSwords: change(fallingSwords),
-    arrows: change(arrows),
-    arrowRains: change(arrowRains),
-    thrownAxes: change(thrownAxes),
-    batFlocks: change(batFlocks),
-    lunarFields: change(lunarFields),
+    whirlwinds: change(called.whirlwinds),
+    fallingSwords: change(called.fallingSwords),
+    arrows: change(called.arrows),
+    arrowRains: change(called.arrowRains),
+    thrownAxes: change(called.thrownAxes),
+    batFlocks: change(called.batFlocks),
+    lunarFields: change(called.lunarFields),
+    umbralRifts: change(called.umbralRifts),
   };
 }
 
@@ -83,8 +93,14 @@ export interface Field {
   /** Moves who is inside the wind with it. Without an after, the wind is over. */
   readonly blow: (before: Whirlwind, after: Whirlwind | null) => void;
   readonly land: (owner: string, strike: Strike) => void;
-  /** Leaves a seal on who has these names. */
-  readonly seal: (foes: readonly string[], seal: Seal) => void;
+  /** Leaves a new seal on who has these names. */
+  readonly seal: (foes: readonly string[]) => void;
+  /** Turns their seals into small eclipses, which break in this many steps. */
+  readonly doom: (foes: readonly string[], steps: number) => void;
+  /** Takes away one side of a seal. */
+  readonly breakShard: (foe: string, side: number) => void;
+  /** Brings who is around closer to the hole, only in this step. */
+  readonly pull: (rift: UmbralRift) => void;
   /** Holds the feet of who has these names, only in this step. */
   readonly slow: (foes: readonly string[]) => void;
   /** Null when they left the match or fell. */
@@ -100,6 +116,7 @@ export class CalledSkills implements Called {
   thrownAxes: readonly FlyingAxe[] = [];
   batFlocks: readonly BatFlock[] = [];
   lunarFields: readonly OpenField[] = [];
+  umbralRifts: readonly UmbralRift[] = [];
   /** The page draws the beam from the gesture of who calls it, so nobody has to send it. */
   private eclipses: readonly Eclipse[] = [];
   private readonly createId: () => string;
@@ -122,6 +139,7 @@ export class CalledSkills implements Called {
       thrownAxes,
       batFlocks,
       lunarFields: this.lunarFields,
+      umbralRifts: this.umbralRifts,
     };
   }
 
@@ -162,10 +180,15 @@ export class CalledSkills implements Called {
 
   private callEclipse(owner: string, player: Player): void {
     const place = calledField(player);
+    const hole = openedRift(player);
     const eclipse = firedEclipse(owner, player);
 
     if (place !== null) {
       this.lunarFields = [...this.lunarFields, { ...this.dropOn(place, owner), sealed: [] }];
+    }
+
+    if (hole !== null) {
+      this.umbralRifts = [...this.umbralRifts, this.dropOn(hole, owner)];
     }
 
     if (eclipse !== null) {
@@ -194,11 +217,15 @@ export class CalledSkills implements Called {
       .filter((flock) => flock !== null);
     this.landAll(this.batFlocks, landBatBite, field);
     this.moveFields(field);
+    this.moveRifts(field);
     this.moveEclipses(field);
   }
 
   /** What starts on a place, and stays there or follows its owner. */
-  private dropOn({ x, z }: GroundPoint, owner: string): FallingSword & ArrowRain & BatFlock {
+  private dropOn(
+    { x, z }: GroundPoint,
+    owner: string,
+  ): FallingSword & ArrowRain & BatFlock & UmbralRift {
     return { id: this.createId(), owner, x, z, steps: 0 };
   }
 
@@ -242,6 +269,7 @@ export class CalledSkills implements Called {
 
       if (strike !== null) {
         field.land(before.owner, strike);
+        this.answerDart(before, strike, field);
       }
 
       if (arrow !== null) {
@@ -250,6 +278,41 @@ export class CalledSkills implements Called {
     }
 
     this.arrows = flying;
+  }
+
+  /** What the darts of the scepter do besides their own blow. The crystals break no shard. */
+  private answerDart({ owner, kind }: Arrow, strike: Strike, field: Field): void {
+    if (kind !== "astralDart" && kind !== "strongDart") {
+      return;
+    }
+
+    const struck = strike.hits.map(({ foe }) => foe.id);
+
+    // Looked for again, because the blow may have defeated them.
+    for (const foe of field.readFoes().filter(({ id }) => struck.includes(id))) {
+      const broken = shardBrokenBy(strike, foe);
+
+      if (broken !== null) {
+        field.breakShard(foe.id, broken.side);
+        field.land(owner, broken.strike);
+      }
+    }
+
+    const nova = novaAfter(strike, field.readFoes());
+
+    if (nova !== null) {
+      field.land(owner, nova);
+    }
+  }
+
+  private moveRifts(field: Field): void {
+    this.umbralRifts = this.umbralRifts.map(stepUmbralRift).filter((rift) => rift !== null);
+
+    for (const rift of this.umbralRifts.filter(isPulling)) {
+      field.pull(rift);
+    }
+
+    this.landAll(this.umbralRifts, landRiftPulse, field);
   }
 
   /** Each circle seals each one only once, and slows them for as long as they stay. */
@@ -262,7 +325,7 @@ export class CalledSkills implements Called {
       const fresh = caught.filter((id) => !open.sealed.includes(id));
 
       field.slow(caught);
-      field.seal(fresh, NEW_SEAL);
+      field.seal(fresh);
 
       return { ...open, sealed: [...open.sealed, ...fresh] };
     });
@@ -275,7 +338,7 @@ export class CalledSkills implements Called {
       const isHeld = field.findOwner(before.owner)?.action.kind === "totalEclipse";
       const { eclipse, strike, caught, burstsIn } = stepEclipse(before, isHeld, field.readFoes());
 
-      field.seal(caught, { kind: "eclipse", steps: burstsIn });
+      field.doom(caught, burstsIn);
 
       if (strike !== null) {
         field.land(before.owner, strike);

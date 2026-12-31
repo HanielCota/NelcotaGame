@@ -82,7 +82,7 @@ describe("a level", () => {
   });
 });
 
-/** With what each one hurts. The mage has two that hurt nobody. */
+/** With what each one hurts. */
 const HERO_MOVES = HEROES.flatMap((hero) =>
   UPGRADED_MOVES.flatMap((move) => {
     const { damage } = MOVE_NUMBERS[hero][move];
@@ -92,10 +92,14 @@ const HERO_MOVES = HEROES.flatMap((hero) =>
 );
 
 describe("in the match", () => {
-  // The guard needs a blow to answer, and the last arrow of the combo needs the first two.
+  // The guard needs a blow to answer, the last arrow of the combo needs the first two, and the shards
+  // of the moons need a dart.
   test.each(
     HERO_MOVES.filter(
-      ([hero, move]) => move !== "swing" && !(hero === "swordswoman" && move === "parry"),
+      ([hero, move]) =>
+        move !== "swing" &&
+        !(hero === "swordswoman" && move === "parry") &&
+        !(hero === "eclipseMage" && move === "whirlwind"),
     ),
   )(
     "the %s gives half as much damage more with the best %s, and the other moves stay as they were",

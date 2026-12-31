@@ -523,9 +523,10 @@ export function stepEnemy(before: Enemy, around: Around): Outcome {
   const slid = slide(before, around.others);
   const chillSteps = Math.max(slid.chillSteps - 1, 0);
   const bleedSteps = Math.max(slid.bleedSteps - 1, 0);
+  const burnSteps = Math.max(slid.burnSteps - 1, 0);
   const slowSteps = Math.max(slid.slowSteps - 1, 0);
   const seal = stepSeal(slid.seal);
   const action = { ...slid.action, steps: slid.action.steps + 1 };
 
-  return act({ ...slid, chillSteps, bleedSteps, slowSteps, seal, action }, around);
+  return act({ ...slid, chillSteps, bleedSteps, burnSteps, slowSteps, seal, action }, around);
 }

@@ -1,7 +1,6 @@
 import { blessedDamage, blessedPower, type Blessing } from "./blessings/blessings";
 import { Miracles } from "./blessings/miracles";
 import { feedOwner } from "./combat/axe/bat-night";
-import { BLEEDING } from "./combat/axe/bleeding";
 import { CalledSkills, type Field } from "./combat/called/called-skills";
 import type { Foe } from "./combat/foe";
 import { cleanDelay, type LandedBlow, LateBlows } from "./combat/received/late-blows";
@@ -14,6 +13,7 @@ import {
   type StrikeKind,
 } from "./combat/strikes";
 import { damageWith } from "./combat/upgrades";
+import { dropsOn } from "./combat/wounds/drops";
 import { ATTACKS } from "./enemies/attacks/attacks";
 import { readPrey } from "./enemies/attacks/choose-attack";
 import { isInShape } from "./enemies/attacks/shape";
@@ -85,8 +85,17 @@ export class Fight {
     land: (owner, strike) => {
       this.land(owner, strike);
     },
-    seal: (foes, seal) => {
-      this.horde.seal(foes, seal);
+    seal: (foes) => {
+      this.horde.seal(foes);
+    },
+    doom: (foes, steps) => {
+      this.horde.doom(foes, steps);
+    },
+    breakShard: (foe, side) => {
+      this.horde.breakShard(foe, side);
+    },
+    pull: (rift) => {
+      this.horde.pull(rift);
     },
     slow: (foes) => {
       this.horde.slow(foes);
@@ -341,15 +350,10 @@ export class Fight {
     }
   }
 
-  /** The wounds hurt by themselves, for who opened them. */
+  /** The wounds and the fires hurt by themselves, for who opened them. */
   private dripWounds(): void {
-    for (const foe of this.horde.readDripping()) {
-      const here = { x: foe.x, z: foe.z };
-      const hits = [{ foe, damage: BLEEDING.damagePerSecond }];
-
-      if (foe.woundedBy !== null) {
-        this.land(foe.woundedBy, { kind: "bleeding", from: here, to: here, hits });
-      }
+    for (const { who, strike } of this.horde.readTargets().flatMap(dropsOn)) {
+      this.land(who, strike);
     }
   }
 

@@ -36,6 +36,8 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     isAngry: false,
     chillSteps: 0,
     bleedSteps: 0,
+    burnSteps: 0,
+    burntBy: null,
     slowSteps: 0,
     seal: null,
     woundedBy: null,

@@ -60,7 +60,11 @@ function createShadow(): Shadow {
     gone.mul(gone).mul(1.5),
   );
   const size = gone.oneMinus();
-  const tone = mix(paint(ECLIPSE.ink), paint(ECLIPSE.deep), step(0.72, chance));
+  // A few of them are thin lines of energy, which get longer as they go up.
+  const isLine = step(0.9, chance);
+  const long = mix(1, gone.mul(5).add(1), isLine);
+  const shape = vec3(mix(1, 0.22, isLine), long, long);
+  const tone = mix(paint(ECLIPSE.deep), paint(ECLIPSE.violet), step(0.55, chance));
   const places = new InstancedBufferAttribute(new Float32Array(MOST_PIECES * 3), 3);
   const pieces = new InstancedMesh(
     // A diamond that looks at the camera, which never turns.
@@ -70,11 +74,15 @@ function createShadow(): Shadow {
       .applyQuaternion(FACING_CAMERA)
       .setAttribute("start", places),
     createGlowPaint({
-      positionNode: rotate(positionGeometry.mul(size), turn)
+      positionNode: rotate(positionGeometry.mul(size).mul(shape), turn.mul(isLine.oneMinus()))
         .add(attribute<"vec3">("start", "vec3"))
         .add(drift),
-      colorNode: mix(tone, paint(ECLIPSE.violet), step(0.94, other).max(gone.mul(0.8))),
-      opacityNode: gone.mul(0.3).oneMinus(),
+      colorNode: mix(
+        mix(tone, paint(ECLIPSE.pale), gone.max(step(0.7, other).mul(0.7))),
+        paint(ECLIPSE.light),
+        isLine.max(step(0.92, other)),
+      ),
+      opacityNode: mix(0.62, 0.85, gone),
     }),
     MOST_PIECES,
   );

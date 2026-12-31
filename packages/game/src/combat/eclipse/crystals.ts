@@ -1,3 +1,4 @@
+import { type Enemy, isEnemy } from "../../enemies/enemy";
 import { type GroundPoint, headingTo, metersBetween } from "../../geometry/shapes";
 import { stopsArrow } from "../../movement/solids";
 import type { Player } from "../../players/player";
@@ -62,4 +63,11 @@ export function releasedCrystal(player: Player, foes: readonly Foe[]): Crystal |
   return prey === undefined
     ? { heading: heading + (crystal - (crystals - 1) / 2) * spread, prey: null }
     : { heading: headingTo(player, prey) + sideOf(crystal) * opening, prey: prey.id };
+}
+
+/** The fire that a crystal leaves on who it hits. Another one only starts its time again. */
+export const ABYSS_FIRE = { seconds: 1.5, secondsPerDrop: 0.5, damage: 2 } as const;
+
+export function isBurning(foe: Foe): foe is Enemy {
+  return isEnemy(foe) && foe.burnSteps > 0;
 }

@@ -211,13 +211,13 @@ A cajuína gives back 40 of health in the middle of a fight. The bag holds 3, an
 
 The page "Heróis" shows who can be played, with the art, the moves and the keys of each one. A press on a face chooses that hero at once, until the match starts, and the account remembers it. In a room, "Trocar herói" opens the same page. The buttons are the same for all, and each hero has other moves behind them:
 
-| Button     | Espadachim    | Arqueira                                                           | Dália                                                                   | Maga do Eclipse                                                 |
-| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: a dart, also while she walks                      |
-| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside         |
-| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação: five crystals that look for the sealed ones        |
-| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Passo Umbral: slides away, and nothing hurts at first           |
-| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals |
+| Button     | Espadachim    | Arqueira                                                           | Dália                                                                   | Maga do Eclipse                                                      |
+| ---------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Left mouse | Three cuts    | Three shots of ice that make who they hit slow                     | Three blows of a giant axe, and the third hurts more who bleeds         | Dardo Astral: darts, also while she walks. The third one is stronger |
+| Right      | Furacão       | Nevasca: arrows fall together and freeze everybody on a place      | Arremesso: the axe goes and comes back, and leaves who it cuts bleeding | Selo Lunar: a circle that slows and seals who is inside              |
+| Q          | Investida     | Rajada: twenty arrows in one second, which follow the pointer      | Bote: a leap that leaves everybody dizzy, but not a boss                | Constelação Abissal: five flames that look for the sealed ones       |
+| E          | Defesa        | Salto Glacial: leaps back and leaves ice that freezes who is close | Revoada: two bats that bite who is close                                | Ruptura Umbral: slides away and leaves a hole that pulls enemies     |
+| R          | Espada do Céu | Flecha Polar: a wide arrow that hurts 1.6 times more the frozen    | Noite da Morcega: a blow all around, and then a night that heals        | Eclipse Total: a beam through everybody, which breaks the seals      |
 
 The archer shoots while walking, a little slower than a run. An arrow of who walks leaves its way a little and takes 20% less health. Who stands still shoots straight and takes 20% more, and the arrow leaves a wider light.
 
@@ -241,15 +241,19 @@ While the axe is in the air her hands are empty, so for less than a second she c
 
 The Maga do Eclipse fights from far. Alone, her darts take little: she puts a seal on the enemies, and the other moves look for the seals. These are her numbers without upgrades:
 
-| Move          | Damage                                        | Wait | More                                                                                                                                         |
-| ------------- | --------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dardo Astral  | 6                                             | None | One each 0.35 seconds. It does not spend the seal                                                                                            |
-| Selo Lunar    | None                                          | 8 s  | A circle of 3 meters, up to 10 meters from her. It closes in 0.25 seconds, stays for 2, and who is inside walks at 70% of the speed          |
-| Constelação   | 11 for each of five crystals                  | 6 s  | The crystals share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan |
-| Passo Umbral  | None                                          | 5 s  | A slide of 4.6 meters. Nothing hurts her in the first 0.18 seconds. Standing still, she goes back from the aim                               |
-| Eclipse Total | 22 in each of six blows, and 70 for each seal | 45 s | A beam of 16 meters by 2.6, which goes through enemies and stops at the first thing that is solid                                            |
+| Move                | Damage                                                      | Wait | More                                                                                                                                                                                               |
+| ------------------- | ----------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dardo Astral        | 6, 6 and 9                                                  | None | One each 0.35 seconds. The third one also takes 4 from who is up to 1.2 meters from where it hits. It breaks the shards of the seal                                                                |
+| Selo Lunar          | 14 for a shard, or 8, 12, 16 and 30 in a boss               | 8 s  | A circle of 3 meters, up to 10 meters from her. It closes in 0.25 seconds, stays for 2, and who is inside walks at 70% of the speed                                                                |
+| Constelação Abissal | 11 for each of five flames, and 2 for each drop of the fire | 6 s  | The flames share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan. Who is hit burns for 1.5 seconds, once each 0.5        |
+| Ruptura Umbral      | 6 in each of four beats                                     | 5 s  | A slide of 4.6 meters. It leaves a hole of 2.5 meters for 2 seconds, which pulls everybody but the bosses. Nothing hurts her in the first 0.18 seconds. Standing still, she goes back from the aim |
+| Eclipse Total       | 22 in each of six blows, and 70 for each seal               | 45 s | A beam of 16 meters by 2.6, which goes through enemies and stops at the first thing that is solid                                                                                                  |
 
 A seal lasts for 4 seconds, and each circle seals the same enemy only once. There is one seal for each enemy, whoever put it there.
+
+A seal puts shards around the feet of who has it: one in a common enemy, which breaks from any side, and four in a boss, one on each side of the world. A dart breaks the shard of the side that it comes from, so the mage walks around a boss to break them all, and each one hurts more than the one before. The flames and the eclipse still find the seal after its shards are gone, and a new circle brings them back.
+
+Another flame only starts the time of the fire again, and there is one fire for each enemy.
 
 The Eclipse Total is the only strongest move that time makes ready, and not the blows. For the first 0.8 seconds she still aims, and a mark on the ground shows the exact width of the beam. Then the beam does not turn anymore. A sealed enemy that it touches carries a small eclipse, and all of them break together, once, when she closes the hand. She cannot walk during it, and blows still hurt her.
 

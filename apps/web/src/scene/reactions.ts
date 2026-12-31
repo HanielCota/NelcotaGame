@@ -267,6 +267,8 @@ export class Reactions {
       this.ice.freeze(to);
     }
 
+    this.eclipse.land(strike, to);
+
     if (strike === "nightfall") {
       this.nights[this.nextNight]?.burst(to);
       this.nextNight = (this.nextNight + 1) % NIGHTS;
@@ -322,8 +324,13 @@ export class Reactions {
       this.eclipse.flash({ x, z }, star);
     }
 
+    if (strike === "shardBreak" || strike === "lastShard") {
+      this.eclipse.breakShard({ x, z }, damage);
+    }
+
     if (strike === "eclipseBurst") {
       this.throw(BURSTS.manyStarShards, { x, z }, 1.2);
+      this.eclipse.crown({ x, z });
     }
 
     return snowflake !== null || star !== null;

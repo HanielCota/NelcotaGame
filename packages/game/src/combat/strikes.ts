@@ -29,7 +29,12 @@ export type StrikeKind =
   | "batBite"
   | "nightfall"
   | "bleeding"
+  | "darkNova"
   | "lunarSeal"
+  | "shardBreak"
+  | "lastShard"
+  | "abyssFire"
+  | "riftPulse"
   | "eclipseBeam"
   | "eclipseBurst"
   | "ember"
@@ -53,6 +58,8 @@ interface StrikeEffect {
   readonly isQuiet: boolean;
   /** It opens a wound that goes on hurting. */
   readonly bleeds: boolean;
+  /** It leaves a fire that goes on hurting for a moment. */
+  readonly burns: boolean;
   /** For how long it leaves somebody dizzy. Never a boss. */
   readonly dizzySeconds: number;
   /** In the night of the bat, it gives health back to who gave it. */
@@ -66,6 +73,7 @@ const STEEL = {
   givesPower: true,
   isQuiet: false,
   bleeds: false,
+  burns: false,
   dizzySeconds: 0,
   feeds: false,
 } as const;
@@ -105,8 +113,15 @@ export const STRIKE_EFFECTS: Record<StrikeKind, StrikeEffect> = {
   },
   // Time fills the power of the mage, and not her blows.
   astralDart: { ...SPELL, move: "swing", push: 2, isLight: true },
+  strongDart: { ...SPELL, move: "swing", push: 4, isLight: true },
+  darkNova: { ...SPELL, move: "swing", push: 1.5, isLight: true },
   lunarSeal: { ...SPELL, move: "whirlwind", push: 0, isLight: true, isQuiet: true },
-  starCrystal: { ...SPELL, move: "dash", push: 1.5, isLight: true },
+  shardBreak: { ...SPELL, move: "whirlwind", push: 0, isLight: true, isQuiet: true },
+  lastShard: { ...SPELL, move: "whirlwind", push: 0, isLight: true, isQuiet: true },
+  starCrystal: { ...SPELL, move: "dash", push: 1.5, isLight: true, burns: true },
+  abyssFire: { ...SPELL, move: "dash", push: 0, isLight: true, isQuiet: true },
+  // Without a push, or each pulse would throw out who the hole is pulling.
+  riftPulse: { ...SPELL, move: "parry", push: 0, isLight: true, isQuiet: true },
   eclipseBeam: { ...SPELL, move: "skySword", push: 1 },
   eclipseBurst: { ...SPELL, move: "skySword", push: 9 },
   ember: { ...STEEL, move: null, push: 0, isLight: true, givesPower: false },

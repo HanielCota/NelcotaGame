@@ -124,6 +124,10 @@ export interface Enemy extends Foe {
   readonly bleedSteps: number;
   /** Who opened the wound, or null when there is none. */
   readonly woundedBy: string | null;
+  /** Steps in which the black fire still hurts. */
+  readonly burnSteps: number;
+  /** Who lit it, or null when there is none. */
+  readonly burntBy: string | null;
   /** What it did before, so a boss does not repeat itself. */
   readonly lastAttack: AttackKind | null;
   /** The repeats of an attack are part of it. */
@@ -298,6 +302,8 @@ export function hangEnemy(
     | "seal"
     | "bleedSteps"
     | "woundedBy"
+    | "burnSteps"
+    | "burntBy"
     | "lastAttack"
     | "attacksDone"
     | "action"
@@ -323,6 +329,8 @@ export function hangEnemy(
     seal: null,
     bleedSteps: 0,
     woundedBy: null,
+    burnSteps: 0,
+    burntBy: null,
     lastAttack: null,
     attacksDone: 0,
     action: { kind: height === 0 ? "calm" : "hanging", steps: 0 },

@@ -5,8 +5,10 @@ import { createBatFlockMaker } from "./bats/bat-flock";
 import { createThrownAxeMaker, type FlyingAxe } from "./bats/thrown-axe";
 import { loadBatAxe } from "./characters/weapons/bat-axe";
 import { Pool } from "./drawing/pool";
+import { createFlameShot, isFlame } from "./eclipse/abyss/flame-shot";
+import { createDartShotMaker, isDart } from "./eclipse/dart/dart-shot";
 import { createMoonCircle } from "./eclipse/moon-circle";
-import { createStarShotMaker, isStar } from "./eclipse/star-shot";
+import { createUmbralRift } from "./eclipse/rift/umbral-rift";
 import { createHeartMaker } from "./effects/heart";
 import { createEnemies, type Enemies } from "./enemies/enemies";
 import { createArrowEchoes } from "./ice/arrow-echoes";
@@ -67,11 +69,12 @@ interface Makers {
   createThrownAxe: () => FlyingAxe;
 }
 
-/** The arrows of ice, the darts and the crystals in the air, each kind with its own drawing. */
+/** The arrows of ice, the darts and the fires in the air, each kind with its own drawing. */
 function createFlights(parent: Group): (arrows: ShownFight["arrows"], seconds: number) => void {
   const echoes = createArrowEchoes();
   const arrows = new Pool(parent, createIceArrowMaker());
-  const stars = new Pool(parent, createStarShotMaker(), CONSTELLATION.crystals);
+  const darts = new Pool(parent, createDartShotMaker());
+  const flames = new Pool(parent, createFlameShot, CONSTELLATION.crystals);
 
   return (flying, seconds) => {
     const drawn = echoes.follow(flying, seconds);
@@ -79,8 +82,26 @@ function createFlights(parent: Group): (arrows: ShownFight["arrows"], seconds: n
     arrows.show(drawn.filter(isIce), (drawing, arrow) => {
       drawing.show(arrow);
     });
-    stars.show(drawn.filter(isStar), (drawing, star) => {
-      drawing.show(star);
+    darts.show(drawn.filter(isDart), (drawing, dart) => {
+      drawing.show(dart);
+    });
+    flames.show(drawn.filter(isFlame), (drawing, flame) => {
+      drawing.show(flame);
+    });
+  };
+}
+
+/** What the mage opens on the ground: the circle of the moons and the hole of the rift. */
+function createEclipseGrounds(parent: Group): (fight: ShownFight) => void {
+  const moons = new Pool(parent, createMoonCircle);
+  const rifts = new Pool(parent, createUmbralRift);
+
+  return ({ lunarFields, umbralRifts }) => {
+    moons.show(lunarFields, (drawing, field) => {
+      drawing.show(field);
+    });
+    rifts.show(umbralRifts, (drawing, rift) => {
+      drawing.show(rift);
     });
   };
 }
@@ -98,7 +119,7 @@ function createFightView(
   const seals = new Pool(object, createSkySeal);
   const swords = new Pool(object, createSkySword);
   const showFlights = createFlights(object);
-  const moons = new Pool(object, createMoonCircle);
+  const showGrounds = createEclipseGrounds(object);
   const rains = new Pool(object, createBlizzard);
   const axes = new Pool(object, createThrownAxe);
   const flocks = new Pool(object, createBatFlockMaker());
@@ -126,9 +147,7 @@ function createFightView(
         drawing.show(sword);
       });
       showFlights(fight.arrows, seconds);
-      moons.show(fight.lunarFields, (drawing, field) => {
-        drawing.show(field);
-      });
+      showGrounds(fight);
       rains.show(fight.arrowRains, (drawing, rain) => {
         drawing.show(rain);
       });

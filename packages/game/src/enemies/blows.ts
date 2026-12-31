@@ -1,8 +1,11 @@
-import { renewedBleeding } from "../combat/axe/bleeding";
+import { BLEEDING } from "../combat/axe/bleeding";
 import type { Whirlwind } from "../combat/called/whirlwind";
 import { WIND } from "../combat/called/whirlwind";
+import { ABYSS_FIRE } from "../combat/eclipse/crystals";
+import { UMBRAL_RIFT, type UmbralRift } from "../combat/eclipse/umbral-rift";
 import { gapTo } from "../combat/foe";
 import { STRIKE_EFFECTS, type StrikeKind } from "../combat/strikes";
+import { renewedWound } from "../combat/wounds/wound";
 import { approach, lerp, wrapTurn } from "../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
 import { fitsBody, moveBody } from "../movement/body";
@@ -120,7 +123,7 @@ function pushAfter(enemy: Enemy, action: EnemyAction, { strike, from }: Blow): G
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
 export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
   const { who, strike, damage } = blow;
-  const { chillSeconds, bleeds } = STRIKE_EFFECTS[strike];
+  const { chillSeconds, bleeds, burns } = STRIKE_EFFECTS[strike];
   const health = Math.max(enemy.health - damage, 0);
 
   if (health > 0 && isBlocked(enemy, blow)) {
@@ -134,8 +137,10 @@ export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
     health,
     push: pushAfter(enemy, action, blow),
     chillSteps: Math.max(enemy.chillSteps, stepsIn(chillSeconds)),
-    bleedSteps: bleeds ? renewedBleeding(enemy.bleedSteps) : enemy.bleedSteps,
+    bleedSteps: bleeds ? renewedWound(enemy.bleedSteps, BLEEDING) : enemy.bleedSteps,
     woundedBy: bleeds ? who : enemy.woundedBy,
+    burnSteps: burns ? renewedWound(enemy.burnSteps, ABYSS_FIRE) : enemy.burnSteps,
+    burntBy: burns ? who : enemy.burntBy,
     action,
   };
 }
@@ -147,6 +152,22 @@ export function isCaughtByWind(wind: GroundPoint, enemy: Enemy): boolean {
   }
 
   return gapTo(wind, enemy) <= WIND.reach;
+}
+
+/** One step closer to the middle of the hole. A boss does not even move, nor who is in the air. */
+export function pullEnemy(enemy: Enemy, rift: UmbralRift): Enemy {
+  const isHeavy = ENEMIES[enemy.kind].isBoss || enemy.height > 0 || !canStandHere(enemy);
+  const meters = metersBetween(enemy, rift);
+  const isInside = gapTo(rift, enemy) <= UMBRAL_RIFT.reach && meters > UMBRAL_RIFT.closestMeters;
+
+  if (isHeavy || !isInside) {
+    return enemy;
+  }
+
+  const pulled = Math.min(UMBRAL_RIFT.metersPerSecond * STEP_SECONDS, meters);
+  const { x, z } = pointAhead({ x: 0, z: 0 }, headingTo(enemy, rift), pulled);
+
+  return { ...enemy, ...moveBody(enemy, { x, z }, feetOf(enemy)) };
 }
 
 /** Turns an enemy around the eye of the wind, which went from one place to another. */
