@@ -24,17 +24,20 @@ import rocksUrl from "../../../assets/models/stones/rocks.glb";
 import logUrl from "../../../assets/models/trees/log.glb";
 import stumpUrl from "../../../assets/models/trees/stump.glb";
 import { createRunePaint } from "../stones/rune-paint";
+import { createMill } from "./mill";
 import { createProp, type ModelPaint } from "./prop";
 
 interface FurnitureModel {
   readonly url: string;
   readonly createPaint?: ModelPaint;
+  /** For a model that is more than one still shape. */
+  readonly create?: typeof createProp;
 }
 
 const MODELS: Record<LandmarkKind, FurnitureModel> = {
   house: { url: houseUrl },
   bandstand: { url: bandstandUrl },
-  mill: { url: millUrl },
+  mill: { url: millUrl, create: createMill },
   bridge: { url: bridgeUrl },
   arch: { url: archUrl },
   log: { url: logUrl },
@@ -66,10 +69,10 @@ export async function createFurniture(land: Land): Promise<Group> {
   const furniture = new Group();
   const props = KINDS.flatMap((kind) => {
     const places = [...landmarksOf(land, kind)];
-    const { url, createPaint } = MODELS[kind];
+    const { url, createPaint, create = createProp } = MODELS[kind];
 
     // Nobody downloads what this land does not have.
-    return places.length === 0 ? [] : [createProp(url, places, createPaint)];
+    return places.length === 0 ? [] : [create(url, places, createPaint)];
   });
 
   furniture.add(...(await Promise.all(props)));
