@@ -1,6 +1,7 @@
 import { FENCE_POSTS, LANDMARKS } from "../landmarks";
 import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE, WALK_RADIUS } from "../places";
 import { ORCHARD_TREES } from "../plants";
+import { QUARRY_THINGS } from "../quarry";
 import { CLEARINGS, TRAILS } from "../trails";
 import { DUMMY_SPOTS } from "../training-yard";
 import { BOARDWALKS, BROOK_POOLS, BROOKS, FORDS, LAGOON, PIER, PUDDLES } from "../waters";
@@ -30,7 +31,7 @@ export const MEADOW: Land = {
   places: PLACES,
   orchard: ORCHARD_TREES,
   landmarks: LANDMARKS,
-  things: {},
+  things: QUARRY_THINGS,
   fences: FENCE_POSTS,
   decks: [PIER, ...BOARDWALKS],
   dummies: DUMMY_SPOTS,
@@ -46,7 +47,7 @@ export const MEADOW: Land = {
     /** On the narrow trail from the bandstand to the stone circle. */
     goldCashew: { x: 19.4, z: -30.6 },
     /** In the middle of the dust of the quarry, with room for all of its fight. */
-    stoneCashew: { x: 33, z: 19.7 },
+    stoneCashew: { x: QUARRY.x, z: QUARRY.z },
     /** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
     kingCashew: { x: STONE_CIRCLE.x, z: STONE_CIRCLE.z - 5.5 },
   },
@@ -54,7 +55,7 @@ export const MEADOW: Land = {
     queenNut: { x: -21.7, z: 14.8 },
     mudCashew: { x: -45.9, z: -14 },
     goldCashew: { x: 20.4, z: -38.3 },
-    stoneCashew: { x: 37.2, z: 13.2 },
+    stoneCashew: { x: 38.4, z: 14.8 },
   },
   /** The end of a branch of the ancient tree. */
   lastPerch: { x: 4, z: -55.7, height: 7.4 },

@@ -83,11 +83,11 @@ export const TRAILS: GroundLine[] = [
     halfWidth: SIDE_HALF_WIDTH,
     points: pointsOf([
       [24, -3],
-      [22.6, 3],
-      [22.4, 9],
-      [25, 14.5],
-      [24, 19],
-      [18.6, 21],
+      [21, 3],
+      [18.4, 9],
+      [18.4, 15],
+      [20.8, 19.4],
+      [18, 21.4],
       [13, 21.8],
       [5.2, 21.5],
     ]),
@@ -143,10 +143,9 @@ export const CLEARINGS: GroundArea[] = [
   // The yard of the ranch, from the campfire to the steps of the house.
   { x: 0.6, z: 37.6, radiusX: 8, radiusZ: 4.8 },
   { x: -8.8, z: 36.9, radiusX: 6.2, radiusZ: 3 },
-  // The quarry, up to the foot of its wall.
-  { x: 31.6, z: 20.4, radiusX: 10.6, radiusZ: 9.6 },
-  disc(33.9, 16.3, 10.2),
-  disc(26, 12.5, 3),
+  // The quarry, up to the foot of its steps, and its entrance.
+  disc(33, 19.7, 10.6),
+  disc(23, 20.2, 2.9),
   // The mud of the marsh, where no grass grows.
   { x: -24.6, z: -20.2, radiusX: 9.8, radiusZ: 6.9 },
   { x: 25.5, z: -6.9, radiusX: 6.8, radiusZ: 6.4 },

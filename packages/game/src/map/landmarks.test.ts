@@ -9,9 +9,10 @@ import {
   metersBetween,
   type Placement,
 } from "../geometry/shapes";
-import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL, QUARRY_WALL } from "./landmarks";
+import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL } from "./landmarks";
 import { MAP_RADIUS, RANCH } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
+import { QUARRY_THINGS } from "./quarry";
 import { STANDING_STONES } from "./stone-circle";
 import { terrainAt } from "./terrain";
 import { TRAILS } from "./trails";
@@ -61,14 +62,15 @@ const lostSunflowers = SUNFLOWERS.filter(({ x, z }) => {
   return Math.min(path, water) < 0.3 || distanceToAreas(rooms, x, z) < 0;
 });
 
-/** Half of the side of a rock of the quarry, measured in its model. */
-const LEDGE_HALF_METERS = 2.3;
+/** How wide a stone of the quarry is, measured in its drawing. */
+const STONE_METERS = 3.3;
 
-const wallGaps = QUARRY_WALL.slice(1).map((ledge, index) => {
-  const before = QUARRY_WALL[index] ?? ledge;
-
-  return metersBetween(before, ledge) - LEDGE_HALF_METERS * (before.scale + ledge.scale);
-});
+/** The widest step from one stone to the next along the top row, which is closed from end to end. */
+const widestStep = Math.max(
+  ...QUARRY_THINGS.grassyStone
+    .slice(1)
+    .map((stone, index) => metersBetween(QUARRY_THINGS.grassyStone[index] ?? stone, stone)),
+);
 
 const CROWN_RADIUS = 2.4;
 const CROWN_HIDES_METERS = 4.5;
@@ -136,8 +138,8 @@ test("no trail runs into a fence, because each one has a gate where the trails p
   expect(stopped).toEqual([]);
 });
 
-test("the wall of the quarry has no gap between two rocks", () => {
-  expect(Math.max(...wallGaps)).toBeLessThan(0);
+test("the steps of the quarry have no gap between two stones", () => {
+  expect(widestStep).toBeLessThan(STONE_METERS);
 });
 
 test("no wild tree grows in the ranch", () => {

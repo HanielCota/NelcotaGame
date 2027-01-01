@@ -45,6 +45,7 @@ import { createWater } from "../water/water";
 import { loadWaterPattern } from "../water/water-pattern";
 import { createWaterfall } from "../water/waterfall";
 import { holdStill } from "./hold-still";
+import { createQuarry } from "./quarry";
 
 const WHOLE_MAP = disc(0, 0, MAP_RADIUS);
 
@@ -96,6 +97,7 @@ export async function createMeadow(): Promise<Group> {
   meadow.add(...[grass, createFlowers(beds), createFallenLeaves(), createAir()].map(asDecoration));
   meadow.add(createLilies(), createCattails(), createBushes(), createForest(), createBuritis());
   meadow.add(createDecks(land), createFences(land), createPartyFlags(), ...water, ...models);
+  meadow.add(createQuarry(land));
   meadow.add(createFire(CAMPFIRE), ...createSmoke(HOUSE, CAMPFIRE));
   meadow.add(asDecoration(createButterflies(choosePerches(SUNFLOWERS, beds))));
 
