@@ -8,7 +8,7 @@ import type { Foe } from "../foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "../moves";
 import { COMBO_SECONDS } from "../skills";
 import { stepIntoSwing } from "../stride";
-import { waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import { AXE_THROW, BAT_CALL, BAT_POUNCE, CLEAVES, NIGHTFALL } from "./axe-skills";
 import { UNARMED_STEPS } from "./thrown-axe";
 
@@ -38,7 +38,7 @@ function startAxeThrow(player: Player, command: Command, foes: readonly Foe[]): 
     ...player,
     heading: aimSkill(player, command, foes),
     action: { kind: "axeThrow", steps: 0 },
-    waits: { ...player.waits, whirlwind: waitSteps(player, "whirlwind", AXE_THROW.wait) },
+    waits: { ...player.waits, whirlwind: waitSteps(player, AXE_THROW.wait) },
     unarmedSteps: UNARMED_STEPS,
   };
 }
@@ -56,7 +56,7 @@ function startBatPounce(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: headingTowards(player, target) ?? player.heading,
     action: { kind: "batPounce", steps: 0, from: { x: player.x, z: player.z }, meters },
-    waits: { ...player.waits, dash: waitSteps(player, "dash", BAT_POUNCE.wait) },
+    waits: { ...player.waits, dash: waitSteps(player, BAT_POUNCE.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(BAT_POUNCE.landsAt)),
   };
 }
@@ -65,7 +65,7 @@ function startBatCall(player: Player): Player {
   return {
     ...player,
     action: { kind: "batCall", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player, "parry", BAT_CALL.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, BAT_CALL.wait) },
   };
 }
 

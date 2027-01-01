@@ -6,7 +6,6 @@ import { KATANA_FORM, type LeafForm } from "../combat/leaves/leaf-form";
 import { foldBody, type PaperBody } from "../combat/paper/folded-body";
 import type { ComboStep } from "../combat/skills";
 import { CALM_STORM, type StormForm } from "../combat/storm/storm-form";
-import { type Levels, NO_LEVELS } from "../combat/upgrades";
 import type { GroundPoint } from "../geometry/shapes";
 import type { HeroKind } from "./hero";
 import type { OutfitName } from "./outfits";
@@ -33,7 +32,6 @@ const HEALTH_PER_REBIRTH = 10;
 
 /** What somebody bought before a match. */
 export interface Kit {
-  readonly levels: Levels;
   /** Null for the clothes that the hero always had. */
   readonly outfit: OutfitName | null;
   /** How many drinks are left in the bag. */
@@ -41,7 +39,7 @@ export interface Kit {
 }
 
 /** Of who never bought anything. */
-export const NO_KIT: Kit = { levels: NO_LEVELS, outfit: null, drinks: 0 };
+export const NO_KIT: Kit = { outfit: null, drinks: 0 };
 
 /** What somebody brings to a match, and does not lose when they fall. */
 export interface Build extends Kit {
@@ -105,7 +103,7 @@ export function mostHealthOf({ hero, rebirths }: Pick<Player, "hero" | "rebirths
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
-  const { hero, levels, outfit, drinks, gifts, rebirths, purse } = {
+  const { hero, outfit, drinks, gifts, rebirths, purse } = {
     hero: "swordswoman" as const,
     gifts: NO_GIFTS,
     rebirths: 0,
@@ -116,7 +114,6 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
 
   return {
     hero,
-    levels,
     outfit,
     drinks,
     gifts,

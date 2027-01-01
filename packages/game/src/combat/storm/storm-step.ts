@@ -2,7 +2,7 @@ import type { Player } from "../../players/player";
 import { stepsIn } from "../../time";
 import { isNow } from "../action";
 import type { Foe } from "../foe";
-import { waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import { quickened } from "./storm-action";
 import {
   ascend,
@@ -45,7 +45,7 @@ function stepDaggers(
 
   return {
     daggers: more,
-    daggerSteps: more < MARKED_DAGGER.charges ? waitSteps(player, "whirlwind", seconds) : 0,
+    daggerSteps: more < MARKED_DAGGER.charges ? waitSteps(player, seconds) : 0,
   };
 }
 

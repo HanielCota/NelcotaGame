@@ -7,7 +7,7 @@ import { aimFoe, aimPlace, aimShot, headingTowards } from "../aiming/aim";
 import type { Foe } from "../foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "../moves";
 import { COMBO_SECONDS } from "../skills";
-import { waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import type { PaperAction } from "./paper-action";
 import {
   BOMB_THROW,
@@ -69,7 +69,7 @@ function callButterflies(player: Player, command: Command, foes: readonly Foe[])
   return send(
     player,
     { kind: "butterflyCall", steps: 0, target },
-    { whirlwind: waitSteps(player, "whirlwind", BUTTERFLY_CALL.wait) },
+    { whirlwind: waitSteps(player, BUTTERFLY_CALL.wait) },
   );
 }
 
@@ -77,7 +77,7 @@ function bury(player: Player, command: Command, foes: readonly Foe[]): Player {
   return send(
     player,
     { kind: "whiteBurial", steps: 0, ...findTarget(player, command, foes, WHITE_BURIAL) },
-    { dash: waitSteps(player, "dash", WHITE_BURIAL.wait) },
+    { dash: waitSteps(player, WHITE_BURIAL.wait) },
   );
 }
 
@@ -87,7 +87,7 @@ function callClones(player: Player, command: Command, foes: readonly Foe[]): Pla
   return send(
     player,
     { kind: "cloneCall", steps: 0, target },
-    { clones: waitSteps(player, "whirlwind", CLONE_CALL.wait) },
+    { clones: waitSteps(player, CLONE_CALL.wait) },
   );
 }
 
@@ -113,7 +113,7 @@ function dance(player: Player): Player {
   return {
     ...player,
     action: { kind: "sheetDance", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player, "parry", SHEET_DANCE.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, SHEET_DANCE.wait) },
   };
 }
 

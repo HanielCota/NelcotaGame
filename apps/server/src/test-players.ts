@@ -1,9 +1,6 @@
-import { NO_LEVELS } from "@nelcota/game";
-
 import type { Players } from "./accounts/account-players";
 import type { Friendships } from "./contacts/friendships";
 import type { Shop } from "./profiles/shop";
-import type { Upgrades } from "./profiles/upgrades";
 import type { Wallets } from "./profiles/wallets";
 
 const COOKIE = "test-player=";
@@ -40,22 +37,6 @@ export const NO_FRIENDSHIPS: Friendships = {
 
 /** For the tests where nobody wins coins. The ones about coins use a real database. */
 export const NO_WALLETS: Wallets = { read: () => 0, pay: () => new Map(), defer: () => undefined };
-
-/** For the tests where nobody has coins to make anything better. */
-export const NO_UPGRADES: Upgrades = {
-  read: () => ({
-    swordswoman: NO_LEVELS,
-    iceArcher: NO_LEVELS,
-    vampireMaid: NO_LEVELS,
-    eclipseMage: NO_LEVELS,
-    bonfireMage: NO_LEVELS,
-    paperAngel: NO_LEVELS,
-    leafSwordsman: NO_LEVELS,
-    stormRunner: NO_LEVELS,
-  }),
-  readHero: () => NO_LEVELS,
-  buy: () => "tooExpensive",
-};
 
 /** For the tests where nobody has coins to buy anything. */
 export const NO_SHOP: Shop = {

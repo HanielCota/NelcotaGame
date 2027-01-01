@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { NO_LEVELS } from "@nelcota/game";
 import { PROFILE_PATH, readPreferences, readProfile } from "@nelcota/protocol";
 
 import {
@@ -15,16 +14,6 @@ import { preference, wallet } from "./tables";
 import { createWallets } from "./wallets";
 
 const NOTHING_CHOSEN = readPreferences();
-const NO_HERO_LEVELS = {
-  swordswoman: NO_LEVELS,
-  iceArcher: NO_LEVELS,
-  vampireMaid: NO_LEVELS,
-  eclipseMage: NO_LEVELS,
-  bonfireMage: NO_LEVELS,
-  paperAngel: NO_LEVELS,
-  leafSwordsman: NO_LEVELS,
-  stormRunner: NO_LEVELS,
-};
 
 let server: TestServer;
 
@@ -72,7 +61,6 @@ describe("the profile", () => {
     expect(await read(ana)).toEqual({
       coins: 0,
       preferences: NOTHING_CHOSEN,
-      levels: NO_HERO_LEVELS,
       goods: NO_SHOP.read(""),
     });
 
@@ -231,7 +219,6 @@ describe("the server refuses", () => {
     expect(await read(ana)).toEqual({
       coins: 0,
       preferences: NOTHING_CHOSEN,
-      levels: NO_HERO_LEVELS,
       goods: NO_SHOP.read(""),
     });
   });

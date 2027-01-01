@@ -6,7 +6,7 @@ import { aimPlace, aimShot, aimSkill, headingTowards } from "../aiming/aim";
 import type { Foe } from "../foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "../moves";
 import { COMBO_SECONDS } from "../skills";
-import { waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import { EMBER_CLOAK, FLAME_LANE, HEARTH_CALL, METEOR_CALL, SPARK } from "./bonfire-skills";
 
 function startSpark(player: Player, command: Command, foes: readonly Foe[]): Player {
@@ -27,7 +27,7 @@ function startHearthCall(player: Player, command: Command, foes: readonly Foe[])
     ...player,
     heading: headingTowards(player, target) ?? player.heading,
     action: { kind: "hearthCall", steps: 0, target },
-    waits: { ...player.waits, whirlwind: waitSteps(player, "whirlwind", HEARTH_CALL.wait) },
+    waits: { ...player.waits, whirlwind: waitSteps(player, HEARTH_CALL.wait) },
   };
 }
 
@@ -36,7 +36,7 @@ function startFlameLane(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimSkill(player, command, foes),
     action: { kind: "flameLane", steps: 0 },
-    waits: { ...player.waits, dash: waitSteps(player, "dash", FLAME_LANE.wait) },
+    waits: { ...player.waits, dash: waitSteps(player, FLAME_LANE.wait) },
   };
 }
 
@@ -44,7 +44,7 @@ function startEmberCloak(player: Player): Player {
   return {
     ...player,
     action: { kind: "emberCloak", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player, "parry", EMBER_CLOAK.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, EMBER_CLOAK.wait) },
   };
 }
 

@@ -1,7 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { NO_LEVELS } from "@nelcota/game";
-
 import {
   MAX_COINS,
   readPreferenceChange,
@@ -42,16 +40,6 @@ const NO_GOODS = {
     leafSwordsman: null,
     stormRunner: null,
   },
-};
-const NO_HERO_LEVELS = {
-  swordswoman: NO_LEVELS,
-  iceArcher: NO_LEVELS,
-  vampireMaid: NO_LEVELS,
-  eclipseMage: NO_LEVELS,
-  bonfireMage: NO_LEVELS,
-  paperAngel: NO_LEVELS,
-  leafSwordsman: NO_LEVELS,
-  stormRunner: NO_LEVELS,
 };
 
 describe("what was kept about somebody", () => {
@@ -136,7 +124,6 @@ describe("the coins", () => {
       JSON.stringify({
         coins,
         preferences: NOTHING_CHOSEN,
-        levels: NO_HERO_LEVELS,
         goods: NO_GOODS,
       }),
     );

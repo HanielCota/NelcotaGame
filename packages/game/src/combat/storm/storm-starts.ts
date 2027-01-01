@@ -8,7 +8,7 @@ import { type Foe, gapTo } from "../foe";
 import { type Move, ROLL } from "../moves";
 import { COMBO_SECONDS, DODGE } from "../skills";
 import { stepIntoSwing } from "../stride";
-import { type UpgradedMove, waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import type { TopStage } from "./storm-action";
 import {
   afterJump,
@@ -51,8 +51,8 @@ function withStorm(player: Player, change: (storm: StormForm) => Partial<StormFo
   return storm === null ? player : { ...player, storm: { ...storm, ...change(storm) } };
 }
 
-function stormWait(player: Player, move: UpgradedMove, seconds: number): number {
-  return waitSteps(player, move, seconds * stormWaitShare(player));
+function stormWait(player: Player, seconds: number): number {
+  return waitSteps(player, seconds * stormWaitShare(player));
 }
 
 function startCut(player: Player, command: Command, foes: readonly Foe[]): Player {
@@ -98,7 +98,7 @@ function startDagger(player: Player, command: Command, foes: readonly Foe[]): Pl
     return withStorm(thrown, (now) => addDaggers(player, now, heading));
   }
 
-  const recharge = stormWait(player, "whirlwind", MARKED_DAGGER.secondsPerCharge);
+  const recharge = stormWait(player, MARKED_DAGGER.secondsPerCharge);
   const daggers = Math.max(storm.daggers - 1, 0);
   const daggerSteps = storm.daggerSteps === 0 ? recharge : storm.daggerSteps;
 
@@ -136,7 +136,7 @@ function startTop(player: Player, command: Command, foes: readonly Foe[]): Playe
         stage: stageOfTop(storm?.topSteps ?? 0),
         isJumped: storm !== null && storm.jumpedSteps > 0,
       },
-      waits: { ...waits, dash: stormWait(player, "dash", THUNDER_TOP.wait) },
+      waits: { ...waits, dash: stormWait(player, THUNDER_TOP.wait) },
     },
     () => ({ topSteps: null, jumpedSteps: 0 }),
   );
@@ -174,7 +174,7 @@ function startJump(player: Player, command: Command, foes: readonly Foe[]): Play
   const heading = headingTowards(player, mark) ?? player.heading;
   const beyond = carrier === undefined ? 0 : carrier.radius + MARK_JUMP.beyond;
   const target = landingAt(player, pointAhead(mark, heading, beyond));
-  const wait = isAscended(player) ? 0 : waitSteps(player, "parry", MARK_JUMP.wait);
+  const wait = isAscended(player) ? 0 : waitSteps(player, MARK_JUMP.wait);
 
   return withStorm(
     {

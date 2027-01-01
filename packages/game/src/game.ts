@@ -157,18 +157,7 @@ export {
   type SkillReach,
 } from "./combat/aiming/skill-reach";
 export { COUNTER, DASH, DODGE, FINISH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./combat/skills";
-export { numbersOfMove, type MoveNumbers } from "./balance/hero-combat";
 export type { StrikeKind } from "./combat/strikes";
-export {
-  damageWith,
-  type Levels,
-  NO_LEVELS,
-  priceOfLevel,
-  TOP_LEVEL,
-  UPGRADED_MOVES,
-  type UpgradedMove,
-  waitWith,
-} from "./combat/upgrades";
 export { type Whirlwind, WIND } from "./combat/called/whirlwind";
 export {
   dyingSecondsOf,

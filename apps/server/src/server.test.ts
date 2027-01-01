@@ -14,14 +14,7 @@ import {
 import { NOW } from "./rooms/test-fighter";
 import { type GameServer, startServer } from "./server";
 import { TestLine, TestPage } from "./test-page";
-import {
-  NO_FRIENDSHIPS,
-  NO_SHOP,
-  NO_UPGRADES,
-  NO_WALLETS,
-  signedInAs,
-  TEST_PLAYERS,
-} from "./test-players";
+import { NO_FRIENDSHIPS, NO_SHOP, NO_WALLETS, signedInAs, TEST_PLAYERS } from "./test-players";
 
 let server: GameServer;
 
@@ -32,7 +25,6 @@ beforeEach(() => {
     friendships: NO_FRIENDSHIPS,
     players: TEST_PLAYERS,
     wallets: NO_WALLETS,
-    upgrades: NO_UPGRADES,
     shop: NO_SHOP,
   });
 });

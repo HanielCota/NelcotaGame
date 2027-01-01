@@ -306,20 +306,6 @@ Each enemy that is defeated gives coins to everybody who is in the match, whoeve
 
 Who fell or lost the connection for a moment receives them too. The coins of a phase wait beside the total, as "+45", and enter the account only when its last boss falls. Until then they are lost with the phase, or with who leaves the match, and the menu says so over "Sair da partida". Opening the page again in the same match keeps them. The server decides how many, and writes the ones that were paid in the account four times per second.
 
-## The upgrades
-
-"Melhorias", in the screens before a match, sells better moves for coins. Each hero has their own levels, and each of the five moves goes from level 0 to 5, one after the other. The roll has none.
-
-| Level | Coins | Coins of the strongest move | Damage | Wait |
-| ----- | ----- | --------------------------- | ------ | ---- |
-| 1     | 60    | 90                          | +10%   | -6%  |
-| 2     | 120   | 180                         | +20%   | -12% |
-| 3     | 240   | 360                         | +30%   | -18% |
-| 4     | 400   | 600                         | +40%   | -24% |
-| 5     | 600   | 900                         | +50%   | -30% |
-
-The attack and the strongest move have no wait, so they only win damage. What the Maga da Fogueira gives to her friends, health or protection, grows with the same share as the damage. The strongest one still fills with the usual damage of the blows, so no level fills it sooner. A match uses the levels that the person had when they entered it. A match that is won gives around 1,500 coins.
-
 ## The shop
 
 "Loja", in the screens before a match, sells clothes and a drink for coins.
@@ -357,7 +343,7 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. Common blows do not break the ice. It never holds a boss, which only gets cold: 4 seconds with the Nevasca and 3 with the Salto Glacial. So a boss goes on with its attack, and the Flecha Polar does not hurt it more.
 
-Margot fights up close with a giant axe. She holds it with both hands, and rests it on her shoulder when she stands and runs. It is almost as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
+Margot fights up close with a giant axe. She holds it with both hands, and rests it on her shoulder when she stands and runs. It is almost as long as she is tall, but only the numbers below say how far it reaches. These are her numbers:
 
 | Move             | Damage                        | Wait                     | More                                                                                  |
 | ---------------- | ----------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
@@ -380,7 +366,7 @@ The Noite da Morcega gives back 10 of health, and 5 more for each enemy that it 
 
 A thread of blood leaves each enemy that heals her, and the number shows when it arrives.
 
-The Maga do Eclipse fights from far. She puts a seal on the enemies, and the other moves look for the seals. She hurts more than the other heroes and has 75 of health, while they have 100. These are her numbers without upgrades:
+The Maga do Eclipse fights from far. She puts a seal on the enemies, and the other moves look for the seals. She hurts more than the other heroes and has 75 of health, while they have 100. These are her numbers:
 
 | Move                | Damage                                                      | Wait | More                                                                                                                                                                                                                 |
 | ------------------- | ----------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -402,7 +388,7 @@ Another flame only starts the time of the fire again, and there is one fire for 
 
 The Eclipse Total is the only strongest move that time makes ready, and not the blows. For the first 0.8 seconds she still aims, and a mark on the ground shows the exact width of the beam. Then the beam does not turn anymore. A sealed enemy that it touches carries a small eclipse, and all of them break together, once, when she closes the hand. She cannot walk during it, and blows still hurt her.
 
-The Maga da Fogueira takes care of the group. She hurts less than the other heroes and has 80 of health. These are her numbers without upgrades:
+The Maga da Fogueira takes care of the group. She hurts less than the other heroes and has 80 of health. These are her numbers:
 
 | Move            | Damage                                                                   | For her and her friends          | Wait           | More                                                                                                                 |
 | --------------- | ------------------------------------------------------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -418,7 +404,7 @@ In `packages/game/src/balance` she stays under the average of the swordswoman, t
 
 On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies, and no mark of a friend covers them.
 
-Niri, the Anjo de Papel, is made of paper, and his own body is the weapon: he folds stars, butterflies, copies of himself and wings out of it. He has 100 of health. He has more moves than the others, so with him F and C are moves: the drink is on G and the chat is on Y. These are his numbers without upgrades:
+Niri, the Anjo de Papel, is made of paper, and his own body is the weapon: he folds stars, butterflies, copies of himself and wings out of it. He has 100 of health. He has more moves than the others, so with him F and C are moves: the drink is on G and the chat is on Y. These are his numbers:
 
 | Move                | Button     | Damage                          | Wait                     | More                                                                                                                                       |
 | ------------------- | ---------- | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -436,13 +422,11 @@ A touch screen has no key to hold, so there he has a button that opens the wings
 
 **The body of origami.** Each time that he loses 10 of health, three butterflies leave the wound, go to the closest enemy and take 4 each. A blow that would make him fall turns him into a swarm instead: for 3 seconds nothing hits him, he goes where he wants, and he comes back with 35% of the health. It happens again only after 2 minutes, and a rebirth does not make it sooner.
 
-The upgrades of the shop have five moves, and he has more: the clones grow with the right button, the sheets with the attack, and the butterflies of his body with E.
-
 In `packages/game/src/balance` he hurts about as much as the swordswoman, the archer, Margot and Caetano: none of them goes more than 15% away from their average. So the same health of a boss is right for all of them.
 
 The page flies its own person ahead of the server, from the same rules. The server still decides who was hit. What he leaves around is drawn in `apps/web/src/scene/paper`, and the wings and the swarm are a part of his body, so the friends who hide the effects of the team still see where he is.
 
-Caetano is a swordsman whose katana lets go of a thousand pink cherry petals. The moves call them leaves. He has 100 of health, and no guard: he is safe while he steps, and each roll leaves something behind. What his buttons do depends on his stage, and the buttons change their name and picture with it. V goes from one stage to the next, at most once each 2 seconds, and a plate over the skills shows the transformation and how much is left of it. These are his numbers without upgrades:
+Caetano is a swordsman whose katana lets go of a thousand pink cherry petals. The moves call them leaves. He has 100 of health, and no guard: he is safe while he steps, and each roll leaves something behind. What his buttons do depends on his stage, and the buttons change their name and picture with it. V goes from one stage to the next, at most once each 2 seconds, and a plate over the skills shows the transformation and how much is left of it. These are his numbers:
 
 | Stage               | Move                 | Button     | Damage                       | Wait                    | More                                                                                  |
 | ------------------- | -------------------- | ---------- | ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------- |
@@ -477,7 +461,7 @@ The longer he goes without a wound, the more his pride gives him: 10% more damag
 
 In `packages/game/src/balance` he hurts about as much as Niri and the others with the same health.
 
-Raizen is an assassin of lightning, the fastest hero and the hardest to play. He has only 80 of health and no guard. Everything that he does goes around his marks: a dagger on the ground, in the air or in somebody, with a golden half sun over it. The one that the next jump goes to has a circle around the sun. A mark lasts for 30 seconds, and he keeps up to 5 of them, or 10 in the supreme form. These are his numbers without upgrades:
+Raizen is an assassin of lightning, the fastest hero and the hardest to play. He has only 80 of health and no guard. Everything that he does goes around his marks: a dagger on the ground, in the air or in somebody, with a golden half sun over it. The one that the next jump goes to has a circle around the sun. A mark lasts for 30 seconds, and he keeps up to 5 of them, or 10 in the supreme form. These are his numbers:
 
 | Form    | Move                 | Button     | Damage                          | Wait              | More                                                                                         |
 | ------- | -------------------- | ---------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |

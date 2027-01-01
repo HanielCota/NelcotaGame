@@ -78,7 +78,6 @@ export class Room {
   private readonly belongings: Belongings;
   private readonly choice = createHeroChoice((hero) => {
     this.preferences.change({ hero });
-    this.belongings.showHero(hero);
     this.choose(hero);
   });
   private readonly lobby = findPart("lobby");
@@ -122,7 +121,7 @@ export class Room {
   constructor(profiles: ProfileLine, preferences: PreferenceDesk) {
     this.profiles = profiles;
     this.preferences = preferences;
-    this.belongings = new Belongings(profiles, this.choice.read(), () => {
+    this.belongings = new Belongings(profiles, () => {
       this.choose(this.choice.read());
     });
     this.arrival = this.arrive();
@@ -270,7 +269,6 @@ export class Room {
 
     this.preferences.signIn(profile.preferences);
     this.choice.show(profile.preferences.hero);
-    this.belongings.showHero(this.choice.read());
     this.belongings.show(profile);
     this.enterAddress(account.name);
   }

@@ -13,7 +13,6 @@ import { readPage, reportingDsn } from "./page";
 import { createPreferenceBook } from "./profiles/preferences";
 import { createProfileRoutes } from "./profiles/profile-routes";
 import { createShop } from "./profiles/shop";
-import { createUpgrades } from "./profiles/upgrades";
 import { createWallets } from "./profiles/wallets";
 import { startServer } from "./server";
 
@@ -40,7 +39,6 @@ const accounts = createAccounts(database, {
 });
 const players = createAccountPlayers(accounts, database);
 const wallets = createWallets(database);
-const upgrades = createUpgrades(database);
 const shop = createShop(database);
 const server = startServer({
   hostname: values.host,
@@ -53,13 +51,12 @@ const server = startServer({
     settings.address.startsWith("https:") && isPublished,
   ),
   profiles: createProfileRoutes(
-    { players, preferences: createPreferenceBook(database), wallets, upgrades, shop },
+    { players, preferences: createPreferenceBook(database), wallets, shop },
     access,
   ),
   players,
   friendships,
   wallets,
-  upgrades,
   shop,
 });
 

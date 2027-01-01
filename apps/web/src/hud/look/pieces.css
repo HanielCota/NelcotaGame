@@ -110,29 +110,24 @@
 }
 
 /* How strong each move is, told by the same colors in every screen. */
-[data-move-icon],
-#upgrade-moves img {
+[data-move-icon] {
   border: 3px solid var(--rarity);
   border-radius: 50%;
 }
 
-:is([data-move-icon="swing"], [value="swing"] ~ img) {
+[data-move-icon="swing"] {
   --rarity: var(--uncommon);
 }
 
-:is([data-move-icon="whirlwind"], [value="whirlwind"] ~ img) {
+[data-move-icon="whirlwind"] {
   --rarity: var(--epic);
 }
 
-:is(
-  [data-move-icon="dash"],
-  [data-move-icon="parry"],
-  [value="dash"] ~ img,
-  [value="parry"] ~ img
-) {
+[data-move-icon="dash"],
+[data-move-icon="parry"] {
   --rarity: var(--rare);
 }
 
-:is([data-move-icon="skySword"], [value="skySword"] ~ img) {
+[data-move-icon="skySword"] {
   --rarity: var(--legendary);
 }

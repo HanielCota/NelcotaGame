@@ -52,7 +52,6 @@ export {
 } from "./page-messages";
 export {
   type Goods,
-  type HeroLevels,
   type PreferenceChange,
   type Preferences,
   type Profile,
@@ -61,11 +60,8 @@ export {
   readPreferences,
   readProfile,
   readShopOrder,
-  readUpgradeOrder,
   SHOP_PATH,
   type ShopOrder,
-  type UpgradeOrder,
-  UPGRADES_PATH,
 } from "./profile";
 export {
   AT_REST,

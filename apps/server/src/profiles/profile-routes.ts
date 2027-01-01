@@ -3,9 +3,7 @@ import {
   PROFILE_PATH,
   readPreferenceChange,
   readShopOrder,
-  readUpgradeOrder,
   SHOP_PATH,
-  UPGRADES_PATH,
 } from "@nelcota/protocol";
 
 import type { Players } from "../accounts/account-players";
@@ -13,7 +11,6 @@ import { answerPage, type PageAccess } from "../known-page";
 import { createAttemptLimit } from "../pace";
 import type { PreferenceBook } from "./preferences";
 import type { Shop, ShopRefusal } from "./shop";
-import type { UpgradeRefusal, Upgrades } from "./upgrades";
 import type { Wallets } from "./wallets";
 
 /** Far more than somebody changes by hand. */
@@ -23,7 +20,6 @@ interface Parts {
   players: Players;
   preferences: PreferenceBook;
   wallets: Wallets;
-  upgrades: Upgrades;
   shop: Shop;
   readClock?: () => number;
 }
@@ -34,9 +30,7 @@ function refuse(status: number, code: string, message: string): Response {
   return Response.json({ code, message }, { status });
 }
 
-const REFUSALS: Readonly<
-  Record<UpgradeRefusal | ShopRefusal, readonly [code: string, message: string]>
-> = {
+const REFUSALS: Readonly<Record<ShopRefusal, readonly [code: string, message: string]>> = {
   tooFar: ["TOO_FAR", "The one before this one is missing."],
   tooExpensive: ["TOO_EXPENSIVE", "There are not enough coins."],
   notOwned: ["NOT_OWNED", "These clothes were not bought for this hero."],
@@ -72,50 +66,17 @@ function createChangeDoor(
   };
 }
 
-/** Everything that is paid with coins, or that was. The answer is how the profile is after it. */
-function createOrders(
-  { upgrades, shop }: Pick<Parts, "upgrades" | "shop">,
-  tell: (player: string) => Response,
-): { improve: Change; trade: Change } {
-  function answer(player: string, refusal: UpgradeRefusal | ShopRefusal | null): Response {
-    return refusal === null ? tell(player) : refuse(409, ...REFUSALS[refusal]);
-  }
-
-  return {
-    improve(player, text) {
-      const order = readUpgradeOrder(text);
-
-      if (order === null) {
-        return refuse(400, "INVALID_ORDER", "This is not an order of an upgrade.");
-      }
-
-      return answer(player, upgrades.buy(player, order));
-    },
-    trade(player, text) {
-      const order = readShopOrder(text);
-
-      if (order === null) {
-        return refuse(400, "INVALID_ORDER", "This is not an order of the shop.");
-      }
-
-      return answer(player, shop.serve(player, order));
-    },
-  };
-}
-
 /** What the server keeps about who is signed in: they read all of it, and change only what they choose. */
 export function createProfileRoutes(
-  { players, preferences, wallets, upgrades, shop, readClock = () => performance.now() }: Parts,
+  { players, preferences, wallets, shop, readClock = () => performance.now() }: Parts,
   access: PageAccess,
 ): ProfileRoutes {
   const change = createChangeDoor(players, readClock);
-  const { improve, trade } = createOrders({ upgrades, shop }, tell);
 
   function tell(player: string): Response {
     const profile: Profile = {
       coins: wallets.read(player),
       preferences: preferences.read(player),
-      levels: upgrades.read(player),
       goods: shop.read(player),
     };
 
@@ -144,9 +105,21 @@ export function createProfileRoutes(
     return new Response(null, { status: 204 });
   }
 
-  async function takeOrder(request: Request, apply: Change): Promise<Response> {
+  function trade(player: string, text: string): Response {
+    const order = readShopOrder(text);
+
+    if (order === null) {
+      return refuse(400, "INVALID_ORDER", "This is not an order of the shop.");
+    }
+
+    const refusal = shop.serve(player, order);
+
+    return refusal === null ? tell(player) : refuse(409, ...REFUSALS[refusal]);
+  }
+
+  async function takeOrder(request: Request): Promise<Response> {
     return request.method === "POST"
-      ? await change(request, apply)
+      ? await change(request, trade)
       : new Response(null, { status: 405, headers: { allow: "POST" } });
   }
 
@@ -164,9 +137,7 @@ export function createProfileRoutes(
   return {
     [PROFILE_PATH]: async (request) =>
       await answerPage(request, access, async () => await answer(request)),
-    [UPGRADES_PATH]: async (request) =>
-      await answerPage(request, access, async () => await takeOrder(request, improve)),
     [SHOP_PATH]: async (request) =>
-      await answerPage(request, access, async () => await takeOrder(request, trade)),
+      await answerPage(request, access, async () => await takeOrder(request)),
   };
 }

@@ -42,7 +42,6 @@ import {
   foeHealth,
   gifts,
   id,
-  levels,
   listOf,
   outfit,
   place,
@@ -234,7 +233,6 @@ const paper: v.GenericSchema<unknown, PaperBody | null> = v.nullable(
 
 const player: v.GenericSchema<unknown, Player> = v.strictObject({
   hero,
-  levels,
   outfit,
   drinks,
   gifts,

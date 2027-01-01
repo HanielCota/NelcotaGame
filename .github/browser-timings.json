@@ -24,7 +24,6 @@
     "tests/profile.browser.test.ts": 26211,
     "tests/shop.browser.test.ts": 55614,
     "tests/sound.browser.test.ts": 17995,
-    "tests/upgrades.browser.test.ts": 23050,
     "tests/victory.browser.test.ts": 32397,
     "tests/windows.browser.test.ts": 24803
   }

@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { NO_LEVELS } from "../combat/upgrades";
 import type { HeroKind } from "../players/hero";
 import { damagePerSecond } from "./damage-race";
 
@@ -24,8 +23,7 @@ const MOST_SHARE = 1.15;
 const LEAST_MORE = 1.1;
 const MOST_MORE = 1.3;
 
-const race = (hero: HeroKind): number =>
-  damagePerSecond({ hero, seconds: SECONDS, levels: NO_LEVELS, taken: [] });
+const race = (hero: HeroKind): number => damagePerSecond({ hero, seconds: SECONDS, taken: [] });
 
 describe("the damage of a hero beside the one of the others", () => {
   const damages = LEVEL.map(race);

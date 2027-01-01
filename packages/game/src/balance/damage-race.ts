@@ -6,7 +6,6 @@ import { isSealed, MOON_SEAL } from "../combat/eclipse/moon-seal";
 import { UMBRAL_RIFT } from "../combat/eclipse/umbral-rift";
 import { CALM_STORM } from "../combat/storm/storm-form";
 import { THUNDER_TOP } from "../combat/storm/storm-skills";
-import type { Levels } from "../combat/upgrades";
 import { type Enemy, hangEnemy } from "../enemies/enemy";
 import { Horde } from "../enemies/horde";
 import { Fight } from "../fight";
@@ -24,7 +23,6 @@ import { stepsIn } from "../time";
 export interface Race {
   readonly hero: HeroKind;
   readonly seconds: number;
-  readonly levels: Levels;
   readonly taken: readonly Blessing[];
 }
 
@@ -262,14 +260,14 @@ function isReady({ waits }: Player, want: Want): boolean {
 }
 
 /** The damage of each second, from full power to the end of the race. */
-export function damagePerSecond({ hero, seconds, levels, taken }: Race): number {
+export function damagePerSecond({ hero, seconds, taken }: Race): number {
   const fight = new Fight(1, new Horde([placeBoss()]), SEED);
   const { distance, plan } = TACTICS[hero];
   const start = pointAhead(HERE, 0, distance + 1);
   const gifts = { ...NO_GIFTS, taken };
 
   fight.place("ana", {
-    ...placePlayer(start, { hero, levels, gifts }),
+    ...placePlayer(start, { hero, gifts }),
     heading: Math.PI,
     power: HERO_STATS[hero].power,
   });

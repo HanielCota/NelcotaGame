@@ -10,7 +10,7 @@ import type { Foe } from "../foe";
 import { type Move, ROLL } from "../moves";
 import { COMBO_SECONDS } from "../skills";
 import { stepIntoSwing } from "../stride";
-import { type UpgradedMove, waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import type { LeafShot } from "./leaf-action";
 import {
   arenaSwords,
@@ -71,8 +71,8 @@ function withForm(player: Player, change: (form: LeafForm) => Partial<LeafForm>)
 }
 
 /** In the garden every wait is half of the usual one. */
-function leafWait(player: Player, move: UpgradedMove, seconds: number): number {
-  return waitSteps(player, move, seconds * (isTransformed(player) ? GARDEN.waitShare : 1));
+function leafWait(player: Player, seconds: number): number {
+  return waitSteps(player, seconds * (isTransformed(player) ? GARDEN.waitShare : 1));
 }
 
 function isQuick(player: Player): boolean {
@@ -91,7 +91,7 @@ function onPlace(
       ...player,
       heading: headingTowards(player, target) ?? player.heading,
       action: { kind, steps: 0, target },
-      waits: { ...player.waits, dash: leafWait(player, "dash", wait) },
+      waits: { ...player.waits, dash: leafWait(player, wait) },
     };
   };
 }
@@ -125,7 +125,7 @@ function startRay(player: Player, command: Command, foes: readonly Foe[]): Playe
     ...player,
     heading: aimSkill(player, command, foes),
     action: { kind: "whiteRay", steps: 0 },
-    waits: { ...player.waits, whirlwind: leafWait(player, "whirlwind", WHITE_RAY.wait) },
+    waits: { ...player.waits, whirlwind: leafWait(player, WHITE_RAY.wait) },
   };
 }
 
@@ -134,7 +134,7 @@ function startConjured(player: Player, command: Command, foes: readonly Foe[]): 
     ...player,
     heading: aimSkill(player, command, foes),
     action: { kind: "conjuredCut", steps: 0 },
-    waits: { ...player.waits, whirlwind: leafWait(player, "whirlwind", CONJURED_SWORD.wait) },
+    waits: { ...player.waits, whirlwind: leafWait(player, CONJURED_SWORD.wait) },
   };
 }
 
@@ -171,7 +171,7 @@ function startFlash(player: Player, command: Command, foes: readonly Foe[]): Pla
   const heading = aimSkill(player, command, foes);
   const away = command.target === null ? FLASH_STEP.meters : metersBetween(player, command.target);
   const meters = clamp(away, FLASH_STEP.leastMeters, FLASH_STEP.meters);
-  const recharge = leafWait(player, "parry", FLASH_STEP.secondsPerCharge);
+  const recharge = leafWait(player, FLASH_STEP.secondsPerCharge);
   const left = Math.max((form?.flashes ?? 1) - 1, 0);
   const flashSteps = form === null || form.flashSteps === 0 ? recharge : form.flashSteps;
   const gone = leapTo(
@@ -192,7 +192,7 @@ function startFlash(player: Player, command: Command, foes: readonly Foe[]): Pla
 function startExecution(player: Player, command: Command, foes: readonly Foe[]): Player {
   const { x, z, waits } = player;
   const foe = aimFoe(player, command, foes, EXECUTION.farthest);
-  const wait = leafWait(player, "parry", EXECUTION.wait);
+  const wait = leafWait(player, EXECUTION.wait);
   const ready = { ...player, waits: { ...waits, parry: wait } };
 
   if (foe === undefined) {
@@ -233,7 +233,7 @@ function startDance(player: Player, command: Command, foes: readonly Foe[]): Pla
   const sword = nextSword(player, command, foes);
 
   return leapTo(
-    { ...player, waits: { ...waits, parry: leafWait(player, "parry", SPIRIT_DANCE.wait) } },
+    { ...player, waits: { ...waits, parry: leafWait(player, SPIRIT_DANCE.wait) } },
     headingTowards(player, sword) ?? player.heading,
     { kind: "spiritDance", steps: 0, from: { x, z }, meters: metersBetween(player, sword) },
     SPIRIT_DANCE.arrivesAt,

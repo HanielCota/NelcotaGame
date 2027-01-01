@@ -1,20 +1,12 @@
-import {
-  HEROES,
-  type HeroKind,
-  type OutfitName,
-  TOP_LEVEL,
-  type UpgradedMove,
-} from "@nelcota/game";
+import { HEROES, type HeroKind, type OutfitName } from "@nelcota/game";
 import type { Goods, Profile, ShopOrder } from "@nelcota/protocol";
 
 import { showCoins } from "../../hud/coins/coin-counter";
-import { HERO_LOOKS } from "../../hud/heroes/hero-looks";
 import { createShopPage } from "../../hud/shop/shop-page";
 import { describeServed, isServed, NOT_SERVED } from "../../hud/shop/shop-text";
-import { createUpgradesPage } from "../../hud/upgrades/upgrades-page";
 import type { ProfileLine } from "../../network/profile";
 
-type Owned = Pick<Profile, "coins" | "levels" | "goods">;
+type Owned = Pick<Profile, "coins" | "goods">;
 
 /** Something that the server gives, usually for coins. */
 interface Payment {
@@ -36,13 +28,9 @@ function hasChanged(before: Goods["worn"], now: Goods["worn"]): boolean {
 export class Belongings {
   private readonly line: ProfileLine;
   private readonly onDress: () => void;
-  private readonly upgrades = createUpgradesPage((move, level) => {
-    this.improve(move, level).catch(console.error);
-  });
   private readonly shop = createShopPage((order) => {
     this.order(order).catch(console.error);
   });
-  private hero: HeroKind;
   /** Null while nobody is signed in. */
   private owned: Owned | null = null;
   /** What is on its way to the server. */
@@ -50,9 +38,8 @@ export class Belongings {
   private refreshNumber = 0;
 
   /** `onDress` hears that a hero of theirs changed clothes. */
-  constructor(line: ProfileLine, hero: HeroKind, onDress: () => void) {
+  constructor(line: ProfileLine, onDress: () => void) {
     this.line = line;
-    this.hero = hero;
     this.onDress = onDress;
   }
 
@@ -75,11 +62,6 @@ export class Belongings {
     }
   }
 
-  showHero(hero: HeroKind): void {
-    this.hero = hero;
-    this.draw();
-  }
-
   /** The matches use up the drinks, and only the server counts them. */
   async refresh(): Promise<void> {
     const { owned } = this;
@@ -99,7 +81,7 @@ export class Belongings {
   }
 
   private draw(): void {
-    const { hero, owned, payment } = this;
+    const { owned, payment } = this;
 
     showCoins(owned?.coins ?? null);
 
@@ -107,24 +89,9 @@ export class Belongings {
       return;
     }
 
-    const { coins, levels, goods } = owned;
-    const isPaying = payment !== null;
+    const { coins, goods } = owned;
 
-    this.upgrades.show({ hero, levels: levels[hero], coins, isPaying });
-    this.shop.show({ goods, coins, isPaying });
-  }
-
-  private async improve(move: UpgradedMove, level: number): Promise<void> {
-    const { hero } = this;
-    const { name } = HERO_LOOKS[hero].moves[move];
-
-    await this.pay({
-      ask: async () => await this.line.improve({ hero, move, level }),
-      isDone: ({ levels }) => levels[hero][move] >= level,
-      tell: this.upgrades.tell,
-      done: level === TOP_LEVEL ? `${name} no último nível.` : `${name} no nível ${level}.`,
-      failed: "Não deu para melhorar agora. Tente de novo.",
-    });
+    this.shop.show({ goods, coins, isPaying: payment !== null });
   }
 
   private async order(order: ShopOrder): Promise<void> {

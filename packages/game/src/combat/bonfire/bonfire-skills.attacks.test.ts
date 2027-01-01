@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import { pointAhead } from "../../geometry/shapes";
 import { ARROWS } from "../bow/arrow-kinds";
 import { enemyOf, HERE, hitsOf, hold, press, run, stand } from "../eclipse/test-mage";
-import { NO_LEVELS } from "../upgrades";
 import { BLAZE } from "./blaze";
 import { FLAME_LANE, SPARK } from "./bonfire-skills";
 import { LAVA_METEOR } from "./lava-meteor";
@@ -111,13 +110,5 @@ describe("the meteor of lava", () => {
     expect(eventsOf(events, "landed").some(({ strike }) => strike === "lavaMeteor")).toBe(true);
     expect(eventsOf(events, "hurt")).toEqual([]);
     expect(personOf(fight, "bia").health).toBe(100);
-  });
-
-  test("a better one hurts more, and its lava too", () => {
-    const fight = gather([stand(6)], { ...FULL, levels: { ...NO_LEVELS, skySword: 5 } });
-    const events = press(fight, "skySword", 2, { target });
-
-    expect(hitsOf(events, "lavaMeteor")[0]?.damage).toBe(LAVA_METEOR.coreDamage * 1.5);
-    expect(hitsOf(events, "lava")[0]?.damage).toBe(LAVA_METEOR.lavaDamage * 1.5);
   });
 });

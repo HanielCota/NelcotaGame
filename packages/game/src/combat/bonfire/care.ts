@@ -11,7 +11,6 @@ import type { Tallies } from "../../tallies";
 import { stepsIn } from "../../time";
 import { isNow } from "../action";
 import type { Foe } from "../foe";
-import { damageWith } from "../upgrades";
 import { EMBER_CLOAK, POWER_OF_CARE } from "./bonfire-skills";
 import { HEARTH, type Hearth, isBeating, isWarmedBy } from "./hearth";
 
@@ -60,7 +59,7 @@ export class Care {
       return;
     }
 
-    const health = damageWith(owner.levels.parry, EMBER_CLOAK.holds);
+    const health = EMBER_CLOAK.holds;
     const barrier = { owner: who, health, steps: stepsIn(EMBER_CLOAK.lasts) };
 
     for (const [id, player] of this.players) {
@@ -97,9 +96,7 @@ export class Care {
       return;
     }
 
-    // Who left the match may still have a hearth burning in it.
-    const level = this.players.get(owner)?.levels.whirlwind ?? 0;
-    const healed = healPlayer(player, damageWith(level, HEARTH.heals));
+    const healed = healPlayer(player, HEARTH.heals);
     const health = healed.health - player.health;
 
     this.players.set(id, healed);
