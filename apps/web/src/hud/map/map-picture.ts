@@ -35,6 +35,7 @@ const ROWS_AT_ONCE = 3;
 
 const CROWN_METERS = 1.7;
 const ROCK_METERS = 2.4;
+const CUT_STONE_METERS = 1.5;
 
 /** The dark line where two kinds of ground meet, in meters. */
 const LIP_METERS = 0.35;
@@ -189,6 +190,8 @@ function paintThings(brush: CanvasRenderingContext2D, land: Land): void {
   }
 
   paintDiscs("#a3a294", landmarksOf(land, "ledge"), ROCK_METERS);
+  paintDiscs("#d3c59f", thingsOf(land, "cutStone"), CUT_STONE_METERS);
+  paintDiscs("#d3c59f", thingsOf(land, "grassyStone"), CUT_STONE_METERS);
 
   brush.strokeStyle = INK;
 

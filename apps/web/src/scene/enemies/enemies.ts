@@ -13,7 +13,7 @@ import { BODY_FIRES, createBurnMarks } from "../eclipse/abyss/burn-marks";
 import { createSealMarks } from "../eclipse/seal/seal-marks";
 import type { ShownFight } from "../shown-fight";
 import { createAilmentMarks } from "./ailment-marks";
-import { createAttackView } from "./attacks/attack-view";
+import { loadAttackView } from "./attacks/attack-view";
 import { type BossArea, createBossArea } from "./boss-area";
 import { type EnemyFigure, loadEnemyFigures } from "./enemy-figure";
 import type { ShownEnemy } from "./stance";
@@ -36,7 +36,10 @@ const KINDS = Object.keys(ENEMIES).filter((kind): kind is EnemyKind => kind in E
 
 export interface Enemies {
   object: Group;
-  show: (fight: Pick<ShownFight, "enemies" | "mines" | "player" | "hope">, seconds: number) => void;
+  show: (
+    fight: Pick<ShownFight, "enemies" | "mines" | "rocks" | "player" | "hope">,
+    seconds: number,
+  ) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
   hit: (id: string) => void;
   /** Draws a light line around one enemy, or around nobody. */
@@ -62,13 +65,12 @@ function watchedBy(enemy: ShownEnemy, canHeal: boolean): WatchedBoss[] {
 
 /** The living cashews: in the trees, on the ground and in the air. */
 export async function createEnemies(): Promise<Enemies> {
-  const create = await loadEnemyFigures();
+  const [create, attacks] = await Promise.all([loadEnemyFigures(), loadAttackView()]);
   const object = new Group();
   const figures = KINDS.map((kind) => ({
     kind,
     pool: new NamedPool(object, () => create(kind), MOST[kind] ?? 1),
   }));
-  const attacks = createAttackView();
   const marks = [createAilmentMarks(), createSealMarks(), ...BODY_FIRES.map(createBurnMarks)];
   const areas = new NamedPool<BossArea>(object, createBossArea);
   const drawn = new Map<string, EnemyFigure>();
@@ -78,7 +80,7 @@ export async function createEnemies(): Promise<Enemies> {
 
   return {
     object,
-    show({ enemies, mines, player, hope }, seconds) {
+    show({ enemies, mines, rocks, player, hope }, seconds) {
       const seen = enemies.filter(
         ({ action, kind, x, z }) =>
           action.kind !== "gone" &&
@@ -104,7 +106,7 @@ export async function createEnemies(): Promise<Enemies> {
           area.show(home, watch, seconds);
         },
       );
-      attacks.show(seen, mines, seconds);
+      attacks.show(seen, { mines, rocks }, seconds);
 
       for (const mark of marks) {
         mark.show(seen, time);

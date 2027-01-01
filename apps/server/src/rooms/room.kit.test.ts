@@ -125,7 +125,7 @@ test("a blessing is chosen only for who asked, and only during a match", () => {
   room.receive(bia, { kind: "bless", blessing: "fury" });
   room.receive(bia, { kind: "ready", isReady: true });
   room.receive(ana, { kind: "start" });
-  room.receive(bia, { kind: "bless", blessing: "luck" });
+  room.receive(bia, { kind: "bless", blessing: "bark" });
 
-  expect(chosen).toEqual([["player-2", "luck"]]);
+  expect(chosen).toEqual([["player-2", "bark"]]);
 });

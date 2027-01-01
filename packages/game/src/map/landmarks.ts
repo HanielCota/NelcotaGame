@@ -7,14 +7,15 @@ import {
   pointAhead,
   pointsOf,
 } from "../geometry/shapes";
-import { KING_TREE, QUARRY } from "./places";
+import { KING_TREE } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
+import { QUARRY_HOIST } from "./quarry/quarry";
 import { STANDING_STONES } from "./stone-circle";
 import { TRAINING_YARD } from "./training-yard";
 import { WATERFALL } from "./waters";
 
 export const HOUSE = { x: -11.6, z: 30.2 } as const satisfies Placement;
-export const BANDSTAND = { x: 20.5, z: 12.4 } as const satisfies Placement;
+export const BANDSTAND = { x: 25.5, z: -7.5 } as const satisfies Placement;
 /** Straight to the camera, which never turns: any other turn looks like a crooked bridge. */
 export const BRIDGE = {
   x: 1.7,
@@ -46,22 +47,6 @@ const CLIFF = [
   return { ...pointAhead(beside, heading, -behind), turn: heading + side, scale };
 });
 
-/** The wall of the quarry, from the north to the east, higher where the cut went deeper. No gap. */
-export const QUARRY_WALL = [
-  { heading: 3.06, scale: 0.74, side: 0 },
-  { heading: 2.8, scale: 0.8, side: TO_THE_LEFT },
-  { heading: 2.5, scale: 0.94, side: 0 },
-  { heading: 2.19, scale: 0.9, side: TO_THE_RIGHT },
-  { heading: 1.89, scale: 0.92, side: 0 },
-  { heading: 1.6, scale: 0.78, side: TO_THE_LEFT },
-  { heading: 1.34, scale: 0.72, side: 0 },
-].map(({ heading, scale, side }) => ({
-  ...pointAhead(QUARRY, heading, 12.6),
-  // Every other rock shows another side, so nobody notices that it is the same one.
-  turn: heading + Math.PI + side,
-  scale,
-}));
-
 export interface Landmark {
   /** Meters around each one where nothing grows. */
   room: number;
@@ -79,17 +64,17 @@ export const LANDMARKS = {
   log: { room: 1.6, places: [{ x: -32.4, y: -0.35, z: -20.6, turn: 0.5, scale: 0.75 }] },
   menhir: { room: 0.9, places: STANDING_STONES.filter((_, index) => index % 3 !== 1) },
   menhirBroken: { room: 1.1, places: STANDING_STONES.filter((_, index) => index % 3 === 1) },
-  ledge: { room: 2.9, places: [...QUARRY_WALL, ...CLIFF] },
-  // Cut at the wall, lifted by the hoist and left where the cart comes for them.
+  ledge: { room: 2.9, places: CLIFF },
+  // Lifted by the hoist and left where the cart comes for them.
   blocks: {
     room: 1.5,
     places: [
-      { x: 30.6, z: -19.4, turn: 0.3 },
-      { x: 22.6, z: -14.8, turn: 1.3, scale: 0.9 },
+      { x: 24.3, z: 15.9, turn: 0.5 },
+      { x: 31, z: 30.6, turn: 1.3, scale: 0.9 },
     ],
   },
-  pickaxe: { room: 0.4, places: [{ x: 32.4, z: -18.9, turn: 0.9 }] },
-  hoist: { room: 1.5, places: [{ x: 36.6, z: -14.4, turn: 0.5 }] },
+  pickaxe: { room: 0.4, places: [{ x: 36.3, z: 12.2, turn: 0.9 }] },
+  hoist: { room: 1.5, places: [QUARRY_HOIST] },
   // Its arrows point to the right, so it stands where a trail goes there.
   signpost: { room: 0.7, places: [{ x: 1.6, z: -2.9, turn: -0.1, scale: 1.2 }] },
   campfire: { room: 1.2, places: [CAMPFIRE] },
@@ -99,9 +84,9 @@ export const LANDMARKS = {
   bench: {
     room: 1,
     places: [
-      { x: 15.2, z: 10, turn: 0.9 },
-      { x: 24, z: 8.2, turn: -0.7 },
-      { x: 15.4, z: 17, turn: 2.4 },
+      { x: 21.2, z: -11.4, turn: 0.9 },
+      { x: 29, z: -11.7, turn: -0.7 },
+      { x: 20.4, z: -2.9, turn: 2.4 },
       { x: 4.6, z: 40.8, turn: -2.6 },
       { x: -14.2, z: 8.8, turn: TO_THE_LEFT },
     ],
@@ -138,7 +123,7 @@ export const LANDMARKS = {
       { x: -5.4, z: 12.6, turn: 1.8, scale: 1.1 },
       { x: 10.4, z: -11.2, turn: 5.6, scale: 0.9 },
       { x: -31.4, z: -30.8, turn: 0.1 },
-      { x: 23.4, z: 0.6, turn: 4.4, scale: 1.05 },
+      { x: 32.6, z: 0.4, turn: 4.4, scale: 1.05 },
     ],
   },
   rocks: {
@@ -150,10 +135,10 @@ export const LANDMARKS = {
       { x: 29, z: -28.8, turn: 4, scale: 0.75 },
       // On the outside of the bend, where the water left them.
       { x: 12.5, z: -27.2, turn: 1.2, scale: 0.9 },
-      // What rolled from the wall of the quarry.
-      { x: 23.2, z: -21, turn: 1, scale: 1.1 },
-      { x: 41, z: -4.4, turn: 3, scale: 1.1 },
-      { x: 39.2, z: -3.7, turn: 5, scale: 0.7 },
+      // What rolled from the steps of the quarry.
+      { x: 22.2, z: 14, turn: 1, scale: 0.9 },
+      { x: 43.2, z: 24, turn: 3, scale: 1.1 },
+      { x: 42.4, z: 26, turn: 5, scale: 0.7 },
     ],
   },
 } satisfies Record<string, Landmark>;

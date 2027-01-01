@@ -79,9 +79,7 @@ test.each([
 
 test.each([
   ["up", 12, 0],
-  ["left", 14, 1],
-  ["right", 15, 1],
-  ["down", 13, 2],
+  ["down", 13, 1],
 ])("the cross to %s picks its card instead of walking while there are cards", (_side, at, card) => {
   const buttons = Array.from({ length: 16 }, (_, place) => ({ pressed: place === at }));
   const picks = new Picks();

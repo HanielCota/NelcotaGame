@@ -23,6 +23,7 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     health: 10,
     push: HERE,
     isAngry: false,
+    outburstWait: null,
     chillSteps: 0,
     bleedSteps: 0,
     burnSteps: 0,

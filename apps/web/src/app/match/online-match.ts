@@ -1,8 +1,8 @@
 import {
   type Blessing,
   type Command,
-  type Foe,
   type MatchEvent,
+  type Near,
   STEP_SECONDS,
   type Want,
 } from "@nelcota/game";
@@ -15,6 +15,10 @@ import { type PlayedMatch, playerBetween, type ShownMatch, worldBetween } from "
 
 type Send = (message: PageMessage) => void;
 
+function nearOf(moment: OnlineMoment): Near {
+  return { foes: foesOf(moment), rocks: moment.rocks };
+}
+
 /** A match whose rules run in the server, from its first state on. */
 export class OnlineMatch implements PlayedMatch {
   readonly isShared: boolean;
@@ -24,7 +28,7 @@ export class OnlineMatch implements PlayedMatch {
   /** What the server calls the person of this page. */
   private you: string;
   /** From the newest state, which is what the server uses too. The drawn ones are in the past. */
-  private foes: Foe[];
+  private near: Near;
   private waiting = 0;
   private wants: Want[] = [];
   /**
@@ -45,7 +49,7 @@ export class OnlineMatch implements PlayedMatch {
     this.you = you;
     this.isShared = isShared;
     this.send = send;
-    this.foes = foesOf(moment);
+    this.near = nearOf(moment);
     this.playback = new Playback(moment);
     this.guess = new Guess(first);
   }
@@ -60,9 +64,9 @@ export class OnlineMatch implements PlayedMatch {
   receive(state: MatchState): void {
     const moment = openState(state, this.you);
 
-    this.foes = foesOf(moment);
+    this.near = nearOf(moment);
     this.playback.add(moment);
-    this.guess.correct(state, this.foes);
+    this.guess.correct(state, this.near);
     this.ownEvents.push(moment.ownEvents);
 
     if (this.ownEvents.length > MOST_STATES) {
@@ -112,7 +116,7 @@ export class OnlineMatch implements PlayedMatch {
       const asked = { ...command, wants: this.wants };
 
       this.wants = [];
-      this.guess.step(asked, this.foes);
+      this.guess.step(asked, this.near);
       commands.push(asked);
       this.waiting -= STEP_SECONDS;
     }

@@ -10,6 +10,8 @@ export const MOST_LATE_STEPS = stepsIn(0.4);
 export interface LandedBlow {
   readonly foe: Foe;
   readonly damage: number;
+  /** What it takes from the most health of each person, in place of the damage. */
+  readonly healthShare?: number | undefined;
   /** What it leaves on who it hurts, or null. */
   readonly ailment: AilmentKind | null;
   readonly reaches: (body: GroundPoint) => boolean;

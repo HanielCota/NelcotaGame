@@ -1,3 +1,4 @@
+import type { AilmentKind } from "../players/vitals/ailments";
 import type { AttackKind } from "./attacks/attacks";
 import { WILD_PARTS } from "./attacks/bosses/wild-attacks";
 
@@ -28,6 +29,14 @@ export type BossKind = MiniBossKind | LastBossKind;
 
 export type EnemyKind = FruitKind | BossKind;
 
+/** The great moment of a boss. It comes with half of its health, and again after a while. */
+export interface Outburst {
+  /** One right after the other. Nothing hurts the boss until the last one ends. */
+  readonly attacks: readonly AttackKind[];
+  /** And then it rests for this long, and every blow hurts more. */
+  readonly tiredSeconds: number;
+}
+
 export interface EnemyTraits {
   readonly health: number;
   readonly radius: number;
@@ -41,6 +50,11 @@ export interface EnemyTraits {
   readonly restSeconds: number;
   /** Everything it knows how to do. The next one is chosen by how far somebody is. */
   readonly attacks: readonly AttackKind[];
+  /** An attack that comes at once against who still has what another one left on them. */
+  readonly punishes: { readonly ailment: AilmentKind; readonly attack: AttackKind } | null;
+  readonly outburst: Outburst | null;
+  /** From the second phase on, how long its marks warn compared with the first one. */
+  readonly laterWarning: number;
   /** After it is defeated, another one takes this long to come. A boss never does in the same phase. */
   readonly returnSeconds: number;
   /** Stops the common blows from its front while it stands ready. */
@@ -57,7 +71,15 @@ export interface EnemyTraits {
   readonly isRooted: boolean;
 }
 
-const PLAIN = { hasShield: false, heals: false, turnPace: 8, isRooted: false } as const;
+const PLAIN = {
+  hasShield: false,
+  heals: false,
+  turnPace: 8,
+  isRooted: false,
+  punishes: null,
+  outburst: null,
+  laterWarning: 1,
+} as const;
 
 /** What the fruits of the trees have in common. */
 const FRUIT = {
@@ -168,6 +190,9 @@ export const ENEMIES = {
     damage: 36,
     restSeconds: 1.4,
     attacks: ["quake", "boulder", "doubleFist", "cracks", "rockfall"],
+    punishes: { ailment: "dazed", attack: "boulder" },
+    outburst: { attacks: ["rockCall", "shockwave"], tiredSeconds: 4 },
+    laterWarning: 0.8,
   },
   mudCashew: {
     ...MINI_BOSS,
@@ -279,3 +304,7 @@ export const ENEMIES = {
     attacks: [...WILD_PARTS[1], ...WILD_PARTS[2], ...WILD_PARTS[3]],
   },
 } as const satisfies Record<EnemyKind, EnemyTraits>;
+
+export function outburstOf(kind: EnemyKind): Outburst | null {
+  return ENEMIES[kind].outburst;
+}

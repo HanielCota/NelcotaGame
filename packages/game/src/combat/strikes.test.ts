@@ -150,7 +150,7 @@ describe("the guard", () => {
   });
 
   test("a later blow gets one answer, and too late gets none", () => {
-    const answer = answerTo(foe, 0.4);
+    const answer = answerTo(foe, (PARRY.perfectSeconds + PARRY.windowSeconds) / 2);
     const { strikes } = play(answer, STANDING, [foe], 1);
 
     expect(damagesOf(strikes)).toHaveLength(1);

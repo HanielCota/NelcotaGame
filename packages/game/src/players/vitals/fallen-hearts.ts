@@ -1,3 +1,4 @@
+import { BLESSING_NUMBERS, blessingOf, shareOf } from "../../blessings/blessings";
 import type { Enemy } from "../../enemies/enemy";
 import { ENEMIES } from "../../enemies/traits";
 import { type GroundPoint, headingTo, pointAhead } from "../../geometry/shapes";
@@ -16,9 +17,11 @@ export class FallenHearts {
     this.createId = createId;
   }
 
-  /** Some enemies leave one where they fell. */
-  drop(place: GroundPoint): void {
-    if (this.chance() < HEART.chance) {
+  /** Some enemies leave one where they fell, more often for who has the harvest. */
+  drop(place: GroundPoint, winner?: Player): void {
+    const more = winner === undefined ? 0 : shareOf(winner, "harvest");
+
+    if (this.chance() < HEART.chance + more) {
       this.leave(place);
     }
   }
@@ -81,7 +84,8 @@ export class FallenHearts {
     }
 
     const [who, player] = taker;
-    const healed = healPlayer(player, HEART.heals);
+    const more = BLESSING_NUMBERS.coffee.health * blessingOf(player, "coffee");
+    const healed = healPlayer(player, HEART.heals + more);
     const { x, z } = player;
 
     players.set(who, healed);

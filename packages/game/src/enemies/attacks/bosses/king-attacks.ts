@@ -87,7 +87,7 @@ export const KING_ATTACKS = {
         ...pointsAround(aim.target, { count: 4, meters: 2.6, heading: headingOf(aim) }),
         ...pointsAround(aim.target, { count: 5, meters: 5.6, heading: headingOf(aim) + 0.4 }),
       ].map((place) =>
-        land(0.8, circle(place, 0.75), { isThrown: true, isMine: true, share: 0.4 }),
+        land(0.8, circle(place, 0.75), { isThrown: true, leaves: "mine", share: 0.4 }),
       ),
   },
   /** A blow so wide in front that only his back is safe, and then his back too. */
