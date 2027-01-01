@@ -20,14 +20,14 @@ export function followTrace(
     return arrived;
   }
 
-  const { rebirths, purse, x, z, action } = before;
+  const { rebirths, sapped, purse, x, z, action } = before;
 
   if (isFallen(before)) {
-    return { ...arrived, rebirths, purse, x, z, action, health: 0 };
+    return { ...arrived, rebirths, sapped, purse, x, z, action, health: 0 };
   }
 
   return keepRebuildWait(
-    { ...arrived, rebirths, purse, health: Math.min(arrived.health, before.health) },
+    { ...arrived, rebirths, sapped, purse, health: Math.min(arrived.health, before.health) },
     before,
   );
 }

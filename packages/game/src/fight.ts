@@ -5,25 +5,25 @@ import { Care } from "./combat/bonfire/care";
 import { CalledSkills } from "./combat/called/called-skills";
 import type { Field } from "./combat/called/field";
 import type { Foe } from "./combat/foe";
-import { baitOf } from "./combat/leaves/leaf-form";
 import { spendPride } from "./combat/leaves/leaf-guard";
 import { butterfliesBetween, keepRebuildWait } from "./combat/paper/paper-body";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
 import { type LandedBlow, LateBlows } from "./combat/received/late-blows";
+import { endSap, isSapping, soakFeet } from "./combat/received/mud";
 import { takeBlow } from "./combat/received/take-blow";
 import { rewardMark, settleStorm } from "./combat/storm/storm-guard";
 import { landStorm } from "./combat/storm/storm-strikes";
 import { landStrike, powerFrom, type Strike } from "./combat/strikes";
 import { damageBy } from "./combat/wounds/damage";
 import { dropsOn } from "./combat/wounds/drops";
-import { readPrey } from "./enemies/attacks/choose-attack";
+import { readPreys } from "./enemies/attacks/preys";
 import { type Enemy, isEnemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { advanceGoals } from "./finale/ending";
 import { createChance } from "./geometry/chance";
 import type { GroundPoint } from "./geometry/shapes";
-import { isHome, landOf } from "./map/lands/lands";
+import { landOf } from "./map/lands/lands";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
@@ -115,6 +115,7 @@ export class Fight {
       ...this.called.read(),
       mines: this.horde.mines,
       rocks: this.horde.rocks,
+      puddles: this.horde.puddles,
       hearts: this.hearts.now,
       phase,
       defeatedBosses,
@@ -150,7 +151,7 @@ export class Fight {
     const gifts = this.miracles.welcome();
 
     this.tallies.start(id);
-    this.place(id, this.arrive(id, place, { ...build, gifts, rebirths: 0, purse: 0 }));
+    this.place(id, this.arrive(id, place, { ...build, gifts, rebirths: 0, sapped: 0, purse: 0 }));
   }
 
   /** Who has just entered may have been here before, and is not better now than when they left. */
@@ -158,7 +159,10 @@ export class Fight {
     const player = this.players.get(id);
 
     if (player !== undefined && trace !== null) {
-      this.place(id, followTrace(player, trace, this.now));
+      const back = followTrace(player, trace, this.now);
+
+      // The boss may have fallen while they were away.
+      this.place(id, this.progress.defeatedBosses.some(isSapping) ? { ...back, sapped: 0 } : back);
     }
   }
 
@@ -198,6 +202,7 @@ export class Fight {
     this.landAll(this.miracles.burn(this.readFoes()));
     this.moveDummies();
     this.moveEnemies(before);
+    soakFeet(this.players, this.horde.puddles, this.events);
     this.landBlows();
     this.events.push(...this.hearts.step(this.players));
     this.helpFallen();
@@ -387,6 +392,7 @@ export class Fight {
     this.events.push({ kind: "defeated", who, foe, enemy, height, coins, x, z });
     this.tallies.add(who, { defeats: 1 });
     fillPurses(this.players, coins);
+    endSap(this.players, enemy);
 
     // After the last king there is nobody left to use it on.
     if (this.progress.count(enemy) && !this.progress.isDecided) {
@@ -459,7 +465,7 @@ export class Fight {
     this.miracles.keep();
 
     for (const [id, player] of this.players) {
-      const build = { ...player, rebirths: 0, purse: 0 };
+      const build = { ...player, rebirths: 0, sapped: 0, purse: 0 };
 
       this.place(id, { ...this.arrive(id, "ranch", build), power: player.power });
     }
@@ -475,15 +481,8 @@ export class Fight {
     }
   }
 
-  /** The ranch is home: no cashew goes after who is there. */
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
-    const preys = [...this.players]
-      .filter(([, player]) => !isFallen(player) && !isHome(player))
-      .map(([id, player]) => {
-        const bait = baitOf(player);
-
-        return bait === null ? readPrey(player, before.get(id) ?? player) : readPrey(bait, bait);
-      });
+    const preys = readPreys(this.players, before);
 
     this.rebirths.holdBosses(this.players);
 

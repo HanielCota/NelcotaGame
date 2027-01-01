@@ -284,7 +284,7 @@ export const matchEvent = exactly<MatchEvent>()(
     }),
     v.strictObject({ kind: v.literal("afflicted"), who: id, ailment: ailmentKind, ...place }),
     v.strictObject({
-      kind: v.picklist(["healed", "drank", "covered", "absorbed"]),
+      kind: v.picklist(["healed", "drank", "covered", "absorbed", "sapped"]),
       who: id,
       health: amount,
       ...place,

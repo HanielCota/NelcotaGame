@@ -1,4 +1,5 @@
 import {
+  ATTACKS,
   clamp,
   ENEMIES,
   type EnemyKind,
@@ -17,6 +18,8 @@ type EventOf<Kind extends MatchEvent["kind"]> = Extract<MatchEvent, { kind: Kind
 
 /** Somebody else is hurt, which matters less than the own wounds. */
 const FRIEND_SHARE = 0.5;
+
+const GEYSER_SHARE = 0.45;
 
 /** The third dart comes again and again, and the hole beats four times. */
 const NOVA_SHARE = 0.35;
@@ -250,6 +253,11 @@ function isLoud(enemy: EnemyKind | null): boolean {
   return enemy !== null && (ENEMIES[enemy].isBoss || enemy === "bombCashew");
 }
 
+/** Up to six pools burst together, and all of them at full volume would hurt. */
+function loudnessOf({ attack }: EventOf<"blast">): number {
+  return attack !== null && "needsMud" in ATTACKS[attack] ? GEYSER_SHARE : 1;
+}
+
 /** Who is already whole drinks without a sound. */
 function cuesOfDrink({ health, isOpening, sources, x, z }: EventOf<"fed">): Cue[] {
   if (health === 0) {
@@ -303,7 +311,9 @@ function cuesFor(event: MatchEvent, match: HeardMatch, me: string): Cue[] {
     case "defeated":
       return cuesOfDefeat(event);
     case "blast":
-      return [{ name: isLoud(enemy) ? "bossBlast" : "blast", spot: event }];
+      return [
+        { name: isLoud(enemy) ? "bossBlast" : "blast", spot: event, share: loudnessOf(event) },
+      ];
     default:
       return cuesOfWho(event, me);
   }

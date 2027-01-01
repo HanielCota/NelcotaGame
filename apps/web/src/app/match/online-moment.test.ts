@@ -42,6 +42,7 @@ function quiet(phase: Phase): MatchState {
     paperOceans: [],
     mines: [],
     rocks: [],
+    puddles: [],
     hearts: [],
     phase,
     defeatedBosses: [],

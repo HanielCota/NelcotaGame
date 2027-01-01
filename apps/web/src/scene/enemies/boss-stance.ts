@@ -99,6 +99,30 @@ export function slump(actionSeconds: number, time: number): Stance {
   };
 }
 
+const TURNS_OVER_SECONDS = 0.45;
+
+/** On its back with the belly up, and the legs in the air, until it turns over again. */
+export function lieBellyUp(
+  kind: BossKind,
+  { lying, seconds }: { readonly lying: number; readonly seconds: number },
+  time: number,
+): Stance {
+  const isDown =
+    smoothstep(lying, 0, TURNS_OVER_SECONDS) *
+    (1 - smoothstep(lying, seconds - TURNS_OVER_SECONDS, seconds));
+
+  return {
+    ...STANDING,
+    lift: BACKS[kind] * isDown,
+    stretch: 1 + Math.sin(time * 6.5) * 0.05 * isDown,
+    tilt: FALLEN_TILT * isDown,
+    sway: Math.sin(time * 5) * 0.14 * isDown,
+    steps: Math.sin(time * 13) * isDown,
+    fists: isDown,
+    voice: (0.3 + Math.sin(time * 6.5) * 0.2) * isDown,
+  };
+}
+
 /** His arms leave the floor first, and then he roars with all that is in him. */
 const RISE = { armsStart: 2.9, armsEnd: 4.4, roars: 4.7, ends: 6.4 } as const;
 

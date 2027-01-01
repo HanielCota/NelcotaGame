@@ -23,6 +23,7 @@ const FALL: Fall = {
   hope: HOPE,
   hero: "swordswoman",
   rebirths: 0,
+  sapped: 0,
   isAlone: false,
 };
 

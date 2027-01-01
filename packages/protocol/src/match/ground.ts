@@ -1,4 +1,4 @@
-import type { Heart, Mine, Rock } from "@nelcota/game";
+import type { Heart, Mine, Puddle, Rock } from "@nelcota/game";
 import * as v from "valibot";
 
 import { amount, id, place, steps } from "../values";
@@ -13,6 +13,13 @@ export const mine: v.GenericSchema<unknown, Mine> = v.strictObject({
   ...place,
   steps,
   fuseSteps: v.nullable(steps),
+});
+
+export const puddle: v.GenericSchema<unknown, Puddle> = v.strictObject({
+  id,
+  foe: id,
+  ...place,
+  steps,
 });
 
 export const rock: v.GenericSchema<unknown, Rock> = v.strictObject({

@@ -94,7 +94,7 @@ function createPlayerParts(me: string): ShowPart {
 
   return (match) => {
     const { player, friends, hope } = match;
-    const { hero, rebirths } = player;
+    const { hero, rebirths, sapped } = player;
     const stage = findFallStage(match);
 
     health.show(player.health, HERO_STATS[player.hero].health, mostHealthOf(player));
@@ -112,6 +112,7 @@ function createPlayerParts(me: string): ShowPart {
             hope,
             hero,
             rebirths,
+            sapped,
             inFinale: match.finale !== null,
             isAlone: friends.length === 0,
           },

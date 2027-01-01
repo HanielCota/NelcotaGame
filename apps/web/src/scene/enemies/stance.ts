@@ -13,6 +13,7 @@ import {
   catchBreath,
   fallDefeated,
   guard,
+  lieBellyUp,
   riseFromTheWall,
   slump,
   walkAsBoss,
@@ -250,6 +251,13 @@ function roar({ actionSeconds }: ShownEnemy, time: number): Stance {
   };
 }
 
+/** Its great moment took all that it had: the muddy one even falls over. */
+function tire({ kind, action, actionSeconds }: ShownEnemy, time: number): Stance {
+  return kind === "mudCashew" && action.kind === "tired"
+    ? lieBellyUp(kind, { lying: actionSeconds, seconds: action.seconds }, time)
+    : slump(actionSeconds, time);
+}
+
 type Show = (enemy: ShownEnemy, time: number, walked: Walked) => Stance;
 
 const STANCES: Record<EnemyAction["kind"], Show> = {
@@ -266,7 +274,7 @@ const STANCES: Record<EnemyAction["kind"], Show> = {
   lifted: struggle,
   frozen: freeze,
   dizzy: reel,
-  tired: ({ actionSeconds }, time) => slump(actionSeconds, time),
+  tired: tire,
   roar,
   dying: die,
   gone: () => ({ ...STANDING, size: 0 }),

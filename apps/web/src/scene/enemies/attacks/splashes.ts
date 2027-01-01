@@ -1,10 +1,12 @@
 import {
   type AttackKind,
+  ATTACKS,
   type BossPart,
   ENEMIES,
   type EnemyKind,
   type GroundPoint,
   type MatchEvent,
+  middleOf,
   pointAhead,
   type Shape,
 } from "@nelcota/game";
@@ -95,6 +97,7 @@ const FALLS: ReadonlySet<AttackKind> = new Set([
   "rockCall",
   "shockwave",
   "bellyHops",
+  "mudFrenzy",
   "meteor",
   "royalQuake",
   "royalLeap",
@@ -104,6 +107,12 @@ const FALLS: ReadonlySet<AttackKind> = new Set([
   "wildFists",
   "wildCoils",
 ]);
+
+/** When the mud bursts, each place throws one column, and not pieces along its border. */
+const GEYSER: Splash[] = [
+  { burst: BURSTS.geyser, height: 0.2 },
+  { burst: BURSTS.mud, height: 0.3 },
+];
 
 const EXPLOSION: Splash[] = [
   { burst: BURSTS.flames, height: 0.7 },
@@ -180,17 +189,28 @@ function splashesOfBlast(
     return put(EXPLOSION, { x, z });
   }
 
+  if (isGeyser(attack)) {
+    return put(GEYSER, middleOf(shape));
+  }
+
   return [
     ...placesIn(shape).flatMap((place) => put(PIECES[isRooted ? TEACHERS[part] : kind], place)),
     ...(FALLS.has(attack) ? put(QUAKE, { x, z }) : []),
   ];
 }
 
+/** If this attack is the mud that bursts. */
+function isGeyser(attack: AttackKind): boolean {
+  return "needsMud" in ATTACKS[attack];
+}
+
 /** If the ground shakes under everybody around. */
 export function isGroundShaking(event: MatchEvent): boolean {
   return (
     event.kind === "enraged" ||
-    (event.kind === "blast" && event.attack !== null && FALLS.has(event.attack))
+    (event.kind === "blast" &&
+      event.attack !== null &&
+      (FALLS.has(event.attack) || isGeyser(event.attack)))
   );
 }
 

@@ -3,6 +3,7 @@ import {
   ATTACK_KINDS,
   type AttackKind,
   type EnemyAction,
+  PUDDLE,
   STORM_EXECUTION,
 } from "@nelcota/game";
 import * as v from "valibot";
@@ -173,6 +174,7 @@ export const enemyAction = exactly<EnemyAction>()(
       attack: attackKind,
       from: point,
       target: point,
+      spots: v.exactOptional(v.pipe(listOf(point, PUDDLE.most), v.readonly())),
       left: steps,
     }),
     v.strictObject({ kind: v.literal("lifted"), steps, climb: amount }),

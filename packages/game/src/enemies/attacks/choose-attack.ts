@@ -38,6 +38,8 @@ export function readPrey({ x, z, ailment }: Seen, before: GroundPoint): Prey {
 export interface Aimer extends GroundPoint {
   /** The room that its feet need. */
   readonly feet: number;
+  /** Where its mud is. */
+  readonly spots?: readonly GroundPoint[];
 }
 
 /** What an enemy knows, and what it did before. */
@@ -62,7 +64,7 @@ const PLACE_SEED = 97;
 const TURN_SEED = 7919;
 
 /** Where somebody will be when the first blow lands, if they go on as they are. */
-function foresee(attack: AttackKind, { x, z }: Aimer, prey: Prey): GroundPoint {
+function foresee(attack: AttackKind, { x, z, spots = [] }: Aimer, prey: Prey): GroundPoint {
   const { pace } = prey;
 
   if (pace === undefined) {
@@ -70,8 +72,8 @@ function foresee(attack: AttackKind, { x, z }: Aimer, prey: Prey): GroundPoint {
   }
 
   const { windupSeconds, zones } = ATTACKS[attack];
-  const landings = zones({ from: { x, z }, target: prey }).map(({ landsAt }) => landsAt);
-  const seconds = windupSeconds + Math.min(...landings);
+  const landings = zones({ from: { x, z }, target: prey, spots }).map(({ landsAt }) => landsAt);
+  const seconds = windupSeconds + (landings.length === 0 ? 0 : Math.min(...landings));
   const ahead = Math.min(lengthOf(pace.x, pace.z) * seconds * LEAD_SHARE, FARTHEST_LEAD);
   const way = pointAhead({ x: 0, z: 0 }, headingTo({ x: 0, z: 0 }, pace), ahead);
 
@@ -81,7 +83,8 @@ function foresee(attack: AttackKind, { x, z }: Aimer, prey: Prey): GroundPoint {
 /** How many people an attack against one of them would catch. A trap waits for whoever comes. */
 function countCaught(attack: AttackKind, enemy: Aimer, prey: Prey, preys: readonly Prey[]): number {
   const from = { x: enemy.x, z: enemy.z };
-  const zones = ATTACKS[attack].zones({ from, target: targetOf(attack, enemy, prey) });
+  const { spots = [] } = enemy;
+  const zones = ATTACKS[attack].zones({ from, target: targetOf(attack, enemy, prey), spots });
 
   if (zones.some(({ leaves }) => leaves === "mine")) {
     return 1;
@@ -90,6 +93,11 @@ function countCaught(attack: AttackKind, enemy: Aimer, prey: Prey, preys: readon
   return preys
     .map((other) => foresee(attack, enemy, other))
     .filter((place) => zones.some(({ shape }) => isInShape(shape, place))).length;
+}
+
+/** If there is what it needs on the ground. */
+export function isReady(attack: AttackKind, { spots = [] }: Pick<Aimer, "spots">): boolean {
+  return ATTACKS[attack].needsMud === undefined || spots.length > 0;
 }
 
 /**
@@ -105,7 +113,10 @@ export function chooseAttack(
   const { attacks, lastAttack, attacksDone, x, z } = enemy;
   const gap = metersBetween(enemy, prey);
   const able = attacks.filter(
-    (attack) => isWithin(attack, gap) && (attack !== lastAttack || attacks.length === 1),
+    (attack) =>
+      isWithin(attack, gap) &&
+      isReady(attack, enemy) &&
+      (attack !== lastAttack || attacks.length === 1),
   );
 
   if (able.length <= 1) {

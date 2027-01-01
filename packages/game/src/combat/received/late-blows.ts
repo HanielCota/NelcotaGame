@@ -14,6 +14,8 @@ export interface LandedBlow {
   readonly healthShare?: number | undefined;
   /** What it leaves on who it hurts, or null. */
   readonly ailment: AilmentKind | null;
+  /** Takes some of the most health of who is already poisoned. */
+  readonly sapsPoisoned?: true | undefined;
   readonly reaches: (body: GroundPoint) => boolean;
   /** Where something that flew there fell. Null for a body, or for what leaves the ground. */
   readonly thrownTo: GroundPoint | null;
