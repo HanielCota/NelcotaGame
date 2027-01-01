@@ -80,6 +80,15 @@ function createLip(): BufferGeometry {
   );
 }
 
+/** The dust of the quarry goes in, so no grass grows inside the hole. */
+function createFloor(): BufferGeometry {
+  return dye(new RoundedBoxGeometry(3, 0.5, DEPTH + 0.1, 1, 0.03), "#b99a6a").translate(
+    0,
+    -0.19,
+    0,
+  );
+}
+
 /** What he broke when he came out. It all lies beside the wall, away from the fight. */
 function createRubble(): BufferGeometry[] {
   return (
@@ -119,6 +128,7 @@ export function createQuarryMouth(): ThingPart[] {
       geometry: joinShapes([
         createWall(),
         createLip(),
+        createFloor(),
         dye(new ShapeGeometry(traceBody(new Shape(), 1.05)), DARK).translate(0, 0, FRONT - 1),
         ...createRubble(),
         ...createTurf(),

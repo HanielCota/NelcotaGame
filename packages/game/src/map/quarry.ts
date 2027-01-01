@@ -36,7 +36,7 @@ function cutRow({ meters, from, to }: Row, level: number): Placement[] {
     meters,
     heading: from + ((to - from) * index) / (count - 1),
     // Two tops at the same height would flicker where the stones meet.
-    uneven: ((index * 2) % 5) * 0.07,
+    uneven: ((index * 2) % 5) * 0.09,
   }))
     .filter((stone) => level === ROWS.length - 1 || !isNear(MOUTH, stone))
     .map(({ heading, uneven }) => ({

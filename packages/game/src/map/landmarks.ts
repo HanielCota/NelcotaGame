@@ -70,7 +70,7 @@ export const LANDMARKS = {
     room: 1.5,
     places: [
       { x: 24.3, z: 15.9, turn: 0.5 },
-      { x: 27.6, z: 29, turn: 1.3, scale: 0.9 },
+      { x: 31, z: 30.6, turn: 1.3, scale: 0.9 },
     ],
   },
   pickaxe: { room: 0.4, places: [{ x: 36.3, z: 12.2, turn: 0.9 }] },

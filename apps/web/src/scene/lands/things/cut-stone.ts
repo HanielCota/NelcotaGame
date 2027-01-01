@@ -15,11 +15,14 @@ const BOTTOM = -4.2;
 
 const EDGE = 0.1;
 
+/** Two neighbours never have the same one, so it is easy to see where each stone ends. */
+const COPY_TONES = ["#ffffff", "#e9e4da", "#f8f1e2", "#dfdbd4"];
+
 export const STONE_TONES = {
-  top: "#efe6cb",
-  side: "#cfc19c",
-  low: "#b7a884",
-  groove: "#9d8e6c",
+  top: "#e2d7ba",
+  side: "#c4b692",
+  low: "#ab9d7b",
+  groove: "#8f8162",
   grass: "#9cc245",
   darkGrass: "#7fa838",
 };
@@ -86,7 +89,13 @@ function createStone(): BufferGeometry[] {
 }
 
 function paintShapes(shapes: BufferGeometry[]): ThingPart[] {
-  return [{ geometry: joinShapes(shapes), material: createToonPaint({ vertexColors: true }) }];
+  return [
+    {
+      geometry: joinShapes(shapes),
+      material: createToonPaint({ vertexColors: true }),
+      tones: COPY_TONES,
+    },
+  ];
 }
 
 /** One big stone of a step, cut with a drill. Its front looks to the south. */
