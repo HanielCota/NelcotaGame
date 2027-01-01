@@ -86,6 +86,15 @@ function createDrinks(): Drinks {
   };
 }
 
+/** What is written below somebody when a blow left something on them, or null. */
+function woundWords(event: MatchEvent): string | null {
+  if (event.kind === "sapped") {
+    return `−${event.health} de vida máxima`;
+  }
+
+  return event.kind === "afflicted" ? `${AILMENT_NAMES[event.ailment]}!` : null;
+}
+
 /** Writes over the world what the person of this page did: the damage, the wounds, the cures, the guards and the coins. */
 export function createFightTexts(
   layer: HTMLElement,
@@ -101,13 +110,15 @@ export function createFightTexts(
 
   /** Away from the damage of the same blow, which rises from the head. */
   function tellAilment(event: MatchEvent): void {
-    if (event.kind !== "afflicted") {
+    const words = woundWords(event);
+
+    if (words === null || !("x" in event)) {
       return;
     }
 
-    texts.add(`${AILMENT_NAMES[event.ailment]}!`, "ailment", () =>
-      placeOnScreen(camera, { x: event.x, y: floorHeightAt(event), z: event.z }),
-    );
+    const { x, z } = event;
+
+    texts.add(words, "ailment", () => placeOnScreen(camera, { x, y: floorHeightAt({ x, z }), z }));
   }
 
   function tellHealth(event: MatchEvent, here: GroundPoint): void {

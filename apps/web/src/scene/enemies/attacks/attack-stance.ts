@@ -66,6 +66,7 @@ const LEADS: Partial<Record<AttackKind, readonly number[]>> = {
 const SPITS = new Set<AttackKind>([
   "mudSpit",
   "geysers",
+  "greatCroak",
   "bubbleRain",
   "fireBreath",
   "blindingEyes",

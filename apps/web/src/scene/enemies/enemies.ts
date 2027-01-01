@@ -37,7 +37,7 @@ const KINDS = Object.keys(ENEMIES).filter((kind): kind is EnemyKind => kind in E
 export interface Enemies {
   object: Group;
   show: (
-    fight: Pick<ShownFight, "enemies" | "mines" | "rocks" | "player" | "hope">,
+    fight: Pick<ShownFight, "enemies" | "mines" | "rocks" | "puddles" | "player" | "hope">,
     seconds: number,
   ) => void;
   /** Answers a blow, if this is the name of an enemy that is on the screen. */
@@ -80,7 +80,7 @@ export async function createEnemies(): Promise<Enemies> {
 
   return {
     object,
-    show({ enemies, mines, rocks, player, hope }, seconds) {
+    show({ enemies, mines, rocks, puddles, player, hope }, seconds) {
       const seen = enemies.filter(
         ({ action, kind, x, z }) =>
           action.kind !== "gone" &&
@@ -106,7 +106,7 @@ export async function createEnemies(): Promise<Enemies> {
           area.show(home, watch, seconds);
         },
       );
-      attacks.show(seen, { mines, rocks }, seconds);
+      attacks.show(seen, { mines, rocks, puddles }, seconds);
 
       for (const mark of marks) {
         mark.show(seen, time);

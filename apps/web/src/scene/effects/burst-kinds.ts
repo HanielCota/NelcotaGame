@@ -17,6 +17,7 @@ const CURE = ["#ffffff", "#ff9db0", "#f0445a"] as const;
 const SHELL = ["#a08a7c", "#7d6a60", "#c2ad9d"] as const;
 const ROCK = ["#9aa3b8", "#7b8399", "#c3cad8"] as const;
 const MUD = ["#6b4a2a", "#84603a", "#4f3620"] as const;
+const GEYSER = ["#d4ff5c", "#8fbf2a", "#5f7d1f"] as const;
 const COINS = ["#fff3b0", "#ffd23d", "#ffb01f"] as const;
 const THORNS = ["#c6f03a", "#8ccf2f", "#c869e6"] as const;
 const RED_LEAVES = ["#d3283a", "#a3182c", "#f2702f"] as const;
@@ -37,6 +38,16 @@ export const BURSTS = {
   rocks: { shape: "shard", tones: ROCK, count: 6, speed: 5, rise: 1.3, size: 0.2, seconds: 0.7 },
   fewDust: { shape: "puff", tones: DUST, count: 5, speed: 3, rise: 0.3, size: 0.2, seconds: 0.55 },
   mud: { shape: "puff", tones: MUD, count: 8, speed: 4.4, rise: 1.2, size: 0.15, seconds: 0.6 },
+  /** Goes up much more than to the sides, so six of them at the same time are six columns. */
+  geyser: {
+    shape: "puff",
+    tones: GEYSER,
+    count: 16,
+    speed: 1.9,
+    rise: 6.5,
+    size: 0.34,
+    seconds: 0.85,
+  },
   sand: { shape: "puff", tones: DUST, count: 7, speed: 4.6, rise: 1.1, size: 0.22, seconds: 0.65 },
   bubbles: {
     shape: "puff",

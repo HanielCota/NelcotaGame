@@ -9,6 +9,7 @@ import type { ShownField } from "./eclipse/moon-circle";
 import type { ShownRift } from "./eclipse/rift/umbral-rift";
 import type { ShownHeart } from "./effects/heart";
 import type { ShownMine } from "./enemies/attacks/coming-blows";
+import type { ShownPuddle } from "./enemies/attacks/mud/mud-pool";
 import type { ShownEnemy } from "./enemies/stance";
 import type { ShownRain } from "./ice/ground/blizzard";
 import type { ShownArrow } from "./ice/ice-arrow";
@@ -50,6 +51,7 @@ export interface ShownFight {
   leafSpheres: readonly ShownSphere[];
   mines: readonly ShownMine[];
   rocks: Surroundings["rocks"];
+  puddles: readonly ShownPuddle[];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];
   trees: Surroundings["trees"];
