@@ -24,13 +24,14 @@ import type {
   Tally,
   Want,
 } from "@nelcota/game";
-import { BOSSES, FINALE_STAGES, FLIGHTS, LEAF_STAGES, PHASES, ROCK, WANTS } from "@nelcota/game";
+import { BOSSES, FLIGHTS, LEAF_STAGES, PHASES, ROCK, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./match/actions";
 import { called, MAX_THINGS } from "./match/called";
 import { bossKind, matchEvent } from "./match/events";
 import { heart, mine, rock } from "./match/ground";
+import { boundTree, finale, rite } from "./match/ritual";
 import { storm } from "./match/storm";
 import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
 import { createReader } from "./read-message";
@@ -327,21 +328,6 @@ const hope: v.GenericSchema<unknown, Hope> = v.strictObject({
   canBossesHeal: v.boolean(),
   isLost: v.boolean(),
   losses: total,
-});
-
-const finale: v.GenericSchema<unknown, Finale> = v.strictObject({
-  stage: v.picklist(FINALE_STAGES),
-  steps,
-});
-
-const boundTree: v.GenericSchema<unknown, BoundTree> = v.strictObject({
-  boss: bossKind,
-  bark: steps,
-});
-
-const rite: v.GenericSchema<unknown, Rite> = v.strictObject({
-  share: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
-  wakingSteps: v.nullable(steps),
 });
 
 const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({

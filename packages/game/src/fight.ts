@@ -5,7 +5,6 @@ import { Care } from "./combat/bonfire/care";
 import { CalledSkills } from "./combat/called/called-skills";
 import type { Field } from "./combat/called/field";
 import type { Foe } from "./combat/foe";
-import { baitOf } from "./combat/leaves/leaf-form";
 import { spendPride } from "./combat/leaves/leaf-guard";
 import { butterfliesBetween, keepRebuildWait } from "./combat/paper/paper-body";
 import { blowOfBlast, blowOfDummy } from "./combat/received/enemy-blow";
@@ -16,14 +15,14 @@ import { landStorm } from "./combat/storm/storm-strikes";
 import { landStrike, powerFrom, type Strike } from "./combat/strikes";
 import { damageBy } from "./combat/wounds/damage";
 import { dropsOn } from "./combat/wounds/drops";
-import { readPrey } from "./enemies/attacks/choose-attack";
+import { readPreys } from "./enemies/attacks/preys";
 import { type Enemy, isEnemy } from "./enemies/enemy";
 import { growEnemies, Horde } from "./enemies/horde";
 import { prizeOf } from "./enemies/prizes";
 import { advanceGoals } from "./finale/ending";
 import { createChance } from "./geometry/chance";
 import type { GroundPoint } from "./geometry/shapes";
-import { isHome, landOf } from "./map/lands/lands";
+import { landOf } from "./map/lands/lands";
 import type { PlaceName } from "./map/places";
 import type { MatchEvent } from "./match-event";
 import type { Phase } from "./phase";
@@ -475,15 +474,8 @@ export class Fight {
     }
   }
 
-  /** The ranch is home: no cashew goes after who is there. */
   private moveEnemies(before: ReadonlyMap<string, GroundPoint>): void {
-    const preys = [...this.players]
-      .filter(([, player]) => !isFallen(player) && !isHome(player))
-      .map(([id, player]) => {
-        const bait = baitOf(player);
-
-        return bait === null ? readPrey(player, before.get(id) ?? player) : readPrey(bait, bait);
-      });
+    const preys = readPreys(this.players, before);
 
     this.rebirths.holdBosses(this.players);
 
