@@ -184,7 +184,7 @@ export const ENEMIES = {
   },
   stoneCashew: {
     ...MINI_BOSS,
-    health: 560,
+    health: 1480,
     radius: 1.15,
     speed: 2.8,
     damage: 36,
@@ -196,7 +196,7 @@ export const ENEMIES = {
   },
   mudCashew: {
     ...MINI_BOSS,
-    health: 460,
+    health: 1220,
     radius: 0.95,
     speed: 3.9,
     damage: 26,
@@ -205,7 +205,7 @@ export const ENEMIES = {
   },
   goldCashew: {
     ...MINI_BOSS,
-    health: 500,
+    health: 1325,
     radius: 1,
     speed: 3.6,
     damage: 32,
@@ -214,7 +214,7 @@ export const ENEMIES = {
   },
   queenNut: {
     ...MINI_BOSS,
-    health: 420,
+    health: 1110,
     radius: 0.95,
     speed: 3.1,
     damage: 26,
@@ -223,7 +223,7 @@ export const ENEMIES = {
   },
   crabCashew: {
     ...MINI_BOSS,
-    health: 480,
+    health: 1270,
     radius: 1.05,
     speed: 3.8,
     damage: 29,
@@ -232,7 +232,7 @@ export const ENEMIES = {
   },
   cactusCashew: {
     ...MINI_BOSS,
-    health: 540,
+    health: 1430,
     radius: 1.05,
     speed: 2.9,
     damage: 32,
@@ -241,7 +241,7 @@ export const ENEMIES = {
   },
   kingCashew: {
     ...LAST_BOSS,
-    health: 1150,
+    health: 2875,
     radius: 1.7,
     speed: 3.4,
     damage: 40,
@@ -258,7 +258,7 @@ export const ENEMIES = {
   },
   coconutKing: {
     ...LAST_BOSS,
-    health: 1200,
+    health: 3000,
     radius: 1.75,
     speed: 3.2,
     damage: 40,
@@ -275,7 +275,7 @@ export const ENEMIES = {
   },
   fireSerpent: {
     ...LAST_BOSS,
-    health: 1250,
+    health: 3125,
     radius: 1.6,
     speed: 3.9,
     damage: 40,

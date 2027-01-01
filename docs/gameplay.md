@@ -119,16 +119,35 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 
 | Boss             | Health | Damage | Speed   |
 | ---------------- | ------ | ------ | ------- |
-| Caju de Pedra    | 560    | 36     | 2.8 m/s |
-| Caju do Brejo    | 460    | 26     | 3.9 m/s |
-| Caju Dourado     | 500    | 32     | 3.6 m/s |
-| Rainha Maturi    | 420    | 26     | 3.1 m/s |
-| Cajuzão          | 1150   | 40     | 3.4 m/s |
-| Caju-Caranguejo  | 480    | 29     | 3.8 m/s |
-| Caju Mandacaru   | 540    | 32     | 2.9 m/s |
-| Rei do Coqueiral | 1200   | 40     | 3.2 m/s |
-| Boitatá          | 1250   | 40     | 3.9 m/s |
+| Caju de Pedra    | 1480   | 36     | 2.8 m/s |
+| Caju do Brejo    | 1220   | 26     | 3.9 m/s |
+| Caju Dourado     | 1325   | 32     | 3.6 m/s |
+| Rainha Maturi    | 1110   | 26     | 3.1 m/s |
+| Cajuzão          | 2875   | 40     | 3.4 m/s |
+| Caju-Caranguejo  | 1270   | 29     | 3.8 m/s |
+| Caju Mandacaru   | 1430   | 32     | 2.9 m/s |
+| Rei do Coqueiral | 3000   | 40     | 3.2 m/s |
+| Boitatá          | 3125   | 40     | 3.9 m/s |
 | Caju Bravo       | 1700   | 40     | Rooted  |
+
+These are the numbers of the first phase. The health of a boss is there to make the fight last about one minute with a mini boss and two with the last one of a phase, in every phase and with any group:
+
+| Number                   | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 |
+| ------------------------ | ------- | ------- | ------- | ------- | ------- |
+| Health of a boss         | 1       | 1.05    | 1.15    | 1.3     | 1.35    |
+| Health of another cashew | 1       | 1.4     | 1.75    | 2       | 2.3     |
+| Damage of both           | 1       | 1.2     | 1.4     | 1.5     | 1.6     |
+
+| Number                   | Alone | Two people | Three | Four |
+| ------------------------ | ----- | ---------- | ----- | ---- |
+| Health of a boss         | 1     | 1.9        | 2.8   | 3.7  |
+| Health of another cashew | 1     | 1.25       | 1.5   | 1.75 |
+| Damage of a boss         | 0.8   | 1.05       | 1.1   | 1.15 |
+| Damage of another cashew | 1     | 1.05       | 1.1   | 1.15 |
+
+The Caju Bravo keeps his own measure: 2.5 times the health of the table, and then 1.6, 2.2 and 2.8 times for two, three and four people.
+
+Who plays alone has nobody to share the blows with. So a boss hurts them less, and with half of its health it leaves a heart beside it, always. The Caju Bravo leaves none.
 
 How a boss thinks:
 

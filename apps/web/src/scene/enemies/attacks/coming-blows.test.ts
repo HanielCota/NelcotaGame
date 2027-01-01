@@ -153,9 +153,11 @@ test("a slide that comes back has one mark for each way", () => {
 /** The fists of a king, in the middle of their warning. */
 function fistsIn(phase: Phase) {
   const fists = { ...NUT_RAIN, attack: "royalFists" } as const;
-  const king = { ...doing({ kind: "windup", ...fists }, 0.3), kind: "kingCashew", phase } as const;
+  const king = doing({ kind: "windup", ...fists }, 0.3);
 
-  return blowsOf(king).map(({ moment }) => moment.isDeadly);
+  return blowsOf({ ...king, kind: "kingCashew", phase, party: 2 }).map(
+    ({ moment }) => moment.isDeadly,
+  );
 }
 
 test("only a blow that takes most of the health of a person has the double border", () => {
@@ -170,7 +172,7 @@ test("only a blow that takes most of the health of a person has the double borde
 test("a charge that takes most of the health has the double border too", () => {
   const rush = doing({ kind: "windup", ...RUSH }, 0.3);
   const deadlyIn = (phase: Phase) =>
-    blowsOf({ ...rush, kind: "kingCashew", phase }).map(({ moment }) => moment.isDeadly);
+    blowsOf({ ...rush, kind: "kingCashew", phase, party: 2 }).map(({ moment }) => moment.isDeadly);
 
   expect(deadlyIn(1)).toEqual([false]);
   expect(deadlyIn(5)).toEqual([true]);

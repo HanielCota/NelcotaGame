@@ -8,34 +8,46 @@ import { type AttackKind, ATTACKS } from "./attacks/attacks";
 import { isInShape, type Shape } from "./attacks/shape";
 import { ENEMIES, type EnemyKind, outburstOf } from "./traits";
 
+interface PhaseStrength {
+  /** It grows less than the one of a fruit, because a fight with a boss lasts about as long in any phase. */
+  readonly bossHealth: number;
+  readonly fruitHealth: number;
+  readonly damage: number;
+  readonly speed: number;
+}
+
 /** How many times the numbers of its traits an enemy has in each phase. */
 const STRENGTH = {
-  1: { health: 1, damage: 1, speed: 1 },
-  2: { health: 1.4, damage: 1.2, speed: 1.08 },
-  3: { health: 1.75, damage: 1.4, speed: 1.15 },
+  1: { bossHealth: 1, fruitHealth: 1, damage: 1, speed: 1 },
+  2: { bossHealth: 1.05, fruitHealth: 1.4, damage: 1.2, speed: 1.08 },
+  3: { bossHealth: 1.15, fruitHealth: 1.75, damage: 1.4, speed: 1.15 },
   // No faster than this: who sprints always gets away.
-  4: { health: 2, damage: 1.5, speed: 1.15 },
-  5: { health: 2.3, damage: 1.6, speed: 1.15 },
-  6: { health: 2.5, damage: 1.6, speed: 1.15 },
-} as const satisfies Record<Phase, { health: number; damage: number; speed: number }>;
+  4: { bossHealth: 1.3, fruitHealth: 2, damage: 1.5, speed: 1.15 },
+  5: { bossHealth: 1.35, fruitHealth: 2.3, damage: 1.6, speed: 1.15 },
+  6: { bossHealth: 2.5, fruitHealth: 2.5, damage: 1.6, speed: 1.15 },
+} as const satisfies Record<Phase, PhaseStrength>;
 
 /** How many people an enemy faces, which makes it stronger. */
 export type PartySize = 1 | 2 | 3 | 4;
 
 interface Toughness {
-  /** Everybody hits a boss together, so it needs much more. */
+  /** Everybody hits a boss together, so the fight lasts about as long with any group. */
   readonly bossHealth: number;
+  /** The giant in the wall, who keeps his own measure. */
+  readonly rootedHealth: number;
   /** Who is in a group still meets many cashews alone. */
   readonly fruitHealth: number;
-  readonly damage: number;
+  readonly bossDamage: number;
+  readonly fruitDamage: number;
 }
 
 /** How many times the usual numbers of an enemy it has against so many people. */
 const TOUGHNESS: Record<PartySize, Toughness> = {
-  1: { bossHealth: 1, fruitHealth: 1, damage: 1 },
-  2: { bossHealth: 1.6, fruitHealth: 1.25, damage: 1.05 },
-  3: { bossHealth: 2.2, fruitHealth: 1.5, damage: 1.1 },
-  4: { bossHealth: 2.8, fruitHealth: 1.75, damage: 1.15 },
+  // Every blow of the boss comes after who is alone, and no friend lifts them.
+  1: { bossHealth: 1, rootedHealth: 1, fruitHealth: 1, bossDamage: 0.8, fruitDamage: 1 },
+  2: { bossHealth: 1.9, rootedHealth: 1.6, fruitHealth: 1.25, bossDamage: 1.05, fruitDamage: 1.05 },
+  3: { bossHealth: 2.8, rootedHealth: 2.2, fruitHealth: 1.5, bossDamage: 1.1, fruitDamage: 1.1 },
+  4: { bossHealth: 3.7, rootedHealth: 2.8, fruitHealth: 1.75, bossDamage: 1.15, fruitDamage: 1.15 },
 };
 
 /** The other moments of the life of an enemy, in seconds. */
@@ -180,14 +192,21 @@ type Born = Pick<Enemy, "kind" | "phase">;
 type Strength = Born & Pick<Enemy, "party">;
 
 export function fullHealthOf({ kind, phase, party }: Strength): number {
-  const { bossHealth, fruitHealth } = TOUGHNESS[party];
-  const { health, isBoss } = ENEMIES[kind];
+  const { health, isBoss, isRooted } = ENEMIES[kind];
+  const { bossHealth, rootedHealth, fruitHealth } = TOUGHNESS[party];
 
-  return Math.round(health * STRENGTH[phase].health * (isBoss ? bossHealth : fruitHealth));
+  if (!isBoss) {
+    return Math.round(health * STRENGTH[phase].fruitHealth * fruitHealth);
+  }
+
+  return Math.round(health * STRENGTH[phase].bossHealth * (isRooted ? rootedHealth : bossHealth));
 }
 
 export function damageOf({ kind, phase, party }: Strength): number {
-  return Math.round(ENEMIES[kind].damage * STRENGTH[phase].damage * TOUGHNESS[party].damage);
+  const { damage, isBoss } = ENEMIES[kind];
+  const { bossDamage, fruitDamage } = TOUGHNESS[party];
+
+  return Math.round(damage * STRENGTH[phase].damage * (isBoss ? bossDamage : fruitDamage));
 }
 
 /** An empty match counts as one person, and a bigger one as the biggest group. */
