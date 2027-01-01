@@ -1,21 +1,21 @@
 import { describe, expect, test } from "bun:test";
 
-import { Fight } from "../fight";
-import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geometry/shapes";
-import { PLACES } from "../map/places";
-import type { MatchEvent } from "../match-event";
-import { BODY_RADIUS, fitsBody } from "../movement/body";
-import { PHASES } from "../phase";
-import { STANDING } from "../players/command";
-import { mostHealthOf, placePlayer, type Player } from "../players/player";
-import { stepsIn } from "../time";
-import { type AttackKind, ATTACKS } from "./attacks/attacks";
-import { middleOf } from "./attacks/shape";
-import { placeMiniBosses } from "./bosses";
-import { type Enemy, hangEnemy, isMarked } from "./enemy";
-import { Horde } from "./horde";
-import { OUTBURST_WAIT_SECONDS } from "./mind/outburst";
-import { ROCK } from "./rocks";
+import { Fight } from "../../../fight";
+import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../../geometry/shapes";
+import { PLACES } from "../../../map/places";
+import type { MatchEvent } from "../../../match-event";
+import { BODY_RADIUS, fitsBody } from "../../../movement/body";
+import { PHASES } from "../../../phase";
+import { STANDING } from "../../../players/command";
+import { mostHealthOf, placePlayer, type Player } from "../../../players/player";
+import { stepsIn } from "../../../time";
+import { placeMiniBosses } from "../../bosses";
+import { type Enemy, hangEnemy, isMarked } from "../../enemy";
+import { ROCK } from "../../ground/rocks";
+import { Horde } from "../../horde";
+import { OUTBURST_WAIT_SECONDS } from "../../mind/outburst";
+import { type AttackKind, ATTACKS } from "../attacks";
+import { middleOf } from "../shape";
 
 /** Open ground, with nothing to bump into. */
 const FIELD: GroundPoint = PLACES.stoneCircle;

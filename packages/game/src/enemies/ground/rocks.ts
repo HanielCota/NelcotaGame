@@ -1,7 +1,7 @@
-import { gapToWay, pushFromFoes } from "../combat/foe";
-import { type GroundPoint, metersBetween } from "../geometry/shapes";
-import { BODY_RADIUS, moveBody } from "../movement/body";
-import type { EnemyAction } from "./enemy";
+import { gapToWay, pushFromFoes } from "../../combat/foe";
+import { type GroundPoint, metersBetween } from "../../geometry/shapes";
+import { BODY_RADIUS, moveBody } from "../../movement/body";
+import type { EnemyAction } from "../enemy";
 
 /** A stone that fell from the sky and stays on the ground, in the way of everybody. */
 export const ROCK = {

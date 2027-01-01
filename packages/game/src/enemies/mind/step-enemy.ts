@@ -25,8 +25,8 @@ import {
   speedOf,
   warningSeconds,
 } from "../enemy";
+import { findCrash, type Rock } from "../ground/rocks";
 import { chaseMetersOf, isHome } from "../leash";
-import { findCrash, type Rock } from "../rocks";
 import { ENEMIES } from "../traits";
 import {
   aimerOf,

@@ -1,7 +1,7 @@
 import type { Called } from "./combat/called/called-skills";
 import type { Enemy } from "./enemies/enemy";
-import type { Mine } from "./enemies/mines";
-import type { Rock } from "./enemies/rocks";
+import type { Mine } from "./enemies/ground/mines";
+import type { Rock } from "./enemies/ground/rocks";
 import type { BossKind } from "./enemies/traits";
 import type { Finale } from "./finale/finale";
 import type { Phase } from "./phase";

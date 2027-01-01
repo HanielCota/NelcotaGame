@@ -2,7 +2,7 @@ import type { AttackTraits } from "../../enemies/attacks/attack";
 import { ATTACKS } from "../../enemies/attacks/attacks";
 import { isInShape, middleOf } from "../../enemies/attacks/shape";
 import type { Blast, Enemy } from "../../enemies/enemy";
-import { isSheltered, type Rock } from "../../enemies/rocks";
+import { isSheltered, type Rock } from "../../enemies/ground/rocks";
 import { type Dummy, DUMMY_STRIKE, isHitByDummy } from "../../training/dummies";
 import type { LandedBlow } from "./late-blows";
 

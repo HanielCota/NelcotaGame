@@ -1,7 +1,7 @@
 import { wantOf } from "../combat/action";
 import type { Foe } from "../combat/foe";
 import { cleanDelay } from "../combat/received/late-blows";
-import { keepOffRocks, type Rock } from "../enemies/rocks";
+import { keepOffRocks, type Rock } from "../enemies/ground/rocks";
 import { stepsIn } from "../time";
 import { cleanCommand, type Command, STANDING, type Want } from "./command";
 import type { Player } from "./player";

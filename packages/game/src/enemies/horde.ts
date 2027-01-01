@@ -31,11 +31,11 @@ import {
   partySizeOf,
   RIPE,
 } from "./enemy";
+import { isBlowing, MINE, type Mine, stepMine } from "./ground/mines";
+import { holdsRocks, keepNewest, ROCK, type Rock } from "./ground/rocks";
 import { isOutburst } from "./mind/outburst";
 import { type Left, stepEnemy } from "./mind/step-enemy";
-import { isBlowing, MINE, type Mine, stepMine } from "./mines";
 import { placeEnemies } from "./perches";
-import { holdsRocks, keepNewest, ROCK, type Rock } from "./rocks";
 import { ENEMIES } from "./traits";
 
 /** What is left on the ground needs this much room around it. */

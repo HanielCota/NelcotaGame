@@ -1,6 +1,6 @@
 import { type GroundPoint, pointAhead } from "../../../geometry/shapes";
 import { fitsBody } from "../../../movement/body";
-import { ROCK } from "../../rocks";
+import { ROCK } from "../../ground/rocks";
 import { type AttackTraits, headingOf, land, pointsAround, runOver, STILL } from "../attack";
 import { circle, ring, slice } from "../shape";
 

@@ -198,8 +198,8 @@ export {
   type Shape,
 } from "./enemies/attacks/shape";
 export type { LeftKind, Motion, Run, Zone } from "./enemies/attacks/attack";
-export { MINE, type Mine } from "./enemies/mines";
-export { ROCK, type Rock } from "./enemies/rocks";
+export { MINE, type Mine } from "./enemies/ground/mines";
+export { ROCK, type Rock } from "./enemies/ground/rocks";
 export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
 export { type BossWatch, isInsideLeash, LEASH_METERS, watchOf } from "./enemies/leash";
 export {
