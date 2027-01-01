@@ -1,17 +1,47 @@
-import { type Blessing, BLESSINGS, type Gifts, levelIn, TOP_BLESSING } from "./blessings";
+import {
+  type Blessing,
+  BLESSING_PAIRS,
+  BLESSINGS,
+  type Gifts,
+  levelIn,
+  TOP_BLESSING,
+} from "./blessings";
 
 /** How many somebody chooses from. */
-export const OFFER_SIZE = 3;
+export const OFFER_SIZE = 2;
 
 type Chance = () => number;
 
-/** Different ones, and never one that is already as strong as it gets. */
-function drawOffer(gifts: Gifts, chance: Chance): Blessing[] {
-  const left = BLESSINGS.filter((blessing) => levelIn(gifts, blessing) < TOP_BLESSING);
+function pickFrom<Item>(items: readonly Item[], chance: Chance): Item | undefined {
+  return items[Math.floor(chance() * items.length)];
+}
 
-  return Array.from({ length: Math.min(OFFER_SIZE, left.length) }, () =>
-    left.splice(Math.floor(chance() * left.length), 1),
-  ).flat();
+/**
+ * Either the two sides of a new pair or two that somebody has and may get stronger, so there is
+ * always something to choose between. One comes alone only when nothing else is left.
+ */
+function drawOffer(gifts: Gifts, chance: Chance): readonly Blessing[] {
+  const levelOf = (blessing: Blessing): number => levelIn(gifts, blessing);
+  const pairs = BLESSING_PAIRS.filter((pair) => pair.every((side) => levelOf(side) === 0));
+  const owned = BLESSINGS.filter((one) => levelOf(one) > 0 && levelOf(one) < TOP_BLESSING);
+
+  if (owned.length < OFFER_SIZE && pairs.length > 0) {
+    return pickFrom(pairs, chance) ?? [];
+  }
+
+  const drawn = pickFrom([...pairs, ...owned.map((one) => [one] as const)], chance) ?? [];
+  const [first, second] = drawn;
+
+  if (first === undefined || second !== undefined) {
+    return drawn;
+  }
+
+  const other = pickFrom(
+    owned.filter((one) => one !== first),
+    chance,
+  );
+
+  return other === undefined ? [first] : [first, other];
 }
 
 /** Shows the next choice when nothing is being chosen. */

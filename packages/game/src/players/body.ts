@@ -1,6 +1,7 @@
 import { wantOf } from "../combat/action";
 import type { Foe } from "../combat/foe";
 import { cleanDelay } from "../combat/received/late-blows";
+import { keepOffRocks, type Rock } from "../enemies/ground/rocks";
 import { stepsIn } from "../time";
 import { cleanCommand, type Command, STANDING, type Want } from "./command";
 import type { Player } from "./player";
@@ -30,6 +31,12 @@ export function rememberWants(presses: Presses, wants: readonly Want[]): Presses
   return new Map([...presses, ...wants.map((want) => [want, memoryOf(want)] as const)]);
 }
 
+/** What may stop a body, or call its moves. */
+export interface Near {
+  readonly foes: readonly Foe[];
+  readonly rocks: readonly Rock[];
+}
+
 /** What somebody holds from one step to the next. */
 export type Held = Omit<Command, "wants">;
 
@@ -37,9 +44,10 @@ export type Held = Omit<Command, "wants">;
 export function stepBody(
   { player: before, presses }: Body,
   held: Held,
-  foes: readonly Foe[],
+  { foes, rocks }: Near,
 ): Body {
-  const player = stepPlayer(before, { ...held, wants: [...presses.keys()] }, foes);
+  const moved = stepPlayer(before, { ...held, wants: [...presses.keys()] }, foes);
+  const player = keepOffRocks(moved, rocks);
   const { action } = player;
   const started = action.kind !== "free" && action.steps === 1 ? wantOf(action) : null;
   const left = [...presses]
@@ -53,10 +61,10 @@ export function stepBody(
  * What a match will probably answer to a command, for a page that does not want to wait for it. Only
  * the match knows about blows and falls.
  */
-export function guessStep({ player, presses }: Body, command: Command, foes: readonly Foe[]): Body {
+export function guessStep({ player, presses }: Body, command: Command, near: Near): Body {
   const { wants, ...held } = cleanCommand(command);
 
-  return stepBody({ player, presses: rememberWants(presses, wants) }, held, foes);
+  return stepBody({ player, presses: rememberWants(presses, wants) }, held, near);
 }
 
 /** What somebody wants, and for how many steps each press still counts. */

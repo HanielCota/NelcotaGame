@@ -118,7 +118,7 @@ export function createAilmentMarks(): AilmentMarks {
           drip(enemy, time);
         }
 
-        if (enemy.action.kind === "dizzy") {
+        if (enemy.action.kind === "dizzy" || enemy.action.kind === "tired") {
           spin(enemy, time);
         }
       }

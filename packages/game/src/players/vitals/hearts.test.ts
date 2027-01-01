@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { BLESSING_NUMBERS, NO_GIFTS } from "../../blessings/blessings";
 import { hangEnemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
 import { Fight } from "../../fight";
@@ -8,6 +9,7 @@ import type { MatchEvent } from "../../match-event";
 import { stepsIn } from "../../time";
 import { STANDING } from "../command";
 import { FULL_HEALTH, placePlayer, type Player } from "../player";
+import { FallenHearts } from "./fallen-hearts";
 import { canTakeHeart, healPlayer, HEART, type Heart, stepHeart } from "./hearts";
 
 const HERE = { x: 0, z: -38 };
@@ -100,4 +102,38 @@ test("the wounded one takes the heart, once, and the whole one beside them does 
   ]);
   expect(fight.players.get("bia")?.health).toBe(40 + HEART.heals);
   expect(fight.hearts.now).toEqual([]);
+});
+
+test("the coffee makes a heart heal more for who takes it", () => {
+  const fight = new Fight(1, new Horde([]));
+  const gifts = { ...NO_GIFTS, taken: ["coffee", "coffee"] } as const;
+
+  fight.place("bia", { ...wounded(), gifts, breathlessSteps: stepsIn(9) });
+  fight.hearts.now = [READY];
+
+  expect(run(fight, 0.1)).toEqual([
+    {
+      kind: "healed",
+      who: "bia",
+      health: HEART.heals + 2 * BLESSING_NUMBERS.coffee.health,
+      ...HERE,
+    },
+  ]);
+});
+
+test("the harvest brings more hearts, only to who has it", () => {
+  const chance = HEART.chance + BLESSING_NUMBERS.harvest.percent / 100 / 2;
+  const harvester = placePlayer(HERE, { gifts: { ...NO_GIFTS, taken: ["harvest"] } });
+  const heartsOf = (winner: Player): number => {
+    const hearts = new FallenHearts(
+      () => chance,
+      () => "heart-1",
+    );
+
+    hearts.drop(HERE, winner);
+
+    return hearts.now.length;
+  };
+
+  expect([heartsOf(harvester), heartsOf(placePlayer(HERE))]).toEqual([1, 0]);
 });

@@ -233,7 +233,7 @@ export const matchEvent = exactly<MatchEvent>()(
   v.variant("kind", [
     v.strictObject({ kind: v.literal("branchShaken"), foe: id, height: amount, ...place }),
     v.strictObject({
-      kind: v.picklist(["enemyLanded", "enraged", "blocked"]),
+      kind: v.picklist(["enemyLanded", "enraged", "blocked", "rockBroken"]),
       foe: id,
       ...place,
     }),

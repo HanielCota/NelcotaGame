@@ -86,6 +86,19 @@ export function catchBreath(actionSeconds: number, time: number): Stance {
   };
 }
 
+/** It gave everything that it had, and almost falls over its own knees. */
+export function slump(actionSeconds: number, time: number): Stance {
+  const breath = catchBreath(actionSeconds, time);
+  const down = smoothstep(actionSeconds, 0, 0.4);
+
+  return {
+    ...breath,
+    stretch: breath.stretch - 0.12 * down,
+    tilt: 0.16 * down,
+    sway: Math.sin(time * 3) * 0.08 * down,
+  };
+}
+
 /** His arms leave the floor first, and then he roars with all that is in him. */
 const RISE = { armsStart: 2.9, armsEnd: 4.4, roars: 4.7, ends: 6.4 } as const;
 

@@ -2,8 +2,8 @@ import {
   approach,
   type Body,
   type Command,
-  type Foe,
   guessStep,
+  type Near,
   type Player,
   rememberWants,
 } from "@nelcota/game";
@@ -17,8 +17,6 @@ const FIX_PER_SECOND = 10;
 
 /** Farther than this it is a new phase, or a fall that ended at the ranch, and not a wrong guess. */
 const TRIP_METERS = 3;
-
-type Foes = readonly Foe[];
 
 type Answer = Pick<MatchState, "player" | "presses" | "done" | "early">;
 
@@ -47,9 +45,9 @@ export class Guess {
     return this.pending.length >= MOST_PENDING;
   }
 
-  step(command: Command, foes: Foes): void {
+  step(command: Command, near: Near): void {
     this.pending.push(command);
-    this.repeat(command, foes);
+    this.repeat(command, near);
   }
 
   /** A new connection counts the commands from the start. */
@@ -58,7 +56,7 @@ export class Guess {
     this.done = 0;
   }
 
-  correct({ player, presses, done, early }: Answer, foes: Foes): void {
+  correct({ player, presses, done, early }: Answer, near: Near): void {
     const drawn = this.after;
 
     this.pending.splice(0, done - this.done);
@@ -69,7 +67,7 @@ export class Guess {
 
     for (const [index, command] of this.pending.entries()) {
       if (index >= early) {
-        this.repeat(command, foes);
+        this.repeat(command, near);
         continue;
       }
 
@@ -96,11 +94,11 @@ export class Guess {
     return this.slip;
   }
 
-  private repeat(command: Command, foes: Foes): void {
+  private repeat(command: Command, near: Near): void {
     const { player, presses } = guessStep(
       { player: this.after, presses: this.presses },
       command,
-      foes,
+      near,
     );
 
     this.before = this.after;

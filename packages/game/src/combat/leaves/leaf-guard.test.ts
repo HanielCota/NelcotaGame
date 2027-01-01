@@ -27,8 +27,6 @@ function healthAfter(stage: LeafStage): number {
   return takeBlow("ana", caetano({ stage }), BLOW, []).health;
 }
 
-const never = (): number => 1;
-
 describe("what a roll leaves behind", () => {
   test("with the katana it is a copy, and the enemies go after it", () => {
     const enemy = cashewAt(HERE.x + 3, HERE.z, { action: { kind: "chase", steps: 0 } });
@@ -95,9 +93,9 @@ describe("the pride", () => {
   const after = (seconds: number): Player => caetano({ calmSteps: stepsIn(seconds) });
 
   test("grows with the time without a wound", () => {
-    expect(damageBy(after(2), "nobleCut", 100, never)).toBe(100);
-    expect(damageBy(after(3), "nobleCut", 100, never)).toBeCloseTo(110);
-    expect(damageBy(after(12), "nobleCut", 100, never)).toBeCloseTo(220);
+    expect(damageBy(after(2), "nobleCut", 100)).toBe(100);
+    expect(damageBy(after(3), "nobleCut", 100)).toBeCloseTo(110);
+    expect(damageBy(after(12), "nobleCut", 100)).toBeCloseTo(220);
     expect([richerWithPride(after(8), 10), richerWithPride(after(9), 10)]).toEqual([10, 13]);
   });
 

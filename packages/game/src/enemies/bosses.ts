@@ -8,7 +8,7 @@ import { type BossKind, ENEMIES, type EnemyKind } from "./traits";
 
 /** Who to defeat in a phase. */
 export interface Roster {
-  /** From the weakest, which is also the closest to the village. Any order counts. */
+  /** From the weakest. Any order counts. */
   readonly minis: readonly BossKind[];
   /** Comes when all the others are defeated, and its defeat ends the phase. */
   readonly last: BossKind;

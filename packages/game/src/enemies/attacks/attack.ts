@@ -16,6 +16,9 @@ export interface Run {
   readonly seconds: number;
 }
 
+/** What stays on the ground after a blow: a nut that blows up under who comes close, or a rock. */
+export type LeftKind = "mine" | "rock";
+
 /** One blow of an attack. The times are in seconds since the attack left. */
 export interface Zone {
   readonly shape: Shape;
@@ -26,8 +29,8 @@ export interface Zone {
   readonly share: number;
   /** Something flies from the hands of the enemy to its middle. */
   readonly isThrown: boolean;
-  /** What was thrown stays on the ground, and blows up under who comes close. */
-  readonly isMine: boolean;
+  /** What stays in its middle, or null. */
+  readonly leaves: LeftKind | null;
   /** The run that this blow is a piece of. Its pieces share the same one, so they are seen as one. */
   readonly run: Run | null;
 }
@@ -69,12 +72,18 @@ export interface AttackTraits {
   readonly ailment?: AilmentKind;
   /** What it gives back when it leaves, for the one attack that hurts nobody. */
   readonly heals?: Mend;
+  /** When its body hits a rock, the rock breaks and it sees stars for this long. */
+  readonly crashSeconds?: number;
+  /** Who has a rock between them and the enemy is safe. */
+  readonly stopsAtRocks?: true;
+  /** Takes this share of the most health of each person, and not the usual damage. */
+  readonly healthShare?: { readonly first: number; readonly later: number };
   readonly zones: (aim: Aim) => Zone[];
 }
 
 export const STILL: Motion = { kind: "still" };
 
-const BLOW = { warns: Infinity, share: 1, isThrown: false, isMine: false, run: null } as const;
+const BLOW = { warns: Infinity, share: 1, isThrown: false, leaves: null, run: null } as const;
 
 /** A blow that lands at this moment. */
 export function land(landsAt: number, shape: Shape, more: Partial<Zone> = {}): Zone {
