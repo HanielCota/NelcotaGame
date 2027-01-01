@@ -175,6 +175,7 @@ export {
   type EnemyAction,
   ENEMY_LIFE,
   faceParty,
+  damageOf,
   fullHealthOf,
   isFrozen,
   isEnemy,

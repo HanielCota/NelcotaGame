@@ -15,6 +15,8 @@ export const DRAW_ORDER = {
   /** Drawings that stay on the ground, under the marks that warn of a blow. */
   print: 2.05,
   mark: 2.1,
+  /** The blows of the enemies, over every other mark: nothing of a friend hides them. */
+  danger: 2.15,
   /** Covers the world, but not the light of the skills. */
   night: 2.5,
   effect: 3,

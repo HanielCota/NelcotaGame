@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { ATTACKS, type EnemyAction, MINE, stepsIn } from "@nelcota/game";
+import { ATTACKS, type EnemyAction, MINE, type Phase, stepsIn } from "@nelcota/game";
 
 import type { ShownEnemy } from "../stance";
 import { blowsOf, blowsOfMine, flyingFrom, type ShownMine } from "./coming-blows";
@@ -147,4 +147,30 @@ test("a slide that comes back has one mark for each way", () => {
   expect(blowsOf(doing({ kind: "windup", ...slide }, 0.3))).toHaveLength(1);
   expect(blowsOf(doing({ kind: "attack", ...slide }, 0.5))).toHaveLength(2);
   expect(blowsOf(doing({ kind: "attack", ...slide }, 0.95))).toHaveLength(1);
+});
+
+/** The fists of a king, in the middle of their warning. */
+function fistsIn(phase: Phase) {
+  const fists = { ...NUT_RAIN, attack: "royalFists" } as const;
+  const king = { ...doing({ kind: "windup", ...fists }, 0.3), kind: "kingCashew", phase } as const;
+
+  return blowsOf(king).map(({ moment }) => moment.isDeadly);
+}
+
+test("only a blow that takes most of the health of a person has the double border", () => {
+  const early = fistsIn(1);
+  const late = fistsIn(5);
+
+  expect(early.length).toBeGreaterThan(0);
+  expect(new Set(early)).toEqual(new Set([false]));
+  expect(late).toContain(true);
+});
+
+test("a charge that takes most of the health has the double border too", () => {
+  const rush = doing({ kind: "windup", ...RUSH }, 0.3);
+  const deadlyIn = (phase: Phase) =>
+    blowsOf({ ...rush, kind: "kingCashew", phase }).map(({ moment }) => moment.isDeadly);
+
+  expect(deadlyIn(1)).toEqual([false]);
+  expect(deadlyIn(5)).toEqual([true]);
 });

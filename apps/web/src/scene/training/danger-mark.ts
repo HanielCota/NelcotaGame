@@ -1,6 +1,7 @@
 import { floorHeightAt, type GroundPoint, middleOf, type Shape } from "@nelcota/game";
 import { Mesh, PlaneGeometry, Vector2 } from "three";
-import { atan, float, fract, mix, positionGeometry, step, uniform } from "three/tsl";
+import { atan, float, mix, positionGeometry, smoothstep, step, uniform } from "three/tsl";
+import type { Node } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
 import { createGlowPaint, past } from "../drawing/paint/brush";
@@ -9,9 +10,16 @@ import { paint } from "../drawing/paint/paint";
 /** Over the grass and the slabs, in meters. */
 export const MARK_HEIGHT = 0.14;
 
-const BORDER_METERS = 0.14;
-const THICK_METERS = 0.32;
-const NOTCH_METERS = 0.45;
+const LINE_METERS = 0.075;
+/** While a guard would meet the blow. */
+const THICK_METERS = 0.12;
+/** The line that grows until it touches the border. */
+const FRONT_METERS = 0.06;
+/** Where the second line of the strongest blows starts, from the border. */
+const SECOND_METERS = 0.24;
+/** The soft shadow beside a line, so it shows on a floor of its own color. */
+const SHADE_METERS = 0.2;
+const SHADE_OPACITY = 0.42;
 
 /** After the blow, the whole shape shines for this long. */
 export const FLASH_SECONDS = 0.22;
@@ -31,10 +39,12 @@ export interface MarkMoment {
   /** From 0, just announced, to 1, landing now. */
   readonly fill: number;
   /**
-   * While a guard raised now would meet the blow. The border gets thicker, so nobody has to tell it
-   * by the color.
+   * While a guard raised now would meet the blow. The border gets light and thicker, so nobody has
+   * to tell it by the color.
    */
   readonly isCalling: boolean;
+  /** A blow that takes most of the health of a person has a double border. */
+  readonly isDeadly?: boolean;
   /** From 1, when the blow landed, to 0. */
   readonly flash: number;
   /** Only when it does not land all at once. */
@@ -58,6 +68,7 @@ function createMeasures() {
     halfAngle: uniform(Math.PI),
     isLane: uniform(0),
     fill: uniform(0),
+    isDeadly: uniform(0),
     /** Up to which share of the shape each of these goes. */
     called: uniform(NOWHERE),
     passed: uniform(NOWHERE),
@@ -69,9 +80,22 @@ function createMeasures() {
 
 type Measures = ReturnType<typeof createMeasures>;
 
+interface Layer {
+  readonly color: Node<"vec3">;
+  readonly opacity: Node<"float">;
+}
+
+/** One paint over another one, in the same material. */
+function lay(under: Layer, color: Node<"vec3">, opacity: Node<"float">): Layer {
+  const whole = opacity.add(under.opacity.mul(opacity.oneMinus()));
+
+  return { color: mix(under.color, color, opacity.div(whole.max(0.0001))), opacity: whole };
+}
+
 /** Both shapes answer the same two questions: how far the border is, and how far the filling goes. */
 function createMarkPaint(measures: Measures) {
-  const { half, inner, halfAngle, isLane, fill, called, passed, light, lightGrowth } = measures;
+  const { half, inner, halfAngle, isLane, fill, isDeadly } = measures;
+  const { called, passed, light, lightGrowth } = measures;
   // The heading of the shape goes down in the plane.
   const spot = positionGeometry.xy.mul(half);
   const reach = spot.length();
@@ -89,29 +113,34 @@ function createMarkPaint(measures: Measures) {
   const laneShare = half.y.sub(spot.y).div(half.y.mul(2));
   const share = mix(arcShare, laneShare, isLane);
 
-  const inside = past(gap, 0);
-  const border = past(gap, BORDER_METERS).oneMinus();
-  const thick = past(gap, THICK_METERS)
-    .oneMinus()
-    .mul(past(called.sub(share), 0));
-  const filled = past(fill.sub(share), 0);
-  const along = mix(angle.mul(reach), spot.y, isLane);
-  const notches = step(0.5, fract(along.div(NOTCH_METERS * 2)));
+  const meters = mix(half.x.sub(inner), half.y.mul(2), isLane);
 
-  const red = mix(paint("#d9301f"), paint("#ff6a35"), filled);
-  const gold = mix(red, paint("#ffe08a"), border.mul(notches.mul(0.5).add(0.5)));
-  const lit = mix(gold, paint("#fff0b0"), thick);
+  const red = paint("#ff382b");
+  const pale = paint("#fff5d6");
+  const shade = paint("#1a0814");
+
+  const calls = past(called.sub(share), 0);
+  const width = mix(LINE_METERS, THICK_METERS, calls);
+  const behind = fill.sub(share).mul(meters);
+  const filled = past(behind, 0);
+  const front = filled.mul(past(behind, FRONT_METERS).oneMinus()).mul(calls.oneMinus());
+  const beyondSecond = gap.sub(SECOND_METERS);
+  const second = past(beyondSecond, 0).mul(past(beyondSecond, LINE_METERS).oneMinus());
+  const secondShade = smoothstep(SHADE_METERS, 0, beyondSecond.sub(LINE_METERS / 2).abs());
+  const shadow = smoothstep(width.add(SHADE_METERS), 0, gap).max(secondShade.mul(isDeadly));
+  const border = past(gap.sub(width), 0).oneMinus().max(second.mul(isDeadly));
+
+  const wash = { color: red, opacity: mix(0.07, 0.24, filled) };
+  const announced = lay(wash, pale, front.mul(0.9));
+  const shaded = lay(announced, shade, shadow.mul(SHADE_OPACITY));
+  const mark = lay(shaded, mix(red, pale, calls), border);
 
   const landed = past(passed.sub(share), 0);
   const flash = light.add(share.mul(lightGrowth)).clamp(0, 1).mul(landed);
 
   return createGlowPaint({
-    colorNode: mix(lit, paint("#fff8dc"), flash),
-    opacityNode: mix(0.3, 0.6, filled)
-      .max(border.max(thick).mul(0.95))
-      .mul(landed.oneMinus())
-      .add(flash.mul(0.85))
-      .mul(inside),
+    colorNode: mix(mark.color, paint("#fff8dc"), flash),
+    opacityNode: mark.opacity.mul(landed.oneMinus()).add(flash.mul(0.75)).mul(past(gap, 0)),
   });
 }
 
@@ -122,7 +151,7 @@ export function createDangerMark(): DangerMark {
   const object = new Mesh(new PlaneGeometry(2, 2), createMarkPaint(measures));
 
   object.rotation.order = "XYZ";
-  object.renderOrder = DRAW_ORDER.mark;
+  object.renderOrder = DRAW_ORDER.danger;
 
   function lay({ x, z }: GroundPoint, heading: number): void {
     // Over the water, and not at the bottom, where the banks would hide it.
@@ -132,10 +161,11 @@ export function createDangerMark(): DangerMark {
   }
 
   /** All of it lands at once, or each part of it a little after the one before. */
-  function time({ fill, isCalling, flash, sweep }: MarkMoment): void {
+  function time({ fill, isCalling, isDeadly = false, flash, sweep }: MarkMoment): void {
     const { called, passed, light, lightGrowth } = measures;
 
     measures.fill.value = fill;
+    measures.isDeadly.value = Number(isDeadly);
 
     if (sweep === undefined) {
       called.value = isCalling ? EVERYWHERE : NOWHERE;
