@@ -15,9 +15,9 @@ export const BUTTERFLY = {
   touches: 0.15,
   /** The ones of the skill stay on the body for this long. */
   fuse: 2,
-  damage: 10,
+  damage: 4,
   /** The ones of his own body blow up as soon as they touch somebody. */
-  origamiDamage: 12,
+  origamiDamage: 4,
 } as const;
 
 const TURN_PER_SECOND = 7;

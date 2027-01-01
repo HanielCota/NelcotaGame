@@ -10,23 +10,23 @@ const NEAR = { x: HERE.x, z: HERE.z + 1.6 };
 const SPOT = { x: HERE.x + 6, z: HERE.z };
 
 describe("the four cuts", () => {
-  test("hurt 10, 12, 15 and 25, and the last one marks", () => {
+  test("hurt 3, 4, 5 and 8, and the last one marks", () => {
     const fight = meetRaizen([tough(1.6)]);
     const first = hold(fight, 0.8, { target: NEAR });
 
-    expect(damages(first, "stormCut")).toEqual([10, 12, 15]);
+    expect(damages(first, "stormCut")).toEqual([3, 4, 5]);
     expect(stormOf(fight).marks).toEqual([]);
 
-    expect(damages(hold(fight, 0.3, { target: NEAR }), "stormFinish")).toEqual([25]);
+    expect(damages(hold(fight, 0.3, { target: NEAR }), "stormFinish")).toEqual([8]);
     expect(stormOf(fight).marks).toMatchObject([{ foe: "enemy-0" }]);
   });
 });
 
 describe("the top of thunder", () => {
   test.each([
-    [0.1, 85],
-    [1, 115],
-    [2, 150],
+    [0.1, 28],
+    [1, 37],
+    [2, 48],
   ])("held for %p seconds hurts %p", (seconds, damage) => {
     const fight = meetRaizen([tough(4)]);
 
@@ -65,12 +65,12 @@ describe("the top of thunder", () => {
     press(fight, "parry", 0.2, { target: foe });
     expect(stormOf(fight).topSteps).not.toBeNull();
 
-    expect(damages(press(fight, "dash", 0.4, { target: foe }), "heavyTop")).toEqual([225]);
+    expect(damages(press(fight, "dash", 0.4, { target: foe }), "heavyTop")).toEqual([72]);
   });
 });
 
 describe("the jump to a mark", () => {
-  test("goes behind who carries it, and hurts 35", () => {
+  test("goes behind who carries it, and hurts 11", () => {
     const foe = tough(10);
     const fight = meetRaizen([foe], { storm: marked(foe) });
     const events = press(fight, "parry", 0.2, { target: foe });
@@ -151,13 +151,13 @@ describe("the way back", () => {
 });
 
 describe("the execution", () => {
-  test("cuts everybody with a mark, 55 each, and bursts in the last one", () => {
+  test("cuts everybody with a mark, 18 each, and bursts in the last one", () => {
     const [one, two, free] = [tough(6), tough(6, 7, "enemy-1"), tough(-7, -7, "enemy-2")];
     const fight = meetRaizen([one, two, free], { storm: marked(one, two) });
     const events = press(fight, "form", 0.8);
 
-    expect(damages(events, "stormExecution")).toEqual([55, 55]);
-    expect(damages(events, "stormBurst")).toEqual([60]);
+    expect(damages(events, "stormExecution")).toEqual([18, 18]);
+    expect(damages(events, "stormBurst")).toEqual([20]);
     expect(enemyOf(fight, "enemy-2").health).toBe(9000);
     expect(playerOf(fight).waits.form).toBeGreaterThan(stepsIn(11));
   });
@@ -193,7 +193,7 @@ describe("the divine speed", () => {
         "stormCut",
       );
 
-    expect([cut(2), cut(3), cut(5)]).toEqual([[10], [13], [38]]);
+    expect([cut(2), cut(3), cut(5)]).toEqual([[3], [4], [11]]);
   });
 
   test("the triple cut spends it", () => {

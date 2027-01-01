@@ -19,12 +19,12 @@ const sumOf = (hits: readonly { damage: number }[]): number =>
   hits.reduce((sum, { damage }) => sum + damage, 0);
 
 describe("the paper stars", () => {
-  test("are three, five and seven of 6 of damage", () => {
+  test("are three, five and seven of 3 of damage", () => {
     const fight = meetNiri([standAt("enemy-0", "stoneCashew", SOUTH, REST)]);
     const hits = hitsOf([...hold(fight, 1.1, { target: SOUTH }), ...run(fight, 0.8)], "paperStar");
 
     expect(hits).toHaveLength(3 + 5 + 7);
-    expect(hits.every(({ damage }) => damage === 6)).toBeTrue();
+    expect(hits.every(({ damage }) => damage === 3)).toBeTrue();
   });
 
   test("let him walk to one side while he looks at another", () => {
@@ -38,7 +38,7 @@ describe("the paper stars", () => {
 });
 
 describe("the butterflies", () => {
-  test("stay on a body for 2 seconds, and then each one hurts 10", () => {
+  test("stay on a body for 2 seconds, and then each one hurts 4", () => {
     const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)]);
 
     expect(
@@ -48,7 +48,7 @@ describe("the butterflies", () => {
     const hits = hitsOf(run(fight, 2), "butterflyBurst");
 
     expect(hits).toHaveLength(12);
-    expect(sumOf(hits)).toBe(120);
+    expect(sumOf(hits)).toBe(48);
   });
 
   test("share the enemies, and look for another one when theirs is gone", () => {
@@ -82,13 +82,13 @@ describe("the butterflies", () => {
 });
 
 describe("the white burial", () => {
-  test("holds who is inside for 3 seconds, and blows up for 100", () => {
+  test("holds who is inside for 3 seconds, and blows up for 40", () => {
     const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)]);
 
     expect(hitsOf(keep(fight, 1, { wants: ["dash"], target: SOUTH }), "burialBurst")).toEqual([]);
     expect(enemyOf(fight).action).toMatchObject({ kind: "dizzy", seconds: 3 });
 
-    expect(hitsOf(run(fight, 3), "burialBurst")).toMatchObject([{ foe: "enemy-0", damage: 100 }]);
+    expect(hitsOf(run(fight, 3), "burialBurst")).toMatchObject([{ foe: "enemy-0", damage: 40 }]);
     expect(fight.called.read().cocoons).toEqual([]);
   });
 
@@ -123,7 +123,7 @@ describe("the dance of the sheets", () => {
     }).flat();
 
     expect(hits.length).toBeGreaterThanOrEqual(4);
-    expect(hits.every(({ damage }) => damage === 15)).toBeTrue();
+    expect(hits.every(({ damage }) => damage === 7)).toBeTrue();
   });
 
   test("goes through enemies", () => {
@@ -146,7 +146,7 @@ describe("the dance of the sheets", () => {
 });
 
 describe("the clones", () => {
-  test("run to three enemies, and each one blows up for 60", () => {
+  test("run to three enemies, and each one blows up for 22", () => {
     const foes = [-6, 0, 6].map((aside, index) =>
       cashewAt(HERE.x + aside, HERE.z + 7, {}, `enemy-${index}`),
     );
@@ -156,7 +156,7 @@ describe("the clones", () => {
     );
 
     expect(hits.map(({ foe }) => foe).toSorted()).toEqual(["enemy-0", "enemy-1", "enemy-2"]);
-    expect(hits.every(({ damage }) => damage === 60)).toBeTrue();
+    expect(hits.every(({ damage }) => damage === 22)).toBeTrue();
   });
 
   test("wait 13 seconds, and no other button waits with them", () => {
@@ -172,7 +172,7 @@ describe("the clones", () => {
 });
 
 describe("the ocean of sheets", () => {
-  test("gives 700 of damage to who stays inside, and spends all the power", () => {
+  test("gives 320 of damage to who stays inside, and spends all the power", () => {
     const fight = meetNiri(
       [standAt("enemy-0", "stoneCashew", SOUTH, { ...REST, health: 9e5 })],
       FULL,
@@ -181,8 +181,8 @@ describe("the ocean of sheets", () => {
     const [blasts, last] = [hitsOf(events, "oceanBlast"), hitsOf(events, "oceanEnd")];
 
     expect(blasts).toHaveLength(50);
-    expect(last).toMatchObject([{ damage: 200 }]);
-    expect(sumOf([...blasts, ...last])).toBe(700);
+    expect(last).toMatchObject([{ damage: 70 }]);
+    expect(sumOf([...blasts, ...last])).toBe(320);
     expect(playerOf(fight).power).toBe(0);
     expect(fight.called.read().paperOceans).toEqual([]);
   });

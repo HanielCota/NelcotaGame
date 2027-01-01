@@ -330,7 +330,7 @@ Margot fights up close with a giant axe. She strikes with both hands, stands wit
 
 | Move             | Damage                        | Wait                     | More                                                                                  |
 | ---------------- | ----------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
-| Atacar           | 16, 17 and 33                 | None                     | Every blow leaves who it hits bleeding                                                |
+| Atacar           | 18, 19 and 37                 | None                     | Every blow leaves who it hits bleeding                                                |
 | Arremesso        | 20 on the way out and 20 back | 8 s                      | It flies for 7.5 meters and leaves who it cuts bleeding                               |
 | Bote             | 32, or 40 in who bleeds       | 7 s                      | Who is under it stays dizzy for 0.8 seconds. A boss does not. The wound goes on       |
 | Revoada          | 3 for each bite, up to 36     | 14 s                     | Two bats for 6 seconds, up to 5 meters from her. Each bite leaves its victim bleeding |
@@ -353,9 +353,9 @@ The Maga do Eclipse fights from far. She puts a seal on the enemies, and the oth
 
 | Move                | Damage                                                      | Wait | More                                                                                                                                                                                                                 |
 | ------------------- | ----------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dardo Astral        | 12, 12 and 20                                               | None | One each 0.35 seconds. The third one also takes 6 from who is up to 1.2 meters from where it hits. It breaks the shards of the seal                                                                                  |
+| Dardo Astral        | 14, 14 and 23                                               | None | One each 0.35 seconds. The third one also takes 6 from who is up to 1.2 meters from where it hits. It breaks the shards of the seal                                                                                  |
 | Selo Lunar          | 14 for a shard, or 8, 12, 16 and 24 in a boss               | 8 s  | A circle of 3 meters, up to 10 meters from her. It closes in 0.25 seconds, stays for 2, and who is inside walks at 70% of the speed                                                                                  |
-| Constelação Abissal | 18 for each of five flames, and 3 for each drop of the fire | 6 s  | The flames share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan. Who is hit burns for 1.5 seconds, once each 0.5                          |
+| Constelação Abissal | 20 for each of five flames, and 3 for each drop of the fire | 6 s  | The flames share the sealed ones that she sees, up to 12 meters away, and one alone gets all five. With no seal, they open in a narrow fan. Who is hit burns for 1.5 seconds, once each 0.5                          |
 | Ruptura Umbral      | 6 in each of four beats, and 12 when it implodes            | 6 s  | A slide of 4.6 meters. It leaves a hole of 2.5 meters for 2 seconds, which pulls everybody but the bosses and then implodes. Nothing hurts her in the first 0.18 seconds. Standing still, she goes back from the aim |
 | Eclipse Total       | 32 in each of six blows, and 90 for each seal               | 45 s | A beam of 16 meters by 2.6, which goes through enemies and stops at the first thing that is solid                                                                                                                    |
 
@@ -375,7 +375,7 @@ The Maga da Fogueira takes care of the group. She hurts less than the other hero
 
 | Move            | Damage                                                                   | For her and her friends          | Wait           | More                                                                                                                 |
 | --------------- | ------------------------------------------------------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Fagulha         | 7, 7 and 11                                                              |                                  | None           | One each 0.4 seconds, also while she walks. The third one leaves a fire that takes 3 each half second, for 3 seconds |
+| Fagulha         | 8, 8 and 13                                                              |                                  | None           | One each 0.4 seconds, also while she walks. The third one leaves a fire that takes 3 each half second, for 3 seconds |
 | Fogueira        | 4 in each of eight beats                                                 | 3 of health in each beat         | 12 s           | A circle of 3 meters, up to 10 meters from her, for 4 seconds                                                        |
 | Labareda        | 24, or 36 in who is on fire                                              |                                  | 6 s            | It runs for 9 meters and leaves fire on who it hits                                                                  |
 | Manto de Brasas |                                                                          | Takes 25 of damage from each one | 12 s           | Up to 6 meters from her, for 4 seconds. Who strikes a covered person catches fire                                    |
@@ -389,25 +389,25 @@ On the ground, what is hers has a border of gold: a wreath of leaves and green c
 
 Niri, the Anjo de Papel, is made of paper, and his own body is the weapon: he folds stars, butterflies, copies of himself and wings out of it. He has 100 of health. He has more moves than the others, so with him F and C are moves: the drink is on G and the chat is on Y. These are his numbers without upgrades:
 
-| Move                | Button     | Damage                            | Wait                     | More                                                                                                                                       |
-| ------------------- | ---------- | --------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Shurikens de Papel  | Left mouse | 6 for each star                   | None                     | Three stars, then five, then seven, also while he walks or flies. The three throws take 1.46 seconds                                       |
-| Borboletas da Morte | Right      | 10 for each one                   | 7 s                      | Twelve of them go after who is up to 14 meters away, each one after somebody else. They stay on the body and blow up 2 seconds later       |
-| Sepultamento Branco | Q          | 100                               | 10 s                     | Holds who is up to 12 meters away for 3 seconds, and then blows up, also on who is up to 2 meters away. A boss only walks slower inside it |
-| Dança das Folhas    | E          | 15 for each cut                   | 9 s                      | 2.5 seconds in which nothing hits him and he goes through everybody, with a cut each 0.5 seconds. An attack brings him back sooner         |
-| Clone Explosivo     | F          | 60 for each clone                 | 13 s                     | Three of them run to the enemies and blow up when they get there                                                                           |
-| Asas do Anjo        | Shift held | None                              | None                     | Flies over walls, water and enemies at 10 meters per second, and spends 24 of stamina each second. Every other move still works            |
-| Papel Bombardeiro   | C          | 25 for each sheet                 | None                     | Up to 20 sheets, for 30 seconds, on the ground, on a wall or on somebody. The next one takes the place of the oldest                       |
-| Detonação           | V          | The one of the sheets             | None                     | All of them at once. One that blows up also lights the ones beside it                                                                      |
-| Oceano de Selos     | R          | 10 for each blast, 200 at the end | Fills with 900 of damage | 20 meters all around, for 10 seconds, with 5 blasts in each one. Who is on it walks 70% slower, and he flies for nothing                   |
+| Move                | Button     | Damage                          | Wait                     | More                                                                                                                                       |
+| ------------------- | ---------- | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shurikens de Papel  | Left mouse | 3 for each star                 | None                     | Three stars, then five, then seven, also while he walks or flies. The three throws take 1.46 seconds                                       |
+| Borboletas da Morte | Right      | 4 for each one                  | 7 s                      | Twelve of them go after who is up to 14 meters away, each one after somebody else. They stay on the body and blow up 2 seconds later       |
+| Sepultamento Branco | Q          | 40                              | 10 s                     | Holds who is up to 12 meters away for 3 seconds, and then blows up, also on who is up to 2 meters away. A boss only walks slower inside it |
+| Dança das Folhas    | E          | 7 for each cut                  | 9 s                      | 2.5 seconds in which nothing hits him and he goes through everybody, with a cut each 0.5 seconds. An attack brings him back sooner         |
+| Clone Explosivo     | F          | 22 for each clone               | 13 s                     | Three of them run to the enemies and blow up when they get there                                                                           |
+| Asas do Anjo        | Shift held | None                            | None                     | Flies over walls, water and enemies at 10 meters per second, and spends 24 of stamina each second. Every other move still works            |
+| Papel Bombardeiro   | C          | 12 for each sheet               | None                     | Up to 20 sheets, for 30 seconds, on the ground, on a wall or on somebody. The next one takes the place of the oldest                       |
+| Detonação           | V          | The one of the sheets           | None                     | All of them at once. One that blows up also lights the ones beside it                                                                      |
+| Oceano de Selos     | R          | 5 for each blast, 70 at the end | Fills with 430 of damage | 20 meters all around, for 10 seconds, with 5 blasts in each one. Who is on it walks 70% slower, and he flies for nothing                   |
 
 A touch screen has no key to hold, so there he has a button that opens the wings and closes them. Flying protects him from nothing. When the stamina is over, or when he lets go over water or a wall, he glides back to the last place where he could stand.
 
-**The body of origami.** Each time that he loses 10 of health, three butterflies leave the wound, go to the closest enemy and take 12 each. A blow that would make him fall turns him into a swarm instead: for 3 seconds nothing hits him, he goes where he wants, and he comes back with 35% of the health. It happens again only after 2 minutes, and a rebirth does not make it sooner.
+**The body of origami.** Each time that he loses 10 of health, three butterflies leave the wound, go to the closest enemy and take 4 each. A blow that would make him fall turns him into a swarm instead: for 3 seconds nothing hits him, he goes where he wants, and he comes back with 35% of the health. It happens again only after 2 minutes, and a rebirth does not make it sooner.
 
 The upgrades of the shop have five moves, and he has more: the clones grow with the right button, the sheets with the attack, and the butterflies of his body with E.
 
-He is strong on purpose. In `packages/game/src/balance` he stays between 1.3 and 2.2 times the strongest of the others, except Caetano and Raizen.
+In `packages/game/src/balance` he hurts about as much as the swordswoman, the archer, Margot and Caetano: none of them goes more than 15% away from their average. So the same health of a boss is right for all of them.
 
 The page flies its own person ahead of the server, from the same rules. The server still decides who was hit. What he leaves around is drawn in `apps/web/src/scene/paper`, and the wings and the swarm are a part of his body, so the friends who hide the effects of the team still see where he is.
 
@@ -415,61 +415,61 @@ Caetano is a swordsman whose katana lets go of a thousand pink cherry petals. Th
 
 | Stage               | Move                 | Button     | Damage                       | Wait                    | More                                                                                  |
 | ------------------- | -------------------- | ---------- | ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------- |
-| Katana              | Corte Nobre          | Left mouse | 12, 14, 16 and 24            | None                    | The last one goes all around                                                          |
-| Katana              | Raio Branco          | Right      | 45                           | 5 s                     | Through everybody, for 15 meters                                                      |
-| Katana              | Prisão de Luz        | Q          | 10                           | 10 s                    | Holds for 3 seconds. A boss only gets slow                                            |
+| Katana              | Corte Nobre          | Left mouse | 5, 6, 7 and 10               | None                    | The last one goes all around                                                          |
+| Katana              | Raio Branco          | Right      | 18                           | 5 s                     | Through everybody, for 15 meters                                                      |
+| Katana              | Prisão de Luz        | Q          | 4                            | 10 s                    | Holds for 3 seconds. A boss only gets slow                                            |
 | Katana and leaves   | Passo Relâmpago      | E          | None                         | 4 s for each of 3       | 8 meters, and nothing hurts him on the way                                            |
 | Katana              | Imagem Residual      | Roll       | None                         | 8 s                     | A copy stays for 3 seconds, and the enemies go after it                               |
-| Leaves              | Corrente de Lâminas  | Left mouse | 18                           | None                    | A wave that goes through everybody                                                    |
-| Leaves              | Controle Absoluto    | Right      | 7 each 0.2 s                 | None                    | The leaves follow the pointer and spend the stamina                                   |
-| Leaves              | Explosão Celestial   | Q          | 65                           | 8 s                     | 5 meters around the place                                                             |
+| Leaves              | Corrente de Lâminas  | Left mouse | 7                            | None                    | A wave that goes through everybody                                                    |
+| Leaves              | Controle Absoluto    | Right      | 3 each 0.2 s                 | None                    | The leaves follow the pointer and spend the stamina                                   |
+| Leaves              | Explosão Celestial   | Q          | 26                           | 8 s                     | 5 meters around the place                                                             |
 | Leaves              | Muralha Espiritual   | Roll       | None                         | 12 s                    | Takes 200 of damage, for 4 seconds                                                    |
-| Jardim do Imperador | Mar de Lâminas       | Left mouse | 35                           | None                    | A wider wave, of swords                                                               |
-| Jardim do Imperador | Tempestade Imperial  | Right      | 15 each 0.2 s                | None                    | As the leaves, but larger, and it tires nobody                                        |
-| Jardim do Imperador | Esfera do Extermínio | Q          | 150 in ten cuts              | 7 s                     | Pulls who is around into it, for 2 seconds                                            |
-| Jardim do Imperador | Execução Relâmpago   | E          | 40 and 40                    | 3 s                     | Behind the target, up to 12 meters away                                               |
+| Jardim do Imperador | Mar de Lâminas       | Left mouse | 14                           | None                    | A wider wave, of swords                                                               |
+| Jardim do Imperador | Tempestade Imperial  | Right      | 6 each 0.2 s                 | None                    | As the leaves, but larger, and it tires nobody                                        |
+| Jardim do Imperador | Esfera do Extermínio | Q          | 60 in ten cuts               | 7 s                     | Pulls who is around into it, for 2 seconds                                            |
+| Jardim do Imperador | Execução Relâmpago   | E          | 16 and 16                    | 3 s                     | Behind the target, up to 12 meters away                                               |
 | Garden and arena    | Proteção Imperial    | Roll       | None                         | 8 s                     | Nothing hurts him for 2 seconds                                                       |
-| Arena               | Lâminas Flutuantes   | Left mouse | 35                           | None                    | The swords of the circle fly to the pointer                                           |
-| Arena               | Espada Conjurada     | Right      | 60                           | 2.4 s                   | A wide cut                                                                            |
-| Arena               | Crucificação         | Q          | 60                           | 8 s                     | Four swords hold somebody for 2 seconds. A boss only gets slow                        |
+| Arena               | Lâminas Flutuantes   | Left mouse | 14                           | None                    | The swords of the circle fly to the pointer                                           |
+| Arena               | Espada Conjurada     | Right      | 24                           | 2.4 s                   | A wide cut                                                                            |
+| Arena               | Crucificação         | Q          | 24                           | 8 s                     | Four swords hold somebody for 2 seconds. A boss only gets slow                        |
 | Arena               | Dança Espiritual     | E          | None                         | 1.6 s                   | Goes to the sword that he points at                                                   |
-| Arena               | Mil Espadas          | V          | 50 for each sword, up to 450 | Ends the transformation | Every sword falls on one place                                                        |
-| Garden and arena    | Espada do Imperador  | R          | 600 on the line, 300 around  | Ends the transformation | 25 meters long, and 8 meters around the first one that it hits. A boss takes 20% more |
+| Arena               | Mil Espadas          | V          | 20 for each sword, up to 180 | Ends the transformation | Every sword falls on one place                                                        |
+| Garden and arena    | Espada do Imperador  | R          | 240 on the line, 120 around  | Ends the transformation | 25 meters long, and 8 meters around the first one that it hits. A boss takes 20% more |
 
 With the leaves he still fights with the katana: each cut throws a wave of petals, and its point shows them the way. It leaves his hand only in the Jardim do Imperador, where it falls through the floor. One press of the right button sends the petals, and another one calls them back, so nobody has to hold it. They also come back by themselves when he is tired.
 
-The Liberação Suprema fills with 900 of damage. For 25 seconds he gives 40% more damage, moves 35% faster, waits half of the time and takes 30% less, and the leaves stop one thing that flies at him in each second. V opens the arena, once in each transformation, and leaves at least 12 seconds to use it. The waits of the table are the ones before that half.
+The Liberação Suprema fills with 360 of damage. For 25 seconds he gives 40% more damage, moves 35% faster, waits half of the time and takes 30% less, and the leaves stop one thing that flies at him in each second. V opens the arena, once in each transformation, and leaves at least 12 seconds to use it. The waits of the table are the ones before that half.
 
 With the Espada do Imperador he flies with two wings for up to 8 seconds, takes 80% less damage, and nothing slows or holds him. A press of the attack chooses where the last cut goes, and without it the cut goes by itself. Who is hit stays stunned for 3 seconds, bosses too. After it he has the katana again. Who falls in the middle of a transformation loses it.
 
 The longer he goes without a wound, the more his pride gives him: 10% more damage after 3 seconds, 20% faster attacks after 6, 25% more energy after 9, and after 12 the next blow counts twice. A wound ends it, but a blow that the Muralha takes does not.
 
-He is stronger than Niri on purpose. In `packages/game/src/balance` he stays between 1.1 and 1.6 times Niri.
+In `packages/game/src/balance` he hurts about as much as Niri and the others with the same health.
 
 Raizen is an assassin of lightning, the fastest hero and the hardest to play. He has only 80 of health and no guard. Everything that he does goes around his marks: a dagger on the ground, in the air or in somebody, with a golden half sun over it. The one that the next jump goes to has a circle around the sun. A mark lasts for 30 seconds, and he keeps up to 5 of them, or 10 in the supreme form. These are his numbers without upgrades:
 
 | Form    | Move                 | Button     | Damage                          | Wait              | More                                                                                         |
 | ------- | -------------------- | ---------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
-| Usual   | Cortes Relâmpago     | Left mouse | 10, 12, 15 and 25               | None              | The last one marks who it hits                                                               |
-| Usual   | Adaga Dimensional    | Right      | 25                              | 3 s for each of 5 | Flies for 25 meters                                                                          |
-| Usual   | Pião de Trovão       | Q          | 85, 115 after 1 s, 150 after 2  | 7 s               | Pushes after 1 second, bursts 4 meters around after 2, and hurts 50% more right after a jump |
-| Usual   | Salto Dimensional    | E          | 35 in who has the mark          | 0.4 s             | Also goes to a dagger that still flies                                                       |
-| Usual   | Execução Relâmpago   | V          | 55 in each mark, then 60 around | 12 s              | Goes through up to 5 marked enemies                                                          |
-| Usual   | Retorno Instantâneo  | Roll       | 40 around the place he leaves   | 6 s               | Only in the 3 seconds after a jump                                                           |
-| Usual   | Prisão Triangular    | None       | 12 each 0.5 s                   | 10 s              | Closes by itself between the last three daggers on the ground, up to 12 meters apart         |
+| Usual   | Cortes Relâmpago     | Left mouse | 3, 4, 5 and 8                   | None              | The last one marks who it hits                                                               |
+| Usual   | Adaga Dimensional    | Right      | 8                               | 3 s for each of 5 | Flies for 25 meters                                                                          |
+| Usual   | Pião de Trovão       | Q          | 28, 37 after 1 s, 48 after 2    | 7 s               | Pushes after 1 second, bursts 4 meters around after 2, and hurts 50% more right after a jump |
+| Usual   | Salto Dimensional    | E          | 11 in who has the mark          | 0.4 s             | Also goes to a dagger that still flies                                                       |
+| Usual   | Execução Relâmpago   | V          | 18 in each mark, then 20 around | 12 s              | Goes through up to 5 marked enemies                                                          |
+| Usual   | Retorno Instantâneo  | Roll       | 13 around the place he leaves   | 6 s               | Only in the 3 seconds after a jump                                                           |
+| Usual   | Prisão Triangular    | None       | 4 each 0.5 s                    | 10 s              | Closes by itself between the last three daggers on the ground, up to 12 meters apart         |
 | Supreme | Mil Cortes           | Left mouse | As the usual, plus two of 35%   | None              | Two golden copies of each cut                                                                |
-| Supreme | Chuva Dimensional    | Right      | 30 for each of 7                | None              | A fan of daggers, and each one marks                                                         |
-| Supreme | Pião Colossal        | Q          | 250                             | 7 s               | 6 meters around the place where he stops                                                     |
-| Supreme | Relâmpago Absoluto   | E          | 50 around, once each 0.8 s      | None              | Tires nobody                                                                                 |
-| Supreme | Massacre Celestial   | V          | 40 in each of 12 cuts, then 60  | 12 s              | Needs no mark                                                                                |
-| Supreme | Intocável            | Roll       | 40 in who tries to hit him      | 6 s               | Every blow misses him for 2 seconds                                                          |
-| Supreme | Julgamento do Trovão | R          | 20 cuts of 15, then 350         | Ends the form     | 30 daggers fall, and who is up to 10 meters away stays stunned for 3 seconds                 |
+| Supreme | Chuva Dimensional    | Right      | 10 for each of 7                | None              | A fan of daggers, and each one marks                                                         |
+| Supreme | Pião Colossal        | Q          | 64                              | 7 s               | 6 meters around the place where he stops                                                     |
+| Supreme | Relâmpago Absoluto   | E          | 16 around, once each 0.8 s      | None              | Tires nobody                                                                                 |
+| Supreme | Massacre Celestial   | V          | 11 in each of 12 cuts, then 20  | 12 s              | Needs no mark                                                                                |
+| Supreme | Intocável            | Roll       | 13 in who tries to hit him      | 6 s               | Every blow misses him for 2 seconds                                                          |
+| Supreme | Julgamento do Trovão | R          | 20 cuts of 5, then 80           | Ends the form     | 30 daggers fall, and who is up to 10 meters away stays stunned for 3 seconds                 |
 
 Each jump gives him a charge of Velocidade Divina for 5 seconds, and a plate over the skills counts them. With 1 he walks 10% faster, with 2 he cuts 20% faster, with 3 he gives 25% more damage, with 4 his skills wait 30% less, and with 5 the next cut hurts three times more and spends them all. When somebody with a mark is defeated, a dagger comes back at once.
 
-The Ascensão fills with 4,000 of damage. For 20 seconds his hair is white, he gives 40% more damage, moves 50% faster, takes 40% less, and 15% of what he causes comes back as health. The Julgamento always gives the damage of the table.
+The Ascensão fills with 1,300 of damage. For 20 seconds his hair is white, he gives 40% more damage, moves 50% faster, takes 40% less, and 15% of what he causes comes back as health. The Julgamento always gives the damage of the table.
 
-He is the strongest hero on purpose. In `packages/game/src/balance` he stays between 1.3 and 2 times Caetano.
+He hurts a little more than who has the whole health, because he falls sooner. In `packages/game/src/balance` he stays between 10% and 30% over their average.
 
 ## Playing with friends
 

@@ -103,14 +103,14 @@ function combo(fight: Fight): MatchEvent[] {
 }
 
 describe("the common attack", () => {
-  test("cuts for 16, 17 and 33", () => {
+  test("cuts for 18, 19 and 37", () => {
     const events = combo(meet([stand("enemy-0", "stoneCashew", 3)]));
 
-    expect(damagesOf(events, "cleave")).toEqual([16, 17]);
-    expect(damagesOf(events, "reap")).toEqual([33]);
+    expect(damagesOf(events, "cleave")).toEqual([18, 19]);
+    expect(damagesOf(events, "reap")).toEqual([37]);
   });
 
-  test("opens a wound with every cut, and the third one gives 33 to who already bleeds", () => {
+  test("opens a wound with every cut, and the third one gives 37 to who already bleeds", () => {
     const fight = meet([stand("enemy-0", "stoneCashew", 3)]);
 
     for (const { seconds } of CLEAVES) {
@@ -124,7 +124,7 @@ describe("the common attack", () => {
     const bleeding = { bleedSteps: stepsIn(4), woundedBy: "ana" };
     const events = combo(meet([stand("enemy-0", "stoneCashew", 3, bleeding)]));
 
-    expect(damagesOf(events, "reap")).toEqual([33]);
+    expect(damagesOf(events, "reap")).toEqual([37]);
   });
 
   test("reaches everybody in front of her, and nobody behind", () => {
@@ -387,7 +387,7 @@ describe("the health of the night", () => {
     press(cutting, "swing", 0.3);
     run(bleeding, 0.1);
 
-    expect(playerOf(cutting).health).toBeCloseTo(20 + 16 * BAT_NIGHT.healsShare);
+    expect(playerOf(cutting).health).toBeCloseTo(20 + 18 * BAT_NIGHT.healsShare);
     expect(playerOf(bleeding).health).toBeCloseTo(20 + 8 * BAT_NIGHT.healsShare);
   });
 
@@ -423,7 +423,7 @@ describe("what the night changes", () => {
 
     expect(new Set(damagesOf(events, "bleeding"))).toEqual(new Set([8]));
     expect(new Set(damagesOf(events, "batBite"))).toEqual(new Set([6]));
-    expect(damagesOf(press(fight, "swing", 0.3), "cleave")).toEqual([16]);
+    expect(damagesOf(press(fight, "swing", 0.3), "cleave")).toEqual([18]);
   });
 
   test("lets her call the bats again at once, and no other skill", () => {

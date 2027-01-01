@@ -2,16 +2,16 @@
 
 /** Four cuts, and the last one leaves a mark on who takes it. */
 export const STORM_CUTS = [
-  { seconds: 0.28, landsAt: 0.09, restsAt: 0.18, reach: 2, halfArc: 1.2, damage: 10, stride: 0.4 },
-  { seconds: 0.28, landsAt: 0.09, restsAt: 0.18, reach: 2, halfArc: 1.2, damage: 12, stride: 0.4 },
-  { seconds: 0.3, landsAt: 0.1, restsAt: 0.2, reach: 2, halfArc: 1.2, damage: 15, stride: 0.4 },
+  { seconds: 0.28, landsAt: 0.09, restsAt: 0.18, reach: 2, halfArc: 1.2, damage: 3, stride: 0.4 },
+  { seconds: 0.28, landsAt: 0.09, restsAt: 0.18, reach: 2, halfArc: 1.2, damage: 4, stride: 0.4 },
+  { seconds: 0.3, landsAt: 0.1, restsAt: 0.2, reach: 2, halfArc: 1.2, damage: 5, stride: 0.4 },
   {
     seconds: 0.46,
     landsAt: 0.18,
     restsAt: 0.32,
     reach: 2.4,
     halfArc: 1.6,
-    damage: 25,
+    damage: 8,
     stride: 0.8,
   },
 ] as const;
@@ -42,9 +42,9 @@ export const THUNDER_TOP = {
   longest: 4,
   /** The strongest one that is ready is the one that leaves. */
   stages: [
-    { after: 0, damage: 85, push: 4, reach: 0 },
-    { after: 1, damage: 115, push: 16, reach: 0 },
-    { after: 2, damage: 150, push: 16, reach: 4 },
+    { after: 0, damage: 28, push: 4, reach: 0 },
+    { after: 1, damage: 37, push: 16, reach: 0 },
+    { after: 2, damage: 48, push: 16, reach: 4 },
   ],
   /** For who jumped with it in the hand, and strikes before this many seconds. */
   jumpShare: 1.5,
@@ -60,7 +60,7 @@ export const MARK_JUMP = {
   /** From the skin of who has the mark to where he stops, behind them. */
   beyond: 0.8,
   reach: 1.8,
-  damage: 35,
+  damage: 11,
   wait: 0.4,
 } as const;
 
@@ -68,8 +68,8 @@ export const MARK_JUMP = {
 export const STORM_EXECUTION = {
   startsAt: 0.12,
   secondsPerCut: 0.12,
-  damage: 55,
-  burstDamage: 60,
+  damage: 18,
+  burstDamage: 20,
   burstReach: 3.5,
   farthest: 25,
   mostTargets: 5,
@@ -83,7 +83,7 @@ export const STORM_RETURN = {
   /** After the jump, for how long the way back stays open. */
   openFor: 3,
   reach: 3,
-  damage: 40,
+  damage: 13,
   wait: 6,
 } as const;
 
@@ -110,23 +110,23 @@ export const ASCENSION = {
   /** Of the damage that he causes, which comes back as health. */
   drinksShare: 0.15,
   /** The damage that makes it ready. */
-  powerToFill: 4000,
+  powerToFill: 1300,
 } as const;
 
 /** Two golden copies of each cut. */
 export const THOUSAND_CUTS = { copies: 2, damageShare: 0.35 } as const;
 
-export const DAGGER_FAN = { daggers: 7, spread: 0.9, damage: 30 } as const;
+export const DAGGER_FAN = { daggers: 7, spread: 0.9, damage: 10 } as const;
 
-export const GREAT_TOP = { damage: 250, reach: 6 } as const;
+export const GREAT_TOP = { damage: 64, reach: 6 } as const;
 
 /** The jumps have no wait, but only one of them bursts in this many seconds. */
-export const ABSOLUTE_JUMP = { damage: 50, reach: 3, burstWait: 0.8 } as const;
+export const ABSOLUTE_JUMP = { damage: 16, reach: 3, burstWait: 0.8 } as const;
 
-export const MASSACRE = { cuts: 12, damage: 40, secondsPerCut: 0.09 } as const;
+export const MASSACRE = { cuts: 12, damage: 11, secondsPerCut: 0.09 } as const;
 
 /** Every blow misses him, and who gave it takes one. */
-export const UNTOUCHABLE = { lasts: 2, damage: 40, wait: 6 } as const;
+export const UNTOUCHABLE = { lasts: 2, damage: 13, wait: 6 } as const;
 
 /** Thirty daggers fall, he cuts from one to the other, and then falls with them. */
 export const JUDGEMENT = {
@@ -135,12 +135,12 @@ export const JUDGEMENT = {
   cutsFrom: 0.7,
   cuts: 20,
   secondsPerCut: 0.05,
-  damage: 15,
+  damage: 5,
   burstsAt: 2,
   restsAt: 2.3,
   farthest: 16,
   reach: 10,
-  burstDamage: 350,
+  burstDamage: 80,
   stunSeconds: 3,
 } as const;
 
@@ -150,6 +150,6 @@ export const TRIANGLE_CAGE = {
   leastArea: 3,
   lasts: 6,
   secondsPerBeat: 0.5,
-  damage: 12,
+  damage: 4,
   wait: 10,
 } as const;

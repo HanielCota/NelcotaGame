@@ -10,11 +10,11 @@ import { damages, marked, meetRaizen, SOUTH, stormOf, stuckAt, tough } from "./t
 const FAR = { x: HERE.x, z: HERE.z + 20 };
 
 describe("the marked dagger", () => {
-  test("hurts 25, and stays on who it hits", () => {
+  test("hurts 8, and stays on who it hits", () => {
     const fight = meetRaizen([tough(6)]);
     const events = press(fight, "whirlwind", 0.6, { target: SOUTH });
 
-    expect(damages(events, "markedDagger")).toEqual([25]);
+    expect(damages(events, "markedDagger")).toEqual([8]);
     expect(stormOf(fight).marks).toMatchObject([{ foe: "enemy-0" }]);
 
     Object.assign(enemyOf(fight), { x: HERE.x + 3 });
@@ -63,7 +63,7 @@ describe("the marked dagger", () => {
   });
 
   test("a marked enemy that falls gives one back", () => {
-    const weak = tough(6, 0, "enemy-0", { health: 20 });
+    const weak = tough(6, 0, "enemy-0", { health: 6 });
     const fight = meetRaizen([weak], { storm: { ...marked(weak), daggers: 2, daggerSteps: 900 } });
 
     press(fight, "whirlwind", 0.5, { target: SOUTH });
@@ -87,11 +87,11 @@ describe("the cage of three daggers", () => {
     stuckAt(3, HERE.x, HERE.z + 9),
   ];
 
-  test("closes by itself and hurts 12 twice in each second, only who is inside", () => {
+  test("closes by itself and hurts 4 twice in each second, only who is inside", () => {
     const fight = meetRaizen([tough(5), tough(5, 8, "enemy-1")], { storm: { marks: corners } });
     const events = run(fight, 1.9);
 
-    expect(damages(events, "stormCage")).toEqual([12, 12, 12, 12]);
+    expect(damages(events, "stormCage")).toEqual([4, 4, 4, 4]);
     expect(new Set(foesOf(events, "stormCage"))).toEqual(new Set(["enemy-0"]));
 
     run(fight, 4.2);

@@ -37,12 +37,12 @@ function tough(x: number, z: number, more: Partial<Enemy> = {}, id = "enemy-0"):
 }
 
 describe("the katana", () => {
-  test("cuts 12, 14, 16 and 24, and starts again", () => {
+  test("cuts 5, 6, 7 and 10, and starts again", () => {
     const fight = meetCaetano([standAt("enemy-0", "stoneCashew", NEAR, { ...REST, health: 9000 })]);
     const cuts = hold(fight, 1.9, { target: NEAR });
 
-    expect(damages(cuts, "nobleCut")).toEqual([12, 14, 16, 12]);
-    expect(damages(cuts, "nobleFinish")).toEqual([24]);
+    expect(damages(cuts, "nobleCut")).toEqual([5, 6, 7, 5]);
+    expect(damages(cuts, "nobleFinish")).toEqual([10]);
   });
 
   test("the white ray goes through everybody for 15 meters", () => {
@@ -54,7 +54,7 @@ describe("the katana", () => {
     const ray = press(fight, "whirlwind", 0.7, { target: SOUTH });
 
     expect(foesOf(ray, "whiteRay")).toEqual(["enemy-0", "enemy-1"]);
-    expect(damages(ray, "whiteRay")).toEqual([45, 45]);
+    expect(damages(ray, "whiteRay")).toEqual([18, 18]);
     expect(playerOf(fight).waits.whirlwind).toBeGreaterThan(200);
   });
 
@@ -109,14 +109,14 @@ describe("the leaves", () => {
     expect(playerOf(fight).waits.dash).toBeGreaterThan(300);
   });
 
-  test("the waves hurt 18 and go through", () => {
+  test("the waves hurt 7 and go through", () => {
     const fight = meetCaetano(
       [tough(SOUTH.x, SOUTH.z), tough(SOUTH.x, SOUTH.z + 3, {}, "enemy-1")],
       { form: { stage: "leaves" } },
     );
     const waves = keep(fight, 0.8, { wants: ["swing"], target: SOUTH });
 
-    expect(damages(waves, "leafWave")).toEqual([18, 18]);
+    expect(damages(waves, "leafWave")).toEqual([7, 7]);
   });
 
   test("one press sends them after the pointer, and another one calls them back", () => {
@@ -124,7 +124,7 @@ describe("the leaves", () => {
     const swarm = keep(fight, 1.5, { wants: ["whirlwind"], target: SOUTH });
 
     expect(damages(swarm, "leafSwarm").length).toBeGreaterThan(4);
-    expect(new Set(damages(swarm, "leafSwarm"))).toEqual(new Set([7]));
+    expect(new Set(damages(swarm, "leafSwarm"))).toEqual(new Set([3]));
     expect(playerOf(fight).stamina).toBeLessThan(125);
 
     press(fight, "whirlwind", 0.5, { target: SOUTH });
@@ -139,14 +139,14 @@ describe("the leaves", () => {
     expect(playerOf(fight).action.kind).toBe("free");
   });
 
-  test("the blue blast hurts 65 inside 5 meters", () => {
+  test("the blue blast hurts 26 inside 5 meters", () => {
     const fight = meetCaetano(
       [tough(SOUTH.x + 4, SOUTH.z), tough(SOUTH.x + 8, SOUTH.z, {}, "enemy-1")],
       { form: { stage: "leaves" } },
     );
 
     expect(hitsOf(press(fight, "dash", 0.5, { target: SOUTH }), "celestialBlast")).toMatchObject([
-      { foe: "enemy-0", damage: 65 },
+      { foe: "enemy-0", damage: 26 },
     ]);
   });
 });
@@ -176,7 +176,7 @@ describe("the garden", () => {
     const fight = meetCaetano([tough(SOUTH.x, SOUTH.z)], transformed("garden"));
     const wave = press(fight, "swing", 0.4, { target: SOUTH });
 
-    expect(damages(wave, "seaWave")).toEqual([49]);
+    expect(damages(wave, "seaWave")).toEqual([20]);
 
     press(fight, "dash", 0.05, { target: SOUTH });
     expect(playerOf(fight).waits.dash).toBeLessThan(3.6 * 60);
@@ -194,7 +194,7 @@ describe("the garden", () => {
     const fight = meetCaetano([tough(SOUTH.x, SOUTH.z)], transformed("garden"));
     const cuts = press(fight, "parry", 0.6, { target: SOUTH });
 
-    expect(damages(cuts, "execution")).toEqual([56, 56]);
+    expect(damages(cuts, "execution")).toEqual([22, 22]);
     expect(playerOf(fight).z).toBeGreaterThan(SOUTH.z);
     expect(Math.abs(playerOf(fight).heading)).toBeGreaterThan(3);
   });
@@ -222,11 +222,11 @@ describe("the arena", () => {
   test("the conjured sword and the four swords", () => {
     const fight = meetCaetano([tough(NEAR.x, NEAR.z)], transformed("arena"));
 
-    expect(damages(press(fight, "whirlwind", 0.4, { target: NEAR }), "conjuredCut")).toEqual([84]);
+    expect(damages(press(fight, "whirlwind", 0.4, { target: NEAR }), "conjuredCut")).toEqual([34]);
 
     const { x, z } = enemyOf(fight);
 
-    expect(damages(press(fight, "dash", 0.4, { target: { x, z } }), "crucifixion")).toEqual([84]);
+    expect(damages(press(fight, "dash", 0.4, { target: { x, z } }), "crucifixion")).toEqual([34]);
     expect(enemyOf(fight).action).toMatchObject({ kind: "dizzy", seconds: 2 });
   });
 
@@ -264,7 +264,7 @@ describe("the last sword", () => {
     const boss = standAt("enemy-0", "stoneCashew", SOUTH, { ...REST, health: 9000 });
     const fight = meetCaetano([boss], transformed("emperor", 6));
 
-    expect(damages(press(fight, "skySword", 1.2, { target: SOUTH }), "finalCut")).toEqual([720]);
+    expect(damages(press(fight, "skySword", 1.2, { target: SOUTH }), "finalCut")).toEqual([288]);
     expect(enemyOf(fight).action.kind).toBe("dizzy");
   });
 

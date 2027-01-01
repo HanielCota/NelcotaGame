@@ -30,16 +30,16 @@ describe("the bombs of paper", () => {
     expect(bombsOf(fight)).toEqual([]);
   });
 
-  test("stay on who they hit, wherever they go, and hurt 25", () => {
+  test("stay on who they hit, wherever they go, and hurt 12", () => {
     const fight = meetNiri([standAt("enemy-0", "stoneCashew", SOUTH, REST)]);
 
     place(fight, SOUTH, 3);
 
     expect(bombsOf(fight).map(({ foe }) => foe)).toEqual(["enemy-0", "enemy-0", "enemy-0"]);
     expect(hitsOf(keep(fight, 0.2, { wants: ["form"] }), "bombBurst")).toMatchObject([
-      { damage: 25 },
-      { damage: 25 },
-      { damage: 25 },
+      { damage: 12 },
+      { damage: 12 },
+      { damage: 12 },
     ]);
   });
 

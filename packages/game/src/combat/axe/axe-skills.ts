@@ -10,7 +10,7 @@ export const CLEAVES = [
     restsAt: 0.34,
     reach: 2.9,
     halfArc: 1.5,
-    damage: 16,
+    damage: 18,
     stride: 0.4,
   },
   {
@@ -19,7 +19,7 @@ export const CLEAVES = [
     restsAt: 0.34,
     reach: 2.9,
     halfArc: 1.5,
-    damage: 17,
+    damage: 19,
     stride: 0.4,
   },
   {
@@ -28,7 +28,7 @@ export const CLEAVES = [
     restsAt: 0.6,
     reach: 3.2,
     halfArc: 1.75,
-    damage: 33,
+    damage: 37,
     stride: 0.7,
   },
 ] as const satisfies Swing[];

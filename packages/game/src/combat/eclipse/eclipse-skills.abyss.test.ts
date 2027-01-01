@@ -148,10 +148,10 @@ describe("the most that each move takes", () => {
   const sumOf = (events: ReturnType<typeof run>): number =>
     events.filter((event) => event.kind === "hit").reduce((sum, { damage }) => sum + damage, 0);
 
-  test("the five fires and their burn take 99", () => {
+  test("the five fires and their burn take 109", () => {
     const fight = meet([stand(5, SEALED)]);
 
-    expect(sumOf(press(fight, "dash", 4))).toBe(99);
+    expect(sumOf(press(fight, "dash", 4))).toBe(109);
   });
 
   test("the four shards take 60, the rift 36", () => {

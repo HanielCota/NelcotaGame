@@ -10,7 +10,7 @@ export const DAGGER_FLIGHT = {
   metersPerSecond: 34,
   meters: 25,
   halfWidth: 0.35,
-  damage: 25,
+  damage: 8,
 } as const;
 
 /** It leaves the hand this far ahead of the body. */
