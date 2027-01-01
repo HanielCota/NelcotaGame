@@ -199,7 +199,7 @@ export class Fight {
     this.moveDummies();
     this.moveEnemies(before);
     this.landBlows();
-    this.events.push(...this.hearts.step(this.players));
+    this.events.push(...this.hearts.step(this.players, this.events, this.horde.enemies));
     this.helpFallen();
 
     advanceGoals(this, this.horde, this.events);

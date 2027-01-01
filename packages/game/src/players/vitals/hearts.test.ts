@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { hangEnemy } from "../../enemies/enemy";
+import { hangLastBoss } from "../../enemies/bosses";
+import { type Enemy, fullHealthOf, hangEnemy } from "../../enemies/enemy";
 import { Horde } from "../../enemies/horde";
 import { Fight } from "../../fight";
-import { pointAhead } from "../../geometry/shapes";
+import { metersBetween, pointAhead } from "../../geometry/shapes";
 import type { MatchEvent } from "../../match-event";
 import { stepsIn } from "../../time";
 import { STANDING } from "../command";
@@ -100,4 +101,44 @@ test("the wounded one takes the heart, once, and the whole one beside them does 
   ]);
   expect(fight.players.get("bia")?.health).toBe(40 + HEART.heals);
   expect(fight.hearts.now).toEqual([]);
+});
+
+describe("the roar of a boss with half of its health", () => {
+  function meetTiredBoss(boss: Enemy, people: readonly string[]): { fight: Fight; boss: Enemy } {
+    const tired: Enemy = {
+      ...boss,
+      ...HERE,
+      home: HERE,
+      height: 0,
+      health: fullHealthOf(boss) * 0.4,
+      action: { kind: "chase", steps: 0 },
+    };
+    const fight = new Fight(1, new Horde([tired]));
+
+    for (const id of people) {
+      fight.place(id, placePlayer(pointAhead(HERE, 0, 6)));
+    }
+
+    return { fight, boss: tired };
+  }
+
+  function roarsIn(fight: Fight): number {
+    return run(fight, 0.5).filter(({ kind }) => kind === "enraged").length;
+  }
+
+  test("leaves one heart to who plays alone, beside the boss and not under it", () => {
+    const { fight, boss } = meetTiredBoss(hangLastBoss(1), ["ana"]);
+
+    expect(roarsIn(fight)).toBe(1);
+    expect(fight.hearts.now).toHaveLength(1);
+
+    expect(fight.hearts.now.every((heart) => metersBetween(heart, boss) > boss.radius)).toBe(true);
+  });
+
+  test("leaves none to a group", () => {
+    const { fight } = meetTiredBoss(hangLastBoss(1), ["ana", "bia"]);
+
+    expect(roarsIn(fight)).toBe(1);
+    expect(fight.hearts.now).toEqual([]);
+  });
 });

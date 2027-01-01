@@ -28,14 +28,38 @@ function bossOf(enemies: readonly Enemy[]): Enemy | undefined {
 
 describe("the numbers of an enemy", () => {
   test("grow with each person, and much more in a boss than in a cashew", () => {
-    expect(healthsAgainst("stoneCashew")).toEqual([560, 896, 1232, 1568]);
+    expect(healthsAgainst("stoneCashew")).toEqual([1480, 2812, 4144, 5476]);
     expect(healthsAgainst("cashew")).toEqual([85, 106, 128, 149]);
   });
 
   test("grow with the phase and the group together", () => {
-    expect(fullHealthOf({ kind: "kingCashew", phase: 3, party: 4 })).toBe(5635);
-    expect(damageOf({ kind: "kingCashew", phase: 3, party: 1 })).toBe(56);
+    expect(fullHealthOf({ kind: "kingCashew", phase: 3, party: 4 })).toBe(12_233);
+    expect(damageOf({ kind: "kingCashew", phase: 3, party: 1 })).toBe(45);
     expect(damageOf({ kind: "kingCashew", phase: 3, party: 4 })).toBe(64);
+  });
+
+  test("make a boss weaker, and not a cashew, against who is alone", () => {
+    const damages = (kind: EnemyKind): number[] =>
+      ([1, 2, 3, 4] as const).map((party) => damageOf({ kind, phase: 1, party }));
+
+    expect(damages("kingCashew")).toEqual([32, 42, 44, 46]);
+    expect(damages("cashew")).toEqual([21, 22, 23, 24]);
+  });
+
+  test("grow less in a boss than in a cashew from one phase to the next", () => {
+    const growth = (kind: EnemyKind): number =>
+      fullHealthOf({ kind, phase: 5, party: 1 }) / fullHealthOf({ kind, phase: 1, party: 1 });
+
+    expect(growth("stoneCashew")).toBeCloseTo(1.35);
+    expect(growth("cashew")).toBeCloseTo(2.3, 1);
+  });
+
+  test("of the giant in the wall grow less with the group than the ones of the other bosses", () => {
+    const healths = ([1, 2, 3, 4] as const).map((party) =>
+      fullHealthOf({ kind: "cajuBravo", phase: 6, party }),
+    );
+
+    expect(healths).toEqual([4250, 6800, 9350, 11_900]);
   });
 
   test.each([
@@ -78,7 +102,7 @@ describe("in a match", () => {
 
     match.leave("davi");
     match.leave("caio");
-    expect(read()).toBe(896);
+    expect(read()).toBe(2812);
   });
 
   test("the next phase starts with the strength of the group", () => {
