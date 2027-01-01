@@ -10,7 +10,7 @@ export const PAPER_BOMB = {
   lasts: 30,
   /** Of each person. One more takes the place of the oldest one. */
   most: 20,
-  damage: 25,
+  damage: 12,
   reach: 1.8,
   /** Another explosion of his this close lights it too. */
   chainMeters: 2.6,

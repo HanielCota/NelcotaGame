@@ -15,7 +15,7 @@ export const PAPER_CLONE = {
   touches: 0.5,
   /** Whatever happens, it blows up after this. */
   livesFor: 4,
-  damage: 60,
+  damage: 22,
   reach: 2,
 } as const;
 

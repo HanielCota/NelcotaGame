@@ -8,7 +8,7 @@ export const NOBLE_CUTS = [
     restsAt: 0.24,
     reach: 2.5,
     halfArc: 1.3,
-    damage: 12,
+    damage: 5,
     stride: 0.35,
   },
   {
@@ -17,7 +17,7 @@ export const NOBLE_CUTS = [
     restsAt: 0.24,
     reach: 2.5,
     halfArc: 1.3,
-    damage: 14,
+    damage: 6,
     stride: 0.35,
   },
   {
@@ -26,7 +26,7 @@ export const NOBLE_CUTS = [
     restsAt: 0.26,
     reach: 2.5,
     halfArc: 1.3,
-    damage: 16,
+    damage: 7,
     stride: 0.4,
   },
   {
@@ -35,7 +35,7 @@ export const NOBLE_CUTS = [
     restsAt: 0.44,
     reach: 3,
     halfArc: Math.PI,
-    damage: 24,
+    damage: 10,
     stride: 0.8,
   },
 ] as const;
@@ -52,7 +52,7 @@ export const LIGHT_PRISON = {
   restsAt: 0.42,
   farthest: 12,
   reach: 1.8,
-  damage: 10,
+  damage: 4,
   holdsFor: 3,
   wait: 10,
 } as const;
@@ -89,13 +89,13 @@ export const LEAF_CONTROL = {
   walk: 3.6,
   secondsPerBeat: 0.2,
   reach: 2,
-  damage: 7,
+  damage: 3,
   /** Of the bar that also pays for the rolls. */
   staminaPerSecond: 20,
 } as const;
 
 /** The same with a whole storm, which tires nobody. */
-export const IMPERIAL_STORM = { reach: 3, damage: 15 } as const;
+export const IMPERIAL_STORM = { reach: 3, damage: 6 } as const;
 
 export const LEAF_RECALL = { seconds: 0.24 } as const;
 
@@ -106,7 +106,7 @@ export const CELESTIAL_BLAST = {
   restsAt: 0.5,
   farthest: 12,
   reach: 5,
-  damage: 65,
+  damage: 26,
   wait: 8,
 } as const;
 
@@ -119,7 +119,7 @@ export const SUPREME_RELEASE = {
   opensAt: 1.55,
   restsAt: 1.75,
   /** The damage that makes it ready. */
-  powerToFill: 900,
+  powerToFill: 360,
 } as const;
 
 /** What the garden gives to who stands in it. */
@@ -146,7 +146,7 @@ export const EXTERMINATION = {
   metersPerSecond: 7,
   cuts: 10,
   secondsPerCut: 0.2,
-  damage: 15,
+  damage: 6,
   wait: 7,
 } as const;
 
@@ -162,7 +162,7 @@ export const EXECUTION = {
   /** From the skin of the target to where he stops. */
   beyond: 0.9,
   reach: 2.4,
-  damage: 40,
+  damage: 16,
   wait: 3,
 } as const;
 
@@ -184,7 +184,7 @@ export const CONJURED_SWORD = {
   restsAt: 0.34,
   reach: 3.4,
   halfArc: 1.7,
-  damage: 60,
+  damage: 24,
   wait: 2.4,
 } as const;
 
@@ -195,7 +195,7 @@ export const CRUCIFIXION = {
   restsAt: 0.46,
   farthest: 14,
   reach: 1.8,
-  damage: 60,
+  damage: 24,
   holdsFor: 2,
   wait: 8,
 } as const;
@@ -214,7 +214,7 @@ export const SENTENCE = {
   restsAt: 1.4,
   farthest: 16,
   reach: 1.8,
-  damage: 50,
+  damage: 20,
 } as const;
 
 /** Everything becomes one white sword, two wings and a circle of light. */
@@ -239,9 +239,9 @@ export const FINAL_CUT = {
   restsAt: 1.1,
   meters: 25,
   halfWidth: 1.6,
-  damage: 600,
+  damage: 240,
   aroundReach: 8,
-  aroundDamage: 300,
+  aroundDamage: 120,
   bossShare: 1.2,
   stunSeconds: 3,
 } as const;

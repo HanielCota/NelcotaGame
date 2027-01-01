@@ -42,7 +42,7 @@ export const SHEET_DANCE = {
   secondsPerCut: 0.5,
   metersPerSecond: 8,
   reach: 2.2,
-  damage: 15,
+  damage: 7,
   wait: 9,
 } as const;
 
@@ -70,7 +70,7 @@ export const OCEAN_CALL = {
   opensAt: 1.4,
   restsAt: 2.1,
   seconds: 2.4,
-  damageToFill: 900,
+  damageToFill: 430,
 } as const;
 
 /** The two wings, open for as long as he asks for it and has stamina. */

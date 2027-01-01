@@ -9,7 +9,7 @@ export const COCOON = {
   closesAt: 0.35,
   /** Counted from when it closes. */
   holdsFor: 3,
-  damage: 100,
+  damage: 40,
   /** Who is beside it takes the explosion too. */
   reach: 2,
 } as const;

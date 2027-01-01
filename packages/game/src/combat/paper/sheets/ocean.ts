@@ -14,8 +14,8 @@ export const PAPER_OCEAN = {
   spreadsFor: SPREADS_FOR,
   secondsPerBlast: 0.2,
   blasts: 50,
-  damage: 10,
-  lastDamage: 200,
+  damage: 5,
+  lastDamage: 70,
   /** Counted from when it opens. */
   closesAt: SPREADS_FOR + LASTS,
 } as const;

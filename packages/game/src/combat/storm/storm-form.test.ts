@@ -49,9 +49,9 @@ describe("the supreme form", () => {
     const fight = meetRaizen([tough(1.6)], { ...ascended(), health: 40 });
     const events = keep(fight, 0.3, { wants: ["swing"], target: NEAR });
 
-    expect(damages(events, "stormCut")).toEqual([14]);
-    expect(damages(events, "goldenCut")).toEqual([5, 5]);
-    expect(playerOf(fight).health).toBeCloseTo(40 + 23.8 * 0.15, 0);
+    expect(damages(events, "stormCut")).toEqual([4]);
+    expect(damages(events, "goldenCut")).toEqual([1, 1]);
+    expect(playerOf(fight).health).toBeCloseTo(40 + 7.14 * 0.15, 1);
   });
 
   test("throws seven daggers that spend no charge, up to ten marks", () => {
@@ -65,12 +65,12 @@ describe("the supreme form", () => {
     expect(stormOf(fight).marks).toHaveLength(MARK.mostAscended);
   });
 
-  test("the great top hurts 350 with the form, 6 meters around", () => {
+  test("the great top hurts 90 with the form, 6 meters around", () => {
     const fight = meetRaizen([tough(9)], ascended());
 
     press(fight, "dash", 0.1);
 
-    expect(damages(press(fight, "dash", 0.4, { target: SOUTH }), "greatTop")).toEqual([350]);
+    expect(damages(press(fight, "dash", 0.4, { target: SOUTH }), "greatTop")).toEqual([90]);
   });
 });
 
@@ -80,7 +80,7 @@ describe("what he does in the supreme form", () => {
     const fight = meetRaizen([foe], ascended({ ...marked(foe) }));
     const jumps = [0, 1].flatMap(() => press(fight, "parry", 0.2, { target: foe }));
 
-    expect(damages(jumps, "absoluteJump")).toEqual([70]);
+    expect(damages(jumps, "absoluteJump")).toEqual([22]);
     expect(playerOf(fight).waits.parry).toBe(0);
   });
 
@@ -110,7 +110,7 @@ describe("what he does in the supreme form", () => {
     expect(guarded.health).toBe(FULL_HEALTH);
 
     fight.place("ana", guarded);
-    expect(damages(run(fight, 0.1), "stormAnswer")).toEqual([56]);
+    expect(damages(run(fight, 0.1), "stormAnswer")).toEqual([18]);
     expect(
       takeBlow("ana", { ...guarded, storm: { ...stormOf(fight), guardSteps: 0 } }, blow, []),
     ).not.toMatchObject({ health: FULL_HEALTH });
@@ -118,12 +118,12 @@ describe("what he does in the supreme form", () => {
 });
 
 describe("the judgement", () => {
-  test("cuts 20 times and bursts: 650 in all, and leaves the form", () => {
+  test("cuts 20 times and bursts: 180 in all, and leaves the form", () => {
     const fight = meetRaizen([tough(6)], ascended());
     const events = press(fight, "skySword", 2.5, { target: SOUTH });
 
-    expect(damages(events, "judgementCut")).toEqual(Array.from({ length: 20 }, () => 15));
-    expect(damages(events, "judgement")).toEqual([350]);
+    expect(damages(events, "judgementCut")).toEqual(Array.from({ length: 20 }, () => 5));
+    expect(damages(events, "judgement")).toEqual([80]);
     expect(enemyOf(fight).action).toMatchObject({ kind: "dizzy", seconds: 3 });
     expect(playerOf(fight)).toMatchObject({ power: 0 });
     expect(isAscended(playerOf(fight))).toBeFalse();
@@ -132,7 +132,7 @@ describe("the judgement", () => {
   test("ends whole, even when the time of the form ends first", () => {
     const fight = meetRaizen([tough(6)], ascended({}, 0.5));
 
-    expect(damages(press(fight, "skySword", 2.5, { target: SOUTH }), "judgement")).toEqual([350]);
+    expect(damages(press(fight, "skySword", 2.5, { target: SOUTH }), "judgement")).toEqual([80]);
   });
 
   test("spares who is more than 10 meters away", () => {

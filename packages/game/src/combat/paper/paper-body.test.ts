@@ -109,14 +109,12 @@ describe("the body of paper", () => {
     expect(butterfliesBetween(whole, hurt(whole, 35))).toBe(9);
   });
 
-  test("sends them to who is closest, and each one hurts 12", () => {
+  test("sends them to who is closest, and each one hurts 4", () => {
     const fight = meetNiri([cashewAt(SOUTH.x, SOUTH.z)]);
 
     fight.called.shed("ana", HERE, 3, fight.enemies);
 
-    expect(hitsOf(run(fight, 1.5), "origamiBurst").map(({ damage }) => damage)).toEqual([
-      12, 12, 12,
-    ]);
+    expect(hitsOf(run(fight, 1.5), "origamiBurst").map(({ damage }) => damage)).toEqual([4, 4, 4]);
   });
 
   test("dissolves instead of falling, and comes back with 35 of health", () => {
