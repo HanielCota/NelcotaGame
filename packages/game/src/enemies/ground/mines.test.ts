@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 
-import { type GroundPoint, pointAhead } from "../geometry/shapes";
-import { PLACES } from "../map/places";
-import { stepsIn } from "../time";
-import { hangEnemy } from "./enemy";
-import { type EnemyDeed, Horde } from "./horde";
+import { type GroundPoint, pointAhead } from "../../geometry/shapes";
+import { PLACES } from "../../map/places";
+import { stepsIn } from "../../time";
+import { hangEnemy } from "../enemy";
+import { type EnemyDeed, Horde } from "../horde";
 import { MINE } from "./mines";
 
 const FIELD: GroundPoint = PLACES.stoneCircle;

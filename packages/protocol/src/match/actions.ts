@@ -176,6 +176,6 @@ export const enemyAction = exactly<EnemyAction>()(
       left: steps,
     }),
     v.strictObject({ kind: v.literal("lifted"), steps, climb: amount }),
-    v.strictObject({ kind: v.picklist(["frozen", "dizzy"]), steps, seconds: amount }),
+    v.strictObject({ kind: v.picklist(["frozen", "dizzy", "tired"]), steps, seconds: amount }),
   ]),
 );

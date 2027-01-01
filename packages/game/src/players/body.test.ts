@@ -41,7 +41,9 @@ test("a guess goes exactly where the match goes, while nobody gives a blow", () 
     const { dummies, enemies } = match.readSurroundings();
     const command = commandAt(step);
 
-    guess = guessStep(guess, command, [...dummies, ...enemies.filter(isInReach)]);
+    const foes = [...dummies, ...enemies.filter(isInReach)];
+
+    guess = guessStep(guess, command, { foes, rocks: [] });
     match.command("ana", command);
     match.step();
 

@@ -30,7 +30,7 @@ export const QUEEN_ATTACKS = {
     motion: STILL,
     zones: (aim) =>
       pointsAround(aim.target, { count: MINES, meters: 3.1, heading: headingOf(aim) }).map(
-        (place) => land(0.8, circle(place, 0.75), { isThrown: true, isMine: true, share: 0.5 }),
+        (place) => land(0.8, circle(place, 0.75), { isThrown: true, leaves: "mine", share: 0.5 }),
       ),
   },
   /** Thorns grow around somebody, and then right under them. */

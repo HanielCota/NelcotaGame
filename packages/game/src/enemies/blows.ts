@@ -11,12 +11,16 @@ import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../geome
 import { fitsBody, moveBody } from "../movement/body";
 import { STEP_SECONDS, stepsIn } from "../time";
 import type { Enemy, EnemyAction } from "./enemy";
+import { isUntouchable, leastHealthOf } from "./mind/outburst";
 import { feetOf } from "./mind/walk";
-import { isBlocked } from "./shield";
+import { BLOCKED_SHARE, isBlocked } from "./shield";
 import { ENEMIES } from "./traits";
 
 /** A boss finds its feet in this share of the time. */
 const BOSS_DIZZY = 0.8;
+
+/** Every blow on who is tired hurts this many times more. */
+const TIRED_SHARE = 1.5;
 
 /** Strong enough to stop even a boss. */
 const STUNS_BOSSES: ReadonlySet<StrikeKind> = new Set(["finalCut"]);
@@ -81,7 +85,7 @@ function dizzyAfter(enemy: Enemy, strike: StrikeKind): EnemyAction | null {
   const { isBoss } = ENEMIES[enemy.kind];
   const seconds = STRIKE_EFFECTS[strike].dizzySeconds * (isBoss ? BOSS_DIZZY : 1);
   const isUnmoved = isBoss && !STUNS_BOSSES.has(strike);
-  const isHeld = isUnmoved || enemy.action.kind === "frozen";
+  const isHeld = isUnmoved || enemy.action.kind === "frozen" || enemy.action.kind === "tired";
 
   return seconds === 0 || isHeld || !canStandHere(enemy)
     ? null
@@ -143,11 +147,28 @@ export function wrapEnemy(enemy: Enemy, seconds: number): Enemy {
     : { ...enemy, action: { kind: "dizzy", steps: 0, seconds } };
 }
 
+/** How much of a blow an enemy feels: less behind a shield, and more when it is tired. */
+export function shareFelt(enemy: Enemy, blow: Pick<Blow, "strike" | "from">): number {
+  if (isUntouchable(enemy)) {
+    return 0;
+  }
+
+  if (isBlocked(enemy, blow)) {
+    return BLOCKED_SHARE;
+  }
+
+  return enemy.action.kind === "tired" ? TIRED_SHARE : 1;
+}
+
 /** The enemy after a blow. With no health left, it dies. A mini boss does not even move. */
 export function hurtEnemy(enemy: Enemy, blow: Blow): Enemy {
+  if (isUntouchable(enemy)) {
+    return enemy;
+  }
+
   const { who, strike, damage } = blow;
   const { chillSeconds, slowSeconds, bleeds, burns, blazes } = STRIKE_EFFECTS[strike];
-  const health = Math.max(enemy.health - damage, 0);
+  const health = Math.max(enemy.health - damage, leastHealthOf(enemy));
 
   if (health > 0 && isBlocked(enemy, blow)) {
     return { ...enemy, health };

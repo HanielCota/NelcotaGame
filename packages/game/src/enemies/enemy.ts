@@ -6,7 +6,7 @@ import { stepsIn, type Underway } from "../time";
 import type { Aim } from "./attacks/attack";
 import { type AttackKind, ATTACKS } from "./attacks/attacks";
 import { isInShape, type Shape } from "./attacks/shape";
-import { ENEMIES, type EnemyKind } from "./traits";
+import { ENEMIES, type EnemyKind, outburstOf } from "./traits";
 
 /** How many times the numbers of its traits an enemy has in each phase. */
 const STRENGTH = {
@@ -103,6 +103,8 @@ export type EnemyAction =
   | (Underway & { readonly kind: "frozen"; readonly seconds: number })
   /** Sees stars and does nothing for this long. In the air it falls first. */
   | (Underway & { readonly kind: "dizzy"; readonly seconds: number })
+  /** Spent everything in its great moment. It breathes for this long, and every blow hurts more. */
+  | (Underway & { readonly kind: "tired"; readonly seconds: number })
   /** Wakes up in front of everybody. Nobody hurts it yet, and it hurts nobody. */
   | (Underway & { readonly kind: "rising" })
   | (Underway & { readonly kind: "dying" })
@@ -134,6 +136,8 @@ export interface Enemy extends Foe {
   readonly push: GroundPoint;
   /** Only a mini boss gets angry, and it forgets that when it has all its health again. */
   readonly isAngry: boolean;
+  /** Steps until its next great moment. Null before the first one, which nobody can prevent. */
+  readonly outburstWait: number | null;
   /** Where its fight is now. Who does not fight in parts is always in the first one. */
   readonly part: BossPart;
   /** Steps in which the cold still makes it slow. */
@@ -211,9 +215,15 @@ export function faceParty(enemy: Enemy, party: PartySize): Enemy {
   return { ...enemy, party, health };
 }
 
-/** How long the first marks of an attack warn before it leaves. */
-export function warningSeconds(attack: AttackKind, isAngry: boolean): number {
-  return ATTACKS[attack].windupSeconds * (isAngry ? ANGRY_WARNING : 1);
+/** How long the first marks of an attack warn before it leaves. The anger does not hurry a great moment. */
+export function warningSeconds(
+  attack: AttackKind,
+  { kind, phase, isAngry }: Pick<Enemy, "kind" | "phase" | "isAngry">,
+): number {
+  const isHurried = isAngry && outburstOf(kind)?.attacks.includes(attack) !== true;
+  const later = phase === 1 ? 1 : ENEMIES[kind].laterWarning;
+
+  return ATTACKS[attack].windupSeconds * (isHurried ? ANGRY_WARNING : 1) * later;
 }
 
 export function restSeconds({
@@ -280,13 +290,15 @@ export function isMarked(action: EnemyAction): action is AttackAction {
 }
 
 /** Until the attack of an enemy hits who stands there. Infinity when it is not going to. */
-export function stepsUntilBlast({ action, isAngry }: Enemy, body: GroundPoint): number {
+export function stepsUntilBlast(enemy: Enemy, body: GroundPoint): number {
+  const { action } = enemy;
+
   if (!isMarked(action)) {
     return Infinity;
   }
 
   const { kind, attack, steps } = action;
-  const before = kind === "windup" ? stepsIn(warningSeconds(attack, isAngry)) : 0;
+  const before = kind === "windup" ? stepsIn(warningSeconds(attack, enemy)) : 0;
   const waits = ATTACKS[attack]
     .zones(action)
     .filter(({ shape }) => isInShape(shape, body))
@@ -311,6 +323,7 @@ const WITHIN_REACH: Record<EnemyAction["kind"], boolean> = {
   lifted: true,
   frozen: true,
   dizzy: true,
+  tired: true,
   rising: false,
   dying: false,
   gone: false,
@@ -340,6 +353,7 @@ export function hangEnemy(
     | "health"
     | "push"
     | "isAngry"
+    | "outburstWait"
     | "part"
     | "chillSteps"
     | "slowSteps"
@@ -371,6 +385,7 @@ export function hangEnemy(
     health: fullHealthOf({ ...enemy, party }),
     push: { x: 0, z: 0 },
     isAngry: false,
+    outburstWait: null,
     part: 1,
     chillSteps: 0,
     slowSteps: 0,

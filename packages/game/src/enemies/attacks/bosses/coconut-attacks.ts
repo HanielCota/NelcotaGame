@@ -112,7 +112,7 @@ export const COCONUT_ATTACKS = {
         ...pointsAround(aim.target, { count: 5, meters: 2.8, heading: headingOf(aim) }),
         ...pointsAround(aim.target, { count: 5, meters: 5.8, heading: headingOf(aim) + 0.5 }),
       ].map((place) =>
-        land(0.8, circle(place, 0.75), { isThrown: true, isMine: true, share: 0.4 }),
+        land(0.8, circle(place, 0.75), { isThrown: true, leaves: "mine", share: 0.4 }),
       ),
   },
   /** Three jumps after somebody, each one with its own mark. */

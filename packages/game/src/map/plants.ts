@@ -12,7 +12,7 @@ export const ORCHARD_TREES: Required<Pick<Placement, "x" | "z" | "turn" | "scale
   { x: -7.4, z: -2.4, turn: 0.9, scale: 1 },
   { x: 14.4, z: -12.6, turn: 2.8, scale: 0.98 },
   { x: 25, z: -23.6, turn: 5.9, scale: 1.02 },
-  { x: 40.6, z: 2, turn: 4.6, scale: 1 },
+  { x: 24.6, z: 30.4, turn: 4.6, scale: 1 },
   { x: -13.8, z: -13, turn: 1.7, scale: 0.94 },
   { x: -34.6, z: -29.6, turn: 3.9, scale: 1.04 },
   { x: -7.2, z: 24.2, turn: 0.2, scale: 0.98 },
@@ -32,7 +32,7 @@ export const PINK_IPES: Placement[] = [
   { x: 20.6, z: 33.4 },
   { x: -10.4, z: -9.2 },
   { x: -26.2, z: 28.6 },
-  { x: 35.6, z: 9.4 },
+  { x: 31.5, z: -13.5 },
   { x: -17.6, z: -29.6 },
 ];
 

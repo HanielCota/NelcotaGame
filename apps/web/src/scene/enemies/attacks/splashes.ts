@@ -92,6 +92,8 @@ const QUAKE: Splash[] = [
 
 const FALLS: ReadonlySet<AttackKind> = new Set([
   "quake",
+  "rockCall",
+  "shockwave",
   "bellyHops",
   "meteor",
   "royalQuake",
@@ -114,6 +116,17 @@ const MINE_BLAST: Splash[] = [
   { burst: BURSTS.flames, height: 0.4 },
   { burst: BURSTS.shell, height: 0.4 },
 ];
+
+/** What always flies in the same way when this happens. */
+const PLAIN_PIECES = {
+  enemyLanded: [{ burst: BURSTS.startDust, height: 0.15 }],
+  enraged: QUAKE,
+  rockBroken: [
+    { burst: BURSTS.rocks, height: 0.9 },
+    { burst: BURSTS.chips, height: 0.6 },
+    { burst: BURSTS.fewDust, height: 0.3 },
+  ],
+} as const satisfies Partial<Record<MatchEvent["kind"], readonly Splash[]>>;
 
 const BODY_HEIGHT = 0.8;
 
@@ -181,20 +194,24 @@ export function isGroundShaking(event: MatchEvent): boolean {
   );
 }
 
+function isPlain(event: MatchEvent): event is EventOf<keyof typeof PLAIN_PIECES> {
+  return Object.hasOwn(PLAIN_PIECES, event.kind);
+}
+
 /** What flies when something happens to an enemy, or because of it. */
 export function splashesOf(event: MatchEvent, enemy: ShownEnemy): PlacedSplash[] {
   const middle = enemy.height + BODY_HEIGHT * sizeOf(enemy.kind);
   const juice = JUICES[modelOf(enemy.kind)];
 
+  if (isPlain(event)) {
+    return put(PLAIN_PIECES[event.kind], event);
+  }
+
   switch (event.kind) {
     case "branchShaken":
       return put([{ burst: BURSTS.manyLeaves, height: event.height }], event);
-    case "enemyLanded":
-      return put([{ burst: BURSTS.startDust, height: 0.15 }], event);
     case "blast":
       return splashesOfBlast(event, enemy);
-    case "enraged":
-      return put(QUAKE, event);
     case "hit":
       return put([{ burst: juice, height: middle }], event);
     case "blocked":

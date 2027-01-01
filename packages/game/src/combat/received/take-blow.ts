@@ -1,7 +1,7 @@
 import { softenedDamage } from "../../blessings/blessings";
 import { holdWithJerkin } from "../../blessings/jerkin";
 import type { MatchEvent } from "../../match-event";
-import type { Player } from "../../players/player";
+import { mostHealthOf, type Player } from "../../players/player";
 import { afflictPlayer } from "../../players/vitals/ailments";
 import { type HeldBlow, holdBlow } from "../../players/vitals/barrier";
 import { canBeHurt, hurtPlayer, isFallen } from "../../players/vitals/health";
@@ -40,6 +40,11 @@ function holdWhole(player: Player, damage: number): HeldBlow {
   return spared === null ? behindBarrier : { player: spared, held: damage, left: 0 };
 }
 
+/** Some blows take a share of all the health that somebody can have, whoever they are. */
+function damageOn(player: Player, { damage, healthShare }: Omit<LandedBlow, "reaches">): number {
+  return healthShare === undefined ? damage : Math.round(mostHealthOf(player) * healthShare);
+}
+
 /**
  * A guard stops both the damage and the ailment, and so does a barrier or a jerkin that takes the whole
  * blow.
@@ -51,7 +56,8 @@ export function takeBlow(
   blow: Omit<LandedBlow, "reaches">,
   events: MatchEvent[],
 ): Player {
-  const { foe, damage: usual, ailment } = blow;
+  const { foe, ailment } = blow;
+  const usual = damageOn(player, blow);
   const { x, z } = player;
   const answer = deflect(player, foe);
 
