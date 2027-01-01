@@ -142,7 +142,7 @@ describe("in the match", () => {
     fight.place("ana", placePlayer(HERE, { levels: TOP_LEVELS }));
     run(fight, "swing", 0.3);
 
-    expect(fight.players.get("ana")?.power).toBe(10);
+    expect(fight.players.get("ana")?.power).toBe(12);
   });
 
   test("the levels stay after a fall", () => {

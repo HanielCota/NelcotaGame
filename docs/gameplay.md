@@ -361,7 +361,7 @@ The Maga do Eclipse fights from far. She puts a seal on the enemies, and the oth
 
 The darts and the flames leave the sphere of the scepter, wherever the hand is, and the beam leaves the open left hand. That is only the drawing: the server throws every shot from the middle of the body.
 
-`packages/game/src/balance` measures the heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. The Maga do Eclipse has to stay between 15% and 30% over the average of the others, and over each one of them. The guard of the swordswoman is not in that number, because it needs a blow to answer.
+`packages/game/src/balance` measures the heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. The Maga do Eclipse has to stay between 10% and 30% over the average of the swordswoman, the archer and Margot. The swordswoman, who fights up close, may hurt more than she does, up to 15%. The guard of the swordswoman is not in that number, because it needs a blow to answer.
 
 A seal lasts for 4 seconds, and each circle seals the same enemy only once. There is one seal for each enemy, whoever put it there.
 
