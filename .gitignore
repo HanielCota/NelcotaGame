@@ -12,3 +12,6 @@ coverage/
 
 # Original art, too big for the repository. The game loads only what is in assets/.
 .art/
+
+# Written by lint/rules.test.ts, and removed when it ends.
+.lint-cases-*/
