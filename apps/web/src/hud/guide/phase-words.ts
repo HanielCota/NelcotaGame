@@ -20,7 +20,7 @@ const GUARDED: Readonly<Record<LandName, Partial<Record<BossKind, string>>>> = {
   meadow: {
     queenNut: "perto da Lagoa",
     mudCashew: "perto do Brejo",
-    goldCashew: "perto da Roda de Pedra",
+    goldCashew: "na Mina, perto da Cachoeira",
     stoneCashew: "na Pedreira",
     kingCashew: "na Roda de Pedra",
   },

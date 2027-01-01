@@ -73,6 +73,12 @@ const THING_FOOTPRINTS: Record<ThingKind, Footprint[]> = {
   quarryMouth: [box(0, 0, 4.1, 1.2)],
   ladder: [],
   mineCart: [box(0, 0, 0.75, 1.1)],
+  mineMouth: [box(0, 0, 3.8, 1.4)],
+  rail: [],
+  goldCart: [box(0, 0, 0.75, 1.1)],
+  dynamite: [box(0, 0, 0.6, 0.45)],
+  goldPile: [round(0, 0, 0.75)],
+  wantedPoster: [box(0, 0, 0.85, 0.15)],
 };
 
 /** What does not get to the height of an arrow. */
@@ -87,6 +93,9 @@ const LOW: ReadonlySet<LandmarkKind | ThingKind> = new Set([
   "stump",
   "rocks",
   "mineCart",
+  "goldCart",
+  "dynamite",
+  "goldPile",
 ]);
 
 const CASHEW_TRUNK = round(0.1, 0.2, 0.75);

@@ -4,7 +4,7 @@ import { callWhirlwind, stepWhirlwind } from "../combat/called/whirlwind";
 import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
 import { BANDSTAND } from "../map/landmarks";
 import { isHome, landOf } from "../map/lands/lands";
-import { PLACES, QUARRY, RANCH, STONE_CIRCLE } from "../map/places";
+import { MINE, PLACES, QUARRY, RANCH, STONE_CIRCLE } from "../map/places";
 import { terrainAt } from "../map/terrain";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
@@ -116,6 +116,23 @@ test("the stone cashew fights in the middle of the quarry, far from everybody el
   expect(metersBetween(stone, RANCH) - RANCH.radiusX).toBeGreaterThan(LEASH_METERS);
   expect(metersBetween(stone, STONE_CIRCLE) - STONE_CIRCLE.radiusX).toBeGreaterThan(LEASH_METERS);
   expect(Math.min(...others.map((other) => metersBetween(stone, other)))).toBeGreaterThan(
+    LEASH_METERS * 2,
+  );
+});
+
+test("the golden cashew fights in front of his mine, far from everybody else", () => {
+  const bosses = placeMiniBosses(1);
+  const golden = findBossIn(bosses, "goldCashew");
+  const others = bosses.filter((boss) => boss !== golden);
+  const around = Array.from({ length: 36 }, (_, turn) =>
+    pointAhead(golden, (turn * Math.PI) / 18, 6),
+  );
+
+  expect(metersBetween(golden, MINE)).toBeLessThan(2);
+  expect(around.filter(({ x, z }) => terrainAt(x, z).path > 0)).toEqual([]);
+  expect(around.filter(({ x, z }) => terrainAt(x, z).water < 0)).toEqual([]);
+  expect(metersBetween(golden, STONE_CIRCLE) - STONE_CIRCLE.radiusX).toBeGreaterThan(LEASH_METERS);
+  expect(Math.min(...others.map((other) => metersBetween(golden, other)))).toBeGreaterThan(
     LEASH_METERS * 2,
   );
 });

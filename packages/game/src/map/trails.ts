@@ -78,6 +78,23 @@ export const TRAILS: GroundLine[] = [
       [9.6, -37],
     ]),
   },
+  // From the bandstand to the mine, and from there to the trail of the stone circle.
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [25.8, -12],
+      [28.4, -15.4],
+      [31, -18.5],
+    ]),
+  },
+  {
+    halfWidth: SIDE_HALF_WIDTH,
+    points: pointsOf([
+      [27, -22.4],
+      [24, -21.3],
+      [20.4, -20.6],
+    ]),
+  },
   // From the bandstand to the quarry and back to the main trail.
   {
     halfWidth: SIDE_HALF_WIDTH,
@@ -146,6 +163,9 @@ export const CLEARINGS: GroundArea[] = [
   // The quarry, up to the foot of its steps, and its entrance.
   disc(33, 19.7, 10.6),
   disc(23, 20.2, 2.9),
+  // In front of the mine, up to its rails.
+  disc(33, -24.5, 8.6),
+  disc(34.4, -30, 3),
   // The mud of the marsh, where no grass grows.
   { x: -24.6, z: -20.2, radiusX: 9.8, radiusZ: 6.9 },
   { x: 25.5, z: -6.9, radiusX: 6.8, radiusZ: 6.4 },

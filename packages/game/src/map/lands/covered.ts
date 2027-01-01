@@ -25,6 +25,12 @@ const THING_ROOMS: Readonly<Record<ThingKind, number>> = {
   quarryMouth: 4.4,
   ladder: 0.8,
   mineCart: 2.6,
+  mineMouth: 4.2,
+  rail: 1,
+  goldCart: 1.5,
+  dynamite: 0.9,
+  goldPile: 1.1,
+  wantedPoster: 1,
 };
 
 function isThingKind(kind: string): kind is ThingKind {

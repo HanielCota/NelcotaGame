@@ -1,5 +1,15 @@
 import { FENCE_POSTS, LANDMARKS } from "../landmarks";
-import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE, WALK_RADIUS } from "../places";
+import { MINE_THINGS } from "../mine/mine";
+import {
+  KING_TREE,
+  MARSH,
+  MINE,
+  PLACES,
+  QUARRY,
+  RANCH,
+  STONE_CIRCLE,
+  WALK_RADIUS,
+} from "../places";
 import { ORCHARD_TREES } from "../plants";
 import { QUARRY_THINGS } from "../quarry/quarry";
 import { CLEARINGS, TRAILS } from "../trails";
@@ -31,7 +41,7 @@ export const MEADOW: Land = {
   places: PLACES,
   orchard: ORCHARD_TREES,
   landmarks: LANDMARKS,
-  things: QUARRY_THINGS,
+  things: { ...QUARRY_THINGS, ...MINE_THINGS },
   fences: FENCE_POSTS,
   decks: [PIER, ...BOARDWALKS],
   dummies: DUMMY_SPOTS,
@@ -44,8 +54,8 @@ export const MEADOW: Land = {
     queenNut: { x: -18.5, z: 19 },
     /** On the trail that goes from the marsh to the watermill. */
     mudCashew: { x: -41, z: -16 },
-    /** On the narrow trail from the bandstand to the stone circle. */
-    goldCashew: { x: 19.4, z: -30.6 },
+    /** In front of the mine, inside the curve of its rails. */
+    goldCashew: { x: MINE.x, z: MINE.z },
     /** In the middle of the dust of the quarry, with room for all of its fight. */
     stoneCashew: { x: QUARRY.x, z: QUARRY.z },
     /** On the side of the circle that faces his tree, so who has just arrived has room to get ready. */
@@ -54,7 +64,7 @@ export const MEADOW: Land = {
   boundTrees: {
     queenNut: { x: -21.7, z: 14.8 },
     mudCashew: { x: -45.9, z: -14 },
-    goldCashew: { x: 20.4, z: -38.3 },
+    goldCashew: { x: 38.9, z: -28.3 },
     stoneCashew: { x: 38.4, z: 14.8 },
   },
   /** The end of a branch of the ancient tree. */

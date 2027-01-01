@@ -75,7 +75,8 @@ describe("the butterflies", () => {
   test("go away when nobody is there", () => {
     const fight = meetNiri([]);
 
-    keep(fight, 6, { wants: ["whirlwind"], target: SOUTH });
+    // They fly for 5 seconds. Far away, some of them find the tree of a boss and stay on it for 2.
+    keep(fight, 8, { wants: ["whirlwind"], target: SOUTH });
 
     expect(fight.called.read().butterflies).toEqual([]);
   });
