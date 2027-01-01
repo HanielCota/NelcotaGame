@@ -52,7 +52,19 @@ export interface LandGround {
 }
 
 /** What grows or lies on a land without a model of its own: the scene builds it from simple shapes. */
-export const THING_KINDS = ["palm", "cactus", "dryTree", "parasol", "raft", "emberRock"] as const;
+export const THING_KINDS = [
+  "palm",
+  "cactus",
+  "dryTree",
+  "parasol",
+  "raft",
+  "emberRock",
+  "cutStone",
+  "grassyStone",
+  "quarryMouth",
+  "ladder",
+  "mineCart",
+] as const;
 
 export type ThingKind = (typeof THING_KINDS)[number];
 

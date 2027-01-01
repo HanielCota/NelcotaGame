@@ -20,6 +20,11 @@ const THING_ROOMS: Readonly<Record<ThingKind, number>> = {
   parasol: 1.6,
   raft: 2,
   emberRock: 1.3,
+  cutStone: 2,
+  grassyStone: 2.2,
+  quarryMouth: 4.4,
+  ladder: 0.8,
+  mineCart: 2.6,
 };
 
 function isThingKind(kind: string): kind is ThingKind {
@@ -34,14 +39,18 @@ function coverBoundTrees({ boundTrees }: Land): GroundArea[] {
   return roomsOf({ room: BOUND_TREE_ROOM, places: Object.values(boundTrees) });
 }
 
+function coverThings({ things }: Land): GroundArea[] {
+  return Object.entries(things).flatMap(([kind, places]) =>
+    isThingKind(kind) ? roomsOf({ room: THING_ROOMS[kind], places: [...places] }) : [],
+  );
+}
+
 function coverLand(land: Land): GroundArea[] {
-  const { landmarks, things, orchard, fences } = land;
+  const { landmarks, orchard, fences } = land;
 
   return [
     ...Object.values(landmarks).flatMap(roomsOf),
-    ...Object.entries(things).flatMap(([kind, places]) =>
-      isThingKind(kind) ? roomsOf({ room: THING_ROOMS[kind], places: [...places] }) : [],
-    ),
+    ...coverThings(land),
     ...orchard.map(({ x, z }) => disc(x, z, TREE_ROOM)),
     ...fences.flat().map(({ x, z }) => disc(x, z, POST_ROOM)),
     ...coverBoundTrees(land),
@@ -49,7 +58,7 @@ function coverLand(land: Land): GroundArea[] {
 }
 
 const COVERED_IN: Readonly<Record<LandName, readonly GroundArea[]>> = {
-  meadow: [...COVERED, ...coverBoundTrees(MEADOW)],
+  meadow: [...COVERED, ...coverThings(MEADOW), ...coverBoundTrees(MEADOW)],
   beach: coverLand(BEACH),
   backlands: coverLand(BACKLANDS),
   heart: coverLand(HEART),

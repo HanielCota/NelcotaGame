@@ -284,8 +284,8 @@ test("two of them never stand in the same place", () => {
 });
 
 test("it goes around what stands in the way", () => {
-  const home = { x: 15.9, z: 16.3 }; // behind a bench of the bandstand
-  const prey = { x: 12.6, z: 20.2 };
+  const home = { x: 20.9, z: -3.6 }; // behind a bench of the bandstand
+  const prey = { x: 17.6, z: 0.3 };
   const horde = new Horde([standing("cashew", { ...home, home })]);
 
   expect(run(horde, 5, [prey]).map(({ kind }) => kind)).toContain("blast");
