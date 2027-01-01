@@ -64,6 +64,12 @@ export const THING_KINDS = [
   "quarryMouth",
   "ladder",
   "mineCart",
+  "mineMouth",
+  "rail",
+  "goldCart",
+  "dynamite",
+  "goldPile",
+  "wantedPoster",
 ] as const;
 
 export type ThingKind = (typeof THING_KINDS)[number];

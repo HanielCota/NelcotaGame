@@ -18,6 +18,9 @@ export const MARSH: GroundArea = { x: -24.4, z: -20, radiusX: 11.6, radiusZ: 8.8
 /** Pale dust, up to the steps that people cut. The Caju de Pedra fights in its middle. */
 export const QUARRY: GroundArea = disc(33, 19.7, 12.4);
 
+/** Bare ground in front of the mine, beside the cliff. The Caju Dourado fights in its middle. */
+export const MINE: GroundArea = disc(33, -24.5, 8.6);
+
 /** Home: the house, the campfire, the stall and the training yard, up to the fences. */
 export const RANCH: GroundArea = disc(0, 37, 13);
 
