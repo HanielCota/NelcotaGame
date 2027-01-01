@@ -8,6 +8,7 @@ import {
   pointAhead,
 } from "../../geometry/shapes";
 import { fitsBody, moveBody } from "../../movement/body";
+import type { AilmentKind } from "../../players/vitals/ailments";
 import { STEPS_PER_SECOND } from "../../time";
 import { type AttackKind, ATTACKS, isWithin } from "./attacks";
 import { isInShape } from "./shape";
@@ -16,13 +17,19 @@ import { isInShape } from "./shape";
 export interface Prey extends GroundPoint {
   /** Meters per second that they walk now, to each side. Without it, they stand still. */
   readonly pace?: GroundPoint;
+  /** What a blow left on them, which another attack may take advantage of. */
+  readonly ailment?: AilmentKind | undefined;
 }
 
+/** Somebody that an enemy may go after, or what they left to be taken for them. */
+type Seen = GroundPoint & { readonly ailment?: { readonly kind: AilmentKind } | null };
+
 /** Somebody as the enemies see them, with where they go since the step before. */
-export function readPrey({ x, z }: GroundPoint, before: GroundPoint): Prey {
+export function readPrey({ x, z, ailment }: Seen, before: GroundPoint): Prey {
   return {
     x,
     z,
+    ailment: ailment?.kind,
     pace: { x: (x - before.x) * STEPS_PER_SECOND, z: (z - before.z) * STEPS_PER_SECOND },
   };
 }
@@ -76,7 +83,7 @@ function countCaught(attack: AttackKind, enemy: Aimer, prey: Prey, preys: readon
   const from = { x: enemy.x, z: enemy.z };
   const zones = ATTACKS[attack].zones({ from, target: targetOf(attack, enemy, prey) });
 
-  if (zones.some(({ isMine }) => isMine)) {
+  if (zones.some(({ leaves }) => leaves === "mine")) {
     return 1;
   }
 

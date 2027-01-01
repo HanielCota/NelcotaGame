@@ -35,6 +35,7 @@ function shown(action: EnemyAction, actionSeconds: number, more: Partial<Enemy> 
     health: 10,
     push: { x: 0, z: 0 },
     isAngry: false,
+    outburstWait: null,
     chillSteps: 0,
     bleedSteps: 0,
     burnSteps: 0,

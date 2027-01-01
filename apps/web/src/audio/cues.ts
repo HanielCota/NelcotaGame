@@ -131,6 +131,7 @@ const PLACED_SOUNDS = {
   enraged: "bossAngry",
   healed: "heal",
   blocked: "deflect",
+  rockBroken: "blast",
   absorbed: "deflect",
   mended: "heal",
   drank: "heal",

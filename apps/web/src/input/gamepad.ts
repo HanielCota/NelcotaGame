@@ -9,7 +9,7 @@ import { ignoreTremble, limitWalk, STOPPED, type Walk } from "./walk";
 const SPRINT_BUTTON = 6;
 const CROSS = { up: 12, down: 13, left: 14, right: 15 };
 /** While there is something to pick, the cross picks it instead of walking: the cards are one over the other. */
-const PICKS = [[CROSS.up], [CROSS.left, CROSS.right], [CROSS.down]];
+const PICKS = [CROSS.up, CROSS.down];
 const TREMBLE = 0.18;
 
 /** Some browsers hide the gamepads from a page without https, and a page around this may forbid them. */
@@ -85,11 +85,7 @@ export function listenToGamepad(presses: Presses, picks: Picks, onPress: () => v
     const stick = ignoreTremble({ right, down }, TREMBLE);
 
     if (
-      picks.readCross(
-        PICKS.flatMap((places, card) =>
-          places.some((at) => buttons[at]?.pressed === true) ? [card] : [],
-        ),
-      )
+      picks.readCross(PICKS.flatMap((at, card) => (buttons[at]?.pressed === true ? [card] : [])))
     ) {
       return stick;
     }

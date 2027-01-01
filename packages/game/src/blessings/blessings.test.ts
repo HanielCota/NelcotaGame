@@ -1,11 +1,13 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
-import { SKY_SWORD, SWINGS } from "../combat/skills";
+import { takeBlow } from "../combat/received/take-blow";
+import { DODGE } from "../combat/skills";
 import type { Enemy } from "../enemies/enemy";
 import type { Fight } from "../fight";
 import { metersBetween } from "../geometry/shapes";
+import type { MatchEvent } from "../match-event";
 import { STANDING } from "../players/command";
-import { FULL_HEALTH, placePlayer } from "../players/player";
+import { FULL_HEALTH, placePlayer, type Player } from "../players/player";
 import { stepsIn } from "../time";
 import {
   anaOf,
@@ -18,7 +20,7 @@ import {
   stand,
   SWING_STEPS,
 } from "./blessed-fight-sample";
-import { BLESSING_NUMBERS, type Gifts, NO_GIFTS } from "./blessings";
+import { type Blessing, BLESSING_NUMBERS, type Gifts, NO_GIFTS } from "./blessings";
 
 test("fury makes every blow stronger, and two of it even more", () => {
   const [usual = 0] = damagesOf(
@@ -29,20 +31,6 @@ test("fury makes every blow stronger, and two of it even more", () => {
   const [strong] = damagesOf(run(fight, SWING_STEPS, ["swing"]), "swing");
 
   expect(strong).toBeCloseTo(usual * (1 + (2 * BLESSING_NUMBERS.fury.percent) / 100));
-});
-
-test("luck doubles about its share of the blows", () => {
-  const fight = meet([stand("cashew", before())], having("luck", "luck", "luck"));
-  const events = Array.from({ length: 400 }, () => {
-    fight.place("ana", { ...placePlayer(HERE, { gifts: having("luck", "luck", "luck") }) });
-
-    return run(fight, SWING_STEPS, ["swing"]);
-  }).flat();
-  const damages = damagesOf(events, "swing");
-  const share = damages.filter((damage) => damage > SWINGS[0].damage).length / damages.length;
-
-  expect(share).toBeGreaterThan(0.17);
-  expect(share).toBeLessThan(0.31);
 });
 
 test("embers burn who took a blow, again and again, and then go out", () => {
@@ -62,7 +50,7 @@ test("a fire goes out with who was burning", () => {
   expect(damagesOf(run(fight, stepsIn(4), ["swing"]), "ember")).toEqual([]);
 });
 
-test("thunder falls on each sixth blow, also on who is around", () => {
+test("thunder falls on each tenth blow, also on who is around", () => {
   const { damage, everyBlows } = BLESSING_NUMBERS.thunder;
   const place = before();
   const beside = { x: place.x + 2.4, z: place.z + 1.6 };
@@ -169,19 +157,66 @@ test("haste shortens the wait of a skill", () => {
   );
 });
 
-test("the star fills the power sooner, always with whole numbers and never too much", () => {
-  const powerAfter = (gifts: Gifts, power: number): number => {
-    const fight = meet([stand("cashew", before())]);
+test("the tumble takes each roll farther, in the same time", () => {
+  const rolled = (gifts: Gifts): number => {
+    const fight = meet([], gifts);
 
-    fight.place("ana", { ...placePlayer(HERE, { gifts }), power });
-    run(fight, SWING_STEPS, ["swing"]);
+    run(fight, stepsIn(DODGE.seconds), ["dodge"]);
 
-    return anaOf(fight).power;
+    return metersBetween(HERE, anaOf(fight));
   };
 
-  const more = powerAfter(having("star"), 0);
+  expect(rolled(having("tumble", "tumble")) / rolled(NO_GIFTS)).toBeCloseTo(
+    1 + (2 * BLESSING_NUMBERS.tumble.percent) / 100,
+    2,
+  );
+});
 
-  expect(more).toBeGreaterThan(powerAfter(NO_GIFTS, 0));
-  expect(Number.isInteger(more)).toBe(true);
-  expect(powerAfter(having("star"), SKY_SWORD.damageToFill - 1)).toBe(SKY_SWORD.damageToFill);
+describe("the jerkin", () => {
+  const BLOW = {
+    foe: { id: "boss", ...before(), radius: 1 },
+    damage: 30,
+    ailment: "rooted",
+    thrownTo: null,
+  } as const;
+  const wearing = (...taken: Blessing[]): Player => placePlayer(HERE, { gifts: having(...taken) });
+
+  test("takes one whole blow with its ailment, and not the next one", () => {
+    const events: MatchEvent[] = [];
+    const first = takeBlow("ana", wearing("jerkin"), BLOW, events);
+    const second = takeBlow("ana", { ...first, safeSteps: 0 }, BLOW, []);
+
+    expect(first).toMatchObject({ health: FULL_HEALTH, ailment: null });
+    expect(events).toEqual([
+      { kind: "absorbed", who: "ana", health: BLOW.damage, x: HERE.x, z: HERE.z },
+    ]);
+    expect(second.health).toBe(FULL_HEALTH - BLOW.damage);
+  });
+
+  test.each([
+    [1, 90],
+    [5, 50],
+  ])("at level %d takes another one after %d seconds", (level, seconds) => {
+    const taken = Array.from({ length: level }, () => "jerkin" as const);
+    const fight = meet([], having(...taken));
+
+    fight.place("ana", takeBlow("ana", wearing(...taken), BLOW, []));
+    run(fight, stepsIn(seconds) - 1);
+
+    expect(anaOf(fight).jerkinSteps).toBe(1);
+
+    run(fight, 1);
+
+    expect(takeBlow("ana", anaOf(fight), BLOW, []).health).toBe(FULL_HEALTH);
+  });
+
+  test("waits while a barrier takes the whole blow", () => {
+    const barrier = { owner: null, health: 40, steps: 100 };
+    const covered = takeBlow("ana", { ...wearing("jerkin"), barrier }, BLOW, []);
+    const spared = takeBlow("ana", { ...covered, safeSteps: 0 }, BLOW, []);
+
+    expect(covered).toMatchObject({ jerkinSteps: 0, barrier: { health: 10 } });
+    expect(spared).toMatchObject({ health: FULL_HEALTH, barrier: { health: 10 } });
+    expect(spared.jerkinSteps).toBeGreaterThan(0);
+  });
 });

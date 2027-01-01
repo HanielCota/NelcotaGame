@@ -50,6 +50,30 @@ async function pressC(view: Bun.WebView): Promise<void> {
   await view.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...key });
 }
 
+/**
+ * Sends the lines in a single go of the page. The room takes one more each two seconds, so with a
+ * command for each line a slow computer would never reach the limit.
+ */
+function sayAtOnce(...lines: string[]): string {
+  return `${JSON.stringify(lines)}.forEach((line) => {
+    document.getElementById("chat-text").value = line;
+    document.getElementById("chat-form").requestSubmit();
+  })`;
+}
+
+/**
+ * Loses the connection, tries to send what is in the field and empties the log, before the page has
+ * the time to connect again. Answers what the person sees meanwhile.
+ */
+const SEND_WITHOUT_CONNECTION = `(() => {
+  window.lostSocket = window.lastSocket;
+  window.lastSocket.close(${LOST});
+  document.getElementById("chat-form").requestSubmit();
+  document.getElementById("chat-log").replaceChildren();
+
+  return { isWarned: ${textOf("chat-note")}.startsWith("Sem conexão"), typed: ${TYPED} };
+})()`;
+
 /** Everybody is ready, and the person of the page starts. */
 async function play(view: Bun.WebView, ...friends: TestPage[]): Promise<void> {
   await Promise.all(friends.map((friend) => friend.send({ kind: "ready", isReady: true })));
@@ -120,28 +144,17 @@ test(
     await openRoom(view);
     await view.evaluate(click("room-chat-button"));
 
-    for (const text of ["1", "2", "3", "4", "5", "seis"]) {
-      // eslint-disable-next-line no-await-in-loop -- a person says one line after the other
-      await type(view, "chat-text", text);
-      // eslint-disable-next-line no-await-in-loop -- the reason above
-      await pressEnter(view);
-    }
-
+    await view.evaluate(sayAtOnce("1", "2", "3", "4", "5", "seis"));
     await waitUntil(view, `${textOf("chat-note")}.startsWith("Muitas mensagens")`);
 
     expect(await view.evaluate(TYPED)).toBe("seis");
     expect(await view.evaluate(LINES)).toBe("Lia: 1; Lia: 2; Lia: 3; Lia: 4; Lia: 5");
 
-    await view.evaluate(`void (
-      window.lostSocket = window.lastSocket,
-      window.lastSocket.close(${LOST}),
-      document.getElementById("chat-form").requestSubmit()
-    )`);
+    expect(await view.evaluate(SEND_WITHOUT_CONNECTION)).toEqual({
+      isWarned: true,
+      typed: "seis",
+    });
 
-    expect(await view.evaluate(textOf("chat-note"))).toStartWith("Sem conexão");
-    expect(await view.evaluate(TYPED)).toBe("seis");
-
-    await view.evaluate(`document.getElementById("chat-log").replaceChildren()`);
     await waitUntil(
       view,
       `window.lastSocket !== window.lostSocket && ${LINES}.startsWith("Lia: 1")`,

@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import { callWhirlwind, stepWhirlwind } from "../combat/called/whirlwind";
 import { type GroundPoint, metersBetween, pointAhead } from "../geometry/shapes";
+import { BANDSTAND } from "../map/landmarks";
 import { isHome, landOf } from "../map/lands/lands";
-import { PLACES } from "../map/places";
+import { PLACES, QUARRY, RANCH, STONE_CIRCLE } from "../map/places";
+import { terrainAt } from "../map/terrain";
 import { BODY_RADIUS } from "../movement/body";
 import { hasFloor } from "../movement/floor";
 import { isInsideSolid } from "../movement/solids";
@@ -16,6 +18,7 @@ import { chooseAttack, type Prey } from "./attacks/choose-attack";
 import { BOSSES, bossesOf, hangLastBoss, hideLastBoss, placeMiniBosses } from "./bosses";
 import { type Enemy, ENEMY_LIFE, hangEnemy, restSeconds, warningSeconds } from "./enemy";
 import { type EnemyDeed, Horde } from "./horde";
+import { LEASH_METERS } from "./leash";
 import { placeEnemies } from "./perches";
 import { type BossKind, ENEMIES } from "./traits";
 
@@ -89,6 +92,34 @@ test.each(PHASES)(
   },
 );
 
+function findBossIn(bosses: readonly Enemy[], kind: BossKind): Enemy {
+  const found = bosses.find((boss) => boss.kind === kind);
+
+  if (found === undefined) {
+    throw new Error(`Nobody placed the boss "${kind}".`);
+  }
+
+  return found;
+}
+
+test("the stone cashew fights in the middle of the quarry, far from everybody else", () => {
+  const bosses = placeMiniBosses(1);
+  const stone = findBossIn(bosses, "stoneCashew");
+  const others = bosses.filter((boss) => boss !== stone);
+  const around = Array.from({ length: 36 }, (_, turn) =>
+    pointAhead(stone, (turn * Math.PI) / 18, 8),
+  );
+
+  expect(metersBetween(stone, QUARRY)).toBeLessThan(2);
+  expect(around.filter(({ x, z }) => terrainAt(x, z).path > 0)).toEqual([]);
+  expect(metersBetween(stone, BANDSTAND)).toBeGreaterThan(LEASH_METERS);
+  expect(metersBetween(stone, RANCH) - RANCH.radiusX).toBeGreaterThan(LEASH_METERS);
+  expect(metersBetween(stone, STONE_CIRCLE) - STONE_CIRCLE.radiusX).toBeGreaterThan(LEASH_METERS);
+  expect(Math.min(...others.map((other) => metersBetween(stone, other)))).toBeGreaterThan(
+    LEASH_METERS * 2,
+  );
+});
+
 test("a mini boss waits until somebody comes close, and then attacks", () => {
   const horde = new Horde(placeMiniBosses(1).slice(0, 1));
   const home = only(horde);
@@ -142,7 +173,7 @@ test("with half of its health it roars once, and then warns and rests for less t
 
   expect(run(horde, ENEMY_LIFE.roaring - 0.1, [prey])).toEqual([]);
   expect(run(horde, 6, [prey]).map(({ kind }) => kind)).not.toContain("enraged");
-  expect(warningSeconds("meteor", true)).toBeLessThan(warningSeconds("meteor", false));
+  expect(warningSeconds("quake", angry)).toBeLessThan(warningSeconds("quake", calm));
   expect(restSeconds(angry)).toBeLessThan(restSeconds(calm));
 });
 
@@ -201,8 +232,10 @@ describe("the attacks of a boss", () => {
     [3, false, 3],
     [3, true, 4],
   ] as const)("in phase %i, angry: %p, come %i times before it rests", (phase, isAngry, row) => {
-    const horde = guard("stoneCashew", { phase, isAngry });
-    const rested = watchAttacks(horde, 30, [prey])
+    const seconds = 30;
+    const outburstWait = stepsIn(seconds); // a great moment would break the row
+    const horde = guard("stoneCashew", { phase, isAngry, outburstWait });
+    const rested = watchAttacks(horde, seconds, [prey])
       .map(({ restedSteps }, index) => ({ restedSteps, index }))
       .filter(({ restedSteps }) => restedSteps > 0)
       .map(({ index }) => index);

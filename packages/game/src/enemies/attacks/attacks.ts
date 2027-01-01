@@ -1,5 +1,6 @@
 import { clamp, lerp } from "../../geometry/blend";
 import type { GroundPoint } from "../../geometry/shapes";
+import type { Phase } from "../../phase";
 import type { Aim, AttackTraits, Motion, Zone } from "./attack";
 import { CACTUS_ATTACKS } from "./bosses/cactus-attacks";
 import { COCONUT_ATTACKS } from "./bosses/coconut-attacks";
@@ -31,6 +32,13 @@ export type AttackKind = keyof typeof KNOWN;
 
 /** Everything that an enemy may do to somebody. */
 export const ATTACKS: Record<AttackKind, AttackTraits> = KNOWN;
+
+/** The warning and the hit use the same fraction of a full health bar. */
+export function healthShareOf(attack: AttackKind | null, phase: Phase): number | undefined {
+  return attack === null
+    ? undefined
+    : ATTACKS[attack].healthShare?.[phase === 1 ? "first" : "later"];
+}
 
 function isAttackKind(name: string): name is AttackKind {
   return Object.hasOwn(KNOWN, name);
