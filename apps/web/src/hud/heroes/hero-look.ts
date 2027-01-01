@@ -19,10 +19,6 @@ export type UsualWord = keyof typeof USUAL_WORDS;
 
 export interface MoveLook extends ButtonLook {
   readonly about: string;
-  /** What its damage is about. */
-  readonly blow: string;
-  /** What it gives to the friends, when it gives something. */
-  readonly care?: string;
 }
 
 export interface HeroLook {

@@ -41,32 +41,27 @@ export const LEAF_SWORDSMAN_LOOK: HeroLook = {
       name: "Corte Nobre",
       about: "Quatro cortes seguidos, cada um mais forte. O último atinge em volta.",
       icon: nobleCut,
-      blow: "Dano do último corte",
     },
     whirlwind: {
       name: "Raio Branco",
       about: "Um raio que atravessa todos em linha reta, até 15 metros.",
       icon: whiteRay,
-      blow: "Dano",
     },
     dash: {
       name: "Prisão de Luz",
       about: "Seis barras de luz seguram os inimigos por 3 segundos. Os chefes só ficam lentos.",
       icon: lightPrison,
-      blow: "Dano",
     },
     parry: {
       name: "Passo Relâmpago",
       about: "Aparece até 8 metros à frente, sem levar dano. São três passos guardados.",
       icon: flashStep,
-      blow: "Dano",
     },
     skySword: {
       name: "Liberação Suprema",
       about:
         "Abre o Jardim do Imperador por 25 segundos: mais dano, mais velocidade e golpes novos. Dele sai a Espada do Imperador.",
       icon: supremeRelease,
-      blow: "Dano do corte final",
     },
   },
 };

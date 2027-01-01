@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 
-import { NO_LEVELS } from "@nelcota/game";
-import { readPreferences, type UpgradeOrder } from "@nelcota/protocol";
+import { readPreferences, type ShopOrder } from "@nelcota/protocol";
 
 import { connectToProfile } from "./profile";
 
@@ -11,7 +10,7 @@ afterEach(async () => {
   await server?.stop(true);
 });
 
-const ORDER: UpgradeOrder = { hero: "iceArcher", move: "dash", level: 1 };
+const ORDER: ShopOrder = { kind: "drinks", count: 2, purchase: 2 };
 
 function answerWith(answer: (request: Request) => Response | Promise<Response>): string {
   server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: answer });
@@ -45,16 +44,6 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
   const profile = {
     coins: 12,
     preferences: readPreferences({ quality: "light" }),
-    levels: {
-      swordswoman: NO_LEVELS,
-      iceArcher: { ...NO_LEVELS, dash: 1 },
-      vampireMaid: NO_LEVELS,
-      eclipseMage: NO_LEVELS,
-      bonfireMage: NO_LEVELS,
-      paperAngel: NO_LEVELS,
-      leafSwordsman: NO_LEVELS,
-      stormRunner: NO_LEVELS,
-    },
     goods: {
       drinks: 2,
       purchases: 2,
@@ -82,12 +71,10 @@ test("reads the profile, and sends only what changed and what was ordered", asyn
 
   expect(await line.read()).toEqual(profile);
   expect(await line.save({ hasShake: false })).toBe(true);
-  expect(await line.improve(ORDER)).toEqual(profile);
-  expect(await line.order({ kind: "drinks", count: 2, purchase: 2 })).toEqual(profile);
+  expect(await line.order(ORDER)).toEqual(profile);
   expect(heard).toEqual([
     "GET /api/profile ",
     'PATCH /api/profile {"hasShake":false}',
-    'POST /api/profile/upgrades {"hero":"iceArcher","move":"dash","level":1}',
     'POST /api/profile/shop {"kind":"drinks","count":2,"purchase":2}',
   ]);
 });
@@ -101,7 +88,7 @@ test.each([
   expect([
     await line.read(),
     await line.save({ hasShake: false }),
-    await line.improve(ORDER),
+    await line.order(ORDER),
   ]).toEqual([null, false, null]);
 });
 
@@ -117,6 +104,6 @@ test("without a server, nothing is told or kept", async () => {
   expect([
     await line.read(),
     await line.save({ hasShake: false }),
-    await line.improve(ORDER),
+    await line.order(ORDER),
   ]).toEqual([null, false, null]);
 });

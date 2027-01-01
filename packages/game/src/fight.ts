@@ -362,7 +362,7 @@ export class Fight {
 
     spendPride(this.players, who, strike);
 
-    // The usual damage, so that the power is always a whole number and no upgrade fills it sooner.
+    // The usual damage, so that the power is always a whole number and no blessing fills it sooner.
     gatherPower(this.players, who, { power: powerFrom(strike) }, this.events);
     drinkBlood(this.players, who, { strike, caused }, this.events);
     settleStorm(this.players, who, { strike, caused });

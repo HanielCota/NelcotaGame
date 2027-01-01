@@ -89,7 +89,6 @@
           <button id="to-home" type="button">Início</button>
           <button id="to-play" type="button">Jogar</button>
           <button id="to-heroes" type="button">Heróis</button>
-          <button id="to-upgrades" type="button">Melhorias</button>
           <button id="to-shop" type="button">Loja</button>
         </nav>
         <p id="lobby-coins" class="coins" hidden>
@@ -496,157 +495,6 @@
             <span>Raizen</span>
           </label>
         </fieldset>
-      </div>
-      <div id="upgrades" hidden>
-        <img
-          class="place"
-          src="../../assets/places/forge.webp"
-          width="1920"
-          height="1080"
-          alt=""
-          loading="lazy"
-        />
-        <img
-          class="mine"
-          data-hero-art
-          src="../../assets/heroes/swordswoman.webp"
-          width="1000"
-          height="1506"
-          alt=""
-          loading="lazy"
-        />
-        <fieldset id="upgrade-hero">
-          <legend>Melhorar os golpes de</legend>
-          <div>
-            <label>
-              <input id="upgrade-hero-swordswoman" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/heroine.webp"
-                width="192"
-                height="192"
-                alt="Espadachim"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-iceArcher" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/ice-archer.webp"
-                width="192"
-                height="192"
-                alt="Arqueira"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-vampireMaid" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/vampire-maid.webp"
-                width="192"
-                height="192"
-                alt="Margot"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-eclipseMage" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/eclipse-mage.webp"
-                width="192"
-                height="192"
-                alt="Maga do Eclipse"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-bonfireMage" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/bonfire-mage.webp"
-                width="192"
-                height="192"
-                alt="Maga da Fogueira"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-paperAngel" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/niri.webp"
-                width="192"
-                height="192"
-                alt="Niri"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-leafSwordsman" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/caetano.webp"
-                width="192"
-                height="192"
-                alt="Caetano"
-              />
-            </label>
-            <label>
-              <input id="upgrade-hero-stormRunner" type="radio" name="upgrade-hero" />
-              <img
-                src="../../assets/portraits/heroes/raizen.webp"
-                width="192"
-                height="192"
-                alt="Raizen"
-              />
-            </label>
-          </div>
-        </fieldset>
-        <div class="words">
-          <h2 class="name-of-page" data-hero-role></h2>
-          <div class="bench">
-            <fieldset id="upgrade-moves"><legend>Golpe</legend></fieldset>
-            <section id="upgrade-offer" aria-label="Próximo nível">
-              <dl>
-                <div id="upgrade-damage">
-                  <dt id="upgrade-damage-name"></dt>
-                  <dd>
-                    <span id="upgrade-damage-now"></span
-                    ><span id="upgrade-damage-after"
-                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <use href="#icon-forward" /></svg
-                      ><span class="for-readers"> passa para </span
-                      ><strong id="upgrade-damage-next"></strong
-                    ></span>
-                  </dd>
-                </div>
-                <div id="upgrade-care">
-                  <dt id="upgrade-care-name"></dt>
-                  <dd>
-                    <span id="upgrade-care-now"></span
-                    ><span id="upgrade-care-after"
-                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <use href="#icon-forward" /></svg
-                      ><span class="for-readers"> passa para </span
-                      ><strong id="upgrade-care-next"></strong
-                    ></span>
-                  </dd>
-                </div>
-                <div id="upgrade-wait">
-                  <dt>Espera</dt>
-                  <dd>
-                    <span id="upgrade-wait-now"></span
-                    ><span id="upgrade-wait-after"
-                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <use href="#icon-forward" /></svg
-                      ><span class="for-readers"> passa para </span
-                      ><strong id="upgrade-wait-next"></strong
-                    ></span>
-                  </dd>
-                </div>
-              </dl>
-              <button id="improve" class="button main" type="button">
-                Melhorar
-                <span id="improve-price"></span>
-                <span class="for-readers">moedas</span>
-              </button>
-              <div class="said">
-                <p id="upgrade-news" role="status"></p>
-                <p id="upgrade-need"></p>
-              </div>
-            </section>
-          </div>
-        </div>
       </div>
       <div id="shop" hidden>
         <img
@@ -2784,7 +2632,6 @@
               <strong>Loja:</strong> roupas para cada herói e a cajuína, que devolve vida no meio da
               luta.
             </li>
-            <li><strong>Melhorias:</strong> troque moedas por golpes mais fortes.</li>
             <li>
               <strong>Dificuldade em grupo:</strong> quanto mais gente na partida, mais vida e dano
               têm os inimigos.

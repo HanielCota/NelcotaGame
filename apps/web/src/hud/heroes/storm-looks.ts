@@ -30,32 +30,27 @@ export const STORM_RUNNER_LOOK: HeroLook = {
       name: "Cortes Relâmpago",
       about: "Quatro golpes de adaga. O último marca o inimigo.",
       icon: lightningCuts,
-      blow: "Dano do último corte",
     },
     whirlwind: {
       name: "Adaga Dimensional",
       about: "Lança uma adaga até 25 metros. Ela marca um inimigo ou o lugar em que parar.",
       icon: dimensionalDagger,
-      blow: "Dano",
     },
     dash: {
       name: "Pião de Trovão",
       about: "Segure para carregar e solte para avançar. Com 2 segundos, ele explode.",
       icon: thunderTop,
-      blow: "Dano com a carga toda",
     },
     parry: {
       name: "Salto Dimensional",
       about: "Aparece na marca perto da mira, atrás do inimigo. Role logo depois para voltar.",
       icon: dimensionalJump,
-      blow: "Dano",
     },
     skySword: {
       name: "Ascensão do Deus do Trovão",
       about:
         "Por 20 segundos, saltos sem espera e golpes novos. Aperte de novo para o golpe final.",
       icon: ascension,
-      blow: "Dano do Julgamento",
     },
   },
 };

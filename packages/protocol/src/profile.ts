@@ -1,15 +1,14 @@
-import { CAJUINA, OUTFITS, TOP_LEVEL, UPGRADED_MOVES } from "@nelcota/game";
+import { CAJUINA, OUTFITS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { hero } from "./page-messages";
 import { createReader } from "./read-message";
-import { coins, drinks, levels, listOf, outfit, outfitName } from "./values";
+import { coins, drinks, listOf, outfit, outfitName } from "./values";
 
 /** Where the server answers what it keeps about who is signed in. */
 export const PROFILE_PATH = "/api/profile";
 
 /** Where a page asks for a better move, and hears the whole profile after it. */
-export const UPGRADES_PATH = "/api/profile/upgrades";
 
 /** Where a page buys clothes and drinks, and says what each hero wears. It also hears the whole profile. */
 export const SHOP_PATH = "/api/profile/shop";
@@ -100,29 +99,6 @@ const preferences = v.object({
 
 export type Preferences = v.InferOutput<typeof preferences>;
 
-/** The levels of each hero. */
-const heroLevels = v.strictObject({
-  swordswoman: levels,
-  iceArcher: levels,
-  vampireMaid: levels,
-  eclipseMage: levels,
-  bonfireMage: levels,
-  paperAngel: levels,
-  leafSwordsman: levels,
-  stormRunner: levels,
-});
-
-export type HeroLevels = v.InferOutput<typeof heroLevels>;
-
-/** It says which level it wants, so an order that arrives twice is the same one. */
-const upgradeOrder = v.strictObject({
-  hero,
-  move: v.picklist(UPGRADED_MOVES),
-  level: v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(TOP_LEVEL)),
-});
-
-export type UpgradeOrder = v.InferOutput<typeof upgradeOrder>;
-
 /** What somebody bought in the shop, and still has. */
 const goods = v.strictObject({
   drinks,
@@ -157,7 +133,7 @@ const shopOrder = v.variant("kind", [
 
 export type ShopOrder = v.InferOutput<typeof shopOrder>;
 
-const profile = v.strictObject({ coins, preferences, levels: heroLevels, goods });
+const profile = v.strictObject({ coins, preferences, goods });
 
 /** What stays with an account, wherever the person signs in. */
 export type Profile = v.InferOutput<typeof profile>;
@@ -169,9 +145,6 @@ export function readPreferences(kept: object = {}): Preferences {
 
 /** Null when it is not a change of the preferences. */
 export const readPreferenceChange = createReader(preferenceChange, MAX_CHANGE);
-
-/** Null when it is not an order of an upgrade. */
-export const readUpgradeOrder = createReader(upgradeOrder, MAX_CHANGE);
 
 /** Null when it is not an order of the shop. */
 export const readShopOrder = createReader(shopOrder, MAX_CHANGE);

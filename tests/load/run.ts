@@ -2,7 +2,6 @@ import { startServer } from "../../apps/server/src/server";
 import {
   NO_FRIENDSHIPS,
   NO_SHOP,
-  NO_UPGRADES,
   NO_WALLETS,
   TEST_PLAYERS,
 } from "../../apps/server/src/test-players";
@@ -27,7 +26,6 @@ const server = startServer({
   friendships: NO_FRIENDSHIPS,
   shop: NO_SHOP,
   wallets: NO_WALLETS,
-  upgrades: NO_UPGRADES,
 });
 
 try {

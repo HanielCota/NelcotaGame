@@ -26,34 +26,29 @@ export const PAPER_ANGEL_LOOK: HeroLook = {
       name: "Shurikens de Papel",
       about: "Três, cinco e sete estrelas em sequência, também andando ou voando.",
       icon: stars,
-      blow: "Dano por estrela",
     },
     whirlwind: {
       name: "Borboletas da Morte",
       about:
         "Doze borboletas perseguem os inimigos, pousam no corpo e explodem depois de 2 segundos.",
       icon: butterflies,
-      blow: "Dano por borboleta",
     },
     dash: {
       name: "Sepultamento Branco",
       about:
         "Folhas fecham um casulo no inimigo por 3 segundos e explodem. Um chefe só fica mais lento.",
       icon: whiteBurial,
-      blow: "Dano da explosão",
     },
     parry: {
       name: "Dança das Folhas",
       about: "Por 2,5 segundos ele é só papel: nada o acerta, e ele atravessa e corta os inimigos.",
       icon: sheetDance,
-      blow: "Dano por corte",
     },
     skySword: {
       name: "Oceano de Selos",
       about:
         "O chão vira folhas que afundam os inimigos e explodem por 10 segundos. O voo não gasta fôlego nele.",
       icon: ocean,
-      blow: "Dano da explosão final",
     },
   },
   more: {

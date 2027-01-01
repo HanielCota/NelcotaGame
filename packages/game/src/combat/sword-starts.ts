@@ -7,7 +7,7 @@ import type { Foe } from "./foe";
 import { type Move, NEXT_IN_COMBO, ROLL } from "./moves";
 import { COMBO_SECONDS, type ComboStep, DASH, PARRY, SKY_SWORD, SWINGS, WHIRLWIND } from "./skills";
 import { stepIntoSwing } from "./stride";
-import { waitSteps } from "./upgrades";
+import { waitSteps } from "./waits";
 
 /** Where a swing wants the skin of its target: far enough for the whole blade. */
 const BEST_GAP = 1;
@@ -32,7 +32,7 @@ function startWhirlwind(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimSkill(player, command, foes),
     action: { kind: "whirlwind", steps: 0 },
-    waits: { ...player.waits, whirlwind: waitSteps(player, "whirlwind", WHIRLWIND.wait) },
+    waits: { ...player.waits, whirlwind: waitSteps(player, WHIRLWIND.wait) },
   };
 }
 
@@ -41,7 +41,7 @@ function startDash(player: Player, command: Command, foes: readonly Foe[]): Play
     ...player,
     heading: aimDash(player, command, foes),
     action: { kind: "dash", steps: 0, from: { x: player.x, z: player.z } },
-    waits: { ...player.waits, dash: waitSteps(player, "dash", DASH.wait) },
+    waits: { ...player.waits, dash: waitSteps(player, DASH.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(DASH.landsAt)),
     // The swing that comes right after a dash is already the strongest one.
     combo: { next: LAST_SWING, steps: stepsIn(DASH.seconds + COMBO_SECONDS) },
@@ -65,7 +65,7 @@ function startParry(player: Player, command: Command, foes: readonly Foe[]): Pla
     ...player,
     heading: aimGuard(player, command, foes),
     action: { kind: "parry", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player, "parry", PARRY.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, PARRY.wait) },
   };
 }
 

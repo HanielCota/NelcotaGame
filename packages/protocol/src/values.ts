@@ -5,12 +5,10 @@ import {
   CAJUINA,
   type Gifts,
   type GroundPoint,
-  type Levels,
   OFFER_SIZE,
   OUTFITS,
   REBIRTH,
   TOP_BLESSING,
-  TOP_LEVEL,
 } from "@nelcota/game";
 import * as v from "valibot";
 
@@ -34,16 +32,6 @@ export const coins = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxVal
 
 /** How many times something happened, or how much of it there was, in a whole match. */
 export const total = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(999_999_999));
-
-const level = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(TOP_LEVEL));
-
-export const levels: v.GenericSchema<unknown, Levels> = v.strictObject({
-  swing: level,
-  whirlwind: level,
-  dash: level,
-  parry: level,
-  skySword: level,
-});
 
 export const ailmentKind = v.picklist(AILMENT_KINDS);
 

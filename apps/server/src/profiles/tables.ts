@@ -1,4 +1,4 @@
-import { CAJUINA, type HeroKind, TOP_LEVEL, type UpgradedMove } from "@nelcota/game";
+import { CAJUINA, type HeroKind } from "@nelcota/game";
 import { MAX_COINS } from "@nelcota/protocol";
 import { sql } from "drizzle-orm";
 import { check, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -55,7 +55,10 @@ export const pendingPrize = sqliteTable("pending_prize", {
   coins: integer("coins").notNull(),
 });
 
-/** The level of each move that somebody paid for. A move without a line was never better. */
+/**
+ * What people paid for while coins made a move better. Nothing reads it now, and it only stays here so
+ * that a new migration does not delete it.
+ */
 export const upgrade = sqliteTable(
   "upgrade",
   {
@@ -63,12 +66,12 @@ export const upgrade = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     hero: text("hero").$type<HeroKind>().notNull(),
-    move: text("move").$type<UpgradedMove>().notNull(),
+    move: text("move").notNull(),
     level: integer("level").notNull(),
   },
   ({ userId, hero, move, level }) => [
     primaryKey({ columns: [userId, hero, move] }),
-    check("upgrade_level", sql`${level} between 1 and ${sql.raw(String(TOP_LEVEL))}`),
+    check("upgrade_level", sql`${level} between 1 and 5`),
   ],
 );
 

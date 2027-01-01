@@ -4,7 +4,6 @@ import { ROOM_ALPHABET, ROOM_CODE_LENGTH } from "@nelcota/protocol";
 import { log } from "../log";
 import type { Payments } from "../profiles/payments";
 import type { Shop } from "../profiles/shop";
-import type { Upgrades } from "../profiles/upgrades";
 import { Room } from "./room";
 
 /** As many simultaneous rooms as pages that may follow the same account's friends. */
@@ -21,7 +20,6 @@ function createCode(): string {
 /** What the accounts of who plays have, and receive or spend in the matches. */
 interface Belongings {
   readonly payments: Payments;
-  readonly upgrades: Pick<Upgrades, "readHero">;
   readonly shop: Pick<Shop, "read" | "drink">;
 }
 
@@ -111,10 +109,9 @@ export class Rooms {
   }
 
   private readKit(player: string, hero: HeroKind): Kit {
-    const { upgrades, shop } = this.belongings;
-    const { drinks, worn } = shop.read(player);
+    const { drinks, worn } = this.belongings.shop.read(player);
 
-    return { levels: upgrades.readHero(player, hero), outfit: worn[hero], drinks };
+    return { outfit: worn[hero], drinks };
   }
 
   /** The same bag goes to every match of an account, so all of them know what is left in it. */

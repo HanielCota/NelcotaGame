@@ -12,10 +12,8 @@ These are elapsed times for fixed workloads on one Windows machine with Bun 1.5.
 | Decode 2,000 states and interpolate 6,000 pictures              |   207.9 ms |   149.3 ms |
 | Locate wet ground tiles 20 times                                |   216.1 ms |    81.8 ms |
 | Build all 256 ground meshes, median of seven runs               |   101.4 ms |    68.9 ms |
-| Read all hero upgrades 2,000 times                              |    75.3 ms |    22.9 ms |
-| Read the shop and one hero's upgrades 2,000 times               |    60.4 ms |    22.1 ms |
 
-For the matches, start phase 3 with seed 1. Place the swordswoman, archer, maid and a second swordswoman at the crossroads, marsh, stone circle and ranch respectively. On each step, walk along the cosine and sine of `step / 104 + playerIndex`, starting both counters at zero. Ask for a swing every 36 steps. Replay the first player's states ten times for the client measurement. The database runs use an in-memory SQLite account with all fifteen upgrades at level two.
+For the matches, start phase 3 with seed 1. Place the swordswoman, archer, maid and a second swordswoman at the crossroads, marsh, stone circle and ranch respectively. On each step, walk along the cosine and sine of `step / 104 + playerIndex`, starting both counters at zero. Ask for a swing every 36 steps. Replay the first player's states ten times for the client measurement.
 
 In the in-app browser, 1,000 world matrix updates of the 1,369 scenery objects took 37.5 ms before and 10.1 ms after, using the median of seven runs. This measures transform updates alone. The meadow stays at the world origin and animates through shaders. Keep objects that move on the CPU outside that static group.
 

@@ -5,7 +5,7 @@ import { canCut, canSwing } from "../action";
 import { aimShot } from "../aiming/aim";
 import type { Foe } from "../foe";
 import { type Move, ROLL } from "../moves";
-import { waitSteps } from "../upgrades";
+import { waitSteps } from "../waits";
 import { startArrowRain, startShot, startSunShot } from "./bow-starts";
 import { FROST_LEAP, ICE_VOLLEY } from "./ice-skills";
 
@@ -14,7 +14,7 @@ function startIceVolley(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimShot(player, command, foes),
     action: { kind: "iceVolley", steps: 0 },
-    waits: { ...player.waits, dash: waitSteps(player, "dash", ICE_VOLLEY.wait) },
+    waits: { ...player.waits, dash: waitSteps(player, ICE_VOLLEY.wait) },
   };
 }
 
@@ -23,7 +23,7 @@ function startFrostLeap(player: Player, command: Command, foes: readonly Foe[]):
     ...player,
     heading: aimShot(player, command, foes),
     action: { kind: "frostLeap", steps: 0 },
-    waits: { ...player.waits, parry: waitSteps(player, "parry", FROST_LEAP.wait) },
+    waits: { ...player.waits, parry: waitSteps(player, FROST_LEAP.wait) },
     safeSteps: Math.max(player.safeSteps, stepsIn(FROST_LEAP.safeSeconds)),
   };
 }

@@ -7,7 +7,6 @@ import { STANDING } from "../../players/command";
 import { stepsIn } from "../../time";
 import { DUMMY_STRIKE } from "../../training/dummies";
 import { enemyOf, HERE, hitsOf, press, run, stand } from "../eclipse/test-mage";
-import { NO_LEVELS } from "../upgrades";
 import { EMBER_CLOAK, HEARTH_CALL } from "./bonfire-skills";
 import { HEARTH } from "./hearth";
 import { eventsOf, gather, personOf } from "./test-bonfire";
@@ -67,20 +66,6 @@ describe("the hearth", () => {
     expect(eventsOf(events, "healed").reduce((sum, { health }) => sum + health, 0)).toBe(5);
     // Half of each beat, as a whole number: 3 gives 2, and the last 2 give 1.
     expect(personOf(fight, "ana").power).toBe(3);
-  });
-
-  test("a better one gives more health", () => {
-    const fight = gather(
-      [],
-      { levels: { ...NO_LEVELS, whirlwind: 5 } },
-      {
-        bia: { health: 20, ...BREATHLESS },
-      },
-    );
-
-    press(fight, "whirlwind", WHOLE_FIRE, { target: HERE });
-
-    expect(personOf(fight, "bia").health).toBeCloseTo(20 + ALL * 1.5);
   });
 });
 

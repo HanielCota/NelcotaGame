@@ -41,7 +41,7 @@
 }
 
 /* The page takes the whole window, and the bar floats over it. */
-:is(#home, #ways, #room, #heroes, #upgrades, #shop) {
+:is(#home, #ways, #room, #heroes, #shop) {
   position: absolute;
   inset: 0;
   isolation: isolate; /* the bar and the buttons, which are outside, stay over it */
@@ -49,7 +49,7 @@
 }
 
 /* The painted place is in full color, darker where the panels are. */
-:is(#home, #room, #upgrades, #shop)::before {
+:is(#home, #room, #shop)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -60,7 +60,7 @@
   pointer-events: none;
 }
 
-:is(#home, #room, #upgrades, #shop) > :not(.place) {
+:is(#home, #room, #shop) > :not(.place) {
   z-index: 2;
 }
 
@@ -164,8 +164,8 @@
   display: none;
 }
 
-/* The forge and the stall have their own next step. */
-#lobby:is([data-page="upgrades"], [data-page="shop"]) #lobby-actions {
+/* The stall has its own next step. */
+#lobby[data-page="shop"] #lobby-actions {
   display: none;
 }
 
