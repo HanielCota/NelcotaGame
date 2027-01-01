@@ -5,8 +5,8 @@ import { createToonPaint } from "../../drawing/paint/toon";
 import { dye } from "../../drawing/shapes/dye";
 import { joinShapes } from "../../drawing/shapes/join";
 import { createLimb, type Point } from "../../drawing/shapes/limb";
+import type { ThingPart } from "../things/thing";
 import { STONE_TONES } from "./cut-stone";
-import type { ThingPart } from "./thing";
 
 const RAIL = "#6c6672";
 const WOOD = "#9a5f35";

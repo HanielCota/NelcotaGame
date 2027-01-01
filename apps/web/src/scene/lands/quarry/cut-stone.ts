@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { createToonPaint } from "../../drawing/paint/toon";
 import { dye } from "../../drawing/shapes/dye";
 import { joinShapes } from "../../drawing/shapes/join";
-import type { ThingPart } from "./thing";
+import type { ThingPart } from "../things/thing";
 
 const WIDTH = 3.3;
 const DEPTH = 2.2;

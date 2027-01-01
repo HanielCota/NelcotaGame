@@ -1,11 +1,11 @@
 import { type Land, type ThingKind, thingsOf } from "@nelcota/game";
 import { Group } from "three";
 
-import { createCutStone, createGrassyStone } from "./things/cut-stone";
-import { createLadder } from "./things/ladder";
-import { createMineCart } from "./things/mine-cart";
-import { createQuarryMouth } from "./things/quarry-mouth";
-import { createThings, type ThingPart } from "./things/thing";
+import { createThings, type ThingPart } from "../things/thing";
+import { createCutStone, createGrassyStone } from "./cut-stone";
+import { createLadder } from "./ladder";
+import { createMineCart } from "./mine-cart";
+import { createQuarryMouth } from "./quarry-mouth";
 
 const THINGS: readonly (readonly [ThingKind, () => ThingPart[]])[] = [
   ["cutStone", createCutStone],

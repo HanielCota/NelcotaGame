@@ -45,7 +45,7 @@ import { createWater } from "../water/water";
 import { loadWaterPattern } from "../water/water-pattern";
 import { createWaterfall } from "../water/waterfall";
 import { holdStill } from "./hold-still";
-import { createQuarry } from "./quarry";
+import { createQuarry } from "./quarry/quarry";
 
 const WHOLE_MAP = disc(0, 0, MAP_RADIUS);
 

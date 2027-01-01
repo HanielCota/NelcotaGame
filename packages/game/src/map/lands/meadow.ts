@@ -1,7 +1,7 @@
 import { FENCE_POSTS, LANDMARKS } from "../landmarks";
 import { KING_TREE, MARSH, PLACES, QUARRY, RANCH, STONE_CIRCLE, WALK_RADIUS } from "../places";
 import { ORCHARD_TREES } from "../plants";
-import { QUARRY_THINGS } from "../quarry";
+import { QUARRY_THINGS } from "../quarry/quarry";
 import { CLEARINGS, TRAILS } from "../trails";
 import { DUMMY_SPOTS } from "../training-yard";
 import { BOARDWALKS, BROOK_POOLS, BROOKS, FORDS, LAGOON, PIER, PUDDLES } from "../waters";

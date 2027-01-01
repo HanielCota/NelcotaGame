@@ -11,8 +11,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { createToonPaint } from "../../drawing/paint/toon";
 import { dye } from "../../drawing/shapes/dye";
 import { joinShapes } from "../../drawing/shapes/join";
+import type { ThingPart } from "../things/thing";
 import { STONE_TONES } from "./cut-stone";
-import type { ThingPart } from "./thing";
 
 const HALF_WIDTH = 4.1;
 const HEIGHT = 5.9;

@@ -2,7 +2,7 @@ import { createToonPaint } from "../../drawing/paint/toon";
 import { dye } from "../../drawing/shapes/dye";
 import { joinShapes } from "../../drawing/shapes/join";
 import { createLimb, type Point } from "../../drawing/shapes/limb";
-import type { ThingPart } from "./thing";
+import type { ThingPart } from "../things/thing";
 
 const METERS = 2.7;
 const HALF_WIDTH = 0.36;

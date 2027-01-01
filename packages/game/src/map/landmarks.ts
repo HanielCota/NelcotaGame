@@ -9,7 +9,7 @@ import {
 } from "../geometry/shapes";
 import { KING_TREE } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
-import { QUARRY_HOIST } from "./quarry";
+import { QUARRY_HOIST } from "./quarry/quarry";
 import { STANDING_STONES } from "./stone-circle";
 import { TRAINING_YARD } from "./training-yard";
 import { WATERFALL } from "./waters";

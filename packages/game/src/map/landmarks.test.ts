@@ -12,7 +12,7 @@ import {
 import { FENCE_POSTS, HOUSE, type LandmarkKind, LANDMARKS, MILL } from "./landmarks";
 import { MAP_RADIUS, RANCH } from "./places";
 import { BURITIS, ORCHARD_TREES, PINK_IPES, SUNFLOWERS, YELLOW_IPES } from "./plants";
-import { QUARRY_THINGS } from "./quarry";
+import { QUARRY_THINGS } from "./quarry/quarry";
 import { STANDING_STONES } from "./stone-circle";
 import { terrainAt } from "./terrain";
 import { TRAILS } from "./trails";

@@ -1,5 +1,5 @@
-import { type Placement, pointAhead } from "../geometry/shapes";
-import { QUARRY } from "./places";
+import { type Placement, pointAhead } from "../../geometry/shapes";
+import { QUARRY } from "../places";
 
 /** How much higher each step is than the one in front of it. The stones are cut to this size. */
 const STEP_METERS = 2;
