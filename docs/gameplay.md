@@ -157,7 +157,7 @@ When he croaks, every pool gets a mark bigger than itself, and 1 second later th
 
 With half of his health comes his great moment: five leaps, each onto the next person of the group, and each one leaves a pool. Then the longest croak, and everything bursts.
 
-- **The ground tells where it hurts.** The light border of a pool is exactly where the poison begins. The mark of a spit or of a leap is as big as the pool that it leaves.
+- **The ground tells where it hurts.** The thin red line of a pool is exactly where the poison begins, and it breaks in pieces when the pool is about to dry. The mark of a spit or of a leap is as big as the pool that it leaves.
 - **Nobody can prevent it.** Nothing hurts him from the first leap to the burst, and before the first one no blow takes his last point of health.
 - **It has a price.** He falls on his back for 4 seconds: he does nothing, and every blow takes half as much again.
 - **It comes back**, 20 seconds after he gets up, for as long as the fight lasts.
