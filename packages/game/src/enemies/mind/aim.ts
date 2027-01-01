@@ -1,8 +1,9 @@
-import { metersBetween } from "../../geometry/shapes";
+import { type GroundPoint, metersBetween } from "../../geometry/shapes";
 import { stepsIn } from "../../time";
 import { type AttackKind, ATTACKS, isWithin } from "../attacks/attacks";
-import { type Aimer, type Prey, targetOf } from "../attacks/choose-attack";
+import { type Aimer, isReady, type Prey, targetOf } from "../attacks/choose-attack";
 import type { Enemy } from "../enemy";
+import type { Puddle } from "../ground/puddles";
 import { chaseMetersOf, isInsideLeash } from "../leash";
 import { ENEMIES, outburstOf } from "../traits";
 import { attacksOf } from "./anger";
@@ -73,21 +74,53 @@ export function announce(enemy: Enemy, attack: AttackKind, prey: Prey, left: num
   };
 }
 
-/** An attack of its great moment, which goes to the middle of its place and not to somebody. */
-export function announceAtHome(enemy: Enemy, attack: AttackKind): Enemy {
-  return announce(enemy, attack, enemy.home, 0);
+/** An attack of its great moment: in the middle of its place, or onto each person in turn. */
+export function announceOutburst(
+  enemy: Enemy,
+  attack: AttackKind,
+  preys: readonly Prey[],
+  left = ATTACKS[attack].repeats - 1,
+): Enemy {
+  const hunted =
+    ATTACKS[attack].isHunt === undefined ? [] : preys.filter((prey) => isInsideLeash(enemy, prey));
+
+  return announce(enemy, attack, hunted[left % hunted.length] ?? enemy.home, left);
+}
+
+/** Where its own mud is. */
+export function mudOf({ id }: Pick<Enemy, "id">, puddles: readonly Puddle[]): GroundPoint[] {
+  return puddles.filter(({ foe }) => foe === id).map(({ x, z }) => ({ x, z }));
+}
+
+/** Who has just announced a burst keeps where the mud is, so each mark is where its blow lands. */
+export function rememberMud(enemy: Enemy, puddles: readonly Puddle[]): Enemy {
+  const { action } = enemy;
+
+  return action.kind === "windup" &&
+    action.steps === 0 &&
+    ATTACKS[action.attack].needsMud !== undefined
+    ? { ...enemy, action: { ...action, spots: mudOf(enemy, puddles) } }
+    : enemy;
 }
 
 /**
  * Takes advantage of what its last attack left on somebody, without a rest before it. Null when that
  * left nothing on anybody.
  */
-export function punish(enemy: Enemy, preys: readonly Prey[]): Enemy | null {
+export function punish(
+  enemy: Enemy,
+  preys: readonly Prey[],
+  puddles: readonly Puddle[],
+): Enemy | null {
   const { kind, action, lastAttack } = enemy;
   const { punishes } = ENEMIES[kind];
   const isFree = action.kind === "rest" || action.kind === "chase";
 
   if (!isFree || punishes === null || lastAttack === null) {
+    return null;
+  }
+
+  if (!isReady(punishes.attack, { spots: mudOf(enemy, puddles) })) {
     return null;
   }
 
@@ -101,11 +134,19 @@ export function punish(enemy: Enemy, preys: readonly Prey[]): Enemy | null {
 }
 
 /** Goes on with its great moment, or rests from it. */
-export function goOnWithOutburst(enemy: Enemy, attack: AttackKind): Enemy {
+export function goOnWithOutburst(
+  enemy: Enemy,
+  { attack, left }: { readonly attack: AttackKind; readonly left: number },
+  preys: readonly Prey[],
+): Enemy {
+  if (left > 0) {
+    return announceOutburst(enemy, attack, preys, left - 1);
+  }
+
   const next = nextInOutburst(enemy, attack);
 
   if (next !== null) {
-    return announceAtHome(enemy, next);
+    return announceOutburst(enemy, next, preys);
   }
 
   return {

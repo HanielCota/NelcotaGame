@@ -6,6 +6,8 @@ import { type Lane, lane, type Shape } from "./shape";
 export interface Aim {
   readonly from: GroundPoint;
   readonly target: GroundPoint;
+  /** Where its mud was when this was announced, for who makes it burst. */
+  readonly spots?: readonly GroundPoint[];
 }
 
 /** A body, or a crack, that goes along a straight way and hurts who is on it when it passes. */
@@ -16,8 +18,8 @@ export interface Run {
   readonly seconds: number;
 }
 
-/** What stays on the ground after a blow: a nut that blows up under who comes close, or a rock. */
-export type LeftKind = "mine" | "rock";
+/** What stays on the ground after a blow: a nut that blows up under who comes close, a rock, or mud. */
+export type LeftKind = "mine" | "rock" | "puddle";
 
 /** One blow of an attack. The times are in seconds since the attack left. */
 export interface Zone {
@@ -78,6 +80,12 @@ export interface AttackTraits {
   readonly stopsAtRocks?: true;
   /** Takes this share of the most health of each person, and not the usual damage. */
   readonly healthShare?: { readonly first: number; readonly later: number };
+  /** It bursts the mud of the enemy, so without any on the ground it does not come. */
+  readonly needsMud?: true;
+  /** Who is already poisoned also loses some of the health that they can have. */
+  readonly sapsPoisoned?: true;
+  /** In a great moment, it goes to one person after another, and not to the middle of the place. */
+  readonly isHunt?: true;
   readonly zones: (aim: Aim) => Zone[];
 }
 

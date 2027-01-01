@@ -9,6 +9,7 @@ import { breakPride, softenedByLeaves, stopWithLeaves } from "../leaves/leaf-gua
 import { tearBody } from "../paper/paper-body";
 import { missedInStorm, softenedByStorm } from "../storm/storm-guard";
 import type { LandedBlow } from "./late-blows";
+import { sapPoisoned } from "./mud";
 import { deflect } from "./parry";
 
 /** Only what is new is told. */
@@ -101,5 +102,5 @@ export function takeBlow(
     return hurt;
   }
 
-  return afflict(who, hurt, ailment, events);
+  return afflict(who, sapPoisoned(who, hurt, blow, events), ailment, events);
 }

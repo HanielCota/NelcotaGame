@@ -31,6 +31,9 @@ export interface Waits {
 /** Health lost on each rebirth until the phase ends. */
 const HEALTH_PER_REBIRTH = 10;
 
+/** What the mud takes each time from the most health of somebody, until the boss who threw it falls. */
+export const SAP = { share: 0.1, most: 3 } as const;
+
 /** What somebody bought before a match. */
 export interface Kit {
   readonly levels: Levels;
@@ -50,6 +53,8 @@ export interface Build extends Kit {
   readonly gifts: Gifts;
   /** How many times they were born again in this phase. */
   readonly rebirths: number;
+  /** How many times the mud of a boss took some of the most health that they can have. */
+  readonly sapped: number;
   /** The coins of this phase, which only get to the account when its last boss falls. */
   readonly purse: number;
 }
@@ -100,15 +105,22 @@ export interface Player extends Build {
 }
 
 /** The most health that somebody may have now. */
-export function mostHealthOf({ hero, rebirths }: Pick<Player, "hero" | "rebirths">): number {
-  return HERO_STATS[hero].health - rebirths * HEALTH_PER_REBIRTH;
+export function mostHealthOf({
+  hero,
+  rebirths,
+  sapped,
+}: Pick<Player, "hero" | "rebirths" | "sapped">): number {
+  const { health } = HERO_STATS[hero];
+
+  return health - rebirths * HEALTH_PER_REBIRTH - Math.round(health * SAP.share * sapped);
 }
 
 export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): Player {
-  const { hero, levels, outfit, drinks, gifts, rebirths, purse } = {
+  const { hero, levels, outfit, drinks, gifts, rebirths, sapped, purse } = {
     hero: "swordswoman" as const,
     gifts: NO_GIFTS,
     rebirths: 0,
+    sapped: 0,
     purse: 0,
     ...NO_KIT,
     ...build,
@@ -121,6 +133,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     drinks,
     gifts,
     rebirths,
+    sapped,
     purse,
     x,
     z,
@@ -130,7 +143,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     waits: { dodge: 0, whirlwind: 0, dash: 0, parry: 0, drink: 0, form: 0, clones: 0 },
     power: 0,
     combo: { next: 0, steps: 0 },
-    health: mostHealthOf({ hero, rebirths }),
+    health: mostHealthOf({ hero, rebirths, sapped }),
     safeSteps: 0,
     breathlessSteps: 0,
     stamina: HERO_STATS[hero].stamina,

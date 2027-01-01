@@ -25,17 +25,20 @@ import {
   speedOf,
   warningSeconds,
 } from "../enemy";
+import type { Puddle } from "../ground/puddles";
 import { findCrash, type Rock } from "../ground/rocks";
 import { chaseMetersOf, isHome } from "../leash";
 import { ENEMIES } from "../traits";
 import {
   aimerOf,
   announce,
-  announceAtHome,
+  announceOutburst,
   findPrey,
   goOnWithOutburst,
+  mudOf,
   pickPrey,
   punish,
+  rememberMud,
 } from "./aim";
 import { attacksOf, roarOf } from "./anger";
 import { dueOutburst, isOutburst } from "./outburst";
@@ -91,6 +94,8 @@ export interface Around {
   readonly others: readonly Enemy[];
   /** What fell from the sky, and is in the way. */
   readonly rocks: readonly Rock[];
+  /** The mud of everybody. */
+  readonly puddles: readonly Puddle[];
   readonly canBossesHeal: boolean;
 }
 
@@ -261,7 +266,7 @@ function lookAt(enemy: Enemy, prey: GroundPoint): Enemy {
   return { ...enemy, heading: turnTowards(enemy.heading, headingTo(enemy, prey), pace) };
 }
 
-function chase(enemy: Enemy, { preys, others }: Around): Enemy {
+function chase(enemy: Enemy, { preys, others, puddles }: Around): Enemy {
   const { isBoss, isRooted } = ENEMIES[enemy.kind];
   const prey = pickPrey(enemy, preys);
 
@@ -272,7 +277,7 @@ function chase(enemy: Enemy, { preys, others }: Around): Enemy {
   const outburst = dueOutburst(enemy);
 
   if (outburst !== null) {
-    return announceAtHome(enemy, outburst);
+    return announceOutburst(enemy, outburst, preys);
   }
 
   const placed = isBoss ? null : findBetterPlace(enemy, prey, others);
@@ -284,7 +289,11 @@ function chase(enemy: Enemy, { preys, others }: Around): Enemy {
   const gap = metersBetween(enemy, prey);
   const attack = isStalking(enemy, gap)
     ? null
-    : chooseAttack({ ...enemy, ...aimerOf(enemy), attacks: attacksOf(enemy) }, prey, preys);
+    : chooseAttack(
+        { ...enemy, ...aimerOf(enemy), attacks: attacksOf(enemy), spots: mudOf(enemy, puddles) },
+        prey,
+        preys,
+      );
 
   if (attack !== null) {
     const counted = { ...enemy, attacksDone: enemy.attacksDone + 1 };
@@ -331,17 +340,15 @@ function endAttack(enemy: Enemy): Enemy {
 }
 
 /** The attack is over: it comes again at once if there is somebody to take it. */
-function finishAttack(
-  enemy: Enemy,
-  { attack, left }: ActionOf<"attack">,
-  preys: readonly Prey[],
-): Enemy {
+function finishAttack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly Prey[]): Enemy {
+  const { attack, left } = action;
+
   if (ENEMIES[enemy.kind].explodes) {
     return { ...enemy, health: 0, action: { kind: "dying", steps: 0 } };
   }
 
   if (isOutburst(enemy, attack)) {
-    return goOnWithOutburst(enemy, attack);
+    return goOnWithOutburst(enemy, action, preys);
   }
 
   const prey = left > 0 ? findPrey(enemy, preys, ATTACKS[attack].farthest) : null;
@@ -480,7 +487,7 @@ function act(enemy: Enemy, around: Around): Outcome {
     return { enemy: roaring, ...NOTHING };
   }
 
-  const punishing = punish(enemy, around.preys);
+  const punishing = punish(enemy, around.preys, around.puddles);
 
   if (punishing !== null) {
     return { enemy: punishing, ...NOTHING };
@@ -521,5 +528,7 @@ export function stepEnemy(before: Enemy, around: Around): Outcome {
 
   const slid = slide(before, [...around.others, ...around.rocks]);
 
-  return act(tickEnemy(slid), around);
+  const outcome = act(tickEnemy(slid), around);
+
+  return { ...outcome, enemy: rememberMud(outcome.enemy, around.puddles) };
 }

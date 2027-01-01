@@ -207,7 +207,9 @@ test(
 
     await waitUntil(view, `${DOWN_TEXT} === ""`);
 
-    expect(await view.evaluate(HEALTH)).toBe(mostHealthOf({ hero: "swordswoman", rebirths: 1 }));
+    expect(await view.evaluate(HEALTH)).toBe(
+      mostHealthOf({ hero: "swordswoman", rebirths: 1, sapped: 0 }),
+    );
     // The page stands up at once, and the server says a moment later how many are left.
     await waitUntil(view, `${SPENT_SUNS} === 1`);
   },

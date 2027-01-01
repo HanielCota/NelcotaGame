@@ -5,6 +5,7 @@ import { fitsBody } from "../movement/body";
 import type { Phase } from "../phase";
 import { callGuests, hideGuests, isGuest } from "../ritual/guests";
 import type { LeftKind, Mend } from "./attacks/attack";
+import { ATTACKS } from "./attacks/attacks";
 import type { Prey } from "./attacks/choose-attack";
 import { circle, middleOf } from "./attacks/shape";
 import {
@@ -32,14 +33,19 @@ import {
   RIPE,
 } from "./enemy";
 import { isBlowing, MINE, type Mine, stepMine } from "./ground/mines";
-import { holdsRocks, keepNewest, ROCK, type Rock } from "./ground/rocks";
+import { dryPuddles, keepFreshest, type Puddle } from "./ground/puddles";
+import { holdsGround, keepNewest, ROCK, type Rock } from "./ground/rocks";
 import { isOutburst } from "./mind/outburst";
 import { type Left, stepEnemy } from "./mind/step-enemy";
 import { placeEnemies } from "./perches";
 import { ENEMIES } from "./traits";
 
 /** What is left on the ground needs this much room around it. */
-const FEET: Readonly<Record<LeftKind, number>> = { mine: 0.3, rock: ROCK.radius };
+const FEET: Readonly<Record<LeftKind, number>> = {
+  mine: 0.3,
+  rock: ROCK.radius,
+  puddle: 0.3,
+};
 
 /** The step that comes takes one away before the enemy walks. */
 const SLOW_STEPS = 2;
@@ -105,6 +111,7 @@ export class Horde {
   /** What the bosses left on the ground. */
   mines: readonly Mine[] = [];
   rocks: readonly Rock[] = [];
+  puddles: readonly Puddle[] = [];
   private thingsLeft = 0;
   private party: PartySize = 1;
   /** Who is in reach, for as long as the list of enemies is the same one. */
@@ -249,7 +256,7 @@ export class Horde {
     const others = this.enemies.filter((enemy) => isInReach(enemy) && enemy.height === 0);
     const deeds: EnemyDeed[] = [];
     const healings: Healing[] = [];
-    const { rocks } = this;
+    const { rocks, puddles } = this;
 
     this.replace((before) => {
       // No fruit grows in its place: it comes back only when the ritual calls it.
@@ -257,7 +264,7 @@ export class Horde {
         return before;
       }
 
-      const around = { preys, others, rocks, canBossesHeal };
+      const around = { preys, others, rocks, puddles, canBossesHeal };
       const { enemy, blasts, left, broken, mend } = stepEnemy(before, around);
       const deed = deedBetween(before, enemy);
 
@@ -277,10 +284,13 @@ export class Horde {
       const isShaking = blasts.some(({ attack }) => attack !== null && isOutburst(enemy, attack));
 
       this.breakRocks(isShaking ? rocks.filter(({ foe }) => foe === enemy.id) : broken);
+      this.burstMud(enemy, blasts);
       this.leave(enemy, left);
 
       return enemy;
     });
+
+    this.stepPuddles();
 
     return [
       ...deeds,
@@ -326,8 +336,24 @@ export class Horde {
         continue;
       }
 
+      if (kind === "puddle") {
+        this.puddles = keepFreshest([...this.puddles, thing]);
+        continue;
+      }
+
       this.rocks = keepNewest([...this.rocks, { ...thing, radius: ROCK.radius }]);
     }
+  }
+
+  /** The mud that jumped is not on the ground any more. */
+  private burstMud({ id }: Enemy, blasts: readonly Blast[]): void {
+    if (blasts.some(({ attack }) => attack !== null && ATTACKS[attack].needsMud !== undefined)) {
+      this.puddles = this.puddles.filter(({ foe }) => foe !== id);
+    }
+  }
+
+  private stepPuddles(): void {
+    this.puddles = dryPuddles(this.puddles.filter(({ foe }) => holdsGround(this.find(foe))));
   }
 
   private breakRocks(broken: readonly Rock[]): void {
@@ -338,7 +364,7 @@ export class Horde {
 
   /** Tells which rocks are not there any more since the start of the step. */
   private stepRocks(before: readonly Rock[]): EnemyDeed[] {
-    const held = this.rocks.filter(({ foe }) => holdsRocks(this.find(foe)));
+    const held = this.rocks.filter(({ foe }) => holdsGround(this.find(foe)));
     const gone = before.filter((rock) => !held.includes(rock));
 
     this.rocks = held.map((rock) => ({ ...rock, steps: rock.steps + 1 }));

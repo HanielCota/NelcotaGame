@@ -218,6 +218,7 @@ export function openState(state: MatchState, you: string): OnlineMoment {
     ...changeCalled(state, (skills) => skills.map(claim)),
     mines: state.mines,
     rocks: state.rocks,
+    puddles: state.puddles,
     hearts: state.hearts,
     phase: state.phase,
     defeatedBosses: state.defeatedBosses,

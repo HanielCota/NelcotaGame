@@ -208,6 +208,7 @@ export {
 } from "./enemies/attacks/shape";
 export type { LeftKind, Motion, Run, Zone } from "./enemies/attacks/attack";
 export { MINE, type Mine } from "./enemies/ground/mines";
+export { PUDDLE, type Puddle } from "./enemies/ground/puddles";
 export { ROCK, type Rock } from "./enemies/ground/rocks";
 export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
 export { type BossWatch, isInsideLeash, LEASH_METERS, watchOf } from "./enemies/leash";
@@ -326,6 +327,7 @@ export {
   HERO_STATS,
   type Kit,
   mostHealthOf,
+  SAP,
   NO_KIT,
   type Player,
   placePlayer,

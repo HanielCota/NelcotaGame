@@ -18,19 +18,20 @@ import type {
   PaperBody,
   Phase,
   Player,
+  Puddle,
   Rite,
   Rock,
   Seal,
   Tally,
   Want,
 } from "@nelcota/game";
-import { BOSSES, FLIGHTS, LEAF_STAGES, PHASES, ROCK, WANTS } from "@nelcota/game";
+import { BOSSES, FLIGHTS, LEAF_STAGES, PHASES, PUDDLE, ROCK, WANTS } from "@nelcota/game";
 import * as v from "valibot";
 
 import { action, enemyAction } from "./match/actions";
 import { called, MAX_THINGS } from "./match/called";
 import { bossKind, matchEvent } from "./match/events";
-import { heart, mine, rock } from "./match/ground";
+import { heart, mine, puddle, rock } from "./match/ground";
 import { boundTree, finale, rite } from "./match/ritual";
 import { storm } from "./match/storm";
 import { hero, nickname, roomCode, speech, ticket } from "./page-messages";
@@ -49,6 +50,7 @@ import {
   place,
   point,
   rebirths,
+  sapped,
   steps,
   total,
 } from "./values";
@@ -95,6 +97,7 @@ export type Friend = Pick<
   | "action"
   | "health"
   | "rebirths"
+  | "sapped"
   | "unarmedSteps"
   | "night"
   | "ailment"
@@ -164,6 +167,7 @@ export interface MatchState extends Called {
   readonly enemies: readonly SeenEnemy[];
   readonly mines: readonly Mine[];
   readonly rocks: readonly Rock[];
+  readonly puddles: readonly Puddle[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** Everybody of the room defeats them together, near or far. */
@@ -240,6 +244,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   drinks,
   gifts,
   rebirths,
+  sapped,
   purse: coins,
   ...place,
   heading: amount,
@@ -283,6 +288,7 @@ const friend: v.GenericSchema<unknown, Friend> = v.strictObject({
   action,
   health: amount,
   rebirths,
+  sapped,
   unarmedSteps: steps,
   night,
   ailment,
@@ -342,6 +348,7 @@ const matchState: v.GenericSchema<unknown, MatchState> = v.strictObject({
   ...called,
   mines: listOf(mine, MAX_THINGS),
   rocks: listOf(rock, ROCK.most),
+  puddles: listOf(puddle, PUDDLE.most),
   hearts: listOf(heart, MAX_THINGS),
   phase: v.picklist(PHASES),
   defeatedBosses: listOf(bossKind, BOSSES.length),

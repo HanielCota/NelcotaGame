@@ -21,6 +21,8 @@ export interface Fall {
   readonly hero: HeroKind;
   /** How many times they already came back in this phase. */
   readonly rebirths: number;
+  /** How many times the mud of a boss took some of their most health. */
+  readonly sapped: number;
   readonly isAlone: boolean;
 }
 
@@ -61,9 +63,10 @@ function describeLeft(left: number): string {
 }
 
 /** Who plays alone stands as soon as the cats arrive. */
-function describeLonelyFall({ inFinale, hope, hero, rebirths }: Fall): string {
-  const health = mostHealthOf({ hero, rebirths: rebirths + 1 });
-  const lost = HERO_STATS[hero].health - health;
+function describeLonelyFall({ inFinale, hope, hero, rebirths, sapped }: Fall): string {
+  const health = mostHealthOf({ hero, rebirths: rebirths + 1, sapped });
+  // What the mud took comes back when its boss falls.
+  const lost = HERO_STATS[hero].health - mostHealthOf({ hero, rebirths: rebirths + 1, sapped: 0 });
 
   return `Os gatos levam você para a ${fireName(inFinale)}. Você levanta com ${health} de vida: ${lost} ficam perdidos até o fim da fase, e ${describeLeft(hope.rebirthsLeft - 1)}.`;
 }

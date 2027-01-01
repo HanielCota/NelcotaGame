@@ -68,12 +68,14 @@ function perform(kind: BossKind, attack: AttackKind, prey: GroundPoint) {
   return { horde, deeds, poses };
 }
 
-/** What kind of picture the marks of an attack make. */
+/** What kind of picture an attack makes: its marks, and if something flies to them. */
 function pictureOf(attack: AttackKind): string {
   const zones = ATTACKS[attack].zones({ from: FIELD, target: pointAhead(FIELD, 0, 5) });
   const shapes = zones.map(({ shape }) => describeShape(shape));
 
-  return [...new Set(shapes)].toSorted().join("+") + `x${zones.length}`;
+  const flying = zones.some(({ isThrown }) => isThrown === true) ? "thrown " : "";
+
+  return `${flying}${[...new Set(shapes)].toSorted().join("+")}x${zones.length}`;
 }
 
 function describeShape(shape: Shape): string {

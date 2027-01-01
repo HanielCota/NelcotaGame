@@ -58,6 +58,8 @@ export type MatchEvent =
       readonly who: string;
       readonly ailment: AilmentKind;
     })
+  /** The mud took this much of the most health that somebody can have. It comes right after that blow. */
+  | (GroundPoint & { readonly kind: "sapped"; readonly who: string; readonly health: number })
   /** The poison or a cut took this much health. */
   | (GroundPoint & Drain & { readonly kind: "drained"; readonly who: string })
   /** A heart from the ground, a defeated enemy or a hearth gave somebody this much more health. */

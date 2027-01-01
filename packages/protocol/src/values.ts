@@ -10,6 +10,7 @@ import {
   OFFER_SIZE,
   OUTFITS,
   REBIRTH,
+  SAP,
   TOP_BLESSING,
   TOP_LEVEL,
 } from "@nelcota/game";
@@ -68,6 +69,9 @@ export const rebirths = v.pipe(
   v.minValue(0),
   v.maxValue(REBIRTH.perPhase),
 );
+
+/** How many times the mud took some of the most health of somebody. */
+export const sapped = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(SAP.most));
 
 export const id = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 

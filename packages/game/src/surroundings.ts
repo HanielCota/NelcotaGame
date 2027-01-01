@@ -1,6 +1,7 @@
 import type { Called } from "./combat/called/called-skills";
 import type { Enemy } from "./enemies/enemy";
 import type { Mine } from "./enemies/ground/mines";
+import type { Puddle } from "./enemies/ground/puddles";
 import type { Rock } from "./enemies/ground/rocks";
 import type { BossKind } from "./enemies/traits";
 import type { Finale } from "./finale/finale";
@@ -19,6 +20,8 @@ export interface Surroundings extends Called {
   readonly mines: readonly Mine[];
   /** What fell from the sky, and is in the way of everybody. */
   readonly rocks: readonly Rock[];
+  /** Mud that poisons who steps on it. */
+  readonly puddles: readonly Puddle[];
   readonly hearts: readonly Heart[];
   readonly phase: Phase;
   /** The goal of the phase: each boss counts once for everybody. */

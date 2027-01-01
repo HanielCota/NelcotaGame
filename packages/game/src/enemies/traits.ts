@@ -202,6 +202,9 @@ export const ENEMIES = {
     damage: 26,
     restSeconds: 1.5,
     attacks: ["bellyHops", "mudSlide", "mudSpit", "geysers", "mudSpin"],
+    punishes: { ailment: "poisoned", attack: "geysers" },
+    outburst: { attacks: ["mudFrenzy", "greatCroak"], tiredSeconds: 4 },
+    laterWarning: 0.85,
   },
   goldCashew: {
     ...MINI_BOSS,

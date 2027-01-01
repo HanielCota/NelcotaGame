@@ -13,6 +13,7 @@ import {
   metersBetween,
   type Mine,
   type Player,
+  type Puddle,
   RIPE,
   STEP_SECONDS,
   type Surroundings,
@@ -43,6 +44,7 @@ type Look = Pick<
   | "action"
   | "health"
   | "rebirths"
+  | "sapped"
   | "unarmedSteps"
   | "night"
   | "ailment"
@@ -84,6 +86,7 @@ export interface ShownMatch extends ShownCalled {
   /** `fuseSeconds` counts since somebody lit it. */
   mines: (Mine & { seconds: number; fuseSeconds: number | null })[];
   rocks: Surroundings["rocks"];
+  puddles: (Puddle & { seconds: number })[];
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
@@ -297,6 +300,10 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
       fuseSeconds: mine.fuseSteps === null ? null : secondsAt(mine.fuseSteps, lag),
     })),
     rocks: after.rocks,
+    puddles: after.puddles.map((puddle) => ({
+      ...puddle,
+      seconds: secondsAt(puddle.steps, lag),
+    })),
     hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,

@@ -107,7 +107,7 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 | Boss             | Attacks                                                                                                                                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind, and at once a roll over who they left dazed; three cracks that run away from it; stones that fall far, with the safe place beside it, and leave three rocks on the ground     |
-| Caju do Brejo    | Three leaps after somebody; a slide that comes back by the same way; mud to one side, to the other and to the middle; geysers in a spiral; a spin close to it and then far from it                                                                                                                     |
+| Caju do Brejo    | Three leaps after somebody; a slide that comes back by the same way and leaves a trail of mud; three spits of mud, each one aimed again, that stay on the ground; a croak that makes all the mud burst; a spin close to it and then far from it                                                        |
 | Caju Dourado     | A leap from very high with a ring after it; three dashes, each one aimed again; rows of coins and then the ways between them; a cross that turns; a board of coins, first one half and then the other                                                                                                  |
 | Rainha Maturi    | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                                                                                                                 |
 | Cajuzão          | Jumps that shake the middle, the outside and the middle again; two leaps with rings; two runs; four rays that turn around him; two circles of mines; fists in front and then behind; a hail of cashews in a spiral                                                                                     |
@@ -149,6 +149,19 @@ With half of his health comes his great moment. He leaps to the middle of his pl
 - **It has a price.** The wave breaks the rocks, and he is tired for 4 seconds: he does nothing, and every blow takes half as much again.
 - **It comes back.** After he rests he fights for 20 seconds, and it is time for another one, for as long as the fight lasts.
 
+## The mud and the great moment of the Caju do Brejo
+
+Each spit leaves a pool where it lands, and the slide leaves three along its way. A pool stays for 12 seconds. Who is on it is poisoned for as long as they stay and 4 seconds more, and a roll passes over it without harm. There are never more than six: another one dries the oldest, and all of them go away with him.
+
+When he croaks, every pool gets a mark bigger than itself, and 1 second later they all burst together, hurt, poison and disappear. After the first phase this comes a little faster. He croaks at once when a spit poisoned somebody. Who was already poisoned when it bursts also loses a tenth of the most health that they can have. This happens up to three times, the bar of health shows what is gone, and all of it comes back when he falls.
+
+With half of his health comes his great moment: five leaps, each onto the next person of the group, and each one leaves a pool. Then the longest croak, and everything bursts.
+
+- **The ground tells where it hurts.** The light border of a pool is exactly where the poison begins. The mark of a spit or of a leap is as big as the pool that it leaves.
+- **Nobody can prevent it.** Nothing hurts him from the first leap to the burst, and before the first one no blow takes his last point of health.
+- **It has a price.** He falls on his back for 4 seconds: he does nothing, and every blow takes half as much again.
+- **It comes back**, 20 seconds after he gets up, for as long as the fight lasts.
+
 ## What the bosses leave on a body
 
 One or two special attacks of each boss, and three of the Cajuzão, leave something on who they hurt. A guard, or being out of the mark, avoids both. Only one lasts at a time, and after it nobody gets another for 2.5 seconds, so no boss holds somebody until the end.
@@ -156,7 +169,7 @@ One or two special attacks of each boss, and three of the Cajuzão, leave someth
 | Effect     | From                                                                                                                | Lasts | What it does                                                                                              | On the body                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Atordoada  | Both fists of the Caju de Pedra or of the Cajuzão, the coconuts of the Rei do Coqueiral and the eyes of the Boitatá | 2.4 s | Walks at 45% of the pace, without the sprint. The roll and the skills still work                          | Stars over the head, and a dizzy walk                             |
-| Envenenada | The mud of the Caju do Brejo, and the needles of the Caju Mandacaru                                                 | 4 s   | Takes 2 of health every half second, and always leaves 1                                                  | Green, with bubbles                                               |
+| Envenenada | The mud of the Caju do Brejo, and the needles of the Caju Mandacaru                                                 | 4 s   | Takes 2 of health every half second, and always leaves 1. Staying on the mud renews it                    | Green, with bubbles                                               |
 | Sangrando  | The fan of thorns of the Rainha Maturi, the dashes of the Caju Dourado and the claws of the Caju-Caranguejo         | 4 s   | Takes health every half second: 1 from who stops or walks slowly, 3 from who runs, and always leaves 1    | Falling drops, red stains behind it, and a red flash at each beat |
 | Virou ouro | The leap of the Caju Dourado, and the rays of the Cajuzão                                                           | 1.1 s | Nobody moves, and nothing else hurts                                                                      | A statue of gold                                                  |
 | Enraizada  | The cage of the Rainha Maturi, the small cactuses of the Caju Mandacaru and the roots of the Rei do Coqueiral       | 1.4 s | The feet stay, without the roll, the dash or the leap. The arms still fight, and a guard tears the thorns | Roots with thorns around the legs                                 |

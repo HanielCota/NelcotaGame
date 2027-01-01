@@ -98,11 +98,38 @@ export function isAbleTo(player: Pick<Player, "ailment" | "hero">, want: Want): 
   return !isStatue(player) && !(isRooted(player) && isLeaping);
 }
 
+/** If nothing like this ever gets to them, now. */
+function isBeyondAilments({ form, action }: Player): boolean {
+  return form?.stage === "emperor" || action.kind === "fallen";
+}
+
+/**
+ * The player on the mud, with fresh poison for as long as they stay there. Poison holds nobody, so
+ * who had one before does not resist it. It never takes the place of something else.
+ */
+export function soakPlayer(player: Player): Player {
+  const { ailment, resistSteps } = player;
+  const beat = stepsIn(DRAIN.everySeconds);
+
+  if (isBeyondAilments(player) || (ailment !== null && ailment.kind !== "poisoned")) {
+    return player;
+  }
+
+  if (ailment !== null && ailment.steps < beat) {
+    return player;
+  }
+
+  return {
+    ...player,
+    // It goes on from the same beat, or staying there would stop the drain.
+    ailment: { kind: "poisoned", steps: (ailment?.steps ?? 0) % beat },
+    resistSteps: Math.max(resistSteps, stepsIn(AILMENTS.poisoned.seconds + RESIST_SECONDS)),
+  };
+}
+
 /** The player with what a blow brought, or the same one when they still resist. */
 export function afflictPlayer(player: Player, kind: AilmentKind): Player {
-  const isBeyondControl = player.form?.stage === "emperor";
-
-  if (player.resistSteps > 0 || isBeyondControl || player.action.kind === "fallen") {
+  if (player.resistSteps > 0 || isBeyondAilments(player)) {
     return player;
   }
 

@@ -14,6 +14,7 @@ import {
   type PaperClone,
   type Player,
   RIPE,
+  type Surroundings,
   type ThrownAxe,
 } from "@nelcota/game";
 import { AT_REST, type Friend, type SentEnemy, type SentState } from "@nelcota/protocol";
@@ -121,7 +122,7 @@ function describeStorm(storm: Player["storm"]): Player["storm"] {
 }
 
 function describeFriend({ id, nickname, isAway }: Presence, player: Player): Friend {
-  const { hero, outfit, x, z, heading, speed, health, rebirths } = player;
+  const { hero, outfit, x, z, heading, speed, health, rebirths, sapped } = player;
   const { unarmedSteps, night, ailment, barrier, form, paper, storm } = player;
   const action: Action = player.action;
 
@@ -136,6 +137,7 @@ function describeFriend({ id, nickname, isAway }: Presence, player: Player): Fri
     speed: round(speed),
     health: round(health),
     rebirths,
+    sapped,
     ailment,
     action,
     unarmedSteps,
@@ -180,6 +182,19 @@ function describeSheet<Sheet extends Butterfly | PaperBomb | PaperClone>(sheet: 
   };
 }
 
+/** What the bosses and who fell left near somebody. */
+function lookDown(
+  { mines, rocks, puddles, hearts }: Pick<Surroundings, "mines" | "rocks" | "puddles" | "hearts">,
+  eyes: GroundPoint,
+) {
+  return {
+    mines: mines.filter((mine) => isNear(mine, eyes)),
+    rocks: rocks.filter((rock) => isNear(rock, eyes)),
+    puddles: puddles.filter((puddle) => isNear(puddle, eyes)),
+    hearts: hearts.filter((heart) => isNear(heart, eyes)),
+  };
+}
+
 /** What somebody sees of the match now. Null when they are not in it. */
 export function lookAround(
   match: Match,
@@ -201,6 +216,7 @@ export function lookAround(
     enemies,
     mines,
     rocks,
+    puddles,
     hearts,
     defeatedBosses,
     trees,
@@ -233,9 +249,7 @@ export function lookAround(
     butterflies: seen.butterflies.map(describeSheet),
     paperClones: seen.paperClones.map(describeSheet),
     paperBombs: seen.paperBombs.map(describeSheet),
-    mines: mines.filter((mine) => isNear(mine, eyes)),
-    rocks: rocks.filter((rock) => isNear(rock, eyes)),
-    hearts: hearts.filter((heart) => isNear(heart, eyes)),
+    ...lookDown({ mines, rocks, puddles, hearts }, eyes),
     phase,
     defeatedBosses,
     trees,

@@ -39,8 +39,8 @@ export function keepNewest(rocks: readonly Rock[]): readonly Rock[] {
   return rocks.slice(-ROCK.most);
 }
 
-/** The rocks of a fight go away when their owner falls, or gives up and walks home. */
-export function holdsRocks(owner: { health: number; action: EnemyAction } | undefined): boolean {
+/** What is on the ground goes away when its owner falls, or gives up and walks home. */
+export function holdsGround(owner: { health: number; action: EnemyAction } | undefined): boolean {
   return owner !== undefined && owner.health > 0 && owner.action.kind !== "calm";
 }
 

@@ -7,7 +7,7 @@ import { type Dummy, DUMMY_STRIKE, isHitByDummy } from "../../training/dummies";
 import type { LandedBlow } from "./late-blows";
 
 /** What an attack says about its blows. The one of a mine says nothing. */
-type BlowTraits = Partial<Pick<AttackTraits, "ailment" | "stopsAtRocks">>;
+type BlowTraits = Partial<Pick<AttackTraits, "ailment" | "sapsPoisoned" | "stopsAtRocks">>;
 
 /** What an attack of an enemy does to who is under it, with the rocks of the moment when it lands. */
 export function blowOfBlast(
@@ -15,7 +15,8 @@ export function blowOfBlast(
   { shape, damage, attack, isThrown }: Blast,
   rocks: readonly Rock[],
 ): LandedBlow {
-  const { ailment, stopsAtRocks }: BlowTraits = attack === null ? {} : ATTACKS[attack];
+  const traits: BlowTraits = attack === null ? {} : ATTACKS[attack];
+  const { ailment, sapsPoisoned, stopsAtRocks } = traits;
   const shelters = stopsAtRocks === undefined ? [] : rocks;
 
   return {
@@ -23,6 +24,7 @@ export function blowOfBlast(
     damage,
     healthShare: healthShareOf(attack, foe.phase),
     ailment: ailment ?? null,
+    sapsPoisoned,
     reaches: (body) => isInShape(shape, body) && !isSheltered(foe, body, shelters),
     thrownTo: isThrown ? middleOf(shape) : null,
   };
