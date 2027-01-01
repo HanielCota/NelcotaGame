@@ -249,6 +249,19 @@ function moveTurning(player: Player, command: Command, foes: readonly Foe[]): In
   };
 }
 
+/** Only the roll goes farther with the tumble. */
+function moveSpeedOf(player: Player): number {
+  const { action } = player;
+
+  if (action.kind === "free") {
+    return 0;
+  }
+
+  return action.kind === "dodge"
+    ? speedOf(action) * (1 + shareOf(player, "tumble"))
+    : speedOf(action);
+}
+
 function intentOf(player: Player, command: Command, foes: readonly Foe[]): Intent {
   const { action, heading } = player;
 
@@ -266,7 +279,7 @@ function intentOf(player: Player, command: Command, foes: readonly Foe[]): Inten
     return led;
   }
 
-  const speed = action.kind === "free" ? 0 : speedOf(action);
+  const speed = moveSpeedOf(player);
   const wanted = turnsBackTo(action);
 
   if (wanted === null) {
@@ -321,11 +334,11 @@ function nextAction(action: Action): Action {
   return isPast(next, secondsOf(next)) ? FREE : next;
 }
 
-/** The power of the mage comes back with time, and sooner with the star. */
+/** The power of the mage comes back with time. */
 function recoverPower(player: Player): number {
   const { hero, power } = player;
 
-  return hero === "eclipseMage" ? gainPower(player, 1 + shareOf(player, "star")).power : power;
+  return hero === "eclipseMage" ? gainPower(player, 1).power : power;
 }
 
 function startOrLeave(player: Player, command: Command, foes: readonly Foe[]): Player {
@@ -385,6 +398,7 @@ export function stepPlayer(player: Player, asked: Command, foes: readonly Foe[])
     stamina: recoverStamina(started),
     windedSteps: Math.max(started.windedSteps - 1, 0),
     unarmedSteps: Math.max(started.unarmedSteps - 1, 0),
+    jerkinSteps: Math.max(started.jerkinSteps - 1, 0),
     night: stepNight({ action, night: started.night }),
     power: recoverPower(started),
     ailment: stepAilment(started.ailment),

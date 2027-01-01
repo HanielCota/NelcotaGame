@@ -1,6 +1,7 @@
 import {
   type Ailment,
   AILMENT_KINDS,
+  BLESSING_PAIRS,
   BLESSINGS,
   CAJUINA,
   type Gifts,
@@ -89,7 +90,7 @@ const MAX_CHOICES = 1000;
 
 /** What the bosses gave to somebody, and what they may choose now. */
 export const gifts: v.GenericSchema<unknown, Gifts> = v.strictObject({
-  taken: listOf(blessing, BLESSINGS.length * TOP_BLESSING),
+  taken: listOf(blessing, BLESSING_PAIRS.length * TOP_BLESSING),
   offer: listOf(blessing, OFFER_SIZE),
   owed: v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(MAX_CHOICES)),
 });

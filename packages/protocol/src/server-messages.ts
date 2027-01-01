@@ -265,6 +265,7 @@ const player: v.GenericSchema<unknown, Player> = v.strictObject({
   ailment,
   resistSteps: steps,
   barrier,
+  jerkinSteps: steps,
   form,
   paper,
   storm,

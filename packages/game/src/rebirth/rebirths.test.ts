@@ -125,7 +125,7 @@ test("a lost phase takes the coins and the blessings of the phase, and leaves th
 
   fight.place("ana", {
     ...playerOf(fight, "ana"),
-    gifts: { taken: ["fury", "luck"], offer: ["bark"], owed: 1 },
+    gifts: { taken: ["fury", "haste"], offer: ["bark"], owed: 1 },
     purse: 70,
     rebirths: 3,
     power: 9,

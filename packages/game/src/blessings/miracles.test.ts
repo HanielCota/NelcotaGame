@@ -18,6 +18,7 @@ import {
   SWING_STEPS,
 } from "./blessed-fight-sample";
 import { type Gifts, NO_GIFTS } from "./blessings";
+import { OFFER_SIZE } from "./offers";
 
 /** A boss that falls with the first blow, because its great moment has already passed. */
 function meetWeakBoss(kind: EnemyKind = "stoneCashew", phase: Phase = 1): Fight {
@@ -27,13 +28,13 @@ function meetWeakBoss(kind: EnemyKind = "stoneCashew", phase: Phase = 1): Fight 
 }
 
 describe("a boss that falls", () => {
-  test("offers three blessings to each person, wherever they are", () => {
+  test("offers two blessings to each person, wherever they are", () => {
     const fight = meetWeakBoss();
 
     run(fight, SWING_STEPS, ["swing"]);
 
-    expect(giftsOf(fight, "ana")?.offer).toHaveLength(3);
-    expect(giftsOf(fight, "bia")?.offer).toHaveLength(3);
+    expect(giftsOf(fight, "ana")?.offer).toHaveLength(OFFER_SIZE);
+    expect(giftsOf(fight, "bia")?.offer).toHaveLength(OFFER_SIZE);
   });
 
   test("offers nothing the second time in the same phase", () => {
@@ -68,27 +69,27 @@ describe("a boss that falls", () => {
     run(fight, SWING_STEPS, ["swing"]);
     fight.enter("caio", "ranch", HERO);
 
-    expect(giftsOf(fight, "caio")?.offer).toHaveLength(3);
+    expect(giftsOf(fight, "caio")?.offer).toHaveLength(OFFER_SIZE);
   });
 });
 
 describe("the choice", () => {
-  const offering: Gifts = { taken: [], offer: ["fury", "luck", "sap"], owed: 0 };
+  const offering: Gifts = { taken: [], offer: ["fury", "bark"], owed: 0 };
 
   test("is of one person, once, and everybody hears of it", () => {
     const fight = meet([], offering);
 
-    fight.bless("ana", "luck");
+    fight.bless("ana", "bark");
     fight.bless("ana", "fury"); // a second click of the same choice
 
     expect(run(fight, 1)).toContainEqual({
       kind: "blessed",
       who: "ana",
-      blessing: "luck",
+      blessing: "bark",
       x: HERE.x,
       z: HERE.z,
     });
-    expect(giftsOf(fight, "ana")).toEqual(having("luck"));
+    expect(giftsOf(fight, "ana")).toEqual(having("bark"));
     expect(giftsOf(fight, "bia")).toEqual(NO_GIFTS);
   });
 

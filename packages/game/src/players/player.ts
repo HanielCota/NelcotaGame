@@ -89,6 +89,8 @@ export interface Player extends Build {
   readonly resistSteps: number;
   /** What takes the blows in their place, or null. */
   readonly barrier: Barrier | null;
+  /** Steps until the jerkin that a boss gave takes another blow. */
+  readonly jerkinSteps: number;
   /** What the blade of the swordsman of the leaves is now. Null for everybody else. */
   readonly form: LeafForm | null;
   /** What the body of the paper angel remembers. Null for everybody else. */
@@ -138,6 +140,7 @@ export function placePlayer({ x, z }: GroundPoint, build: Partial<Build> = {}): 
     ailment: null,
     resistSteps: 0,
     barrier: null,
+    jerkinSteps: 0,
     form: hero === "leafSwordsman" ? KATANA_FORM : null,
     paper: hero === "paperAngel" ? foldBody({ x, z }) : null,
     storm: hero === "stormRunner" ? CALM_STORM : null,

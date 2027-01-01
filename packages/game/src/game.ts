@@ -3,8 +3,10 @@
 export {
   type Blessing,
   BLESSING_NUMBERS,
+  BLESSING_PAIRS,
   BLESSINGS,
   type Gifts,
+  jerkinWait,
   levelIn,
   NO_GIFTS,
   TOP_BLESSING,
