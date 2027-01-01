@@ -18,6 +18,9 @@ const CASES = Object.entries({ ...codeCases, ...safetyCases, ...screenCases, ...
   }),
 );
 
+/* A busy computer can hold even one linter for more than the usual 5 seconds. */
+const LINT_TIMEOUT_MS = 30_000;
+
 interface FileReport {
   filePath: string;
   messages: { ruleId: string | null; message: string }[];
@@ -96,7 +99,7 @@ describe("lint rules", () => {
 
   beforeAll(async () => {
     messagesByCase = await lintCases(folder);
-  });
+  }, LINT_TIMEOUT_MS);
 
   afterAll(async () => {
     await rm(folder, { recursive: true, force: true });
