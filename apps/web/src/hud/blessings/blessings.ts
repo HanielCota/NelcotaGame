@@ -1,4 +1,11 @@
-import { type Blessing, BLESSINGS, type Gifts, levelIn, OFFER_SIZE } from "@nelcota/game";
+import {
+  type Blessing,
+  BLESSINGS,
+  type Gifts,
+  levelIn,
+  OFFER_SIZE,
+  TOP_BLESSING,
+} from "@nelcota/game";
 
 import { findPart, setText } from "../page";
 import { createBlessingIcon } from "./blessing-icon";
@@ -92,7 +99,7 @@ function createOffer(onPick: (blessing: Blessing) => void): (gifts: Gifts) => vo
   };
 }
 
-/** The ones that the person has, beside their health. */
+/** The ones that the person has, over their health. The ring of each one fills with its level. */
 function createOwned(): (gifts: Gifts) => void {
   const list = findPart("blessings");
 
@@ -102,18 +109,21 @@ function createOwned(): (gifts: Gifts) => void {
     list.replaceChildren(
       ...owned.map((blessing) => {
         const level = levelIn(gifts, blessing);
-        const { name, describe } = BLESSING_TEXTS[blessing];
+        const { name, describe, label, measure } = BLESSING_TEXTS[blessing];
         const line = document.createElement("li");
         const icon = createBlessingIcon();
         const text = createText("for-readers");
-        const number = createText("level");
+        const short = createText("short");
+        const number = document.createElement("strong");
 
         icon.show(blessing);
         text.textContent = `${name}: ${describe(level)}`;
-        number.textContent = String(level);
-        number.ariaHidden = "true";
-        line.dataset["level"] = String(level);
-        line.append(icon.object, text, number);
+        number.textContent = measure(level);
+        short.append(`${label} `, number);
+        short.ariaHidden = "true";
+        line.dataset["blessing"] = blessing;
+        line.style.setProperty("--level", String(level / TOP_BLESSING));
+        line.append(icon.object, text, short);
 
         return line;
       }),

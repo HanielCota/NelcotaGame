@@ -1,8 +1,9 @@
 import { softenedDamage } from "../../blessings/blessings";
+import { holdWithJerkin } from "../../blessings/jerkin";
 import type { MatchEvent } from "../../match-event";
 import type { Player } from "../../players/player";
 import { afflictPlayer } from "../../players/vitals/ailments";
-import { holdBlow } from "../../players/vitals/barrier";
+import { type HeldBlow, holdBlow } from "../../players/vitals/barrier";
 import { canBeHurt, hurtPlayer, isFallen } from "../../players/vitals/health";
 import { breakPride, softenedByLeaves, stopWithLeaves } from "../leaves/leaf-guard";
 import { tearBody } from "../paper/paper-body";
@@ -31,8 +32,17 @@ function afflict(
   return afflicted;
 }
 
+/** What a barrier already takes does not spend the jerkin, and the jerkin does not spend the barrier. */
+function holdWhole(player: Player, damage: number): HeldBlow {
+  const behindBarrier = holdBlow(player, damage);
+  const spared = behindBarrier.left > 0 ? holdWithJerkin(player) : null;
+
+  return spared === null ? behindBarrier : { player: spared, held: damage, left: 0 };
+}
+
 /**
- * A guard stops both the damage and the ailment, and so does a barrier that takes the whole blow.
+ * A guard stops both the damage and the ailment, and so does a barrier or a jerkin that takes the whole
+ * blow.
  * Only a survivor can be afflicted.
  */
 export function takeBlow(
@@ -66,7 +76,7 @@ export function takeBlow(
   }
 
   const softened = softenedByStorm(player, softenedByLeaves(player, softenedDamage(player, usual)));
-  const { player: covered, held, left: damage } = holdBlow(player, softened);
+  const { player: covered, held, left: damage } = holdWhole(player, softened);
   const hurt = tearBody(player, hurtPlayer(damage > 0 ? breakPride(covered) : covered, damage));
 
   if (held > 0) {

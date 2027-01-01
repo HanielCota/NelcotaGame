@@ -338,7 +338,7 @@ export class Fight {
       const { x, z } = foe;
       const isBlocked = this.horde.isBlocking(foe.id, { strike: kind, from });
       const share = isBlocked ? BLOCKED_SHARE : 1;
-      const damage = damageBy(this.players.get(who), kind, usual, this.chance) * share;
+      const damage = damageBy(this.players.get(who), kind, usual) * share;
 
       this.events.push({ kind: "hit", who, strike: kind, foe: foe.id, damage, from, x, z });
 
@@ -395,7 +395,7 @@ export class Fight {
     }
 
     this.events.push(...this.miracles.drinkSap(who));
-    this.hearts.drop({ x, z });
+    this.hearts.drop({ x, z }, this.players.get(who));
   }
 
   /** The coins of the phase only count when its last boss falls. */

@@ -1,4 +1,3 @@
-import { blessedPower } from "../blessings/blessings";
 import { isInNight } from "../combat/axe/bat-night";
 import { richerWithPride } from "../combat/leaves/leaf-guard";
 import type { MatchEvent } from "../match-event";
@@ -6,15 +5,13 @@ import { gainPower, hasFullPower, type Player } from "./player";
 
 export interface Gain {
   readonly power: number;
-  /** What the same move already gave, when it gives a little at a time. */
-  readonly before?: number;
 }
 
 /** What a blow gives to the strongest move of who struck. */
 export function gatherPower(
   players: Map<string, Player>,
   who: string,
-  { power, before }: Gain,
+  { power }: Gain,
   events: MatchEvent[],
 ): void {
   const player = players.get(who);
@@ -24,7 +21,8 @@ export function gatherPower(
     return;
   }
 
-  const stronger = gainPower(player, richerWithPride(player, blessedPower(player, power, before)));
+  // The care of the hearth gives halves, and the power is always a whole number.
+  const stronger = gainPower(player, richerWithPride(player, Math.round(power)));
 
   players.set(who, stronger);
 

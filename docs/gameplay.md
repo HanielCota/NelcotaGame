@@ -226,24 +226,24 @@ Leaving the match and coming back is not a way to stand up or to heal: the serve
 
 ## The blessings
 
-Each boss that falls offers three blessings to each person of the match, wherever they are, and each one keeps one of the three until the match ends. A fall and a new phase take nothing away, but a phase that is lost takes the ones of that phase. The same one again makes it stronger, up to the third level. The Caju Bravo offers none, because nobody is left to fight.
+Each boss that falls offers two blessings to each person of the match, wherever they are, and each one keeps one of the two until the match ends. A fall and a new phase take nothing away, but a phase that is lost takes the ones of that phase. The same one again makes it stronger, up to the fifth level. The Caju Bravo offers none, because nobody is left to fight.
 
-| Blessing           | What each level gives                                                             |
-| ------------------ | --------------------------------------------------------------------------------- |
-| Fúria do Mandacaru | 12% more damage in every blow                                                     |
-| Figa da Sorte      | 8% of chance of twice the damage                                                  |
-| Brasa de São João  | Who takes a blow burns for 3 seconds, and loses 4 of health each half second      |
-| Trovão do Sertão   | Each sixth blow that hits calls a lightning of 25, also on who is 2.6 meters away |
-| Casca de Aroeira   | 8% less damage from every blow                                                    |
-| Seiva de Umbuzeiro | 3 of health for each enemy who takes the last blow                                |
-| Vento da Campina   | 6% more speed, walking and sprinting                                              |
-| Fôlego de Vaqueiro | The stamina comes back 25% faster                                                 |
-| Mãos de Rendeira   | The waits of the skills are 8% shorter                                            |
-| Estrela-Guia       | The strongest move fills 20% faster                                               |
+The blessings come in pairs that do something alike. Who takes one side of a pair never sees the other one again in that match. So a choice is either the two sides of a new pair or two blessings that the person already has, and one comes alone only when nothing else may get stronger.
 
-The match does not stop for the choice, and the choice has no end: it waits at the left of the screen, over what the person already has, so the middle stays free for the fight. On a phone it takes the corner of the goal. Another boss only puts one more behind it. The keys 1, 2 and 3, a click, a touch and the cross of a gamepad choose. The cross does not walk meanwhile, and the stick does. The ones that somebody has are over their name, with the level of each one, except on a phone held upright, which has no room for them.
+| One side           | What each level gives                                                            | The other side     | What each level gives                                                                            |
+| ------------------ | -------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| Trovão do Sertão   | Each tenth blow that hits calls a lightning of 8, also on who is 2.6 meters away | Brasa de São João  | Who takes a blow burns for 3 seconds, and loses 1 of health each half second                     |
+| Fúria do Mandacaru | 7% more damage in every blow                                                     | Casca de Aroeira   | 5% less damage from every blow                                                                   |
+| Vento da Campina   | 4% more speed, walking and sprinting                                             | Fôlego de Vaqueiro | The stamina comes back 15% faster                                                                |
+| Mãos de Rendeira   | The waits of the skills are 5% shorter                                           | Seiva de Umbuzeiro | 2 of health for each enemy who takes the last blow                                               |
+| Passo Leve         | The roll goes 6% farther, in the same time                                       | Gibão de Couro     | Takes one whole blow each 90 seconds at the first level, and 10 seconds sooner at each other one |
+| Café Coado         | Each heart heals 5 more of who takes it                                          | Colheita Farta     | 2% more chance of a heart from each enemy who takes the last blow                                |
 
-The fire and the lightning are blows too, so the fury and the luck change them, but they light no other fire, call no other lightning and fill no power. The server draws the three, keeps them and refuses any other one. Who enters in the middle of a match, or opens the page again, chooses once for each boss that already fell. The rules and all the numbers are in `packages/game/src/blessings`.
+The match does not stop for the choice, and the choice has no end: it waits at the left of the screen, over what the person already has, so the middle stays free for the fight. On a phone it takes the corner of the goal. Another boss only puts one more behind it. The keys 1 and 2, a click, a touch and the cross of a gamepad choose. The cross does not walk meanwhile, and the stick does.
+
+The ones that somebody has are over their name, one in each line: the drawing, one or two words and what it gives now, such as "Dano +21%". The yellow ring around the drawing fills with the level. In a short window they take two columns. While there is a choice only the rings stay, and so it is on a phone held sideways. On a phone held upright they are at the left, over the skills, and leave while there is a choice or a lesson. A very short phone has room only for the rings.
+
+The fire and the lightning are blows too, so the fury changes them, but they light no other fire, call no other lightning and fill no power. The jerkin is the last thing in front of the body: what a guard or a barrier already takes whole does not spend it. It is ready again after a fall. The server draws the two, keeps them and refuses any other one. Who enters in the middle of a match, or opens the page again, chooses once for each boss that already fell. The rules and all the numbers are in `packages/game/src/blessings`.
 
 ## The stamina
 
@@ -495,28 +495,28 @@ To see how long each picture takes, open the page of development with `?painel` 
 
 ## Controls
 
-| To                                  | Keyboard and mouse      | Phone                                  | Gamepad               |
-| ----------------------------------- | ----------------------- | -------------------------------------- | --------------------- |
-| Walk                                | WASD or the arrows      | Hold the ground and drag               | Left stick or cross   |
-| Attack, held for the combo of three | Left button, J or Enter | "Atacar"                               | X                     |
-| Lock the aim on one foe             | Middle button or T      | Not available yet                      | Not available yet     |
-| Sprint                              | Hold Shift              | Not available yet                      | Hold LT               |
-| Roll                                | Space or K              | "Rolar"                                | A                     |
-| Whirlwind                           | Right button or L       | "Furacão"                              | Y                     |
-| Dash that cuts                      | Q                       | "Investida"                            | B                     |
-| Guard, or quick shots               | E                       | "Defesa"                               | RB                    |
-| Sky sword, filled by the blows      | R                       | "Espada do Céu"                        | RT                    |
-| Drink a cajuína, from the shop      | F                       | "Beber cajuína"                        | LB                    |
-| Change the stage, only Caetano      | V                       | The button with the leaves             | Right stick, pressed  |
-| Cut every marked foe, only Raizen   | V                       | "Execução Relâmpago"                   | Right stick, pressed  |
-| Choose a blessing                   | 1, 2, 3 or a click      | Touch the card                         | Cross: up, side, down |
-| Watch another friend, on the ground | A and D, or the arrows  | The stick, or the arrows on the screen | Left stick or cross   |
-| Invite friends, or leave the match  | "Amigos", under the map | "Amigos", under the map                | Not available yet     |
-| Call friends to a room              | "Convidar" or "Amigos"  | "Convidar" or "Amigos"                 | Not available yet     |
-| Write to the room                   | C, then Enter           | The balloon                            | Not available yet     |
-| Open the menu                       | Esc, or the gear        | The gear                               | Not available yet     |
-| Open the whole map, or close it     | M, or the small map     | The small map                          | Not available yet     |
-| Zoom                                | Wheel, or + and -       | Not available yet                      | Not available yet     |
+| To                                  | Keyboard and mouse      | Phone                                  | Gamepad              |
+| ----------------------------------- | ----------------------- | -------------------------------------- | -------------------- |
+| Walk                                | WASD or the arrows      | Hold the ground and drag               | Left stick or cross  |
+| Attack, held for the combo of three | Left button, J or Enter | "Atacar"                               | X                    |
+| Lock the aim on one foe             | Middle button or T      | Not available yet                      | Not available yet    |
+| Sprint                              | Hold Shift              | Not available yet                      | Hold LT              |
+| Roll                                | Space or K              | "Rolar"                                | A                    |
+| Whirlwind                           | Right button or L       | "Furacão"                              | Y                    |
+| Dash that cuts                      | Q                       | "Investida"                            | B                    |
+| Guard, or quick shots               | E                       | "Defesa"                               | RB                   |
+| Sky sword, filled by the blows      | R                       | "Espada do Céu"                        | RT                   |
+| Drink a cajuína, from the shop      | F                       | "Beber cajuína"                        | LB                   |
+| Change the stage, only Caetano      | V                       | The button with the leaves             | Right stick, pressed |
+| Cut every marked foe, only Raizen   | V                       | "Execução Relâmpago"                   | Right stick, pressed |
+| Choose a blessing                   | 1, 2 or a click         | Touch the card                         | Cross: up, down      |
+| Watch another friend, on the ground | A and D, or the arrows  | The stick, or the arrows on the screen | Left stick or cross  |
+| Invite friends, or leave the match  | "Amigos", under the map | "Amigos", under the map                | Not available yet    |
+| Call friends to a room              | "Convidar" or "Amigos"  | "Convidar" or "Amigos"                 | Not available yet    |
+| Write to the room                   | C, then Enter           | The balloon                            | Not available yet    |
+| Open the menu                       | Esc, or the gear        | The gear                               | Not available yet    |
+| Open the whole map, or close it     | M, or the small map     | The small map                          | Not available yet    |
+| Zoom                                | Wheel, or + and -       | Not available yet                      | Not available yet    |
 
 The mouse aims. An attack goes to the foe under it, or up to 1.2 meters from it. Farther than that, the attack turns by itself to who is near, and the direction of the mouse counts together with the distance. A light outline shows who the next attack would go to. The skills go exactly to the mouse. Without a mouse, each move turns to who is near. The guard turns by itself to the blow that is about to land, even from behind.
 

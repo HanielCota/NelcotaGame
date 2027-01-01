@@ -78,7 +78,6 @@ const LOCK_KEY = "KeyT";
 const PICK_KEYS = [
   ["Digit1", "Numpad1"],
   ["Digit2", "Numpad2"],
-  ["Digit3", "Numpad3"],
 ];
 
 interface KeyActions {

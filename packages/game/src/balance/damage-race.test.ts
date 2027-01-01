@@ -11,11 +11,14 @@ const OTHERS = ["swordswoman", "iceArcher", "vampireMaid"] as const;
 const LEAST_MORE = 1.15;
 const MOST_MORE = 1.3;
 
+/** Two levels of each, which is close to what one level gave before there were five. */
+const BLESSED = ["fury", "fury", "haste", "haste"] as const;
+
 const RACES: [string, number, Levels, readonly Blessing[]][] = [
   ["with nothing", 30, NO_LEVELS, []],
   ["with nothing", 60, NO_LEVELS, []],
-  ["with upgrades and blessings", 30, UPGRADED, ["fury", "haste"]],
-  ["with upgrades and blessings", 60, UPGRADED, ["fury", "haste"]],
+  ["with upgrades and blessings", 30, UPGRADED, BLESSED],
+  ["with upgrades and blessings", 60, UPGRADED, BLESSED],
 ];
 
 describe("the damage of the mage beside the one of the others", () => {

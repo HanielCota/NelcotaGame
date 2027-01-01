@@ -7,12 +7,7 @@ import { STRIKE_EFFECTS, type StrikeKind } from "../strikes";
 import { damageWith } from "../upgrades";
 
 /** The damage of a blow with everything that who gave it has. */
-export function damageBy(
-  player: Player | undefined,
-  kind: StrikeKind,
-  usual: number,
-  chance: () => number,
-): number {
+export function damageBy(player: Player | undefined, kind: StrikeKind, usual: number): number {
   // Who left the match may still have an arrow flying in it.
   if (player === undefined) {
     return usual;
@@ -23,5 +18,5 @@ export function damageBy(
   const now = strongerInStorm(player, kind, strongerWithLeaves(player, kind, atNight));
   const damage = move === null ? now : damageWith(player.levels[move], now);
 
-  return blessedDamage(player, damage, chance);
+  return blessedDamage(player, damage);
 }
