@@ -1,11 +1,11 @@
-import { pushFromFoes } from "../../combat/foe";
+import { type Foe, pushFromFoes } from "../../combat/foe";
 import { approach, clamp, lerp, turnTowards } from "../../geometry/blend";
 import { type GroundPoint, headingTo, metersBetween, pointAhead } from "../../geometry/shapes";
 import { moveBody } from "../../movement/body";
 import { STEP_SECONDS, stepsIn } from "../../time";
-import type { Mend } from "../attacks/attack";
-import { type AttackKind, ATTACKS, isWithin, poseIn } from "../attacks/attacks";
-import { type Aimer, chooseAttack, type Prey, targetOf } from "../attacks/choose-attack";
+import type { LeftKind, Mend } from "../attacks/attack";
+import { ATTACKS, poseIn } from "../attacks/attacks";
+import { chooseAttack, type Prey } from "../attacks/choose-attack";
 import { middleOf } from "../attacks/shape";
 import {
   type Blast,
@@ -25,9 +25,20 @@ import {
   speedOf,
   warningSeconds,
 } from "../enemy";
-import { chaseMetersOf, isHome, isInsideLeash } from "../leash";
+import { findCrash, type Rock } from "../ground/rocks";
+import { chaseMetersOf, isHome } from "../leash";
 import { ENEMIES } from "../traits";
+import {
+  aimerOf,
+  announce,
+  announceAtHome,
+  findPrey,
+  goOnWithOutburst,
+  pickPrey,
+  punish,
+} from "./aim";
 import { attacksOf, roarOf } from "./anger";
+import { dueOutburst, isOutburst } from "./outburst";
 import { findHurtFriend, findShelter, isCalled, sidestep, surround } from "./tactics";
 import { tickEnemy } from "./tick-enemy";
 import { feetOf, walkTo } from "./walk";
@@ -66,9 +77,6 @@ const STALK_METERS = 3.5;
 const RUSH_METERS = 6;
 const RUSH_PACE = 1.5;
 
-/** One in this many attacks of a boss goes to who fights it from the farthest. */
-const FAR_TURN = 3;
-
 /** Pulls down who the wind lifted. */
 const AIR_GRAVITY = 16;
 
@@ -81,20 +89,28 @@ export interface Around {
   readonly preys: readonly Prey[];
   /** The other enemies on the ground, which do not share its place. */
   readonly others: readonly Enemy[];
+  /** What fell from the sky, and is in the way. */
+  readonly rocks: readonly Rock[];
   readonly canBossesHeal: boolean;
+}
+
+/** Something that an attack left on the ground. */
+export interface Left extends GroundPoint {
+  readonly kind: LeftKind;
 }
 
 interface Outcome {
   readonly enemy: Enemy;
   /** Where its attack touched the ground in this step. */
   readonly blasts: readonly Blast[];
-  /** Where it left something that blows up later. */
-  readonly mines: readonly GroundPoint[];
+  readonly left: readonly Left[];
+  /** The rocks that it broke in this step. */
+  readonly broken: readonly Rock[];
   /** What it gives to the friends around it in this step. */
   readonly mend: Mend | null;
 }
 
-const NOTHING: Omit<Outcome, "enemy"> = { blasts: [], mines: [], mend: null };
+const NOTHING: Omit<Outcome, "enemy"> = { blasts: [], left: [], broken: [], mend: null };
 
 type ActionOf<Kind extends EnemyAction["kind"]> = Extract<EnemyAction, { kind: Kind }>;
 
@@ -109,45 +125,6 @@ type WaitingAction = Exclude<
 
 function start(enemy: Enemy, action: EnemyAction): Enemy {
   return { ...enemy, action };
-}
-
-/** The closest person inside this distance, unless they are too far from its tree. */
-function findPrey(enemy: Enemy, preys: readonly Prey[], meters: number): Prey | null {
-  let nearest: Prey | null = null;
-  let nearestMeters = meters;
-
-  for (const prey of preys) {
-    const away = metersBetween(enemy, prey);
-
-    if (away < nearestMeters && isInsideLeash(enemy, prey)) {
-      nearest = prey;
-      nearestMeters = away;
-    }
-  }
-
-  return nearest;
-}
-
-/** Who a boss goes after now, so a group cannot leave all the danger to who is closest to it. */
-function pickPrey(enemy: Enemy, preys: readonly Prey[]): Prey | null {
-  const nearest = findPrey(enemy, preys, chaseMetersOf(enemy));
-
-  if (
-    !ENEMIES[enemy.kind].isBoss ||
-    preys.length < 2 ||
-    enemy.attacksDone % FAR_TURN !== FAR_TURN - 1
-  ) {
-    return nearest;
-  }
-
-  const inReach = preys
-    .filter((prey) => isInsideLeash(enemy, prey))
-    .filter((prey) =>
-      attacksOf(enemy).some((attack) => isWithin(attack, metersBetween(enemy, prey))),
-    )
-    .toSorted((one, other) => metersBetween(enemy, other) - metersBetween(enemy, one));
-
-  return inReach[0] ?? nearest;
 }
 
 function fallSeconds({ height }: Perch): number {
@@ -219,29 +196,8 @@ function calmDown(enemy: Enemy, { preys, others, canBossesHeal }: Around): Enemy
     ...(isHome(enemy) ? enemy : walkTo(enemy, enemy.home, speedOf(enemy) * HOME_PACE)),
     health,
     isAngry,
+    outburstWait: isAngry ? enemy.outburstWait : null,
     part,
-  };
-}
-
-function aimerOf(enemy: Enemy): Aimer {
-  return { x: enemy.x, z: enemy.z, feet: feetOf(enemy) };
-}
-
-/** Announces an attack against somebody. */
-function announce(enemy: Enemy, attack: AttackKind, prey: Prey, left: number): Enemy {
-  const { x, z } = enemy;
-
-  return {
-    ...enemy,
-    lastAttack: attack,
-    action: {
-      kind: "windup",
-      steps: 0,
-      attack,
-      from: { x, z },
-      target: targetOf(attack, aimerOf(enemy), prey),
-      left,
-    },
   };
 }
 
@@ -313,6 +269,12 @@ function chase(enemy: Enemy, { preys, others }: Around): Enemy {
     return start(enemy, { kind: "calm", steps: 0 });
   }
 
+  const outburst = dueOutburst(enemy);
+
+  if (outburst !== null) {
+    return announceAtHome(enemy, outburst);
+  }
+
   const placed = isBoss ? null : findBetterPlace(enemy, prey, others);
 
   if (placed !== null) {
@@ -338,7 +300,7 @@ function chase(enemy: Enemy, { preys, others }: Around): Enemy {
 }
 
 function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
-  const { x, z, isAngry } = enemy;
+  const { x, z } = enemy;
   const { steps, attack } = action;
   // A light blow may still push a small one, and the marks around it go along.
   const from = { x, z };
@@ -352,7 +314,7 @@ function warn(enemy: Enemy, action: ActionOf<"windup">): Enemy {
           headingTo(enemy, target),
           approach(AIM_PER_SECOND, STEP_SECONDS),
         );
-  const isLeaving = steps >= stepsIn(warningSeconds(attack, isAngry));
+  const isLeaving = steps >= stepsIn(warningSeconds(attack, enemy));
 
   return {
     ...enemy,
@@ -378,20 +340,36 @@ function finishAttack(
     return { ...enemy, health: 0, action: { kind: "dying", steps: 0 } };
   }
 
+  if (isOutburst(enemy, attack)) {
+    return goOnWithOutburst(enemy, attack);
+  }
+
   const prey = left > 0 ? findPrey(enemy, preys, ATTACKS[attack].farthest) : null;
 
   return prey === null ? endAttack(enemy) : announce(enemy, attack, prey, left - 1);
 }
 
 /** Moves the body with its attack, and finds what lands in this step. */
-function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly Prey[]): Outcome {
-  const { seconds, zones, heals } = ATTACKS[action.attack];
+function attack(
+  enemy: Enemy,
+  action: ActionOf<"attack">,
+  { preys, rocks }: Pick<Around, "preys" | "rocks">,
+): Outcome {
+  const { seconds, zones, heals, crashSeconds } = ATTACKS[action.attack];
   const damage = damageOf(enemy);
   const moved = { ...enemy, ...poseIn(action.attack, action, action.steps * STEP_SECONDS) };
   const landed = zones(action).filter(({ landsAt }) => stepsIn(landsAt) === action.steps);
   const isOver = action.steps >= stepsIn(seconds);
+  const crash = crashSeconds === undefined ? undefined : findCrash(moved, rocks);
+
+  if (crash !== undefined && crashSeconds !== undefined) {
+    const enemyInStars = start(moved, { kind: "dizzy", steps: 0, seconds: crashSeconds });
+
+    return { ...NOTHING, enemy: enemyInStars, broken: [crash] };
+  }
 
   return {
+    broken: [],
     enemy: isOver ? finishAttack({ ...moved, height: 0 }, action, preys) : moved,
     blasts: landed.map(({ shape, share, isThrown }) => ({
       attack: action.attack,
@@ -399,7 +377,9 @@ function attack(enemy: Enemy, action: ActionOf<"attack">, preys: readonly Prey[]
       damage: Math.round(damage * share),
       isThrown,
     })),
-    mines: landed.filter(({ isMine }) => isMine).map(({ shape }) => middleOf(shape)),
+    left: landed.flatMap(({ leaves, shape }) =>
+      leaves === null ? [] : [{ kind: leaves, ...middleOf(shape) }],
+    ),
     mend: action.steps === 1 && heals !== undefined ? heals : null,
   };
 }
@@ -421,7 +401,7 @@ function heightAfterFall({ height, action }: Enemy): number {
 }
 
 /** Falls like a stone when the blow caught it in the air, and comes back to itself only on the ground. */
-function recover(enemy: Enemy, { seconds }: ActionOf<"frozen" | "dizzy">): Enemy {
+function recover(enemy: Enemy, { seconds }: ActionOf<"frozen" | "dizzy" | "tired">): Enemy {
   const height = heightAfterFall(enemy);
 
   return height === 0 ? pause({ ...enemy, height }, seconds) : { ...enemy, height };
@@ -471,6 +451,10 @@ function live(enemy: Enemy, action: QuietAction, around: Around): Enemy {
 
 /** Without a default, so a new action that nobody handles is a type error. */
 function endure(enemy: Enemy, action: WaitingAction, preys: readonly Prey[]): Enemy {
+  if ("seconds" in action) {
+    return recover(enemy, action);
+  }
+
   switch (action.kind) {
     case "rest":
       return pause(enemy, restSeconds(enemy));
@@ -480,9 +464,6 @@ function endure(enemy: Enemy, action: WaitingAction, preys: readonly Prey[]): En
       return pause(enemy, ENEMY_LIFE.roaring);
     case "lifted":
       return floatInWind(enemy, action);
-    case "frozen":
-    case "dizzy":
-      return recover(enemy, action);
     case "rising":
       return pause(enemy, ENEMY_LIFE.rising);
     case "dying":
@@ -499,13 +480,19 @@ function act(enemy: Enemy, around: Around): Outcome {
     return { enemy: roaring, ...NOTHING };
   }
 
+  const punishing = punish(enemy, around.preys);
+
+  if (punishing !== null) {
+    return { enemy: punishing, ...NOTHING };
+  }
+
   return enemy.action.kind === "attack"
-    ? attack(enemy, enemy.action, around.preys)
+    ? attack(enemy, enemy.action, around)
     : { enemy: live(enemy, enemy.action, around), ...NOTHING };
 }
 
 /** Slides from the last blow, and out of the bodies of the others. A boss that attacks moves for nobody. */
-function slide(enemy: Enemy, others: readonly Enemy[]): Enemy {
+function slide(enemy: Enemy, others: readonly Foe[]): Enemy {
   const { id, kind, push, radius, height, action } = enemy;
   const { isBoss, isRooted } = ENEMIES[kind];
   const isStill = isRooted || (isBoss && isMarked(action));
@@ -532,7 +519,7 @@ export function stepEnemy(before: Enemy, around: Around): Outcome {
     return { enemy: hang(before, around.preys), ...NOTHING };
   }
 
-  const slid = slide(before, around.others);
+  const slid = slide(before, [...around.others, ...around.rocks]);
 
   return act(tickEnemy(slid), around);
 }

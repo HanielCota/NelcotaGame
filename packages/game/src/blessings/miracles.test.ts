@@ -19,9 +19,11 @@ import {
 } from "./blessed-fight-sample";
 import { type Gifts, NO_GIFTS } from "./blessings";
 
-/** A boss that falls with the first blow. */
+/** A boss that falls with the first blow, because its great moment has already passed. */
 function meetWeakBoss(kind: EnemyKind = "stoneCashew", phase: Phase = 1): Fight {
-  return meet([stand(kind, before(), { health: 1 })], NO_GIFTS, phase);
+  const boss = { ...stand(kind, before(), { health: 1 }), outburstWait: 600 };
+
+  return meet([boss], NO_GIFTS, phase);
 }
 
 describe("a boss that falls", () => {

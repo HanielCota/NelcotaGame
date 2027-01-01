@@ -192,7 +192,7 @@ const GROVE_ATTACKS = {
         ...pointsAround(aim.target, { count: 5, meters: 3, heading: headingOf(aim) }),
         ...pointsAround(aim.target, { count: 6, meters: 6.4, heading: headingOf(aim) + 0.5 }),
       ].map((place) =>
-        land(0.9, circle(place, 0.75), { isThrown: true, isMine: true, share: 0.4 }),
+        land(0.9, circle(place, 0.75), { isThrown: true, leaves: "mine", share: 0.4 }),
       ),
   },
 } as const satisfies Record<string, AttackTraits>;

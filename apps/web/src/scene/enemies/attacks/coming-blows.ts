@@ -17,6 +17,7 @@ import { MathUtils } from "three";
 
 import { FLASH_SECONDS, type MarkMoment } from "../../training/danger-mark";
 import type { ShownEnemy } from "../stance";
+import type { ShownRock } from "./boss-rock";
 
 /** A mine of the match, at the moment of the picture. */
 export type ShownMine = Mine & {
@@ -29,6 +30,8 @@ export type ShownMine = Mine & {
 export interface ComingBlow {
   readonly shape: Shape;
   readonly moment: MarkMoment;
+  /** Where it comes from, only when a rock in its way stops it. */
+  readonly stoppedFrom?: GroundPoint;
 }
 
 /** Something that an enemy threw, on its way to the ground. */
@@ -43,15 +46,21 @@ export interface Flying {
 /** What is thrown is in the air for this long, unless it has to land before. */
 const FLIGHT_SECONDS = 0.7;
 
+/** A rock is seen this long before it lands, and comes from this high. */
+const FALL_SECONDS = 0.35;
+const SKY_METERS = 11;
+
 function flashAfter(seconds: number): number {
   return seconds < 0 ? 0 : MathUtils.clamp(1 - seconds / FLASH_SECONDS, 0, 1);
 }
 
 /** Seconds since the attack left: negative while the enemy only gathers strength. Null without one. */
-export function attackSeconds({ action, actionSeconds, isAngry }: ShownEnemy): number | null {
+export function attackSeconds(enemy: ShownEnemy): number | null {
+  const { action, actionSeconds } = enemy;
+
   switch (action.kind) {
     case "windup":
-      return actionSeconds - warningSeconds(action.attack, isAngry);
+      return actionSeconds - warningSeconds(action.attack, enemy);
     case "attack":
       return actionSeconds;
     default:
@@ -122,17 +131,16 @@ function isRun(run: Run | null): run is Run {
 }
 
 function blowsIn(enemy: ShownEnemy, zones: readonly Zone[]): ComingBlow[] {
-  const { action, isAngry } = enemy;
+  const { action } = enemy;
   const seconds = attackSeconds(enemy);
 
   if (seconds === null || !isMarked(action)) {
     return [];
   }
 
-  const moment = { seconds, warning: warningSeconds(action.attack, isAngry) };
+  const moment = { seconds, warning: warningSeconds(action.attack, enemy) };
   const runs = new Set(zones.map(({ run }) => run).filter(isRun));
-
-  return [
+  const blows = [
     ...zones.filter(({ run }) => run === null).flatMap((zone) => blowOf(zone, moment)),
     ...[...runs].flatMap((run) =>
       blowOfRun(
@@ -142,6 +150,10 @@ function blowsIn(enemy: ShownEnemy, zones: readonly Zone[]): ComingBlow[] {
       ),
     ),
   ];
+
+  return "stopsAtRocks" in ATTACKS[action.attack]
+    ? blows.map((blow) => ({ ...blow, stoppedFrom: { x: enemy.x, z: enemy.z } }))
+    : blows;
 }
 
 /** Every mark that the attack of an enemy has on the ground now. */
@@ -200,5 +212,19 @@ export function flyingFrom(enemy: ShownEnemy): Flying[] {
       const share = 1 - (landsAt - seconds) / flight;
 
       return share < 0 || share > 1 ? [] : [{ enemy, target: middleOf(shape), share, seconds }];
+    });
+}
+
+/** The rocks that are about to land, on their way down. */
+export function fallingRocksOf(enemy: ShownEnemy): ShownRock[] {
+  const seconds = attackSeconds(enemy) ?? -Infinity;
+
+  return zonesOf(enemy)
+    .filter(({ leaves }) => leaves === "rock")
+    .flatMap(({ landsAt, shape }) => {
+      const left = landsAt - seconds;
+      const height = (left / FALL_SECONDS) * SKY_METERS;
+
+      return left <= 0 || left > FALL_SECONDS ? [] : [{ ...middleOf(shape), height }];
     });
 }

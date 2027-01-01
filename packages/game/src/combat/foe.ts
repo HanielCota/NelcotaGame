@@ -33,6 +33,7 @@ export function pushFromFoes(
   body: GroundPoint & { readonly id?: string },
   bodyRadius: number,
   foes: readonly Foe[],
+  mostPush = MOST_PUSH,
 ): GroundPoint {
   const spot = { x: body.x, z: body.z };
 
@@ -53,7 +54,7 @@ export function pushFromFoes(
 
     if (depth > 0) {
       const heading = headingTo(foe, spot);
-      const push = Math.min(depth, MOST_PUSH);
+      const push = Math.min(depth, mostPush);
 
       spot.x += Math.sin(heading) * push;
       spot.z += Math.cos(heading) * push;

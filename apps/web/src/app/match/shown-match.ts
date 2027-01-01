@@ -83,6 +83,7 @@ export interface ShownMatch extends ShownCalled {
   enemies: (Enemy & { actionSeconds: number })[];
   /** `fuseSeconds` counts since somebody lit it. */
   mines: (Mine & { seconds: number; fuseSeconds: number | null })[];
+  rocks: Surroundings["rocks"];
   hearts: (Heart & { seconds: number })[];
   phase: Surroundings["phase"];
   defeatedBosses: Surroundings["defeatedBosses"];
@@ -295,6 +296,7 @@ export function worldBetween(moment: Between<World>): Omit<ShownMatch, "player" 
       seconds: secondsAt(mine.steps, lag),
       fuseSeconds: mine.fuseSteps === null ? null : secondsAt(mine.fuseSteps, lag),
     })),
+    rocks: after.rocks,
     hearts: calledBetween(before.hearts, after.hearts, moment),
     phase: after.phase,
     defeatedBosses: after.defeatedBosses,

@@ -1,5 +1,5 @@
-import { type GroundPoint, metersBetween } from "../geometry/shapes";
-import { stepsIn } from "../time";
+import { type GroundPoint, metersBetween } from "../../geometry/shapes";
+import { stepsIn } from "../../time";
 
 /** A nut that waits on the ground for somebody. */
 export const MINE = {
