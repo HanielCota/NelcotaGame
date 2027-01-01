@@ -102,7 +102,7 @@ Who plays looks at the closest enemy that is awake, up to 9 meters away, throws 
 
 ## The attacks of the bosses
 
-Each boss has five attacks or more, and never does the same one twice in a row. It picks one that reaches as far as somebody is, so staying close or far changes the fight. The mark on the ground has the shape of the blow and fills up until it lands, and then it shines for an instant. A charge has one long mark: it is full when the body leaves, and fades behind it. If the ice or the last blow stops an enemy in the middle, what had not landed goes away.
+Each boss has five attacks or more, and never does the same one twice in a row. It picks one that reaches as far as somebody is, so staying close or far changes the fight. The mark on the ground is a thin red line with the shape of the blow. A light line grows inside it, and the blow lands when it touches the border, which then shines for an instant. The border turns light and thicker while a guard would meet the blow, and it is double when one blow takes 60 of health or more. A charge has one long mark: it is full when the body leaves, and fades behind it. If the ice or the last blow stops an enemy in the middle, what had not landed goes away.
 
 | Boss             | Attacks                                                                                                                                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -397,7 +397,7 @@ Two hearths in the same place do not add up, and neither do two capes: the stron
 
 In `packages/game/src/balance` she stays under the average of the swordswoman, the archer and Margot, and over 65% of it, because the health and the cape are what she brings to a fight.
 
-On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies.
+On the ground, what is hers has a border of gold: a wreath of leaves and green crosses where it heals, and black rock where it hurts. The red marks are always of the enemies, and no mark of a friend covers them.
 
 Niri, the Anjo de Papel, is made of paper, and his own body is the weapon: he folds stars, butterflies, copies of himself and wings out of it. He has 100 of health. He has more moves than the others, so with him F and C are moves: the drink is on G and the chat is on Y. These are his numbers without upgrades:
 

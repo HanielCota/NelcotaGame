@@ -177,6 +177,7 @@ export {
   type EnemyAction,
   ENEMY_LIFE,
   faceParty,
+  damageOf,
   fullHealthOf,
   isFrozen,
   isEnemy,
@@ -190,7 +191,13 @@ export {
 export type { Foe } from "./combat/foe";
 export { type BossKind, ENEMIES, type EnemyKind, type MiniBossKind } from "./enemies/traits";
 export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
-export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
+export {
+  ATTACK_KINDS,
+  type AttackKind,
+  ATTACKS,
+  fillOf,
+  healthShareOf,
+} from "./enemies/attacks/attacks";
 export {
   type Arc,
   circle,
