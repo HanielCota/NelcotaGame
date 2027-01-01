@@ -4,6 +4,7 @@ import { NO_GIFTS } from "../blessings/blessings";
 import { ROSTERS } from "../enemies/bosses";
 import { type BossKind, ENEMIES } from "../enemies/traits";
 import { Fight } from "../fight";
+import { distanceToLines, traceLine } from "../geometry/line";
 import {
   distanceToArea,
   type GroundPoint,
@@ -11,7 +12,10 @@ import {
   type Placement,
   pointAhead,
 } from "../geometry/shapes";
+import { BACKLANDS_GROUND } from "../map/lands/backlands-ground";
+import { BEACH_GROUND } from "../map/lands/beach-ground";
 import { landOf } from "../map/lands/lands";
+import { MEADOW_GROUND } from "../map/lands/meadow";
 import { terrainAt } from "../map/terrain";
 import type { MatchEvent } from "../match-event";
 import { hasFloor } from "../movement/floor";
@@ -141,6 +145,10 @@ describe("the bark of a bound tree", () => {
   });
 });
 
+const TRAILS = [MEADOW_GROUND, BEACH_GROUND, BACKLANDS_GROUND].flatMap(({ trails }) =>
+  trails.map(traceLine),
+);
+
 /** Each mini boss with its tree. Throws when the map forgot one of them. */
 function placesOf(phase: Phase): { boss: BossKind; tree: GroundPoint; spot: GroundPoint }[] {
   const { boundTrees, bossSpots } = landOf(phase);
@@ -175,7 +183,7 @@ describe.each(PHASES)("the trees of the phase %i", (phase) => {
   test("grow on dry and free ground, where somebody can walk around them", () => {
     for (const { tree } of places) {
       expect(terrainAt(tree.x, tree.z).water).toBeGreaterThan(1);
-      expect(terrainAt(tree.x, tree.z).path).toBeGreaterThan(0);
+      expect(distanceToLines(TRAILS, tree.x, tree.z)).toBeGreaterThan(0);
       expect(roomAt(tree)).toBeGreaterThan(2);
       expect(orchard.every((other) => metersBetween(tree, other) > 3)).toBe(true);
 

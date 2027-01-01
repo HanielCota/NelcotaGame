@@ -1,10 +1,13 @@
+import { ROCK, type Rock } from "@nelcota/game";
 import { Group } from "three";
 
 import { Pool } from "../../drawing/pool";
+import type { ShownFight } from "../../shown-fight";
 import { createDangerMark, type DangerMark } from "../../training/danger-mark";
 import type { ShownEnemy } from "../stance";
 import { createAttackEchoes } from "./attack-echoes";
-import { blowsOf, blowsOfEcho, blowsOfMine, flyingFrom, type ShownMine } from "./coming-blows";
+import { type BossRock, layRock, loadRockMaker } from "./boss-rock";
+import { blowsOf, blowsOfEcho, blowsOfMine, fallingRocksOf, flyingFrom } from "./coming-blows";
 import { createMineMaker, type MineNut } from "./mine-nut";
 import { createRootStrikes } from "./root-strikes";
 import { createThornMaker, isShooting, type RoyalThorn } from "./royal-thorn";
@@ -13,26 +16,32 @@ import { createNutMaker, type ThrownNut } from "./thrown-nut";
 /** A boss draws this many at once. The rest of its marks is made when they are needed. */
 const READY_MARKS = 16;
 
+type OnTheGround = Pick<ShownFight, "mines" | "rocks">;
+
 export interface AttackView {
   object: Group;
-  show: (enemies: readonly ShownEnemy[], mines: readonly ShownMine[], seconds: number) => void;
+  show: (enemies: readonly ShownEnemy[], ground: OnTheGround, seconds: number) => void;
 }
 
 /** What the attacks put on the ground and in the air, besides the bodies. */
-export function createAttackView(): AttackView {
+export async function loadAttackView(): Promise<AttackView> {
   const object = new Group();
   const marks = new Pool<DangerMark>(object, createDangerMark, READY_MARKS);
   const nuts = new Pool<ThrownNut>(object, createNutMaker());
   const thorns = new Pool<RoyalThorn>(object, createThornMaker());
   const traps = new Pool<MineNut>(object, createMineMaker());
+  const stones = new Pool<BossRock>(object, await loadRockMaker(), ROCK.most);
   const echoes = createAttackEchoes();
   const roots = createRootStrikes();
+
+  /** The wave breaks the rocks when it lands, and its light still spares who was behind them. */
+  let shelters: readonly Rock[] = [];
 
   object.add(roots.object);
 
   return {
     object,
-    show(enemies, mines, seconds) {
+    show(enemies, { mines, rocks }, seconds) {
       const ending = echoes.listen(enemies, seconds);
       const blows = [
         ...ending.flatMap(blowsOfEcho),
@@ -41,8 +50,9 @@ export function createAttackView(): AttackView {
       ];
 
       roots.show([...ending.map(({ enemy }) => enemy), ...enemies]);
-      marks.show(blows, (mark, { shape, moment }) => {
-        mark.show(shape, moment);
+      shelters = rocks.length === 0 ? shelters : rocks;
+      marks.show(blows, (mark, { shape, moment, stoppedFrom: from }) => {
+        mark.show(shape, moment, from === undefined ? from : { from, rocks: shelters });
       });
       nuts.show(enemies.flatMap(flyingFrom), (nut, flying) => {
         nut.show(flying);
@@ -52,6 +62,9 @@ export function createAttackView(): AttackView {
       });
       traps.show(mines, (trap, mine) => {
         trap.show(mine);
+      });
+      stones.show([...rocks.map(layRock), ...enemies.flatMap(fallingRocksOf)], (stone, rock) => {
+        stone.show(rock);
       });
     },
   };

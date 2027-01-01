@@ -49,6 +49,7 @@ export interface ShownFight {
   paperOceans: readonly ShownOcean[];
   leafSpheres: readonly ShownSphere[];
   mines: readonly ShownMine[];
+  rocks: Surroundings["rocks"];
   hearts: readonly ShownHeart[];
   phase: Surroundings["phase"];
   trees: Surroundings["trees"];

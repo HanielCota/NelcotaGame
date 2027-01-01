@@ -83,7 +83,7 @@ function fuseOf(enemy: ShownEnemy): number {
   }
 
   return action.kind === "windup"
-    ? MathUtils.clamp(actionSeconds / warningSeconds(action.attack, enemy.isAngry), 0, 1)
+    ? MathUtils.clamp(actionSeconds / warningSeconds(action.attack, enemy), 0, 1)
     : Number(action.kind === "attack");
 }
 

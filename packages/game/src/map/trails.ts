@@ -45,15 +45,14 @@ export const TRAILS: GroundLine[] = [
       [-26, -22],
     ]),
   },
-  // To the quarry.
+  // To the bandstand.
   {
     halfWidth: MAIN_HALF_WIDTH,
     points: pointsOf([
       [-2, -5],
       [8, -7.5],
       [17, -5],
-      [25, -9],
-      [32, -12],
+      [24.5, -3.4],
     ]),
   },
   // From the marsh to the west side of the stone circle.
@@ -67,7 +66,7 @@ export const TRAILS: GroundLine[] = [
       [-9.6, -37.3],
     ]),
   },
-  // From the quarry to the east side of the stone circle.
+  // From the bandstand to the east side of the stone circle.
   {
     halfWidth: SIDE_HALF_WIDTH,
     points: pointsOf([
@@ -79,15 +78,16 @@ export const TRAILS: GroundLine[] = [
       [9.6, -37],
     ]),
   },
-  // From the quarry to the bandstand and back to the main trail.
+  // From the bandstand to the quarry and back to the main trail.
   {
     halfWidth: SIDE_HALF_WIDTH,
     points: pointsOf([
-      [28, -5],
-      [28.5, 3],
-      [26, 10],
-      [20.5, 16.5],
-      [18.6, 20.8],
+      [24, -3],
+      [21, 3],
+      [18.4, 9],
+      [18.4, 15],
+      [20.8, 19.4],
+      [18, 21.4],
       [13, 21.8],
       [5.2, 21.5],
     ]),
@@ -143,12 +143,11 @@ export const CLEARINGS: GroundArea[] = [
   // The yard of the ranch, from the campfire to the steps of the house.
   { x: 0.6, z: 37.6, radiusX: 8, radiusZ: 4.8 },
   { x: -8.8, z: 36.9, radiusX: 6.2, radiusZ: 3 },
-  // The quarry, up to the foot of its wall.
-  { x: 28.6, z: -11, radiusX: 9.8, radiusZ: 8.2 },
-  disc(31.4, -13.2, 10.2),
-  disc(21.6, -17, 3),
+  // The quarry, up to the foot of its steps, and its entrance.
+  disc(33, 19.7, 10.6),
+  disc(23, 20.2, 2.9),
   // The mud of the marsh, where no grass grows.
   { x: -24.6, z: -20.2, radiusX: 9.8, radiusZ: 6.9 },
-  { x: 20.5, z: 13, radiusX: 6.8, radiusZ: 6.4 },
+  { x: 25.5, z: -6.9, radiusX: 6.8, radiusZ: 6.4 },
   disc(-46.6, 3, 2.6),
 ];

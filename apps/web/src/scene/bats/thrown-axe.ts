@@ -20,7 +20,7 @@ const FLIGHT_HEIGHT = 1.35;
 const SCALE = 1.4;
 
 /** From the hand to the place that stays still while it turns, close to the blades. */
-const BALANCE_METERS = 0.5;
+const BALANCE_METERS = 0.28;
 
 const TURNS_PER_SECOND = 3.6;
 const LEAN = 0.22; // so the camera sees more than its edge

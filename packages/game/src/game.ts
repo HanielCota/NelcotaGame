@@ -189,7 +189,13 @@ export {
 export type { Foe } from "./combat/foe";
 export { type BossKind, ENEMIES, type EnemyKind, type MiniBossKind } from "./enemies/traits";
 export { BLEEDING, isBleeding } from "./combat/axe/bleeding";
-export { ATTACK_KINDS, type AttackKind, ATTACKS, fillOf } from "./enemies/attacks/attacks";
+export {
+  ATTACK_KINDS,
+  type AttackKind,
+  ATTACKS,
+  fillOf,
+  healthShareOf,
+} from "./enemies/attacks/attacks";
 export {
   type Arc,
   circle,
@@ -198,8 +204,9 @@ export {
   middleOf,
   type Shape,
 } from "./enemies/attacks/shape";
-export type { Motion, Run, Zone } from "./enemies/attacks/attack";
-export { MINE, type Mine } from "./enemies/mines";
+export type { LeftKind, Motion, Run, Zone } from "./enemies/attacks/attack";
+export { MINE, type Mine } from "./enemies/ground/mines";
+export { ROCK, type Rock } from "./enemies/ground/rocks";
 export { BOSSES, bossesOf, isLastBoss, type Roster, ROSTERS } from "./enemies/bosses";
 export { type BossWatch, isInsideLeash, LEASH_METERS, watchOf } from "./enemies/leash";
 export {
@@ -295,7 +302,7 @@ export {
   floorHeightAt,
 } from "./movement/floor";
 export { nextPhase, type Phase, PHASE_LOST_SECONDS, PHASES } from "./phase";
-export { type Body, guessStep, rememberWants } from "./players/body";
+export { type Body, guessStep, type Near, rememberWants } from "./players/body";
 export {
   type Ailment,
   AILMENT_KINDS,

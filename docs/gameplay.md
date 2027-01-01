@@ -10,7 +10,8 @@ Every place has a reason to be there, and the trails join them, so nobody has to
 
 - **The water** comes out of the rock at the top of a cliff, east of the stone circle, and falls into a pool. The brook passes under the bridge, fills the pool of the marsh, leaves it on the other side and crosses the lagoon, where it turns the wheel of the mill. From the lagoon it goes into the forest and leaves the map. Where a trail crosses it, there are planks. It never stops on the way, and turns from blue to green little by little. Blue water is too deep to walk in. The green pool is shallow, so everybody can cross it, with or without the planks.
 - **The marsh** is one field of black mud, wetter near the pool, with moss, reeds, palms and a fallen trunk that is sinking. No grass grows in it.
-- **The quarry** is open dust up to the foot of a wall without gaps. The blocks go from the wall to the hoist and then to the side of the trail.
+- **The quarry** is a round floor of dust with three steps of cut stone around it, from the northwest to the east, and grass on the highest one. In the steps there is a hole with the shape of the Caju de Pedra, where he came out. Ladders go up the steps, the hoist stands on the first one and a cart waits on its rails to the southwest. He lives in the middle of the floor, with his tree at the foot of the steps, so all of his fight has open ground, and nothing tall stands to the south, where the camera is.
+- **The bandstand** is a place to rest between the brook and the quarry, away from the circle of every mini boss.
 - **The ranch** has a fence all around it, with the house, the crop and the yard inside. It has two gates, with thicker posts: one on the main trail and one to the shore of the lagoon. Arrows fly over the fence. Riquinho, a small green bird, flies in a circle north of where everybody arrives and laughs at two cats, one all black and one black and white, who run after him, leap in turns and always miss. The three also live in the villages of the beach and of the backlands. They are only drawn: nobody hits them, and each page has its own moment of the chase. When somebody falls they stop playing and go for the body.
 - **The stone circle** keeps all the slabs of the four ways to its middle. The others were lost in groups, near the border.
 - **The woods** close where no trail goes. Close to the trails the fields stay open, so no crown hides a fight.
@@ -105,7 +106,7 @@ Each boss has five attacks or more, and never does the same one twice in a row. 
 
 | Boss             | Attacks                                                                                                                                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind; three cracks that run away from it; stones that fall far, with the safe place beside it                                                                                       |
+| Caju de Pedra    | Three jumps in the same place, each one over more ground; a roll in a straight way; both fists in front and then behind, and at once a roll over who they left dazed; three cracks that run away from it; stones that fall far, with the safe place beside it, and leave three rocks on the ground     |
 | Caju do Brejo    | Three leaps after somebody; a slide that comes back by the same way; mud to one side, to the other and to the middle; geysers in a spiral; a spin close to it and then far from it                                                                                                                     |
 | Caju Dourado     | A leap from very high with a ring after it; three dashes, each one aimed again; rows of coins and then the ways between them; a cross that turns; a board of coins, first one half and then the other                                                                                                  |
 | Rainha Maturi    | A straight shot that crosses the field, twice; land mines; a cage of thorns that closes; thorns that sweep like a fan; two rains of nuts; a burst against who is close                                                                                                                                 |
@@ -136,6 +137,17 @@ How a boss thinks:
 - **It closes the distance.** It runs one and a half times faster after who is more than 6 meters away. Only the sprint always leaves it behind.
 - **It chooses.** The more people an attack would catch, the more often it comes. None is ever left out, so nobody knows the next one.
 - **It does not forget who is far.** One in three attacks goes to the person who is farthest, among the ones that it can reach, and the others go to who is closest.
+
+## The rocks and the great wave of the Caju de Pedra
+
+The three stones that stay after his rain are in the way of everybody, him too. There are never more than four: another one breaks the oldest. If he rolls into one, it breaks, the roll ends there and he sees stars for 2 seconds. They do not go away with time, only when they break, or when the fight ends.
+
+With half of his health comes his great moment. He leaps to the middle of his place, what was on the ground breaks, and three new rocks fall 7 meters around him, no matter how many people are there. Then he gathers strength for almost 5 seconds, or 4 from the second phase on, and a wave runs over the whole circle of the fight. Who has a rock between them and him is safe, and two people fit behind each one. It takes 80% of all the health of anybody else, and 90% from the second phase on, so it never kills who is whole. A roll or a guard at the right moment also avoids it, as any other blow.
+
+- **The ground tells where it is safe.** The mark covers the whole place, except behind each rock. That clean part is exactly where the wave does not hurt.
+- **Nobody can prevent it.** Nothing hurts him from the leap to the wave, and before the first one no blow takes his last point of health.
+- **It has a price.** The wave breaks the rocks, and he is tired for 4 seconds: he does nothing, and every blow takes half as much again.
+- **It comes back.** After he rests he fights for 20 seconds, and it is time for another one, for as long as the fight lasts.
 
 ## What the bosses leave on a body
 
@@ -326,7 +338,7 @@ She fights from far, so her arrows take less health in each second than the swor
 
 The archer controls the place instead of hurting more. Who is cold walks at half of the speed and rests for longer, and who is frozen does nothing: 2.5 seconds with the Nevasca and 1.4 with the Salto Glacial. Common blows do not break the ice. It never holds a boss, which only gets cold: 4 seconds with the Nevasca and 3 with the Salto Glacial. So a boss goes on with its attack, and the Flecha Polar does not hurt it more.
 
-Margot fights up close with a giant axe. She strikes with both hands, stands with its point on the ground in one hand, and runs with the blades low behind her. It is 1.2 times as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
+Margot fights up close with a giant axe. She holds it with both hands, and rests it on her shoulder when she stands and runs. It is almost as long as she is tall, but only the numbers below say how far it reaches. These are her numbers without upgrades:
 
 | Move             | Damage                        | Wait                     | More                                                                                  |
 | ---------------- | ----------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
@@ -361,7 +373,7 @@ The Maga do Eclipse fights from far. She puts a seal on the enemies, and the oth
 
 The darts and the flames leave the sphere of the scepter, wherever the hand is, and the beam leaves the open left hand. That is only the drawing: the server throws every shot from the middle of the body.
 
-`packages/game/src/balance` measures the heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. The Maga do Eclipse has to stay between 15% and 30% over the average of the others, and over each one of them. The guard of the swordswoman is not in that number, because it needs a blow to answer.
+`packages/game/src/balance` measures the heroes against the same boss, which stands still and does not strike back, for 30 and 60 seconds. The Maga do Eclipse has to stay between 10% and 30% over the average of the swordswoman, the archer and Margot. The swordswoman, who fights up close, may hurt more than she does, up to 15%. The guard of the swordswoman is not in that number, because it needs a blow to answer.
 
 A seal lasts for 4 seconds, and each circle seals the same enemy only once. There is one seal for each enemy, whoever put it there.
 

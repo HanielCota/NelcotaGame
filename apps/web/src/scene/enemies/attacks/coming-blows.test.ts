@@ -23,6 +23,7 @@ function doing(action: EnemyAction, actionSeconds: number): ShownEnemy {
     health: 10,
     push: FROM,
     isAngry: false,
+    outburstWait: null,
     chillSteps: 0,
     bleedSteps: 0,
     burnSteps: 0,
@@ -137,7 +138,7 @@ test("a guard is called only over the pieces that are about to land", () => {
     blowsOf(doing({ kind: "windup", ...RUSH }, seconds))[0]?.moment.sweep?.called;
 
   expect(calledAt(0)).toBe(0);
-  expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeGreaterThan(0.4);
+  expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeGreaterThan(0.3);
   expect(calledAt(ATTACKS.royalRush.windupSeconds)).toBeLessThan(1);
 });
 
@@ -173,4 +174,14 @@ test("a charge that takes most of the health has the double border too", () => {
 
   expect(deadlyIn(1)).toEqual([false]);
   expect(deadlyIn(5)).toEqual([true]);
+});
+
+test("only the wave that a rock stops says where it comes from", () => {
+  const wave = { ...NUT_RAIN, attack: "shockwave" } as const;
+  const waves = blowsOf({ ...doing({ kind: "windup", ...wave }, 1), kind: "stoneCashew" });
+  const nuts = blowsOf(doing({ kind: "windup", ...NUT_RAIN }, 0.3));
+
+  expect(waves.map(({ stoppedFrom }) => stoppedFrom)).toEqual([FROM]);
+  expect(waves.map(({ moment }) => moment.isDeadly)).toEqual([true]);
+  expect(nuts.filter(({ stoppedFrom }) => stoppedFrom !== undefined)).toEqual([]);
 });

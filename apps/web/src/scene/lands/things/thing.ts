@@ -10,6 +10,8 @@ export interface ThingPart {
   readonly material: Material;
   /** Leaves have no line around them, because the wind would take them out of it. */
   readonly hasOutline?: boolean;
+  /** Each copy takes the next one, over its own colors. */
+  readonly tones?: readonly string[];
 }
 
 /** Draws the same thing in every place of the list. */
@@ -19,8 +21,8 @@ export function createThings(parts: readonly ThingPart[], places: readonly Place
   for (const chunk of byChunk([...places])) {
     const matrices = chunk.map(placeMatrix);
 
-    for (const { geometry, material, hasOutline = true } of parts) {
-      things.add(createInstances({ geometry, material }, matrices));
+    for (const { geometry, material, hasOutline = true, tones = [] } of parts) {
+      things.add(createInstances({ geometry, material, tones }, matrices));
 
       if (hasOutline) {
         things.add(createOutlines(geometry, matrices));

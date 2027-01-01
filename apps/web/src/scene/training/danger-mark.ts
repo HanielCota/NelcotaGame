@@ -1,6 +1,22 @@
-import { floorHeightAt, type GroundPoint, middleOf, type Shape } from "@nelcota/game";
-import { Mesh, PlaneGeometry, Vector2 } from "three";
-import { atan, float, mix, positionGeometry, smoothstep, step, uniform } from "three/tsl";
+import {
+  floorHeightAt,
+  type GroundPoint,
+  middleOf,
+  ROCK,
+  type Rock,
+  type Shape,
+} from "@nelcota/game";
+import { Mesh, PlaneGeometry, Vector2, Vector3 } from "three";
+import {
+  atan,
+  float,
+  mix,
+  positionGeometry,
+  positionWorld,
+  smoothstep,
+  step,
+  uniform,
+} from "three/tsl";
 import type { Node } from "three/webgpu";
 
 import { DRAW_ORDER } from "../drawing/draw-order";
@@ -51,10 +67,22 @@ export interface MarkMoment {
   readonly sweep?: Sweep;
 }
 
+/** What stops a blow on its way, so the ground behind it stays clean. */
+export interface Shelter {
+  /** Where the blow comes from. */
+  readonly from: GroundPoint;
+  readonly rocks: readonly Rock[];
+}
+
 export interface DangerMark {
   object: Mesh;
-  show: (shape: Shape, moment: MarkMoment) => void;
+  show: (shape: Shape, moment: MarkMoment, shelter?: Shelter) => void;
 }
+
+const NO_SHELTER: Shelter = { from: { x: 0, z: 0 }, rocks: [] };
+
+/** The radius of a rock that is not there: nothing is this close to it. */
+const NO_ROCK = -1000;
 
 /** A share of the shape before its start, and another one after its end. */
 const NOWHERE = -1;
@@ -75,6 +103,9 @@ function createMeasures() {
     /** The light where the shape starts, and how much more there is at its end. */
     light: uniform(0),
     lightGrowth: uniform(0),
+    from: uniform(new Vector2()),
+    /** The place of each rock, and its radius. */
+    rocks: Array.from({ length: ROCK.most }, () => uniform(new Vector3(0, 0, NO_ROCK))),
   };
 }
 
@@ -92,6 +123,19 @@ function lay(under: Layer, color: Node<"vec3">, opacity: Node<"float">): Layer {
   return { color: mix(under.color, color, opacity.div(whole.max(0.0001))), opacity: whole };
 }
 
+/** Meters to the ground that the rocks protect, by the same rule that tells who gets hurt. */
+function gapToShelter({ from, rocks }: Measures): Node<"float"> {
+  const way = positionWorld.xz.sub(from);
+  const length = way.dot(way).max(0.0001);
+
+  return rocks.reduce<Node<"float">>((gap, rock) => {
+    const toRock = rock.xy.sub(from);
+    const nearest = way.mul(toRock.dot(way).div(length).clamp(0, 1));
+
+    return gap.min(toRock.sub(nearest).length().sub(rock.z));
+  }, float(1000));
+}
+
 /** Both shapes answer the same two questions: how far the border is, and how far the filling goes. */
 function createMarkPaint(measures: Measures) {
   const { half, inner, halfAngle, isLane, fill, isDeadly } = measures;
@@ -107,7 +151,7 @@ function createMarkPaint(measures: Measures) {
   const hole = mix(reach.sub(inner), float(1000), step(inner, 0.001));
   const arcGap = half.x.sub(reach).min(hole).min(aside);
   const laneGap = half.x.sub(spot.x.abs()).min(half.y.sub(spot.y.abs()));
-  const gap = mix(arcGap, laneGap, isLane);
+  const gap = mix(arcGap, laneGap, isLane).min(gapToShelter(measures));
 
   const arcShare = reach.sub(inner).div(half.x.sub(inner));
   const laneShare = half.y.sub(spot.y).div(half.y.mul(2));
@@ -182,10 +226,21 @@ export function createDangerMark(): DangerMark {
     lightGrowth.value = 1 / sweep.tail;
   }
 
+  function protect({ from, rocks }: Shelter): void {
+    measures.from.value.set(from.x, from.z);
+
+    for (const [index, { value }] of measures.rocks.entries()) {
+      const rock = rocks[index];
+
+      value.set(rock?.x ?? 0, rock?.z ?? 0, rock?.radius ?? NO_ROCK);
+    }
+  }
+
   return {
     object,
-    show(shape, moment) {
+    show(shape, moment, shelter = NO_SHELTER) {
       time(moment);
+      protect(shelter);
       isLane.value = Number(shape.kind === "lane");
 
       if (shape.kind === "lane") {
